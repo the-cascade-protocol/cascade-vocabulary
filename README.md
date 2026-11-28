@@ -13,8 +13,7 @@ The contract a Cascade pod is built and read by. It holds no code that builds a 
 - [`queries/`](queries): the standard queries over a pod: the derivations and lenses, the views and
   labels, the matcher's comparisons, and the questions. Beside a query a runtime answers from SQLite is a `.sql` that
   gives its rows, over the tables [`statements.sql`](queries/statements.sql) makes, calling the functions
-  [`sql-functions.json`](queries/sql-functions.json) gives the vectors of; the queries outside `matcher/` with no `.sql`
-  yet are named in [`tests/sql-unported.txt`](tests/sql-unported.txt).
+  [`sql-functions.json`](queries/sql-functions.json) gives the vectors of.
 - [`runtime/`](runtime): what a runtime does when something arrives, as numbered rules in Gherkin feature files, each
   with the examples that show it; [`runtime/steps.md`](runtime/steps.md) lists the steps they are written in, and
   [`runtime/rules.md`](runtime/rules.md) says how a runtime runs them.
@@ -108,9 +107,7 @@ python3 -m pytest -n auto --dist loadgroup
 They check the ontologies, the shapes and the crate; the naming and snapshot vectors and the reference tables; the people
 the kits are about; that every feature file uses only the steps `runtime/steps.md` lists; and each query, over the
 fixtures, on two SPARQL engines, and the plan of its `.sql` on SQLite; the runtime's `compatibility` check compares each
-`.sql` with its `.rq`. [`tests/sql-pins.json`](tests/sql-pins.json) holds the
-hash of the `.rq` each `.sql` was last checked against: a port, or a `.rq` changed and its `.sql` checked again, updates
-it. The tests are classes named for what the files are held to, and they run in random
+`.sql` with its `.rq`. The tests are classes named for what the files are held to, and they run in random
 order; the tests page takes the first paragraph of a top-level class's docstring as a heading, and nothing checks its
 wording.
 
