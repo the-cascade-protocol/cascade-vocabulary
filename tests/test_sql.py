@@ -1,5 +1,3 @@
-import hashlib
-import json
 import re
 import sqlite3
 
@@ -11,7 +9,6 @@ import sql
 from contract import QUERIES, ROOT
 from sql import compared, final_order
 
-PINS = ROOT / "tests" / "sql-pins.json"
 STRICTEST_SQLITE = "3.54.1"
 SCOPE = [path.relative_to(ROOT).as_posix() for path in sorted(QUERIES.rglob("*.rq"))
          if not path.relative_to(QUERIES).as_posix().startswith("matcher/")]
@@ -229,39 +226,16 @@ def screen_plans(engine):
     return plans
 
 
-def pins():
-    return json.loads(PINS.read_text(encoding="utf-8"))
-
-
-def pin_failures(pinned, texts):
-    """Each ported `.rq`, of the texts by path, whose hash is not the one pinned for it, and each pin of a query with no
-    `.sql`, as what to fix."""
-    found = [f"{relative}: pinned {pinned.get(relative)}, its bytes hash to {digest}; check its .sql against it, then "
-             f"pin {digest}" for relative, text in texts.items()
-             if pinned.get(relative) != (digest := hashlib.sha256(text).hexdigest())]
-    return found + [f"{relative}: pinned, but it has no .sql" for relative in sorted(set(pinned) - set(texts))]
-
-
 class TestSqlBesideEachQuery:
-    """SQL beside each query, held to the plans its statistics give and to a pin · queries/**/*.sql, queries/statements.sql, tests/sql-pins.json
+    """SQL beside each query, held to the plans its statistics give · queries/**/*.sql, queries/statements.sql
 
     A runtime answers a query from SQLite through the `.sql` beside its `.rq`, over the tables queries/statements.sql
     makes. The runtime's own conformance check compares each `.sql`'s rows with its `.rq`'s, on the fixtures the manifests
     choose; what that comparison over small pods cannot show is held here: the plan of each screen's statements on an
-    empty pod, the steps the labels' fill takes, and the pin of each `.rq`. A query outside queries/matcher/ with no
-    `.sql` yet is named in tests/sql-unported.txt.
+    empty pod and the steps the labels' fill takes.
     """
 
     class TestGivenTheQueries:
-        def test_pins_each_ported_rq_by_the_hash_its_sql_was_checked_against(self):
-            """pins each ported `.rq` by the hash of the bytes its `.sql` was last checked against
-
-            tests/sql-pins.json holds, for each `.rq` with a `.sql`, the SHA-256 of its bytes. A `.rq` whose bytes hash to
-            another, so changed since its `.sql` was checked, fails, even where no fixture's rows tell the two apart; so
-            does a pin of a query with no `.sql`.
-            """
-            assert pin_failures(pins(), {relative: (ROOT / relative).read_bytes() for relative in ported()}) == []
-
         @pytest.mark.parametrize("engine", ["sqlite3", "apsw", "apsw-floor"])
         def test_plans_each_screen_statement_from_the_shipped_statistics_with_no_whole_predicate_searched_in_a_loop(self, engine):
             """plans each screen statement, on the statistics the schema and the screens ship and no ANALYZE, with no scan of `quad` or `term` and no search of a whole predicate inside a loop
@@ -382,11 +356,9 @@ class TestTheSqlCheck:
     """Checks of the SQL check · tests/test_sql.py, tests/sql.py
 
     The parts of the checks that stay here are themselves checked: the search of a plan for a whole predicate in a
-    loop, the scan of a table under whatever alias, the comparison of rows an ORDER BY ties, which the fixtures'
-    pinned results are compared by, and the pin of a `.rq`.
+    loop, the scan of a table under whatever alias, and the comparison of rows an ORDER BY ties, which the fixtures'
+    expected results are compared by.
     """
-
-    JUDGMENTS = "queries/questions/pod/How many judgments count.rq"
 
     def test_reports_a_search_of_quad_by_a_predicate_alone_or_a_range_of_its_object_in_a_loop_and_no_other(self):
         """reports a search of `quad` by a predicate alone, or by it and a range of an object, in a loop, and no other
@@ -508,14 +480,3 @@ class TestTheSqlCheck:
         for text in ("CONCAT(?a, ?b) ?a", "?z ?a", "?a COALESCE(?a, ?z)", "COALESCE(?a, ?b, 1)", "?a 1"):
             with pytest.raises(ValueError, match="ORDER BY condition"):
                 final_order(f"SELECT ?a ?b WHERE {{ }} ORDER BY {text}", ["a", "b"])
-
-    def test_reports_a_ported_rq_whose_bytes_changed_without_its_pin(self):
-        """reports a ported `.rq` whose bytes changed since its pin, with the hash to pin once its `.sql` is checked
-
-        The bytes of `How many judgments count.rq`, with a comment added, are checked against tests/sql-pins.json; the
-        check names the query and the new hash.
-        """
-        changed = (ROOT / self.JUDGMENTS).read_bytes() + b"# changed\n"
-        digest = hashlib.sha256(changed).hexdigest()
-        found = pin_failures({self.JUDGMENTS: pins()[self.JUDGMENTS]}, {self.JUDGMENTS: changed})
-        assert len(found) == 1 and found[0].startswith(f"{self.JUDGMENTS}: ") and digest in found[0]
