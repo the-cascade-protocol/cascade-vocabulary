@@ -242,13 +242,19 @@ Feature: Priya Natarajan's pod
   Rule: P16. A file that is not well-formed is refused
     kestrel-harbor-health-summary-4.xml (E11) stops inside an element, as a download cut off does.
 
-    No example: A14's examples of a download that is not well-formed show it.
+    Example: the cut-off download is refused and writes nothing
+      When the pod is read as it stood after "E11"
+      Then that step is refused
+      And "E11" wrote no file
 
   Rule: P17. A CDA that is not a C-CDA is refused
     export_cda.xml (E10) is Apple's CDA of HealthKit samples, whose header claims no US Realm Header: no adapter of its
     media type accepts it.
 
-    No example: A14's examples of a downloaded CDA that is not a C-CDA show it.
+    Example: Apple's CDA of HealthKit samples is refused and writes nothing
+      When the pod is read as it stood after "E10"
+      Then that step is refused
+      And "E10" wrote no file
 
   Rule: She claims three profiles as hers
     J1 to J3 each claim the profile one source names for her: KHF-PAT, KHC-PAT and FFC-PAT.
