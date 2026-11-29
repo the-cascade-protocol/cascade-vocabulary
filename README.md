@@ -24,7 +24,7 @@ listed. The package a runtime loads:
   kinds its rules read, each kind's row shape and the code systems' IRI forms are in `cascade.ttl` and
   `cascade.shapes.ttl`.
 - [`conformance/`](conformance): the conformance kits, the scenarios every runtime must pass, each a story, its
-  scripted input and its right answers: [Alex Rivera's](conformance/alex-rivera), from FHIR, and
+  scripted input and the handles that name its records: [Alex Rivera's](conformance/alex-rivera), from FHIR, and
   [Priya Natarajan's](conformance/priya-natarajan), from FHIR and C-CDA together, with medications and lab results, and
   [Martin Okafor's](conformance/martin-okafor), one variant in two FHIR reports beside what ClinVar says of it. An
   example reads the tables its story holds as the matcher's queries do, so a kit may ask a published query by its file,

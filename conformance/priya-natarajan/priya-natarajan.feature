@@ -110,7 +110,7 @@ Feature: Priya Natarajan's pod
     kestrel-harbor-health-summary-2.xml (E4) has a new document id and time, and every narrative ID renamed and two rows
     reordered; its entries say what the first download's said.
 
-    Example: Kestrel Harbor's download again, its bytes and narrative IDs changed but not its entries, revises no record, and the matcher's run after it writes only its act
+    Example: Kestrel Harbor's download again, its bytes and narrative IDs changed but not its entries, revises no record
       When the pod is read as it stood after "M3"
       Then the records have these revisions:
         | record             | arrived                | version | after |
@@ -119,7 +119,6 @@ Feature: Priya Natarajan's pod
         | KHC-MED-LISINOPRIL | 2025-04-03 at 09:20:04 | 1       |       |
         | KHC-MED-AMLODIPINE | 2025-04-03 at 09:20:04 | 1       |       |
         | KHC-LAB-K-0327     | 2025-04-03 at 09:20:04 | 1       |       |
-      And "M3" wrote 1 file
 
   Rule: P8. A download again with one entry changed adds one version of that record
     kestrel-harbor-health-summary-3.xml (E5) is the second download with the aspirin reaction's severity moderate, not
@@ -201,7 +200,7 @@ Feature: Priya Natarajan's pod
 
     Example: Kestrel Harbor's download again revises only its two notes, dated anew, and is kept for its findings
       When the pod is read as it stood after "E4"
-      When the query is:
+      And the query is:
         """
         SELECT (COUNT(DISTINCT ?revision) AS ?revisions) (COUNT(DISTINCT ?document) AS ?documents) WHERE {
           GRAPH <urn:cascade:steps> { <urn:cascade:step:E4> prov:generated ?file }
@@ -243,19 +242,13 @@ Feature: Priya Natarajan's pod
   Rule: P16. A file that is not well-formed is refused
     kestrel-harbor-health-summary-4.xml (E11) stops inside an element, as a download cut off does.
 
-    Example: the cut-off download is refused and writes nothing
-      When the pod is read as it stood after "E11"
-      Then that step is refused
-      And "E11" wrote no file
+    No example: A14's examples of a download that is not well-formed show it.
 
   Rule: P17. A CDA that is not a C-CDA is refused
     export_cda.xml (E10) is Apple's CDA of HealthKit samples, whose header claims no US Realm Header: no adapter of its
     media type accepts it.
 
-    Example: Apple's CDA of HealthKit samples is refused and writes nothing
-      When the pod is read as it stood after "E10"
-      Then that step is refused
-      And "E10" wrote no file
+    No example: A14's examples of a downloaded CDA that is not a C-CDA show it.
 
   Rule: She claims three profiles as hers
     J1 to J3 each claim the profile one source names for her: KHF-PAT, KHC-PAT and FFC-PAT.

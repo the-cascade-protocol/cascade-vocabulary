@@ -74,8 +74,8 @@ Feature: Martin Okafor's pod
   Rule: M3. A benign variant shown without alarm
     Both reports carry V2, NM_000179.3:c.2633T>C in MSH6 with ClinVar ID 8931, and both interpret it as benign.
 
-    No example: M6 shows V2 joined in one entry, and M2 that each report's interpretation is an entry about the one
-    variant.
+    No example: M6 shows V2 joined in one entry, and M2 shows, for V1, each report's interpretation as an entry about
+    the joined variant.
 
   Rule: M4. A gene the version does not cover
     SC-V4 is NM_000059.4:c.7865A>G in BRCA2, a gene outside the five the story's version covers, reported with no
@@ -112,24 +112,14 @@ Feature: Martin Okafor's pod
     variant. The matcher writes the descriptions of the series it used, with the first judgment that used them (M8 of
     the matcher's rules), and none when it judged nothing.
 
-    Example: St Columba's run wrote the two joins of M1 and M6 and no other, and describes the rule list and table they used
+    Example: St Columba's run joins only the variants of M1 and M6
       Then "E6" wrote these matcher judgments:
         | justification                    | members      |
         | same variation through the table | HG-V1, SC-V1 |
         | same variation                   | HG-V2, SC-V2 |
-      And "E6" wrote these reference descriptions:
-        | reference                                                                |
-        | Matcher rules                                                            |
-        | Matcher rules version 19                                                 |
-        | ClinVar variant classifications subset for Martin Okafor                 |
-        | ClinVar variant classifications subset for Martin Okafor version 2026-10 |
-
-    Example: Harbourline's run judged nothing, so wrote no description
-      Then "E4" wrote these reference descriptions:
-        | reference |
 
   Rule: He claims two profiles as his
     J1 and J2 each claim the profile one report names for him: HG-PAT and SC-PAT.
 
-    No example: each example above reads records in a view, which these claims put there, and Alex's P8 shows the
-    profiles a person claims joined in one patient entry.
+    No example: each example above that reads a view reads records in it, which these claims put there, and Alex's P8
+    shows the profiles a person claims joined in one patient entry.

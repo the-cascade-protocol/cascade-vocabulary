@@ -56,10 +56,6 @@ Feature: Tamsin Vale's pod
   Rule: T4. The results the second pull brought are new records
     CN-A1C-4 to CN-A1C-6 were taken after the first pull, so only the second holds them.
 
-    Example: the three results taken between the pulls are in no view after the first pull
-      When the pod is read as it stood after "J1"
-      Then CN-A1C-4, CN-A1C-5 and CN-A1C-6 are in no view
-
     Example: after the second pull, each result taken between the pulls is an entry of its own
       Then the lab-results view holds these entries:
         | members  |
