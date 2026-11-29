@@ -21,14 +21,14 @@
     prov:wasGeneratedBy :import ;
     prov:generatedAtTime "2026-01-02T10:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T10:00:05Z"^^xsd:dateTime .
 
-[] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
+[] a oa:Annotation ; oa:hasBody cascade:SourcePlaceNotCarried ;
     oa:hasTarget [ oa:hasSource :first ;
                    oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;
                                     rdf:value "/note/0/authorString" ] ] ;
-    cascade:placeInSourceFormat "Annotation/authorString" ; cascade:occurrenceCount 1 .
+    cascade:placeInSourceSchema "Annotation/authorString" ; cascade:occurrenceCount 1 .
 
-[] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
+[] a oa:Annotation ; oa:hasBody cascade:SourcePlaceNotCarried ;
     oa:hasTarget [ oa:hasSource :second ;
                    oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;
                                     rdf:value "/reaction/0/note/0/authorString" ] ] ;
-    cascade:placeInSourceFormat "Annotation/authorString" ; cascade:occurrenceCount 3 .
+    cascade:placeInSourceSchema "Annotation/authorString" ; cascade:occurrenceCount 3 .

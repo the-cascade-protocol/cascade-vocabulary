@@ -4,6 +4,6 @@
 
 <ni:///sha-256;document-with-a-field-with-no-place> a prov:Entity .
 
-[] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
+[] a oa:Annotation ; oa:hasBody cascade:SourcePlaceNotCarried ;
     oa:hasTarget [ oa:hasSource <ni:///sha-256;document-with-a-field-with-no-place> ] ;
     cascade:occurrenceCount 2 .

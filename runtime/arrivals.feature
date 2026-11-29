@@ -159,8 +159,8 @@ Feature: Arrivals
     holds, reported an older state (A18), raised findings or brought no record at all (a lone Patient). A document
     whose bytes the pod already keeps is not brought again (A1).
     Its description also keeps each row the Bridge returned of what it held that its adapter does not carry, as a
-    cascade:SourceFieldNotCarried annotation, and none where the Bridge returned none; a document not brought again keeps
-    the rows of the conversion that made the pod's records.
+    cascade:SourcePlaceNotCarried annotation, and none where the Bridge returned none. A row's target selects the first
+    node at its place in the form N4 gives an arrival's selector.
 
     Example: a document that wrote no revision is kept, and the import that brought it is written
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -187,16 +187,15 @@ Feature: Arrivals
         | document                                                                                                    | storedFiles | usedByTheImport |
         | the document "no-source-version-again/apple_health_export/clinical-records/AllergyIntolerance-shellfish.json" | 1           | true            |
 
-    Example: a document keeps the two rows the Bridge returned for it, the documents it returned none for keep none, and its bytes brought again change neither
+    Example: a document keeps the two rows the Bridge returned for it, and the documents it returned none for keep none
       Given a new pod for Ada on 2026-01-01 at 09:00
-      And the export "first-export" is imported on 2026-01-02 at 10:00
-      When the export "same-bytes" is imported on 2026-01-03 at 10:00
+      When the export "first-export" is imported on 2026-01-02 at 10:00
       When the query is:
         """
         SELECT ?document ?place ?count ?first WHERE {
           GRAPH ?description {
             ?document a prov:Entity .
-            ?row oa:hasBody cascade:SourceFieldNotCarried ; cascade:placeInSourceFormat ?place ;
+            ?row oa:hasBody cascade:SourcePlaceNotCarried ; cascade:placeInSourceSchema ?place ;
                  cascade:occurrenceCount ?count ; oa:hasTarget ?target .
             ?target oa:hasSource ?document ; oa:hasSelector/rdf:value ?first .
           }

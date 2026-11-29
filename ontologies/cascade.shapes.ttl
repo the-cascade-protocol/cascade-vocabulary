@@ -1404,14 +1404,14 @@ cascade:DocumentScopeShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
-cascade:SourceFieldNotCarriedShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:placeInSourceFormat , cascade:occurrenceCount ;
+cascade:SourcePlaceNotCarriedShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:placeInSourceSchema , cascade:occurrenceCount ;
     sh:property [
-        sh:path cascade:placeInSourceFormat ;
+        sh:path cascade:placeInSourceSchema ;
         sh:datatype xsd:string ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "A field a document's adapter does not carry is kept with the one place it stands, a string."@en ;
+        sh:message "A place in a document its adapter does not carry is kept with the one place it stands, a string."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:occurrenceCount ;
@@ -1419,20 +1419,20 @@ cascade:SourceFieldNotCarriedShape a sh:NodeShape ;
         sh:minInclusive 1 ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "A field a document's adapter does not carry is kept with how many nodes stand at its place, one whole number of at least one."@en ;
+        sh:message "A place in a document its adapter does not carry is kept with how many nodes stand at its place, one whole number of at least one."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path oa:hasTarget ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "A field a document's adapter does not carry is kept with one target, the document at the first node at its place."@en ;
+        sh:message "A place in a document its adapter does not carry is kept with one target, the document at the first node at its place."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path ( oa:hasTarget oa:hasSource ) ;
         sh:nodeKind sh:IRI ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "A field a document's adapter does not carry is kept with a target that names its document, by its IRI."@en ;
+        sh:message "A place in a document its adapter does not carry is kept with a target that names its document, by its IRI."@en ;
         sh:severity sh:Violation
     ] .
 

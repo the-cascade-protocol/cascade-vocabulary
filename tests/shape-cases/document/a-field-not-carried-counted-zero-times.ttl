@@ -4,6 +4,6 @@
 
 <ni:///sha-256;document-with-a-field-counted-zero-times> a prov:Entity .
 
-[] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
+[] a oa:Annotation ; oa:hasBody cascade:SourcePlaceNotCarried ;
     oa:hasTarget [ oa:hasSource <ni:///sha-256;document-with-a-field-counted-zero-times> ] ;
-    cascade:placeInSourceFormat "AllergyIntolerance/onsetString" ; cascade:occurrenceCount 0 .
+    cascade:placeInSourceSchema "AllergyIntolerance/onsetString" ; cascade:occurrenceCount 0 .

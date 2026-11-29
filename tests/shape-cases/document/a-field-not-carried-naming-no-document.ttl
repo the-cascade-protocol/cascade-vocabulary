@@ -3,7 +3,7 @@
 @prefix oa: <http://www.w3.org/ns/oa#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 
-[] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
+[] a oa:Annotation ; oa:hasBody cascade:SourcePlaceNotCarried ;
     oa:hasTarget [ oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;
                                     rdf:value "/onsetString" ] ] ;
-    cascade:placeInSourceFormat "AllergyIntolerance/onsetString" ; cascade:occurrenceCount 1 .
+    cascade:placeInSourceSchema "AllergyIntolerance/onsetString" ; cascade:occurrenceCount 1 .
