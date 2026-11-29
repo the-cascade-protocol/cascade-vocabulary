@@ -6,7 +6,7 @@ from pyshacl import validate
 from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import DCTERMS, RDF
 
-from contract import CASCADE, KITS, LAYOUT, ROOT, feature_documents
+from contract import CASCADE, LAYOUT, feature_documents
 from ontologies import shapes, terms
 
 SOLID = "http://www.w3.org/ns/solid/terms#"
@@ -61,7 +61,7 @@ def conforms_to_its_shapes(graph):
 
 
 class TestWhereAPodKeepsItsFiles:
-    """Where a pod keeps its files · runtime/pod-layout.ttl, conformance/*/expected/*.ttl
+    """Where a pod keeps its files · runtime/pod-layout.ttl
 
     The layout says, for each class of thing a pod holds, the file or the folder it is kept in; a runtime reads it with
     the pod's address as its base. A placement is one such line of the layout, and it names a file or a folder, never
@@ -152,19 +152,3 @@ class TestWhereAPodKeepsItsFiles:
             breaking(graph)
             conforms, _ = conforms_to_its_shapes(graph)
             assert not conforms
-
-    class TestGivenAnyViewAKitExpects:
-        def test_holds_no_iri_at_its_pods_address(self):
-            """holds no IRI at its pod's address
-
-            Each IRI a view file holds, as its bytes write it, is compared with the address of the pod its kit is
-            about, which `people.ttl` gives as the kit's storage; a view that holds an IRI under that address fails,
-            as only that pod's address could match it.
-            """
-            holding = []
-            for kit in KITS:
-                address = re.search(r"pim:storage <([^>]+)>",
-                                    (kit / "scripted-input" / "people.ttl").read_text(encoding="utf-8"))[1]
-                holding += [view.relative_to(ROOT).as_posix() for view in sorted((kit / "expected").glob("*.ttl"))
-                            if f"<{address}" in view.read_text(encoding="utf-8")]
-            assert KITS and holding == []

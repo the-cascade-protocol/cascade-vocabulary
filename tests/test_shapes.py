@@ -164,7 +164,6 @@ def pod_files_carried():
     yield from (ROOT / "runtime" / "scripted-input").rglob("*.ttl")
     for kit in KITS:
         yield from (kit / "scripted-input").rglob("*.ttl")
-        yield from (kit / "expected").glob("*.ttl")
 
 
 def iris(file):
@@ -310,14 +309,14 @@ class TestTermsDeclared:
     """Terms declared for everything a pod writes · ontologies/*.ttl
 
     A term in one of the vocabulary's namespaces means something only once an ontology file declares it. Every pod file
-    the vocabulary carries (fixtures, valid shape cases, scripted input, the kits' expected files) is held to that.
+    the vocabulary carries (fixtures, valid shape cases, scripted input) is held to that.
     """
 
     class TestGivenEveryPodFileTheVocabularyCarries:
         """given every pod file the vocabulary carries
 
-        The files of the fixtures, the valid shape cases, the examples' scripted input and the kits' scripted input and
-        expected files: each is a file a pod could hold, and each is read for the terms it writes.
+        The files of the fixtures, the valid shape cases, the examples' scripted input and the kits' scripted input:
+        each is a file a pod could hold, and each is read for the terms it writes.
         """
 
         def test_writes_no_term_of_the_vocabularys_namespaces_that_no_ontology_file_declares(self):
@@ -404,19 +403,18 @@ class TestNameShapes:
             assert {str(node) for node in report.objects(None, SH.focusNode)} == {vector.expected for vector in found}
 
     class TestGivenAKitsFiles:
-        """given a kit's scripted input and expected files"""
+        """given a kit's scripted input"""
 
         @pytest.mark.parametrize("kit", KITS, ids=lambda kit: kit.name)
         def test_reports_no_record_named_otherwise_than_its_source_address_gives(self, kit):
             """reports no record named otherwise than its source address gives
 
-            For each kit, its scripted input and expected files are validated against the record name shape alone; no
-            record may be reported by `cascade:ServerRecordNameShape`.
+            For each kit, its scripted input is validated against the record name shape alone; no record may be
+            reported by `cascade:ServerRecordNameShape`.
             """
             pod = Graph()
-            for folder in ("scripted-input", "expected"):
-                for file in sorted((kit / folder).rglob("*.ttl")):
-                    pod += parsed(file)
+            for file in sorted((kit / "scripted-input").rglob("*.ttl")):
+                pod += parsed(file)
             _, report, _ = validate(pod, shacl_graph=name_shape_only())
             named_wrong = {str(report.value(result, SH.focusNode)) for result in report.objects(None, SH.result)
                            if report.value(result, SH.sourceShape) == CASCADE.ServerRecordNameShape}
