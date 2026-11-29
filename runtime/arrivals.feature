@@ -10,8 +10,7 @@ Feature: Arrivals
   a backup, and pulls on a clock that ran behind.
 
   Rule: A1. A document whose bytes the pod already keeps brings nothing new
-    It is not converted, and nothing is written. The example saves no Bridge output for it, so a runtime that converted
-    it would have none.
+    It is not converted, and nothing is written.
 
     Example: an export bringing a document the pod already keeps writes nothing
       Given a new pod for Ada on 2026-01-01 at 09:00

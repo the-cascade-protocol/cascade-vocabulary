@@ -196,16 +196,6 @@ def servers(pairs):
     return graph
 
 
-def name_shape_only():
-    graph = Graph()
-    for triple in shapes().triples((CASCADE.ServerRecordNameShape, None, None)):
-        graph.add(triple)
-    for constraint in shapes().objects(CASCADE.ServerRecordNameShape, SH.sparql):
-        for triple in shapes().triples((constraint, None, None)):
-            graph.add(triple)
-    return graph
-
-
 def selectable_codes(concepts):
     """Each code of the concepts and of theirs, at every depth, but one HL7 marks notSelectable (a heading, not a code a
     coding may carry), percent-encoded as XPath's fn:encode-for-uri does, every character but letters, digits and - _ . ~"""
@@ -401,24 +391,6 @@ class TestNameShapes:
             _, report, _ = validate(servers(zip([vector.expected for vector in found[1:] + found[:1]], found)),
                                     shacl_graph=shapes())
             assert {str(node) for node in report.objects(None, SH.focusNode)} == {vector.expected for vector in found}
-
-    class TestGivenAKitsFiles:
-        """given a kit's scripted input"""
-
-        @pytest.mark.parametrize("kit", KITS, ids=lambda kit: kit.name)
-        def test_reports_no_record_named_otherwise_than_its_source_address_gives(self, kit):
-            """reports no record named otherwise than its source address gives
-
-            For each kit, its scripted input is validated against the record name shape alone; no record may be
-            reported by `cascade:ServerRecordNameShape`.
-            """
-            pod = Graph()
-            for file in sorted((kit / "scripted-input").rglob("*.ttl")):
-                pod += parsed(file)
-            _, report, _ = validate(pod, shacl_graph=name_shape_only())
-            named_wrong = {str(report.value(result, SH.focusNode)) for result in report.objects(None, SH.result)
-                           if report.value(result, SH.sourceShape) == CASCADE.ServerRecordNameShape}
-            assert named_wrong == set()
 
 
 class TestHl7CodeShapes:

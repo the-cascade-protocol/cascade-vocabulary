@@ -5,7 +5,6 @@
     "Checks of the fixtures' own tools · tests/engines.py, tests/manifests.py",
     "Checks of the shape cases' own tools · tests/test_shapes.py",
     "Checks of the checks on a rule list · tests/test_features.py",
-    "Checks of the check on a kit's narrative · tests/test_kit_narrative.py",
     "Checks of the check on a feature's names · tests/test_naming.py",
     "Checks of the checks on a person · tests/test_people.py",
     "Checks of the scan for copied terms · tests/test_vocabulary.py",

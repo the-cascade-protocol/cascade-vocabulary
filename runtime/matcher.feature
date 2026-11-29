@@ -1292,7 +1292,7 @@ Feature: The matcher's procedure
     of one document, FHIR's DocumentReference.masterIdentifier and a C-CDA document's ClinicalDocument/id, typed by its
     system as R18 reads an identifier, whatever their types and texts and from any sources: an unstructured document
     imported as C-CDA and pulled as a DocumentReference to it is one note. A plain string, an identifier with no system,
-    joins nothing. Its example comes with the adapters' next regeneration, which writes the term.
+    joins nothing. Its example comes once an adapter writes the term.
 
     Background:
       Given a new pod for Gus on 2026-11-01 at 09:00
