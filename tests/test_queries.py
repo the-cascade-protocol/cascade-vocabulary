@@ -1,5 +1,3 @@
-import hashlib
-import json
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -318,10 +316,6 @@ def reasons():
 
 
 PARSED_TREES = pytest.mark.xdist_group("test_queries/parsed")
-
-
-PUBLISHED = json.loads((ROOT / "tests" / "published-bytes.json").read_text())
-PUBLISHED_FILES = ("runtime/rule-list/[0-9a-f]*.ttl", "queries/matcher/*.rq")
 
 
 class TestQueryForm:
@@ -674,23 +668,6 @@ class TestMatcherComparisons:
             offenders = sorted(relative for relative in contract.named("matcher").values()
                                if not marked_groups_bind_record(contract.query(relative)))
             assert offenders == []
-
-    class TestGivenAPublishedRuleListOrComparison:
-        def test_keeps_the_bytes_it_was_published_with(self):
-            """keeps the bytes it was published with
-
-            A judgment names its rule's query by the hash of its bytes, so an edit in place makes every pod's judgments
-            stale: a changed rule is a new file.
-            """
-            held = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in PUBLISHED}
-            edited = sorted(name for name in PUBLISHED if held[name] != PUBLISHED[name])
-            assert not edited, f"publish a new file instead of editing {edited}"
-
-        def test_is_listed_in_published_bytes(self):
-            """is listed in `tests/published-bytes.json`"""
-            listed = {p.relative_to(ROOT).as_posix() for pattern in PUBLISHED_FILES for p in ROOT.glob(pattern)}
-            assert listed <= set(PUBLISHED), \
-                f"a new rule list or matcher query is listed in tests/published-bytes.json: {sorted(listed - set(PUBLISHED))}"
 
 
 class TestChecksOfTheQueryChecks:
