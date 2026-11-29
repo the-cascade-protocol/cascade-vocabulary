@@ -1,7 +1,9 @@
 # cascade-vocabulary
 
 The contract a Cascade pod is built and read by. It holds no code that builds a pod, and nothing generated.
-[`ro-crate-metadata.json`](ro-crate-metadata.json) lists the package a runtime loads:
+[`ro-crate-metadata.json`](ro-crate-metadata.json) has an entry for a file a runtime finds by its role (a derivation's
+position, a question's columns) and for a file copied from elsewhere, with its source and licence; no other file is
+listed. The package a runtime loads:
 
 - [`ontologies/`](ontologies): the terms and shapes a
   [Cascade Bridge Adapter](https://github.com/the-cascade-protocol/cascade-bridge-spec)'s output and a pod are read against, every

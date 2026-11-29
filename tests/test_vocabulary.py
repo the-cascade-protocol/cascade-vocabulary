@@ -76,15 +76,6 @@ def copied_terms_named_in(text):
     return named
 
 
-FORMATS = {
-    ".feature": "text/x-gherkin",
-    ".json": "application/json",
-    ".md": "text/markdown",
-    ".rq": "application/sparql-query",
-    ".ttl": "text/turtle",
-    ".txt": "text/plain",
-    ".xml": "application/xml",
-}
 DECLARES_A_PREDICATE = (
     RDF.Property,
     OWL.DatatypeProperty,
@@ -191,15 +182,6 @@ def reaches_every_domain(graph, subject_class, predicate):
 
 def crate():
     return contract.crate_entities()
-
-
-def parts(entities, dataset):
-    """Each file a dataset has as a part, or as a part of a dataset that is one of its parts."""
-    found = {}
-    for part in entities[dataset]["hasPart"]:
-        entity = entities[part["@id"]]
-        found |= parts(entities, part["@id"]) if entity["@type"] == "Dataset" else {part["@id"]: entity["encodingFormat"]}
-    return found
 
 
 def references(value):
@@ -623,35 +605,25 @@ class TestProv:
 class TestRootCrate:
     """The root crate · ro-crate-metadata.json
 
-    The root crate is the list of the vocabulary's files that a tool reads to find them, each with its format.
+    The root crate has an entry for a file a tool finds by its role, such as a derivation's position or a question's
+    columns, and for a file copied from elsewhere, with its source and licence. No other file is listed.
     """
 
     class TestGivenTheRootCrate:
-        def test_lists_every_file_and_no_other(self):
-            """lists every ontology, query, runtime, conformance and people file with its format, and no other
-
-            The files the crate lists as parts, with their `encodingFormat`, are compared with the files on disk under
-            `ontologies/`, `queries/`, `runtime/`, `conformance/` and `people/`, each with the format its suffix gives; a
-            file on one side only, or in another format, fails.
-            """
-            files = (sorted(ROOT.glob("ontologies/**/*.ttl")) + sorted(QUERIES.rglob("*.rq"))
-                     + sorted(path for folder in ("runtime", "conformance", "people") for path in (ROOT / folder).rglob("*")
-                              if path.is_file()))
-            assert parts(crate(), "./") == {path.relative_to(ROOT).as_posix(): FORMATS[path.suffix] for path in files}
-
         def test_names_every_file_by_an_id_a_json_ld_reader_keeps_with_its_table_schema(self):
             """names every file by an id a JSON-LD reader keeps, and gives each question its table schema there
 
-            The crate is read as JSON-LD, each `@id` as written and none re-encoded. The files the crate lists as parts are
+            The crate is read as JSON-LD, each `@id` as written and none re-encoded. The files the crate describes are
             exactly the files that have an `encodingFormat` in what the reader gives, and each file whose entry has a
             `csvw:tableSchema` has one there. An `@id` that is not an IRI, such as a path with a space, is dropped by the
             reader and fails.
             """
             graph = contract.crate_graph()
             read = {contract.crate_path(file) for file in graph.subjects(URIRef("https://schema.org/encodingFormat"))}
+            described = {path for path, entity in crate().items() if "encodingFormat" in entity}
             declared = {path for path, entity in crate().items() if "csvw:tableSchema" in entity}
             schemas = {contract.crate_path(file) for file in graph.subjects(URIRef("http://www.w3.org/ns/csvw#tableSchema"))}
-            assert read == set(parts(crate(), "./"))
+            assert read == described
             assert declared and schemas == declared
 
         def test_decodes_only_the_ids_that_are_paths(self):
