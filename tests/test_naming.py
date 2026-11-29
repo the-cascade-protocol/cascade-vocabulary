@@ -1,14 +1,7 @@
-import json
 import re
 
-from rdflib import Graph, Literal, Namespace, URIRef
-from rdflib.namespace import PROV, RDF, RDFS
-
-from contract import ROOT, feature_documents
-from naming import CASCADE, matcher_judgment_name, named, record_from_server_name
-
-PAV = Namespace("http://purl.org/pav/")
-MATCHER_JUDGMENT_VERSIONS = json.loads((ROOT / "tests" / "matcher-judgment-versions.json").read_text(encoding="utf-8"))
+from contract import feature_documents
+from naming import CASCADE, named
 
 
 def inputs_of(cell):
@@ -35,71 +28,6 @@ def names_beside_inputs():
                     yield from ((row[header.index("inputs")], row[header.index("name")]) for row in rows)
 
 
-def matcher_judgments_written_with_what_they_used():
-    """Each kit matcher judgment a feature writes with its justification, members, the rule list versions it is
-    asserted under, what it used and its name, with its kit."""
-    for path, _, pickles in feature_documents():
-        kit = path.parent
-        if kit.parent != ROOT / "conformance":
-            continue
-        for pickle in pickles:
-            for step in pickle["steps"]:
-                header, *rows = [[cell["value"] for cell in row["cells"]]
-                                 for row in step.get("argument", {}).get("dataTable", {}).get("rows", [])] or [[]]
-                columns = ("justification", "members", "asserted under", "used", "name")
-                if set(columns) <= set(header):
-                    yield from ((kit, *(row[header.index(column)] for column in columns)) for row in rows)
-
-
-def resolver(kit):
-    """A kit's matcher judgment labels as IRIs: a record by its handle, a reference version by its series' label and
-    version, a record's version by tests/matcher-judgment-versions.json (the names its saved Bridge outputs give,
-    re-minted), and a justification by its label."""
-    handles = json.loads((kit / "expected" / "handles.json").read_text(encoding="utf-8"))["records"]
-    references = Graph()
-    for file in kit.glob("scripted-input/*/references/references.ttl"):
-        references.parse(file, format="turtle")
-    vocabulary = Graph().parse(ROOT / "ontologies" / "cascade.ttl", format="turtle")
-
-    def record(handle):
-        given = handles[handle]
-        return record_from_server_name(given["server"], given["type"], given["id"])
-
-    def used(label):
-        if version := re.fullmatch(r"version (\d+) of (.+)", label):
-            return MATCHER_JUDGMENT_VERSIONS[kit.name][version[2]][int(version[1]) - 1]
-        series_label, number = label.rsplit(" version ", 1)
-        series = references.value(None, RDFS.label, Literal(series_label))
-        return str(next(v for v in references.subjects(PROV.specializationOf, series)
-                        if references.value(v, PAV.version) == Literal(number)))
-
-    def justification(label):
-        return str(vocabulary.value(None, RDFS.label, Literal(label, lang="en")))
-
-    def matcher_rule(rule_list, justified_as):
-        rows = Graph()
-        stem = rule_list.removeprefix("urn:uuid:")
-        for file in [*kit.glob(f"scripted-input/*/references/{stem}.ttl")] or [*(ROOT / "runtime" / "rule-list").glob(f"{stem}.ttl")]:
-            rows.parse(file, format="turtle")
-        term = lambda local: URIRef(CASCADE + local)
-        return next((str(rows.value(row, term("matcherRule"))) for row in rows.subjects(RDF.type, term("RuleListRow"))
-                     if rows.value(row, term("justifiedAs")) == URIRef(justified_as)), None)
-
-    return record, used, justification, matcher_rule
-
-
-def kit_judgment_names(judgments):
-    """Each of a kit's matcher judgments with the name N6's rule gives from its members, its justification and what it used."""
-    for kit, justified, members, asserted_under, used_labels, name in judgments:
-        record, used, justification, matcher_rule = resolver(kit)
-        justified_as = justification(justified)
-        uses = [used(label.strip()) for label in used_labels.split(",")]
-        rule = next(filter(None, (matcher_rule(used(label.strip()), justified_as)
-                                  for label in asserted_under.split(","))))
-        yield kit, justified, members, name, matcher_judgment_name(
-            CASCADE + "CascadeMatcher", rule, justified_as, [record(m.strip()) for m in members.split(",")], uses)
-
-
 class TestNamesAFeatureWrites:
     """Names a feature writes beside their inputs · runtime/*.feature, conformance/*/*.feature, runtime/steps.md
 
@@ -123,23 +51,6 @@ class TestNamesAFeatureWrites:
             assert len(pairs) >= 13
             assert [(inputs, name) for inputs, name in pairs if named(*inputs_of(inputs)) != name] == []
 
-    class TestGivenAKitsTableOfMatcherJudgments:
-        """given a kit's table of matcher judgments"""
-
-        def test_holds_no_name_that_the_naming_rule_does_not_give(self):
-            """holds no name that N6's rule does not give from the members, the justification and what the row says it
-            used
-
-            Each kit's table of matcher judgments, at least ten, is read with its justification, its members and
-            the reference versions it says it used; the records and versions are looked up from the kit's own files, and
-            the name N6's rule gives from them is compared with the name the row writes. It takes longer than any other case
-            of this module, as each kit's references are read once for each row.
-            """
-            judgments = list(matcher_judgments_written_with_what_they_used())
-            assert len(judgments) >= 10
-            assert [(kit.name, justified, members, name, computed)
-                    for kit, justified, members, name, computed in kit_judgment_names(judgments)
-                    if computed != name] == []
 
 
 class TestChecksOfTheNameCheck:

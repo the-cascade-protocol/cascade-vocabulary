@@ -11,9 +11,9 @@ Feature: The conformance kit
   kit; Priya's, Martin's and Tamsin's are alike.
 
   - alex-rivera.feature is her story, the Background every example replays: each of Alex's judgments is a step of its
-    own, and each matcher run a step with its time. Under it, each planted case of P1 to P25 that it shows is a rule,
-    and each example under it is one thing that happens in it, reading the pod at the smallest set of steps and lenses
-    at which it can fail for its own reason. A runtime
+    own, and each matcher run a step with its time. Under it, each planted case P1 to P25 is a rule, and each example
+    under it is one thing that happens in it, reading the pod at the smallest set of steps and lenses at which it can
+    fail for its own reason. A runtime
     runs them on its one SPARQL engine; whether two engines agree is the vocabulary's own check, made over the fixtures
     of its queries.
   - scripted-input/alex/ holds what the steps name. A kit either saves the Bridge output of every import step, in a

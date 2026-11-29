@@ -5,12 +5,11 @@ Feature: Alex Rivera's pod
   judgments apart from a matcher's, and carries on when a hospital moves to a new server.
 
   The scenario every runtime must pass, https://github.com/the-cascade-protocol/cascade-vocabulary/issues/4: Alex's story,
-  and under each planted case what happens in it, each example one thing, named by what happened. Each example reads
-  the pod at the smallest set of steps and lenses at which it can fail for its own reason, and names only the records
-  it is about. P2 and P23 have no example here, since P6's and P17's show what they would, nor P14, which is rule
-  M7's. A record, a profile and a person's judgment are named by the handle expected/handles.json gives it. The
-  scenario's events E8 and E14 are Alex's judgments J8 to J10 and J19 to J24, and the story names those steps by the
-  judgments.
+  and under each of the planted cases P1 to P25 what happens in it, each example one thing, named by what happened.
+  Each example reads the pod at the smallest set of steps and lenses at which it can fail for its own reason, and names
+  only the records it is about. A record, a profile and a person's judgment are named by the handle
+  expected/handles.json gives it. The scenario's events E8 and E14 are Alex's judgments J8 to J10 and J19 to J24, and
+  the story names those steps by the judgments.
 
   Background: Alex's story
     Given a new pod for Alex on 2026-09-01 at 09:55 (E1)
@@ -60,6 +59,16 @@ Feature: Alex Rivera's pod
       Then the allergies view holds these entries:
         | members                              |
         | H1-ALG-PCN, H2O-ALG-PCN, H2F-ALG-PCN |
+
+  Rule: P2. A record revised between two exports
+    H1-ALG-LATEX and H1-ALG-SULFA, E2 then E6: a new version and a revision after the first; the new version current.
+
+    Example: the sulfa allergy, revised between two exports, gets a second version after its first
+      When the pod is read as it stood after "M7"
+      Then H1-ALG-SULFA has these revisions:
+        | arrived                | version | reaction manifestation text | after                  |
+        | 2026-09-01 at 10:00:04 | 1       | Rash                        |                        |
+        | 2026-11-20 at 09:00:04 | 2       | Itching, Rash               | 2026-09-01 at 10:00:04 |
 
   Rule: P3. A condition resolved
     H1-CON-BRONCH, E6: its second version is resolved and current, and its entry shows it resolved.
@@ -211,6 +220,13 @@ Feature: Alex Rivera's pod
         | status      | active         |
         | status from | H2F-CON-ASTHMA |
 
+  Rule: P14. A matcher recheck when no reference table has been replaced writes nothing
+    M2 rechecks every Same that used a reference version. No table of Alex's is replaced in her story, so it writes
+    nothing.
+
+    Example: the matcher's recheck, with no table replaced, writes nothing
+      Then "M2" wrote no file
+
   Rule: P15. A judgment made against versions that later change
     J3 used H1-ALG-SULFA's first version, and its second arrives at E6: J3 still counts and is listed for review, until
     J9, Alex's Same over the same two records, naming the documents she was shown them from, answers it at E8.
@@ -334,6 +350,14 @@ Feature: Alex Rivera's pod
         | field       | value         |
         | status      | resolved      |
         | status from | H1-CON-BRONCH |
+
+  Rule: P23. An unchanged record arriving again is not received again
+    H1-ALG-PCN is in x-e4, x-e6, x-e10, x-e12 and x-e15: most recently received still dates it from E2.
+
+    Example: penicillin, unchanged in every later export, keeps its one revision, from the first
+      Then H1-ALG-PCN has these revisions:
+        | arrived                | version | after |
+        | 2026-09-01 at 10:00:04 | 1       |       |
 
   Rule: P24. The wrong patient: a family member's records imported as Alex's
     Sam's proxy account is in x-e10; J22 (E10) claims his profile, and J23 retracts J22 (E14). From E10 to E13 H1P-PAT
