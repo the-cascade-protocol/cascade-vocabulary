@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-document-with-nothing-uncarried-beside-one-with-a-field-not-carried" ;
+  rdfs:comment "One export brought two allergy documents and states where neither was retrieved from: the Bridge returned one row for the peanut's, its recorder, and none for the latex's." ;
+  mf:entries (
+    <#what-each-document-holds-that-was-not-carried>
+  ) .
+
+<#what-each-document-holds-that-was-not-carried> a mf:QueryEvaluationTest ;
+  mf:name "what-each-document-holds-that-was-not-carried" ;
+  rdfs:comment "The peanut's document has its one row, with no place it was retrieved from; the latex's document has none." ;
+  mf:action [ qt:query <../../../queries/questions/pod/What%20each%20document%20holds%20that%20was%20not%20carried.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-each-document-holds-that-was-not-carried.tsv> .

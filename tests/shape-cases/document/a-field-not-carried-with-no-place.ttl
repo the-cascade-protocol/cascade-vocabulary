@@ -1,0 +1,9 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<ni:///sha-256;allergy-document> a prov:Entity .
+
+[] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
+    oa:hasTarget [ oa:hasSource <ni:///sha-256;allergy-document> ] ;
+    cascade:occurrenceCount 2 .

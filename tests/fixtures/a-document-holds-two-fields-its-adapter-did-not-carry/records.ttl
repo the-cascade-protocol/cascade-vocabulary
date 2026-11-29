@@ -1,0 +1,27 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:import a prov:Activity, cascade:DocumentImport ; rdfs:label "FHIR pull" ; prov:used :allergy ;
+    prov:startedAtTime "2026-01-02T10:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:hadPlan [ a prov:Plan ; rdfs:label "fhir-r4" ; pav:version "0.1.0" ] ] .
+
+:allergy a prov:Entity ; pav:retrievedFrom <https://fhir.example/r4/AllergyIntolerance/peanut> .
+
+[] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
+    oa:hasTarget [ oa:hasSource :allergy ;
+                   oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;
+                                    rdf:value "/onsetString" ] ] ;
+    cascade:placeInSourceFormat "AllergyIntolerance/onsetString" ; cascade:occurrenceCount 1 .
+
+[] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
+    oa:hasTarget [ oa:hasSource :allergy ;
+                   oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;
+                                    rdf:value "/reaction/0/note/0/authorString" ] ] ;
+    cascade:placeInSourceFormat "Annotation/authorString" ; cascade:occurrenceCount 2 .
