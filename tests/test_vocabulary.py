@@ -685,25 +685,19 @@ class TestChecksOfTheScanForCopiedTerms:
     class TestCopiedTermsNamedIn:
         """`copied_terms_named_in()`"""
 
-        @pytest.mark.parametrize("text, term", [
-            pytest.param("PREFIX anno: <http://www.w3.org/ns/oa#>\nSELECT * { ?x anno:Bogus ?y }", OA.Bogus,
-                         id="by a prefix a query binds"),
-        ])
-        def test_finds_a_term_named(self, text, term):
-            """finds a term named
+        def test_finds_a_term_named_by_a_prefix_a_query_binds(self):
+            """finds a term named by a prefix a query binds
 
-            Given a text that names an invented term of a copied vocabulary in the way the case says, the scan returns a set
+            Given a text that names an invented term of a copied vocabulary by a prefix it binds, the scan returns a set
             that holds that term's IRI.
             """
-            assert term in copied_terms_named_in(text)
+            text = "PREFIX anno: <http://www.w3.org/ns/oa#>\nSELECT * { ?x anno:Bogus ?y }"
+            assert OA.Bogus in copied_terms_named_in(text)
 
-        @pytest.mark.parametrize("text", [
-            pytest.param("PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>\nSELECT * { ?x cascade:bogus ?y . ?x rdf:type ?z }",
-                         id="cascade's own terms and RDF's"),
-        ])
-        def test_returns_nothing_for(self, text):
-            """returns nothing for
+        def test_returns_nothing_for_cascades_own_terms_and_rdfs(self):
+            """returns nothing for cascade's own terms and RDF's
 
             Given a text whose terms are cascade's and RDF's, the scan returns an empty set.
             """
+            text = "PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>\nSELECT * { ?x cascade:bogus ?y . ?x rdf:type ?z }"
             assert copied_terms_named_in(text) == set()

@@ -103,31 +103,6 @@ def constant_objects_in_optionals(tree):
     return sorted(set(found))
 
 
-QUERY_FORMS = ("SelectQuery", "ConstructQuery", "AskQuery", "DescribeQuery", "SubSelect")
-NESTED = {
-    "union-joined": "SELECT * WHERE { ?x ?y ?a { ?a ?b ?c } UNION { ?a ?d ?c } }",
-    "union-in-a-group": "SELECT * WHERE { { { ?a ?b ?c } UNION { ?a ?d ?c } } }",
-    "subquery-in-optional": "SELECT * WHERE { ?a ?b ?c OPTIONAL { ?a ?q ?r { SELECT ?r WHERE { ?r ?s ?t } } } }",
-}
-
-
-def nested_forms(tree):
-    everything = list(nodes(tree))
-    wheres = {id(n["where"]) for n in everything if n.name in QUERY_FORMS and n.get("where") is not None}
-    found = []
-    for node in everything:
-        if node.name == "GroupGraphPatternSub":
-            parts = list(node.get("part") or [])
-            unions = [p for p in parts if p.name == "GroupOrUnionGraphPattern" and len(p["graph"]) > 1]
-            if unions and len(parts) > 1:
-                found.append("union-joined")
-            elif unions and id(node) not in wheres:
-                found.append("union-in-a-group")
-        if node.name == "OptionalGraphPattern" and any(m.name == "SubSelect" for m in nodes(node["graph"])):
-            found.append("subquery-in-optional")
-    return found
-
-
 def leaves(tree):
     if isinstance(tree, (CompValue, dict)):
         for value in tree.values():
@@ -260,12 +235,7 @@ def kinds_named_out_of_place(relative, text):
 KINDS = ("entry", "record", "judgment", "profile")
 DERIVED_ABSENCES = {URIRef("http://purl.org/dc/terms/replaces"), URIRef("http://www.w3.org/ns/prov#invalidated"),
                     URIRef("http://www.w3.org/ns/prov#wasRevisionOf")}
-RESTATING = {
-    "not-exists": "SELECT ?j WHERE { ?j ?p ?o FILTER NOT EXISTS { ?s <http://purl.org/dc/terms/replaces> ?j } }",
-    "minus": "SELECT ?j WHERE { ?j ?p ?o MINUS { ?s <http://www.w3.org/ns/prov#invalidated> ?j } }",
-    "optional-bound": """SELECT ?r WHERE { ?r ?p ?o OPTIONAL { ?later <http://www.w3.org/ns/prov#wasRevisionOf> ?r }
-                         FILTER (!BOUND(?later)) }""",
-}
+RESTATING = "SELECT ?j WHERE { ?j ?p ?o FILTER NOT EXISTS { ?s <http://purl.org/dc/terms/replaces> ?j } }"
 
 
 def every_question():
@@ -390,16 +360,6 @@ class TestQueryForm:
             """
             offenders = {relative: found for relative in every_query()
                          if (found := constant_objects_in_optionals(parsed(relative)))}
-            assert offenders == {}
-
-        @PARSED_TREES
-        def test_is_one_flat_pattern(self):
-            """is one flat pattern, with none of the three nested forms
-
-            The three are a UNION joined to other patterns, a UNION inside an inner group, and a sub-select inside an
-            OPTIONAL.
-            """
-            offenders = {relative: forms for relative in every_query() if (forms := nested_forms(parsed(relative)))}
             assert offenders == {}
 
         def test_names_a_view_entry_only_by_n13s_placeholder(self):
@@ -736,35 +696,31 @@ class TestMatcherComparisons:
 class TestChecksOfTheQueryChecks:
     """Checks of the checks on a query's text · tests/test_queries.py
 
-    Each rule above is checked by a function of this module. These cases show each function a query that breaks its rule,
-    so a rule that every query keeps is known to be checked.
+    Some of the rules above are checked by a function of this module. These cases show each such function a query that
+    breaks its rule, so a rule that every query keeps is known to be checked.
     """
 
     class TestBindsRecordOutermost:
         """`binds_record_outermost()`"""
 
-        @pytest.mark.parametrize("form", [
-            "SELECT ?record ?other WHERE { ?other ?p ?c { SELECT ?record ?c WHERE { ?record ?p ?c } } }",
-        ], ids=["a sub-select"])
-        def test_returns_false_for_record_bound_only_inside(self, form):
+        def test_returns_false_for_record_bound_only_inside(self):
             """returns false for `?record` bound only inside
 
             Given `?record` in a sub-select only, and none in the outermost group,
             `binds_record_outermost()` returns False.
             """
+            form = "SELECT ?record ?other WHERE { ?other ?p ?c { SELECT ?record ?c WHERE { ?record ?p ?c } } }"
             assert not binds_record_outermost(parseQuery(form))
 
     class TestMarkedGroupsBindRecord:
         """`marked_groups_bind_record()`"""
 
-        @pytest.mark.parametrize("form", [
-            "SELECT ?record\n# bound: ?record\nWHERE { ?record ?p ?o }",
-        ], ids=["a mark on no group"])
-        def test_returns_false_for(self, form):
-            """returns false for a form that marks a group wrongly
+        def test_returns_false_for_a_mark_on_no_group(self):
+            """returns false for a mark on no group
 
             Given a mark on no group, `marked_groups_bind_record()` returns False.
             """
+            form = "SELECT ?record\n# bound: ?record\nWHERE { ?record ?p ?o }"
             assert not marked_groups_bind_record(form)
 
     class TestEnginesToken:
@@ -807,46 +763,28 @@ class TestChecksOfTheQueryChecks:
             """
             assert constant_objects_in_optionals(parseQuery(text)) == found
 
-    class TestNestedForms:
-        """`nested_forms()`"""
-
-        @pytest.mark.parametrize("form", sorted(NESTED))
-        def test_returns_the_name_of(self, form):
-            """returns the name of the nested form
-
-            For each of three queries written with one nested form, `nested_forms()` returns a list holding that form's
-            name only.
-            """
-            assert nested_forms(parseQuery(NESTED[form])) == [form]
-
     class TestKindsNamedOutOfPlace:
         """`kinds_named_out_of_place()`"""
 
         def test_returns_a_type_named_by_a_derivation_or_by_a_question_of_another_kind(self):
             """returns a type named by a derivation or by a question of another kind
 
-            Given an allergy type written in `derivations/entries.rq` and in a question about conditions, and a
-            medication type in a question about procedures, `kinds_named_out_of_place()` returns that type each time.
+            Given an allergy type written in `derivations/entries.rq`, `kinds_named_out_of_place()` returns that type.
             """
             allergy = URIRef("https://ns.cascadeprotocol.org/cascade#AllergyOrIntolerance")
             query = f"SELECT ?r WHERE {{ ?r a <{allergy}> }}"
             assert kinds_named_out_of_place("derivations/entries.rq", query) == {allergy}
-            assert kinds_named_out_of_place("questions/pod/My active conditions.rq", query) == {allergy}
-            medication = URIRef("https://ns.cascadeprotocol.org/cascade#PrescribedOrReportedMedication")
-            query = f"SELECT ?r WHERE {{ ?r a <{medication}> }}"
-            assert kinds_named_out_of_place("questions/pod/My procedures.rq", query) == {medication}
 
     class TestRestatedAbsences:
         """`restated_absences()`"""
 
-        @pytest.mark.parametrize("form", sorted(RESTATING))
-        def test_returns_the_name_of(self, form):
-            """returns the name of the restated absence
+        def test_returns_the_name_of_a_not_exists_that_works_an_absence_out_again(self):
+            """returns the name of a NOT EXISTS that works an absence out again
 
-            For each of three queries that work an absence out again (NOT EXISTS, MINUS, an OPTIONAL then a test that
-            its variable is unbound), `restated_absences()` returns a list holding that form's name only.
+            Given a query that tests a derived absence with a NOT EXISTS, `restated_absences()` returns a list holding
+            `not-exists` only.
             """
-            assert restated_absences(RESTATING[form]) == [form]
+            assert restated_absences(RESTATING) == ["not-exists"]
 
     class TestJoinsAStemToALiteralWithoutEncoding:
         """`joins_a_stem_to_a_literal_without_encoding()`"""

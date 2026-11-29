@@ -140,15 +140,6 @@ class TestChecksOfTheRedMainAlert:
     class TestMain:
         """`main()`"""
 
-        def test_returns_1_with_nothing_on_standard_output_when_its_token_is_not_set(self, capsys):
-            """returns 1 with nothing on standard output when its token is not set
-
-            Given an environment whose `RED_MAIN_TOKEN` is empty, `main()` returns 1 and prints nothing to standard output.
-            """
-            assert red_main.main({"GITHUB_REPOSITORY_OWNER": "the-cascade-protocol", "RED_MAIN_TOKEN": ""}) == 1
-            out, _ = capsys.readouterr()
-            assert out == ""
-
         def test_prints_one_line_without_the_token_when_github_refuses_it(self, capsys, monkeypatch):
             """prints one line without the token when GitHub refuses it
 

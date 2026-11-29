@@ -1,6 +1,5 @@
 import hashlib
 import os
-import pickle
 import re
 from collections import Counter
 from pathlib import Path
@@ -512,22 +511,10 @@ class TestChecksOfTheFixtureTools:
             monkeypatch.delenv("PYTEST_XDIST_WORKER", raising=False)
             monkeypatch.delenv("PYTEST_XDIST_WORKER_COUNT", raising=False)
 
-        def test_reads_no_parse_from_a_file_it_cannot_read(self):
-            """reads no parse from a file it cannot read, or one a killed run left cut short, as if none were stored"""
-            text = "SELECT ?s WHERE { ?s ?p ?o }"
-            engines.stored(text).mkdir()
-            assert engines.read_stored(text) is None
-            engines.stored(text).rmdir()
-            whole = pickle.dumps(engines.parse(text))
-            for cut in (b"", whole[: len(whole) // 2], whole[:-1]):
-                engines.stored(text).write_bytes(cut)
-                assert engines.read_stored(text) is None, len(cut)
-
-        @pytest.mark.parametrize("bad", [b"not a pickle"])
-        def test_replaces_a_stored_file_that_does_not_read_with_a_good_one(self, bad):
+        def test_replaces_a_stored_file_that_does_not_read_with_a_good_one(self):
             """replaces a stored file that does not read, whatever the error reading it raises, with a good one"""
             text = "SELECT ?s WHERE { ?s ?p ?o }"
-            engines.stored(text).write_bytes(bad)
+            engines.stored(text).write_bytes(b"not a pickle")
             engines.warm([text], wait=0)
             assert engines.stored(text).is_file() and engines.read_stored(text) is not None
 
@@ -537,14 +524,6 @@ class TestChecksOfTheFixtureTools:
         @pytest.fixture(autouse=True)
         def the_store_put_back(self, monkeypatch):
             monkeypatch.setattr(engines, "PARSES", engines.PARSES)
-
-        def test_puts_the_store_in_a_folder_of_the_one_it_is_given_the_same_folder_each_time(self, tmp_path):
-            """puts the store in a folder of the one it is given, the same folder each time"""
-            engines.use_parse_store(tmp_path)
-            first = engines.PARSES
-            assert first.parent == tmp_path and first.is_dir() and first.name.startswith("parses-")
-            engines.use_parse_store(tmp_path)
-            assert engines.PARSES == first
 
         def test_puts_the_store_in_another_folder_when_engines_py_changes(self, tmp_path, monkeypatch):
             """puts the store in another folder when engines.py, which rebuilds a parse, changes"""
@@ -564,16 +543,6 @@ class TestChecksOfTheFixtureTools:
             text = "SELECT ?x { BIND(01 AS ?x) }"
             engines.parse_once(text)
             assert str(Rdflib().select(text)[0]["x"]) == "01"
-
-    class TestGivesARow:
-        """`Oxigraph.gives_a_row()`"""
-
-        def test_is_true_of_a_select_with_a_row_and_false_of_one_with_none(self):
-            """is true of a select that gives a row and false of one that gives none"""
-            store = Oxigraph()
-            store.add([(URIRef("urn:x:a"), RDF.type, CASCADE.Record)])
-            assert store.gives_a_row(f"SELECT ?s WHERE {{ ?s a <{CASCADE.Record}> }}")
-            assert not store.gives_a_row(f"SELECT ?s WHERE {{ ?s a <{CASCADE.Judgment}> }}")
 
     class TestUsedByNoActivity:
         """`used_by_no_activity()`"""

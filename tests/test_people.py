@@ -304,26 +304,25 @@ class TestPeople:
 class TestChecksOfThePersonChecks:
     """Checks of the checks on a person · tests/test_people.py
 
-    The rules above are checked by two functions of this module. These cases give each a made-up folder or story that
-    breaks a rule, or a difference a person rightly declares, so a rule that every person keeps is known to be checked.
+    Some of the rules above are checked by two functions of this module. These cases give `refusals()` a made-up folder
+    that breaks a rule and one whose declared difference is right, and `story_keys()` a whole story and a misspelled one,
+    so a rule that every person keeps is known to be checked.
     """
 
     class TestRefusals:
         """`refusals()`"""
 
-        @pytest.mark.parametrize("person, patients, extra, where, reason", [
-            ({**HEDDA, "id": "hedda-quil"}, [PATIENT], (), CARD, "has the id hedda-quil, but its folder is hedda-quill"),
-        ], ids=["a folder not its id"])
-        def test_returns_one_reason_and_its_file_for(self, tmp_path, person, patients, extra, where, reason):
-            """returns one reason, and the file it is about, for
+        def test_returns_one_reason_and_its_file_for_a_folder_not_its_id(self, tmp_path):
+            """returns one reason, and the file it is about, for a folder that is not its id
 
-            A made-up person folder under a temporary folder is broken in one way, named by the case. `refusals()` over it
-            returns that one reason, with the path of the file it is about, and no other.
+            A made-up person folder under a temporary folder holds a person whose id is `hedda-quil`, not the folder's
+            name. `refusals()` over it returns that one reason, with the path of the file it is about, and no other.
             """
-            folder = a_person_folder(tmp_path, person, patients, extra)
+            reason = "has the id hedda-quil, but its folder is hedda-quill"
+            folder = a_person_folder(tmp_path, {**HEDDA, "id": "hedda-quil"}, [PATIENT], ())
             (tmp_path / "conformance" / "hedda" / "scripted-input").mkdir(parents=True)
             (tmp_path / "conformance" / "hedda" / "scripted-input" / "people.ttl").write_text(ROW, encoding="utf-8")
-            assert refusals(folder, tmp_path) == [(where, reason)]
+            assert refusals(folder, tmp_path) == [(CARD, reason)]
 
         def test_returns_nothing_for_a_declared_difference_that_the_source_shows(self, tmp_path):
             """returns nothing for a declared difference that the source shows
