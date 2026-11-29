@@ -3270,9 +3270,19 @@ cascade:SourcePathNotAccounted a skos:Concept ;
     skos:inScheme cascade:BridgeFindingKinds ;
     skos:prefLabel "a path of the record the adapter's source accounting does not carry"@en .
 
+cascade:SourceFieldNotCarried a skos:Concept ;
+    skos:inScheme cascade:BridgeFindingKinds ;
+    skos:prefLabel "a field of the document its adapter does not carry"@en ;
+    skos:definition "A place in a document where the Bridge, at import, found nodes that match no line of the adapter's list of carried fields, so what they hold became no part of any record. The pod keeps one such row for each place, in the document's own description: an oa:Annotation whose target is the document, selected at the first of those nodes, with the place and how many nodes stand there. The document itself is kept whole, so the field is still in it at that address: not translated, not lost."@en .
+
+cascade:placeInSourceFormat a owl:DatatypeProperty ;
+    rdfs:label "place in source format"@en ;
+    rdfs:comment "Of a field a document's adapter does not carry, where it stands, named as the adapter's list of carried fields names places: a type then a path in the source standard's own names, as Annotation/authorString, or what a node states it is, as a resource type, an extension's URL or a template's id."@en ;
+    rdfs:range xsd:string .
+
 cascade:occurrenceCount a owl:DatatypeProperty ;
     rdfs:label "occurrence count"@en ;
-    rdfs:comment "Of a Bridge finding, how many nodes of the record stand at the path it is about."@en ;
+    rdfs:comment "Of a Bridge finding, how many nodes of the document stand at the place it is about, an array's elements each counted."@en ;
     rdfs:range xsd:integer .
 
 # Consent tiers of the tools a model is offered

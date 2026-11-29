@@ -15,6 +15,12 @@
 :first a prov:Entity ; pav:retrievedFrom <https://fhir.example/r4/AllergyIntolerance/peanut> .
 :second a prov:Entity ; pav:retrievedFrom <https://fhir.example/r4/AllergyIntolerance/latex> .
 
+:latex a cascade:AllergyOrIntolerance .
+:latexV1 prov:specializationOf :latex ; cascade:allergenName "Latex" .
+:latexR1 a cascade:Revision ; cascade:revisionOf :latex ; cascade:version :latexV1 ; prov:wasDerivedFrom :second ;
+    prov:wasGeneratedBy :import ;
+    prov:generatedAtTime "2026-01-02T10:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T10:00:05Z"^^xsd:dateTime .
+
 [] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
     oa:hasTarget [ oa:hasSource :first ;
                    oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;

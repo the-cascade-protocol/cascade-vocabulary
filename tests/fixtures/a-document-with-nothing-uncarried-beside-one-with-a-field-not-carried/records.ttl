@@ -15,6 +15,12 @@
 :latex a prov:Entity .
 :peanut a prov:Entity .
 
+:latexAllergy a cascade:AllergyOrIntolerance .
+:latexV1 prov:specializationOf :latexAllergy ; cascade:allergenName "Latex" .
+:latexR1 a cascade:Revision ; cascade:revisionOf :latexAllergy ; cascade:version :latexV1 ; prov:wasDerivedFrom :latex ;
+    prov:wasGeneratedBy :import ;
+    prov:generatedAtTime "2026-01-02T10:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T10:00:05Z"^^xsd:dateTime .
+
 [] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
     oa:hasTarget [ oa:hasSource :peanut ;
                    oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;

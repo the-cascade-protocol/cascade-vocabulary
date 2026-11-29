@@ -10,7 +10,6 @@ coversGene
 lastEvaluated
 matcherRuleDeclaredWrong
 noLongerReachedUnderRuleListVersion
-occurrenceCount
 physiologicEffectClass
 refusedForRecordClass
 sourceFormatVersion
