@@ -2,7 +2,6 @@
 files pod-layout.ttl says a query writes."""
 
 import base64
-import itertools
 import json
 import re
 from functools import cache
@@ -43,12 +42,6 @@ def file_stem(name):
 @cache
 def query(relative):
     return (QUERIES / relative).read_text(encoding="utf-8")
-
-
-def prose(text):
-    """A query's leading comment, as one paragraph."""
-    lines = itertools.takewhile(lambda line: line.startswith("#"), text.splitlines())
-    return " ".join(line.lstrip("#").strip() for line in lines)
 
 
 @cache

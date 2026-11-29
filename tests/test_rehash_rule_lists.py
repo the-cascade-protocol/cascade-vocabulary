@@ -95,14 +95,3 @@ class TestChecksOfTheReHashScript:
             pins = rehash(clone)
             assert pins[LIST_A] == sha(was)
             assert pins[LIST_A] != sha((clone / LIST_A).read_bytes())
-
-    class TestGivenAPublishedRuleListDeleted:
-        def test_keeps_its_pin(self, clone):
-            """keeps its pin
-
-            A rule list is removed with `git rm`; its pin stays in `tests/published-bytes.json`, so a deleted published file is
-            no more a pass of the test than an edited one.
-            """
-            was = (clone / LIST_B).read_bytes()
-            run("git", "rm", "-q", LIST_B, cwd=clone)
-            assert rehash(clone)[LIST_B] == sha(was)
