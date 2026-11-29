@@ -158,6 +158,9 @@ Feature: Arrivals
     Kept is its bytes under attachments/, and its description, whether it wrote a revision, repeated a state the pod
     holds, reported an older state (A18), raised findings or brought no record at all (a lone Patient). A document
     whose bytes the pod already keeps is not brought again (A1).
+    Its description also keeps each row the Bridge returned of what it held that its adapter does not carry, as a
+    cascade:SourcePlaceNotCarried annotation, and none where the Bridge returned none. A row's target selects the first
+    node at its place in the form N4 gives an arrival's selector.
 
     Example: a document that wrote no revision is kept, and the import that brought it is written
       Given a new pod for Ada on 2026-01-01 at 09:00

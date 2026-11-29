@@ -1,0 +1,9 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<ni:///sha-256;document-with-a-field-counted-zero-times> a prov:Entity .
+
+[] a oa:Annotation ; oa:hasBody cascade:SourcePlaceNotCarried ;
+    oa:hasTarget [ oa:hasSource <ni:///sha-256;document-with-a-field-counted-zero-times> ] ;
+    cascade:placeInSourceSchema "AllergyIntolerance/onsetString" ; cascade:occurrenceCount 0 .
