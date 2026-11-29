@@ -3266,10 +3266,6 @@ cascade:BridgeFindingKinds a skos:ConceptScheme ;
     rdfs:label "Bridge finding kinds"@en ;
     rdfs:comment "The kinds of gap a Bridge finding kept with its document names as its oa:hasBody."@en .
 
-cascade:SourcePathNotAccounted a skos:Concept ;
-    skos:inScheme cascade:BridgeFindingKinds ;
-    skos:prefLabel "a path of the record the adapter's source accounting does not carry"@en .
-
 cascade:SourcePlaceNotCarried a skos:Concept ;
     skos:inScheme cascade:BridgeFindingKinds ;
     skos:prefLabel "a place in the document its adapter does not carry"@en ;
@@ -3282,7 +3278,7 @@ cascade:placeInSourceSchema a owl:DatatypeProperty ;
 
 cascade:occurrenceCount a owl:DatatypeProperty ;
     rdfs:label "occurrence count"@en ;
-    rdfs:comment "Of a Bridge finding, how many nodes of the document it counts at the place it is about: those that stand there, or those that hold the value it names."@en ;
+    rdfs:comment "Of a place in a document its adapter does not carry, how many nodes of the document stand at that place."@en ;
     rdfs:range xsd:integer .
 
 # Consent tiers of the tools a model is offered
