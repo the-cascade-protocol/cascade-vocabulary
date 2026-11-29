@@ -4,10 +4,10 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 
-<ni:///sha-256;allergy-document> a prov:Entity .
+<ni:///sha-256;document-with-a-field-not-carried> a prov:Entity .
 
 [] a oa:Annotation ; oa:hasBody cascade:SourceFieldNotCarried ;
-    oa:hasTarget [ oa:hasSource <ni:///sha-256;allergy-document> ;
+    oa:hasTarget [ oa:hasSource <ni:///sha-256;document-with-a-field-not-carried> ;
                    oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;
                                     rdf:value "/reaction/0/note/0/authorString" ] ] ;
     cascade:placeInSourceFormat "Annotation/authorString" ; cascade:occurrenceCount 2 .
