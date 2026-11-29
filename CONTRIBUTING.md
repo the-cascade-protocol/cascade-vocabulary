@@ -46,8 +46,7 @@ All of it must be green before a merge.
 - **`vocabulary`**: the test command above. Name a test to read as behaviour; nothing checks the grammar of a name.
 - **`compatibility`**: the reference runtime, [cascade-runtime-js](https://github.com/the-cascade-protocol/cascade-runtime-js),
   run over your checkout.
-- **`ready-to-merge`**: waits for every pull request yours depends on, and needs a `## Breaking` section listing each
-  term, shape or named question renamed or removed, one `old -> new` or `old -> removed` line each, or `None`.
+- **`ready-to-merge`**: waits for every pull request yours depends on.
 
 There is no formatter or linter. Keep the style of the file you are in, and write no comment that restates a name, a
 constraint or another file.
