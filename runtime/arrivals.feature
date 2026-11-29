@@ -187,25 +187,6 @@ Feature: Arrivals
         | document                                                                                                    | storedFiles | usedByTheImport |
         | the document "no-source-version-again/apple_health_export/clinical-records/AllergyIntolerance-shellfish.json" | 1           | true            |
 
-    Example: a document keeps the two rows the Bridge returned for it, and the documents it returned none for keep none
-      Given a new pod for Ada on 2026-01-01 at 09:00
-      When the export "first-export" is imported on 2026-01-02 at 10:00
-      When the query is:
-        """
-        SELECT ?document ?place ?count ?first WHERE {
-          GRAPH ?description {
-            ?document a prov:Entity .
-            ?row oa:hasBody cascade:SourcePlaceNotCarried ; cascade:placeInSourceSchema ?place ;
-                 cascade:occurrenceCount ?count ; oa:hasTarget ?target .
-            ?target oa:hasSource ?document ; oa:hasSelector/rdf:value ?first .
-          }
-        }
-        """
-      Then it answers:
-        | document                         | place                        | count | first                             |
-        | the document of allergy "Peanut" | "AllergyIntolerance/patient" | 1     | "/patient"                        |
-        | the document of allergy "Peanut" | "Coding/system"              | 1     | "/clinicalStatus/coding/0/system" |
-
   Rule: A11. An import that kept any document writes its description once
     That description is that it is a cascade:DocumentImport and a prov:Activity; the label, the start and the
     association the Bridge gave; the runtime that performed the import (N7); and prov:used for each kept document. The

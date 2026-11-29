@@ -81,7 +81,6 @@ FORMATS = {
     ".json": "application/json",
     ".md": "text/markdown",
     ".rq": "application/sparql-query",
-    ".tsv": "text/tab-separated-values",
     ".ttl": "text/turtle",
     ".txt": "text/plain",
     ".xml": "application/xml",
