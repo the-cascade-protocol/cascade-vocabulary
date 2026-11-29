@@ -38,28 +38,6 @@ Beside them, [`tests/fixtures/`](tests/fixtures) holds the small hand-made pods 
 - [Latest conformance run](https://reference.cascadeprotocol.org/conformance/): the reference runtime's result for every example of the features and conformance kits.
 - [Unit-test reports](https://reference.cascadeprotocol.org/conformance/tests/cascade-vocabulary/): each case of the vocabulary's tests, with its result, from the newest run on main; [the runtime's](https://reference.cascadeprotocol.org/conformance/tests/cascade-runtime-js/) are beside it.
 
-## How a runtime proves it conforms
-
-It runs every example of the feature files, the rules' and each kit's, and the checks [the conformance kit](runtime/the-kit.feature) names, and reports each in EARL.
-
-The reference runtime is [cascade-runtime-js](https://github.com/the-cascade-protocol/cascade-runtime-js). From a clone of
-`cascade-runtime-js`, with this repository cloned beside it, see it build Alex's pod and the site that documents it:
-
-```sh
-npm install
-npm run build:example alex-rivera
-```
-
-## Trying a change against the runtime
-
-Every pull request here, and a nightly run, runs the reference runtime over this checkout (the `compatibility` check). A change the runtime must follow is a pair of pull requests: see [`CONTRIBUTING.md`](CONTRIBUTING.md#a-change-that-spans-two-repositories).
-
-Locally, with cascade-runtime-js cloned beside this checkout, the runtime reads this checkout as it is on disk:
-
-```sh
-npm run conformance -- --report earl.nt   # in cascade-runtime-js
-```
-
 ## Red-main alerts
 
 The [`red-main` workflow](.github/workflows/red-main.yml) keeps one issue labelled `red-main` open in each `the-cascade-protocol/cascade-*` repository for each workflow whose latest run on `main` failed, and closes it once that workflow is green again. It needs the secret `RED_MAIN_TOKEN`, a fine-grained token on those repositories with Issues read and write, Actions read and Metadata read. A workflow says what is red by printing `::error::` lines. When one opens, fix the cause or comment the issue that tracks it; do not close it by hand.
