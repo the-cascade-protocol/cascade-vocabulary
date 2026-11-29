@@ -52,7 +52,7 @@ npm run build:example alex-rivera
 
 ## Trying a change against the runtime
 
-Every pull request here, and a nightly run, runs the reference runtime over this checkout (the `compatibility` check). A change the runtime must follow is a pair of pull requests, here and in cascade-runtime-js, each naming the other on a `Depends-On:` line; the rules are cascade-bridge-spec's [`compatibility.md`](https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/compatibility.md).
+Every pull request here, and a nightly run, runs the reference runtime over this checkout (the `compatibility` check). A change the runtime must follow is a pair of pull requests: see [`CONTRIBUTING.md`](CONTRIBUTING.md#a-change-that-spans-two-repositories).
 
 Locally, with cascade-runtime-js cloned beside this checkout, the runtime reads this checkout as it is on disk:
 
@@ -62,13 +62,4 @@ npm run conformance -- --report earl.nt   # in cascade-runtime-js
 
 ## Red-main alerts
 
-The [`red-main` workflow](.github/workflows/red-main.yml) keeps one issue labelled `red-main` open in each `the-cascade-protocol/cascade-*` repository for each workflow whose latest run on `main` failed, and closes it once that workflow is green again. It needs the secret `RED_MAIN_TOKEN`, a fine-grained token on those repositories with Issues read and write, Actions read and Metadata read. When one opens, fix the cause or comment the issue that tracks it; do not close it by hand.
-
-## The vocabulary's own tests
-
-```sh
-python3 -m pip install -r requirements.txt
-python3 -m pytest -n auto --dist loadgroup
-```
-
-[`CONTRIBUTING.md`](CONTRIBUTING.md) says what to run while you work. A run prints its seed: pass it back with `-p randomly --randomly-seed=N`.
+The [`red-main` workflow](.github/workflows/red-main.yml) keeps one issue labelled `red-main` open in each `the-cascade-protocol/cascade-*` repository for each workflow whose latest run on `main` failed, and closes it once that workflow is green again. It needs the secret `RED_MAIN_TOKEN`, a fine-grained token on those repositories with Issues read and write, Actions read and Metadata read. A workflow says what is red by printing `::error::` lines. When one opens, fix the cause or comment the issue that tracks it; do not close it by hand.
