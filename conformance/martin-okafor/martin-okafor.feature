@@ -39,7 +39,7 @@ Feature: Martin Okafor's pod
       Then the matcher's judgments holding HG-V1 are:
         | justification                    | members      | used                                                                                                             |
         | same variation through the table | HG-V1, SC-V1 | ClinVar variant classifications subset for Martin Okafor version 2026-10, version 1 of HG-V1, version 1 of SC-V1 |
-      And the variants view holds these entries:
+      And the variants view holds at least these entries:
         | members      |
         | HG-V1, SC-V1 |
 
@@ -49,7 +49,7 @@ Feature: Martin Okafor's pod
     ClinVar's row is not in a view; the vocabulary's tables/agreement.rq fixture and the runtime's tests hold it.
 
     Example: each interpretation is its own entry, and both point to the variant of M1
-      Then the variant-interpretations view holds these entries:
+      Then the variant-interpretations view holds at least these entries:
         | members |
         | HG-I1   |
         | SC-I2   |
@@ -72,10 +72,10 @@ Feature: Martin Okafor's pod
     Both reports carry V2, NM_000179.3:c.2633T>C in MSH6 with ClinVar ID 8931, and both interpret it as benign.
 
     Example: V2 is one entry with two interpretations pointing to it
-      Then the variants view holds these entries:
+      Then the variants view holds at least these entries:
         | members      |
         | HG-V2, SC-V2 |
-      And the variant-interpretations view holds these entries:
+      And the variant-interpretations view holds at least these entries:
         | members |
         | HG-I3   |
         | SC-I4   |
@@ -98,10 +98,10 @@ Feature: Martin Okafor's pod
     ClinVar ID. It joins nothing.
 
     Example: SC-V4 is an entry of its own with its interpretation, and no judgment holds it
-      Then the variants view holds these entries:
+      Then the variants view holds at least these entries:
         | members |
         | SC-V4   |
-      And the variant-interpretations view holds these entries:
+      And the variant-interpretations view holds at least these entries:
         | members |
         | SC-I5   |
       And the matcher has no judgment holding SC-V4
@@ -111,10 +111,10 @@ Feature: Martin Okafor's pod
     version holds that expression, so it finds no row and joins nothing.
 
     Example: HG-V5 is an entry of its own with its interpretation, and no judgment holds it
-      Then the variants view holds these entries:
+      Then the variants view holds at least these entries:
         | members |
         | HG-V5   |
-      And the variant-interpretations view holds these entries:
+      And the variant-interpretations view holds at least these entries:
         | members |
         | HG-I6   |
       And the matcher has no judgment holding HG-V5
@@ -127,7 +127,7 @@ Feature: Martin Okafor's pod
       Then the matcher's judgments holding HG-V2 are:
         | justification  | members      | used                                   |
         | same variation | HG-V2, SC-V2 | version 1 of HG-V2, version 1 of SC-V2 |
-      And the variants view holds these entries:
+      And the variants view holds at least these entries:
         | members      |
         | HG-V2, SC-V2 |
 

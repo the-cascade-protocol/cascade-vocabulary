@@ -455,7 +455,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                        |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex gloves" |
-      And the allergies view holds these entries:
+      And the allergies view holds at least these entries:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -478,7 +478,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                                                     |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex" |
-      And the allergies view holds these entries:
+      And the allergies view holds at least these entries:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -502,7 +502,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                                                     |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex" |
-      And the allergies view holds these entries:
+      And the allergies view holds at least these entries:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -526,7 +526,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                 |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex" |
-      And the allergies view holds these entries:
+      And the allergies view holds at least these entries:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -1087,7 +1087,7 @@ Feature: The matcher's procedure
       When Gus files the judgment "same-over-the-lisinopril-records-after-the-tables" on 2026-09-04 at 09:00
       And the query "questions/entry/What needs review.rq" is asked
       Then it answers nothing
-      And the medications view holds these entries:
+      And the medications view holds at least these entries:
         | members                                                                            |
         | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets" |
 
@@ -1095,7 +1095,7 @@ Feature: The matcher's procedure
       When Gus files the judgment "acknowledge-the-finding" on 2026-09-04 at 09:00
       And the query "questions/entry/What needs review.rq" is asked
       Then it answers nothing
-      And the medications view holds these entries:
+      And the medications view holds at least these entries:
         | members                                      |
         | medication RxNorm 29046 "Lisinopril"         |
         | medication RxNorm 29046 "Lisinopril tablets" |

@@ -407,8 +407,15 @@ Whether the judgment has `cascade:lapsed true` under the lens.
 | members |
 |---|
 
+The entries of the view are exactly these, each with exactly those members (`cascade:entryMember`).
+
+### `the {view} view holds at least these entries:`
+
+| members |
+|---|
+
 The entries of the view that hold any record the table names are exactly these, each with exactly those members
-(`cascade:entryMember`).
+(`cascade:entryMember`); the view may hold other entries.
 
 ### `the {view} view has no entry`
 

@@ -76,7 +76,7 @@ Feature: Priya Natarajan's pod
       And the matcher's judgments holding KHF-MED-LISINOPRIL are:
         | justification     | members                                |
         | same product code | KHF-MED-LISINOPRIL, KHC-MED-LISINOPRIL |
-      And the medications view holds these entries:
+      And the medications view holds at least these entries:
         | members                                |
         | KHF-MED-LISINOPRIL, KHC-MED-LISINOPRIL |
 
@@ -128,13 +128,13 @@ Feature: Priya Natarajan's pod
 
     Example: until x-e8, amlodipine is an entry of the C-CDA's record alone
       When the pod is read as it stood after "M4"
-      Then the medications view holds these entries:
+      Then the medications view holds at least these entries:
         | members            |
         | KHC-MED-AMLODIPINE |
 
     Example: x-e8's prescription joins it
       When the pod is read as it stood after "M7"
-      Then the medications view holds these entries:
+      Then the medications view holds at least these entries:
         | members                                |
         | KHC-MED-AMLODIPINE, KHF-MED-AMLODIPINE |
 
@@ -214,7 +214,7 @@ Feature: Priya Natarajan's pod
     Example: the matcher keeps it apart from the first, since neither states a start
       When the pod is read as it stood after "M8"
       Then the matcher has no judgment holding FFC-MED-CLARITIN-2
-      And the medications view holds these entries:
+      And the medications view holds at least these entries:
         | members                              |
         | APP-MED-LORATADINE, FFC-MED-CLARITIN |
         | FFC-MED-CLARITIN-2                   |
@@ -235,7 +235,7 @@ Feature: Priya Natarajan's pod
       Then the matcher's judgments holding FFC-MED-FLUTICASONE-2 are:
         | justification     | members                                      |
         | same product code | FFC-MED-FLUTICASONE-1, FFC-MED-FLUTICASONE-2 |
-      And the medications view holds these entries:
+      And the medications view holds at least these entries:
         | members                                      |
         | FFC-MED-FLUTICASONE-1, FFC-MED-FLUTICASONE-2 |
       And the entry of FFC-MED-FLUTICASONE-2 shows:
@@ -331,7 +331,7 @@ Feature: Priya Natarajan's pod
       Then the matcher has no judgment holding APP-MED-LORATADINE
 
     Example: J4 joins her loratadine and Fernhill's Claritin, and J5 the second download's Claritin, in one entry
-      Then the medications view holds these entries:
+      Then the medications view holds at least these entries:
         | members                                                  |
         | APP-MED-LORATADINE, FFC-MED-CLARITIN, FFC-MED-CLARITIN-2 |
       And J4 counts

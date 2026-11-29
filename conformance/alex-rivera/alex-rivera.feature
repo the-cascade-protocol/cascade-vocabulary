@@ -60,21 +60,21 @@ Feature: Alex Rivera's pod
 
     Example: under everyday, H1-ALG-PCN and H2O-ALG-PCN are each an entry of their own after E5
       When the pod is read as it stood after "E5"
-      Then the allergies view holds these entries:
+      Then the allergies view holds at least these entries:
         | members     |
         | H1-ALG-PCN  |
         | H2O-ALG-PCN |
 
     Example: at E13, H1-ALG-PCN stands alone and J14's same code joins the Larkspur records
       When the pod is read as it stood after "E13"
-      Then the allergies view holds these entries:
+      Then the allergies view holds at least these entries:
         | members                  |
         | H1-ALG-PCN               |
         | H2O-ALG-PCN, H2F-ALG-PCN |
 
     Example: J21, Alex's Same, joins the three penicillin records, even under export
       When the pod is read as it stood after "J24", under the export lens
-      Then the allergies view holds these entries:
+      Then the allergies view holds at least these entries:
         | members                              |
         | H1-ALG-PCN, H2O-ALG-PCN, H2F-ALG-PCN |
 
@@ -120,7 +120,7 @@ Feature: Alex Rivera's pod
 
     Example: at E5, the entry holding H1-ALG-SULFA shows the most severe criticality its members give
       When the pod is read as it stood after "E5"
-      Then the allergies view holds these entries:
+      Then the allergies view holds at least these entries:
         | members                     |
         | H1-ALG-SULFA, H2O-ALG-SULFA |
       And the entry of H1-ALG-SULFA shows:
@@ -133,7 +133,7 @@ Feature: Alex Rivera's pod
 
     Example: at E13, the entry holding H1-ALG-SULFA still shows the most severe criticality its members give
       When the pod is read as it stood after "E13"
-      Then the allergies view holds these entries:
+      Then the allergies view holds at least these entries:
         | members                                    |
         | H1-ALG-SULFA, H2O-ALG-SULFA, H2F-ALG-SULFA |
       And the entry of H1-ALG-SULFA shows:
@@ -155,7 +155,7 @@ Feature: Alex Rivera's pod
       Then these records have:
         | record       | field   | value |
         | H1-ALG-LATEX | version | 2     |
-      And the allergies view holds these entries:
+      And the allergies view holds at least these entries:
         | members      |
         | H1-ALG-LATEX |
 
@@ -230,7 +230,7 @@ Feature: Alex Rivera's pod
 
     Example: Larkspur's old and new servers name one allergy as two records, and one entry holds both
       When the pod is read as it stood after "E13"
-      Then the allergies view holds these entries:
+      Then the allergies view holds at least these entries:
         | members                                    |
         | H1-ALG-SULFA, H2O-ALG-SULFA, H2F-ALG-SULFA |
         | H2O-ALG-PCN, H2F-ALG-PCN                   |
@@ -241,7 +241,7 @@ Feature: Alex Rivera's pod
 
     Example: J8, Alex's Different, keeps apart the colonoscopies the matcher joined
       When the pod is read as it stood after "J10"
-      Then the procedures view holds these entries:
+      Then the procedures view holds at least these entries:
         | members       |
         | H1-PROC-COLO  |
         | H2O-PROC-COLO |
@@ -325,7 +325,7 @@ Feature: Alex Rivera's pod
 
     Example: once J20 retracts J10, H1-CON-BRONCH and H2O-CON-ASTHMA are in different entries
       When the pod is read as it stood after "J24"
-      Then the conditions view holds these entries:
+      Then the conditions view holds at least these entries:
         | members                        |
         | H1-CON-BRONCH                  |
         | H2O-CON-ASTHMA, H2F-CON-ASTHMA |
@@ -458,7 +458,7 @@ Feature: Alex Rivera's pod
 
     Example: J18 joins the three colonoscopies in one entry, though J8 judged two of them different
       When the pod is read as it stood after "E13"
-      Then the procedures view holds these entries:
+      Then the procedures view holds at least these entries:
         | members                                    |
         | H1-PROC-COLO, H2O-PROC-COLO, H2F-PROC-COLO |
 
@@ -501,7 +501,7 @@ Feature: Alex Rivera's pod
 
     Example: J9 and J13 share a record and make one entry of the three
       When the pod is read as it stood after "E13"
-      Then the allergies view holds these entries:
+      Then the allergies view holds at least these entries:
         | members                                    |
         | H1-ALG-SULFA, H2O-ALG-SULFA, H2F-ALG-SULFA |
 
@@ -516,7 +516,7 @@ Feature: Alex Rivera's pod
 
     Example: J10 joins H1-CON-BRONCH and H2O-CON-ASTHMA, and their entry shows H1-CON-BRONCH's resolved status
       When the pod is read as it stood after "J10"
-      Then the conditions view holds these entries:
+      Then the conditions view holds at least these entries:
         | members                       |
         | H1-CON-BRONCH, H2O-CON-ASTHMA |
       And the entry of H1-CON-BRONCH shows:
@@ -526,7 +526,7 @@ Feature: Alex Rivera's pod
 
     Example: J16 adds H2F-CON-ASTHMA, the latest arrival, whose active status the entry now shows
       When the pod is read as it stood after "E13"
-      Then the conditions view holds these entries:
+      Then the conditions view holds at least these entries:
         | members                                       |
         | H1-CON-BRONCH, H2O-CON-ASTHMA, H2F-CON-ASTHMA |
       And the entry of H1-CON-BRONCH shows:
@@ -536,7 +536,7 @@ Feature: Alex Rivera's pod
 
     Example: once J20 retracts J10, the asthma entry is active and H1-CON-BRONCH's own entry resolved
       When the pod is read as it stood after "J24"
-      Then the conditions view holds these entries:
+      Then the conditions view holds at least these entries:
         | members                        |
         | H1-CON-BRONCH                  |
         | H2O-CON-ASTHMA, H2F-CON-ASTHMA |
@@ -564,13 +564,13 @@ Feature: Alex Rivera's pod
 
     Example: J22 claims Sam's profile as Alex's: it joins her patient entry, and each of his records is an entry
       When the pod is read as it stood after "J22"
-      Then the patient-profile view holds these entries:
+      Then the patient-profile view holds at least these entries:
         | members                  |
         | H1-PAT, H2O-PAT, H1P-PAT |
-      And the allergies view holds these entries:
+      And the allergies view holds at least these entries:
         | members      |
         | H1P-ALG-AMOX |
-      And the conditions view holds these entries:
+      And the conditions view holds at least these entries:
         | members        |
         | H1P-CON-ECZEMA |
         | H1P-CON-OTITIS |
@@ -620,7 +620,7 @@ Feature: Alex Rivera's pod
 
     Example: before J24, H1-PROC-ECHO is an entry of its own
       When the pod is read as it stood after "E13"
-      Then the procedures view holds these entries:
+      Then the procedures view holds at least these entries:
         | members      |
         | H1-PROC-ECHO |
 
