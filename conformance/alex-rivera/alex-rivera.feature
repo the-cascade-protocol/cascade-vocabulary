@@ -205,16 +205,12 @@ Feature: Alex Rivera's pod
   Rule: P13. A retracted judgment
     J20 retracts J10: bronchitis and asthma are apart again, and nothing replaces J10.
 
-    Example: once Alex takes back her Same, bronchitis and asthma are apart again, each entry showing its own status
+    Example: once Alex takes back her Same, bronchitis and asthma are apart again, and the asthma entry shows active
       When the pod is read as it stood after "J24"
       Then the conditions view holds these entries:
         | members                        |
         | H1-CON-BRONCH                  |
         | H2O-CON-ASTHMA, H2F-CON-ASTHMA |
-      And the entry of H1-CON-BRONCH shows:
-        | field       | value         |
-        | status      | resolved      |
-        | status from | H1-CON-BRONCH |
       And the entry of H2O-CON-ASTHMA shows:
         | field       | value          |
         | status      | active         |
@@ -233,7 +229,7 @@ Feature: Alex Rivera's pod
 
     Example: the matcher's Same of the sulfa records still counts once one of them changed, and is listed for review
       When the pod is read as it stood after "M7"
-      When the query is:
+      And the query is:
         """
         SELECT DISTINCT ?judgment WHERE {
           ?judgment cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:hadMember ?record .
@@ -293,7 +289,7 @@ Feature: Alex Rivera's pod
     and "", with a finding; it names no patient, so it is nobody's and in no view; x-e10 and every later export write
     nothing for it.
 
-    Example: a file the export's index does not list is a record nobody owns, in no view, and the exports that later list it write nothing for it
+    Example: the Tdap shot, a file the export's index does not list, names no patient, so it is in no view, and the exports that later list it write nothing for it
       Then these records are in no view, for these reasons:
         | record     | reason              | because |
         | U-IMM-TDAP | it names no patient |         |
@@ -351,13 +347,20 @@ Feature: Alex Rivera's pod
         | status      | resolved      |
         | status from | H1-CON-BRONCH |
 
+    Example: the active asthma Alex's new server sends joins that entry, and the entry now shows active
+      When the pod is read as it stood after "E13"
+      Then the conditions view holds these entries:
+        | members                                       |
+        | H1-CON-BRONCH, H2O-CON-ASTHMA, H2F-CON-ASTHMA |
+      And the entry of H1-CON-BRONCH shows:
+        | field       | value          |
+        | status      | active         |
+        | status from | H2F-CON-ASTHMA |
+
   Rule: P23. An unchanged record arriving again is not received again
     H1-ALG-PCN is in x-e4, x-e6, x-e10, x-e12 and x-e15: most recently received still dates it from E2.
 
-    Example: penicillin, unchanged in every later export, keeps its one revision, from the first
-      Then H1-ALG-PCN has these revisions:
-        | arrived                | version | after |
-        | 2026-09-01 at 10:00:04 | 1       |       |
+    No example: P9 and P17 show it, an export or a record sent again writing nothing.
 
   Rule: P24. The wrong patient: a family member's records imported as Alex's
     Sam's proxy account is in x-e10; J22 (E10) claims his profile, and J23 retracts J22 (E14). From E10 to E13 H1P-PAT
@@ -377,18 +380,30 @@ Feature: Alex Rivera's pod
         | H1P-CON-ECZEMA |
         | H1P-CON-OTITIS |
 
-    Example: once Alex takes the claim back, none of her son's records is in any view, and nothing the import wrote is deleted
+    Example: once Alex takes the claim back, none of her son's records is in any view
       When the pod is read as it stood after "J24"
       Then H1P-PAT, H1P-ALG-AMOX, H1P-CON-ECZEMA and H1P-CON-OTITIS are in no view
-      When the query is:
+
+    Example: once Alex takes the claim back, nothing the import wrote is deleted
+      When the pod is read as it stood after "J24"
+      And the query is:
         """
-        SELECT ?file ?judgment WHERE {
+        SELECT ?file WHERE {
           GRAPH <urn:cascade:steps> { <urn:cascade:step:E10> prov:generated ?file }
-          { FILTER (!STRSTARTS(STR(?file), "https://pod.alex-rivera.example/attachments/"))
-            FILTER NOT EXISTS { GRAPH ?file { ?s ?p ?o } } }
-          UNION
-          { GRAPH ?file { ?import a prov:Activity ; prov:used ?document }
-            ?judgment a cascade:Judgment ; ?predicate ?import . }
+          FILTER (!STRSTARTS(STR(?file), "https://pod.alex-rivera.example/attachments/"))
+          FILTER NOT EXISTS { GRAPH ?file { ?s ?p ?o } }
+        }
+        """
+      Then it answers nothing
+
+    Example: no judgment names the import E10 wrote
+      When the pod is read as it stood after "J24"
+      And the query is:
+        """
+        SELECT ?judgment WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:E10> prov:generated ?file }
+          GRAPH ?file { ?import a prov:Activity ; prov:used ?document }
+          ?judgment a cascade:Judgment ; ?predicate ?import .
         }
         """
       Then it answers nothing

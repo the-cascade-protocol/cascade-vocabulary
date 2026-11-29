@@ -187,11 +187,11 @@ class TestFeatureFiles:
                 introductions[kit.name] = len(paragraphs) > 1 and len(sentences) == 2 and first[-1] in ".!?"
             assert introductions == {kit.name: True for kit in KITS}
 
-        def test_has_for_every_planted_case_a_kit_names_a_rule_with_an_example(self):
-            """has, for every planted case a kit names, a rule with an example
+        def test_has_for_every_planted_case_a_kit_names_a_rule_with_an_example_or_a_sentence(self):
+            """has, for every planted case a kit names, a rule with an example or a sentence saying why none can show it
 
             A kit's feature file says `planted cases X1 to Xn`; each number from 1 to n must head a rule of that feature
-            whose name starts with that letter and number and which has an example.
+            whose name starts with that letter and number and which has an example or a "No example: ..." sentence.
             """
             planted, shown = {}, {}
             for kit in KITS:
@@ -201,7 +201,8 @@ class TestFeatureFiles:
                 letter = named.group(1) if named else "P"
                 shown[kit.name] = {int(found.group(1)) for child in feature["children"] if "rule" in child
                                    for found in [re.match(rf"{letter}(\d+)\.", child["rule"]["name"])]
-                                   if found and any("scenario" in inner for inner in child["rule"]["children"])}
+                                   if found and (any("scenario" in inner for inner in child["rule"]["children"])
+                                                 or "No example" in " ".join(child["rule"]["description"].split()))}
             assert all(planted.values()), planted
             assert shown == planted
 

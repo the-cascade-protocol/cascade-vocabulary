@@ -37,7 +37,7 @@ Feature: The conformance kit
     keep each subject that has cascade:entryMember with its triples but its members' current values
     (cascade:memberCurrentValues), which the fixtures of queries/questions/entry/What it shows.rq hold to it, and
     replace each entry, which the file writes as <#hex> (N13) and the graph holds resolved against the view's address,
-    with a blank node. The result is the expected file's graph, up to its blank nodes.
+    with a blank node. The result is the expected file's graph, up to its blank nodes. A kit that saves none passes.
 
     No example states this check: SPARQL cannot compare two graphs up to their blank nodes.
 
