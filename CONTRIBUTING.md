@@ -62,19 +62,7 @@ whatever the rest of the sentence says.
 
 ## A change that spans two repositories
 
-A change the runtime must follow is two pull requests, one here and one in
-[cascade-runtime-js](https://github.com/the-cascade-protocol/cascade-runtime-js), each naming the other on a line of its
-own, with the full URL:
-
-```
-Depends-On: https://github.com/the-cascade-protocol/cascade-runtime-js/pull/123
-```
-
-The `compatibility` check then runs the two together, and `ready-to-merge` holds each until the other can merge. Both
-must be branches of the repositories themselves, not of forks: a contributor without write access to the other
-repository asks a maintainer to open the counterpart. Editing a description re-runs the checks that read it; if the
-named pull request changes after yours ran, re-run yours with `gh run rerun`. The full rules are cascade-bridge-spec's
-[`compatibility.md`](https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/compatibility.md).
+A change the runtime must follow is a pair of pull requests, here and in cascade-runtime-js, each naming the other on a `Depends-On: <full URL>` line; the rules are cascade-bridge-spec's [`compatibility.md`](https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/compatibility.md).
 
 ## Licence
 
