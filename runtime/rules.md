@@ -5,23 +5,7 @@ the order it writes in, what a model it offers pods to may do, and what passing 
 feature file beside this one. Each numbered rule is a `Rule:` whose title is the rule and whose description holds the
 rest of its prose, with the examples that show it beneath it; a rule no example can show says why.
 
-| Section | File |
-|---|---|
-| Naming | [`naming.feature`](naming.feature) |
-| Arrivals | [`arrivals.feature`](arrivals.feature) |
-| Currency | [`currency.feature`](currency.feature) |
-| The matcher's procedure | [`matcher.feature`](matcher.feature) |
-| Opening a pod | [`opening.feature`](opening.feature) |
-| Medication lifecycle | [`lifecycle.feature`](lifecycle.feature) |
-| Nothing is edited or deleted | [`nothing-is-edited.feature`](nothing-is-edited.feature) |
-| Write order | [`write-order.feature`](write-order.feature) |
-| Syncs | [`sync.feature`](sync.feature) |
-| Consent tiers | [`consent.feature`](consent.feature) |
-| The conformance kit | [`the-kit.feature`](the-kit.feature) |
-
-[`steps.md`](steps.md) lists every step the files use, what each means, the dataset a `Then` reads and where the
-scripted input is. Each example's expected values are written from the rule it sits under, or from
-[the scenario](https://github.com/the-cascade-protocol/cascade-vocabulary/issues/4) for a kit, never from a runtime's output.
+[`steps.md`](steps.md) lists every step the files use, what each means, the dataset a `Then` reads and where the scripted input is.
 
 ## How a runtime runs these files
 

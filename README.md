@@ -23,13 +23,7 @@ listed. The package a runtime loads:
 - [`runtime/rule-list/`](runtime/rule-list): the matcher's rule list an app uses, apart from every table. The table
   kinds its rules read, each kind's row shape and the code systems' IRI forms are in `cascade.ttl` and
   `cascade.shapes.ttl`.
-- [`conformance/`](conformance): the conformance kits, the scenarios every runtime must pass, each a story, its
-  scripted input and the handles that name its records: [Alex Rivera's](conformance/alex-rivera), from FHIR, and
-  [Priya Natarajan's](conformance/priya-natarajan), from FHIR and C-CDA together, with medications and lab results, and
-  [Martin Okafor's](conformance/martin-okafor), one variant in two FHIR reports beside what ClinVar says of it. An
-  example reads the tables its story holds as the matcher's queries do, so a kit may ask a published query by its file,
-  as Priya's asks `tables/medication-classes.rq` of an app's tables, and `tables/panel-results.rq`, her lab results in
-  a LOINC panel she names; Alex's asks `tables/joined-by.rq`, the tables that joined her flu shots.
+- [`conformance/`](conformance): the conformance kits, the scenarios every runtime must pass, one folder each: a story's feature file, its scripted input and its right answers ([`the-kit.feature`](runtime/the-kit.feature)).
 - [`people/`](people): the hand-written test people, each the one place their name, birth date and gender are written,
   with what each hospital holds of them, checked to agree.
 
@@ -46,9 +40,7 @@ Beside them, [`tests/fixtures/`](tests/fixtures) holds the small hand-made pods 
 
 ## How a runtime proves it conforms
 
-It runs every example of the feature files, the rules' and the kit's, and passes what
-[the conformance kit](runtime/the-kit.feature) says: every example, every file conforming to the shapes, every name following its rule, and every file where the layout says.
-It reports each in EARL.
+It runs every example of the feature files, the rules' and each kit's, and the checks [the conformance kit](runtime/the-kit.feature) names, and reports each in EARL.
 
 The reference runtime is [cascade-runtime-js](https://github.com/the-cascade-protocol/cascade-runtime-js). From a clone of
 `cascade-runtime-js`, with this repository cloned beside it, see it build Alex's pod and the site that documents it:
@@ -60,15 +52,7 @@ npm run build:example alex-rivera
 
 ## Trying a change against the runtime
 
-Every pull request here, and a nightly run, runs the reference runtime, at its default branch, over this checkout: the
-`compatibility` check, through [cascade-bridge-spec's compatibility tooling](https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/compatibility.md),
-which [`compatibility.json`](compatibility.json) names it to. A change to a rule, an example or a query that
-breaks the runtime fails that check.
-
-A change the runtime must follow lands as a pair: this repository's pull request and the runtime's, each naming the
-other on a `Depends-On:` line. The check then runs the runtime's pull request, and `ready-to-merge` holds each until the
-other can merge. Nothing pins this repository, as cascade-bridge-spec's `compatibility.md` says, so the check does not
-run on a push to `main`: the pair was tried together before it merged.
+Every pull request here, and a nightly run, runs the reference runtime over this checkout (the `compatibility` check). A change the runtime must follow is a pair of pull requests, here and in cascade-runtime-js, each naming the other on a `Depends-On:` line; the rules are cascade-bridge-spec's [`compatibility.md`](https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/compatibility.md).
 
 Locally, with cascade-runtime-js cloned beside this checkout, the runtime reads this checkout as it is on disk:
 
@@ -78,25 +62,7 @@ npm run conformance -- --report earl.nt   # in cascade-runtime-js
 
 ## Red-main alerts
 
-The [`red-main` workflow](.github/workflows/red-main.yml) tells you when a Cascade repository's `main` is red. Every day
-at 06:41 UTC, and when dispatched by hand, it reads the latest `push`, `schedule` and `workflow_run` run of each workflow
-on `main` in every unarchived `the-cascade-protocol/cascade-*` repository, and keeps one issue labelled `red-main` open there for each
-workflow whose latest run failed. A run on a pull request or a manual run is not the state of `main`, and a run older
-than 14 days is ignored.
-
-- **Opens** on the first red run: the issue links the run, names its first failing step and lists the failure messages
-  the run printed as annotations (a step that continues on error is green, so a feed check names its failed feeds
-  there). **Comments** once for each later red run. A workflow says what is red by printing `::error::<what>` lines;
-  the alert quotes them, and without them it names only the step.
-- **Closes** at the first red-main run after the latest `push`, `schedule` and `workflow_run` run of that workflow are all
-  green. A manual run does not close it, and a run still going or cancelled holds it as it is. Dispatch `red-main` to
-  close it sooner than its next daily run.
-- **Needs** the repository secret `RED_MAIN_TOKEN`, a fine-grained personal access token on the `the-cascade-protocol/cascade-*`
-  repositories with Issues read and write, Actions read and Metadata read. Without the token the run fails with one line
-  saying so. A job whose annotations cannot be read is named by its failing step only.
-
-When one opens, read the run and the failure messages, fix the cause or, when it is known and not yours to fix, comment
-the issue that tracks it. Do not close the issue by hand: the next red run opens another.
+The [`red-main` workflow](.github/workflows/red-main.yml) keeps one issue labelled `red-main` open in each `the-cascade-protocol/cascade-*` repository for each workflow whose latest run on `main` failed, and closes it once that workflow is green again. It needs the secret `RED_MAIN_TOKEN`, a fine-grained token on those repositories with Issues read and write, Actions read and Metadata read. When one opens, fix the cause or comment the issue that tracks it; do not close it by hand.
 
 ## The vocabulary's own tests
 
@@ -105,12 +71,4 @@ python3 -m pip install -r requirements.txt
 python3 -m pytest -n auto --dist loadgroup
 ```
 
-They check the ontologies, the shapes and the crate; the naming and snapshot vectors and the reference tables; the people
-the kits are about; that every feature file uses only the steps `runtime/steps.md` lists; and each query, over the
-fixtures, on two SPARQL engines, and the plan of its `.sql` on SQLite; the runtime's `compatibility` check compares each
-`.sql` with its `.rq`. The tests are classes named for what the files are held to, and they run in random
-order; the tests page takes the first paragraph of a top-level class's docstring as a heading, and nothing checks its
-wording.
-
-A run prints its seed. To repeat a red run's order, pass it back with `-p randomly --randomly-seed=N`; `-p no:randomly`
-turns the shuffle off.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) says what to run while you work. A run prints its seed: pass it back with `-p randomly --randomly-seed=N`.
