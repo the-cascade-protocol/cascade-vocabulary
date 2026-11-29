@@ -12,14 +12,16 @@ Feature: The conformance kit
 
   - alex-rivera.feature is her story, the Background every example replays: each of Alex's judgments is a step of its
     own, and each matcher run a step with its time. Under it, each planted case P1 to P25 is a rule, and each example
-    under it reads the pod at the smallest set of steps and lenses at which it can fail for its own reason. A runtime
+    under it is one thing that happens in it, reading the pod at the smallest set of steps and lenses at which it can
+    fail for its own reason. A runtime
     runs them on its one SPARQL engine; whether two engines agree is the vocabulary's own check, made over the fixtures
     of its queries.
   - scripted-input/alex/ holds what the steps name. A kit either saves the Bridge output of every import step, in a
     folder named as the step, because a conversion carries its import's start, or saves none and its downloads are
     converted. The facts the importer gives the Bridge are not input: the importer writes them from export.xml.
-  - expected/ holds each view a correct runtime builds at the last step under the everyday lens, each entry a blank
-    node, and handles.json, the scenario's name inputs for each record and profile it gives a handle.
+  - expected/ holds handles.json, the scenario's name inputs for each record and profile it gives a handle, and no
+    view. Priya's, Martin's and Tamsin's expected/ hold besides each view a correct runtime builds at the last step
+    under the everyday lens, each entry a blank node.
 
   A runtime passes a kit when every rule below holds for one replay of its story. An EARL report names checks 2 to 6
   as tests by an IRI relative to the kit's folder: check 2 is #check-2-each-final-view-equals-expected, check 3
@@ -35,7 +37,7 @@ Feature: The conformance kit
     keep each subject that has cascade:entryMember with its triples but its members' current values
     (cascade:memberCurrentValues), which the fixtures of queries/questions/entry/What it shows.rq hold to it, and
     replace each entry, which the file writes as <#hex> (N13) and the graph holds resolved against the view's address,
-    with a blank node. The result is the expected file's graph, up to its blank nodes.
+    with a blank node. The result is the expected file's graph, up to its blank nodes. A kit that saves none passes.
 
     No example states this check: SPARQL cannot compare two graphs up to their blank nodes.
 

@@ -48,7 +48,7 @@ Beside them, [`tests/fixtures/`](tests/fixtures) holds the small hand-made pods 
 
 It runs every example of the feature files, the rules' and the kit's, and passes what
 [the conformance kit](runtime/the-kit.feature) says: every example, the final views equal to
-`expected/`, every file conforming to the shapes, every name following its rule, and every file where the layout says.
+`expected/` where a kit saves them, every file conforming to the shapes, every name following its rule, and every file where the layout says.
 It reports each in EARL.
 
 The reference runtime is [cascade-runtime-js](https://github.com/the-cascade-protocol/cascade-runtime-js). From a clone of

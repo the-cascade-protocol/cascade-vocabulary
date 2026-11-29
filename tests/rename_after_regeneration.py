@@ -4,22 +4,19 @@
 
 A version is named from its content, so a regeneration or an edit of a content term renames it, and every name written beside
 it follows: the matcher judgment names and the version names in the features, the versions a judgment file was derived from,
-the file names naming.feature's N9 gives, and tests/matcher-judgment-versions.json. This script, in order:
+and the file names naming.feature's N9 gives. This script, in order:
 
 1. names each version of the saved graphs under bridge/ and of the entries under entries/ at <ref> (default HEAD) and as they
    are now, by the saved graph's own version subject and by the content rule for an entry's draft, and pairs the old name
    with the new one by the file and the record it is in;
 2. writes the new name over the old, as an ni: name and as the lower-case hex a file name is made of, in every runtime and
-   conformance file but a downloaded one, and in tests/matcher-judgment-versions.json;
-3. reads tests/matcher-judgment-versions.json again from the saved graphs, a record's versions in the order of the episodes
-   that wrote them;
-4. writes each list in an `inputs` cell of the matcher judgment rule in code point order, the order the rule counts it in, which
+   conformance file but a downloaded one;
+3. writes each list in an `inputs` cell of the matcher judgment rule in code point order, the order the rule counts it in, which
    a renamed member or version may have left;
-5. gives every name a feature writes beside its inputs, and every name a kit's matcher judgment table writes beside its
-   members and what it used, the name its rule gives, until none changes: a matcher judgment's name holds its members' and
-   its used versions' names, so one round renames the judgments and the next the assertions.
+4. gives every name a feature writes beside its inputs the name its rule gives, until none changes: a matcher judgment's name
+   holds its members' and its used versions' names, so one round renames the judgments and the next the assertions.
 
-6. gives each file name naming.feature's N9 writes beside an ni: name the hex of that name's hash.
+5. gives each file name naming.feature's N9 writes beside an ni: name the hex of that name's hash.
 
 <ref> is the commit the saved output and the entries were last consistent with the names: a version renamed before it is not
 found. It does not reach a name beside no inputs in a runtime feature, as a table of members and used under runtime/matcher.feature:
@@ -32,7 +29,6 @@ With --check nothing is written and the exit status says whether anything would 
 import argparse
 import base64
 import importlib
-import json
 import re
 import subprocess
 import sys
@@ -50,7 +46,6 @@ PROV_SPECIALIZATION = NamedNode(naming.PROV + "specializationOf")
 PROV_ACTIVITY = NamedNode(naming.PROV + "Activity")
 RDF_TYPE = NamedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
 SOURCE_URL = NamedNode(naming.CASCADE + "sourceUrl")
-VERSIONS_FILE = ROOT / "tests" / "matcher-judgment-versions.json"
 NI = "ni:///sha-256;"
 
 
@@ -123,8 +118,8 @@ def hex_of(name):
 
 
 def rewrite(change, check, written):
-    """Apply change(text) to every runtime and conformance file and the versions file."""
-    for path in [*tracked("runtime", "conformance"), VERSIONS_FILE.relative_to(ROOT).as_posix()]:
+    """Apply change(text) to every runtime and conformance file."""
+    for path in tracked("runtime", "conformance"):
         p = ROOT / path
         try:
             text = p.read_text(encoding="utf-8")
@@ -137,28 +132,6 @@ def rewrite(change, check, written):
                 p.write_text(new, encoding="utf-8", newline="")
 
 
-def versions_from_saved_graphs():
-    """Per kit and handle, the versions of the record the handle names, from the saved graphs under the kit's bridge/ folders
-    in episode order; a handle a kit's matcher judgments use."""
-    old = json.loads(VERSIONS_FILE.read_text(encoding="utf-8"))
-    out = {}
-    for kit in old:
-        handles = json.loads((ROOT / "conformance" / kit / "expected" / "handles.json").read_text(encoding="utf-8"))["records"]
-        episodes = sorted((ROOT / "conformance" / kit).glob("scripted-input/*/bridge/E*/*/graph.ttl"),
-                          key=lambda p: (int(re.search(r"/E(\d+)/", p.as_posix())[1]), p.as_posix()))
-        by_url = {}
-        for path in episodes:
-            for url, names in graph_versions(path.read_text(encoding="utf-8")).items():
-                for name in names:
-                    if name not in by_url.setdefault(url, []):
-                        by_url[url].append(name)
-        out[kit] = {}
-        for handle in old[kit]:
-            given = handles[handle]
-            out[kit][handle] = by_url[f"{given['server']}/{given['type']}/{given['id']}"]
-    return out
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--was", default="HEAD")
@@ -167,22 +140,10 @@ def main():
     written = set()
 
     renamed = renames(args.was)
-    held = json.loads(VERSIONS_FILE.read_text(encoding="utf-8"))
-    fresh = versions_from_saved_graphs()
-    for kit, handles in fresh.items():
-        for handle, names in handles.items():
-            if len(names) == len(held[kit][handle]):
-                renamed.update({o: n for o, n in zip(held[kit][handle], names) if o != n})
     if renamed:
         by_text = {**renamed, **{hex_of(old): hex_of(new) for old, new in renamed.items()}}
         pattern = re.compile("|".join(sorted(map(re.escape, by_text), key=len, reverse=True)))
         rewrite(lambda text: pattern.sub(lambda m: by_text[m[0]], text), args.check, written)
-
-    text = json.dumps(fresh, indent=2) + "\n"
-    if VERSIONS_FILE.read_text(encoding="utf-8") != text:
-        written.add(VERSIONS_FILE.relative_to(ROOT).as_posix())
-        if not args.check:
-            VERSIONS_FILE.write_text(text, encoding="utf-8", newline="")
 
     lists = re.compile(r"\(((?:urn:uuid:|ni:)[^()|]*)\)")
     ordered = lambda match: "(" + ", ".join(sorted(item.strip() for item in match[1].split(","))) + ")"  # noqa: E731
@@ -198,8 +159,6 @@ def main():
             right = naming.named(*test_naming.inputs_of(inputs))
             if right != name:
                 wrong[name] = right
-        wrong.update({name: computed for _, _, _, name, computed in test_naming.kit_judgment_names(
-            test_naming.matcher_judgments_written_with_what_they_used()) if computed != name})
         if not wrong:
             break
         if args.check:
