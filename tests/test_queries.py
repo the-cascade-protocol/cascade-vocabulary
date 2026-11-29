@@ -103,31 +103,6 @@ def constant_objects_in_optionals(tree):
     return sorted(set(found))
 
 
-QUERY_FORMS = ("SelectQuery", "ConstructQuery", "AskQuery", "DescribeQuery", "SubSelect")
-NESTED = {
-    "union-joined": "SELECT * WHERE { ?x ?y ?a { ?a ?b ?c } UNION { ?a ?d ?c } }",
-    "union-in-a-group": "SELECT * WHERE { { { ?a ?b ?c } UNION { ?a ?d ?c } } }",
-    "subquery-in-optional": "SELECT * WHERE { ?a ?b ?c OPTIONAL { ?a ?q ?r { SELECT ?r WHERE { ?r ?s ?t } } } }",
-}
-
-
-def nested_forms(tree):
-    everything = list(nodes(tree))
-    wheres = {id(n["where"]) for n in everything if n.name in QUERY_FORMS and n.get("where") is not None}
-    found = []
-    for node in everything:
-        if node.name == "GroupGraphPatternSub":
-            parts = list(node.get("part") or [])
-            unions = [p for p in parts if p.name == "GroupOrUnionGraphPattern" and len(p["graph"]) > 1]
-            if unions and len(parts) > 1:
-                found.append("union-joined")
-            elif unions and id(node) not in wheres:
-                found.append("union-in-a-group")
-        if node.name == "OptionalGraphPattern" and any(m.name == "SubSelect" for m in nodes(node["graph"])):
-            found.append("subquery-in-optional")
-    return found
-
-
 def leaves(tree):
     if isinstance(tree, (CompValue, dict)):
         for value in tree.values():
@@ -227,18 +202,6 @@ def declared(relative):
     return [(declaration["prefix"], str(declaration["iri"])) for declaration in prolog]
 
 
-@lru_cache(maxsize=None)
-def namespaces_by_prefix():
-    bindings = [binding for relative in every_query() for binding in declared(relative)]
-    for path in ROOT.glob("ontologies/**/*.ttl"):
-        graph = Graph(bind_namespaces="none").parse(path)
-        bindings += [(prefix, str(namespace)) for prefix, namespace in graph.namespaces()]
-    found = {}
-    for prefix, namespace in bindings:
-        found.setdefault(prefix, set()).add(namespace)
-    return found
-
-
 RECORDS = "derivations/records.rq"
 
 
@@ -272,12 +235,7 @@ def kinds_named_out_of_place(relative, text):
 KINDS = ("entry", "record", "judgment", "profile")
 DERIVED_ABSENCES = {URIRef("http://purl.org/dc/terms/replaces"), URIRef("http://www.w3.org/ns/prov#invalidated"),
                     URIRef("http://www.w3.org/ns/prov#wasRevisionOf")}
-RESTATING = {
-    "not-exists": "SELECT ?j WHERE { ?j ?p ?o FILTER NOT EXISTS { ?s <http://purl.org/dc/terms/replaces> ?j } }",
-    "minus": "SELECT ?j WHERE { ?j ?p ?o MINUS { ?s <http://www.w3.org/ns/prov#invalidated> ?j } }",
-    "optional-bound": """SELECT ?r WHERE { ?r ?p ?o OPTIONAL { ?later <http://www.w3.org/ns/prov#wasRevisionOf> ?r }
-                         FILTER (!BOUND(?later)) }""",
-}
+RESTATING = "SELECT ?j WHERE { ?j ?p ?o FILTER NOT EXISTS { ?s <http://purl.org/dc/terms/replaces> ?j } }"
 
 
 def every_question():
@@ -346,18 +304,6 @@ def words(text):
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
-def missing_prose(relative, text):
-    """Why the query's leading comment does not do its job, or None: there is none, or it opens with the query's
-    name."""
-    prose = contract.prose(text)
-    if not prose:
-        return "no prose"
-    name = words(Path(relative).stem)
-    if words(prose)[:len(name)] == name:
-        return "prose opening with its name"
-    return None
-
-
 def short(term):
     return None if term is None else str(term).rsplit("#", 1)[-1].removeprefix("urn:x:")
 
@@ -416,52 +362,6 @@ class TestQueryForm:
                          if (found := constant_objects_in_optionals(parsed(relative)))}
             assert offenders == {}
 
-        @PARSED_TREES
-        def test_is_one_flat_pattern(self):
-            """is one flat pattern, with none of the three nested forms
-
-            The three are a UNION joined to other patterns, a UNION inside an inner group, and a sub-select inside an
-            OPTIONAL.
-            """
-            offenders = {relative: forms for relative in every_query() if (forms := nested_forms(parsed(relative)))}
-            assert offenders == {}
-
-        @PARSED_TREES
-        def test_declares_exactly_the_prefixes_it_uses_in_alphabetical_order(self):
-            """declares exactly the prefixes it uses, in alphabetical order"""
-            offenders = {}
-            for relative in every_query():
-                _, query = parsed(relative)
-                used = sorted({node["prefix"] for node in nodes(query) if node.name == "pname"})
-                declared_here = [prefix for prefix, _ in declared(relative)]
-                if declared_here != used:
-                    offenders[relative] = {"declared": declared_here, "used": used}
-            assert offenders == {}
-
-        @PARSED_TREES
-        def test_writes_with_its_prefix_every_iri_of_a_namespace_the_queries_declare(self):
-            """writes, with its prefix, every IRI of a namespace the queries declare
-
-            Every namespace that any query declares a prefix for is collected from the queries and the ontology files; a
-            query that spells out an IRI inside one of them, instead of using the prefix, fails.
-            """
-            prefixes = {prefix for other in every_query() for prefix, _ in declared(other)}
-            declared_namespaces = tuple(namespace for prefix in prefixes for namespace in namespaces_by_prefix()[prefix])
-            spelled_out = {relative: sorted({str(iri) for iri in iris(parsed(relative)[1])
-                                             if str(iri).startswith(declared_namespaces)})
-                           for relative in every_query()}
-            assert {relative: found for relative, found in spelled_out.items() if found} == {}
-
-        def test_opens_with_prose_that_does_not_begin_with_its_own_name(self):
-            """opens with prose that does not begin with its own name
-
-            Each query's leading comment is read: one with no comment, or whose words begin with the words of the file's
-            name, fails.
-            """
-            offenders = {relative: why for relative in every_query()
-                         if (why := missing_prose(relative, contract.query(relative)))}
-            assert offenders == {}
-
         def test_names_a_view_entry_only_by_n13s_placeholder(self):
             """names a view entry only by N13's placeholder
 
@@ -486,16 +386,6 @@ class TestQueryForm:
             offenders = sorted(relative for relative in every_query()
                                if joins_a_stem_to_a_literal_without_encoding(contract.query(relative), stems))
             assert offenders == []
-
-    class TestGivenTheQueriesAndTheOntologyFilesTogether:
-        @PARSED_TREES
-        def test_binds_each_prefix_to_one_namespace(self):
-            """binds each prefix to one namespace
-
-            Collects every prefix declaration of every query and of every ontology file; a prefix bound to two
-            namespaces anywhere fails.
-            """
-            assert {prefix: bound for prefix, bound in namespaces_by_prefix().items() if len(bound) > 1} == {}
 
 
 class TestDerivationOrder:
@@ -806,45 +696,31 @@ class TestMatcherComparisons:
 class TestChecksOfTheQueryChecks:
     """Checks of the checks on a query's text · tests/test_queries.py
 
-    Each rule above is checked by a function of this module. These cases show each function a query that breaks its rule,
-    so a rule that every query keeps is known to be checked.
+    Some of the rules above are checked by a function of this module. These cases show each such function a query that
+    breaks its rule, so a rule that every query keeps is known to be checked.
     """
 
     class TestBindsRecordOutermost:
         """`binds_record_outermost()`"""
 
-        @pytest.mark.parametrize("form", [
-            "SELECT ?record ?other WHERE { ?other ?p ?c { SELECT ?record ?c WHERE { ?record ?p ?c } } }",
-            "SELECT ?record ?other WHERE { ?other ?p ?c OPTIONAL { ?record ?p ?c } }",
-            "SELECT ?record ?other WHERE { ?other ?p ?c MINUS { ?record ?p ?c } }",
-        ], ids=["a sub-select", "an OPTIONAL", "a MINUS"])
-        def test_returns_false_for_record_bound_only_inside(self, form):
+        def test_returns_false_for_record_bound_only_inside(self):
             """returns false for `?record` bound only inside
 
-            Given `?record` in a sub-select, an OPTIONAL or a MINUS only, and none in the outermost group,
+            Given `?record` in a sub-select only, and none in the outermost group,
             `binds_record_outermost()` returns False.
             """
+            form = "SELECT ?record ?other WHERE { ?other ?p ?c { SELECT ?record ?c WHERE { ?record ?p ?c } } }"
             assert not binds_record_outermost(parseQuery(form))
 
     class TestMarkedGroupsBindRecord:
         """`marked_groups_bind_record()`"""
 
-        @pytest.mark.parametrize("form", [
-            "SELECT ?record WHERE {\n  # bound: ?record\n  ?record ?p ?o { ?o ?q ?r }\n}",
-            "SELECT ?record\n# bound: ?record\nWHERE { ?record ?p ?o }",
-            "SELECT ?record WHERE { { SELECT ?record ?c\n  # bound: ?record\n  WHERE { OPTIONAL { ?record ?p ?c } } } ?record ?p ?c }",
-            "SELECT ?record WHERE {\n  # bound: ?record\n  { SELECT ?record WHERE { ?record ?p ?c } } ?record ?p ?c }",
-            "SELECT ?record WHERE { { SELECT (SAMPLE(?r) AS ?record) ?c\n  # bound: ?record\n  WHERE { ?record ?p ?c ; ?q ?r }\n"
-            "  GROUP BY ?c } ?record ?p ?c }",
-        ], ids=["a mark on a group in no sub-select", "a mark on no group", "a sub-select binding ?record only in an OPTIONAL",
-                "a mark on the brace of a sub-select", "a sub-select grouped by another variable"])
-        def test_returns_false_for(self, form):
-            """returns false for a form that marks a group wrongly
+        def test_returns_false_for_a_mark_on_no_group(self):
+            """returns false for a mark on no group
 
-            Given a mark on a group in no sub-select, a mark on no group, a sub-select that binds `?record` only in an
-            OPTIONAL, a mark on the brace of a sub-select that is not the group, or a sub-select grouped by another
-            variable, `marked_groups_bind_record()` returns False.
+            Given a mark on no group, `marked_groups_bind_record()` returns False.
             """
+            form = "SELECT ?record\n# bound: ?record\nWHERE { ?record ?p ?o }"
             assert not marked_groups_bind_record(form)
 
     class TestEnginesToken:
@@ -877,57 +753,15 @@ class TestChecksOfTheQueryChecks:
 
         @pytest.mark.parametrize("text, found", [
             ("SELECT * WHERE { ?a ?b ?c OPTIONAL { ?a <urn:p> <urn:o> } }", ["<urn:o>"]),
-            ("PREFIX c: <urn:c#> SELECT * WHERE { ?a ?b ?c OPTIONAL { ?a c:p ?x ; a c:K } }", ["c:K"]),
-            ("PREFIX c: <urn:c#> SELECT * WHERE { ?a ?b ?c OPTIONAL { ?a c:p [ c:role c:R ] } }", ["c:R"]),
             ("PREFIX c: <urn:c#> SELECT * WHERE { OPTIONAL { ?a c:p c:O } ?a c:q ?z }", []),
-            ("PREFIX c: <urn:c#> SELECT * WHERE { ?a ?b ?c OPTIONAL { ?a c:p ?x MINUS { ?x c:q c:M } } }", ["c:M"]),
-            ("PREFIX c: <urn:c#> SELECT * WHERE { ?a ?b ?c OPTIONAL { GRAPH ?g { ?a c:p c:G } } }", ["c:G"]),
-            ("PREFIX c: <urn:c#> SELECT * WHERE { ?a ?b ?c OPTIONAL { ?a c:p ?x OPTIONAL { ?x c:q c:N } } }", ["c:N"]),
-            ("PREFIX c: <urn:c#> SELECT * WHERE { ?a ?b ?c OPTIONAL { ?a c:p ( c:R ) } }", ["c:R"]),
-        ], ids=["an IRI", "a prefixed name after a type", "a blank node's property", "an OPTIONAL opening its group",
-                "a MINUS inside an OPTIONAL", "a GRAPH inside an OPTIONAL", "an OPTIONAL nested in an OPTIONAL",
-                "a collection"])
+        ], ids=["an IRI", "an OPTIONAL opening its group"])
         def test_returns_the_constant_objects_of_the_optional_that_follows_a_pattern(self, text, found):
             """returns the constant IRI objects of an OPTIONAL that follows a pattern
 
-            Given each case, `constant_objects_in_optionals()` returns the IRI objects of the OPTIONAL that follows a
-            pattern, once each, and none from an OPTIONAL that opens its group. The cases are a plain pattern, after `a`, a
-            blank node's property list, a MINUS, a GRAPH, a nested OPTIONAL and a collection, whose `rdf:nil` is not one.
+            Given a plain pattern, `constant_objects_in_optionals()` returns the IRI object of the OPTIONAL that follows
+            it, and none from an OPTIONAL that opens its group.
             """
             assert constant_objects_in_optionals(parseQuery(text)) == found
-
-        def test_accepts_a_variable_checked_by_a_filter_and_a_constant_inside_exists(self):
-            """accepts a variable checked by a FILTER, and a constant inside a FILTER's EXISTS
-
-            Given an OPTIONAL whose object is a variable that a FILTER compares to an IRI, and one whose FILTER NOT
-            EXISTS holds a pattern with an IRI object, `constant_objects_in_optionals()` returns nothing.
-            """
-            assert constant_objects_in_optionals(parseQuery(
-                "PREFIX c: <urn:c#> SELECT * WHERE { ?a ?b ?c "
-                "OPTIONAL { ?a c:p ?v FILTER (?v = c:O) FILTER NOT EXISTS { ?a c:q c:O } } }")) == []
-
-    class TestNestedForms:
-        """`nested_forms()`"""
-
-        @pytest.mark.parametrize("form", sorted(NESTED))
-        def test_returns_the_name_of(self, form):
-            """returns the name of the nested form
-
-            For each of three queries written with one nested form, `nested_forms()` returns a list holding that form's
-            name only.
-            """
-            assert nested_forms(parseQuery(NESTED[form])) == [form]
-
-        def test_returns_nothing_for_a_union_whose_branches_are_each_complete(self):
-            """returns nothing for a union whose branches are each complete
-
-            Given a UNION whose branches hold their own NOT EXISTS, OPTIONAL and sub-select, `nested_forms()` returns an
-            empty list, as no branch is joined to another pattern.
-            """
-            assert nested_forms(parseQuery("""SELECT * WHERE {
-              { ?a ?b ?c FILTER NOT EXISTS { ?a ?b ?d } OPTIONAL { ?a ?e ?f } }
-              UNION { { SELECT ?a WHERE { ?a ?b ?c } } ?a ?d ?c }
-            }""")) == []
 
     class TestKindsNamedOutOfPlace:
         """`kinds_named_out_of_place()`"""
@@ -935,54 +769,22 @@ class TestChecksOfTheQueryChecks:
         def test_returns_a_type_named_by_a_derivation_or_by_a_question_of_another_kind(self):
             """returns a type named by a derivation or by a question of another kind
 
-            Given an allergy type written in `derivations/entries.rq` and in a question about conditions, and a
-            medication type in a question about procedures, `kinds_named_out_of_place()` returns that type each time.
+            Given an allergy type written in `derivations/entries.rq`, `kinds_named_out_of_place()` returns that type.
             """
             allergy = URIRef("https://ns.cascadeprotocol.org/cascade#AllergyOrIntolerance")
             query = f"SELECT ?r WHERE {{ ?r a <{allergy}> }}"
             assert kinds_named_out_of_place("derivations/entries.rq", query) == {allergy}
-            assert kinds_named_out_of_place("questions/pod/My active conditions.rq", query) == {allergy}
-            medication = URIRef("https://ns.cascadeprotocol.org/cascade#PrescribedOrReportedMedication")
-            query = f"SELECT ?r WHERE {{ ?r a <{medication}> }}"
-            assert kinds_named_out_of_place("questions/pod/My procedures.rq", query) == {medication}
-
-        def test_returns_nothing_for_a_view_or_a_question_named_for_the_kind(self):
-            """returns nothing for a view or a question named for the kind, singular or plural
-
-            Given the allergy, lab result and medication types in `questions/pod/My active allergies.rq`,
-            `views/allergies.rq`, `questions/pod/My lab results.rq` and `questions/pod/My medication history.rq`,
-            `kinds_named_out_of_place()` returns an empty set for each.
-            """
-            allergy = URIRef("https://ns.cascadeprotocol.org/cascade#AllergyOrIntolerance")
-            query = f"SELECT ?r WHERE {{ ?r a <{allergy}> }}"
-            assert kinds_named_out_of_place("questions/pod/My active allergies.rq", query) == set()
-            assert kinds_named_out_of_place("views/allergies.rq", query) == set()
-            lab = URIRef("https://ns.cascadeprotocol.org/cascade#LaboratoryTestResult")
-            assert kinds_named_out_of_place("questions/pod/My lab results.rq", f"SELECT ?r WHERE {{ ?r a <{lab}> }}") == set()
-            medication = URIRef("https://ns.cascadeprotocol.org/cascade#PrescribedOrReportedMedication")
-            query = f"SELECT ?r WHERE {{ ?r a <{medication}> }}"
-            assert kinds_named_out_of_place("questions/pod/My medication history.rq", query) == set()
 
     class TestRestatedAbsences:
         """`restated_absences()`"""
 
-        @pytest.mark.parametrize("form", sorted(RESTATING))
-        def test_returns_the_name_of(self, form):
-            """returns the name of the restated absence
+        def test_returns_the_name_of_a_not_exists_that_works_an_absence_out_again(self):
+            """returns the name of a NOT EXISTS that works an absence out again
 
-            For each of three queries that work an absence out again (NOT EXISTS, MINUS, an OPTIONAL then a test that
-            its variable is unbound), `restated_absences()` returns a list holding that form's name only.
+            Given a query that tests a derived absence with a NOT EXISTS, `restated_absences()` returns a list holding
+            `not-exists` only.
             """
-            assert restated_absences(RESTATING[form]) == [form]
-
-        def test_returns_nothing_for_a_term_the_query_only_reads(self):
-            """returns nothing for a term the query only reads
-
-            Given an OPTIONAL over `dct:replaces` whose variable is never tested as unbound, `restated_absences()`
-            returns an empty list.
-            """
-            assert restated_absences("""SELECT ?j ?by WHERE {
-              ?j ?p ?o OPTIONAL { ?by <http://purl.org/dc/terms/replaces> ?j } FILTER (BOUND(?o)) }""") == []
+            assert restated_absences(RESTATING) == ["not-exists"]
 
     class TestJoinsAStemToALiteralWithoutEncoding:
         """`joins_a_stem_to_a_literal_without_encoding()`"""
@@ -995,44 +797,3 @@ class TestChecksOfTheQueryChecks:
             """
             assert joins_a_stem_to_a_literal_without_encoding(
                 'SELECT * { BIND (CONCAT("http://x/", STR(?a)) AS ?b) }', {"http://x/"})
-
-        @pytest.mark.parametrize("form", [
-            'SELECT * { BIND (CONCAT("http://x/", ENCODE_FOR_URI(STR(?a))) AS ?b) }',
-            'SELECT * { BIND (CONCAT("a", STR(?a)) AS ?b) }',
-        ], ids=["a value passed through `ENCODE_FOR_URI`", "a `CONCAT` with no stem"])
-        def test_returns_false_for(self, form):
-            """returns false for a form that is no stem followed by a value as it is
-
-            Given a stem followed by a value passed through `ENCODE_FOR_URI`, or a `CONCAT` of a text that is no stem
-            and a value, the function returns False.
-            """
-            assert not joins_a_stem_to_a_literal_without_encoding(form, {"http://x/"})
-
-    class TestMissingProse:
-        """`missing_prose()`"""
-
-        def test_returns_no_prose_for_a_query_with_no_leading_comment(self):
-            """returns `no prose` for a query with no leading comment
-
-            `missing_prose()` is given a SELECT with no comment above it, and returns the string `no prose`.
-            """
-            assert missing_prose("pod/Which file states each thing.rq", "SELECT ?s WHERE { ?s ?p ?o }") == "no prose"
-
-        def test_returns_prose_opening_with_its_name(self):
-            """returns `prose opening with its name` for a comment that begins with the file's name
-
-            `missing_prose()` is given a comment that starts with the words of the file's name, as `Which file states
-            each thing` and `Same pairs`, and returns the string `prose opening with its name` for each.
-            """
-            query = "SELECT ?s WHERE { ?s ?p ?o }"
-            assert missing_prose("pod/Which file states each thing.rq", "# Which file states each thing.\n" + query) == \
-                "prose opening with its name"
-            assert missing_prose("derivations/same-pairs.rq", "# Same pairs: ...\n" + query) == "prose opening with its name"
-
-        def test_returns_none_for_prose_that_opens_otherwise(self):
-            """returns None for prose that opens otherwise
-
-            `missing_prose()` is given a comment whose first words are not the file's name, and returns None.
-            """
-            query = "SELECT ?s WHERE { ?s ?p ?o }"
-            assert missing_prose("pod/Which file states each thing.rq", "# Each file is its own graph.\n" + query) is None

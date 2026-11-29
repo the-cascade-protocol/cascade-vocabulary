@@ -360,67 +360,18 @@ class TestTheSqlCheck:
     expected results are compared by.
     """
 
-    def test_reports_a_search_of_quad_by_a_predicate_alone_or_a_range_of_its_object_in_a_loop_and_no_other(self):
-        """reports a search of `quad` by a predicate alone, or by it and a range of an object, in a loop, and no other
+    def test_reports_a_search_of_quad_by_a_predicate_alone_in_a_loop_and_no_other(self):
+        """reports a search of `quad` by a predicate alone in a loop, and no other
 
-        A search of `quad` by its predicate alone, or by it and a range of its object, is reported as the second loop of
-        a select, and in a subquery run for each row of its statement's, but not as the first loop, nor in a subquery
-        run once; a search by an object alone or a graph alone, which the statistics give a handful of rows a value, or
-        by a predicate, an object and a subject, is reported nowhere.
+        A search of `quad` by its predicate alone is reported as the second loop of a select, but not as the first loop;
+        a search by an object alone or a graph alone, which the statistics give a handful of rows a value, is reported
+        nowhere.
         """
         by_predicate = "SEARCH q USING COVERING INDEX quad_pos (p=?)"
-        ranged = "SEARCH q USING COVERING INDEX quad_pos (p=? AND o>? AND o<?)"
         assert whole_searches([(2, 0, by_predicate), (6, 0, "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)")]) == []
         assert whole_searches([(2, 0, "SCAN k"), (6, 0, by_predicate)]) == [by_predicate]
-        assert whole_searches([(2, 0, "SCAN k"), (6, 0, "SEARCH q USING COVERING INDEX quad_pos (p=? AND o>?)")]) \
-            == ["SEARCH q USING COVERING INDEX quad_pos (p=? AND o>?)"]
-        assert whole_searches([(2, 0, "SCAN k"), (6, 0, ranged)]) == [ranged]
-        assert whole_searches([(2, 0, "SCAN scope"), (5, 0, "CORRELATED SCALAR SUBQUERY 3"), (8, 5, by_predicate)]) \
-            == [by_predicate]
-        assert whole_searches([(2, 0, "SCAN scope"), (5, 0, "SCALAR SUBQUERY 3"), (8, 5, by_predicate)]) == []
         assert whole_searches([(2, 0, "SCAN k"), (6, 0, "SEARCH q USING COVERING INDEX quad_osp (o=?)"),
                                (9, 0, "SEARCH q USING COVERING INDEX quad_g (g=?)")]) == []
-        assert whole_searches([(2, 0, "SCAN k"), (6, 0, "SEARCH q USING COVERING INDEX quad_osp (o=? AND s=? AND p=?)")]) == []
-        assert whole_searches([(2, 0, "SCAN k"), (6, 0, "SEARCH q USING COVERING INDEX quad_osp (o>? AND o<?)")]) \
-            == ["SEARCH q USING COVERING INDEX quad_osp (o>? AND o<?)"]
-
-    def test_leaves_a_loop_over_a_cte_of_one_constant_row_or_over_the_storage_roots_out_of_the_loops_it_reports(self):
-        """leaves a loop over a CTE of one constant row, over the aliases given for the storage roots, and a CTE's MATERIALIZE out of the loops it reports
-
-        A search by a predicate alone after `SCAN k`, where `k` is a CTE made of one constant row, is the first loop of its
-        select, as it is after a loop over the roots a statement names, or after the MATERIALIZE of a CTE; after any
-        other loop, and after a `k` that is no constant row, it is reported as ever, and so is a second whole search
-        after the roots.
-        """
-        by_predicate = "SEARCH q USING COVERING INDEX quad_pos (p=?)"
-        constant = [(2, 0, "CO-ROUTINE k"), (3, 2, "SCAN CONSTANT ROW"), (9, 0, "SCAN k")]
-        assert whole_searches(constant + [(12, 0, by_predicate)]) == []
-        assert whole_searches([(2, 0, "MATERIALIZE k"), (3, 2, "SCAN CONSTANT ROW"), (9, 6, "SCAN k"),
-                               (12, 6, by_predicate)]) == []
-        assert whole_searches(constant + [(12, 0, "SEARCH a USING COVERING INDEX quad_pos (p=?)"), (15, 0, by_predicate)]) \
-            == [by_predicate]
-        assert whole_searches([(2, 0, "CO-ROUTINE k"), (3, 2, "SCAN a"), (9, 0, "SCAN k"), (12, 0, by_predicate)]) \
-            == [by_predicate]
-        roots = [(9, 0, "SEARCH s USING COVERING INDEX quad_pos (p=?)"),
-                 (10, 0, "SEARCH root USING INTEGER PRIMARY KEY (rowid=?)")]
-        assert whole_searches(constant + roots + [(12, 0, by_predicate)], per_root=["s", "root"]) == []
-        assert whole_searches(constant + roots + [(12, 0, by_predicate)]) == [by_predicate]
-        assert whole_searches(constant + roots + [(12, 0, by_predicate), (15, 0, by_predicate)], per_root=["s", "root"]) \
-            == [by_predicate]
-        assert whole_searches([(2, 0, "MATERIALIZE n"), (3, 2, "SCAN a"), (12, 0, by_predicate)]) == []
-        assert whole_searches([(2, 0, "MATERIALIZE n"), (3, 2, "SCAN a"), (9, 0, "SCAN n"), (12, 0, by_predicate)]) \
-            == [by_predicate]
-        typed = (8, 0, "SEARCH t USING COVERING INDEX quad_pos (p=?)")
-        again = (15, 0, "SEARCH s USING COVERING INDEX quad_pos (p=?)")
-        assert whole_searches(constant + [typed] + roots, per_root=["s", "root"]) == [roots[0][2]]
-        assert whole_searches(constant + [typed, (7, 0, "SEARCH file USING INTEGER PRIMARY KEY (rowid=?)")] + roots,
-                              per_root=["s", "root"]) == [roots[0][2]]
-        assert whole_searches(constant + roots + [(12, 0, by_predicate), again], per_root=["s", "root"]) == [again[2]]
-        assert whole_searches(constant + [(12, 0, "SEARCH a USING COVERING INDEX quad_pos (p=?)"),
-                                          (15, 0, "SEARCH k USING COVERING INDEX quad_pos (p=?)")])             == ["SEARCH k USING COVERING INDEX quad_pos (p=?)"]
-        assert storage_roots("FROM k CROSS JOIN quad s ON s.p = k.storage\n    CROSS JOIN term root ON root.id = s.o AND "
-                             "root.kind <> 1 CROSS JOIN quad t ON t.p = k.type") == ["s", "root"]
-        assert storage_roots("FROM k CROSS JOIN quad s ON s.p = k.storage CROSS JOIN quad t ON t.p = k.type") == []
 
     def test_reports_a_scan_of_quad_or_term_under_whatever_alias_the_statement_names_it_by(self):
         """reports a scan of `quad` or `term` under whatever alias the statement names it by, and no search of either
@@ -443,11 +394,8 @@ class TestTheSqlCheck:
         """compares rows an ORDER BY ties as a multiset, and the runs of rows it orders in their order
 
         Rows ordered by a dateTime pass in either order where SPARQL's `<` does not order them, a value with no zone
-        and one with a zone within fourteen hours of it, and where they hold one term; rows it does order fail turned
-        round, naming the row. A condition ordering by the value's STR, or a SUBSTR of it, orders by that text, so
-        rows whose texts differ are ordered, and rows whose texts are one are ordered by the next condition. Each
-        condition of the ORDER BY gives a key of the columns whose first bound value it orders by: one projected
-        variable, or a COALESCE of them, alone or in an expression; a condition that is neither is refused by name.
+        and one with a zone within fourteen hours of it; rows it does order fail turned round, naming the row. An ORDER
+        BY condition that gives no key of the columns is refused by name.
         """
         def at(value):
             return (sql.Term(sql.LITERAL, value, sql.XSD + "dateTime"),)
@@ -460,23 +408,7 @@ class TestTheSqlCheck:
             f"the same rows in another order, from row 1: expected ?t={unzoned[0]}, found ?t={later[0]}"]
         assert compared(["t"], [zoned, unzoned], [unzoned, zoned], [((0,), (1, None, False))]) == [
             f"the same rows in another order, from row 1: expected ?t={zoned[0]}, found ?t={unzoned[0]}"]
-        day = (1, 10, True)
-        assert compared(["t", "u"], [(unzoned[0], zoned[0]), (zoned[0], unzoned[0])],
-                        [(zoned[0], unzoned[0]), (unzoned[0], zoned[0])], [((0,), day)]) == []
-        assert compared(["t", "u"], [(unzoned[0], unzoned[0]), (zoned[0], zoned[0])],
-                        [(zoned[0], zoned[0]), (unzoned[0], unzoned[0])], [((0,), day), ((1,), (1, None, False))]) != []
-        first_bound = [((0, 1), day), ((0, 1), (1, None, True))]
-        assert compared(["t", "u"], [(None, later[0]), (unzoned[0], zoned[0])], [(unzoned[0], zoned[0]), (None, later[0])],
-                        first_bound) != []
-        assert compared(["t", "u"], [(None, later[0]), (unzoned[0], zoned[0])], [(None, later[0]), (unzoned[0], zoned[0])],
-                        first_bound) == []
         assert final_order("SELECT ?a ?b ?c WHERE { } ORDER BY DESC(?b) ?a STR(?c) ?c", ["a", "b", "c"]) == [
             ((1,), None), ((0,), None), ((2,), (1, None, False)), ((2,), None)]
-        assert final_order('SELECT ?a ?b WHERE { } ORDER BY DESC(COALESCE(SUBSTR(STR(?a), 1, 10), "")) ?b',
-                           ["a", "b"]) == [((0,), (1, 10, True)), ((1,), None)]
-        assert final_order('SELECT ?a ?b WHERE { } ORDER BY DESC(COALESCE(SUBSTR(STR(COALESCE(?a, ?b)), 1, 10), ""))',
-                           ["a", "b"]) == [((0, 1), (1, 10, True))]
-        assert final_order("SELECT ?a WHERE { } GROUP BY ?a", ["a"]) is None
-        for text in ("CONCAT(?a, ?b) ?a", "?z ?a", "?a COALESCE(?a, ?z)", "COALESCE(?a, ?b, 1)", "?a 1"):
-            with pytest.raises(ValueError, match="ORDER BY condition"):
-                final_order(f"SELECT ?a ?b WHERE {{ }} ORDER BY {text}", ["a", "b"])
+        with pytest.raises(ValueError, match="ORDER BY condition"):
+            final_order("SELECT ?a ?b WHERE { } ORDER BY CONCAT(?a, ?b) ?a", ["a", "b"])

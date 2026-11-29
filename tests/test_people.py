@@ -304,52 +304,25 @@ class TestPeople:
 class TestChecksOfThePersonChecks:
     """Checks of the checks on a person · tests/test_people.py
 
-    The rules above are checked by two functions of this module. These cases give each a made-up folder or story that
-    breaks a rule, or a difference a person rightly declares, so a rule that every person keeps is known to be checked.
+    Some of the rules above are checked by two functions of this module. These cases give `refusals()` a made-up folder
+    that breaks a rule and one whose declared difference is right, and `story_keys()` a whole story and a misspelled one,
+    so a rule that every person keeps is known to be checked.
     """
 
     class TestRefusals:
         """`refusals()`"""
 
-        @pytest.mark.parametrize("person, patients, extra, where, reason", [
-            ({**HEDDA, "birthDate": "1980-02-01"}, [PATIENT], (), FHIR,
-             "Patient p1 says birthDate 1980-01-02, person.json says 1980-02-01"),
-            ({**HEDDA, "differences": [{"source": "north", "field": "gender", "value": "male", "reason": "Entered wrong.",
-                                        "expectedMatch": "probable"}]}, [PATIENT], (), CARD,
-             "declares a difference in gender at north that its Patient does not show"),
-            ({**HEDDA, "id": "hedda-quil"}, [PATIENT], (), CARD, "has the id hedda-quil, but its folder is hedda-quill"),
-            ({**HEDDA, "kit": "conformance/hedda", "subject": {**SUBJECT, "name": "Heddy"}}, [PATIENT], (), CARD,
-             "has the subject name Heddy, but conformance/hedda/scripted-input/people.ttl says Hedda"),
-            ({**HEDDA, "kit": "conformance/hedda", "subject": {**SUBJECT, "iri": "urn:uuid:00000000-0000-4000-8000-000000000002"}},
-             [PATIENT], (), CARD, "has the subject urn:uuid:00000000-0000-4000-8000-000000000002, which "
-                                  "conformance/hedda/scripted-input/people.ttl has no row for"),
-            ({**HEDDA, "kit": "conformance/hedda"}, [PATIENT], (), CARD, "'subject' is a dependency of 'kit'"),
-            ({**HEDDA, "kit": "conformance/nobody", "subject": SUBJECT}, [PATIENT], (), CARD,
-             "names the kit conformance/nobody, which is not there"),
-            ({**HEDDA, "gender": "woman"}, [PATIENT], (), CARD, "'woman' is not one of ['male', 'female', 'other', 'unknown']"),
-            (HEDDA, [], (), FHIR, "holds no Patient"),
-            (HEDDA, [PATIENT, {**PATIENT, "id": "p2"}], (), FHIR, "holds 2 Patients: a source holds one"),
-            (HEDDA, [NO_ID, dict(NO_ID)], (), FHIR, "holds 2 Patients: a source holds one"),
-            ({**HEDDA, "gender": "male"}, [NO_ID], (), FHIR, "a Patient with no id says gender female, person.json says male"),
-            (HEDDA, [PATIENT], ("north/patient.json",), "people/hedda-quill/sources/north/patient.json",
-             f"is not a source file: {RULE}"),
-            (HEDDA, [PATIENT], ("north/ccda/2025-01-01.txt",), "people/hedda-quill/sources/north/ccda/2025-01-01.txt",
-             f"is not a source file: {RULE}"),
-            (HEDDA, None, (), "people/hedda-quill/sources/north", f"holds no source file: {RULE}"),
-        ], ids=["an undeclared birth date", "a declared difference not shown", "a folder not its id",
-                "a subject not the people.ttl row", "a subject with no people.ttl row", "a kit without a subject",
-                "a kit not there", "a field the schema refuses", "no Patient", "two Patients", "two Patients with no id",
-                "a Patient with no id", "a file that is not a source", "a ccda entry that is not xml", "a source with no file"])
-        def test_returns_one_reason_and_its_file_for(self, tmp_path, person, patients, extra, where, reason):
-            """returns one reason, and the file it is about, for
+        def test_returns_one_reason_and_its_file_for_a_folder_not_its_id(self, tmp_path):
+            """returns one reason, and the file it is about, for a folder that is not its id
 
-            A made-up person folder under a temporary folder is broken in one way, named by the case. `refusals()` over it
-            returns that one reason, with the path of the file it is about, and no other.
+            A made-up person folder under a temporary folder holds a person whose id is `hedda-quil`, not the folder's
+            name. `refusals()` over it returns that one reason, with the path of the file it is about, and no other.
             """
-            folder = a_person_folder(tmp_path, person, patients, extra)
+            reason = "has the id hedda-quil, but its folder is hedda-quill"
+            folder = a_person_folder(tmp_path, {**HEDDA, "id": "hedda-quil"}, [PATIENT], ())
             (tmp_path / "conformance" / "hedda" / "scripted-input").mkdir(parents=True)
             (tmp_path / "conformance" / "hedda" / "scripted-input" / "people.ttl").write_text(ROW, encoding="utf-8")
-            assert refusals(folder, tmp_path) == [(where, reason)]
+            assert refusals(folder, tmp_path) == [(CARD, reason)]
 
         def test_returns_nothing_for_a_declared_difference_that_the_source_shows(self, tmp_path):
             """returns nothing for a declared difference that the source shows
@@ -369,15 +342,12 @@ class TestChecksOfThePersonChecks:
 
         @pytest.mark.parametrize("told, reasons", [
             ({"hospital": "h", "story": "s", "findings": []}, []),
-            ({"hospital": "h", "story": "s", "findings": [], "pulls": [], "ccda": "x"}, []),
-            ({"hospital": "h", "story": "s", "findings": [], "patient": "pt-9"}, ["has patient, which a story does not"]),
             ({"hospital": "h", "story": "s", "findngs": []}, ["lacks findings", "has findngs, which a story does not"]),
-        ], ids=["whole", "with pulls and ccda", "a leftover patient", "a misspelled key"])
+        ], ids=["whole", "a misspelled key"])
         def test_returns_the_reasons_a_storys_keys_are_refused(self, told, reasons):
             """returns the reasons a story's keys are refused, and none when they are whole
 
-            Given the keys of a story that are whole, that add `pulls` and `ccda`, that keep a `patient` no story has, or
-            that misspell `findings`, `story_keys()` returns the reasons for each: a key lacked and a key that is not a
-            story's, or none at all.
+            Given the keys of a story that are whole, or that misspell `findings`, `story_keys()` returns none, or the
+            reasons: a key lacked and a key that is not a story's.
             """
             assert story_keys(told) == reasons

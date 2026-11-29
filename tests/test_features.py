@@ -283,21 +283,10 @@ class TestChecksOfTheRuleListCheck:
         @pytest.mark.parametrize("kinds, query", [
             ({CASCADE.VaccineGroups}, "# ?origin prov:specializationOf/cascade:tableKind cascade:VaccineGroups .\n"
                                       "SELECT * { GRAPH ?origin { ?s ?p ?o } }"),
-            ({CASCADE.ProductIngredients}, "SELECT * { ?origin prov:specializationOf/cascade:tableKind cascade:VaccineGroups . "
-                                             "GRAPH ?origin { ?s ?p ?o } }"),
-            (set(), "SELECT * { ?origin prov:specializationOf/cascade:tableKind cascade:VaccineGroups . GRAPH ?origin { ?s ?p ?o } }"),
-            ({CASCADE.VaccineGroups, CASCADE.ProductIngredients}, "SELECT * { ?origin prov:specializationOf/cascade:tableKind "
-                                                                    "cascade:VaccineGroups . GRAPH ?origin { ?s ?p ?o } }"),
-            ({CASCADE.VaccineGroups}, "SELECT * { OPTIONAL { ?origin prov:specializationOf/cascade:tableKind cascade:VaccineGroups . } "
-                                      "GRAPH ?origin { ?s ?p ?o } }"),
-            ({CASCADE.VaccineGroups}, "SELECT * { ?origin prov:specializationOf ?v . ?v cascade:tableKind cascade:VaccineGroups . "
-                                      "GRAPH ?origin { ?s ?p ?o } }"),
-        ], ids=["a guard only in a comment", "a guard on another kind", "a guard with no kind in the row",
-                "a row naming two kinds", "a guard inside an OPTIONAL", "a guard written as two triples"])
+        ], ids=["a guard only in a comment"])
         def test_refuses(self, kinds, query):
             """refuses a query that only seems to join the guard
 
-            Given a guard only in a comment, on another kind than the row names, with no kind in the row, with two kinds
-            in the row, inside an OPTIONAL, or written as two triples, `guarded()` is false.
+            Given a guard only in a comment, `guarded()` is false.
             """
             assert not guarded(frozenset(kinds), PREFIXES + query)

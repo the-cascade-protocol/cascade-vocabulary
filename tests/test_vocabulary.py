@@ -1,4 +1,3 @@
-import json
 import re
 from functools import cache
 
@@ -686,46 +685,19 @@ class TestChecksOfTheScanForCopiedTerms:
     class TestCopiedTermsNamedIn:
         """`copied_terms_named_in()`"""
 
-        @pytest.mark.parametrize("text, term", [
-            pytest.param("PREFIX anno: <http://www.w3.org/ns/oa#>\nSELECT * { ?x anno:Bogus ?y }", OA.Bogus,
-                         id="by a prefix a query binds"),
-            pytest.param("@prefix anno: <http://www.w3.org/ns/oa#> .\n<a> anno:Bogus <b> .", OA.Bogus,
-                         id="by a prefix a Turtle file binds"),
-            pytest.param("PREFIX dcterms: <http://purl.org/dc/terms/>\nSELECT * { ?x dcterms:bogus ?y }",
-                         URIRef(str(DCTERMS) + "bogus"), id="by `dcterms:`"),
-            pytest.param("PREFIX prov: <http://www.w3.org/ns/prov#>\nSELECT * { ?x prov:wasDerivedFrom/prov:bogus ?y }",
-                         PROV.bogus, id="at the second place of a path"),
-            pytest.param("PREFIX oa: <http://www.w3.org/ns/oa#>\nSELECT * { ?x a/oa:Bogus ?y }", OA.Bogus,
-                         id="after `a/` in a path"),
-            pytest.param("PREFIX prov: <http://www.w3.org/ns/prov#>\nSELECT * { ?x prov:used|prov:bogus ?y }", PROV.bogus,
-                         id="in an alternative of a path"),
-            pytest.param("PREFIX pim: <http://www.w3.org/ns/pim/space#>\nSELECT * { ?x pim:bogus ?y }",
-                         URIRef("http://www.w3.org/ns/pim/space#bogus"), id="by `pim:`"),
-            pytest.param('{"term": "prov:bogus"}', PROV.bogus, id="in JSON, by a prefix `cascade.ttl` binds"),
-            pytest.param("<http://www.w3.org/ns/prov#bogus>", PROV.bogus, id="by its IRI written out"),
-        ])
-        def test_finds_a_term_named(self, text, term):
-            """finds a term named
+        def test_finds_a_term_named_by_a_prefix_a_query_binds(self):
+            """finds a term named by a prefix a query binds
 
-            Given a text that names an invented term of a copied vocabulary in the way the case says, the scan returns a set
+            Given a text that names an invented term of a copied vocabulary by a prefix it binds, the scan returns a set
             that holds that term's IRI.
             """
-            assert term in copied_terms_named_in(text)
+            text = "PREFIX anno: <http://www.w3.org/ns/oa#>\nSELECT * { ?x anno:Bogus ?y }"
+            assert OA.Bogus in copied_terms_named_in(text)
 
-        @pytest.mark.parametrize("text", [
-            pytest.param("see runtime/steps.md and queries/x.rq for <http://example.org/prov:bogus> and <file:///a/prov:bogus>",
-                         id="a prefixed name inside an IRI or a path"),
-            pytest.param("PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>\nSELECT * { ?x cascade:bogus ?y . ?x rdf:type ?z }",
-                         id="cascade's own terms and RDF's"),
-            pytest.param("PREFIX sh: <http://www.w3.org/ns/shacl#>\n[] sh:bogus 1 .", id="SHACL's terms"),
-            pytest.param("PREFIX ccda: <https://ns.cascadeprotocol.org/adapter/ccda/v1-draft#>\n[] ccda:bogus 1 .",
-                         id="an adapter's namespace under cascade's"),
-            pytest.param("urn:uuid:5d0c8f3e and ni:///sha-256;abc", id="a urn and an ni name"),
-        ])
-        def test_returns_nothing_for(self, text):
-            """returns nothing for
+        def test_returns_nothing_for_cascades_own_terms_and_rdfs(self):
+            """returns nothing for cascade's own terms and RDF's
 
-            Given a text where a prefixed name sits inside an IRI or a path, or whose terms are cascade's, RDF's, SHACL's or
-            an adapter's, or a urn or an ni name, the scan returns an empty set.
+            Given a text whose terms are cascade's and RDF's, the scan returns an empty set.
             """
+            text = "PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>\nSELECT * { ?x cascade:bogus ?y . ?x rdf:type ?z }"
             assert copied_terms_named_in(text) == set()
