@@ -125,7 +125,7 @@ Feature: Naming
     cascade:MatcherRun and a prov:Activity, prov:wasInformedBy the import or entry session whose records it takes, and is
     written only when it writes something else. A rule list version migration is a new random UUID too, a
     cascade:RuleListVersionMigration and a prov:Activity, written only when it writes a retraction (N15). The kit's
-    check 4 holds each of a replay's acts to it.
+    check 3 holds each of a replay's acts to it.
     A connect (A16) is named as an import is: a urn:uuid:, version 4, new on every connect. A sync is a new random UUID
     too, a cascade:SyncFromAnotherWriter and a prov:Activity, whose examples are sync.feature's.
 
@@ -302,7 +302,7 @@ Feature: Naming
 
     No example shows this rule, because a query reads an entry's IRI resolved against the view's address, and the
     derived state, which examples query, holds the placeholder. The kit's
-    check 6 holds every view a replay writes to it, and tests/vectors/naming/ names an entry.
+    check 5 holds every view a replay writes to it, and tests/vectors/naming/ names an entry.
 
   Rule: N14. Every act leaves one snapshot, chained to the writer's previous one
     A node in the act's own file, a cascade:Snapshot, prov:wasGeneratedBy the act
@@ -322,7 +322,7 @@ Feature: Naming
     implementation reproduces.
 
     No example computes a set hash or a snapshot's name: SPARQL cannot multiply 3072-bit numbers or canonicalise blank
-    nodes, and an act's name is random. The kit's check 4 holds every snapshot of a replay to this rule.
+    nodes, and an act's name is random. The kit's check 3 holds every snapshot of a replay to this rule.
 
     Example: a writer's first snapshot has no first parent, and each later act's names the one before it
       Given a new pod for Cleo on 2026-03-01 at 09:00

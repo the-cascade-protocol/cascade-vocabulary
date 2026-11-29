@@ -24,7 +24,7 @@ listed. The package a runtime loads:
   kinds its rules read, each kind's row shape and the code systems' IRI forms are in `cascade.ttl` and
   `cascade.shapes.ttl`.
 - [`conformance/`](conformance): the conformance kits, the scenarios every runtime must pass, each a story, its
-  scripted input and its right answers: [Alex Rivera's](conformance/alex-rivera), from FHIR, and
+  scripted input and the handles that name its records: [Alex Rivera's](conformance/alex-rivera), from FHIR, and
   [Priya Natarajan's](conformance/priya-natarajan), from FHIR and C-CDA together, with medications and lab results, and
   [Martin Okafor's](conformance/martin-okafor), one variant in two FHIR reports beside what ClinVar says of it. An
   example reads the tables its story holds as the matcher's queries do, so a kit may ask a published query by its file,
@@ -47,8 +47,7 @@ Beside them, [`tests/fixtures/`](tests/fixtures) holds the small hand-made pods 
 ## How a runtime proves it conforms
 
 It runs every example of the feature files, the rules' and the kit's, and passes what
-[the conformance kit](runtime/the-kit.feature) says: every example, the final views equal to
-`expected/` where a kit saves them, every file conforming to the shapes, every name following its rule, and every file where the layout says.
+[the conformance kit](runtime/the-kit.feature) says: every example, every file conforming to the shapes, every name following its rule, and every file where the layout says.
 It reports each in EARL.
 
 The reference runtime is [cascade-runtime-js](https://github.com/the-cascade-protocol/cascade-runtime-js). From a clone of

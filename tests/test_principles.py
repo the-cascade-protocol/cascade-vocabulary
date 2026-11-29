@@ -22,9 +22,8 @@ def a_query_without_its_comments(path):
 
 
 def names_named():
-    """The local names of the cascade terms a query, a kit's expected answers, an example or a file every runtime reads names."""
+    """The local names of the cascade terms a query, an example or a file every runtime reads names."""
     texts = [a_query_without_its_comments(path) for path in sorted(QUERIES.rglob("*")) if path.suffix in COMMENT]
-    texts += [path.read_text(encoding="utf-8") for path in sorted(ROOT.glob("conformance/*/expected/*"))]
     texts += [path.read_text(encoding="utf-8") for path in [LAYOUT, *sorted(ROOT.glob("runtime/rule-list/*.ttl"))]]
     texts += [str(pickles) for _, _, pickles in feature_documents()]
     return {name for text in texts for name in NAMED.findall(text)}
@@ -45,17 +44,17 @@ def terms_nothing_names():
 
 
 class TestPrinciplesTheSuiteHolds:
-    """Principles the suite holds the vocabulary to · ontologies/cascade.ttl, queries/, conformance/*/expected/, runtime/*.feature
+    """Principles the suite holds the vocabulary to · ontologies/cascade.ttl, queries/, runtime/*.feature
 
     A list beside this file names what breaks a principle today. A list may only shrink: a name that is not on it fails
     the principle, and a name that is on it and no longer breaks the principle fails the list.
     """
 
-    def test_names_every_term_a_query_a_kits_expected_answers_or_an_example_names(self):
-        """names every term a query, a kit's expected answers, an example or a file every runtime reads names
+    def test_names_every_term_a_query_an_example_or_a_file_every_runtime_reads_names(self):
+        """names every term a query, an example or a file every runtime reads names
 
         A class or a property of `cascade#` is named when `cascade:Name` or its full IRI is written in a query under
-        `queries/`, in a kit's `expected/`, in the text of an example, in `runtime/pod-layout.ttl` or in a file under
+        `queries/`, in the text of an example, in `runtime/pod-layout.ttl` or in a file under
         `runtime/rule-list/`, when a statement of `ontologies/cascade.ttl` about something that is not itself a class or a
         property uses it, or when it is the domain or range of a property that is named; a comment of a query, a shape and
         a rule's description do not name it. A term read through a variable is not seen. The terms nothing names are

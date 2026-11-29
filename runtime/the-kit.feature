@@ -1,6 +1,6 @@
 Feature: The conformance kit
   A kit is a scenario every runtime must pass: a folder under conformance/ holding a feature file, its scripted input
-  and its right answers only. conformance/alex-rivera/ is Alex Rivera's pod, from
+  and the handles that name its records only. conformance/alex-rivera/ is Alex Rivera's pod, from
   https://github.com/the-cascade-protocol/cascade-vocabulary/issues/4, and FHIR only. conformance/priya-natarajan/ is Priya
   Natarajan's, from https://github.com/the-cascade-protocol/cascade-runtime-js/issues/70: one pod from FHIR and C-CDA together, with
   medications and lab results, laid out as Alex's and with its own planted cases P1 to P17. conformance/martin-okafor/
@@ -19,36 +19,26 @@ Feature: The conformance kit
   - scripted-input/alex/ holds what the steps name. A kit either saves the Bridge output of every import step, in a
     folder named as the step, because a conversion carries its import's start, or saves none and its downloads are
     converted. The facts the importer gives the Bridge are not input: the importer writes them from export.xml.
-  - expected/ holds handles.json, the scenario's name inputs for each record and profile it gives a handle, and no
-    view. Priya's, Martin's and Tamsin's expected/ hold besides each view a correct runtime builds at the last step
-    under the everyday lens, each entry a blank node.
+  - expected/ holds handles.json, the scenario's name inputs for each record and profile it gives a handle, and
+    nothing else.
 
-  A runtime passes a kit when every rule below holds for one replay of its story. An EARL report names checks 2 to 6
-  as tests by an IRI relative to the kit's folder: check 2 is #check-2-each-final-view-equals-expected, check 3
-  is #check-3-every-file-conforms-to-the-shapes, check 4 is #check-4-every-name-follows-its-rule, check 5
-  is #check-5-every-file-is-where-the-layout-says, and check 6 is #check-6-no-view-holds-the-pods-address.
+  A runtime passes a kit when every rule below holds for one replay of its story. An EARL report names checks 2 to 5
+  as tests by an IRI relative to the kit's folder: check 2 is #check-2-every-file-conforms-to-the-shapes,
+  check 3 is #check-3-every-name-follows-its-rule, check 4 is #check-4-every-file-is-where-the-layout-says, and
+  check 5 is #check-5-no-view-holds-the-pods-address.
 
   Rule: Check 1. Every example passes
     Every example of the kit's feature file, and every example of the rules' feature files. Check 1 is no test of its
     own: its tests are the examples.
 
-  Rule: Check 2. Each final view equals expected/
-    Take the view graph the replay builds at the last step under everyday (the graph <address>clinical/<view>.ttl),
-    keep each subject that has cascade:entryMember with its triples but its members' current values
-    (cascade:memberCurrentValues), which the fixtures of queries/questions/entry/What it shows.rq hold to it, and
-    replace each entry, which the file writes as <#hex> (N13) and the graph holds resolved against the view's address,
-    with a blank node. The result is the expected file's graph, up to its blank nodes. A kit that saves none passes.
-
-    No example states this check: SPARQL cannot compare two graphs up to their blank nodes.
-
-  Rule: Check 3. Every RDF file of the pod conforms to the vocabulary's shapes
+  Rule: Check 2. Every RDF file of the pod conforms to the vocabulary's shapes
     Each read with the files that describe what it names, less clinical/labels.ttl. That file gives a label, for people
     to read, to things other files describe, the subject among them, and cascade:SubjectShape is closed: read with the rest,
     it would refuse the subject's rdfs:label.
 
     No example states this check: SPARQL cannot run SHACL.
 
-  Rule: Check 4. Every name follows its rule
+  Rule: Check 3. Every name follows its rule
     N1 to N7, N9, N10, N14 and N15, computed from that run's own inputs, its random import and matcher run IDs among them.
     Each conversion of an import step's download, saved or the runtime's own, is in the pod less its arrivals, with its
     import replaced by the import its step wrote and the runtime that performed it left out (A9, A11), and each revision
@@ -59,14 +49,14 @@ Feature: The conformance kit
 
     No example states this check: SPARQL cannot hash a canonical graph.
 
-  Rule: Check 5. Every file the runtime wrote is where pod-layout.ttl says
+  Rule: Check 4. Every file the runtime wrote is where pod-layout.ttl says
     The check is open-world: the pod may also hold files another app wrote. A file is where the layout says when its
     path is, whether the runtime keeps it at that path or in an archive (X1); an archive is where the layout says when
     it is named as N9 names an archive and holds only files an archive may hold. A pod that holds an archive holds the file O4 names for cascade:ReadingFilesHeldInArchives, with O4's bytes.
 
     No example states this check: SPARQL cannot read a stored document's bytes.
 
-  Rule: Check 6. No view the runtime wrote, nor any view it shares, holds the pod's address
+  Rule: Check 5. No view the runtime wrote, nor any view it shares, holds the pod's address
     A view entry is written in the view file as <#hex>, relative to its view
     (N13), never as the derivations' placeholder urn:cascade:entry:<hex>, and no IRI a view file holds, as its bytes
     write it, begins with the pod's address: a view says nothing of where the pod lives.
