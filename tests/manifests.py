@@ -2,7 +2,6 @@
 gives over a store."""
 
 import re
-from collections import Counter
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -92,12 +91,6 @@ def listed(result):
             raise ValueError(f"{result}: a row has {len(fields)} fields, the header {len(names)}")
         rows.append({name: term(field) for name, field in zip(names, fields) if field})
     return names, rows
-
-
-def expected(result):
-    """The variables and the multiset of rows that `listed` reads from the file."""
-    names, rows = listed(result)
-    return set(names), Counter(row(each) for each in rows)
 
 
 def unescaped(found, field):

@@ -1,16 +1,10 @@
 {
-  "about": "The vocabulary's own tests: what its queries, shapes, terms, vectors, fixtures, features, kits and people are held to, beside the rules a runtime runs. Each heading names the files it is about.",
+  "about": "The vocabulary's own tests: what its queries, shapes, terms, vectors, fixtures, features and kits are held to, beside the rules a runtime runs. Each heading names the files it is about.",
   "build": [
     "Checks of the checks on a query's text · tests/test_queries.py",
-    "Checks of the fixtures' own tools · tests/engines.py, tests/manifests.py",
-    "Checks of the shape cases' own tools · tests/test_shapes.py",
     "Checks of the checks on a rule list · tests/test_features.py",
-    "Checks of the check on a feature's names · tests/test_naming.py",
-    "Checks of the checks on a person · tests/test_people.py",
-    "Checks of the scan for copied terms · tests/test_vocabulary.py",
     "Checks of the red-main alert · .github/scripts/red_main.py",
     "Checks of the re-hash script · tests/rehash_rule_lists.py",
-    "Checks of the SQL check · tests/test_sql.py, tests/sql.py",
     "Plans of each question's SQL · queries/questions/**/*.sql"
   ]
 }

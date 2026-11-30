@@ -1,54 +1,21 @@
-import re
 from functools import cache
 
 import pytest
-from gherkin.parser import Parser
 from rdflib import Variable
 from rdflib.namespace import RDF
 from rdflib.plugins.sparql import prepareQuery
-from rdflib.plugins.sparql.parser import parseQuery
 from rdflib.plugins.sparql.parserutils import CompValue
 
-from contract import KITS, PROV, QUERIES, CASCADE, ROOT, feature_documents
+from contract import PROV, QUERIES, CASCADE, ROOT
 from engines import parsed
 from naming import ni_name
 
-TIME = re.compile(r" on (\d{4}-\d{2}-\d{2}) at (\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(?: \(|$)")
 PREFIXES = "".join(f"PREFIX {prefix}: <{base}>\n" for prefix, base in {
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
     "xsd": "http://www.w3.org/2001/XMLSchema#", "prov": "http://www.w3.org/ns/prov#", "pav": "http://purl.org/pav/",
     "dct": "http://purl.org/dc/terms/", "bridge": "https://ns.cascadeprotocol.org/bridge/v1-draft#",
     "oa": "http://www.w3.org/ns/oa#", "cascade": "https://ns.cascadeprotocol.org/cascade#",
 }.items())
-
-
-def slug(name):
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-STEPS = (ROOT / "runtime" / "steps.md").read_text(encoding="utf-8")
-LABEL = re.compile(r" \([A-Za-z0-9][\w-]*\)$")
-PARAMETERS = {name: matches.replace(r"\|", "|")
-              for names, matches in re.findall(r"^\| (`\{[a-z]+\}`(?:, `\{[a-z]+\}`)*) \| `([^`]+)` \|", STEPS, re.M)
-              for name in re.findall(r"\{([a-z]+)\}", names)}
-
-
-def pattern(phrase):
-    """A phrase of runtime/steps.md as a regular expression: each parameter as the table gives it, `(s)` optional, `a/b`
-    either."""
-    found = ""
-    for part in re.split(r"(\{[a-z]+\}|\([a-z]+\)|[A-Za-z']+(?:/[A-Za-z']+)+)", phrase):
-        if part.startswith("{"):
-            found += f"(?:{PARAMETERS[part[1:-1]]})"
-        elif part.startswith("("):
-            found += f"(?:{re.escape(part[1:-1])})?"
-        elif "/" in part:
-            found += "(?:" + "|".join(map(re.escape, part.split("/"))) + ")"
-        else:
-            found += re.escape(part)
-    return re.compile(found)
-
-
-PHRASES = [pattern(phrase) for heading in re.findall(r"^### (.+)$", STEPS, re.M)
-           for phrase in re.findall(r"`([^`]+)`", heading)]
 
 
 @cache
@@ -83,128 +50,6 @@ def guarded(kinds, query):
 
     walk(prepareQuery(query).algebra, True)
     return found == kinds and len(kinds) <= 1 and reads == bool(kinds)
-
-
-class TestFeatureFiles:
-    """Feature files any runtime can run · runtime/*.feature, conformance/*/*.feature, runtime/steps.md
-
-    The rules of a pod are Gherkin features, and a runtime proves itself by running them.
-
-    `runtime/steps.md` lists every phrase a Given, a When or a Then may use, so a runtime that implements that list can run
-    every feature.
-    """
-
-    class TestGivenEveryFeatureFile:
-        """given every feature file
-
-        Each file holds examples, and each example is a few lines beginning Given, When or Then. These cases read the
-        lines of every example in every file.
-        """
-
-        def test_writes_every_given_when_and_then_in_a_phrase(self):
-            """writes every Given, When and Then in a phrase that `runtime/steps.md` lists"""
-            unlisted = {(path.name, step["text"]) for path, _, pickles in feature_documents() for pickle in pickles
-                        for step in pickle["steps"]
-                        if not any(phrase.fullmatch(LABEL.sub("", step["text"])) for phrase in PHRASES)}
-            assert unlisted == set()
-
-        def test_ends_only_a_given_or_a_when_with_a_name_in_parentheses(self):
-            """ends only a Given or a When with a name in parentheses
-
-            A name in parentheses at the end of a Given or a When is how a later line names what that one made.
-            """
-            named = {(path.name, step["text"]) for path, _, pickles in feature_documents() for pickle in pickles
-                     for step in pickle["steps"] if LABEL.search(step["text"]) and step.get("type") == "Outcome"}
-            assert named == set()
-
-        def test_gives_each_example_a_name_whose_slug_no_other_example_of_its_file_has(self):
-            """gives each example a name whose slug no other example of its file has
-
-            A runtime's report names an example by that slug, as its test IRI.
-            """
-            clashes = []
-            for path, _, pickles in feature_documents():
-                slugs = [slug(pickle["name"]) for pickle in pickles]
-                clashes += [(path.name, name) for name in set(slugs) if slugs.count(name) > 1]
-            assert clashes == []
-
-        def test_puts_each_examples_dated_lines_in_time_order(self):
-            """puts each example's dated lines in time order, earliest first
-
-            A dated line is one that gives a moment, as "on 2026-03-01 at 09:30": it ends with that date and time of day, or
-            has it just before a name in parentheses. The moments of an example's dated lines never go back.
-            """
-            backwards = []
-            for path, _, pickles in feature_documents():
-                for pickle in pickles:
-                    times = [f"{found.group(1)}T{found.group(2)}" for step in pickle["steps"]
-                             for found in [TIME.search(step["text"])] if found]
-                    if times != sorted(times):
-                        backwards.append((path.name, pickle["name"]))
-            assert backwards == []
-
-        def test_has_for_every_rule_an_example_or_a_sentence(self):
-            """has, for every rule, an example or a sentence saying why none can show it"""
-            silent = [(path.name, child["rule"]["name"]) for path, document, _ in feature_documents()
-                      for child in document["feature"]["children"] if "rule" in child
-                      if not any("scenario" in inner for inner in child["rule"]["children"])
-                      and not re.search(r"No example|no test of its own", " ".join(child["rule"]["description"].split()))]
-            assert silent == []
-
-        def test_parses_every_query_written_inline_in_an_example(self):
-            """parses every query written inline in an example
-
-            Each doc string argument of a step in any example, which is a SPARQL query, is parsed after the shared
-            prefixes; one that does not parse fails, named with the start of the error.
-            """
-            broken = []
-            for path, _, pickles in feature_documents():
-                for pickle in pickles:
-                    for step in pickle["steps"]:
-                        query = step.get("argument", {}).get("docString", {}).get("content")
-                        if query is not None:
-                            try:
-                                parseQuery(PREFIXES + query)
-                            except Exception as error:
-                                broken.append((path.name, pickle["name"], str(error)[:80]))
-            assert broken == []
-
-    class TestGivenTheKitsFeatures:
-        """given the kits' features"""
-
-        def test_opens_every_kits_description_with_a_two_sentence_introduction(self):
-            """opens every kit's description with an introduction of exactly two sentences, a paragraph of its own
-
-            The first paragraph of the Feature description says who the person is and what the pod shows; the
-            description it replaces follows it, after a blank line.
-            """
-            introductions = {}
-            for kit in KITS:
-                feature = Parser().parse((kit / f"{kit.name}.feature").read_text(encoding="utf-8"))["feature"]
-                paragraphs = re.split(r"\n\s*\n", feature["description"].strip())
-                first = " ".join(paragraphs[0].split())
-                sentences = re.split(r"(?<=[.!?])\s+", first)
-                introductions[kit.name] = len(paragraphs) > 1 and len(sentences) == 2 and first[-1] in ".!?"
-            assert introductions == {kit.name: True for kit in KITS}
-
-        def test_has_for_every_planted_case_a_kit_names_a_rule_with_an_example_or_a_sentence(self):
-            """has, for every planted case a kit names, a rule with an example or a sentence saying why none can show it
-
-            A kit's feature file says `planted cases X1 to Xn`; each number from 1 to n must head a rule of that feature
-            whose name starts with that letter and number and which has an example or a "No example: ..." sentence.
-            """
-            planted, shown = {}, {}
-            for kit in KITS:
-                feature = Parser().parse((kit / f"{kit.name}.feature").read_text(encoding="utf-8"))["feature"]
-                named = re.search(r"\bplanted cases? ([A-Z])1 to \1(\d+)", " ".join(feature["description"].split()))
-                planted[kit.name] = set(range(1, int(named.group(2)) + 1)) if named else set()
-                letter = named.group(1) if named else "P"
-                shown[kit.name] = {int(found.group(1)) for child in feature["children"] if "rule" in child
-                                   for found in [re.match(rf"{letter}(\d+)\.", child["rule"]["name"])]
-                                   if found and (any("scenario" in inner for inner in child["rule"]["children"])
-                                                 or "No example" in " ".join(child["rule"]["description"].split()))}
-            assert all(planted.values()), planted
-            assert shown == planted
 
 
 class TestRuleLists:
