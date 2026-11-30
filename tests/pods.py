@@ -13,7 +13,7 @@ from rdflib.namespace import RDF, RDFS
 
 from contract import LAYOUT, PROV, CASCADE, QUERIES, ROOT, derivations, named, query, questions, written
 from engines import ENGINES, Store, parsed
-from naming import ni_name
+from naming import query_fingerprint
 
 ADDRESS = "https://pod.example/"
 DERIVED = "urn:cascade:derived:"
@@ -120,7 +120,7 @@ SELECT DISTINCT ?judgment ?now ?hash ?member WHERE {
 
 @cache
 def comparisons():
-    return {ni_name(path.read_bytes()): path.read_text(encoding="utf-8")
+    return {query_fingerprint(path.read_bytes()):path.read_text(encoding="utf-8")
             for path in sorted((QUERIES / "matcher").glob("*.rq"))}
 
 

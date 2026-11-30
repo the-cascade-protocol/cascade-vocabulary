@@ -50,6 +50,26 @@ def ni_name(octets):
     return "ni:///sha-256;" + base64.urlsafe_b64encode(hashlib.sha256(octets).digest()).decode("ascii").rstrip("=")
 
 
+QUERY_TOKEN = re.compile(
+    r'("""|' + r"''')(?:\\.|(?!\1).)*(?:\1|\Z)"
+    + r'|(["' + r"'])(?:\\.|(?!\2).)*(?:\2|\Z)"
+    + r'|<[^\x00-\x20<>"{}|^`\\]*>'
+    + r"|\\."
+    + r"|(?P<gap>(?:[ \t\r\n]|#[^\r\n]*)+)"
+    + r"|.", re.DOTALL)
+
+
+def cleaned_query(text):
+    """N5: the query's text with each run of white space and comments one space and none at either end; strings, IRIs
+    and a backslash with the character after it copied as they are."""
+    return "".join(" " if token["gap"] else token[0] for token in QUERY_TOKEN.finditer(text)).strip(" ")
+
+
+def query_fingerprint(octets):
+    """N5: a rule list row's cascade:queryHash, the ni name of its query's cleaned text."""
+    return ni_name(cleaned_query(octets.decode("utf-8")).encode("utf-8"))
+
+
 UNRESERVED = re.compile(r"[A-Za-z0-9\-._~]")
 DEFAULT_PORTS = {"http": "80", "https": "443"}
 

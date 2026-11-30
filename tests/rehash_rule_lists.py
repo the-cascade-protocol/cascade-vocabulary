@@ -2,25 +2,21 @@
 
     python3 tests/rehash_rule_lists.py [--was <ref>]
 
-A rule list row names its query by `cascade:queryPath` and the hash of the query's bytes, `cascade:queryHash`. Each row,
+A rule list row names its query by `cascade:queryPath` and the query's fingerprint (N5), `cascade:queryHash`. Each row,
 in every rule list version and in the copies of them under runtime/scripted-input/ and conformance/, whose hash is the
 one the query had at <ref> (default origin/main) gets the hash of the query as it is now; a row with some other hash,
-as the examples that give a run a hash its bytes do not have, is left as it is.
+as the examples that give a run a hash its query does not have, is left as it is.
 """
 
 import argparse
-import base64
-import hashlib
 import re
 import subprocess
 from pathlib import Path
 
+from naming import query_fingerprint
+
 ROOT = Path(__file__).resolve().parent.parent
-ROW = re.compile(r'(cascade:queryPath "(matcher/[^"]+)" ;\s*cascade:queryHash )<ni:///sha-256;([A-Za-z0-9_-]+)>')
-
-
-def ni(octets):
-    return base64.urlsafe_b64encode(hashlib.sha256(octets).digest()).decode("ascii").rstrip("=")
+ROW = re.compile(r'(cascade:queryPath "(matcher/[^"]+)" ;\s*cascade:queryHash )<(ni:///sha-256;[A-Za-z0-9_-]+)>')
 
 
 def main():
@@ -31,9 +27,9 @@ def main():
     def row(match):
         head, path, held = match.groups()
         was = subprocess.run(["git", "show", f"{ref}:queries/{path}"], cwd=ROOT, capture_output=True)
-        if was.returncode or ni(was.stdout) != held:
+        if was.returncode or query_fingerprint(was.stdout) != held:
             return match.group(0)
-        return f"{head}<ni:///sha-256;{ni((ROOT / 'queries' / path).read_bytes())}>"
+        return f"{head}<{query_fingerprint((ROOT / 'queries' / path).read_bytes())}>"
 
     changed = []
     for folder in ("runtime", "conformance"):

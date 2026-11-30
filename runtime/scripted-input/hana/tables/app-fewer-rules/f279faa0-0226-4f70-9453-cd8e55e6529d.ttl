@@ -5,19 +5,19 @@
     cascade:justifiedAs cascade:SameCode ;
     cascade:appliesToClass cascade:AllergyOrIntolerance , cascade:ProblemOrDiagnosis , cascade:MedicalProcedure ;
     cascade:queryPath "matcher/same-code-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;PtacLM96Yory4_mNGaK_q4nKG5-fcbVXCC7VG9GvJ8A> .
+    cascade:queryHash <ni:///sha-256;98WYun23A2NUMgKC2n1J4YSy7KLZtLv3U-QsmfUxg5U> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameCodeAndDateRule ;
     cascade:justifiedAs cascade:SameCodeAndDate ;
     cascade:appliesToClass cascade:Vaccination ;
     cascade:queryPath "matcher/same-code-and-day-or-exact-time-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;0E5zHKTOkifZGyJtEwkEBA0pg68CqP0NUnwOKj5pihM> .
+    cascade:queryHash <ni:///sha-256;k-Ej-TAvRH3M2-nYeI2fIcL3ZV35SIxOm71NAYI_2eo> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameConvertedCodeRule ;
     cascade:justifiedAs cascade:SameConvertedCode ;
     cascade:appliesToClass cascade:ProblemOrDiagnosis ;
     cascade:queryPath "matcher/same-one-to-one-conversion-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;TqDyY-KcfgYP99boWyQd5ZJhy6jMYJaNJc--SLRsuBo> ;
+    cascade:queryHash <ni:///sha-256;tGEAKoRkLrGrQWbFOl99DH0QlceR3hlsMQngrl8CSuE> ;
     cascade:tableKind cascade:CodeConversions .

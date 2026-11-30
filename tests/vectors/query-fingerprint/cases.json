@@ -1,0 +1,77 @@
+[
+  {
+    "name": "comments-and-line-breaks",
+    "query": "# Note.\nSELECT ?r WHERE {\n  ?r p:x ?v .  # now\n}",
+    "cleaned": "SELECT ?r WHERE { ?r p:x ?v . }"
+  },
+  {
+    "name": "the-same-query-spaced-otherwise",
+    "query": "SELECT ?r\nWHERE { ?r p:x ?v . }",
+    "cleaned": "SELECT ?r WHERE { ?r p:x ?v . }"
+  },
+  {
+    "name": "a-hash-inside-an-iri-before-a-comment",
+    "query": "PREFIX c: <https://ns.cascadeprotocol.org/cascade#> # ns",
+    "cleaned": "PREFIX c: <https://ns.cascadeprotocol.org/cascade#>"
+  },
+  {
+    "name": "a-hash-inside-an-iri-indented",
+    "query": "    PREFIX c: <https://ns.cascadeprotocol.org/cascade#>",
+    "cleaned": "PREFIX c: <https://ns.cascadeprotocol.org/cascade#>"
+  },
+  {
+    "name": "two-spaces-inside-a-string",
+    "query": "FILTER (?t = \"a  b\")",
+    "cleaned": "FILTER (?t = \"a  b\")"
+  },
+  {
+    "name": "one-space-inside-a-string",
+    "query": "FILTER (?t = \"a b\")",
+    "cleaned": "FILTER (?t = \"a b\")"
+  },
+  {
+    "name": "a-renamed-variable",
+    "query": "?r p:x ?version .",
+    "cleaned": "?r p:x ?version ."
+  },
+  {
+    "name": "a-hash-inside-a-double-quoted-string",
+    "query": "FILTER (?t = \"a # b\") # c",
+    "cleaned": "FILTER (?t = \"a # b\")"
+  },
+  {
+    "name": "a-hash-inside-a-single-quoted-string",
+    "query": "FILTER (?t = 'a # b') # c",
+    "cleaned": "FILTER (?t = 'a # b')"
+  },
+  {
+    "name": "a-hash-and-a-line-break-inside-a-long-double-quoted-string",
+    "query": "FILTER (?t = \"\"\"a # \"b\"\n  c\"\"\") # d",
+    "cleaned": "FILTER (?t = \"\"\"a # \"b\"\n  c\"\"\")"
+  },
+  {
+    "name": "a-hash-and-a-line-break-inside-a-long-single-quoted-string",
+    "query": "FILTER (?t = '''a # 'b'\n  c''') # d",
+    "cleaned": "FILTER (?t = '''a # 'b'\n  c''')"
+  },
+  {
+    "name": "an-escaped-quote-inside-a-string",
+    "query": "FILTER (?t = \"say \\\"#1\\\"  now\") # c",
+    "cleaned": "FILTER (?t = \"say \\\"#1\\\"  now\")"
+  },
+  {
+    "name": "a-less-than-sign",
+    "query": "FILTER (?a < ?b) # c",
+    "cleaned": "FILTER (?a < ?b)"
+  },
+  {
+    "name": "crlf-line-ends",
+    "query": "SELECT ?r\r\nWHERE {\r\n  ?r p:x ?v .\r\n}\r\n",
+    "cleaned": "SELECT ?r WHERE { ?r p:x ?v . }"
+  },
+  {
+    "name": "a-comment-on-the-last-line-with-no-line-break",
+    "query": "SELECT ?r WHERE { ?r p:x ?v . } # last",
+    "cleaned": "SELECT ?r WHERE { ?r p:x ?v . }"
+  }
+]

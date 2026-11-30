@@ -21,4 +21,4 @@
 :rules a cascade:ReferenceSeries ; rdfs:label "Rules" .
 :rules1 prov:specializationOf :rules ; pav:version "1" .
 :rules1SameMappedCodeRule cascade:rowOfRuleListVersion :rules1 ; cascade:matcherRule cascade:SameMappedCodeRule ;
-    cascade:queryHash <ni:///sha-256;3pRF-w4PC3GlX0itfzXi9ncPfc74LZ1uymPqI7oPlpI> .
+    cascade:queryHash <ni:///sha-256;GSwS7aZnZRCFm5vfjKcV44bfwPEYAggo9xE1DFu6sdA> .

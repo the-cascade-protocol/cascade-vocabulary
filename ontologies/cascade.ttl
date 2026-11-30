@@ -1677,7 +1677,7 @@ cascade:queryPath a owl:DatatypeProperty ;
 
 cascade:queryHash a owl:ObjectProperty ;
     rdfs:label "query hash"@en ;
-    rdfs:comment "The ni:///sha-256; name of the bytes of the rule's query file; a run whose file does not hash to it is refused."@en ;
+    rdfs:comment "The ni:///sha-256; name of the rule's query, cleaned of comments and spacing (N5); a run whose file does not hash to it is refused."@en ;
     rdfs:domain cascade:RuleListRow .
 
 cascade:rowOfRuleListVersion a owl:ObjectProperty ;

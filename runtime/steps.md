@@ -81,7 +81,7 @@ not a refusal.
 - **The rule list is not a table.** Each row is a `cascade:RuleListRow` giving the matcher rule it runs (`cascade:matcherRule`),
   its justification (`cascade:justifiedAs`), each class of record it applies to (`cascade:appliesToClass`), its comparison
   query as a path under
-  `queries/` (`cascade:queryPath`), N5's name for that file's bytes (`cascade:queryHash`), and the kind of table the query
+  `queries/` (`cascade:queryPath`), N5's name for that file's text without comments or spacing (`cascade:queryHash`), and the kind of table the query
   reads, if any (`cascade:tableKind`). A matcher judgment cites its rule (`cascade:matcherRule`), and its assertion names the
   rule list's version, whose row for the rule says which query ran, by its bytes. A rule list version's description in
   the pod also describes each of its rows, `<version>#<rule's local name>`, with its rule and query hash (M8). Two kinds

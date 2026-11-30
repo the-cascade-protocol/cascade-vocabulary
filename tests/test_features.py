@@ -8,7 +8,7 @@ from rdflib.plugins.sparql.parserutils import CompValue
 
 from contract import PROV, QUERIES, CASCADE, ROOT
 from engines import parsed
-from naming import ni_name
+from naming import query_fingerprint
 
 PREFIXES = "".join(f"PREFIX {prefix}: <{base}>\n" for prefix, base in {
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
@@ -55,7 +55,7 @@ def guarded(kinds, query):
 class TestRuleLists:
     """Rule lists the features and kits carry · runtime/rule-list/, **/references/*.ttl
 
-    A rule list names each comparison the matcher runs by its path and by the hash of its bytes, and the table kind it
+    A rule list names each comparison the matcher runs by its path and by its fingerprint (N5), and the table kind it
     reads. The lists under the features' and kits' scripted input are held to that, but for two that show a mismatch.
 
     @rule matcher M4
@@ -78,13 +78,13 @@ class TestRuleLists:
                                if not str(rows.value(row, CASCADE.queryPath)).startswith("matcher/"))
             assert elsewhere == []
 
-        def test_names_the_hash_of_its_comparisons_bytes(self):
-            """names the hash of its comparison's bytes, but for the two lists that show a mismatch"""
+        def test_names_the_fingerprint_of_its_comparison(self):
+            """names the fingerprint of its comparison, but for the two lists that show a mismatch"""
             lists = rule_lists()
             assert lists
             mismatched = {("/".join(path.split("/")[-3:-1]), str(rows.value(row, CASCADE.queryPath)))
                           for path, rows in lists.items() for row in rows.subjects(RDF.type, CASCADE.RuleListRow)
-                          if ni_name((QUERIES / str(rows.value(row, CASCADE.queryPath))).read_bytes())
+                          if query_fingerprint((QUERIES / str(rows.value(row, CASCADE.queryPath))).read_bytes())
                           != str(rows.value(row, CASCADE.queryHash))}
             assert mismatched == {("finn/references", "matcher/same-code-key-joined-first.rq"),
                                   ("tables/app-new-rules", "matcher/same-code-and-day-or-exact-time-key-joined-first.rq")}

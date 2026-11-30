@@ -5,7 +5,7 @@
     cascade:justifiedAs cascade:SameMedicationCode ;
     cascade:appliesToClass cascade:PrescribedOrReportedMedication ;
     cascade:queryPath "matcher/same-product-code-in-current-tables-and-overlapping-exposure-periods.rq" ;
-    cascade:queryHash <ni:///sha-256;lfrLf8y_Mx7QmCJS9lSD3iw1EkGenEjc0q0bZoEE6_8> ;
+    cascade:queryHash <ni:///sha-256;Y4wYALx6iQBBt08BIUVT3hxIMhbPqJydaetEO7kKKrs> ;
     cascade:tableKind cascade:DrugProducts .
 
 [] a cascade:RuleListRow ;
@@ -13,5 +13,5 @@
     cascade:justifiedAs cascade:SameBrandGeneric ;
     cascade:appliesToClass cascade:PrescribedOrReportedMedication ;
     cascade:queryPath "matcher/same-brand-generic-and-overlapping-exposure-periods.rq" ;
-    cascade:queryHash <ni:///sha-256;1cPN4KsYopoApVKcnlADL9U0xtm52aMDfTtky2lDxIE> ;
+    cascade:queryHash <ni:///sha-256;VKOD-hjRt7dQQpIqx5E-VRm2D6NrCRPg2TOUZMqjJF0> ;
     cascade:tableKind cascade:BrandGenerics .
