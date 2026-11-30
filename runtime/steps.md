@@ -83,7 +83,7 @@ not a refusal.
   query as a path under
   `queries/` (`cascade:queryPath`), N5's name for that file's text without comments or spacing (`cascade:queryHash`), and the kind of table the query
   reads, if any (`cascade:tableKind`). A matcher judgment cites its rule (`cascade:matcherRule`), and its assertion names the
-  rule list's version, whose row for the rule says which query ran, by its bytes. A rule list version's description in
+  rule list's version, whose row for the rule says which query ran, by its cleaned text's hash. A rule list version's description in
   the pod also describes each of its rows, `<version>#<rule's local name>`, with its rule and query hash (M8). Two kinds
   of folder may list a version of the vocabulary's rule list without holding its file: a person's `references/`, and a
   `tables/<name>/` folder an `open` step names. Its rows are then those of the file of that name in

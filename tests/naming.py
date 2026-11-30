@@ -62,7 +62,12 @@ QUERY_TOKEN = re.compile(
 def cleaned_query(text):
     """N5: the query's text with each run of white space and comments one space and none at either end; strings, IRIs
     and a backslash with the character after it copied as they are."""
-    return "".join(" " if token["gap"] else token[0] for token in QUERY_TOKEN.finditer(text)).strip(" ")
+    tokens = list(QUERY_TOKEN.finditer(text))
+    if tokens and tokens[-1]["gap"]:
+        tokens.pop()
+    if tokens and tokens[0]["gap"]:
+        tokens.pop(0)
+    return "".join(" " if token["gap"] else token[0] for token in tokens)
 
 
 def query_fingerprint(octets):

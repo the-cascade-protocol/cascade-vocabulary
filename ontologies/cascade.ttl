@@ -1639,7 +1639,7 @@ cascade:defaultTableVersion a owl:ObjectProperty ;
 
 cascade:RuleListRow a owl:Class ;
     rdfs:label "rule list row"@en ;
-    rdfs:comment "One row of a version of the matcher's rule list: the matcher rule it runs, the justification it gives or, for a rule that files findings for review instead of judgments, the kind of finding it files, the classes of record it applies to, the comparison query it runs and the hash of that query's bytes, and the kind of table the query reads, if any. A row is a blank node of its version; the rule is the term it names."@en .
+    rdfs:comment "One row of a version of the matcher's rule list: the matcher rule it runs, the justification it gives or, for a rule that files findings for review instead of judgments, the kind of finding it files, the classes of record it applies to, the comparison query it runs and the hash of that query's text without comments or spacing (N5), and the kind of table the query reads, if any. A row is a blank node of its version; the rule is the term it names."@en .
 
 cascade:justifiedAs a owl:ObjectProperty ;
     rdfs:label "justified as"@en ;

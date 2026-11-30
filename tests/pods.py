@@ -120,7 +120,7 @@ SELECT DISTINCT ?judgment ?now ?hash ?member WHERE {
 
 @cache
 def comparisons():
-    return {query_fingerprint(path.read_bytes()):path.read_text(encoding="utf-8")
+    return {query_fingerprint(path.read_bytes()): path.read_text(encoding="utf-8")
             for path in sorted((QUERIES / "matcher").glob("*.rq"))}
 
 

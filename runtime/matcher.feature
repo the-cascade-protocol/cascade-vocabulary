@@ -709,7 +709,7 @@ Feature: The matcher's procedure
     It writes nothing. So does a rule list with a row naming a file outside queries/matcher/, a row without
     exactly one cascade:queryPath and cascade:queryHash, or without exactly one of cascade:justifiedAs and
     cascade:findingKind, or two rows with one justification or one finding kind. Finn's references/ hold a version "0" of the rule list of his own, whose one row gives R1's query a hash
-    its bytes do not have.
+    its text does not have.
 
     Example: a run whose rule list gives same-code-key-joined-first.rq a hash its bytes do not have is refused, though two allergies share a code
       Given a new pod for Finn on 2026-06-01 at 09:00

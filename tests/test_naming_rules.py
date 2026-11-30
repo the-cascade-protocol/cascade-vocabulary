@@ -265,6 +265,8 @@ class TestQueryFingerprintCases:
         """cleans each query to the text the case expects"""
         cases = json.loads((ROOT / "tests" / "vectors" / "query-fingerprint" / "cases.json").read_text(encoding="utf-8"))
         assert cases and [case["name"] for case in cases if naming.cleaned_query(case["query"]) != case["cleaned"]] == []
+        assert [case["name"] for case in cases if "fingerprint" in case
+                and naming.query_fingerprint(case["query"].encode("utf-8")) != case["fingerprint"]] == []
 
 
 class TestReferenceImplementation:

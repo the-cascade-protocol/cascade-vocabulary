@@ -73,5 +73,41 @@
     "name": "a-comment-on-the-last-line-with-no-line-break",
     "query": "SELECT ?r WHERE { ?r p:x ?v . } # last",
     "cleaned": "SELECT ?r WHERE { ?r p:x ?v . }"
+  },
+  {
+    "name": "an-escaped-backslash-before-the-closing-quote",
+    "query": "\"a\\\\\" # c",
+    "cleaned": "\"a\\\\\""
+  },
+  {
+    "name": "a-tab-is-white-space-a-form-feed-and-a-non-breaking-space-are-not",
+    "query": "a\t\f b",
+    "cleaned": "a \f b"
+  },
+  {
+    "name": "non-ascii-text-in-a-string-and-in-a-comment",
+    "query": "FILTER (?t = \"café ☕\") # naïve — 日本",
+    "cleaned": "FILTER (?t = \"café ☕\")",
+    "fingerprint": "ni:///sha-256;wqU00Mrqu-hqAZPilyXew3XcGAWXJpev_myyOpkk1oA"
+  },
+  {
+    "name": "an-unclosed-string-keeps-its-trailing-spaces",
+    "query": "FILTER (?t = \"abc  ",
+    "cleaned": "FILTER (?t = \"abc  "
+  },
+  {
+    "name": "an-unclosed-string-at-the-start-keeps-its-spaces",
+    "query": "  \"  ",
+    "cleaned": "\"  "
+  },
+  {
+    "name": "a-backslash-and-a-space-at-the-end",
+    "query": "a \\ ",
+    "cleaned": "a \\ "
+  },
+  {
+    "name": "a-backslash-and-a-space-at-the-start",
+    "query": "\\ a  # c",
+    "cleaned": "\\ a"
   }
 ]
