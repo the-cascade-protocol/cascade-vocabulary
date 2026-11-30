@@ -1,4 +1,5 @@
 import base64
+import json
 import re
 
 import pytest
@@ -7,6 +8,7 @@ from pyoxigraph import Literal as OxigraphLiteral
 from pyoxigraph import parse, serialize
 
 import naming
+from contract import ROOT
 from naming_vectors import VECTORS, base_urls, flattened, refused_base_urls, v8_query, vectors
 
 NO_QUERY = {"VersionNamingRule", "RevisionNamingRule", "FindingNamingRule", "TableVersionNamingRule",
@@ -251,6 +253,20 @@ class TestNamingVectors:
             [solution] = Store().query('SELECT ?given (REGEX(?given, "[?#]") AS ?holds) {}',
                                        substitutions={Variable("given"): OxigraphLiteral(REFUSED[name])})
             assert solution["holds"].value == "true"
+
+
+class TestQueryFingerprintCases:
+    """Query fingerprint cases every runtime reproduces · tests/vectors/query-fingerprint/cases.json
+
+    @rule naming N5
+    """
+
+    def test_cleans_each_query_to_the_text_the_case_expects(self):
+        """cleans each query to the text the case expects"""
+        cases = json.loads((ROOT / "tests" / "vectors" / "query-fingerprint" / "cases.json").read_text(encoding="utf-8"))
+        assert cases and [case["name"] for case in cases if naming.cleaned_query(case["query"]) != case["cleaned"]] == []
+        assert [case["name"] for case in cases if "fingerprint" in case
+                and naming.query_fingerprint(case["query"].encode("utf-8")) != case["fingerprint"]] == []
 
 
 class TestReferenceImplementation:

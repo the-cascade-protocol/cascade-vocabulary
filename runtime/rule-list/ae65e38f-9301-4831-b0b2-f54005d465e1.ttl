@@ -5,21 +5,21 @@
     cascade:justifiedAs cascade:SameCode ;
     cascade:appliesToClass cascade:AllergyOrIntolerance , cascade:MedicalProcedure ;
     cascade:queryPath "matcher/same-code-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;PtacLM96Yory4_mNGaK_q4nKG5-fcbVXCC7VG9GvJ8A> .
+    cascade:queryHash <ni:///sha-256;98WYun23A2NUMgKC2n1J4YSy7KLZtLv3U-QsmfUxg5U> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameCodeAndDateRule ;
     cascade:justifiedAs cascade:SameCodeAndDate ;
     cascade:appliesToClass cascade:Vaccination ;
     cascade:queryPath "matcher/same-code-and-day-or-exact-time-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;0E5zHKTOkifZGyJtEwkEBA0pg68CqP0NUnwOKj5pihM> .
+    cascade:queryHash <ni:///sha-256;k-Ej-TAvRH3M2-nYeI2fIcL3ZV35SIxOm71NAYI_2eo> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameMappedCodeRule ;
     cascade:justifiedAs cascade:SameMappedCode ;
     cascade:appliesToClass cascade:AllergyOrIntolerance ;
     cascade:queryPath "matcher/same-active-ingredient-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;3pRF-w4PC3GlX0itfzXi9ncPfc74LZ1uymPqI7oPlpI> ;
+    cascade:queryHash <ni:///sha-256;GSwS7aZnZRCFm5vfjKcV44bfwPEYAggo9xE1DFu6sdA> ;
     cascade:tableKind cascade:ProductIngredients .
 
 [] a cascade:RuleListRow ;
@@ -27,7 +27,7 @@
     cascade:justifiedAs cascade:SameMappedCodeAndDate ;
     cascade:appliesToClass cascade:Vaccination ;
     cascade:queryPath "matcher/same-vaccine-group-and-day-or-exact-time-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;B8OMPQJWHb7U04F8g3X7D1f_4BHgR9Xl0eoMXWwT4sc> ;
+    cascade:queryHash <ni:///sha-256;Acpo9BE04NxFcUECjK_C9RBrLV_aZZlUauNo9kZgdaA> ;
     cascade:tableKind cascade:VaccineGroups .
 
 [] a cascade:RuleListRow ;
@@ -35,21 +35,21 @@
     cascade:justifiedAs cascade:SameMedicationCode ;
     cascade:appliesToClass cascade:PrescribedOrReportedMedication ;
     cascade:queryPath "matcher/same-ndc-code-and-overlapping-exposure-periods.rq" ;
-    cascade:queryHash <ni:///sha-256;u40h6PaPyOYKPbnSLK8U_edPJC4axJqU2bdEwXiXDws> .
+    cascade:queryHash <ni:///sha-256;hzWR38jqT4JDFXKEysz6WYMLL-AojdORHh5tRfcUZvI> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameResultRule ;
     cascade:justifiedAs cascade:SameResult ;
     cascade:appliesToClass cascade:LaboratoryTestResult ;
     cascade:queryPath "matcher/same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant.rq" ;
-    cascade:queryHash <ni:///sha-256;DwXzafrlVW99FvZjSioYL1DdbExWsIZg5Y9VZcd7R5w> .
+    cascade:queryHash <ni:///sha-256;2hb5gnVhIinDAiaouQ7oSI_Cyoa_CcYJrMuryfEvumQ> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameConvertedCodeRule ;
     cascade:justifiedAs cascade:SameConvertedCode ;
     cascade:appliesToClass cascade:ProblemOrDiagnosis ;
     cascade:queryPath "matcher/same-one-to-one-conversion-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;TqDyY-KcfgYP99boWyQd5ZJhy6jMYJaNJc--SLRsuBo> ;
+    cascade:queryHash <ni:///sha-256;tGEAKoRkLrGrQWbFOl99DH0QlceR3hlsMQngrl8CSuE> ;
     cascade:tableKind cascade:CodeConversions .
 
 [] a cascade:RuleListRow ;
@@ -57,14 +57,14 @@
     cascade:justifiedAs cascade:SameCodeAndPeriod ;
     cascade:appliesToClass cascade:ProblemOrDiagnosis ;
     cascade:queryPath "matcher/same-code-and-period-read-as-ranges.rq" ;
-    cascade:queryHash <ni:///sha-256;0UPcEfHosOgr-dFt_oODbjWoY9oa0zfE0qr_GUUIyZM> .
+    cascade:queryHash <ni:///sha-256;G_ifsu4yPQmNMjHz1bZ4RPUURKCCnDywY2P8miBeozE> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameBrandGenericRule ;
     cascade:justifiedAs cascade:SameBrandGeneric ;
     cascade:appliesToClass cascade:PrescribedOrReportedMedication ;
     cascade:queryPath "matcher/same-brand-generic-and-overlapping-exposure-periods.rq" ;
-    cascade:queryHash <ni:///sha-256;1cPN4KsYopoApVKcnlADL9U0xtm52aMDfTtky2lDxIE> ;
+    cascade:queryHash <ni:///sha-256;VKOD-hjRt7dQQpIqx5E-VRm2D6NrCRPg2TOUZMqjJF0> ;
     cascade:tableKind cascade:BrandGenerics .
 
 [] a cascade:RuleListRow ;
@@ -72,7 +72,7 @@
     cascade:justifiedAs cascade:SameProductCode ;
     cascade:appliesToClass cascade:PrescribedOrReportedMedication ;
     cascade:queryPath "matcher/same-product-code-in-current-tables-and-overlapping-exposure-periods.rq" ;
-    cascade:queryHash <ni:///sha-256;lfrLf8y_Mx7QmCJS9lSD3iw1EkGenEjc0q0bZoEE6_8> ;
+    cascade:queryHash <ni:///sha-256;Y4wYALx6iQBBt08BIUVT3hxIMhbPqJydaetEO7kKKrs> ;
     cascade:tableKind cascade:DrugProducts .
 
 [] a cascade:RuleListRow ;
@@ -80,14 +80,14 @@
     cascade:justifiedAs cascade:SameVariation ;
     cascade:appliesToClass cascade:GeneticVariantFinding ;
     cascade:queryPath "matcher/same-variation-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;vk1KkFBAV2HfrhrSHVydtxHdOcR2bVvPa61-skwSdrk> .
+    cascade:queryHash <ni:///sha-256;9zzLsA9PWJx4Kb0a2tneZOaHP5RvciezP_UBAFdqwY0> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameVariationThroughTableRule ;
     cascade:justifiedAs cascade:SameVariationThroughTable ;
     cascade:appliesToClass cascade:GeneticVariantFinding ;
     cascade:queryPath "matcher/same-variation-through-current-tables-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;Pc_O-ceAZh1lGkaLgfGNZuMIDC3gwLBbRHIdkJHU8Ns> ;
+    cascade:queryHash <ni:///sha-256;K9-VW0eUQtYeBz3plcy3-ItNjj1vNXOgZ3jhNEWdb1E> ;
     cascade:tableKind cascade:VariantClassifications .
 
 [] a cascade:RuleListRow ;
@@ -95,53 +95,53 @@
     cascade:justifiedAs cascade:SameSelfAssertedBaseUrlAndAuthorizationEndpointOnOneHost ;
     cascade:appliesToClass cascade:Server ;
     cascade:queryPath "matcher/same-self-asserted-base-url-and-authorization-endpoint-on-one-host.rq" ;
-    cascade:queryHash <ni:///sha-256;laDRTR1v85XUYQ5MOxMrHlRYTti4qU1hOJfdwze_G5A> .
+    cascade:queryHash <ni:///sha-256;u5R_B5kd4iMZKlJZjh-9FrpVxP-QzLxB6_u6hQMSx0I> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameResultOnOneDayRule ;
     cascade:justifiedAs cascade:SameResultOnOneDay ;
     cascade:appliesToClass cascade:LaboratoryTestResult ;
     cascade:queryPath "matcher/same-code-day-or-padded-time-value-and-unit-others-by-code-and-day.rq" ;
-    cascade:queryHash <ni:///sha-256;msUX9vzFNVg2zKNpdHyp0pY9RnFGUwJ4gyaPF8DDaz4> .
+    cascade:queryHash <ni:///sha-256;wIgLQ3Kdselx-22G-j742N9xfVMmt1CjdRu_uwJRpLU> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:DifferentResultValuesRule ;
     cascade:findingKind cascade:DifferentResultValuesAtOneInstant ;
     cascade:appliesToClass cascade:LaboratoryTestResult ;
     cascade:queryPath "matcher/same-code-instant-to-the-second-different-values-others-by-code-and-instant.rq" ;
-    cascade:queryHash <ni:///sha-256;ptogmLW5P_7ZOIQc8vvBkMeCxFZ35U7CGLEHUWVXSus> .
+    cascade:queryHash <ni:///sha-256;oJUwar6RT6N5pmsRCNgMjTKP4xUArCHVdH6so4ZjAn0> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:DifferentResultUnitsRule ;
     cascade:findingKind cascade:DifferentResultUnitsAtOneInstant ;
     cascade:appliesToClass cascade:LaboratoryTestResult ;
     cascade:queryPath "matcher/same-code-instant-to-the-second-different-units-others-by-code-and-instant.rq" ;
-    cascade:queryHash <ni:///sha-256;Vp2ohZz_doBO1Bt7qPKkk_td4zxpFhxMAst-3haKvRU> .
+    cascade:queryHash <ni:///sha-256;aJH1Mf4y5UhhF3b8-_xci46q6_0Qd8gD9vgAXDWjHn0> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganizationRule ;
     cascade:justifiedAs cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization ;
     cascade:appliesToClass cascade:LaboratoryTestResult ;
     cascade:queryPath "matcher/same-business-identifier-and-test-code-within-one-organization-bound-per-side.rq" ;
-    cascade:queryHash <ni:///sha-256;sOrGtfpu4msMQsASc955R0nQa6dUIrRGGx9-UNVwLyU> .
+    cascade:queryHash <ni:///sha-256;IN7tB9J1S7kM31CvYhtaqVJGFwfCRAFRCDURjG55e4E> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameNoteTypeAndTextGrownWithinOneOrganizationRule ;
     cascade:justifiedAs cascade:SameNoteTypeAndTextGrownWithinOneOrganization ;
     cascade:appliesToClass cascade:ClinicalNoteOrDocument ;
     cascade:queryPath "matcher/same-note-type-and-text-grown-within-one-organization.rq" ;
-    cascade:queryHash <ni:///sha-256;2LqH_x5UCEP0qOdDmECd-3oqCzwpn6cqtUhzzPF4da0> .
+    cascade:queryHash <ni:///sha-256;pzg6DQDTyq9Ahqsnh4v3zknAo-lrPT3KX2hLE8VMhmQ> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameNoteTypeAndTextRule ;
     cascade:justifiedAs cascade:SameNoteTypeAndText ;
     cascade:appliesToClass cascade:ClinicalNoteOrDocument ;
     cascade:queryPath "matcher/same-note-type-and-text.rq" ;
-    cascade:queryHash <ni:///sha-256;DFJ5WNor0v6_SRDZBZ8ifsJaPWJmf_uabRsaOAMmcqA> .
+    cascade:queryHash <ni:///sha-256;CFbTY1tLmQkCOy2w8j1lOClVZW9IBFGWkJSjFq4Ickc> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameNoteOrDocumentMasterIdentifierRule ;
     cascade:justifiedAs cascade:SameNoteOrDocumentMasterIdentifier ;
     cascade:appliesToClass cascade:ClinicalNoteOrDocument ;
     cascade:queryPath "matcher/same-note-or-document-master-identifier.rq" ;
-    cascade:queryHash <ni:///sha-256;5iBhOuMKXilmNIlNwRLnUFunu9UNXLZt0vuoV3ROdiY> .
+    cascade:queryHash <ni:///sha-256;D31TqyPRMYNMZmQ0TsrmCSjJPhEb9bMXDtj7EVD-XrI> .

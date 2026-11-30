@@ -705,13 +705,11 @@ Feature: The matcher's procedure
         | same mapped code | allergy RxNorm 7980 "Penicillin G", allergy RxNorm 204466 | RxNorm product ingredients version 1, version 1 of allergy RxNorm 7980 "Penicillin G", version 1 of allergy RxNorm 204466 | urn:uuid:dc4f866e-dc87-8236-94f2-76097f2ad52d |
         | same mapped code | allergy RxNorm 733 "Principen", allergy RxNorm 1721474    | RxNorm product ingredients version 2, version 1 of allergy RxNorm 733 "Principen", version 1 of allergy RxNorm 1721474    | urn:uuid:f32a542b-11c0-8457-b3fa-878c2208dd61 |
 
-  Rule: M11. A rule list whose row names a query that does not hash to the row's cascade:queryHash refuses the run
+  Rule: M11. A rule list whose row names a query that does not hash to the row's cascade:queryHash by N5 refuses the run
     It writes nothing. So does a rule list with a row naming a file outside queries/matcher/, a row without
     exactly one cascade:queryPath and cascade:queryHash, or without exactly one of cascade:justifiedAs and
-    cascade:findingKind, or two rows with one justification or one finding kind. A rule list's rows are
-    never edited: a changed query is a new version of the rule list, revising the old; a rule list an app has used never
-    changes. Finn's references/ hold a version "0" of the rule list of his own, whose one row gives R1's query a hash
-    its bytes do not have.
+    cascade:findingKind, or two rows with one justification or one finding kind. Finn's references/ hold a version "0" of the rule list of his own, whose one row gives R1's query a hash
+    its text does not have.
 
     Example: a run whose rule list gives same-code-key-joined-first.rq a hash its bytes do not have is refused, though two allergies share a code
       Given a new pod for Finn on 2026-06-01 at 09:00

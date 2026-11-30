@@ -73,6 +73,18 @@ Feature: Naming
   Rule: N5. A document is named by its bytes
     cascade:DocumentNamingRule: ni:///sha-256; followed by the unpadded base64url SHA-256 of its bytes.
 
+    A rule list row's cascade:queryHash is named the same way, from its query's UTF-8 text cleaned by SPARQL 1.1's
+    rules for white space, comments, IRIs and strings (section 19), except that a "…" or '…' string may span lines.
+    Read left to right, copying each of these as it stands:
+    - a string: "…", '…', """…""" or '''…''', where a backslash copies itself and the next character; one never closed
+      runs to the end of the text;
+    - an IRI: <, then characters other than U+0000 to U+0020 and <>"{}|^` and backslash, then >; any other < is a plain
+      character;
+    - a backslash and the next character.
+    Otherwise # starts a comment, which ends at CR or LF. White space is space, tab, CR and LF only. Each run of white
+    space and comments becomes one space, and a run at either end is dropped. So a comment or spacing edit keeps the
+    hash, and any other edit changes it. tests/vectors/query-fingerprint/cases.json holds examples.
+
     Example: each kept document is named by the SHA-256 of its bytes
       Given a new pod for Ada on 2026-01-01 at 09:00
       When the export "first-export" is imported on 2026-01-02 at 10:00
