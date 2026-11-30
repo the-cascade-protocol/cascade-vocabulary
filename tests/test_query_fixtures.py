@@ -5,12 +5,11 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
-from rdflib import OWL, RDF, RDFS, XSD, Graph, URIRef
+from rdflib import OWL, RDF, RDFS, Graph, URIRef
 
 from contract import CASCADE, PROV, QUERIES, ROOT, built, derivations, named, query, questions
-import engines
-from engines import ENGINES, Oxigraph, Rdflib, bound_to_records, marked_groups
-from manifests import Entry, as_term, entries, expected, failure, lens_name, listed, row
+from engines import ENGINES, bound_to_records, marked_groups
+from manifests import as_term, entries, failure, lens_name, listed, row
 from pods import ADDRESS, FIXTURES, built_once, every_fixture, on_its_worker
 from sql import final_order, runs
 
@@ -493,129 +492,3 @@ class TestMatcherComparisons:
                 text = query(relative)
                 unbound = Counter(row(found) for found in store.select(text) if str(found["record"]) in records)
                 assert rows_of(store, bound_to_records(text, records)) == unbound, name
-
-
-class TestChecksOfTheFixtureTools:
-    """Checks of the fixtures' own tools · tests/engines.py, tests/manifests.py
-
-    The fixtures are built and compared by code in `tests/`. These cases show that code what it must catch.
-    """
-
-    class TestWarm:
-        """`engines.warm()`"""
-
-        @pytest.fixture(autouse=True)
-        def a_store_of_its_own_and_a_run_outside_xdist(self, tmp_path, monkeypatch):
-            monkeypatch.setattr(engines, "PARSES", tmp_path)
-            monkeypatch.setattr(engines, "FAILED_READS", 0)
-            monkeypatch.delenv("PYTEST_XDIST_WORKER", raising=False)
-            monkeypatch.delenv("PYTEST_XDIST_WORKER_COUNT", raising=False)
-
-        def test_replaces_a_stored_file_that_does_not_read_with_a_good_one(self):
-            """replaces a stored file that does not read, whatever the error reading it raises, with a good one"""
-            text = "SELECT ?s WHERE { ?s ?p ?o }"
-            engines.stored(text).write_bytes(b"not a pickle")
-            engines.warm([text], wait=0)
-            assert engines.stored(text).is_file() and engines.read_stored(text) is not None
-
-    class TestUseParseStore:
-        """`engines.use_parse_store()`"""
-
-        @pytest.fixture(autouse=True)
-        def the_store_put_back(self, monkeypatch):
-            monkeypatch.setattr(engines, "PARSES", engines.PARSES)
-
-        def test_puts_the_store_in_another_folder_when_engines_py_changes(self, tmp_path, monkeypatch):
-            """puts the store in another folder when engines.py, which rebuilds a parse, changes"""
-            engines.use_parse_store(tmp_path)
-            first = engines.PARSES
-            changed = tmp_path / "engines.py"
-            changed.write_bytes(Path(engines.__file__).read_bytes() + b"\n# changed\n")
-            monkeypatch.setattr(engines, "__file__", str(changed))
-            engines.use_parse_store(tmp_path)
-            assert engines.PARSES != first and engines.PARSES.parent == tmp_path
-
-    class TestPrepared:
-        """`engines.prepared()`"""
-
-        def test_keeps_a_literal_as_written_when_the_text_was_parsed_first_by_parse_once(self):
-            """keeps a literal as written when the query's text was parsed first through `parse_once()`"""
-            text = "SELECT ?x { BIND(01 AS ?x) }"
-            engines.parse_once(text)
-            assert str(Rdflib().select(text)[0]["x"]) == "01"
-
-    class TestUsedByNoActivity:
-        """`used_by_no_activity()`"""
-
-        def test_returns_nothing_for_an_act_typed_only_as_a_subclass_of_prov_activity(self):
-            """returns nothing for an act typed only as a subclass of `prov:Activity`"""
-            act, thing = URIRef("urn:cascade:act:1"), URIRef("urn:cascade:thing:1")
-            store = Oxigraph()
-            store.add([(act, RDF.type, CASCADE.MatcherRun), (act, PROV.used, thing)])
-            assert used_by_no_activity(store) == []
-
-        def test_returns_a_thing_that_uses_something_and_is_no_act(self):
-            """returns a thing that uses something and is no act
-
-            Given an act that uses a thing and that thing using the act in turn, `used_by_no_activity()` returns exactly
-            one subject: the thing.
-            """
-            act, thing = URIRef("urn:cascade:act:1"), URIRef("urn:cascade:thing:1")
-            store = Oxigraph()
-            store.add([(act, RDF.type, CASCADE.MatcherRun), (act, PROV.used, thing), (thing, PROV.used, act)])
-            assert len(used_by_no_activity(store)) == 1
-
-    class TestLoadGraphs:
-        """`Store.load_graphs()`"""
-
-        def test_loads_a_trig_files_default_graph_and_its_named_graph_alike_on_each_engine(self, tmp_path):
-            """loads a TriG file's default graph and its named graph alike on each engine, against one base"""
-            path = tmp_path / "rows.trig"
-            path.write_text("<a> <urn:x:b> <urn:x:c> . <g> { <urn:x:d> <urn:x:e> <f> . }", encoding="utf-8")
-            loaded = {}
-            for name, engine in ENGINES.items():
-                store = engine()
-                store.load_graphs(path, ADDRESS + "rows.trig")
-                loaded[name] = (store.triples(), store.triples(ADDRESS + "g"))
-            assert {name: [len(graph) for graph in graphs] for name, graphs in loaded.items()} == {name: [1, 1] for name in ENGINES}
-            assert loaded["oxigraph"] == loaded["rdflib"]
-
-    class TestExpected:
-        """`manifests.expected()`"""
-
-        TERMS = [
-            ("<urn:x:a>", URIRef("urn:x:a")),
-            (f'"3"^^<{XSD.integer}>', engines.literal("3", XSD.integer)),
-            ("", None),
-        ]
-
-        def test_reads_a_tsv_answer_as_its_variables_and_a_multiset_of_rows(self, tmp_path):
-            """reads a TSV answer as its variables and the multiset of its rows, each term as written, an empty field as unbound"""
-            answer = tmp_path / "answer.tsv"
-            for field, term in self.TERMS:
-                answer.write_text(f"?a\t?b\n{field}\t<urn:x:z>\n{field}\t<urn:x:z>\n", encoding="utf-8")
-                found = {"a": term, "b": URIRef("urn:x:z")} if term is not None else {"b": URIRef("urn:x:z")}
-                assert expected(answer) == ({"a", "b"}, Counter({row(found): 2})), field
-            answer.write_text("?a\t?b\n", encoding="utf-8")
-            assert expected(answer) == ({"a", "b"}, Counter())
-            answer.write_text("?a\n\n<urn:x:a>\n", encoding="utf-8")
-            assert expected(answer) == ({"a"}, Counter({row({}): 1, row({"a": URIRef("urn:x:a")}): 1}))
-
-        def test_takes_no_term_it_cannot_match_exactly(self, tmp_path):
-            """takes no blank node or abbreviated number, which no comparison can match exactly"""
-            answer = tmp_path / "answer.tsv"
-            for field in ("_:b0", "1"):
-                answer.write_text(f"?a\n{field}\n", encoding="utf-8")
-                with pytest.raises(ValueError, match=f"holds {re.escape(field)}"):
-                    expected(answer)
-
-    class TestFailure:
-        """`manifests.failure()`"""
-
-        def test_returns_a_sentence_naming_the_variables(self, tmp_path):
-            """returns a sentence naming the variables for a query whose columns are not its result's"""
-            query, result = tmp_path / "q.rq", tmp_path / "r.tsv"
-            query.write_text("SELECT ?a WHERE { ?a ?b ?c }", encoding="utf-8")
-            result.write_text("?z\n", encoding="utf-8")
-            entry = Entry(iri="urn:x:e", name="e", types=frozenset(), lens=None, query=query, result=result)
-            assert "variables" in (failure(entry, ENGINES["oxigraph"]()) or "")

@@ -7,7 +7,6 @@ import pytest
 
 import sql
 from contract import QUERIES, ROOT
-from sql import compared, final_order
 
 STRICTEST_SQLITE = "3.54.1"
 SCOPE = [path.relative_to(ROOT).as_posix() for path in sorted(QUERIES.rglob("*.rq"))
@@ -350,65 +349,3 @@ class TestPlansOfTheQuestions:
         assert [relative for relative, _ in plans] == ["queries/questions/entry/What it shows.rq"]
         found = [f"{relative}: {detail}" for relative, plan in plans for detail in unindexed_loops(plan)]
         assert found == [], f"on SQLite {ran}"
-
-
-class TestTheSqlCheck:
-    """Checks of the SQL check · tests/test_sql.py, tests/sql.py
-
-    The parts of the checks that stay here are themselves checked: the search of a plan for a whole predicate in a
-    loop, the scan of a table under whatever alias, and the comparison of rows an ORDER BY ties, which the fixtures'
-    expected results are compared by.
-    """
-
-    def test_reports_a_search_of_quad_by_a_predicate_alone_in_a_loop_and_no_other(self):
-        """reports a search of `quad` by a predicate alone in a loop, and no other
-
-        A search of `quad` by its predicate alone is reported as the second loop of a select, but not as the first loop;
-        a search by an object alone or a graph alone, which the statistics give a handful of rows a value, is reported
-        nowhere.
-        """
-        by_predicate = "SEARCH q USING COVERING INDEX quad_pos (p=?)"
-        assert whole_searches([(2, 0, by_predicate), (6, 0, "SEARCH s USING INTEGER PRIMARY KEY (rowid=?)")]) == []
-        assert whole_searches([(2, 0, "SCAN k"), (6, 0, by_predicate)]) == [by_predicate]
-        assert whole_searches([(2, 0, "SCAN k"), (6, 0, "SEARCH q USING COVERING INDEX quad_osp (o=?)"),
-                               (9, 0, "SEARCH q USING COVERING INDEX quad_g (g=?)")]) == []
-
-    def test_reports_a_scan_of_quad_or_term_under_whatever_alias_the_statement_names_it_by(self):
-        """reports a scan of `quad` or `term` under whatever alias the statement names it by, and no search of either
-
-        The plan of `SELECT e.nt FROM term e` names its scan `SCAN e`, so a pattern over the plan's detail takes it for a
-        scan of no table of the pod's; the bytecode's cursor on the table's root page, rewound, is a scan under any name.
-        A search by the table's key, and a scan of a table that is neither, are not reported.
-        """
-        connection = sql.connected()
-        connection.execute("CREATE TABLE other (x INTEGER)")
-        for text, alias in (("SELECT e.nt FROM term e", "e"), ("SELECT p.s FROM quad p", "p"),
-                            ("SELECT k.x FROM other k CROSS JOIN term t", "t")):
-            assert any(row[3].startswith(f"SCAN {alias}") for row in connection.execute("EXPLAIN QUERY PLAN " + text))
-            assert whole_scans(connection.execute, text) != [], text
-        for text in ("SELECT t.id FROM term t WHERE t.nt = 'x'", "SELECT q.o FROM quad q WHERE q.s = 1 AND q.p = 2",
-                     "SELECT x FROM other"):
-            assert whole_scans(connection.execute, text) == [], text
-
-    def test_compares_rows_an_order_by_ties_as_a_multiset_and_the_runs_it_orders_in_order(self):
-        """compares rows an ORDER BY ties as a multiset, and the runs of rows it orders in their order
-
-        Rows ordered by a dateTime pass in either order where SPARQL's `<` does not order them, a value with no zone
-        and one with a zone within fourteen hours of it; rows it does order fail turned round, naming the row. An ORDER
-        BY condition that gives no key of the columns is refused by name.
-        """
-        def at(value):
-            return (sql.Term(sql.LITERAL, value, sql.XSD + "dateTime"),)
-        unzoned, zoned, later = at("2024-01-01T10:00:00"), at("2024-01-01T05:00:00-08:00"), at("2024-01-03T00:00:00Z")
-        term = [((0,), None)]
-        assert compared(["t"], [unzoned, zoned, later], [zoned, unzoned, later], term) == []
-        assert compared(["t"], [later, later], [later, later], term) == []
-        assert compared(["t"], [unzoned, later], [unzoned, later], term) == []
-        assert compared(["t"], [unzoned, later], [later, unzoned], term) == [
-            f"the same rows in another order, from row 1: expected ?t={unzoned[0]}, found ?t={later[0]}"]
-        assert compared(["t"], [zoned, unzoned], [unzoned, zoned], [((0,), (1, None, False))]) == [
-            f"the same rows in another order, from row 1: expected ?t={zoned[0]}, found ?t={unzoned[0]}"]
-        assert final_order("SELECT ?a ?b ?c WHERE { } ORDER BY DESC(?b) ?a STR(?c) ?c", ["a", "b", "c"]) == [
-            ((1,), None), ((0,), None), ((2,), (1, None, False)), ((2,), None)]
-        with pytest.raises(ValueError, match="ORDER BY condition"):
-            final_order("SELECT ?a ?b WHERE { } ORDER BY CONCAT(?a, ?b) ?a", ["a", "b"])

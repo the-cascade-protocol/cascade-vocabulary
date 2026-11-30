@@ -25,7 +25,7 @@ listed. The package a runtime loads:
   `cascade.shapes.ttl`.
 - [`conformance/`](conformance): the conformance kits, the scenarios every runtime must pass, one folder each: a story's feature file, its scripted input and its right answers ([`the-kit.feature`](runtime/the-kit.feature)).
 - [`people/`](people): the hand-written test people, each the one place their name, birth date and gender are written,
-  with what each hospital holds of them, checked to agree.
+  with what each hospital holds of them.
 
 Beside them, [`tests/fixtures/`](tests/fixtures) holds the small hand-made pods each query is tested on, and
 [`PRINCIPLES.md`](PRINCIPLES.md) says what a design here is judged by.

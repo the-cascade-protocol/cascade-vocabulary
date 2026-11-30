@@ -443,8 +443,7 @@ do. `inputs` (optional) are the rule that names it and then its inputs in the ru
 list in parentheses and `cascade:` standing for the namespace: for a record from a server
 `cascade:RecordFromServerNamingRule`, the base URL, the resource type and the id; for a record an entry made
 `cascade:EnteredRecordNamingRule`, the entry's session IRI, which the record's first revision must hold, and the draft's
-position, which reaches the pod only through the name. `tests/test_naming.py` checks every such cell against
-`tests/naming.py`.
+position, which reaches the pod only through the name.
 
 ### `that step's import is named by a new random UUID`
 

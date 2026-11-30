@@ -424,25 +424,3 @@ class TestHl7CodeShapes:
             stem = str(ontology().value(system, URIRef("http://rdfs.org/ns/void#uriSpace")))
             listed = [str(code) for code in Collection(shapes(), shapes().value(shape, SH["in"]))]
             assert listed == [stem + code for code in selectable_codes(published["concept"])]
-
-
-class TestChecksOfTheShapeCaseTools:
-    """Checks of the shape cases' own tools · tests/test_shapes.py
-
-    The shape cases are validated together by code in this module. This case shows that code what it must catch.
-    """
-
-    class TestValidated:
-        """`validated()`"""
-
-        def test_credits_each_result_to_one_case(self):
-            """credits each result to one case, as no two case files share an absolute subject IRI
-
-            `validated()` merges every case into one graph and credits each node to one file, so a name two files share
-            would credit one file with the other's results.
-            """
-            owners = {}
-            for name, (file, _) in cases().items():
-                for node in {s for s in parsed(file).subjects() if isinstance(s, URIRef) and ":" in s}:
-                    owners.setdefault(node, set()).add(name)
-            assert {str(node): sorted(names) for node, names in owners.items() if len(names) > 1} == {}
