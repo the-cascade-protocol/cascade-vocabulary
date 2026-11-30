@@ -1,7 +1,6 @@
 import pytest
 
 from engines import parse_each_query_once, use_parse_store
-from page import page_properties
 
 parse_each_query_once()
 
@@ -9,12 +8,10 @@ parse_each_query_once()
 @pytest.hookimpl(tryfirst=True)
 def pytest_collection_modifyitems(items):
     """Puts each case that names no xdist_group with the rest of its module, so what a module builds and caches is
-    built on one worker, once, and gives each case what the tests page shows of it."""
+    built on one worker, once."""
     for item in items:
         if item.get_closest_marker("xdist_group") is None:
             item.add_marker(pytest.mark.xdist_group(item.module.__name__))
-        item.user_properties.extend(page_properties(item))
-
 
 @pytest.hookimpl(trylast=True)
 def pytest_configure(config):
