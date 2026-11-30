@@ -37,7 +37,3 @@ Beside them, [`tests/fixtures/`](tests/fixtures) holds the small hand-made pods 
 - [The rules](https://reference.cascadeprotocol.org/spec/): the rules, feature by feature.
 - [Latest conformance run](https://reference.cascadeprotocol.org/conformance/): the reference runtime's result for every example of the features and conformance kits.
 - [Unit-test reports](https://reference.cascadeprotocol.org/conformance/tests/cascade-vocabulary/): each case of the vocabulary's tests, with its result, from the newest run on main; [the runtime's](https://reference.cascadeprotocol.org/conformance/tests/cascade-runtime-js/) are beside it.
-
-## Red-main alerts
-
-The [`red-main` workflow](.github/workflows/red-main.yml) keeps one issue labelled `red-main` open in each `the-cascade-protocol/cascade-*` repository for each workflow whose latest run on `main` failed, and closes it once that workflow is green again. It needs the secret `RED_MAIN_TOKEN`, a fine-grained token on those repositories with Issues read and write, Actions read and Metadata read. A workflow says what is red by printing `::error::` lines. When one opens, fix the cause or comment the issue that tracks it; do not close it by hand.
