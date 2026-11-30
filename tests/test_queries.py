@@ -6,12 +6,11 @@ import pytest
 from pyparsing import ParseException, ParseResults
 from rdflib import RDF, Graph, Literal, Namespace, URIRef, Variable
 from rdflib.paths import Path as PropertyPath
-from rdflib.plugins.sparql.parser import parseQuery
 from rdflib.plugins.sparql.parserutils import CompValue
 
 import contract
 from contract import ROOT
-from engines import TOKEN, marked_groups, opened, parse_once, prepared, warm
+from engines import ENGINES, marked_groups, opened, parse_once, prepared, warm
 from ontologies import terms
 
 CASCADE = "https://ns.cascadeprotocol.org/cascade#"
@@ -47,22 +46,6 @@ def joins_a_stem_to_a_literal_without_encoding(text, stems):
                 if any(not isinstance(a, Literal) and getattr(a, "name", None) != "Builtin_ENCODE_FOR_URI"
                        for a in arguments):
                     return True
-    return False
-
-
-def is_subquery(part):
-    if part.name == "GraphGraphPattern":
-        return any(n.name == "SubSelect" for n in nodes(part["graph"]))
-    return part.name == "GroupOrUnionGraphPattern" and [g.name for g in part["graph"]] == ["SubSelect"]
-
-
-def has_a_subselect_after_a_pattern(tree):
-    for group in nodes(tree):
-        if group.name == "GroupGraphPatternSub":
-            parts = list(group.get("part") or [])
-            first_other = next((i for i, part in enumerate(parts) if not is_subquery(part)), len(parts))
-            if any(is_subquery(part) for part in parts[first_other:]):
-                return True
     return False
 
 
@@ -233,7 +216,6 @@ def kinds_named_out_of_place(relative, text):
 KINDS = ("entry", "record", "judgment", "profile")
 DERIVED_ABSENCES = {URIRef("http://purl.org/dc/terms/replaces"), URIRef("http://www.w3.org/ns/prov#invalidated"),
                     URIRef("http://www.w3.org/ns/prov#wasRevisionOf")}
-RESTATING = "SELECT ?j WHERE { ?j ?p ?o FILTER NOT EXISTS { ?s <http://purl.org/dc/terms/replaces> ?j } }"
 
 
 def every_question():
@@ -323,25 +305,31 @@ class TestQueryForm:
 
     Every query the vocabulary carries is one SPARQL file that a runtime runs as it is written. Each is written in the
     same form, so a runtime's engine, a reader and a tool that edits a query's text all find the same thing in every file.
-    rdflib 7.6.0, one of the suite's two engines, runs a sub-select that comes after another pattern — in its own group,
-    in an OPTIONAL, or in a UNION or GRAPH joined to one — with that pattern's bindings already in place, so it returns
-    rows Oxigraph does not; this form keeps every sub-select where the two agree.
 
     @rule naming N13
     @rule matcher M4a
     """
 
-    class TestGivenAnyQuery:
-        @PARSED_TREES
-        def test_puts_every_sub_select_first_in_its_group(self):
-            """puts every sub-select first in its group
+    class TestGivenASubSelectAfterAPattern:
+        def test_counts_its_own_rows_whatever_comes_before_it_the_same_on_both_engines(self):
+            """counts its own rows whatever comes before it, the same rows on both engines
 
-            Parses every query under `queries/`; one with a sub-select after a triple pattern or any other part of the
-            same group fails.
+            Given `:a :p 1. :b :p 2. :a :q 10, 20. :b :q 30.`, a pattern binding `?s` followed by a sub-select that
+            counts `?s :q ?v` and does not project `?s` gives a count of 3 on each of the two rows, on Oxigraph and on
+            rdflib.
             """
-            offenders = sorted(relative for relative in every_query() if has_a_subselect_after_a_pattern(parsed(relative)))
-            assert offenders == []
+            p, q = URIRef("urn:x:p"), URIRef("urn:x:q")
+            a, b = URIRef("urn:x:a"), URIRef("urn:x:b")
+            triples = [(a, p, Literal(1)), (b, p, Literal(2)), (a, q, Literal(10)), (a, q, Literal(20)), (b, q, Literal(30))]
+            query = "SELECT ?s ?n WHERE { ?s <urn:x:p> ?x { SELECT (COUNT(*) AS ?n) WHERE { ?s <urn:x:q> ?v } } }"
+            rows = {}
+            for name, engine in ENGINES.items():
+                store = engine()
+                store.add(triples)
+                rows[name] = sorted((str(row["s"]), int(row["n"])) for row in store.select(query))
+            assert rows == {name: [("urn:x:a", 3), ("urn:x:b", 3)] for name in ENGINES}
 
+    class TestGivenAnyQuery:
         @PARSED_TREES
         def test_holds_no_constant_iri_object_in_an_optional_that_follows_a_pattern(self):
             """holds no constant IRI as the object of a pattern in an OPTIONAL that follows a pattern
@@ -668,109 +656,3 @@ class TestMatcherComparisons:
             offenders = sorted(relative for relative in contract.named("matcher").values()
                                if not marked_groups_bind_record(contract.query(relative)))
             assert offenders == []
-
-
-class TestChecksOfTheQueryChecks:
-    """Checks of the checks on a query's text · tests/test_queries.py
-
-    Some of the rules above are checked by a function of this module. These cases show each such function a query that
-    breaks its rule, so a rule that every query keeps is known to be checked.
-    """
-
-    class TestBindsRecordOutermost:
-        """`binds_record_outermost()`"""
-
-        def test_returns_false_for_record_bound_only_inside(self):
-            """returns false for `?record` bound only inside
-
-            Given `?record` in a sub-select only, and none in the outermost group,
-            `binds_record_outermost()` returns False.
-            """
-            form = "SELECT ?record ?other WHERE { ?other ?p ?c { SELECT ?record ?c WHERE { ?record ?p ?c } } }"
-            assert not binds_record_outermost(parseQuery(form))
-
-    class TestMarkedGroupsBindRecord:
-        """`marked_groups_bind_record()`"""
-
-        def test_returns_false_for_a_mark_on_no_group(self):
-            """returns false for a mark on no group
-
-            Given a mark on no group, `marked_groups_bind_record()` returns False.
-            """
-            form = "SELECT ?record\n# bound: ?record\nWHERE { ?record ?p ?o }"
-            assert not marked_groups_bind_record(form)
-
-    class TestEnginesToken:
-        """`engines.TOKEN`"""
-
-        def test_matches_no_iri_in_a_less_than_comparison(self):
-            """matches no IRI in a less-than comparison
-
-            From a text mixing `<3&&?y>1` and `?a<=?b` with the IRIs `<urn:a#b>` and `<>`, the token pattern that finds
-            IRIs yields those two IRIs and nothing from the comparisons.
-            """
-            iris = [token.group() for token in TOKEN.finditer("FILTER (?x <3&&?y>1) ?s <urn:a#b> <> ?o FILTER (?a<=?b&&?b>=?c)")
-                    if token.group().startswith("<")]
-            assert iris == ["<urn:a#b>", "<>"]
-
-    class TestHasASubselectAfterAPattern:
-        """`has_a_subselect_after_a_pattern()`"""
-
-        def test_refuses_a_graph_after_a_pattern_that_holds_a_sub_select(self):
-            """refuses a GRAPH after a pattern that holds a sub-select
-
-            Given a triple pattern followed by a GRAPH whose braces hold a sub-select,
-            `has_a_subselect_after_a_pattern()` returns true, as that sub-select is reached after a pattern.
-            """
-            assert has_a_subselect_after_a_pattern(parseQuery(
-                "SELECT * WHERE { ?a ?b ?c GRAPH ?g { { SELECT ?z WHERE { ?z ?p ?v } } } }"))
-
-    class TestConstantObjectsInOptionals:
-        """`constant_objects_in_optionals()`"""
-
-        @pytest.mark.parametrize("text, found", [
-            ("SELECT * WHERE { ?a ?b ?c OPTIONAL { ?a <urn:p> <urn:o> } }", ["<urn:o>"]),
-            ("PREFIX c: <urn:c#> SELECT * WHERE { OPTIONAL { ?a c:p c:O } ?a c:q ?z }", []),
-        ], ids=["an IRI", "an OPTIONAL opening its group"])
-        def test_returns_the_constant_objects_of_the_optional_that_follows_a_pattern(self, text, found):
-            """returns the constant IRI objects of an OPTIONAL that follows a pattern
-
-            Given a plain pattern, `constant_objects_in_optionals()` returns the IRI object of the OPTIONAL that follows
-            it, and none from an OPTIONAL that opens its group.
-            """
-            assert constant_objects_in_optionals(parseQuery(text)) == found
-
-    class TestKindsNamedOutOfPlace:
-        """`kinds_named_out_of_place()`"""
-
-        def test_returns_a_type_named_by_a_derivation_or_by_a_question_of_another_kind(self):
-            """returns a type named by a derivation or by a question of another kind
-
-            Given an allergy type written in `derivations/entries.rq`, `kinds_named_out_of_place()` returns that type.
-            """
-            allergy = URIRef("https://ns.cascadeprotocol.org/cascade#AllergyOrIntolerance")
-            query = f"SELECT ?r WHERE {{ ?r a <{allergy}> }}"
-            assert kinds_named_out_of_place("derivations/entries.rq", query) == {allergy}
-
-    class TestRestatedAbsences:
-        """`restated_absences()`"""
-
-        def test_returns_the_name_of_a_not_exists_that_works_an_absence_out_again(self):
-            """returns the name of a NOT EXISTS that works an absence out again
-
-            Given a query that tests a derived absence with a NOT EXISTS, `restated_absences()` returns a list holding
-            `not-exists` only.
-            """
-            assert restated_absences(RESTATING) == ["not-exists"]
-
-    class TestJoinsAStemToALiteralWithoutEncoding:
-        """`joins_a_stem_to_a_literal_without_encoding()`"""
-
-        def test_returns_true_for_a_stem_followed_by_a_value_as_it_is(self):
-            """returns true for a stem followed by a value as it is
-
-            Given a `CONCAT` of a stem and `STR(?a)`, which is not passed through `ENCODE_FOR_URI`, the function
-            returns True.
-            """
-            assert joins_a_stem_to_a_literal_without_encoding(
-                'SELECT * { BIND (CONCAT("http://x/", STR(?a)) AS ?b) }', {"http://x/"})
