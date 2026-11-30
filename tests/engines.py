@@ -22,10 +22,32 @@ import pyoxigraph
 import pyparsing
 import rdflib
 from rdflib.namespace import XSD
+from rdflib.plugins.sparql import CUSTOM_EVALS
+from rdflib.plugins.sparql import evaluate as sparql_evaluate
 from rdflib.plugins.sparql.algebra import translateQuery
 from rdflib.plugins.sparql.parser import parseQuery
 from rdflib.plugins.sparql.parserutils import CompValue
 from rdflib.plugins.sparql.processor import SPARQLProcessor
+from rdflib.plugins.sparql.sparql import Bindings
+
+
+def evaluated_alone(ctx, part):
+    outer = dict(ctx.solution().items())
+    alone = ctx.clone()
+    alone.bindings = Bindings(d=ctx.initBindings or [])
+    for row in sparql_evaluate.evalPart(alone, part.p):
+        if all(outer.get(name, value) == value for name, value in row.items()):
+            yield row.merge(outer)
+
+
+def sub_select_alone(ctx, part):
+    if part.name != "ToMultiSet" or part.p.name == "values":
+        raise NotImplementedError
+    return evaluated_alone(ctx, part)
+
+
+# Runs a sub-select alone, as SPARQL 1.1 does, not under the outer row; removed by https://github.com/the-cascade-protocol/cascade-vocabulary/issues/594
+CUSTOM_EVALS["sub_select_alone"] = sub_select_alone
 
 
 @contextmanager
