@@ -52,6 +52,7 @@ CREATE TEMP VIEW IF NOT EXISTS label_terms AS SELECT
   (SELECT id FROM term WHERE nt = '<http://purl.org/pav/version>') AS pav_version,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#patient>') AS patient,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>') AS subject,
+  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#RelatedPerson>') AS related_person,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#inEntry>') AS in_entry,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#dateFrom>') AS date_from,
   (SELECT g.id FROM quad w JOIN quad x ON x.s = w.s JOIN term i ON i.id = x.o JOIN term g ON g.nt = '<' || i.lex || '>'
@@ -373,6 +374,11 @@ UPDATE label_attributed_names SET name = (
   SELECT min(mn.lex) FROM label_terms k CROSS JOIN quad ml CROSS JOIN term mn ON mn.id = ml.o
   WHERE ml.s = label_attributed_names.agent AND ml.p = k.label AND ml.g IS NOT k.file
     AND NOT EXISTS (SELECT 1 FROM quad st WHERE st.s = ml.s AND st.p = k.type AND st.o = k.subject));
+UPDATE label_attributed_names SET name = (
+  SELECT min(mn.lex) FROM label_terms k CROSS JOIN quad cv CROSS JOIN quad fn ON fn.s = cv.o AND fn.p = k.foaf_name
+  CROSS JOIN term mn ON mn.id = fn.o
+  WHERE cv.s = label_attributed_names.agent AND cv.p = k.current_version)
+WHERE name IS NULL;
 
 -- a judgment
 INSERT OR IGNORE INTO label_named
@@ -409,7 +415,7 @@ INSERT OR IGNORE INTO label_named
 SELECT thing, label FROM (
   SELECT st.nt AS thing, min(
       'Retraction · ' ||
-      coalesce(nm.lex, CASE WHEN wa.o IS NULL THEN 'a release' WHEN ro.o = k.patient_role THEN 'the patient'
+      coalesce(nm.lex, rn.lex, CASE WHEN wa.o IS NULL THEN 'a release' WHEN ro.o = k.patient_role THEN 'the patient'
                             WHEN ro.o IS NULL AND EXISTS (
                               SELECT 1 FROM quad xa
                               CROSS JOIN quad xg ON xg.s = xa.o AND xg.p = k.agent AND xg.o = wa.o
@@ -426,6 +432,9 @@ SELECT thing, label FROM (
   LEFT JOIN quad nl ON nl.s = wa.o AND nl.p = k.label AND nl.g IS NOT k.file
     AND NOT EXISTS (SELECT 1 FROM quad st WHERE st.s = wa.o AND st.p = k.type AND st.o = k.subject)
   LEFT JOIN term nm ON nm.id = nl.o
+  LEFT JOIN quad rc ON rc.s = wa.o AND rc.p = k.current_version
+  LEFT JOIN quad rf ON rf.s = rc.o AND rf.p = k.foaf_name
+  LEFT JOIN term rn ON rn.id = rf.o
   LEFT JOIN quad qa ON qa.s = iv.activity AND qa.p = k.association
   LEFT JOIN quad qg ON qg.s = qa.o AND qg.p = k.agent AND qg.o = wa.o
   LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role
@@ -489,6 +498,18 @@ SELECT thing, label FROM (
   LEFT JOIN label_rev_author a ON a.rev = rv.s
   WHERE NOT EXISTS (SELECT 1 FROM quad s WHERE s.s = pv.patient AND s.p = k.type AND s.o = k.subject)
     AND NOT EXISTS (SELECT 1 FROM quad l WHERE l.s = pv.patient AND l.p = k.label AND l.g IS NOT k.file)
+  GROUP BY st.nt) WHERE label IS NOT NULL;
+
+-- a related person
+INSERT OR IGNORE INTO label_named
+SELECT thing, label FROM (
+  SELECT st.nt AS thing, min(nm.lex) AS label
+  FROM label_terms k CROSS JOIN quad r CROSS JOIN term st ON st.id = r.s
+  CROSS JOIN quad cv ON cv.s = r.s AND cv.p = k.current_version
+  CROSS JOIN quad fn ON fn.s = cv.o AND fn.p = k.foaf_name
+  CROSS JOIN term nm ON nm.id = fn.o
+  WHERE r.p = k.type AND r.o = k.related_person
+    AND NOT EXISTS (SELECT 1 FROM quad l WHERE l.s = r.s AND l.p = k.label AND l.g IS NOT k.file)
   GROUP BY st.nt) WHERE label IS NOT NULL;
 
 -- the subject

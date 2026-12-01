@@ -949,7 +949,7 @@ cascade:Subject a owl:Class ;
 
 cascade:AuthorRole a prov:Role ;
     rdfs:label "author role"@en ;
-    rdfs:comment "The part a party played in originating what it is answerable for: the writer of a document, or whoever asserted a claim an entry made, a person or a model, whoever wrote it down. HL7's provenance participant type author and HL7 v3 ParticipationType AUT, which define codes and no concept IRI."@en ;
+    rdfs:comment "The part a party played in originating what it is answerable for: the writer of a document, or whoever asserted a claim an entry made, a person or a model, whoever wrote it down. A model's IRI names one version of the model, its pav:version; a new version is a new IRI. HL7's provenance participant type author and HL7 v3 ParticipationType AUT, which define codes and no concept IRI."@en ;
     rdfs:seeAlso <http://terminology.hl7.org/CodeSystem/provenance-participant-type> , <http://terminology.hl7.org/CodeSystem/v3-ParticipationType> .
 
 cascade:EntererRole a prov:Role ;

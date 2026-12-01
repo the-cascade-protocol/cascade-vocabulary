@@ -125,7 +125,7 @@ WHERE {
       { SELECT ?who (MIN(?name) AS ?machine)
         WHERE {
           { SELECT DISTINCT ?who WHERE { ?judgment a cascade:Judgment ; prov:wasAttributedTo ?who } }
-          OPTIONAL { ?who rdfs:label ?name FILTER NOT EXISTS { ?who a cascade:Subject } }
+          OPTIONAL { ?who rdfs:label|pav:hasCurrentVersion/foaf:name ?name FILTER NOT EXISTS { ?who a cascade:Subject } }
         }
         GROUP BY ?who }
       ?thing a cascade:Judgment ; prov:wasAttributedTo ?who .
@@ -146,7 +146,7 @@ WHERE {
       ?thing a prov:Activity ; prov:invalidated ?retracted .
       FILTER NOT EXISTS { ?thing rdfs:label [] }
       OPTIONAL { ?thing prov:wasAssociatedWith ?who
-                 OPTIONAL { ?who rdfs:label ?named FILTER NOT EXISTS { ?who a cascade:Subject } }
+                 OPTIONAL { ?who rdfs:label|pav:hasCurrentVersion/foaf:name ?named FILTER NOT EXISTS { ?who a cascade:Subject } }
                  OPTIONAL { ?thing prov:qualifiedAssociation [ prov:agent ?who ; prov:hadRole ?role ] } }
       OPTIONAL { ?thing prov:startedAtTime ?t }
       OPTIONAL { ?retracted cascade:assertedJudgment?/cascade:verdict ?retractedVerdict }
@@ -202,6 +202,13 @@ WHERE {
       BIND (COALESCE(?authorName, ?custodianName) AS ?author)
       BIND (CONCAT("Patient profile · ", COALESCE(?author, "unknown source"),
                    " · first received ", SUBSTR(STR(?t), 1, 10)) AS ?l)
+    }
+    GROUP BY ?thing }
+  UNION
+  { SELECT ?thing (MIN(?l) AS ?label)
+    WHERE {
+      ?thing a cascade:RelatedPerson ; pav:hasCurrentVersion/foaf:name ?l .
+      FILTER NOT EXISTS { ?thing rdfs:label [] }
     }
     GROUP BY ?thing }
   UNION

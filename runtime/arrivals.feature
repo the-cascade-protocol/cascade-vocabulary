@@ -370,6 +370,43 @@ Feature: Arrivals
         | asserter | asserterRole        | recorder |
         | Ben      | cascade:PatientRole | Sally    |
 
+    Example: a model that makes an entry in its own name is its asserter and its recorder, with its version, and no person's role
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben enters "model-asserts" on 2026-02-04 at 10:00
+      When the query is:
+        """
+        SELECT ?name ?version ?recordedByTheModel ?asserterInAPersonsRole WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:model-asserts> prov:generated ?file }
+          GRAPH ?file {
+            ?session a cascade:HandEntrySession ;
+              prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent ?model ] ,
+                                        [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+            ?model a prov:SoftwareAgent ; rdfs:label ?name ; pav:version ?version .
+            BIND (?recorder = ?model AS ?recordedByTheModel)
+            BIND (EXISTS { ?session prov:qualifiedAssociation [ prov:hadRole ?personsRole ] FILTER (?personsRole IN (cascade:PatientRole, cascade:RelatedPersonRole)) } AS ?asserterInAPersonsRole)
+          }
+        }
+        """
+      Then it answers:
+        | name                      | version   | recordedByTheModel | asserterInAPersonsRole |
+        | "Example assistant model" | "2026-11" | true               | false                  |
+
+    Example: Sally is Ben's mother, since 2015, and reads back with her date
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben enters "family" on 2026-02-01 at 08:10
+      When the query is:
+        """
+        SELECT ?relationship ?since WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:family> prov:generated ?file }
+          GRAPH ?file {
+            ?version foaf:name "Sally" ; cascade:relationshipToSubject ?relationship ; cascade:relationshipToSubjectSince ?since
+          }
+        }
+        """
+      Then it answers:
+        | relationship                                               | since             |
+        | "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> | "2015"^^xsd:gYear |
+
   Rule: A13. The pod's creation writes the subject as a cascade:Subject
     With it, the owner's profile, saying only who the owner is, where the pod's root is and where the preferences file
     is, and the preferences file, saying only that it is one and where the owner's type index is. The build writes the

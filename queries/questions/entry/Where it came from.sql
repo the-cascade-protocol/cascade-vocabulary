@@ -2,7 +2,7 @@ WITH
   k (current_revision, generated_at, label, generated_by, derived_from, retrieved_on, attributed, current_version,
      foaf_name, organization_address, source_format_version, authenticated_patient, server_base_url, software_name,
      software_version, association, had_role, agent, author_role, enterer_role, patient_role, related_person_role,
-     pav_version, relationship) AS (
+     pav_version, type, subject) AS (
     SELECT (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#currentRevision>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#generatedAtTime>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/2000/01/rdf-schema#label>'),
@@ -26,7 +26,8 @@ WITH
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#PatientRole>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#RelatedPersonRole>'),
       (SELECT id FROM term WHERE nt = '<http://purl.org/pav/version>'),
-      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#relationshipToSubject>')),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>')),
   chosen (entry, label, record) AS (
     SELECT entry, label, record FROM shown_in_entry shown WHERE record IN (SELECT term FROM asked)
     UNION ALL SELECT entry, label, record FROM shown_in_entry shown WHERE NOT EXISTS (SELECT 1 FROM asked)),
@@ -55,35 +56,32 @@ WITH
     CROSS JOIN quad cv ON cv.s = sb.s AND cv.p = k.current_version
     LEFT JOIN quad sn ON sn.s = cv.o AND sn.p = k.software_name
     LEFT JOIN quad sv ON sv.s = cv.o AND sv.p = k.software_version),
-  asserters (revision, asserter, name, version, role, relationship) AS (
-    SELECT DISTINCT arrivals.revision, ag.o, coalesce(fn.o, lb.o), av.o, cr.o, rel.o
+  asserters (revision, asserter, name, is_subject, version, role) AS (
+    SELECT DISTINCT arrivals.revision, ag.o, lb.o, st.s IS NOT NULL, av.o, cr.o
     FROM arrivals CROSS JOIN k
     CROSS JOIN quad gb ON gb.s = arrivals.revision AND gb.p = k.generated_by
     CROSS JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
     CROSS JOIN quad ar ON ar.s = qa.o AND ar.p = k.had_role AND ar.o = k.author_role
     CROSS JOIN quad ag ON ag.s = qa.o AND ag.p = k.agent
-    LEFT JOIN quad lb ON lb.s = ag.o AND lb.p = k.label
-    LEFT JOIN quad ac ON ac.s = ag.o AND ac.p = k.current_version
-    LEFT JOIN quad fn ON fn.s = ac.o AND fn.p = k.foaf_name
-    LEFT JOIN quad rel ON rel.s = ac.o AND rel.p = k.relationship
+    LEFT JOIN quad st ON st.s = ag.o AND st.p = k.type AND st.o = k.subject
+    LEFT JOIN quad lb ON lb.s = ag.o AND lb.p = k.label AND st.s IS NULL
     LEFT JOIN quad av ON av.s = ag.o AND av.p = k.pav_version
     LEFT JOIN quad cr ON cr.s = qa.o AND cr.p = k.had_role AND cr.o IN (k.patient_role, k.related_person_role)),
-  recorders (revision, recorder, name) AS (
-    SELECT DISTINCT arrivals.revision, ag.o, coalesce(fn.o, lb.o)
+  recorders (revision, recorder, name, is_subject) AS (
+    SELECT DISTINCT arrivals.revision, ag.o, lb.o, st.s IS NOT NULL
     FROM arrivals CROSS JOIN k
     CROSS JOIN quad gb ON gb.s = arrivals.revision AND gb.p = k.generated_by
     CROSS JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
     CROSS JOIN quad er ON er.s = qa.o AND er.p = k.had_role AND er.o = k.enterer_role
     CROSS JOIN quad ag ON ag.s = qa.o AND ag.p = k.agent
-    LEFT JOIN quad lb ON lb.s = ag.o AND lb.p = k.label
-    LEFT JOIN quad ac ON ac.s = ag.o AND ac.p = k.current_version
-    LEFT JOIN quad fn ON fn.s = ac.o AND fn.p = k.foaf_name),
+    LEFT JOIN quad st ON st.s = ag.o AND st.p = k.type AND st.o = k.subject
+    LEFT JOIN quad lb ON lb.s = ag.o AND lb.p = k.label AND st.s IS NULL),
   said (entry, entry_label, record, record_label, arrived, import, import_label, document, document_label, retrieved,
         hospital, address, format_version, authenticated_patient, software, software_version, asserter, asserter_name,
-        asserter_version, asserter_role, asserter_relationship, recorder, recorder_name) AS (
+        asserter_is_subject, asserter_version, asserter_role, recorder, recorder_name, recorder_is_subject) AS (
     SELECT DISTINCT arrivals.entry, arrivals.entry_label, arrivals.record, rl.o, arrivals.arrived, im.o, il.o,
       doc.document, dl.o, rt.o, hos.hospital, hos.address, fv.o, ap.o, srv.software, srv.software_version,
-      asr.asserter, asr.name, asr.version, asr.role, asr.relationship, rec.recorder, rec.name
+      asr.asserter, asr.name, asr.is_subject, asr.version, asr.role, rec.recorder, rec.name, rec.is_subject
     FROM arrivals CROSS JOIN k
     LEFT JOIN quad rl ON rl.s = arrivals.record AND rl.p = k.label
     LEFT JOIN quad im ON im.s = arrivals.revision AND im.p = k.generated_by
@@ -102,8 +100,9 @@ SELECT said.entry AS entry, entry_label.nt AS entryLabel, record.nt AS record, r
   document_label.nt AS documentLabel, hospital.nt AS hospital, retrieved.nt AS retrieved,
   address.nt AS hospitalAddress, format_version.nt AS formatVersion, authenticated_patient.nt AS authenticatedPatient,
   software.nt AS serverSoftware, software_version.nt AS serverSoftwareVersion, asserter.nt AS asserter,
-  asserter_name.nt AS asserterName, asserter_version.nt AS asserterVersion, asserter_role.nt AS asserterRole,
-  asserter_relationship.nt AS asserterRelationship, recorder.nt AS recorder, recorder_name.nt AS recorderName
+  coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS asserterName, asserter_version.nt AS asserterVersion, asserter_role.nt AS asserterRole,
+  recorder.nt AS recorder,
+  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS recorderName
 FROM said CROSS JOIN term record ON record.id = said.record CROSS JOIN term arrived ON arrived.id = said.arrived
 LEFT JOIN term entry_label ON entry_label.id = said.entry_label
 LEFT JOIN term record_label ON record_label.id = said.record_label
@@ -122,7 +121,6 @@ LEFT JOIN term asserter ON asserter.id = said.asserter
 LEFT JOIN term asserter_name ON asserter_name.id = said.asserter_name
 LEFT JOIN term asserter_version ON asserter_version.id = said.asserter_version
 LEFT JOIN term asserter_role ON asserter_role.id = said.asserter_role
-LEFT JOIN term asserter_relationship ON asserter_relationship.id = said.asserter_relationship
 LEFT JOIN term recorder ON recorder.id = said.recorder
 LEFT JOIN term recorder_name ON recorder_name.id = said.recorder_name
 ORDER BY entry_label.kind, entry_label.lex, substr(said.entry, 2, length(said.entry) - 2), arrived.instant,
@@ -130,5 +128,5 @@ ORDER BY entry_label.kind, entry_label.lex, substr(said.entry, 2, length(said.en
   retrieved.kind, retrieved.instant, address.kind, address.lex, format_version.kind, format_version.lex,
   authenticated_patient.kind, authenticated_patient.lex, software.kind, software.lex, software_version.kind,
   software_version.lex, asserter.kind, asserter.lex, asserter_name.kind, asserter_name.lex, asserter_version.kind,
-  asserter_version.lex, asserter_role.kind, asserter_role.lex, asserter_relationship.kind, asserter_relationship.lex,
+  asserter_version.lex, asserter_role.kind, asserter_role.lex,
   recorder.kind, recorder.lex, recorder_name.kind, recorder_name.lex

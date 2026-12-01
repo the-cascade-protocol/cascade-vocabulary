@@ -2982,7 +2982,19 @@ cascade:HandEntrySessionShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:message "An entry session states the one time it started, an xsd:dateTime."@en ;
         sh:severity sh:Violation
-    ] .
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A model that asserted claims names one version of itself, as its IRI names one: {?agent} names more."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?agent WHERE {
+  $this <http://www.w3.org/ns/prov#qualifiedAssociation> ?association .
+  ?association <http://www.w3.org/ns/prov#hadRole> <https://ns.cascadeprotocol.org/cascade#AuthorRole> ;
+                <http://www.w3.org/ns/prov#agent> ?agent .
+  ?agent a <http://www.w3.org/ns/prov#SoftwareAgent> ;
+         <http://purl.org/pav/version> ?version , ?other .
+  FILTER (?version != ?other)
+}""" ] .
 
 cascade:ConnectToServerShape a sh:NodeShape ;
     sh:targetClass cascade:ConnectToServer ;

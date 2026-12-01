@@ -1,4 +1,0 @@
-?record	?recordLabel	?version	?versionLabel	?field	?value	?valueLabel
-<urn:x:sally>		<urn:x:sallyVersion>		<http://xmlns.com/foaf/0.1/name>	"Sally"	
-<urn:x:sally>		<urn:x:sallyVersion>		<https://ns.cascadeprotocol.org/cascade#relationshipToSubject>	"MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode>	
-<urn:x:sally>		<urn:x:sallyVersion>		<https://ns.cascadeprotocol.org/cascade#relationshipToSubjectSince>	"2015"^^<http://www.w3.org/2001/XMLSchema#gYear>	

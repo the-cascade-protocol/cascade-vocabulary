@@ -1062,6 +1062,11 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:HandEntrySessionShape ; sh:resultPath prov:startedAtTime ] ] .
 
+<#hand-entry-session/model-names-two-versions> a sht:Validate ;
+  mf:action [ sht:dataGraph <hand-entry-session/model-names-two-versions.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:HandEntrySessionShape ] ] .
+
 <#model-proposed-write/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <model-proposed-write/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
