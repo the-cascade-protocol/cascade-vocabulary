@@ -627,7 +627,7 @@ cascade:noteOrDocumentMasterIdentifier a owl:DatatypeProperty ;
 
 cascade:narrativeText a owl:DatatypeProperty ;
     rdfs:label "narrative text"@en ;
-    rdfs:comment "Of a version of a record of any kind, the text its source wrote for it, as FHIR's DomainResource.text, markup removed, in document order. A note's or report's is the text of a C-CDA section that no entry references, else FHIR's text.div with its tags stripped or an inline text attachment's decoded text; any other kind's is the text its C-CDA statement's own text/reference points at, such as a procedure row's finding, a result's label or a medication's stop reason. A PDF's text is not read."@en ;
+    rdfs:comment "Of a version of a record of any kind, the text its source wrote for it, as FHIR's DomainResource.text, markup removed, in document order. A note's or report's is the text of a C-CDA section that no entry references, else FHIR's text.div with its tags stripped or an inline text attachment's decoded text; any other kind's is the text its C-CDA statement's own text/reference points at, such as a procedure row's finding, a result's label or a medication's stop reason. A PDF's text is not read. Of a record a person entered, the words they typed for that version, as they typed them."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis cascade:Vaccination
         cascade:MedicalProcedure cascade:LaboratoryTestResult cascade:PrescribedOrReportedMedication cascade:MedicationDispense
         cascade:GeneticVariantFinding cascade:VariantInterpretation cascade:DiagnosticReport cascade:ClinicalNoteOrDocument ) ] ;
@@ -2717,8 +2717,8 @@ cascade:subject a owl:ObjectProperty ;
 
 cascade:basis a owl:ObjectProperty ;
     rdfs:label "basis"@en ;
-    rdfs:comment "Of an About judgment, why its member is taken to be the subject's, exactly one of cascade:PortalAuthenticated, cascade:RelatedPersonConnection, cascade:SameDemographics and cascade:OwnerStatement."@en ;
-    rdfs:domain cascade:Judgment .
+    rdfs:comment "Of an About judgment, why its member is taken to be the subject's, exactly one of cascade:PortalAuthenticated, cascade:RelatedPersonConnection, cascade:SameDemographics and cascade:OwnerStatement. Of an association in cascade:AuthorRole, how its agent says it knows what it asserted: cascade:MeasuredIt, cascade:SawItHappen, cascade:RemembersIt, cascade:WasToldIt, cascade:ReadItInADocument or cascade:WorkedItOutFromOtherRecords, as the maker gives it, and none where the maker gives none."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Judgment prov:Association ) ] .
 
 cascade:justification a owl:ObjectProperty ;
     rdfs:label "justification"@en ;
@@ -2830,6 +2830,30 @@ cascade:SameDemographics a owl:NamedIndividual ;
 cascade:OwnerStatement a owl:NamedIndividual ;
     rdfs:label "owner statement"@en ;
     rdfs:comment "The operator said so, at import or later."@en .
+
+cascade:MeasuredIt a owl:NamedIndividual ;
+    rdfs:label "measured it"@en ;
+    rdfs:comment "The maker measured what it asserted, with an instrument or a scale: a thermometer, a scale, a cuff, a count."@en .
+
+cascade:SawItHappen a owl:NamedIndividual ;
+    rdfs:label "saw it happen"@en ;
+    rdfs:comment "The maker saw, heard or otherwise noticed for itself what it asserted, as it happened."@en .
+
+cascade:RemembersIt a owl:NamedIndividual ;
+    rdfs:label "remembers it"@en ;
+    rdfs:comment "The maker asserted from its own memory of something past, with nothing in front of it."@en .
+
+cascade:WasToldIt a owl:NamedIndividual ;
+    rdfs:label "was told it"@en ;
+    rdfs:comment "Someone else told the maker what it asserted, in words, spoken or written to it."@en .
+
+cascade:ReadItInADocument a owl:NamedIndividual ;
+    rdfs:label "read it in a document"@en ;
+    rdfs:comment "The maker read what it asserted in a document: a letter, a label, a record card, a discharge summary."@en .
+
+cascade:WorkedItOutFromOtherRecords a owl:NamedIndividual ;
+    rdfs:label "worked it out from other records"@en ;
+    rdfs:comment "The maker reasoned what it asserted from other records, as a model does from a pod's results and medicines."@en .
 
 cascade:PatientRole a prov:Role ;
     rdfs:label "patient role"@en ;
