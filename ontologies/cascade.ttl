@@ -945,12 +945,17 @@ cascade:judgedBeforeRevisionOfSameRecord a owl:ObjectProperty ;
 
 cascade:Subject a owl:Class ;
     rdfs:label "subject"@en ;
-    rdfs:comment "The person a pod is about: only a name, never versioned, holding no data."@en .
+    rdfs:comment "The person a pod is about: only a name, never versioned, holding no data, and the agent of each act that person takes in the pod."@en .
 
 cascade:AuthorRole a prov:Role ;
     rdfs:label "author role"@en ;
-    rdfs:comment "The part a party played in writing a document: HL7's provenance participant type author, which defines a code and no concept IRI."@en ;
-    rdfs:seeAlso <http://terminology.hl7.org/CodeSystem/provenance-participant-type> .
+    rdfs:comment "The part a party played in originating what it is answerable for: the writer of a document, or whoever asserted a claim an entry made, a person or a model, whoever wrote it down. HL7's provenance participant type author and HL7 v3 ParticipationType AUT, which define codes and no concept IRI."@en ;
+    rdfs:seeAlso <http://terminology.hl7.org/CodeSystem/provenance-participant-type> , <http://terminology.hl7.org/CodeSystem/v3-ParticipationType> .
+
+cascade:EntererRole a prov:Role ;
+    rdfs:label "enterer role"@en ;
+    rdfs:comment "The part a party played in writing claims into the pod, on an entry's session: whoever ran the pod when the entry was made, a person or a model acting in that session, unless the entry names another. Who asserted the claims is cascade:AuthorRole's. HL7's provenance participant type enterer and HL7 v3 ParticipationType ENT, data entry person, which define codes and no concept IRI."@en ;
+    rdfs:seeAlso <http://terminology.hl7.org/CodeSystem/provenance-participant-type> , <http://terminology.hl7.org/CodeSystem/v3-ParticipationType> .
 
 cascade:CustodianRole a prov:Role ;
     rdfs:label "custodian role"@en ;
@@ -1615,7 +1620,8 @@ cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:comment "Of a version, the node saying why it holds no value for one property, one for each such property."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
-        cascade:MedicationDispense cascade:LaboratoryTestResult cascade:DiagnosticReport cascade:ClinicalNoteOrDocument ) ] ;
+        cascade:MedicationDispense cascade:LaboratoryTestResult cascade:DiagnosticReport cascade:ClinicalNoteOrDocument
+        cascade:RelatedPerson ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;
@@ -2823,6 +2829,11 @@ cascade:PatientRole a prov:Role ;
     rdfs:label "patient role"@en ;
     rdfs:comment "The person the pod is about, acting for themselves."@en .
 
+cascade:RelatedPersonRole a prov:Role ;
+    rdfs:label "related person role"@en ;
+    rdfs:comment "A person other than the subject, acting in their relationship to the subject, which the versions of their cascade:RelatedPerson record state: FHIR's RelatedPerson as a Provenance agent, which names a resource and no role IRI."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/provenance-definitions.html#Provenance.agent.who> .
+
 cascade:ModelProposerRole a prov:Role ;
     rdfs:label "model proposer role"@en ;
     rdfs:comment "The part a model played in an act it proposed through a tool at cascade:ConsentTierAsk, which was written once the person said yes: an entry's session, the act that generated a judgment, or a retraction."@en .
@@ -3224,6 +3235,33 @@ cascade:Organization a owl:Class ;
     rdfs:subClassOf prov:Organization , org:Organization , prov:Entity ;
     rdfs:comment "An organization as a record named by cascade:OrganizationNamingRule: a provider, a custodian, a payer. Its name, addresses and identifiers are on its versions."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/organization.html> .
+
+cascade:RelatedPerson a owl:Class ;
+    rdfs:label "related person"@en ;
+    rdfs:subClassOf prov:Person , prov:Entity ;
+    rdfs:comment "A person other than the subject, as a record an entry made (cascade:EnteredRecordNamingRule): a parent, a carer, a coach. Their name, their relationship to the subject and since when it has held are on its versions, each stated by an act with its maker, and they act in the pod under the record's IRI."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/relatedperson.html> .
+
+cascade:relationshipToSubject a owl:DatatypeProperty ;
+    rdfs:label "relationship to subject"@en ;
+    rdfs:comment "Of a version of a related person, what they are to the subject, as FHIR's RelatedPerson.relationship codes it: the code as a literal whose datatype is its system's URI, a personal relationship of HL7 v3 RoleCode, as MTH for mother, or a code of HL7 v2 table 0131, as O for other, the two systems FHIR R4's relationship value set draws on."@en ;
+    rdfs:domain cascade:RelatedPerson ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/valueset-relatedperson-relationshiptype.html> .
+
+cascade:relationshipToSubjectText a owl:DatatypeProperty ;
+    rdfs:label "relationship to subject text"@en ;
+    rdfs:comment "Of a version of a related person, their relationship to the subject in the words of whoever stated it, as a FHIR CodeableConcept's text: what other means, as football coach."@en ;
+    rdfs:domain cascade:RelatedPerson ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
+
+cascade:relationshipToSubjectSince a owl:DatatypeProperty ;
+    rdfs:label "relationship to subject since"@en ;
+    rdfs:comment "Of a version of a related person, since when the relationship has held, typed by the precision it was stated to, as the start of FHIR's RelatedPerson.period."@en ;
+    rdfs:domain cascade:RelatedPerson ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/relatedperson-definitions.html#RelatedPerson.period> .
 
 cascade:organizationAddress a owl:DatatypeProperty ;
     rdfs:label "organization address"@en ;

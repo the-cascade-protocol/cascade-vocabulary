@@ -2,6 +2,9 @@
 # with each hospital that wrote or keeps that document and its address, when it was retrieved, the version of the format it
 # is written in, the patient the connection that fetched it logged in as, and the software of the server it was fetched from
 # as that server last reported it, not as it reported it when the document was fetched. A record the person entered has no document.
+# Of an entry's session, who asserted its claims, by the name their record's current version gives, else their label, and,
+# for a model, version, the role a person asserted them in and that person's current relationship to the subject, and who
+# wrote them down.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX pav: <http://purl.org/pav/>
@@ -10,13 +13,30 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT DISTINCT ?entry ?entryLabel ?record ?recordLabel ?arrived ?import ?importLabel ?document ?documentLabel ?hospital ?retrieved
        ?hospitalAddress ?formatVersion ?authenticatedPatient ?serverSoftware ?serverSoftwareVersion
+       ?asserter ?asserterName ?asserterVersion ?asserterRole ?asserterRelationship ?recorder ?recorderName
 WHERE {
   ?record ^cascade:entryMember ?entry ; cascade:currentRevision ?revision .
   ?revision prov:generatedAtTime ?arrived .
   OPTIONAL { ?entry rdfs:label ?entryLabel }
   OPTIONAL { ?record rdfs:label ?recordLabel }
   OPTIONAL { ?revision prov:wasGeneratedBy ?import .
-             OPTIONAL { ?import rdfs:label ?importLabel } }
+             OPTIONAL { ?import rdfs:label ?importLabel }
+             OPTIONAL { ?import prov:qualifiedAssociation ?asserting .
+                        ?asserting prov:hadRole ?asserted ; prov:agent ?asserter .
+                        FILTER (?asserted = cascade:AuthorRole)
+                        OPTIONAL { ?asserter rdfs:label ?asserterLabel }
+                        OPTIONAL { ?asserter pav:hasCurrentVersion/foaf:name ?asserterOwnName }
+                        BIND (COALESCE(?asserterOwnName, ?asserterLabel) AS ?asserterName)
+                        OPTIONAL { ?asserter pav:version ?asserterVersion }
+                        OPTIONAL { ?asserting prov:hadRole ?asserterRole
+                                   FILTER (?asserterRole IN (cascade:PatientRole, cascade:RelatedPersonRole)) }
+                        OPTIONAL { ?asserter pav:hasCurrentVersion/cascade:relationshipToSubject ?asserterRelationship } }
+             OPTIONAL { ?import prov:qualifiedAssociation ?recording .
+                        ?recording prov:hadRole ?recorded ; prov:agent ?recorder .
+                        FILTER (?recorded = cascade:EntererRole)
+                        OPTIONAL { ?recorder rdfs:label ?recorderLabel }
+                        OPTIONAL { ?recorder pav:hasCurrentVersion/foaf:name ?recorderOwnName }
+                        BIND (COALESCE(?recorderOwnName, ?recorderLabel) AS ?recorderName) } }
   OPTIONAL { ?revision prov:wasDerivedFrom ?document .
              OPTIONAL { ?document rdfs:label ?documentLabel }
              OPTIONAL { ?document pav:retrievedOn ?retrieved }
@@ -31,4 +51,5 @@ WHERE {
                         OPTIONAL { ?serverVersion cascade:serverSoftwareVersion ?serverSoftwareVersion } } }
 }
 ORDER BY ?entryLabel ?entry ?arrived ?recordLabel ?record ?document ?hospital ?retrieved ?hospitalAddress ?formatVersion
-         ?authenticatedPatient ?serverSoftware ?serverSoftwareVersion
+         ?authenticatedPatient ?serverSoftware ?serverSoftwareVersion ?asserter ?asserterName ?asserterVersion ?asserterRole
+         ?asserterRelationship ?recorder ?recorderName

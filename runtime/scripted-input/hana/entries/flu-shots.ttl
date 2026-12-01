@@ -4,7 +4,7 @@
 
 <urn:uuid:4786d928-6df9-40a3-855e-07754d53ca66> a prov:Activity ;
   rdfs:label "entered in the Cascade app" ;
-  prov:qualifiedAssociation [ prov:agent <urn:uuid:d38f350d-38bf-47c9-b61f-bd106f649ca4> ; prov:hadRole cascade:PatientRole ] .
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:d38f350d-38bf-47c9-b61f-bd106f649ca4> ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
 
 <urn:cascade:output-0> a <https://ns.cascadeprotocol.org/cascade#Vaccination> .
 <urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;

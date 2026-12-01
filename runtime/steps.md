@@ -19,7 +19,7 @@ A `Given` or `When` step may end with a label in parentheses, `(E13)`, which nam
 name it quotes: an import by its export's, its download's or its pull's, a download's extension kept, a connect by its
 folder's, an entry, a judgment or a proposal by its file's, an open by its tables folder's. The pod's creation, a reference
 version's arrival, a matcher run and a recheck are named `pod`, `reference`, `matcher` and `recheck`, a second
-writer's start `writer` and a writer's receiving of files `sync`. Two steps of one example never share a name: where
+writer's start `writer`, a writer's receiving of files `sync` and a step saying who runs the pod `runs`. Two steps of one example never share a name: where
 they would, the later is labelled. A name is letters, digits, `-`, `_` and `.`, so that `urn:cascade:step:NAME` below
 is an IRI.
 
@@ -95,6 +95,7 @@ list's rows are `[] a cascade:RuleListRow`: no row shape and no N12 cover them.
 | Parameter | Matches | Written | Means |
 |---|---|---|---|
 | `{person}` | `[A-Z][a-z]+` | `Ada` | a person `people.ttl` names: the pod's subject |
+| `{someone}` | `[A-Z][a-z]+` | `Sally` | the pod's subject, as `{person}`, or a related person the pod holds a record of, by the `foaf:name` of its current version |
 | `{time}` | `\d{4}-\d{2}-\d{2} at \d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?` | `2026-01-02 at 10:00`, `2026-09-01 at 10:00:04` | a time in UTC |
 | `{name}` | `"[^"]*"` | `"first-export"` | a name in quotes: of a step, a file or a series |
 | `{step}` | `that step\|that import\|that entry\|"[^"]*"` | `that step`, `that import`, `that entry`, `"E13"` | the last step before this one, or, in a `Then`, the last step the pod is read after; the last import or entry of those; the step of that name |
@@ -138,7 +139,8 @@ A record is named by what a person reads in it, never by its IRI, except where a
   fingerprint its name takes, or, with no key, its `members`, a list of member strings.
 - **`server <base URL>`**, as `server https://fhir.example-hospital.example/r4`: the server record whose
   `cascade:serverBaseUrl` is that base URL.
-- **A person's name**, as `Alex`: the pod's subject.
+- **A person's name**, as `Alex`: the pod's subject, or else the `cascade:RelatedPerson` whose record's current version
+  has that `foaf:name`, as `Sally`.
 - **`the runtime`**: the runtime replaying the example, named as N7 says, which every act it performs is
   `prov:wasAssociatedWith`.
 
@@ -182,9 +184,17 @@ one document is `bundle.json`, and `pull.json` is none.
 
 The person's app connects to a hospital's FHIR server, as the folder `connects/<name>/` saved it (A16).
 
-### `{person} enters {name} on {time}`
+### `{someone} enters {name} on {time}`
 
-The person makes the entry `entries/<name>.ttl`.
+The person who runs the pod, whom `{someone}` names, makes the entry `entries/<name>.ttl`, in the subject's folder; the
+step fails if another runs it. Its session names as its recorder whoever runs the pod, unless the entry names one
+(A12).
+
+### `{someone} runs {person}'s pod`
+
+From this step on, the person named runs the pod of `{person}`, its subject, until another such step: an entry that
+names no recorder is recorded by them (A12), and a yes to a model's proposal is theirs (Y3). Until a step says
+otherwise, the subject runs the pod. It writes nothing.
 
 ### `{person} files the judgment {name} on {time}`
 
@@ -247,7 +257,7 @@ As `the tools offered a model are listed`, of the tools one of the runtime's doo
 person (Y2): an MCP server's, to a client that declares no elicitation capability when it initialises. It changes
 nothing.
 
-### `a model proposes {name} and {person} says yes/no on {time}`, `a model proposes {name} and {person} dismisses the question on {time}`, `a model proposes {name} and {person} leaves the question unanswered on {time}`
+### `a model proposes {name} and {someone} says yes/no on {time}`, `a model proposes {name} and {someone} dismisses the question on {time}`, `a model proposes {name} and {someone} leaves the question unanswered on {time}`
 
 A model calls the runtime's tool at `cascade:ConsentTierAsk` that writes what `proposals/<name>.ttl` holds, through a
 door that can ask the person, with that write as the tool's input. The door asks the person, showing what this call
@@ -256,7 +266,8 @@ names, when the door stops waiting (for an MCP door, an elicitation the client a
 answers). The door asks exactly once for each proposal it is given, so a repeated proposal is asked again. A door that
 does not ask fails the step, as does one that writes without a yes. On a yes the door writes it at the step's time, as
 Y3 says, naming the session, the judgment or the retraction by a new random UUID; on any other answer the step writes
-nothing. The person who said yes is the pod's subject, named by the subject's IRI (A13). The door writes
+nothing. The person who said yes is whoever runs the pod, whom `{someone}` names, named by the subject's IRI (A13) or
+by their record's (A12); the step fails if another runs it. The door writes
 that person's `prov:Person` type in the act's own file, and writes no `prov:wasAssociatedWith` from the act to the
 model, so a retraction is `prov:wasAssociatedWith` the person alone.
 

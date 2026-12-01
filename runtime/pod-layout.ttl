@@ -21,6 +21,7 @@
 [] a cascade:Placement ; solid:forClass cascade:ClinicalNoteOrDocument ; solid:instanceContainer <records/notes-and-documents/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:PatientProfile ; solid:instanceContainer <records/patient-profile/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:Organization ; solid:instanceContainer <records/organizations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
+[] a cascade:Placement ; solid:forClass cascade:RelatedPerson ; solid:instanceContainer <records/related-people/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:Server ; solid:instanceContainer <records/servers/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 
 [] a cascade:Placement ; cascade:filedWith prov:specializationOf ; cascade:subfolderPrefixLength 2 .

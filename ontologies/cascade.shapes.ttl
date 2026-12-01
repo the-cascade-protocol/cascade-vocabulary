@@ -1350,7 +1350,7 @@ cascade:OrganizationShape a sh:NodeShape ;
         sh:datatype xsd:string ;
         sh:minLength 1 ;
         sh:maxCount 1 ;
-        sh:message "An organization version has at most one name, a non-empty string."@en
+        sh:message "A version of an organization or a related person has at most one name, a non-empty string."@en
     ] ;
     sh:property [
         sh:path cascade:organizationAddress ;
@@ -1368,6 +1368,32 @@ cascade:OrganizationShape a sh:NodeShape ;
         sh:path cascade:patient ;
         sh:maxCount 0 ;
         sh:message "An organization's record names no patient: it is never the subject's."@en
+    ] .
+
+cascade:RelatedPersonShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:relationshipToSubject , cascade:relationshipToSubjectText , cascade:relationshipToSubjectSince ;
+    sh:property [
+        sh:path cascade:relationshipToSubject ;
+        sh:nodeKind sh:Literal ;
+        sh:or ( [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-RoleCode> ]
+                [ sh:datatype <http://terminology.hl7.org/CodeSystem/v2-0131> ] ) ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A related person's version states at most one relationship to the subject, a code typed by its system's URI, HL7 v3 RoleCode or HL7 v2 table 0131."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:relationshipToSubjectText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A related person's version states its relationship to the subject in words at most once, a non-empty string."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:relationshipToSubjectSince ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A related person's version states at most once since when the relationship has held, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision it was stated to."@en ;
+        sh:severity sh:Violation
     ] .
 
 cascade:ServerBaseUrlShape a sh:NodeShape ;
@@ -1613,7 +1639,8 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
         sh:in ( cascade:dateOfBirth cascade:dateOfDeath cascade:onsetDate cascade:abatementDate cascade:vaccinationOccurrenceTime cascade:resultClinicallyRelevantTime
                 cascade:procedureDate cascade:medicationUseStartDate cascade:medicationUseEndDate cascade:prescriptionWrittenDate
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd cascade:dosageBoundsPeriodStart cascade:dosageBoundsPeriodEnd
-                cascade:reportEffectiveTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime ) ;
+                cascade:reportEffectiveTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
+                cascade:relationshipToSubjectSince ) ;
         sh:message "A padded time names the one property that holds it, a property whose value may be a time."@en ;
         sh:severity sh:Violation
     ] , [
@@ -1659,7 +1686,7 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:procedureDate cascade:medicationUseStartDate cascade:medicationUseEndDate cascade:prescriptionWrittenDate
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd
                 cascade:reportEffectiveTime cascade:reportIssuedTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
-                cascade:resultValueKind cascade:administrativeGender cascade:conditionCode cascade:procedureCode ) ;
+                cascade:relationshipToSubjectSince cascade:resultValueKind cascade:administrativeGender cascade:conditionCode cascade:procedureCode ) ;
         sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender or a condition's or a procedure's code."@en ;
         sh:severity sh:Violation
     ] , [
@@ -2769,11 +2796,12 @@ cascade:ModelProposedActShape a sh:NodeShape ;
     sh:or (
         [ sh:not [ sh:path ( prov:qualifiedAssociation prov:hadRole ) ; sh:hasValue cascade:ModelProposerRole ] ]
         [ sh:path prov:qualifiedAssociation ;
-          sh:qualifiedValueShape [ sh:property [ sh:path prov:hadRole ; sh:hasValue cascade:PatientRole ] ,
-                                               [ sh:path prov:agent ; sh:minCount 1 ; sh:class prov:Person ] ] ;
+          sh:qualifiedValueShape [ sh:or ( [ sh:path prov:hadRole ; sh:hasValue cascade:PatientRole ]
+                                           [ sh:path prov:hadRole ; sh:hasValue cascade:RelatedPersonRole ] ) ;
+                                   sh:property [ sh:path prov:agent ; sh:minCount 1 ; sh:class prov:Person ] ] ;
           sh:qualifiedMinCount 1 ]
     ) ;
-    sh:message "An act a model proposed names the person who said yes to it: an association in cascade:PatientRole whose agent is a prov:Person."@en ;
+    sh:message "An act a model proposed names the person who said yes to it: an association in cascade:PatientRole or cascade:RelatedPersonRole whose agent is a prov:Person."@en ;
     sh:severity sh:Violation .
 
 cascade:ModelProposerAssociationShape a sh:NodeShape ;
@@ -2796,11 +2824,12 @@ cascade:OneModelProposerShape a sh:NodeShape ;
 cascade:PersonRetractionAuthorShape a sh:NodeShape ;
     sh:targetSubjectsOf prov:invalidated ;
     sh:not [ sh:path prov:qualifiedAssociation ;
-             sh:qualifiedValueShape [ sh:property [ sh:path prov:hadRole ; sh:hasValue cascade:PatientRole ] ;
+             sh:qualifiedValueShape [ sh:or ( [ sh:path prov:hadRole ; sh:hasValue cascade:PatientRole ]
+                                              [ sh:path prov:hadRole ; sh:hasValue cascade:RelatedPersonRole ] ) ;
                                       sh:not [ sh:path ( [ sh:inversePath prov:qualifiedAssociation ] prov:wasAssociatedWith ) ;
                                                sh:equals prov:agent ] ] ;
              sh:qualifiedMinCount 1 ] ;
-    sh:message "The person a retraction names in cascade:PatientRole is the person it is prov:wasAssociatedWith."@en ;
+    sh:message "The person a retraction names in cascade:PatientRole or cascade:RelatedPersonRole is the person it is prov:wasAssociatedWith."@en ;
     sh:severity sh:Violation .
 
 cascade:MatcherJudgmentAssertionShape a sh:NodeShape ;
@@ -3047,10 +3076,10 @@ cascade:RuleListVersionRowShape a sh:NodeShape ;
 
 cascade:PersonJudgmentAssociationShape a sh:NodeShape ;
     sh:property [ sh:path prov:agent ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ,
-                [ sh:path prov:hadRole ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( cascade:PatientRole cascade:ModelProposerRole ) ] .
+                [ sh:path prov:hadRole ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( cascade:PatientRole cascade:RelatedPersonRole cascade:ModelProposerRole ) ] .
 
 cascade:PersonJudgmentAuthorAssociationShape a sh:NodeShape ;
-    sh:property [ sh:path prov:hadRole ; sh:hasValue cascade:PatientRole ] ,
+    sh:property [ sh:path prov:hadRole ; sh:minCount 1 ; sh:in ( cascade:PatientRole cascade:RelatedPersonRole ) ] ,
                 [ sh:path ( [ sh:inversePath prov:qualifiedAssociation ] [ sh:inversePath prov:wasGeneratedBy ] prov:wasAttributedTo ) ;
                   sh:equals prov:agent ] .
 

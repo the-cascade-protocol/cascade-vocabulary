@@ -4,7 +4,7 @@
 
 <urn:uuid:0e4a5b9e-808f-4a62-af2c-67c849f476e4> a prov:Activity ;
   rdfs:label "entered in the Cascade app" ;
-  prov:qualifiedAssociation [ prov:agent <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ; prov:hadRole cascade:PatientRole ] .
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
 <urn:cascade:output-0> a <https://ns.cascadeprotocol.org/cascade#PrescribedOrReportedMedication> .
 <urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
   <https://ns.cascadeprotocol.org/cascade#drugName> "Lisinopril 10 mg, March" ;
