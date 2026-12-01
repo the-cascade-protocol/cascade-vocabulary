@@ -1,7 +1,7 @@
 # Read from the view alone, as an app would: each entry whose status is active, or that no document gives a status
 # (its status then reads "not stated"), with its code, its criticality, its category and onset as its lead states them, else as the members chosen for them do,
 # how many records it joins, what each record states of the reaction, and each record it joins, with the document it was derived from, when that was retrieved,
-# and the hospitals that wrote it and that keep it. A record's reactions are its reaction texts, then its reaction
+# and the hospitals that wrote it and that keep it, then who asserted it, in what role, and who recorded it. A record's reactions are its reaction texts, then its reaction
 # codes in parentheses, then its severity, each as the record's current values state them, so a record that is not
 # the entry's lead is read as much as the lead. A list holds its values in order, separated by U+001F, a
 # record stating none of them is left out, and a list with nothing in it is unbound; a value's own parts are ended
@@ -60,8 +60,10 @@ WHERE {
         WHERE {
           { SELECT ?entry ?sourceRecord ?document ?retrievedOn
                    (REPLACE(GROUP_CONCAT(DISTINCT COALESCE(CONCAT(?hospital, ", "), ""); separator=""), ", $", "") AS ?hospitals)
+                   (GROUP_CONCAT(DISTINCT COALESCE(?assertedBy, ""); separator="") AS ?asserted)
+                   (GROUP_CONCAT(DISTINCT COALESCE(?recordedBy, ""); separator="") AS ?recorded)
             WHERE {
-              { SELECT ?entry ?sourceRecord ?document ?retrievedOn ?hospital
+              { SELECT ?entry ?sourceRecord ?document ?retrievedOn ?hospital ?assertedBy ?recordedBy
                 WHERE {
                   ?entry a cascade:AllergyOrIntolerance ; cascade:entryMember ?sourceRecord .
                   FILTER NOT EXISTS { ?entry cascade:clinicalStatus ?other FILTER (?other != "active") }
@@ -74,13 +76,32 @@ WHERE {
                                         OPTIONAL { ?agent pav:hasCurrentVersion/foaf:name ?agentName }
                                         BIND (CONCAT(IF(?hospitalRole = cascade:AuthorRole, "written by ", "kept by "),
                                                      COALESCE(?agentLabel, ?agentName)) AS ?hospital) } }
+                  OPTIONAL { ?sourceRecord cascade:currentRevision/prov:wasGeneratedBy/prov:qualifiedAssociation ?asserting .
+                             ?asserting prov:hadRole ?asserterRole ; prov:agent ?asserter
+                             FILTER (?asserterRole = cascade:AuthorRole)
+                             OPTIONAL { { ?asserter rdfs:label ?asserterLabel FILTER NOT EXISTS { ?asserter a cascade:Subject } }
+                                        UNION { ?asserter a ?asserterKind FILTER (?asserterKind = cascade:Subject) BIND ("the patient" AS ?asserterLabel) } }
+                             OPTIONAL { ?asserter pav:hasCurrentVersion/foaf:name ?asserterNamed }
+                             OPTIONAL { ?asserter pav:version ?asserterVersion }
+                             OPTIONAL { ?asserting prov:hadRole ?capacity FILTER (?capacity IN (cascade:PatientRole, cascade:RelatedPersonRole)) }
+                             BIND (COALESCE(?asserterLabel, ?asserterNamed, STR(?asserter)) AS ?asserterName)
+                             BIND (CONCAT(", asserted by ", ?asserterName, COALESCE(CONCAT(" (version ", ?asserterVersion, ")"), ""),
+                                          COALESCE(IF(?capacity = cascade:RelatedPersonRole, " as a related person",
+                                                      IF(?capacity = cascade:PatientRole && STR(?asserterName) != "the patient", " as the patient", "")), "")) AS ?assertedBy) }
+                  OPTIONAL { ?sourceRecord cascade:currentRevision/prov:wasGeneratedBy/prov:qualifiedAssociation ?recording .
+                             ?recording prov:hadRole ?recorderRole ; prov:agent ?recorder
+                             FILTER (?recorderRole = cascade:EntererRole)
+                             OPTIONAL { { ?recorder rdfs:label ?recorderLabel FILTER NOT EXISTS { ?recorder a cascade:Subject } }
+                                        UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderLabel) } }
+                             OPTIONAL { ?recorder pav:hasCurrentVersion/foaf:name ?recorderNamed }
+                             BIND (CONCAT(", recorded by ", COALESCE(?recorderLabel, ?recorderNamed, STR(?recorder))) AS ?recordedBy) }
                 }
-                ORDER BY ?entry ?sourceRecord ?document ?hospital }
+                ORDER BY ?entry ?sourceRecord ?document ?hospital ?assertedBy ?recordedBy }
             }
             GROUP BY ?entry ?sourceRecord ?document ?retrievedOn }
           BIND (CONCAT(STR(?sourceRecord), COALESCE(CONCAT(" from ", STR(?document)), ""),
                        COALESCE(CONCAT(", retrieved ", STR(?retrievedOn)), ""),
-                       IF(?hospitals = "", "", CONCAT(", ", ?hospitals))) AS ?sourceText)
+                       IF(?hospitals = "", "", CONCAT(", ", ?hospitals)), ?asserted, ?recorded) AS ?sourceText)
         }
         ORDER BY ?entry ?sourceText }
     }
