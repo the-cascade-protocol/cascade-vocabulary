@@ -1,0 +1,19 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "everything-said-about-sleep-apnea" ;
+  rdfs:comment "What four makers said of one sleeping problem, each as its own entry: the patient's concern that he snores, his mother's concern that he stops breathing, a model's claim of possible sleep apnea in its own name, and a clinic's diagnosis of sleep apnea from a summary; and a clinic's earlier tonsillitis that states no category." ;
+  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/questions/pod/My%20condition%20history.rq> ;
+  mf:entries (
+    <#my-condition-history>
+  ) .
+
+<#my-condition-history> a mf:QueryEvaluationTest ;
+  mf:name "my-condition-history" ;
+  rdfs:comment "Each entry lists the category of its member, which says a concern from a diagnosis; the tonsillitis, which states none, lists none." ;
+  mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <my-condition-history.tsv> .

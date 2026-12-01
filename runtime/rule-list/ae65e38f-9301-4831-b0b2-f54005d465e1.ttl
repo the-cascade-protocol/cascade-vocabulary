@@ -57,7 +57,7 @@
     cascade:justifiedAs cascade:SameCodeAndPeriod ;
     cascade:appliesToClass cascade:ProblemOrDiagnosis ;
     cascade:queryPath "matcher/same-code-and-period-read-as-ranges.rq" ;
-    cascade:queryHash <ni:///sha-256;G_ifsu4yPQmNMjHz1bZ4RPUURKCCnDywY2P8miBeozE> .
+    cascade:queryHash <ni:///sha-256;ayAV3MPJifM7VzTy_-IGn4ofeZmDLfwk0LrJWl2aXTI> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameBrandGenericRule ;
