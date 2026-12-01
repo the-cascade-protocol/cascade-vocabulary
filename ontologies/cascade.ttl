@@ -1626,8 +1626,8 @@ cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:comment "Of a version, the node saying why it holds no value for one property, one for each such property."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
-        cascade:MedicationDispense cascade:LaboratoryTestResult cascade:DiagnosticReport cascade:ClinicalNoteOrDocument
-        cascade:RelatedPerson ) ] ;
+        cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
+        cascade:ClinicalNoteOrDocument cascade:RelatedPerson ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;

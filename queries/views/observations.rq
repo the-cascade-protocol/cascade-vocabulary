@@ -1,7 +1,10 @@
 # Each entry takes the name, the codes in any system, the value, unit and time of its lead. A value is shown as its
 # source wrote it: a quantity with its comparator before its number, or its words. The unit is the quantity's unit text,
 # else its UCUM unit, else the unit as text. Each member's current values are a node of the view of their own, named
-# after the entry and the member, which says the member they came from.
+# after the entry and the member, which says the member they came from. A value a member's source says it holds none of,
+# and why, keeps the node saying so (cascade:ValueAbsentForReason), linked from the member's values, named after them
+# and -absent- and the property's local name and holding the property and each reason, so the view never shows a
+# missing value as one nothing said; the entry shows none.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
@@ -23,6 +26,8 @@ CONSTRUCT {
     cascade:resultValueText ?memberResultValue ;
     cascade:resultUnitText ?memberResultUnit ;
     cascade:resultClinicallyRelevantTime ?memberResultClinicallyRelevantTime .
+  ?memberValues cascade:valueAbsentForReason ?memberAbsent .
+  ?memberAbsent cascade:absentValueProperty ?memberAbsentProperty ; cascade:absentReasonCode ?memberAbsentReason .
 }
 WHERE {
   { ?record a cascade:Observation ; cascade:inEntry ?entry .
@@ -50,5 +55,9 @@ WHERE {
     OPTIONAL { ?memberVersion cascade:testCodeInOtherSystem ?memberTestCodeInOtherSystem }
     OPTIONAL { ?memberVersion cascade:resultValueText ?memberResultValue }
     OPTIONAL { ?memberVersion cascade:resultUnitText ?memberResultUnit }
-    OPTIONAL { ?memberVersion cascade:resultClinicallyRelevantTime ?memberResultClinicallyRelevantTime } }
+    OPTIONAL { ?memberVersion cascade:resultClinicallyRelevantTime ?memberResultClinicallyRelevantTime }
+    OPTIONAL { ?memberVersion cascade:valueAbsentForReason ?memberAbsentAt .
+               ?memberAbsentAt cascade:absentValueProperty ?memberAbsentProperty ; cascade:absentReasonCode ?memberAbsentReason }
+    BIND (IF(BOUND(?memberAbsentAt), IRI(CONCAT(STR(?memberValues), "-absent-", STRAFTER(STR(?memberAbsentProperty), "#"))), 1/0)
+          AS ?memberAbsent) }
 }

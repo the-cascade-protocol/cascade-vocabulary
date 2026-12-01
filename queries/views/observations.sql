@@ -1,7 +1,8 @@
 -- The observations screen: the view as tables, in the parts queries/statements.sql names. `observation` has a row for
 -- each entry with a lead, holding what the view states of it, its value as the view writes it; `observation_member` its
 -- records; `observation_code` and `observation_code_other_system` its codes; `observation_member_values` each member's
--- current values, with their codes. The column that reads the labels output, filled by finish, is `observation.label`.
+-- current values, with their codes; `observation_member_values_absent` why a member's values hold no value for a
+-- property, a row for each reason. The column that reads the labels output, filled by finish, is `observation.label`.
 
 -- part: tables
 CREATE VIEW observation_terms AS SELECT
@@ -22,6 +23,9 @@ CREATE VIEW observation_terms AS SELECT
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#ucumUnit>') AS ucum_unit,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#resultClinicallyRelevantTime>') AS performed,
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/2000/01/rdf-schema#label>') AS label,
+  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#valueAbsentForReason>') AS value_absent,
+  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#absentValueProperty>') AS absent_value_property,
+  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#absentReasonCode>') AS absent_reason_code,
   (SELECT CASE WHEN count(DISTINCT i.lex) = 1 THEN min(i.lex) END
    FROM quad w JOIN quad x ON x.s = w.s JOIN term i ON i.id = x.o
    WHERE w.p = (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#writtenByQueryPath>')
@@ -82,6 +86,14 @@ CREATE TABLE observation_member_values_code_other_system (
   code INTEGER NOT NULL,
   PRIMARY KEY (entry, member, code)
 ) STRICT, WITHOUT ROWID;
+-- Why a member's source says its values hold none for a property, one row for each reason.
+CREATE TABLE observation_member_values_absent (
+  entry INTEGER NOT NULL,
+  member INTEGER NOT NULL,
+  property INTEGER NOT NULL,
+  reason INTEGER NOT NULL,
+  PRIMARY KEY (entry, member, property, reason)
+) STRICT, WITHOUT ROWID;
 
 -- The statements the view makes, as s, p and o in N-Triples, the entries and the nodes named after them as the
 -- derived state names them.
@@ -103,14 +115,22 @@ WITH
     UNION ALL SELECT mv.node, '<https://ns.cascadeprotocol.org/cascade#testCodeInOtherSystem>', x.code FROM members mv JOIN observation_member_values_code_other_system x USING (entry, member)
     UNION ALL SELECT mv.node, '<https://ns.cascadeprotocol.org/cascade#resultValueText>', v.value_text FROM members mv JOIN observation_member_values v USING (entry, member)
     UNION ALL SELECT mv.node, '<https://ns.cascadeprotocol.org/cascade#resultUnitText>', v.unit_text FROM members mv JOIN observation_member_values v USING (entry, member)
-    UNION ALL SELECT mv.node, '<https://ns.cascadeprotocol.org/cascade#resultClinicallyRelevantTime>', v.performed FROM members mv JOIN observation_member_values v USING (entry, member)),
+    UNION ALL SELECT mv.node, '<https://ns.cascadeprotocol.org/cascade#resultClinicallyRelevantTime>', v.performed FROM members mv JOIN observation_member_values v USING (entry, member)
+    UNION ALL SELECT DISTINCT '<' || substr(mv.node, 2, length(mv.node) - 2) || '-absent-' || CASE WHEN instr(p.lex, '#') > 0 THEN substr(p.lex, instr(p.lex, '#') + 1) ELSE '' END || '>',
+                     '<https://ns.cascadeprotocol.org/cascade#absentValueProperty>', x.property
+      FROM members mv JOIN observation_member_values_absent x USING (entry, member) JOIN term p ON p.id = x.property
+    UNION ALL SELECT '<' || substr(mv.node, 2, length(mv.node) - 2) || '-absent-' || CASE WHEN instr(p.lex, '#') > 0 THEN substr(p.lex, instr(p.lex, '#') + 1) ELSE '' END || '>',
+                     '<https://ns.cascadeprotocol.org/cascade#absentReasonCode>', x.reason
+      FROM members mv JOIN observation_member_values_absent x USING (entry, member) JOIN term p ON p.id = x.property),
   made (s, p, o) AS (
     SELECT s, '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>', '<https://ns.cascadeprotocol.org/cascade#Observation>'
     FROM entries
     UNION ALL SELECT e.s, '<https://ns.cascadeprotocol.org/cascade#resultValueText>', c.value
       FROM entries e JOIN observation c ON c.entry = e.entry WHERE c.value IS NOT NULL
     UNION ALL SELECT e.s, '<https://ns.cascadeprotocol.org/cascade#memberCurrentValues>', mv.node
-      FROM members mv JOIN entries e ON e.entry = mv.entry)
+      FROM members mv JOIN entries e ON e.entry = mv.entry
+    UNION ALL SELECT DISTINCT mv.node, '<https://ns.cascadeprotocol.org/cascade#valueAbsentForReason>', '<' || substr(mv.node, 2, length(mv.node) - 2) || '-absent-' || CASE WHEN instr(p.lex, '#') > 0 THEN substr(p.lex, instr(p.lex, '#') + 1) ELSE '' END || '>'
+      FROM members mv JOIN observation_member_values_absent x USING (entry, member) JOIN term p ON p.id = x.property)
 SELECT said.s AS s, said.p AS p, o.nt AS o FROM said CROSS JOIN term o ON o.id = said.o
 UNION ALL SELECT s, p, o FROM made;
 
@@ -122,6 +142,7 @@ INSERT INTO sqlite_stat1 (tbl, idx, stat) VALUES
   ('observation_member', 'observation_member', '9000 2 1'),
   ('observation_member', 'observation_member_record', '9000 1'),
   ('observation_member_values', 'observation_member_values', '9000 2 1'),
+  ('observation_member_values_absent', 'observation_member_values_absent', '112 1 1 1 1'),
   ('observation_member_values_code', 'observation_member_values_code', '9000 2 1 1'),
   ('observation_member_values_code_other_system', 'observation_member_values_code_other_system', '112 1 1 1');
 ANALYZE sqlite_schema;
@@ -141,6 +162,7 @@ DELETE FROM observation_code_other_system WHERE entry IN (SELECT entry FROM obse
 DELETE FROM observation_member_values WHERE entry IN (SELECT entry FROM observation_filled);
 DELETE FROM observation_member_values_code WHERE entry IN (SELECT entry FROM observation_filled);
 DELETE FROM observation_member_values_code_other_system WHERE entry IN (SELECT entry FROM observation_filled);
+DELETE FROM observation_member_values_absent WHERE entry IN (SELECT entry FROM observation_filled);
 
 CREATE TEMP TABLE IF NOT EXISTS observation_stated (
   entry INTEGER PRIMARY KEY, lead INTEGER, name INTEGER, text INTEGER, text_unit INTEGER, quantity INTEGER,
@@ -248,6 +270,12 @@ WHERE mv.entry IN (SELECT entry FROM observation_filled);
 INSERT INTO observation_member_values_code_other_system (entry, member, code)
 SELECT DISTINCT mv.entry, mv.member, x.o FROM observation_terms k CROSS JOIN observation_member_values mv
 JOIN quad v ON v.s = mv.member AND v.p = k.current_version JOIN quad x ON x.s = v.o AND x.p = k.test_code_in_other_system
+WHERE mv.entry IN (SELECT entry FROM observation_filled);
+
+INSERT INTO observation_member_values_absent (entry, member, property, reason)
+SELECT DISTINCT mv.entry, mv.member, ap.o, ar.o FROM observation_terms k CROSS JOIN observation_member_values mv
+JOIN quad v ON v.s = mv.member AND v.p = k.current_version JOIN quad a ON a.s = v.o AND a.p = k.value_absent
+JOIN quad ap ON ap.s = a.o AND ap.p = k.absent_value_property JOIN quad ar ON ar.s = a.o AND ar.p = k.absent_reason_code
 WHERE mv.entry IN (SELECT entry FROM observation_filled);
 
 -- part: finish
