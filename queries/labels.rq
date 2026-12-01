@@ -5,6 +5,7 @@
 # resolved against the view's address (N13), so the placeholder only the derived state holds is never labelled.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -132,7 +133,8 @@ WHERE {
       FILTER NOT EXISTS { ?thing rdfs:label [] }
       OPTIONAL { ?thing prov:generatedAtTime ?t }
       OPTIONAL { ?thing cascade:verdict ?verdict }
-      OPTIONAL { ?thing prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?who ; prov:hadRole ?role ] }
+      OPTIONAL { ?thing prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?who ; prov:hadRole ?role ]
+                 FILTER (?role != cascade:EntererRole) }
       OPTIONAL { ?thing prov:hadMember/^prov:specializationOf/cascade:displayName ?about }
       BIND (CONCAT(REPLACE(STR(?verdict), "^.*#", ""), " · ",
                    COALESCE(?machine, IF(?role = cascade:PatientRole, "the patient", "a person")), " · ",
@@ -147,15 +149,22 @@ WHERE {
       FILTER NOT EXISTS { ?thing rdfs:label [] }
       OPTIONAL { ?thing prov:wasAssociatedWith ?who
                  OPTIONAL { ?who rdfs:label|pav:hasCurrentVersion/foaf:name ?named FILTER NOT EXISTS { ?who a cascade:Subject } }
-                 OPTIONAL { ?thing prov:qualifiedAssociation [ prov:agent ?who ; prov:hadRole ?role ] } }
+                 OPTIONAL { ?thing prov:qualifiedAssociation [ prov:agent ?who ; prov:hadRole ?role ]
+                            FILTER (?role != cascade:EntererRole) } }
       OPTIONAL { ?thing prov:startedAtTime ?t }
       OPTIONAL { ?retracted cascade:assertedJudgment?/cascade:verdict ?retractedVerdict }
       OPTIONAL { ?retracted cascade:assertedJudgment?/prov:hadMember/^prov:specializationOf/cascade:displayName ?retractedAbout }
+      OPTIONAL { ?retracted oa:motivatedBy ?motive }
+      OPTIONAL { ?retracted oa:hasTarget/^prov:specializationOf/cascade:displayName ?noteAbout }
+      OPTIONAL { ?retracted cascade:recordKind ?retractedKind }
+      OPTIONAL { ?retracted ^prov:specializationOf/cascade:displayName ?recordAbout }
       BIND (CONCAT("Retraction · ",
                    COALESCE(?named, IF(BOUND(?who), IF(BOUND(?role) && ?role = cascade:PatientRole, "the patient", "a person"), "a release")), " · ",
                    IF(BOUND(?t), SUBSTR(STR(?t), 1, 10), SUBSTR(REPLACE(STR(?thing), "^.*[:/#]", ""), 1, 8)), " · of ",
-                   COALESCE(REPLACE(STR(?retractedVerdict), "^.*#", ""), "a judgment"), " · ",
-                   COALESCE(?retractedAbout, "a patient profile")) AS ?l)
+                   COALESCE(REPLACE(STR(?retractedVerdict), "^.*#", ""),
+                            IF(BOUND(?motive), IF(?motive = oa:questioning, "a question", "a note"), CONCAT("a ", LCASE(?retractedKind))),
+                            "a statement"), " · ",
+                   COALESCE(?retractedAbout, ?noteAbout, ?recordAbout, "a patient profile")) AS ?l)
     }
     GROUP BY ?thing }
   UNION

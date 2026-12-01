@@ -1,0 +1,4 @@
+?judgment	?judgmentLabel	?counts	?happened	?by	?byLabel
+<urn:x:januaryTaking>	"Taking · Sally · 2026-01-05 · Ibuprofen"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>			
+<urn:x:januaryTaking>	"Taking · Sally · 2026-01-05 · Ibuprofen"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>	"replaced"	<urn:x:februaryTaking>	"Taking · Sally · 2026-02-05 · Ibuprofen"
+<urn:x:februaryTaking>	"Taking · Sally · 2026-02-05 · Ibuprofen"	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			
