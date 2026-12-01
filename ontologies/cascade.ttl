@@ -2650,7 +2650,7 @@ cascade:Judgment a owl:Class ;
 
 cascade:verdict a owl:ObjectProperty ;
     rdfs:label "verdict"@en ;
-    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking and cascade:NotSureIfTaking. A retraction is an activity, not a judgment, and gives none."@en ;
+    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink and cascade:AnswersLink. A retraction is an activity, not a judgment, and gives none."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:Same a owl:NamedIndividual ;
@@ -2717,6 +2717,31 @@ cascade:NotSureIfTaking a owl:NamedIndividual ;
     rdfs:label "not sure if taking"@en ;
     rdfs:comment "An answer about medicines: the judgment's author does not know whether the medicine each member, a medication record, records is being taken, as of the time the judgment was made. FHIR R5's medication-statement-adherence code unknown."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R5/codesystem-medication-statement-adherence.html#medication-statement-adherence-unknown> .
+
+cascade:fromMember a owl:ObjectProperty ;
+    rdfs:label "from member"@en ;
+    rdfs:comment "Of a link judgment, the one member the link is from, the claim that is about, supports, counts against, was given for or answers the others. It is one of the judgment's members, so the link names its records and a reader finds it from either end."@en ;
+    rdfs:domain cascade:Judgment .
+
+cascade:IsAboutLink a owl:NamedIndividual ;
+    rdfs:label "is about link"@en ;
+    rdfs:comment "A link: its cascade:fromMember, a concern or a question, is about the other members, what it asks after: a possible condition, a medicine or a result. A person's statement, kept beside the records it names, which it changes in no way."@en .
+
+cascade:SupportsLink a owl:NamedIndividual ;
+    rdfs:label "supports link"@en ;
+    rdfs:comment "A link: its cascade:fromMember, evidence, supports the other members, claims. A person's statement, kept beside the records it names, which it changes in no way."@en .
+
+cascade:CountsAgainstLink a owl:NamedIndividual ;
+    rdfs:label "counts against link"@en ;
+    rdfs:comment "A link: its cascade:fromMember, evidence, counts against the other members, claims. A person's statement, kept beside the records it names, which it changes in no way."@en .
+
+cascade:GivenForLink a owl:NamedIndividual ;
+    rdfs:label "given for link"@en ;
+    rdfs:comment "A link: its cascade:fromMember, a medicine, test or procedure, was given for the other members, the conditions that are why it exists. A person's statement beside the records it names; a source's own reason is cascade:reasonCondition on its version."@en .
+
+cascade:AnswersLink a owl:NamedIndividual ;
+    rdfs:label "answers link"@en ;
+    rdfs:comment "A link: its cascade:fromMember settles the other members, open questions. A person's statement, kept beside what it names, which it changes in no way."@en .
 
 cascade:About a owl:NamedIndividual ;
     rdfs:label "about"@en ;

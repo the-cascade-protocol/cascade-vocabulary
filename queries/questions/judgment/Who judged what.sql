@@ -1,6 +1,6 @@
 WITH
   k (type, judgment_class, activity_class, attributed, generated_at, started_at, label, verdict, generated_by,
-     qualified_association, agent, had_role, member, description, replaces, asserted_judgment, asserted_under,
+     qualified_association, agent, had_role, member, from_member, description, replaces, asserted_judgment, asserted_under,
      invalidated, associated) AS (
     SELECT (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Judgment>'),
@@ -15,6 +15,7 @@ WITH
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#agent>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#hadRole>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#hadMember>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#fromMember>'),
       (SELECT id FROM term WHERE nt = '<http://purl.org/dc/terms/description>'),
       (SELECT id FROM term WHERE nt = '<http://purl.org/dc/terms/replaces>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#assertedJudgment>'),
@@ -40,8 +41,8 @@ WITH
     CROSS JOIN quad ag ON ag.s = qa.o AND ag.p = k.agent
     CROSS JOIN quad ro ON ro.s = qa.o AND ro.p = k.had_role),
   said (judgment, label, made, verdict, author, author_label, generation, association, role, member, member_label,
-        reason, replaces, replaces_label, assertion, asserted_under, retracts, retracts_label) AS (
-    SELECT DISTINCT j.s, jl.o, ma.o, ve.o, au.o, al.label, g.generation, g.association, g.role, hm.o, ml.o, de.o, rp.o, rl.o, an.assertion, an.under,
+        from_member, reason, replaces, replaces_label, assertion, asserted_under, retracts, retracts_label) AS (
+    SELECT DISTINCT j.s, jl.o, ma.o, ve.o, au.o, al.label, g.generation, g.association, g.role, hm.o, ml.o, fm.o, de.o, rp.o, rl.o, an.assertion, an.under,
       NULL, NULL
     FROM k CROSS JOIN quad j ON j.p = k.type AND j.o = k.judgment_class
     CROSS JOIN quad au ON au.s = j.s AND au.p = k.attributed
@@ -52,12 +53,13 @@ WITH
     LEFT JOIN generated g ON g.judgment = j.s AND g.author = au.o
     LEFT JOIN quad hm ON hm.s = j.s AND hm.p = k.member
     LEFT JOIN quad ml ON ml.s = hm.o AND ml.p = k.label
+    LEFT JOIN quad fm ON fm.s = j.s AND fm.p = k.from_member
     LEFT JOIN quad de ON de.s = j.s AND de.p = k.description
     LEFT JOIN quad rp ON rp.s = j.s AND rp.p = k.replaces
     LEFT JOIN quad rl ON rl.s = rp.o AND rl.p = k.label
     LEFT JOIN asserting an ON an.judgment = j.s
     UNION ALL
-    SELECT DISTINCT j.s, jl.o, ma.o, NULL, au.o, al.label, NULL, r.association, r.role, NULL, NULL, de.o, NULL, NULL, NULL, NULL,
+    SELECT DISTINCT j.s, jl.o, ma.o, NULL, au.o, al.label, NULL, r.association, r.role, NULL, NULL, NULL, de.o, NULL, NULL, NULL, NULL,
       rt.o, rtl.o
     FROM k CROSS JOIN quad j ON j.p = k.type AND j.o = k.activity_class
     CROSS JOIN quad rt ON rt.s = j.s AND rt.p = k.invalidated
@@ -69,7 +71,7 @@ WITH
     LEFT JOIN quad de ON de.s = j.s AND de.p = k.description
     LEFT JOIN quad rtl ON rtl.s = rt.o AND rtl.p = k.label)
 SELECT DISTINCT judgment.nt AS judgment, label.nt AS judgmentLabel, made.nt AS made, verdict.nt AS verdict, author.nt AS author,
-  author_label.nt AS authorLabel, role.nt AS role, member.nt AS member, member_label.nt AS memberLabel,
+  author_label.nt AS authorLabel, role.nt AS role, member.nt AS member, member_label.nt AS memberLabel, from_member.nt AS fromMember,
   reason.nt AS reason, replaces.nt AS replaces, replaces_label.nt AS replacesLabel, retracts.nt AS retracts,
   retracts_label.nt AS retractsLabel, asserted_under.nt AS assertedUnder
 FROM said CROSS JOIN term judgment ON judgment.id = said.judgment
@@ -81,6 +83,7 @@ LEFT JOIN term author_label ON author_label.id = said.author_label
 LEFT JOIN term role ON role.id = said.role
 LEFT JOIN term member ON member.id = said.member
 LEFT JOIN term member_label ON member_label.id = said.member_label
+LEFT JOIN term from_member ON from_member.id = said.from_member
 LEFT JOIN term reason ON reason.id = said.reason
 LEFT JOIN term replaces ON replaces.id = said.replaces
 LEFT JOIN term replaces_label ON replaces_label.id = said.replaces_label

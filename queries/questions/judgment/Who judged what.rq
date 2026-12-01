@@ -1,13 +1,14 @@
-# Everything each judgment says: when a person made it, by whom and in what role, its verdict, what it names, the reason
-# given, any judgment it replaces, and, for a matcher judgment, each rule list version it is asserted under, since a matcher judgment
-# carries no time; and each person's retraction, an activity, with the judgment it invalidated and no verdict. A judgment
-# is never edited; a later one replaces it, or a retraction takes it back.
+# Everything each judgment says: when a person made it, by whom and in what role, its verdict, what it names, for a link
+# the member it is from, the reason given, any judgment it replaces, and, for a matcher judgment, each rule list version
+# it is asserted under, since a matcher judgment carries no time; and each person's retraction, an activity, with the
+# judgment it invalidated and no verdict. A judgment is never edited; a later one replaces it, or a retraction takes it
+# back.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT DISTINCT ?judgment ?judgmentLabel ?made ?verdict ?author ?authorLabel ?role ?member ?memberLabel ?reason
+SELECT DISTINCT ?judgment ?judgmentLabel ?made ?verdict ?author ?authorLabel ?role ?member ?memberLabel ?fromMember ?reason
        ?replaces ?replacesLabel ?retracts ?retractsLabel ?assertedUnder
 WHERE {
   { ?judgment a cascade:Judgment ; prov:wasAttributedTo ?author .
@@ -18,6 +19,7 @@ WHERE {
     OPTIONAL { ?judgment prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ] }
     OPTIONAL { ?judgment prov:hadMember ?member .
                OPTIONAL { ?member rdfs:label ?memberLabel } }
+    OPTIONAL { ?judgment cascade:fromMember ?fromMember }
     OPTIONAL { ?judgment dct:description ?reason }
     OPTIONAL { ?judgment dct:replaces ?replaces .
                OPTIONAL { ?replaces rdfs:label ?replacesLabel } }
