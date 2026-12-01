@@ -9,6 +9,7 @@
   mf:entries (
     <#who-judged-what>
     <#my-condition-history>
+    <#what-everything-is-called>
   ) .
 
 <#who-judged-what> a mf:QueryEvaluationTest ;
@@ -24,3 +25,10 @@
   mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <my-condition-history.tsv> .
+
+<#what-everything-is-called> a mf:QueryEvaluationTest ;
+  mf:name "what-everything-is-called" ;
+  rdfs:comment "Each withdrawal is named for who made it and for what it takes back: a question and a condition, never a judgment." ;
+  mf:action [ qt:query <../../../queries/questions/pod/What%20everything%20is%20called.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-everything-is-called.tsv> .
