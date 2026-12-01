@@ -27,3 +27,8 @@
 :sallyWithdrawsRefluxAgreement a prov:Activity ; prov:invalidated :sallyAgreesReflux ;
     prov:wasAssociatedWith :sally ; prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:RelatedPersonRole ] ;
     prov:startedAtTime "2026-01-06T09:00:00Z"^^xsd:dateTime .
+
+# the model agrees with its own eczema: a model's agreement is no person's
+:modelAgreesEczema a cascade:Judgment ; cascade:verdict cascade:Agreed ; prov:hadMember :eczema ;
+    prov:wasAttributedTo :model ;
+    prov:generatedAtTime "2026-01-05T11:00:00Z"^^xsd:dateTime .

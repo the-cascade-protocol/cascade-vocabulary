@@ -5,10 +5,11 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-models-claim-a-parent-agreed-to" ;
-  rdfs:comment "A model raises four conditions in its own name beside the subject's asthma, his mother Sally's cough and a clinic's diabetes. Sally and the subject agree with the sleep apnea, Sally declines the anemia, Sally agrees with the reflux and withdraws her agreement, and nobody answers the eczema." ;
+  rdfs:comment "A model raises four conditions in its own name beside the subject's asthma, his mother Sally's cough and a clinic's diabetes. Sally and the subject agree with the sleep apnea, Sally declines the anemia, Sally agrees with the reflux and withdraws her agreement, and nobody answers the eczema, which the model itself agrees with." ;
   mf:entries (
     <#what-a-person-made-or-agreed-to>
     <#my-condition-history>
+    <#what-the-responses-are-called>
   ) .
 
 <#what-a-person-made-or-agreed-to> a mf:QueryEvaluationTest ;
@@ -24,3 +25,10 @@
   mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <my-condition-history.tsv> .
+
+<#what-the-responses-are-called> a mf:QueryEvaluationTest ;
+  mf:name "what-the-responses-are-called" ;
+  rdfs:comment "Each response is named for who made it: the model by its label, Sally by her name and the subject as the patient." ;
+  mf:action [ qt:query <what-the-responses-are-called.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-the-responses-are-called.tsv> .
