@@ -1,7 +1,7 @@
 # For each member of an entry: when its current revision arrived, the import that brought it, and the document it was derived from,
 # with each hospital that wrote or keeps that document and its address, when it was retrieved, the version of the format it
 # is written in, the patient the connection that fetched it logged in as, and the software of the server it was fetched from
-# as that server last reported it. A record the person entered has no document.
+# as that server last reported it, not as it reported it when the document was fetched. A record the person entered has no document.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX pav: <http://purl.org/pav/>
