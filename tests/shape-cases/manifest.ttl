@@ -1181,3 +1181,12 @@
   mf:action [ sht:dataGraph <record-procedure/hgvs-code-malformed.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:MedicalProcedureShape ; sh:resultPath cascade:procedureCode ] ] .
+
+<#record-observation/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/value-a-ratio> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/value-a-ratio.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationShape ; sh:resultPath cascade:resultValueKind ] ] .

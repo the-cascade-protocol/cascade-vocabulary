@@ -1,0 +1,14 @@
+?entry	?field	?value
+<https://pod.example/clinical/observations.ttl#28695d31b3910530db6885641a37baef610aa24f15672562eea12245657b09d9>	<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>	<https://ns.cascadeprotocol.org/cascade#Observation>
+<https://pod.example/clinical/observations.ttl#28695d31b3910530db6885641a37baef610aa24f15672562eea12245657b09d9>	<https://ns.cascadeprotocol.org/cascade#testName>	"Body temperature"
+<https://pod.example/clinical/observations.ttl#28695d31b3910530db6885641a37baef610aa24f15672562eea12245657b09d9>	<https://ns.cascadeprotocol.org/cascade#resultValueText>	"38.5"
+<https://pod.example/clinical/observations.ttl#28695d31b3910530db6885641a37baef610aa24f15672562eea12245657b09d9>	<https://ns.cascadeprotocol.org/cascade#resultUnitText>	"°C"
+<https://pod.example/clinical/observations.ttl#28695d31b3910530db6885641a37baef610aa24f15672562eea12245657b09d9>	<https://ns.cascadeprotocol.org/cascade#resultClinicallyRelevantTime>	"2026-03-02T07:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
+<https://pod.example/clinical/observations.ttl#28695d31b3910530db6885641a37baef610aa24f15672562eea12245657b09d9>	<https://ns.cascadeprotocol.org/cascade#leadMember>	<urn:x:fever>
+<https://pod.example/clinical/observations.ttl#28695d31b3910530db6885641a37baef610aa24f15672562eea12245657b09d9>	<https://ns.cascadeprotocol.org/cascade#entryMember>	<urn:x:fever>
+<https://pod.example/clinical/observations.ttl#fc6021d7c2b61694c87c36f5ece2364b71199c29aa39082ddb35169c80e001f0>	<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>	<https://ns.cascadeprotocol.org/cascade#Observation>
+<https://pod.example/clinical/observations.ttl#fc6021d7c2b61694c87c36f5ece2364b71199c29aa39082ddb35169c80e001f0>	<https://ns.cascadeprotocol.org/cascade#testName>	"Limp"
+<https://pod.example/clinical/observations.ttl#fc6021d7c2b61694c87c36f5ece2364b71199c29aa39082ddb35169c80e001f0>	<https://ns.cascadeprotocol.org/cascade#resultValueText>	"He limped after practice"
+<https://pod.example/clinical/observations.ttl#fc6021d7c2b61694c87c36f5ece2364b71199c29aa39082ddb35169c80e001f0>	<https://ns.cascadeprotocol.org/cascade#resultClinicallyRelevantTime>	"2026-03-03"^^<http://www.w3.org/2001/XMLSchema#date>
+<https://pod.example/clinical/observations.ttl#fc6021d7c2b61694c87c36f5ece2364b71199c29aa39082ddb35169c80e001f0>	<https://ns.cascadeprotocol.org/cascade#leadMember>	<urn:x:limp>
+<https://pod.example/clinical/observations.ttl#fc6021d7c2b61694c87c36f5ece2364b71199c29aa39082ddb35169c80e001f0>	<https://ns.cascadeprotocol.org/cascade#entryMember>	<urn:x:limp>

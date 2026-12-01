@@ -1,0 +1,37 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:sally a cascade:RelatedPerson .
+:sallyVersion prov:specializationOf :sally ; foaf:name "Sally" ;
+    cascade:relationshipToSubject "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> .
+:sallyRevision a cascade:Revision ; cascade:revisionOf :sally ; cascade:version :sallyVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:sallysSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-03-03T20:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] ,
+                              [ prov:agent :sally ; prov:hadRole cascade:EntererRole ] .
+
+:fever a cascade:Observation .
+:feverVersion prov:specializationOf :fever ; cascade:patient :subject ; cascade:testName "Body temperature" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:feverVersion#value> ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime .
+<urn:x:feverVersion#value> cascade:decimalValue "38.5"^^xsd:decimal ; cascade:writtenValue "38.5" ; cascade:ucumUnit "Cel" ;
+    cascade:unitText "°C" .
+:feverRevision a cascade:Revision ; cascade:revisionOf :fever ; cascade:version :feverVersion ;
+    prov:wasGeneratedBy :sallysSession ;
+    prov:generatedAtTime "2026-03-03T20:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-03T20:00:00Z"^^xsd:dateTime .
+
+:limp a cascade:Observation .
+:limpVersion prov:specializationOf :limp ; cascade:patient :subject ; cascade:testName "Limp" ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "He limped after practice" ;
+    cascade:resultClinicallyRelevantTime "2026-03-03"^^xsd:date .
+:limpRevision a cascade:Revision ; cascade:revisionOf :limp ; cascade:version :limpVersion ;
+    prov:wasGeneratedBy :sallysSession ;
+    prov:generatedAtTime "2026-03-03T20:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-03T20:00:00Z"^^xsd:dateTime .

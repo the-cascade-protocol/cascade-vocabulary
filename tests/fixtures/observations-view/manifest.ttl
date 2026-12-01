@@ -1,0 +1,27 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "observations-view" ;
+  rdfs:comment "Sally, the subject's mother, enters a temperature of 38.5 °C that she took and a limp she noticed, each as an observation: a number with a unit, and words." ;
+  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/views/observations.rq> ;
+  mf:entries (
+    <#the-observations-view>
+    <#my-observations>
+  ) .
+
+<#the-observations-view> a mf:QueryEvaluationTest ;
+  mf:name "the-observations-view" ;
+  rdfs:comment "Each entry takes the name, the value as it was written, the unit and the time of its lead: the temperature as 38.5 with its unit text, the limp as its words with no unit." ;
+  mf:action [ qt:query <the-observations-view.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-observations-view.tsv> .
+
+<#my-observations> a mf:QueryEvaluationTest ;
+  mf:name "my-observations" ;
+  rdfs:comment "Both observations, newest first by the day each is about, so the limp comes before the temperature of the day before, each with how many records it joins." ;
+  mf:action [ qt:query <../../../queries/questions/pod/My%20observations.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <my-observations.tsv> .
