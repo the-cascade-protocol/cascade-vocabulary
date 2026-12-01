@@ -28,6 +28,10 @@
   mf:action [ sht:dataGraph <record-condition/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#record-condition/category-health-concern> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/category-health-concern.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#record-condition/two-source-record-ids> a sht:Validate ;
   mf:action [ sht:dataGraph <record-condition/two-source-record-ids.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

@@ -1,0 +1,33 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:6d1f3c52-9b7e-4a08-8f4d-2e5a7c1b9d30> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:d38f350d-38bf-47c9-b61f-bd106f649ca4> ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+
+<urn:cascade:output-0> a cascade:ProblemOrDiagnosis .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:conditionName "Sleep apnea, a concern" ;
+  cascade:conditionCode <https://ns.cascadeprotocol.org/codes/icd10cm/G47.30> ;
+  cascade:conditionCategory "health-concern" ;
+  cascade:onsetDate "2024-05-01"^^xsd:date ;
+  cascade:clinicalStatus "active" ;
+  cascade:patient <urn:uuid:d38f350d-38bf-47c9-b61f-bd106f649ca4> .
+<urn:cascade:output-1> a cascade:ProblemOrDiagnosis .
+<urn:cascade:output-1-version> prov:specializationOf <urn:cascade:output-1> ;
+  cascade:conditionName "Sleep apnea, another concern" ;
+  cascade:conditionCode <https://ns.cascadeprotocol.org/codes/icd10cm/G47.30> ;
+  cascade:conditionCategory "health-concern" ;
+  cascade:onsetDate "2024-06-01"^^xsd:date ;
+  cascade:clinicalStatus "active" ;
+  cascade:patient <urn:uuid:d38f350d-38bf-47c9-b61f-bd106f649ca4> .
+<urn:cascade:output-2> a cascade:ProblemOrDiagnosis .
+<urn:cascade:output-2-version> prov:specializationOf <urn:cascade:output-2> ;
+  cascade:conditionName "Sleep apnea, a diagnosis" ;
+  cascade:conditionCode <https://ns.cascadeprotocol.org/codes/icd10cm/G47.30> ;
+  cascade:conditionCategory "encounter-diagnosis" ;
+  cascade:onsetDate "2024-05-15"^^xsd:date ;
+  cascade:clinicalStatus "active" ;
+  cascade:patient <urn:uuid:d38f350d-38bf-47c9-b61f-bd106f649ca4> .

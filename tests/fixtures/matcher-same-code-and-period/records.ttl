@@ -175,3 +175,23 @@
 :yearEndCVersion prov:specializationOf :yearEndC ; cascade:conditionCode icd:J45.40 ; cascade:onsetDate "2016"^^xsd:gYear ; cascade:abatementDate "2015"^^xsd:gYear ; cascade:clinicalStatus "resolved" .
 :yearEndCRevision a cascade:Revision ; cascade:revisionOf :yearEndC ; cascade:version :yearEndCVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:concernA a cascade:ProblemOrDiagnosis .
+:concernAVersion prov:specializationOf :concernA ; cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "health-concern" ; cascade:onsetDate "2025-01-01"^^xsd:date ; cascade:clinicalStatus "active" .
+:concernARevision a cascade:Revision ; cascade:revisionOf :concernA ; cascade:version :concernAVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:concernB a cascade:ProblemOrDiagnosis .
+:concernBVersion prov:specializationOf :concernB ; cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "health-concern" ; cascade:onsetDate "2025-03-01"^^xsd:date ; cascade:clinicalStatus "active" .
+:concernBRevision a cascade:Revision ; cascade:revisionOf :concernB ; cascade:version :concernBVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:diagnosisA a cascade:ProblemOrDiagnosis .
+:diagnosisAVersion prov:specializationOf :diagnosisA ; cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "encounter-diagnosis" ; cascade:onsetDate "2025-02-01"^^xsd:date ; cascade:clinicalStatus "active" .
+:diagnosisARevision a cascade:Revision ; cascade:revisionOf :diagnosisA ; cascade:version :diagnosisAVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:diagnosisB a cascade:ProblemOrDiagnosis .
+:diagnosisBVersion prov:specializationOf :diagnosisB ; cascade:conditionCode icd:G47.30 ; cascade:onsetDate "2025-04-01"^^xsd:date ; cascade:clinicalStatus "active" .
+:diagnosisBRevision a cascade:Revision ; cascade:revisionOf :diagnosisB ; cascade:version :diagnosisBVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

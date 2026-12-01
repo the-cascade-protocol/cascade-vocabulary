@@ -750,6 +750,10 @@ Feature: The matcher's procedure
     episodes that are each over, and apart, do not.
     M23 says how R8 reads a date that is a year or a month.
 
+    A concern, a condition of the category `health-concern`, joins only another concern. A diagnosis, or a condition
+    that states no category, joins only one of its own kind. Nobody has said that a worry and a diagnosis are one
+    condition, so only a person's judgment joins them.
+
     Hana's "episodes" are conditions of J18.9 (three), E11.9 (two), R10.9 (two) and SNOMED CT 195662009 (two).
 
     Background:
@@ -773,6 +777,13 @@ Feature: The matcher's procedure
 
     Example: a condition with no onset joins nothing
       Then the matcher has no judgment holding condition ICD-10-CM R10.9 "Abdominal pain, no onset" and condition ICD-10-CM R10.9 "Abdominal pain, 2022"
+
+    Example: a concern and a diagnosis of one code whose periods overlap are two conditions, and two concerns are one
+      Given Hana enters "sleep-apnea" on 2026-07-02 at 10:00
+      And the matcher runs on the records of that entry on 2026-07-02 at 10:05
+      Then the matcher's judgments holding condition ICD-10-CM G47.30 "Sleep apnea, a concern", condition ICD-10-CM G47.30 "Sleep apnea, another concern" and condition ICD-10-CM G47.30 "Sleep apnea, a diagnosis" are:
+        | justification        | members                                                                                                         |
+        | same code and period | condition ICD-10-CM G47.30 "Sleep apnea, a concern", condition ICD-10-CM G47.30 "Sleep apnea, another concern" |
 
   Rule: M15. A medication is compared by every RxNorm and NDC code it carries, through the brand generics table, and by its exposure period
     A medication version may carry any number of RxNorm codes and NDC codes (cascade:ndcCode), and name the one its
