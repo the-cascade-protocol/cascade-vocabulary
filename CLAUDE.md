@@ -1,5 +1,8 @@
 # cascade-vocabulary — Agent Context
 
+A design here is judged by the eight principles in [`PRINCIPLES.md`](PRINCIPLES.md). The number after each rule
+below is the principle it serves.
+
 ## The rules
 
 - **Content is on a version, not on its record, and no shape requires it but one:** every version of a medication says
