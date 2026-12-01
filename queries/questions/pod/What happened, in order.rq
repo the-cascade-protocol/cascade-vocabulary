@@ -54,7 +54,7 @@ WHERE {
     OPTIONAL { ?act prov:wasGeneratedBy/prov:qualifiedAssociation/prov:hadRole ?proposed
                FILTER (?proposed = cascade:ModelProposerRole) }
     OPTIONAL { { SELECT ?act (COUNT(DISTINCT ?member) AS ?records)
-                 WHERE { ?act a cascade:Judgment ; prov:hadMember ?member } GROUP BY ?act } }
+                 WHERE { ?act prov:hadMember ?member } GROUP BY ?act } }
     BIND (IF(BOUND(?proposed), "Model proposal", "Entered in an app") AS ?channel) }
   UNION
   { ?act a prov:Activity ; prov:invalidated [] ; prov:wasAssociatedWith ?saidBy ; prov:startedAtTime ?started .
@@ -68,7 +68,7 @@ WHERE {
                                   BIND ("the patient" AS ?writtenDownByName) } } }
     OPTIONAL { ?act prov:qualifiedAssociation/prov:hadRole ?proposed FILTER (?proposed = cascade:ModelProposerRole) }
     OPTIONAL { { SELECT ?act (COUNT(DISTINCT ?taken) AS ?records)
-                 WHERE { ?act a prov:Activity ; prov:invalidated ?taken } GROUP BY ?act } }
+                 WHERE { ?act prov:invalidated ?taken } GROUP BY ?act } }
     BIND (IF(BOUND(?proposed), "Model proposal", "Entered in an app") AS ?channel) }
   OPTIONAL { ?act rdfs:label ?actLabel }
 }
