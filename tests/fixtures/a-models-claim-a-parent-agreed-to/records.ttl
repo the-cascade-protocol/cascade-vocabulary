@@ -1,0 +1,84 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject , prov:Person .
+
+:sally a cascade:RelatedPerson , prov:Person .
+:sallyVersion prov:specializationOf :sally ; foaf:name "Sally" ;
+    cascade:relationshipToSubject "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> .
+:sallyRevision a cascade:Revision ; cascade:revisionOf :sally ; cascade:version :sallyVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:model a prov:SoftwareAgent ; rdfs:label "Example assistant model" ; pav:version "2026-11" .
+
+:clinic a cascade:Organization .
+:clinicVersion prov:specializationOf :clinic ; foaf:name "Fernhill Clinic" .
+:clinicRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:summary a prov:Entity ; pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    prov:wasAttributedTo :clinic ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :clinic ; prov:hadRole cascade:AuthorRole ] ] .
+
+:subjectsSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-01-02T08:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :subject ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] ,
+                              [ prov:agent :subject ; prov:hadRole cascade:EntererRole ] .
+:sallysSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-01-03T08:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] ,
+                              [ prov:agent :sally ; prov:hadRole cascade:EntererRole ] .
+:modelsSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-01-04T08:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :model ; prov:hadRole cascade:AuthorRole ] ,
+                              [ prov:agent :model ; prov:hadRole cascade:EntererRole ] .
+
+# the subject made this
+:asthma a cascade:ProblemOrDiagnosis .
+:asthmaVersion prov:specializationOf :asthma ; cascade:patient :subject ; cascade:conditionName "Asthma" .
+:asthmaRevision a cascade:Revision ; cascade:revisionOf :asthma ; cascade:version :asthmaVersion ;
+    prov:wasGeneratedBy :subjectsSession ;
+    prov:generatedAtTime "2026-01-02T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T08:00:00Z"^^xsd:dateTime .
+
+# a related person made this
+:cough a cascade:ProblemOrDiagnosis .
+:coughVersion prov:specializationOf :cough ; cascade:patient :subject ; cascade:conditionName "Cough" .
+:coughRevision a cascade:Revision ; cascade:revisionOf :cough ; cascade:version :coughVersion ;
+    prov:wasGeneratedBy :sallysSession ;
+    prov:generatedAtTime "2026-01-03T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-03T08:00:00Z"^^xsd:dateTime .
+
+# an organization made this
+:diabetes a cascade:ProblemOrDiagnosis .
+:diabetesVersion prov:specializationOf :diabetes ; cascade:patient :subject ; cascade:conditionName "Diabetes" .
+:diabetesRevision a cascade:Revision ; cascade:revisionOf :diabetes ; cascade:version :diabetesVersion ; prov:wasDerivedFrom :summary ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+# a model made each of these four
+:apnea a cascade:ProblemOrDiagnosis .
+:apneaVersion prov:specializationOf :apnea ; cascade:patient :subject ; cascade:conditionName "Sleep apnea" .
+:apneaRevision a cascade:Revision ; cascade:revisionOf :apnea ; cascade:version :apneaVersion ;
+    prov:wasGeneratedBy :modelsSession ;
+    prov:generatedAtTime "2026-01-04T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-04T08:00:00Z"^^xsd:dateTime .
+
+:anemia a cascade:ProblemOrDiagnosis .
+:anemiaVersion prov:specializationOf :anemia ; cascade:patient :subject ; cascade:conditionName "Anemia" .
+:anemiaRevision a cascade:Revision ; cascade:revisionOf :anemia ; cascade:version :anemiaVersion ;
+    prov:wasGeneratedBy :modelsSession ;
+    prov:generatedAtTime "2026-01-04T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-04T08:00:00Z"^^xsd:dateTime .
+
+:reflux a cascade:ProblemOrDiagnosis .
+:refluxVersion prov:specializationOf :reflux ; cascade:patient :subject ; cascade:conditionName "Reflux" .
+:refluxRevision a cascade:Revision ; cascade:revisionOf :reflux ; cascade:version :refluxVersion ;
+    prov:wasGeneratedBy :modelsSession ;
+    prov:generatedAtTime "2026-01-04T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-04T08:00:00Z"^^xsd:dateTime .
+
+:eczema a cascade:ProblemOrDiagnosis .
+:eczemaVersion prov:specializationOf :eczema ; cascade:patient :subject ; cascade:conditionName "Eczema" .
+:eczemaRevision a cascade:Revision ; cascade:revisionOf :eczema ; cascade:version :eczemaVersion ;
+    prov:wasGeneratedBy :modelsSession ;
+    prov:generatedAtTime "2026-01-04T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-04T08:00:00Z"^^xsd:dateTime .

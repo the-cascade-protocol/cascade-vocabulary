@@ -2488,8 +2488,10 @@ cascade:JudgmentShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:in ( cascade:Same cascade:Different cascade:Erroneous cascade:About cascade:NotAbout cascade:Before
-                cascade:Acknowledged cascade:ClockDiscounted ) ;
-        sh:message "A judgment gives one verdict: cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged or cascade:ClockDiscounted. A retraction is no judgment but an activity."@en ;
+                cascade:Acknowledged cascade:ClockDiscounted cascade:Agreed cascade:Declined cascade:Taking cascade:StoppedTaking
+                cascade:NotSureIfTaking cascade:IsAboutLink cascade:SupportsLink cascade:CountsAgainstLink cascade:GivenForLink
+                cascade:AnswersLink ) ;
+        sh:message "A judgment gives one verdict: cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink or cascade:AnswersLink. A retraction is no judgment but an activity."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path prov:hadMember ;
@@ -2612,9 +2614,8 @@ cascade:RetractionShape a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:property [
         sh:path prov:invalidated ;
-        sh:nodeKind sh:IRI ;
-        sh:or ( [ sh:class cascade:Judgment ] [ sh:class cascade:MatcherJudgmentAssertion ] ) ;
-        sh:message "A retraction invalidates judgments or assertions, named by their IRIs."@en ;
+        sh:node cascade:StatedThingShape ;
+        sh:message "A retraction invalidates anything stated, named by its IRI; only a row of a view, a revision or a version, which the pod works out, is refused."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path prov:startedAtTime ;
@@ -2701,6 +2702,90 @@ cascade:AcknowledgedShape a sh:NodeShape ;
     sh:message "An Acknowledged names the kind of warning it answers and, as its members, what that warning is about: records, documents or acts, never a version, a revision, a judgment or a matcher judgment assertion; one of a pair kind names exactly the pair's two records. No other judgment names a kind of warning."@en ;
     sh:severity sh:Violation .
 
+# What a person or a release states, a judgment, an assertion, a note or a record, is named by its own IRI, never by a row
+# of a view, a revision or a version, which a rebuild or a later run names again. These shapes' sh:not shapes hold over the
+# pod's union of files.
+cascade:StatedThingShape a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
+    sh:not [ sh:path cascade:entryMember ; sh:minCount 1 ] ,
+           [ sh:path [ sh:inversePath cascade:inEntry ] ; sh:minCount 1 ] ,
+           [ sh:class cascade:Revision ] ,
+           [ sh:path prov:specializationOf ; sh:minCount 1 ] ;
+    sh:message "A statement or a retraction names what was stated, never a row of a view, a revision or a version, which the pod derives or names again."@en ;
+    sh:severity sh:Violation .
+
+# What a statement is about is a record or a note, never another statement.
+cascade:KeptThingShape a sh:NodeShape ;
+    sh:node cascade:StatedThingShape ;
+    sh:not [ sh:class cascade:Judgment ] ,
+           [ sh:class cascade:MatcherJudgmentAssertion ] ;
+    sh:message "A statement names a record or a note, never a row of a view, a revision, a version, a judgment or an assertion, which the pod derives or names again."@en ;
+    sh:severity sh:Violation .
+
+cascade:ResponseVerdictShape a sh:NodeShape ;
+    sh:targetClass cascade:Judgment ;
+    sh:or (
+        [ sh:not [ sh:path cascade:verdict ; sh:minCount 1 ; sh:in ( cascade:Agreed cascade:Declined ) ] ]
+        [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:node cascade:StatedThingShape ] ]
+    ) ;
+    sh:message "An Agreed or a Declined names the claims it answers, any claim, never a row of a view, a revision or a version, which the pod derives or names again."@en ;
+    sh:severity sh:Violation .
+
+cascade:NoteShape a sh:NodeShape ;
+    sh:targetSubjectsOf oa:motivatedBy ;
+    sh:targetClass oa:Annotation ;
+    sh:or (
+        [ sh:class cascade:FindingForReview ]
+        [ sh:property [ sh:path oa:hasBody ; sh:hasValue cascade:SourcePlaceNotCarried ] ]
+        [ sh:property [ sh:path oa:motivatedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( oa:commenting oa:questioning ) ] ,
+                      [ sh:path oa:hasTarget ; sh:minCount 1 ; sh:node cascade:KeptThingShape ] ,
+                      [ sh:path oa:hasBody ; sh:minCount 1 ; sh:maxCount 1 ;
+                        sh:node [ sh:class oa:TextualBody ;
+                                  sh:property [ sh:path rdf:value ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ] ] ] ,
+                      [ sh:path prov:wasAttributedTo ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ;
+                        sh:or ( [ sh:class prov:Person ] [ sh:class prov:SoftwareAgent ] ) ] ]
+    ) ;
+    sh:message "A note or a question is a Web Annotation: motivated by oa:commenting or oa:questioning, about at least one record, with one textual body of one string, and attributed to its one author."@en ;
+    sh:severity sh:Violation .
+
+cascade:AdherenceVerdictShape a sh:NodeShape ;
+    sh:targetClass cascade:Judgment ;
+    sh:or (
+        [ sh:not [ sh:path cascade:verdict ; sh:minCount 1 ; sh:in ( cascade:Taking cascade:StoppedTaking cascade:NotSureIfTaking ) ] ]
+        [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:class cascade:PrescribedOrReportedMedication ; sh:node cascade:KeptThingShape ] ]
+    ) ;
+    sh:message "A Taking, a StoppedTaking or a NotSureIfTaking is about medication records, each named by its record, never a row of a view."@en ;
+    sh:severity sh:Violation .
+
+cascade:LinkVerdictShape a sh:NodeShape ;
+    sh:targetClass cascade:Judgment ;
+    sh:or (
+        [ sh:not [ sh:path cascade:verdict ; sh:minCount 1 ;
+                   sh:in ( cascade:IsAboutLink cascade:SupportsLink cascade:CountsAgainstLink cascade:GivenForLink cascade:AnswersLink ) ] ]
+        [ sh:property [ sh:path prov:hadMember ; sh:minCount 2 ; sh:node cascade:KeptThingShape ] ,
+                      [ sh:path cascade:fromMember ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ]
+    ) ;
+    sh:message "A link names at least two records, never a row of a view, a revision, a version, a judgment or an assertion, and the one it is from."@en ;
+    sh:severity sh:Violation .
+
+cascade:FromMemberShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:fromMember ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The member a link is from is one of its members: {?from} is not."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?from WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#fromMember> ?from .
+  FILTER NOT EXISTS { $this <http://www.w3.org/ns/prov#hadMember> ?from }
+}"""
+    ] ;
+    sh:property [
+        sh:path cascade:verdict ;
+        sh:in ( cascade:IsAboutLink cascade:SupportsLink cascade:CountsAgainstLink cascade:GivenForLink cascade:AnswersLink ) ;
+        sh:message "Only a link judgment names the member it is from."@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:ClockDiscountedShape a sh:NodeShape ;
     sh:targetClass cascade:Judgment ;
     sh:or (
@@ -2756,16 +2841,19 @@ cascade:MachineSameShape a sh:NodeShape ;
     sh:severity sh:Violation .
 
 cascade:PersonJudgmentShape a sh:NodeShape ;
-    sh:targetClass cascade:Judgment ;
+    sh:targetClass cascade:Judgment , oa:Annotation ;
     sh:or (
         [ sh:not [ sh:path prov:wasAttributedTo ; sh:minCount 1 ; sh:class prov:Person ] ]
-        [ sh:property [ sh:path ( prov:wasGeneratedBy prov:qualifiedAssociation ) ; sh:minCount 1 ; sh:maxCount 2 ;
+        [ sh:property [ sh:path ( prov:wasGeneratedBy prov:qualifiedAssociation ) ; sh:minCount 1 ; sh:maxCount 3 ;
                         sh:node cascade:PersonJudgmentAssociationShape ;
                         sh:qualifiedValueShape cascade:PersonJudgmentAuthorAssociationShape ;
                         sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ,
+                      [ sh:path ( prov:wasGeneratedBy prov:qualifiedAssociation ) ;
+                        sh:qualifiedValueShape [ sh:property [ sh:path prov:hadRole ; sh:hasValue cascade:EntererRole ] ] ;
+                        sh:qualifiedMaxCount 1 ] ,
                       [ sh:path prov:generatedAtTime ; sh:minCount 1 ] ]
     ) ;
-    sh:message "A person's judgment carries the time it was made and names the role its author acted in, in one association of the act that generated it, whose agent is the author; the act's only other association is the model's that proposed it."@en ;
+    sh:message "A person's judgment or note carries the time it was made and names the role its author acted in, in one association of the act that generated it, whose agent is the author; the act's only other associations are the model's that proposed it and the recorder's, whoever wrote it down."@en ;
     sh:severity sh:Violation .
 
 cascade:PersonJudgmentDerivedFromNoVersionShape a sh:NodeShape ;
@@ -2797,7 +2885,7 @@ cascade:RetractionInvalidatesNoMatcherJudgmentShape a sh:NodeShape ;
     ] .
 
 cascade:ModelProposedJudgmentShape a sh:NodeShape ;
-    sh:targetClass cascade:Judgment ;
+    sh:targetClass cascade:Judgment , oa:Annotation ;
     sh:or (
         [ sh:not [ sh:path ( prov:wasGeneratedBy prov:qualifiedAssociation prov:hadRole ) ; sh:hasValue cascade:ModelProposerRole ] ]
         [ sh:path prov:wasAttributedTo ; sh:class prov:Person ]
@@ -3122,7 +3210,8 @@ cascade:RuleListVersionRowShape a sh:NodeShape ;
 
 cascade:PersonJudgmentAssociationShape a sh:NodeShape ;
     sh:property [ sh:path prov:agent ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ,
-                [ sh:path prov:hadRole ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( cascade:PatientRole cascade:RelatedPersonRole cascade:ModelProposerRole ) ] .
+                [ sh:path prov:hadRole ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( cascade:PatientRole cascade:RelatedPersonRole cascade:ModelProposerRole cascade:EntererRole ) ] .
 
 cascade:PersonJudgmentAuthorAssociationShape a sh:NodeShape ;
     sh:property [ sh:path prov:hadRole ; sh:minCount 1 ; sh:in ( cascade:PatientRole cascade:RelatedPersonRole ) ] ,

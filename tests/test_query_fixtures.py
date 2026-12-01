@@ -126,6 +126,29 @@ class TestWhatEachQueryGives:
             assert self.asked("record/Why it is in no view", self.PORTAL, removed) == []
             assert self.shows(self.DOWNLOAD, *removed) == {(self.DOWNLOAD, self.entry_named_from(self.DOWNLOAD))}
 
+    class TestGivenAConcernLinkedToARecordASecondSourceJoins:
+        """given `a-concern-links-to-three-records`, its pod built with and without the download that joins its anemia"""
+
+        LINKS = next(fixture for fixture in FIXTURES if fixture.name == "a-concern-links-to-three-records")
+        LINK, ANEMIA = URIRef("urn:x:tiredIsAbout"), URIRef("urn:x:anemia")
+
+        def link_rows(self, without):
+            store = built_once(self.LINKS, "oxigraph", LENSES[0], frozenset(without))
+            return {(row["member"], row["fromMember"]) for row in store.select(query(questions()["judgment/Who judged what"]))
+                    if row["judgment"] == self.LINK}
+
+        def entries_showing_the_anemia(self, without):
+            store = built_once(self.LINKS, "oxigraph", LENSES[0], frozenset(without))
+            found = store.select(bound_to_records(query(questions()["record/Which entry shows it"]), [str(self.ANEMIA)]))
+            return {row["entry"] for row in found}
+
+        @pytest.mark.xdist_group(LINKS.name)
+        def test_names_the_same_records_once_a_rebuild_has_renamed_the_entry_that_shows_one(self):
+            """names the same records once a rebuild has renamed the entry that shows one of them"""
+            before = ("download.ttl", "same.ttl")
+            assert self.entries_showing_the_anemia(before) != self.entries_showing_the_anemia(())
+            assert self.link_rows(before) == self.link_rows(()) != set()
+
     class TestGivenAPersonsJudgmentsStandingReplacedAndRetracted:
         """given a person's judgments that stand, are replaced, have their replacement taken back, or are retracted"""
 

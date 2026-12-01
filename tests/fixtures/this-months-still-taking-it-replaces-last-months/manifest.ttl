@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "this-months-still-taking-it-replaces-last-months" ;
+  rdfs:comment "Sally, the subject's mother, answers in January that he is taking the ibuprofen the clinic recorded, and in February that he is still taking it, the second answer replacing the first." ;
+  mf:entries (
+    <#who-judged-what>
+    <#whether-it-counts>
+  ) .
+
+<#who-judged-what> a mf:QueryEvaluationTest ;
+  mf:name "who-judged-what" ;
+  rdfs:comment "Both answers read back, each with its time, its verdict and Sally in her role, February's naming the January answer it replaces." ;
+  mf:action [ qt:query <../../../queries/questions/judgment/Who%20judged%20what.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <who-judged-what.tsv> .
+
+<#whether-it-counts> a mf:QueryEvaluationTest ;
+  mf:name "whether-it-counts" ;
+  rdfs:comment "February's answer counts; January's does not, having been replaced, and is kept." ;
+  mf:action [ qt:query <../../../queries/questions/judgment/Whether%20it%20counts.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <whether-it-counts.tsv> .

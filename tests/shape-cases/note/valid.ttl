@@ -1,0 +1,26 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:alex a prov:Person .
+:sally a prov:Person .
+
+:note a oa:Annotation ;
+    oa:motivatedBy oa:commenting ;
+    oa:hasTarget :record ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "He had it after the flu too" ] ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ,
+                                                    [ prov:agent :sally ; prov:hadRole cascade:EntererRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:question a oa:Annotation ;
+    oa:motivatedBy oa:questioning ;
+    oa:hasTarget :record , :other ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "Is it safe to take it with the other one?" ] ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime .

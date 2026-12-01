@@ -1,0 +1,28 @@
+# The claims a person made or agreed to, and no other: for each member of an entry, each person who asserted it
+# (cascade:AuthorRole on the session that generated its current revision), "made", and each person whose cascade:Agreed
+# over it counts under the lens, "agreed", named as `entry/Where it came from` names them (the subject is the patient). A claim
+# only a model, an organization or no one in the pod asserted is listed only for the people who agreed to it. A decline
+# removes nothing: what puts a model's claim in the list is an agreement that counts, and one whose agreement was withdrawn
+# is not listed and is still in every view. A claim its maker withdrew is still listed as made: the withdrawal is a statement
+# of its own, which an app asks for.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?entry ?entryLabel ?record ?recordLabel ?person ?personName ?how
+WHERE {
+  ?record ^cascade:entryMember ?entry .
+  OPTIONAL { ?entry rdfs:label ?entryLabel }
+  OPTIONAL { ?record rdfs:label ?recordLabel }
+  { ?record cascade:currentRevision/prov:wasGeneratedBy/prov:qualifiedAssociation ?asserting .
+    ?asserting prov:hadRole ?asserted ; prov:agent ?person .
+    FILTER (?asserted = cascade:AuthorRole)    BIND ("made" AS ?how) }
+  UNION
+  { ?agreement cascade:verdict cascade:Agreed ; cascade:countsUnderLens true ; prov:hadMember ?record ; prov:wasAttributedTo ?person .
+    BIND ("agreed" AS ?how) }
+  ?person a ?kind .
+  FILTER (?kind IN (prov:Person, cascade:Subject, cascade:RelatedPerson))
+  OPTIONAL { { ?person rdfs:label ?personName FILTER NOT EXISTS { ?person a cascade:Subject } }
+             UNION { ?person a ?subjectKind FILTER (?subjectKind = cascade:Subject) BIND ("the patient" AS ?personName) } }
+}
+ORDER BY ?entryLabel ?entry ?record ?how ?personName ?person

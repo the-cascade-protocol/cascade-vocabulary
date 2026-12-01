@@ -30,6 +30,7 @@ CREATE TEMP VIEW IF NOT EXISTS label_terms AS SELECT
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#AuthorRole>') AS author_role,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#CustodianRole>') AS custodian_role,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#PatientRole>') AS patient_role,
+  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#EntererRole>') AS enterer_role,
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#generatedAtTime>') AS generated_at_time,
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#specializationOf>') AS specialization_of,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#version>') AS version,
@@ -53,6 +54,9 @@ CREATE TEMP VIEW IF NOT EXISTS label_terms AS SELECT
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#patient>') AS patient,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>') AS subject,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#RelatedPerson>') AS related_person,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#motivatedBy>') AS motivated_by,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#questioning>') AS questioning,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#hasTarget>') AS has_target,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#inEntry>') AS in_entry,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#dateFrom>') AS date_from,
   (SELECT g.id FROM quad w JOIN quad x ON x.s = w.s JOIN term i ON i.id = x.o JOIN term g ON g.nt = '<' || i.lex || '>'
@@ -214,6 +218,17 @@ FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidation
 CROSS JOIN quad a ON a.s = i.retracted AND a.p = k.asserted_judgment
 CROSS JOIN quad v ON v.s = a.o AND v.p = k.verdict CROSS JOIN term n ON n.id = v.o
 WHERE n.lex IS NOT NULL;
+INSERT OR IGNORE INTO label_retracted_verdict
+SELECT i.retracted, CASE WHEN m.o = k.questioning THEN 'a question' ELSE 'a note' END
+FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
+CROSS JOIN quad m ON m.s = i.retracted AND m.p = k.motivated_by;
+INSERT OR IGNORE INTO label_retracted_verdict
+SELECT i.retracted, 'a ' || lower(n.lex)
+FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
+CROSS JOIN quad rk ON rk.s = i.retracted AND rk.p = k.record_kind CROSS JOIN term n ON n.id = rk.o
+WHERE n.lex IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM quad m WHERE m.s = i.retracted AND m.p = k.motivated_by)
+  AND NOT EXISTS (SELECT 1 FROM label_retracted_verdict v WHERE v.retracted = i.retracted);
 CREATE TEMP TABLE IF NOT EXISTS label_retracted_about (
   retracted INTEGER NOT NULL,
   about TEXT NOT NULL,
@@ -233,6 +248,20 @@ FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidation
 CROSS JOIN quad a ON a.s = i.retracted AND a.p = k.asserted_judgment
 CROSS JOIN quad m ON m.s = a.o AND m.p = k.had_member
 CROSS JOIN label_specializations sp ON sp.record = m.o
+CROSS JOIN quad d ON d.s = sp.version AND d.p = k.display_name CROSS JOIN term n ON n.id = d.o
+WHERE n.lex IS NOT NULL;
+
+INSERT OR IGNORE INTO label_retracted_about
+SELECT i.retracted, n.lex
+FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
+CROSS JOIN quad t ON t.s = i.retracted AND t.p = k.has_target
+CROSS JOIN label_specializations sp ON sp.record = t.o
+CROSS JOIN quad d ON d.s = sp.version AND d.p = k.display_name CROSS JOIN term n ON n.id = d.o
+WHERE n.lex IS NOT NULL;
+INSERT OR IGNORE INTO label_retracted_about
+SELECT i.retracted, n.lex
+FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
+CROSS JOIN label_specializations sp ON sp.record = i.retracted
 CROSS JOIN quad d ON d.s = sp.version AND d.p = k.display_name CROSS JOIN term n ON n.id = d.o
 WHERE n.lex IS NOT NULL;
 
@@ -402,7 +431,7 @@ SELECT thing, label FROM (
   LEFT JOIN quad gb ON gb.s = j.s AND gb.p = k.generated_by
   LEFT JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
   LEFT JOIN quad qg ON qg.s = qa.o AND qg.p = k.agent AND qg.o = w.o
-  LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role
+  LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role AND ro.o IS NOT k.enterer_role
   LEFT JOIN quad hm ON hm.s = j.s AND hm.p = k.had_member
   LEFT JOIN label_specializations sp ON sp.record = hm.o
   LEFT JOIN quad dn ON dn.s = sp.version AND dn.p = k.display_name
@@ -420,12 +449,12 @@ SELECT thing, label FROM (
                             WHEN ro.o IS NULL AND EXISTS (
                               SELECT 1 FROM quad xa
                               CROSS JOIN quad xg ON xg.s = xa.o AND xg.p = k.agent AND xg.o = wa.o
-                              CROSS JOIN quad xr ON xr.s = xa.o AND xr.p = k.had_role
+                              CROSS JOIN quad xr ON xr.s = xa.o AND xr.p = k.had_role AND xr.o IS NOT k.enterer_role
                               WHERE xa.s = iv.activity AND xa.p = k.association) THEN NULL
                             ELSE 'a person' END) || ' · ' ||
       CASE WHEN t.lex IS NOT NULL THEN substr(t.lex, 1, 10)
            ELSE substr(sparql_replace(st.lex, '^.*[:/#]', ''), 1, 8) END || ' · of ' ||
-      coalesce(rv.verdict, 'a judgment') || ' · ' || coalesce(ra.about, 'a patient profile')) AS label
+      coalesce(rv.verdict, 'a statement') || ' · ' || coalesce(ra.about, 'a patient profile')) AS label
   FROM label_terms k CROSS JOIN label_invalidations iv
   CROSS JOIN term st ON st.id = iv.activity
   CROSS JOIN quad ty ON ty.s = iv.activity AND ty.p = k.type AND ty.o = k.activity
@@ -438,7 +467,7 @@ SELECT thing, label FROM (
   LEFT JOIN term rn ON rn.id = rf.o
   LEFT JOIN quad qa ON qa.s = iv.activity AND qa.p = k.association
   LEFT JOIN quad qg ON qg.s = qa.o AND qg.p = k.agent AND qg.o = wa.o
-  LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role
+  LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role AND ro.o IS NOT k.enterer_role
   LEFT JOIN quad sq ON sq.s = iv.activity AND sq.p = k.started_at_time
   LEFT JOIN term t ON t.id = sq.o
   LEFT JOIN label_retracted_verdict rv ON rv.retracted = iv.retracted

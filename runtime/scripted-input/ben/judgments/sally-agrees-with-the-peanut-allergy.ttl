@@ -1,0 +1,14 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:d356363e-e8cb-4420-93f8-1846894d87f2> a cascade:Judgment ;
+    cascade:verdict cascade:Agreed ;
+    prov:hadMember <urn:uuid:25a4876c-740b-8654-81ef-adf78e45f6d2> ;
+    prov:wasAttributedTo <urn:uuid:143730b3-312d-8238-842b-750e73ed9da6> ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [
+        prov:agent <urn:uuid:143730b3-312d-8238-842b-750e73ed9da6> ;
+        prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:generatedAtTime "2026-02-02T18:00:00Z"^^xsd:dateTime .
+
+<urn:uuid:143730b3-312d-8238-842b-750e73ed9da6> a prov:Person .
