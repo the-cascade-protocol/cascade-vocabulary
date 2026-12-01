@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-statement-over-a-record-the-pod-does-not-hold" ;
-  rdfs:comment "One allergy of the subject, and a person's Different over it and a record no file of the pod holds." ;
+  rdfs:comment "One allergy of the subject, a person's Different, Same and Before over it and a record no file of the pod holds, and an Erroneous over that record alone." ;
   mf:entries (
     <#where-each-record-a-statement-names-is-now>
   ) .
 
 <#where-each-record-a-statement-names-is-now> a mf:QueryEvaluationTest ;
   mf:name "where-each-record-a-statement-names-is-now" ;
-  rdfs:comment "The allergy is in its entry, outcome one; the record the pod does not hold is outcome not in the pod, with no entry and no reason." ;
+  rdfs:comment "The allergy is in its entry, outcome one, under each statement naming it, with the other two as its other statements; the record the pod does not hold is outcome not in the pod under all four, with no entry and no reason." ;
   mf:action [ qt:query <../../../queries/questions/record/Where%20each%20record%20a%20statement%20names%20is%20now.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <where-each-record-a-statement-names-is-now.tsv> .

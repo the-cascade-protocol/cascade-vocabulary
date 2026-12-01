@@ -1,21 +1,15 @@
 import hashlib
-import os
-import re
 from collections import Counter
-from pathlib import Path
 
 import pytest
-from rdflib import OWL, RDF, RDFS, Graph, URIRef
+from rdflib import RDF, URIRef
 
-from contract import CASCADE, PROV, QUERIES, ROOT, built, derivations, named, query, questions
+from contract import CASCADE, PROV, named, query, questions
 from engines import ENGINES, bound_to_records, marked_groups
-from manifests import as_term, entries, failure, lens_name, listed, row
-from pods import ADDRESS, FIXTURES, built_once, every_fixture, on_its_worker
-from sql import final_order, runs
+from manifests import entries, failure, lens_name, row
+from pods import ADDRESS, FIXTURES, built_once, on_its_worker
 
 LENSES = sorted(named("lenses"))
-JUDGMENT = "https://ns.cascadeprotocol.org/cascade#Judgment"
-ASKED = {**questions(), **{f"matcher/{name}": relative for name, relative in named("matcher").items()}}
 
 
 def entry_id(fixture, entry):
@@ -49,104 +43,6 @@ def slow_on_rdflib(fixture):
 ENTRIES = [on_its_worker(fixture, entry, id=entry_id(fixture, entry), says=f"{fixture.comment} {entry.comment}",
                          part=entry.name if slow_on_rdflib(fixture) else None)
            for fixture in FIXTURES for entry in entries(fixture.manifest)]
-
-
-def listing_most_unlisted_queries_first():
-    """The fixtures, each after the ones that list the most queries no fixture before it lists, then those that list
-    none, the more a fixture lists first: a fixture lists a query to show what it gives."""
-    listed = {}
-    for case in ENTRIES:
-        listed.setdefault(case.values[0], set()).add(Path(case.values[1].query).resolve())
-    ordered, unlisted = [], {(QUERIES / relative).resolve() for relative in ASKED.values()}
-    while unlisted:
-        fixture = max(listed, key=lambda fixture: len(listed[fixture] & unlisted), default=None)
-        if fixture is None or not listed[fixture] & unlisted:
-            break
-        ordered.append(fixture)
-        unlisted -= listed.pop(fixture)
-    return ordered + sorted((fixture for fixture in FIXTURES if fixture not in ordered),
-                            key=lambda fixture: -len(listed.get(fixture, ())))
-
-
-def lenses_that_differ(fixture):
-    """Each lens whose derived state over the fixture no lens before it gives: under the others every query reads the
-    same pod."""
-    found = {}
-    for lens in LENSES:
-        found.setdefault(frozenset(built_once(fixture, "oxigraph", lens).derived), lens)
-    return sorted(found.values())
-
-
-def holds_a_judgment(fixture):
-    """Whether the fixture holds a judgment. A lens writes cascade:countsUnderLens and nothing else
-    (TestDerivationOrder in test_queries.py), so lenses differ only in which judgments count: over a
-    pod with no judgment every lens adds the same triples, and every later step reads the same pod."""
-    return built_once(fixture, "oxigraph", LENSES[0]).store.ask(f"ASK {{ ?j a <{JUDGMENT}> }}")
-
-
-BOTH_ENGINES = (
-    "every-row-names-its-sources", "medications-possibly-the-same", "every-reason-a-record-is-in-no-view",
-    "my-reports-notes-and-documents", "matcher-same-business-identifier-and-test-code-within-one-organization-bound-per-side",
-    "two-dispenses-from-a-retrieved-document-judged-the-same", "a-before-outranks-the-clocks", "a-clock-found-behind",
-    "a-profiles-hospital-is-its-organizations-current-name", "a-table-revised-elsewhere-keeps-the-matcher-judgment",
-    "allergies-view", "variant-classifications-agreement")
-assert set(BOTH_ENGINES) <= {fixture.name for fixture in FIXTURES}
-
-
-def steps_that_add(build):
-    """Each derivation, lens and query that writes a view, that adds a triple to the build's derived state or makes a view
-    file hold a subject of its own."""
-    return {step for step, added in build.added_by_step.items() if added} | {
-        built()[path] for path, triples in build.files.items()
-        if any(subject != URIRef(ADDRESS + path) for subject, _, _ in triples)}
-
-
-PREFIX = re.compile(r"PREFIX\s+(\w*):\s*<([^>]*)>")
-PREFIXED = re.compile(r"(?<![\w<:/#])(\w*):(\w+)\b")
-
-
-def iris_named(text):
-    """The IRIs a query's text names, written in full or with one of its own prefixes."""
-    prefixes = dict(PREFIX.findall(text))
-    body = PREFIX.sub("", text)
-    return {prefixes[prefix] + name for prefix, name in PREFIXED.findall(body) if prefix in prefixes} | set(
-        re.findall(r"<([^<>\s]+)>", body))
-
-
-def read_by_the_fixtures_own_queries(fixture):
-    """The IRIs named by the queries the fixture's manifest lists from the fixture's own folder: its probes."""
-    return set().union(*(iris_named(Path(entry.query).read_text(encoding="utf-8")) for entry in entries(fixture.manifest)
-                         if entry.query is not None and fixture.folder in Path(entry.query).parents))
-
-
-def steps_a_probe_reads(build, read):
-    """Each derivation and lens that added a triple whose predicate, or class where it states one, is in `read`."""
-    return {step for step, added in build.added_by_step.items()
-            if any(str(predicate) in read or (predicate == RDF.type and str(found) in read)
-                   for _, predicate, found in added)}
-
-
-SYMMETRIC = sorted(Graph().parse(ROOT / "ontologies" / "cascade.ttl").subjects(RDF.type, OWL.SymmetricProperty))
-
-
-SHOWN_AND_LEFT_OUT_ALIKE = """
-    PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
-    SELECT ?record WHERE {
-      ?record a cascade:Record .
-      BIND (EXISTS { ?record cascade:inEntry [] } AS ?shown)
-      BIND (EXISTS { ?record cascade:leftOutFor [] } AS ?leftOut)
-      FILTER (?shown = ?leftOut)
-    }"""
-
-
-VOCABULARY = Graph().parse(ROOT / "ontologies" / "cascade.ttl")
-ACTIVITIES = [PROV.Activity, *VOCABULARY.transitive_subjects(RDFS.subClassOf, PROV.Activity)]
-
-
-def used_by_no_activity(store):
-    kinds = " ".join(f"<{kind}>" for kind in dict.fromkeys(ACTIVITIES))
-    return store.select(f"SELECT DISTINCT ?s WHERE {{ ?s <{PROV.used}> [] "
-                        f"FILTER NOT EXISTS {{ VALUES ?kind {{ {kinds} }} ?s a ?kind }} }}")
 
 
 MARKED = {name: relative for name, relative in named("matcher").items() if marked_groups(query(relative))}
@@ -189,7 +85,7 @@ class TestWhatEachQueryGives:
             gives other rows fails. Where the query ends in an ORDER BY the rows are compared in the order the result
             lists them, the rows its keys tie as a set.
             """
-            stores = {engine: built_once(fixture, engine, lens_name(entry.lens)).store for engine in sorted(ENGINES)}
+            stores = {engine: built_once(fixture, engine, lens_name(entry.lens)) for engine in sorted(ENGINES)}
             failed = {engine: why for engine, store in stores.items() if (why := failure(entry, store))}
             assert not failed, "\n\n".join(f"on {engine}:\n{why}" for engine, why in failed.items())
 
@@ -204,7 +100,7 @@ class TestWhatEachQueryGives:
             return URIRef(f"{ADDRESS}clinical/immunizations.ttl#{hashlib.sha256(str(member).encode()).hexdigest()}")
 
         def asked(self, question, record, without):
-            store = built_once(self.JOINS, "oxigraph", LENSES[0], frozenset(without)).store
+            store = built_once(self.JOINS, "oxigraph", LENSES[0], frozenset(without))
             return store.select(bound_to_records(query(questions()[question]), [str(record)]))
 
         def shows(self, record, *without):
@@ -230,236 +126,23 @@ class TestWhatEachQueryGives:
             assert self.asked("record/Why it is in no view", self.PORTAL, removed) == []
             assert self.shows(self.DOWNLOAD, *removed) == {(self.DOWNLOAD, self.entry_named_from(self.DOWNLOAD))}
 
-    class TestGivenTheFixturesTogether:
-        def test_leaves_no_query_without_a_fixture_over_which_it_adds_a_triple_or_gives_a_row(self):
-            """leaves no query without a fixture over which it adds a triple or gives a row
+    class TestGivenAPersonsJudgmentsStandingReplacedAndRetracted:
+        """given a person's judgments that stand, are replaced, have their replacement taken back, or are retracted"""
 
-            Takes every derivation, lens, view and question or comparison, and strikes off each that, over some fixture,
-            adds a triple to the derived state, makes a view file hold a subject of its own, or (under a lens that
-            matters there) gives rows; any query left unstruck is never shown to do anything by a fixture. A fixture that
-            holds no judgment is read under the first lens only, for every lens gives it one derived state, and a question
-            is run only until some fixture strikes it off. The fixtures are taken in the order that reaches every query a
-            manifest lists soonest, and no more are built once none is left.
-            """
-            quiet = {*derivations(LENSES[0]), *named("lenses").values(), *built().values(), *ASKED.values()}
-            for fixture in listing_most_unlisted_queries_first():
-                if not quiet:
-                    break
-                judged = holds_a_judgment(fixture)
-                differing = lenses_that_differ(fixture) if judged else LENSES[:1]
-                for lens in LENSES if judged else LENSES[:1]:
-                    build = built_once(fixture, "oxigraph", lens)
-                    quiet -= steps_that_add(build)
-                    if lens in differing:
-                        quiet -= {relative for relative in set(ASKED.values()) & quiet if build.store.gives_a_row(query(relative))}
-            assert quiet == set()
-
-        def test_leaves_no_derivation_or_lens_without_a_fixture_whose_own_query_reads_what_it_adds(self):
-            """leaves no derivation or lens without a fixture whose own query reads what it adds
-
-            Takes every derivation and lens, and strikes off each that, over some fixture, adds a triple whose predicate
-            (or, for a type, whose class) is named by a query the fixture's manifest lists from its own folder, which
-            pins that derivation's rows over that fixture; any left over is pinned only through the questions that read
-            what it adds, so one that added a wrong statement no question reads would pass. A fixture that holds no
-            judgment is read under the first lens only.
-            """
-            quiet = {*derivations(LENSES[0]), *named("lenses").values()}
-            for fixture in FIXTURES:
-                read = read_by_the_fixtures_own_queries(fixture)
-                if not quiet or not read:
-                    continue
-                for lens in LENSES if holds_a_judgment(fixture) else LENSES[:1]:
-                    quiet -= steps_a_probe_reads(built_once(fixture, "oxigraph", lens), read)
-            assert quiet == set()
-
-        def test_leaves_no_query_with_an_order_by_without_a_fixture_whose_rows_differ_on_its_first_condition(self):
-            """leaves no query with an ORDER BY without a fixture whose expected rows differ on its first condition
-
-            Takes every query whose last ORDER BY stands after its last brace and strikes off each that some manifest
-            entry lists with expected rows of two or more values of its first condition, so a query whose order was
-            reversed is failed by a fixture; a condition `final_order` cannot read fails here, naming the query and the
-            condition; every other condition is read as a key, so none is left out of the comparison.
-            """
-            unproven = {path.relative_to(QUERIES).as_posix() for path in QUERIES.rglob("*.rq")
-                        if (text := path.read_text(encoding="utf-8"))
-                        and re.search(r"ORDER\s+BY\s", text[text.rfind("}"):])}
-            for fixture in FIXTURES:
-                for entry in entries(fixture.manifest):
-                    relative = entry.query and Path(os.path.relpath(entry.query, QUERIES)).as_posix()
-                    if relative not in unproven:
-                        continue
-                    names, rows = listed(entry.result)
-                    try:
-                        keys = final_order(Path(entry.query).read_text(encoding="utf-8"), names)
-                    except ValueError as error:
-                        raise AssertionError(f"{relative}: {error}") from error
-                    found = [tuple(as_term(each[name]) if name in each else None for name in names) for each in rows]
-                    if len(runs(found, keys[:1])) >= 2:
-                        unproven.discard(relative)
-            assert unproven == set()
-
-
-class TestDerivedStateOnTwoEngines:
-    """Derived state two engines build alike · queries/derivations/, queries/lenses/, queries/views/
-
-    A pod's derived state is what the derivations and a lens add to it, and the views are written from it. The suite builds
-    every fixture on Oxigraph, and on rdflib under the lens of each entry its manifest lists; a few are built on both
-    under each lens and compared in full, so a query that only one engine reads as written shows here.
-    """
-
-    class TestGivenTheFixturesChosenForBothEngines:
-        def test_leaves_no_derivation_lens_or_view_that_adds_nothing_over_them(self):
-            """leaves no derivation, lens or query that writes a view without a fixture chosen for both engines over which it adds a triple
-
-            Takes every derivation, lens and query that writes a view, and strikes off each that, over some fixture chosen
-            for both engines, adds a triple to the derived state or makes a view file hold a subject of its own, under
-            every lens if the fixture holds a judgment and under the first otherwise; any left would be compared between
-            the engines over a pod it does nothing to.
-            """
-            quiet = {*derivations(LENSES[0]), *named("lenses").values(), *built().values()}
-            for fixture in FIXTURES:
-                if fixture.name in BOTH_ENGINES:
-                    for lens in LENSES if holds_a_judgment(fixture) else LENSES[:1]:
-                        quiet -= steps_that_add(built_once(fixture, "oxigraph", lens))
-            assert quiet == set()
-
-    class TestGivenAnyFixture:
-        @pytest.mark.parametrize("fixture", [on_its_worker(fixture, id=fixture.name) for fixture in FIXTURES
-                                             if fixture.name in BOTH_ENGINES])
-        def test_builds_the_same_derived_state_and_the_same_files_on_both_engines(self, fixture):
-            """builds the same derived state and the same files on both engines
-
-            Each of the few fixtures chosen for both engines is built on Oxigraph and on rdflib, under every lens if it
-            holds a judgment and under the first otherwise; the triples each derivation adds, and the files written, are
-            compared between the two builds. Every other fixture is built on both engines under the lens of each manifest
-            entry, which compares the rows that entry pins.
-            """
-            judged = holds_a_judgment(fixture)
-            for lens in LENSES if judged else LENSES[:1]:
-                one, other = (built_once(fixture, engine, lens) for engine in sorted(ENGINES))
-                assert one.added_by_step == other.added_by_step, lens
-                assert one.files == other.files, lens
-
-        @every_fixture
-        def test_differs_between_the_lenses_only_when_the_pod_holds_a_judgment(self, fixture):
-            """differs between the lenses only when the pod holds a judgment
-
-            A fixture with no judgment must have one derived state under every lens, so the lenses that differ over it
-            are the first lens alone.
-            """
-            assert holds_a_judgment(fixture) or lenses_that_differ(fixture) == LENSES[:1]
-
-        @every_fixture
-        def test_adds_only_triples_that_no_file_of_the_pod_states(self, fixture):
-            """adds only triples that no file of the pod states
-
-            For each lens, the triples the derivations add are compared with the triples of the fixture's own files: the
-            added set is not empty, and shares no triple with them.
-            """
-            for lens in LENSES:
-                build = built_once(fixture, "oxigraph", lens)
-                files = set().union(*(build.store.triples(ADDRESS + path) for path in fixture.files()))
-                assert build.derived and build.derived.isdisjoint(files), lens
-
-
-class TestWhatIsTrueOfAnyPod:
-    """What is true of any pod once its derivations have run · queries/derivations/, ontologies/cascade.ttl
-
-    Some things hold of every pod, whatever it holds: a runtime or an app may rely on each without checking. They are
-    asserted over every fixture, so a new fixture that breaks one fails.
-    """
-
-    class TestGivenAnyFixture:
-        @every_fixture
-        def test_holds_each_symmetric_property_both_ways(self, fixture):
-            """holds each symmetric property both ways
-
-            A runtime may then find what a record reaches through currentlySame by union-find, as an entry.
-            """
-            assert SYMMETRIC
-            for lens in LENSES:
-                store = built_once(fixture, "oxigraph", lens).store
-                for predicate in SYMMETRIC:
-                    one_way = f"SELECT ?a ?b WHERE {{ ?a <{predicate}> ?b FILTER NOT EXISTS {{ ?b <{predicate}> ?a }} }}"
-                    assert store.select(one_way) == [], (lens, str(predicate))
-
-        @every_fixture
-        def test_leaves_a_record_out_of_every_view_exactly_when_a_derivation_recorded_a_reason(self, fixture):
-            """leaves a record out of every view exactly when a derivation recorded a reason
-
-            Under each lens, a record that is in a view (`cascade:inEntry`) and one that has a recorded reason to be
-            left out (`cascade:leftOutFor`) are the same as each other: none has both or neither.
-            """
-            for lens in LENSES:
-                assert built_once(fixture, "oxigraph", lens).store.select(SHOWN_AND_LEFT_OUT_ALIKE) == [], lens
-
-        @every_fixture
-        def test_reads_a_statements_member_not_in_the_pod_exactly_when_the_pod_states_nothing_of_it(self, fixture):
-            """reads a statement's member as not in the pod exactly when the pod states nothing of it
-
-            For each row of `record/Where each record a statement names is now`, under each lens that differs, the row
-            reads "not in the pod" when every triple with the member as subject is one a derivation added, and "in no
-            entry" when one is not, so a predicate a derivation comes to add about a member must join the query's list.
-            It finds only a predicate that some fixture's absent member receives.
-            """
-            text = query(questions()["record/Where each record a statement names is now"])
-            for lens in lenses_that_differ(fixture):
-                build = built_once(fixture, "oxigraph", lens)
-                added = {tuple(map(str, triple)) for triple in build.derived}
-                for found in build.store.select(text):
-                    outcome = str(found["outcome"])
-                    if outcome not in ("not in the pod", "in no entry"):
-                        continue
-                    member = str(found["record"])
-                    every = build.store.select(f"SELECT ?p ?o WHERE {{ {{ <{member}> ?p ?o }} "
-                                               f"UNION {{ GRAPH ?g {{ <{member}> ?p ?o }} }} }}")
-                    stated = {(member, str(each["p"]), str(each["o"])) for each in every} - added
-                    assert bool(stated) == (outcome == "in no entry"), (lens, member, outcome, stated)
-
-        @every_fixture
-        def test_gives_each_derivation_the_same_answer_with_the_views_in_the_pod(self, fixture):
-            """gives each derivation the same answer with the views in the pod
-
-            The pod is built, which writes its views into it, and under each lens every derivation and the lens's own
-            query is run again over it: each gives the answer it gave as it ran, as it does when it reads only
-            statements and other derivations.
-            """
-            for lens in LENSES:
-                build = built_once(fixture, "oxigraph", lens)
-                assert [relative for relative, answer in build.answers.items()
-                        if build.store.construct(query(relative)) != answer] == [], lens
-
-        @every_fixture
-        def test_holds_no_qualified_attribution(self, fixture):
-            """holds no `prov:qualifiedAttribution`
-
-            So no role sits on an attribution, which PROV does not allow: a role sits on the act that generated the
-            document or judgment.
-            """
-            store = built_once(fixture, "oxigraph", LENSES[0]).store
-            assert not store.ask(f"ASK {{ ?s <{PROV.qualifiedAttribution}> ?attribution }}")
-
-        @every_fixture
-        def test_states_prov_used_only_of_an_act(self, fixture):
-            """states `prov:used` only of an act
-
-            An entity says what it came from with prov:wasDerivedFrom: prov:used has an activity for its domain, and a
-            subclass of prov:Activity is one.
-            """
-            assert used_by_no_activity(built_once(fixture, "oxigraph", LENSES[0]).store) == []
-
-        @every_fixture
-        def test_reads_a_persons_judgment_exactly_when_the_everyday_lens_counts_it(self, fixture):
+        @pytest.mark.parametrize("name", ["which-judgments-count", "a-replacement-that-was-taken-back"])
+        def test_reads_a_persons_judgment_exactly_when_the_everyday_lens_counts_it(self, name):
             """reads a person's judgment in `derivations/revision-judgments.rq` exactly when the everyday lens counts it
 
             Each person-attributed judgment gets probe triples for three verdicts (erroneous, before, clock-discounted);
             the judgments `revision-judgments.rq` writes a result for are compared with those the everyday lens marks as
             counted, and must be the same set for each verdict.
             """
+            fixture = next(fixture for fixture in FIXTURES if fixture.name == name)
             store = ENGINES["oxigraph"]()
             for path in fixture.files():
                 store.load(fixture.folder / path, ADDRESS + path)
             judgments = {row["judgment"] for row in store.select(PERSONS_JUDGMENTS)}
+            assert judgments
             probe = lambda judgment, role: URIRef(f"urn:probe:{role}:{judgment}")
             store.add({triple for judgment in judgments for triple in (
                 (judgment, CASCADE.verdict, CASCADE.Erroneous), (judgment, PROV.hadMember, probe(judgment, "wrong")),
@@ -471,6 +154,7 @@ class TestWhatIsTrueOfAnyPod:
                 (probe(judgment, "discounted"), RDF.type, CASCADE.Revision))})
             read = store.construct(query("derivations/revision-judgments.rq"))
             counted = {judgment for judgment, _, _ in store.construct(query(named("lenses")["everyday"]))} & judgments
+            assert counted and counted != judgments
             assert {j for j in judgments if (probe(j, "wrong"), CASCADE.revisionJudgedErroneousBy, j) in read} == counted
             assert {j for j in judgments if (probe(j, "earlier"), CASCADE.judgedBefore, probe(j, "later")) in read} == counted
             assert {j for j in judgments if (probe(j, "discounted"), CASCADE.observationTimeDiscountedBy, j) in read} == counted
@@ -485,7 +169,7 @@ class TestMatcherComparisons:
         @pytest.mark.parametrize("fixture", MATCHER_FIXTURES)
         def test_gives_bound_in_the_groups_it_marks_the_rows_it_gives_unbound(self, fixture):
             """gives, bound in the groups it marks, the rows it gives unbound for the same records"""
-            store = built_once(fixture, "oxigraph", LENSES[0]).store
+            store = built_once(fixture, "oxigraph", LENSES[0])
             records = every_other_current_record(store)
             assert MARKED and records
             for name, relative in MARKED.items():

@@ -15,7 +15,6 @@ from rdflib import Graph, Literal, Namespace
 ROOT = Path(__file__).absolute().parent.parent
 QUERIES = ROOT / "queries"
 LAYOUT = ROOT / "runtime" / "pod-layout.ttl"
-KITS = sorted(kit for kit in (ROOT / "conformance").iterdir() if (kit / f"{kit.name}.feature").is_file())
 FEATURES = sorted([*ROOT.glob("runtime/*.feature"), *ROOT.glob("conformance/*/*.feature")])
 PROV = Namespace("http://www.w3.org/ns/prov#")
 CASCADE = Namespace("https://ns.cascadeprotocol.org/cascade#")
@@ -116,8 +115,3 @@ def written():
     return {str(graph.value(placement, SOLID.instance))[len(BASE):]:
             (str(by), graph.value(placement, SOLID.forClass), (placement, CASCADE.writtenAlways, Literal(True)) in graph)
             for placement, by in graph.subject_objects(CASCADE.writtenByQueryPath)}
-
-
-def built():
-    """Each file a query writes, by its path in a pod, with that query's path under QUERIES."""
-    return {path: by for path, (by, *_) in written().items()}

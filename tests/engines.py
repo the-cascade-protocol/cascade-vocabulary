@@ -336,15 +336,9 @@ class Oxigraph(Store):
     def ask(self, query):
         return bool(self.store.query(query))
 
-    def gives_a_row(self, query):
-        """Whether the SELECT gives a row, found without making the others; so an error the query raises after its
-        first row is not seen."""
-        return next(iter(self.store.query(query)), None) is not None
-
-    def triples(self, graph=None):
-        named = pyoxigraph.NamedNode(graph) if graph else pyoxigraph.DefaultGraph()
+    def triples(self):
         return {tuple(self._term(t) for t in (x.subject, x.predicate, x.object))
-                for x in self.store.quads_for_pattern(None, None, None, named)}
+                for x in self.store.quads_for_pattern(None, None, None, pyoxigraph.DefaultGraph())}
 
 
 class Rdflib(Store):
@@ -390,8 +384,8 @@ class Rdflib(Store):
         _, found = self._solutions(query)
         return {tuple(map(plain, triple)) for triple in found}
 
-    def triples(self, graph=None):
-        return {tuple(map(plain, triple)) for triple in self.graph(graph)}
+    def triples(self):
+        return {tuple(map(plain, triple)) for triple in self.graph()}
 
 
 ENGINES = {"oxigraph": Oxigraph, "rdflib": Rdflib}

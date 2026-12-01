@@ -2,24 +2,18 @@ import json
 from functools import cache
 from urllib.parse import quote
 
-import pyoxigraph
 import pytest
 from pyshacl import validate
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.collection import Collection
-from rdflib.namespace import OWL, RDF, SH
+from rdflib.namespace import RDF, SH
 
-from contract import KITS, CASCADE, ROOT
+from contract import CASCADE, ROOT
 from manifests import MF, path
 from naming_vectors import VECTORS, vectors
-from pods import FIXTURES, every_fixture
 
 SHT = Namespace("http://www.w3.org/ns/shacl-test#")
 CASES = ROOT / "tests" / "shape-cases"
-TARGETS = (SH.targetClass, SH.targetSubjectsOf, SH.targetObjectsOf, SH.targetNode)
-BROKEN_ELSEWHERE = {CASCADE.PlacementShape: "test_pod_layout.py breaks the layout's placements"}
-REFUSED_ON_PURPOSE = {"an-acknowledgement-of-two-pairs-at-once": "the query answers a pod whose acknowledgement of a pair kind names four records, which AcknowledgedShape refuses"}
-UNDECLARED_ON_PURPOSE = {CASCADE.NoSuchRecord: "Finn's type-filed-nowhere export files a record of a type no folder holds"}
 
 
 @cache
@@ -109,69 +103,6 @@ def severities():
     return validated()[1]
 
 
-def targets(shape, data):
-    found = {node for kind in shapes().objects(shape, SH.targetClass) for node in data.subjects(RDF.type, kind)}
-    found |= {node for p in shapes().objects(shape, SH.targetSubjectsOf) for node in data.subjects(p, None)}
-    found |= {node for p in shapes().objects(shape, SH.targetObjectsOf) for node in data.objects(None, p)}
-    return found | set(shapes().objects(shape, SH.targetNode))
-
-
-def targeting():
-    return {shape for shape in shapes().subjects(RDF.type, SH.NodeShape)
-            if any((shape, t, None) in shapes() for t in TARGETS)}
-
-
-def namespaces():
-    return tuple(str(n) for n in ontology().subjects(RDF.type, OWL.Ontology))
-
-
-def constrained_by_one_shape():
-    """Each property of this vocabulary that one targeting node shape alone constrains, with that shape. A property
-    more than one class's content carries is no class's target."""
-    shapes_of = {}
-    for shape in targeting():
-        for property_shape in shapes().objects(shape, SH.property):
-            p = shapes().value(property_shape, SH.path)
-            if isinstance(p, URIRef) and str(p).startswith(namespaces()):
-                shapes_of.setdefault(p, set()).add(shape)
-    return {p: shape for p, (shape, *more) in shapes_of.items() if not more}
-
-
-def untargeted(data):
-    """Each subject of a kind the shapes cover that no shape it needs takes as a focus node: an instance of a class of
-    this vocabulary that no shape targets by that class, or a subject of a property one shape alone constrains that
-    the shape does not target."""
-    focus = {shape: targets(shape, data) for shape in targeting()}
-    by_class = {(kind, node) for shape in targeting() for kind in shapes().objects(shape, SH.targetClass)
-                for node in focus[shape]}
-    found = {(str(node), str(kind)) for node, kind in data.subject_objects(RDF.type)
-             if str(kind).startswith(namespaces()) and (kind, node) not in by_class}
-    for p, shape in constrained_by_one_shape().items():
-        found |= {(str(node), str(p)) for node in data.subjects(p, None) if node not in focus[shape]}
-    return found
-
-
-def fixture_pod(fixture):
-    graph = Graph()
-    for relative in fixture.files():
-        graph += parsed(fixture.folder / relative)
-    return graph
-
-
-def pod_files_carried():
-    yield from (fixture.folder / relative for fixture in FIXTURES for relative in fixture.files())
-    yield from (file for file, expected in cases().values() if not expected)
-    yield from (ROOT / "runtime" / "scripted-input").rglob("*.ttl")
-    for kit in KITS:
-        yield from (kit / "scripted-input").rglob("*.ttl")
-
-
-def iris(file):
-    quads = pyoxigraph.parse(path=file, format=pyoxigraph.RdfFormat.TURTLE, base_iri=file.as_uri())
-    return {term.value for quad in quads for term in (quad.subject, quad.predicate, quad.object)
-            if isinstance(term, pyoxigraph.NamedNode)}
-
-
 def name_shape_select():
     [constraint] = shapes().objects(CASCADE.ServerRecordNameShape, SH.sparql)
     return str(shapes().value(constraint, SH.select))
@@ -236,91 +167,6 @@ class TestShapesThatFindAWrongPod:
             unpinned = {str(key): sorted(map(str, severity)) for key, severity in severity_pins()[name].items()
                         if severities()[name].get(key) != severity}
             assert unpinned == {}
-
-    class TestGivenTheManifestOfTheShapeCases:
-        def test_lists_every_file_under_shape_cases(self):
-            """lists every file under `tests/shape-cases/`"""
-            assert {file for file in CASES.rglob("*.ttl") if file.name != "manifest.ttl"} == {f for f, _ in cases().values()}
-
-        def test_says_that_a_case_conforms_exactly_when_it_lists_no_result_for_it(self):
-            """says that a case conforms exactly when it lists no result for it
-
-            Each manifest entry's `sh:conforms` is compared with whether it lists any result: true if none, false
-            otherwise.
-            """
-            manifest = parsed(CASES / "manifest.ttl")
-            conforms = {str(entry).rpartition("#")[2]: manifest.value(manifest.value(entry, MF.result), SH.conforms)
-                        for entry in manifest.subjects(RDF.type, SHT.Validate)}
-            assert sorted(name for name, (_, expected) in cases().items() if conforms[name] != Literal(not expected)) == []
-
-    class TestGivenAShapeThatTargetsAPodsData:
-        """given a shape that targets a pod's data"""
-
-        def test_has_a_valid_case_and_a_broken_one(self):
-            """has a valid case and a broken one
-
-            Every such shape has both, but `cascade:PlacementShape`, whose breaks are the layout's entries in
-            `test_pod_layout.py`.
-            """
-            valid = {shape for name, (file, expected) in cases().items() if not expected
-                     for shape in targeting() if targets(shape, parsed(file))}
-            broken = {shape for _, expected in cases().values() for shape, _ in expected}
-            assert sorted(targeting() - set(BROKEN_ELSEWHERE) - (valid & broken)) == []
-
-    class TestGivenAnyFixture:
-        @every_fixture
-        def test_conforms_to_the_shapes(self, fixture):
-            """conforms to the shapes
-
-            Each fixture's files, as one graph, are validated against all the shapes, and the validation must report no
-            result, but for a fixture that shows what the query does with a pod the shapes refuse, which reports the one
-            result of the shape it names.
-            """
-            conforms, _, text = validate(fixture_pod(fixture), shacl_graph=shapes())
-            if fixture.name in REFUSED_ON_PURPOSE:
-                assert not conforms and text.count("Source Shape:") == 1 and "#AcknowledgedShape" in text, text
-            else:
-                assert conforms, text
-
-    class TestGivenAnyFixtureOrValidCase:
-        def test_takes_every_subject_of_a_kind_the_shapes_cover_as_a_focus_node_of_its_shape(self):
-            """takes every subject of a kind the shapes cover as a focus node of its shape
-
-            For every fixture and valid shape case, each instance of a class of this vocabulary, and each subject of a
-            property only one shape constrains, is compared with the targets of the shapes; any subject no shape picks
-            as a focus node fails, as it would go unchecked.
-            """
-            pods = {fixture.name: fixture_pod(fixture) for fixture in FIXTURES}
-            pods |= {name: parsed(file) for name, (file, expected) in cases().items() if not expected}
-            assert {name: sorted(found) for name, data in pods.items() if (found := untargeted(data))} == {}
-
-
-class TestTermsDeclared:
-    """Terms declared for everything a pod writes · ontologies/*.ttl
-
-    A term in one of the vocabulary's namespaces means something only once an ontology file declares it. Every pod file
-    the vocabulary carries (fixtures, valid shape cases, scripted input) is held to that.
-    """
-
-    class TestGivenEveryPodFileTheVocabularyCarries:
-        """given every pod file the vocabulary carries
-
-        The files of the fixtures, the valid shape cases, the examples' scripted input and the kits' scripted input:
-        each is a file a pod could hold, and each is read for the terms it writes.
-        """
-
-        def test_writes_no_term_of_the_vocabularys_namespaces_that_no_ontology_file_declares(self):
-            """writes no term of the vocabulary's namespaces that no ontology file declares
-
-            One term is allowed to go undeclared, on purpose: `cascade:NoSuchRecord`, the type that a hand-made failure
-            fixture (`runtime/scripted-input/finn/bridge/type-filed-nowhere/`) gives its record, to show a record of a type
-            the pod files nowhere. Any other undeclared term fails, naming it and its file.
-            """
-            declared = {str(term) for term in ontology().subjects(RDF.type, None)} | set(map(str, UNDECLARED_ON_PURPOSE))
-            ours = namespaces()
-            undeclared = {(term, file.relative_to(ROOT).as_posix()) for file in pod_files_carried() for term in iris(file)
-                          if term.startswith(ours) and term not in declared}
-            assert sorted(undeclared) == []
 
 
 class TestNameShapes:

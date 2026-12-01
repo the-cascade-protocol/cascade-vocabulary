@@ -4,7 +4,7 @@ lens's derived state, the files a query writes, each view naming its entries as 
 layout. A .trig file holds table versions' rows, each in the graph its version names, as the matcher reads them (M13)."""
 
 from dataclasses import dataclass
-from functools import cache, cached_property
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -12,27 +12,14 @@ from rdflib import Graph, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from contract import LAYOUT, PROV, CASCADE, QUERIES, ROOT, derivations, named, query, questions, written
-from engines import ENGINES, Store, parsed
+from engines import ENGINES, parsed
 from naming import query_fingerprint
 
 ADDRESS = "https://pod.example/"
 DERIVED = "urn:cascade:derived:"
 ENTRY = "urn:cascade:entry:"
-KEPT = "membersJoinedByCurrentTableVersion"
 LAYOUT_GRAPH = "urn:cascade:pod-layout"
 MF_MANIFEST = URIRef("http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#Manifest")
-
-
-@dataclass(frozen=True)
-class Build:
-    store: Store
-    added_by_step: dict
-    answers: dict
-    files: dict
-
-    @cached_property
-    def derived(self):
-        return set().union(*self.added_by_step.values())
 
 
 @dataclass(frozen=True)
@@ -66,10 +53,10 @@ class Fixture:
                 store.load(self.folder / path, ADDRESS + path)
         for path in sorted(self.folder.glob("*.trig")):
             store.load_graphs(path, ADDRESS + path.name)
-        added, answers = derive(store, lens)
-        files = write(store)
+        derive(store, lens)
+        write(store)
         store.add(layout(), LAYOUT_GRAPH)
-        return Build(store, added, answers, files)
+        return store
 
 
 @cache
@@ -85,20 +72,20 @@ def layout():
 
 def derive(store, lens):
     """Runs each derivation and the lens in turn, the matcher judgments M7 keeps across table versions just before the
-    lens, adding its triples to the store and then all of them as the lens's graph, and returns the triples each added
-    by its path, and the whole answer each gave as it ran."""
-    held, added, answers = store.triples(), {}, {}
+    lens, adding its triples to the store and then all of them as the lens's graph."""
+    held = store.triples()
+    derived = set()
     for relative in derivations(lens):
         if relative == named("lenses")[lens]:
-            added[KEPT] = kept(store) - held
-            store.add(added[KEPT])
-            held |= added[KEPT]
-        answers[relative] = store.construct(query(relative))
-        added[relative] = answers[relative] - held
-        store.add(added[relative])
-        held |= added[relative]
-    store.add(set().union(*added.values()), DERIVED + lens)
-    return added, answers
+            added = kept(store) - held
+            store.add(added)
+            held |= added
+            derived |= added
+        added = store.construct(query(relative)) - held
+        store.add(added)
+        held |= added
+        derived |= added
+    store.add(derived, DERIVED + lens)
 
 
 STALE_MATCHER_JUDGMENTS = """
@@ -143,8 +130,7 @@ def kept(store):
 
 
 def write(store):
-    """Adds each file a query writes as its own graph, the views first so the others can read them, and returns their
-    triples by path. Each is marked a cascade:View, built with the current reference versions. A view is written only when
+    """Adds each file a query writes as its own graph, the views first so the others can read them. Each is marked a cascade:View, built with the current reference versions. A view is written only when
     the layout marks it written always or the pod holds a record of its class."""
     current = [row["version"] for row in store.select(query(questions()["pod/Which reference versions are current"]))]
     marked = lambda path, triples: triples | {(URIRef(ADDRESS + path), RDF.type, CASCADE.View)} | {
@@ -155,13 +141,10 @@ def write(store):
             others[path] = by
         elif always or store.ask(f"ASK {{ ?record a <{kind}> }}"):
             views[path] = store.construct(query(by))
-    files = {path: marked(path, triples) for path, triples in resolved(views).items()}
-    for path, triples in sorted(files.items()):
-        store.add(triples, ADDRESS + path)
+    for path, triples in sorted(resolved(views).items()):
+        store.add(marked(path, triples), ADDRESS + path)
     for path, by in sorted(others.items()):
-        files[path] = marked(path, store.construct(query(by)))
-        store.add(files[path], ADDRESS + path)
-    return files
+        store.add(marked(path, store.construct(query(by))), ADDRESS + path)
 
 
 def resolved(views):
@@ -188,9 +171,6 @@ def on_its_worker(fixture, *values, id, marks=(), says=None, part=None):
     group = fixture.name if part is None else f"{fixture.name}/{part}"
     return pytest.param(fixture, *values, id=id,
                         marks=[pytest.mark.xdist_group(group), pytest.mark.says(says or fixture.comment), *marks])
-
-
-every_fixture = pytest.mark.parametrize("fixture", [on_its_worker(fixture, id=fixture.name) for fixture in FIXTURES])
 
 
 @cache
