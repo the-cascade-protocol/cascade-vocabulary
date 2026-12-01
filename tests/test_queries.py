@@ -421,13 +421,13 @@ class TestDerivationOrder:
             """reads, in no derivation, a term a later one writes
 
             Takes the derivations a lens runs, in order, then the views; one that reads a term (a class or a property)
-            which a later derivation or a view writes fails, so the order never needs a second pass and a derivation
-            gives the same answer with the views in the pod.
+            which a later derivation writes, or a view writes and does not copy from what it reads, fails, so the order
+            never needs a second pass and a derivation gives the same answer with the views in the pod.
             """
             steps = contract.derivations(lens)
-            found = {(step, later, str(term)) for i, step in enumerate(steps)
-                     for later in steps[i + 1:] + sorted(contract.named("views").values())
-                     for term in reads(step) & writes(later)}
+            views = sorted(contract.named("views").values())
+            found = {(step, later, str(term)) for i, step in enumerate(steps) for later in steps[i + 1:] + views
+                     for term in reads(step) & (writes(later) - (reads(later) if later in views else set()))}
             assert found == set()
 
         @pytest.mark.parametrize("lens", sorted(contract.named("lenses")))
