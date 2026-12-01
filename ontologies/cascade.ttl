@@ -2650,7 +2650,7 @@ cascade:Judgment a owl:Class ;
 
 cascade:verdict a owl:ObjectProperty ;
     rdfs:label "verdict"@en ;
-    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed and cascade:Declined. A retraction is an activity, not a judgment, and gives none."@en ;
+    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking and cascade:NotSureIfTaking. A retraction is an activity, not a judgment, and gives none."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:Same a owl:NamedIndividual ;
@@ -2702,6 +2702,21 @@ cascade:Agreed a owl:NamedIndividual ;
 cascade:Declined a owl:NamedIndividual ;
     rdfs:label "declined"@en ;
     rdfs:comment "A response: the judgment's author says each member, a claim, is not right. Not cascade:Erroneous: nothing is left out of any view for it, and the claim stays beside the response."@en .
+
+cascade:Taking a owl:NamedIndividual ;
+    rdfs:label "taking"@en ;
+    rdfs:comment "An answer about medicines: the judgment's author says the medicine each member, a medication record, records is being taken, as of the time the judgment was made. The next answer for the same records replaces it (dct:replaces) and both are kept. It is a person's answer about the records of others, never a medication record of its own. FHIR R5's medication-statement-adherence code taking."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/codesystem-medication-statement-adherence.html#medication-statement-adherence-taking> .
+
+cascade:StoppedTaking a owl:NamedIndividual ;
+    rdfs:label "stopped taking"@en ;
+    rdfs:comment "An answer about medicines: the judgment's author says the medicine each member, a medication record, records is no longer being taken, as of the time the judgment was made. FHIR R5's medication-statement-adherence code stopped."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/codesystem-medication-statement-adherence.html#medication-statement-adherence-stopped> .
+
+cascade:NotSureIfTaking a owl:NamedIndividual ;
+    rdfs:label "not sure if taking"@en ;
+    rdfs:comment "An answer about medicines: the judgment's author does not know whether the medicine each member, a medication record, records is being taken, as of the time the judgment was made. FHIR R5's medication-statement-adherence code unknown."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/codesystem-medication-statement-adherence.html#medication-statement-adherence-unknown> .
 
 cascade:About a owl:NamedIndividual ;
     rdfs:label "about"@en ;

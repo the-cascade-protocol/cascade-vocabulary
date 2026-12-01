@@ -2474,8 +2474,9 @@ cascade:JudgmentShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:in ( cascade:Same cascade:Different cascade:Erroneous cascade:About cascade:NotAbout cascade:Before
-                cascade:Acknowledged cascade:ClockDiscounted cascade:Agreed cascade:Declined ) ;
-        sh:message "A judgment gives one verdict: cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed or cascade:Declined. A retraction is no judgment but an activity."@en ;
+                cascade:Acknowledged cascade:ClockDiscounted cascade:Agreed cascade:Declined cascade:Taking cascade:StoppedTaking
+                cascade:NotSureIfTaking ) ;
+        sh:message "A judgment gives one verdict: cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking. A retraction is no judgment but an activity."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path prov:hadMember ;
@@ -2707,6 +2708,15 @@ cascade:ResponseVerdictShape a sh:NodeShape ;
         [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:node cascade:KeptThingShape ] ]
     ) ;
     sh:message "An Agreed or a Declined names the claims it answers, records, never a row of a view, a revision, a version, a judgment or an assertion."@en ;
+    sh:severity sh:Violation .
+
+cascade:AdherenceVerdictShape a sh:NodeShape ;
+    sh:targetClass cascade:Judgment ;
+    sh:or (
+        [ sh:not [ sh:path cascade:verdict ; sh:minCount 1 ; sh:in ( cascade:Taking cascade:StoppedTaking cascade:NotSureIfTaking ) ] ]
+        [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:class cascade:PrescribedOrReportedMedication ; sh:node cascade:KeptThingShape ] ]
+    ) ;
+    sh:message "A Taking, a StoppedTaking or a NotSureIfTaking is about medication records, each named by its record, never a row of a view."@en ;
     sh:severity sh:Violation .
 
 cascade:ClockDiscountedShape a sh:NodeShape ;
