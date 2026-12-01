@@ -1303,3 +1303,22 @@
   mf:action [ sht:dataGraph <note/classifying-too.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:NoteShape ] ] .
+
+<#judgment-response/agrees-with-a-judgment> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-response/agrees-with-a-judgment.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-response/two-recorders> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-response/two-recorders.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PersonJudgmentShape ] ] .
+
+<#judgment-link/from-member-not-a-member> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-link/from-member-not-a-member.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:FromMemberShape ] ] .
+
+<#note/bare-annotation> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/bare-annotation.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoteShape ] ] .

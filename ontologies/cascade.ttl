@@ -2721,7 +2721,7 @@ cascade:observationTimeDiscountedBy a owl:ObjectProperty ;
 
 cascade:Agreed a owl:NamedIndividual ;
     rdfs:label "agreed"@en ;
-    rdfs:comment "A response: the judgment's author says each member, a claim, is right. Nothing changes in any view: a question that wants only what a person made or agreed to reads it."@en .
+    rdfs:comment "A response: the judgment's author says each member, a claim, is right. Nothing changes in any view."@en .
 
 cascade:Declined a owl:NamedIndividual ;
     rdfs:label "declined"@en ;
