@@ -39,8 +39,8 @@ WHERE {
           IF(?kind = cascade:ConnectToServer, "Connect to a server",
           IF(?kind = cascade:SyncFromAnotherWriter, "Sync from another writer",
           IF(?kind = cascade:RuleListVersionMigration, "Rule list version migration",
-          IF(COALESCE(?adapter, "") = "fhir-r4", "FHIR import",
-          IF(COALESCE(?adapter, "") = "ccda", "C-CDA import", "Document import")))))))) AS ?channel) }
+          IF(COALESCE(STR(?adapter), "") = "fhir-r4", "FHIR import",
+          IF(COALESCE(STR(?adapter), "") = "ccda", "C-CDA import", "Document import")))))))) AS ?channel) }
   UNION
   { ?act a cascade:Judgment ; prov:generatedAtTime ?started ; prov:wasAttributedTo ?saidBy .
     OPTIONAL { { ?saidBy rdfs:label ?saidByName FILTER NOT EXISTS { ?saidBy a cascade:Subject } }
