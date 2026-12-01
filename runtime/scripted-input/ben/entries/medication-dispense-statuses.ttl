@@ -4,7 +4,7 @@
 
 <urn:uuid:5b0e3f6a-2c4d-4e8f-9a1b-7c3d5e9f1a24> a prov:Activity ;
   rdfs:label "entered in the Cascade app" ;
-  prov:qualifiedAssociation [ prov:agent <https://pod.example/profile/card.ttl#me> ; prov:hadRole cascade:PatientRole ] .
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ; prov:hadRole cascade:PatientRole ] .
 <urn:cascade:output-0> a <https://ns.cascadeprotocol.org/cascade#MedicationDispense> .
 <urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
   <https://ns.cascadeprotocol.org/cascade#drugName> "dispense: completed" ;

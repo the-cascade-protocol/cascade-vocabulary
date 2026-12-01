@@ -6,10 +6,10 @@
 <urn:uuid:6f23d33f-20f7-46e0-8d56-54bbdba2b369> a prov:Activity ;
     prov:invalidated <urn:uuid:cfaa93ae-1a6f-4ff7-96d6-a1c9e0ea3680> ;
     dct:description "my clinician says bronchitis and asthma are different"@en ;
-    prov:wasAssociatedWith <https://pod.alex-rivera.example/profile/card.ttl#me> ;
+    prov:wasAssociatedWith <urn:uuid:5d0c8f3e-2b71-4c9a-8e44-7a1f0b9c3d26> ;
     prov:qualifiedAssociation [ a prov:Association ;
-        prov:agent <https://pod.alex-rivera.example/profile/card.ttl#me> ;
+        prov:agent <urn:uuid:5d0c8f3e-2b71-4c9a-8e44-7a1f0b9c3d26> ;
         prov:hadRole cascade:PatientRole ] ;
     prov:startedAtTime "2027-04-02T20:00:00Z"^^xsd:dateTime .
 
-<https://pod.alex-rivera.example/profile/card.ttl#me> a prov:Person .
+<urn:uuid:5d0c8f3e-2b71-4c9a-8e44-7a1f0b9c3d26> a prov:Person .

@@ -125,7 +125,7 @@ WHERE {
       { SELECT ?who (MIN(?name) AS ?machine)
         WHERE {
           { SELECT DISTINCT ?who WHERE { ?judgment a cascade:Judgment ; prov:wasAttributedTo ?who } }
-          OPTIONAL { ?who rdfs:label ?name }
+          OPTIONAL { ?who rdfs:label ?name FILTER NOT EXISTS { ?who a cascade:Subject } }
         }
         GROUP BY ?who }
       ?thing a cascade:Judgment ; prov:wasAttributedTo ?who .
@@ -146,7 +146,7 @@ WHERE {
       ?thing a prov:Activity ; prov:invalidated ?retracted .
       FILTER NOT EXISTS { ?thing rdfs:label [] }
       OPTIONAL { ?thing prov:wasAssociatedWith ?who
-                 OPTIONAL { ?who rdfs:label ?named }
+                 OPTIONAL { ?who rdfs:label ?named FILTER NOT EXISTS { ?who a cascade:Subject } }
                  OPTIONAL { ?thing prov:qualifiedAssociation [ prov:agent ?who ; prov:hadRole ?role ] } }
       OPTIONAL { ?thing prov:startedAtTime ?t }
       OPTIONAL { ?retracted cascade:assertedJudgment?/cascade:verdict ?retractedVerdict }

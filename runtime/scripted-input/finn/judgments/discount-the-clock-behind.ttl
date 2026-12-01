@@ -5,10 +5,10 @@
 <urn:uuid:4ea88800-ba86-469c-82e6-885bb7e9a86f> a cascade:Judgment ;
   cascade:verdict cascade:ClockDiscounted ;
   prov:hadMember <urn:cascade:act-of-step:hospital-pull-on-a-clock-behind> ;
-  prov:wasAttributedTo <https://pod.example/profile/card.ttl#me> ;
+  prov:wasAttributedTo <urn:uuid:a5e8c1d3-2f47-4b9a-8e60-1c3d5f7a9b24> ;
   prov:wasGeneratedBy [ prov:qualifiedAssociation [
-      prov:agent <https://pod.example/profile/card.ttl#me> ;
+      prov:agent <urn:uuid:a5e8c1d3-2f47-4b9a-8e60-1c3d5f7a9b24> ;
       prov:hadRole cascade:PatientRole ] ] ;
   prov:generatedAtTime "2026-06-11T12:00:00Z"^^xsd:dateTime .
 
-<https://pod.example/profile/card.ttl#me> a prov:Person .
+<urn:uuid:a5e8c1d3-2f47-4b9a-8e60-1c3d5f7a9b24> a prov:Person .

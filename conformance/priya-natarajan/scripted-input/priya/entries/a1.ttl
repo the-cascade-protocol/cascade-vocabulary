@@ -5,7 +5,7 @@
 <urn:uuid:2395a875-79a6-4324-ab55-43680a9d8e5e>
   a prov:Activity ;
   rdfs:label "entered by Priya in the Cascade app" ;
-  prov:qualifiedAssociation [ prov:agent <https://pod.priya-natarajan.example/profile/card.ttl#me> ; prov:hadRole cascade:PatientRole ] .
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:1df86788-b7f6-4417-87bc-5e36cd211759> ; prov:hadRole cascade:PatientRole ] .
 
 <urn:cascade:output-0>
   a cascade:PrescribedOrReportedMedication .

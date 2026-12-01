@@ -256,7 +256,7 @@ names, when the door stops waiting (for an MCP door, an elicitation the client a
 answers). The door asks exactly once for each proposal it is given, so a repeated proposal is asked again. A door that
 does not ask fails the step, as does one that writes without a yes. On a yes the door writes it at the step's time, as
 Y3 says, naming the session, the judgment or the retraction by a new random UUID; on any other answer the step writes
-nothing. The person who said yes is the pod's owner, named as the owner's profile names them (A13). The door writes
+nothing. The person who said yes is the pod's subject, named by the subject's IRI (A13). The door writes
 that person's `prov:Person` type in the act's own file, and writes no `prov:wasAssociatedWith` from the act to the
 model, so a retraction is `prov:wasAssociatedWith` the person alone.
 

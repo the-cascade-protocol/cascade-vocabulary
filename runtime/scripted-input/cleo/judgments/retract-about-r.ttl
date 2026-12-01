@@ -7,7 +7,7 @@
 
 <urn:uuid:f2b6d9a4-7e3c-4815-b9d7-5a8e2c6f1d43> a prov:Activity ;
   prov:invalidated <urn:uuid:b8d3f1a7-2c69-4e5b-9f14-3a7e6d2c8b91> ;
-  prov:wasAssociatedWith <https://pod.example/profile/card.ttl#me> ;
+  prov:wasAssociatedWith <urn:uuid:e3b7a9c2-4d16-4f85-9a3e-7c1b5d9f2e48> ;
   prov:startedAtTime "2026-03-04T12:00:00Z"^^xsd:dateTime .
 
-<https://pod.example/profile/card.ttl#me> a prov:Person .
+<urn:uuid:e3b7a9c2-4d16-4f85-9a3e-7c1b5d9f2e48> a prov:Person .

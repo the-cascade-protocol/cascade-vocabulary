@@ -371,7 +371,8 @@ INSERT INTO label_attributed_names (agent)
 SELECT DISTINCT o FROM quad WHERE p = (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#wasAttributedTo>');
 UPDATE label_attributed_names SET name = (
   SELECT min(mn.lex) FROM label_terms k CROSS JOIN quad ml CROSS JOIN term mn ON mn.id = ml.o
-  WHERE ml.s = label_attributed_names.agent AND ml.p = k.label AND ml.g IS NOT k.file);
+  WHERE ml.s = label_attributed_names.agent AND ml.p = k.label AND ml.g IS NOT k.file
+    AND NOT EXISTS (SELECT 1 FROM quad st WHERE st.s = ml.s AND st.p = k.type AND st.o = k.subject));
 
 -- a judgment
 INSERT OR IGNORE INTO label_named
@@ -423,6 +424,7 @@ SELECT thing, label FROM (
   CROSS JOIN quad ty ON ty.s = iv.activity AND ty.p = k.type AND ty.o = k.activity
   LEFT JOIN quad wa ON wa.s = iv.activity AND wa.p = k.associated_with
   LEFT JOIN quad nl ON nl.s = wa.o AND nl.p = k.label AND nl.g IS NOT k.file
+    AND NOT EXISTS (SELECT 1 FROM quad st WHERE st.s = wa.o AND st.p = k.type AND st.o = k.subject)
   LEFT JOIN term nm ON nm.id = nl.o
   LEFT JOIN quad qa ON qa.s = iv.activity AND qa.p = k.association
   LEFT JOIN quad qg ON qg.s = qa.o AND qg.p = k.agent AND qg.o = wa.o

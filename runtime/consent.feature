@@ -100,8 +100,8 @@ Feature: Consent tiers
         }
         """
       Then it answers:
-        | record             | started                              | person                                    | proposedByAModel |
-        | condition "Asthma" | "2026-01-02T09:00:00Z"^^xsd:dateTime | <https://pod.example/profile/card.ttl#me> | true             |
+        | record             | started                              | person | proposedByAModel |
+        | condition "Asthma" | "2026-01-02T09:00:00Z"^^xsd:dateTime | Ada    | true             |
 
     Example: a judgment a model proposed is the person's and names the model, and one the person made names none
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -127,11 +127,11 @@ Feature: Consent tiers
         }
         """
       Then it answers:
-        | member              | author                                    | at                                   | proposedByAModel |
-        | allergy "Latex"     | <https://pod.example/profile/card.ttl#me> | "2026-01-03T09:00:00Z"^^xsd:dateTime | false            |
-        | allergy "Mango"     | <https://pod.example/profile/card.ttl#me> | "2026-01-03T09:00:00Z"^^xsd:dateTime | false            |
-        | allergy "Peanut"    | <https://pod.example/profile/card.ttl#me> | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
-        | allergy "Shellfish" | <https://pod.example/profile/card.ttl#me> | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
+        | member              | author | at                                   | proposedByAModel |
+        | allergy "Latex"     | Ada    | "2026-01-03T09:00:00Z"^^xsd:dateTime | false            |
+        | allergy "Mango"     | Ada    | "2026-01-03T09:00:00Z"^^xsd:dateTime | false            |
+        | allergy "Peanut"    | Ada    | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
+        | allergy "Shellfish" | Ada    | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
 
     Example: a retraction a model proposed names, on itself, the model and the person who said yes
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -155,5 +155,5 @@ Feature: Consent tiers
         }
         """
       Then it answers:
-        | retracted                                       | person                                    | at                                   | proposedByAModel |
-        | <urn:uuid:5e068021-5ff8-4580-8246-4f28453ace64> | <https://pod.example/profile/card.ttl#me> | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
+        | retracted                                       | person | at                                   | proposedByAModel |
+        | <urn:uuid:5e068021-5ff8-4580-8246-4f28453ace64> | Ada    | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |

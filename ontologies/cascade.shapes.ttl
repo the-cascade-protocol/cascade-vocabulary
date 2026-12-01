@@ -2543,8 +2543,7 @@ cascade:AboutShape a sh:NodeShape ;
         sh:path cascade:subject ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:disjoint prov:wasAttributedTo ;
-        sh:message "An About or a NotAbout judgment names exactly one subject, which is never its author."@en ;
+        sh:message "An About or a NotAbout judgment names exactly one subject."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:basis ;

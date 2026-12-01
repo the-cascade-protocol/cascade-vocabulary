@@ -366,7 +366,9 @@ Feature: Arrivals
   Rule: A13. The pod's creation writes the subject as a cascade:Subject
     With it, the owner's profile, saying only who the owner is, where the pod's root is and where the preferences file
     is, and the preferences file, saying only that it is one and where the owner's type index is. The build writes the
-    type index, from the views it writes (A15).
+    type index, from the views it writes (A15). The subject acts in the pod under the subject's IRI, which the file of
+    each act they take types prov:Person; the profile's person is the Solid identity the pod is found by, and no act's
+    agent.
 
     Example: the pod's creation files its subject
       Given a new pod for Ben on 2026-02-01 at 08:00

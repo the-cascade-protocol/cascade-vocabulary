@@ -5,10 +5,10 @@
 <urn:uuid:a123009d-132f-4911-879a-be647d6b5b4b> a cascade:Judgment ;
     cascade:verdict cascade:Same ;
     prov:hadMember <urn:uuid:cbffb586-ef65-8014-b074-74f1e191c429> , <urn:uuid:e353fb02-d4bd-819b-b7cd-7ab635c3633e> ;
-    prov:wasAttributedTo <https://pod.example/profile/card.ttl#me> ;
+    prov:wasAttributedTo <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [
-        prov:agent <https://pod.example/profile/card.ttl#me> ;
+        prov:agent <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ;
         prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-09-04T09:00:00Z"^^xsd:dateTime .
 
-<https://pod.example/profile/card.ttl#me> a prov:Person .
+<urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> a prov:Person .

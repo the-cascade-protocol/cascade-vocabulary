@@ -7,10 +7,10 @@
     prov:hadMember <urn:uuid:69961a65-6383-84b7-96f1-0a88fb755c9c> ,
                    <urn:uuid:0f282f2d-4ceb-897a-bdb8-750d6e25db2d> ,
                    <urn:uuid:58e34d36-550a-882e-b43a-9225dbdce037> ;
-    prov:wasAttributedTo <https://pod.alex-rivera.example/profile/card.ttl#me> ;
+    prov:wasAttributedTo <urn:uuid:5d0c8f3e-2b71-4c9a-8e44-7a1f0b9c3d26> ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [
-        prov:agent <https://pod.alex-rivera.example/profile/card.ttl#me> ;
+        prov:agent <urn:uuid:5d0c8f3e-2b71-4c9a-8e44-7a1f0b9c3d26> ;
         prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2027-04-02T20:00:00Z"^^xsd:dateTime .
 
-<https://pod.alex-rivera.example/profile/card.ttl#me> a prov:Person .
+<urn:uuid:5d0c8f3e-2b71-4c9a-8e44-7a1f0b9c3d26> a prov:Person .

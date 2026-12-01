@@ -7,10 +7,10 @@
   prov:hadMember <urn:cascade:revision-setting:ni:///sha-256;d_pMibc0ED454HtBEFnmnzYooyTeQoT6x0qyCzyjHgc> ,
                  <urn:cascade:revision-setting:ni:///sha-256;pZwniqxsmezwxoW4B9sX2hU-Y68o-dbvN49d85yHgVQ> ;
   cascade:earlierMember <urn:cascade:revision-setting:ni:///sha-256;d_pMibc0ED454HtBEFnmnzYooyTeQoT6x0qyCzyjHgc> ;
-  prov:wasAttributedTo <https://pod.example/profile/card.ttl#me> ;
+  prov:wasAttributedTo <urn:uuid:1b4e6a52-8c3f-4d71-9e0a-5f2c7d8b9a10> ;
   prov:wasGeneratedBy [ prov:qualifiedAssociation [
-      prov:agent <https://pod.example/profile/card.ttl#me> ;
+      prov:agent <urn:uuid:1b4e6a52-8c3f-4d71-9e0a-5f2c7d8b9a10> ;
       prov:hadRole cascade:PatientRole ] ] ;
   prov:generatedAtTime "2026-01-11T09:00:00Z"^^xsd:dateTime .
 
-<https://pod.example/profile/card.ttl#me> a prov:Person .
+<urn:uuid:1b4e6a52-8c3f-4d71-9e0a-5f2c7d8b9a10> a prov:Person .
