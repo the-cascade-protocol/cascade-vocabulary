@@ -1195,3 +1195,17 @@
   mf:action [ sht:dataGraph <judgment-response/names-a-revision.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:ResponseVerdictShape ] ] .
+
+<#judgment-adherence/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-adherence/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-adherence/of-a-condition> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-adherence/of-a-condition.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AdherenceVerdictShape ] ] .
+
+<#judgment-adherence/of-a-row> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-adherence/of-a-row.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AdherenceVerdictShape ] ] .
