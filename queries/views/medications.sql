@@ -397,6 +397,12 @@ INSERT INTO medication_filled (entry)
     CROSS JOIN quad ag ON ag.o = scope.term AND ag.p = k.agent
     CROSS JOIN quad a ON a.o = ag.s AND a.p = k.association
     CROSS JOIN quad g ON g.o = a.s AND g.p = k.generated_by
+    CROSS JOIN quad cr ON cr.o = g.s AND cr.p = k.current_revision
+    CROSS JOIN quad e ON e.s = cr.s AND e.p = k.in_entry
+  UNION SELECT e.o FROM medication_terms k CROSS JOIN scope
+    CROSS JOIN quad ag ON ag.o = scope.term AND ag.p = k.agent
+    CROSS JOIN quad a ON a.o = ag.s AND a.p = k.association
+    CROSS JOIN quad g ON g.o = a.s AND g.p = k.generated_by
     CROSS JOIN quad d ON d.o = g.s AND d.p = k.derived_from
     CROSS JOIN quad cr ON cr.o = d.s AND cr.p = k.current_revision
     CROSS JOIN quad e ON e.s = cr.s AND e.p = k.in_entry
@@ -660,14 +666,57 @@ WITH
         THEN length(t.lang) + 1 WHEN t.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0
         ELSE length(t.datatype) + 4 END) END,
       came.hospitals, came.hospitals_shown
-    FROM came LEFT JOIN term d ON d.id = came.document LEFT JOIN term t ON t.id = came.retrieved)
+    FROM came LEFT JOIN term d ON d.id = came.document LEFT JOIN term t ON t.id = came.retrieved),
+  ids (enterer, patient, related_person, version, type, subject) AS (
+    SELECT (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#EntererRole>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#PatientRole>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#RelatedPersonRole>'),
+      (SELECT id FROM term WHERE nt = '<http://purl.org/pav/version>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>')),
+  said (record, recorded, name, name_shown, version, version_shown, related, patient) AS (
+    SELECT DISTINCT records.record, r.o = ids.enterer,
+      coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END),
+      coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END,
+        substr(nm.nt, 2, length(nm.nt) - 2 - coalesce(length(nm.lang) + 1, 0)), CASE WHEN agt.kind = 2 THEN agt.lex END),
+      v.lex, substr(v.nt, 2, length(v.nt) - 2 - coalesce(length(v.lang) + 1, 0)),
+      cap.o = ids.related_person, cap.o = ids.patient
+    FROM records CROSS JOIN medication_terms k CROSS JOIN ids
+    JOIN quad cr ON cr.s = records.record AND cr.p = k.current_revision
+    JOIN quad gb ON gb.s = cr.o AND gb.p = k.generated_by
+    JOIN quad a ON a.s = gb.o AND a.p = k.association
+    JOIN quad r ON r.s = a.o AND r.p = k.had_role AND r.o IN (k.author_role, ids.enterer)
+    JOIN quad ag ON ag.s = a.o AND ag.p = k.agent
+    JOIN term agt ON agt.id = ag.o
+    LEFT JOIN quad st ON st.s = ag.o AND st.p = ids.type AND st.o = ids.subject
+    LEFT JOIN quad l ON l.s = ag.o AND l.p = k.label AND st.s IS NULL
+    LEFT JOIN quad cv ON cv.s = ag.o AND cv.p = k.current_version AND st.s IS NULL
+    LEFT JOIN quad fn ON fn.s = cv.o AND fn.p = k.foaf_name
+    LEFT JOIN term nm ON nm.id = coalesce(l.o, fn.o)
+    LEFT JOIN quad pv ON pv.s = ag.o AND pv.p = ids.version AND r.o = k.author_role
+    LEFT JOIN term v ON v.id = pv.o AND v.datatype IN ('http://www.w3.org/2001/XMLSchema#string', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString')
+    LEFT JOIN quad cap ON cap.s = a.o AND cap.p = k.had_role AND cap.o IN (ids.patient, ids.related_person)
+      AND r.o = k.author_role
+    WHERE nm.id IS NULL OR nm.datatype IN ('http://www.w3.org/2001/XMLSchema#string', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString')),
+  parts (record, recorded, line, shown) AS (
+    SELECT DISTINCT record, recorded,
+      CASE WHEN recorded THEN ', recorded by ' || name ELSE ', asserted by ' || name || coalesce(' (version ' || version || ')', '')
+        || CASE WHEN related THEN ' as a related person' WHEN patient AND name <> 'the patient' THEN ' as the patient' ELSE '' END END,
+      CASE WHEN recorded THEN ', recorded by ' || name_shown ELSE ', asserted by ' || name_shown
+        || coalesce(' (version ' || version_shown || ')', '')
+        || CASE WHEN related THEN ' as a related person' WHEN patient AND name <> 'the patient' THEN ' as the patient' ELSE '' END END
+    FROM said WHERE name IS NOT NULL),
+  made (record, line, shown) AS (
+    SELECT record, group_concat(line, '' ORDER BY recorded, line), group_concat(shown, '' ORDER BY recorded, line)
+    FROM parts GROUP BY record)
 SELECT records.entry,
   r.lex || CASE WHEN stated.document_shown IS NULL THEN '' ELSE ' from ' || stated.document END
     || CASE WHEN stated.retrieved_shown IS NULL THEN '' ELSE ', retrieved ' || stated.retrieved END
-    || coalesce(', ' || stated.hospitals, ''),
+    || coalesce(', ' || stated.hospitals, '') || coalesce(made.line, ''),
   r.lex || coalesce(' from ' || stated.document_shown, '') || coalesce(', retrieved ' || stated.retrieved_shown, '')
-    || coalesce(', ' || stated.hospitals_shown, '')
-FROM records CROSS JOIN stated ON stated.record = records.record JOIN term r ON r.id = records.record;
+    || coalesce(', ' || stated.hospitals_shown, '') || coalesce(made.shown, '')
+FROM records CROSS JOIN stated ON stated.record = records.record JOIN term r ON r.id = records.record
+LEFT JOIN made ON made.record = records.record;
 
 -- part: triples
 SELECT s, p, o FROM medication_triples
