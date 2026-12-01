@@ -29,7 +29,36 @@ WITH
       ORDER BY n.sort_key
       LIMIT coalesce(:page_size, -1))
     ORDER BY 4
-    LIMIT coalesce(:page_size, -1))
+    LIMIT coalesce(:page_size, -1)),
+  strings (id, said) AS NOT MATERIALIZED (
+    SELECT id, CASE kind WHEN 2 THEN lex WHEN 3 THEN substr(nt, 2, length(nt) - 2 - CASE WHEN lang IS NOT NULL
+      THEN length(lang) + 1 WHEN datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0
+      ELSE length(datatype) + 4 END) END FROM term),
+  wk (invalidated, associated, started, type, subject, label) AS (
+    SELECT (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#invalidated>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#wasAssociatedWith>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#startedAtTime>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/2000/01/rdf-schema#label>')),
+  withdrawals (src, entry, line, shown) AS (
+    SELECT DISTINCT m.src, m.entry,
+      r.lex || ', withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END)
+        || coalesce(' at ' || t.lex, ''),
+      r.lex || ', withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm_said.said, CASE WHEN agt.kind = 2 THEN agt.lex END)
+        || coalesce(' at ' || t_said.said, '')
+    FROM page JOIN (SELECT 0 AS src, entry, record FROM report_member UNION ALL SELECT 1, entry, record FROM note_member) m ON m.entry = page.entry AND m.src = page.src JOIN term r ON r.id = m.record CROSS JOIN wk
+    JOIN quad iv ON iv.o = m.record AND iv.p = wk.invalidated
+    JOIN quad wa ON wa.s = iv.s AND wa.p = wk.associated
+    JOIN term agt ON agt.id = wa.o
+    LEFT JOIN quad st ON st.s = wa.o AND st.p = wk.type AND st.o = wk.subject
+    LEFT JOIN quad lb ON lb.s = wa.o AND lb.p = wk.label AND st.s IS NULL
+    LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3)
+    LEFT JOIN strings nm_said ON nm_said.id = nm.id
+    LEFT JOIN quad sa ON sa.s = iv.s AND sa.p = wk.started
+    LEFT JOIN term t ON t.id = sa.o
+    LEFT JOIN strings t_said ON t_said.id = t.id
+    WHERE (lb.o IS NULL OR nm.id IS NOT NULL) AND coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END) IS NOT NULL)
 SELECT date.nt AS date, issued.nt AS issued, kind.nt AS kind,
   (SELECT '"' || group_concat(part, '\u001F' ORDER BY grp, ord, ord2) || '"' FROM (
      SELECT 0 AS grp, t.lex AS ord, '' AS ord2, t.lex AS part
@@ -99,6 +128,7 @@ SELECT date.nt AS date, issued.nt AS issued, kind.nt AS kind,
   (SELECT '"' || group_concat(s.shown, '\u001F' ORDER BY s.line) || '"' FROM (
      SELECT line, shown FROM report_source WHERE page.src = 0 AND entry = page.entry
      UNION ALL SELECT line, shown FROM note_source WHERE page.src = 1 AND entry = page.entry) s) AS sources,
+  (SELECT '"' || group_concat(w.shown, '\u001F' ORDER BY w.line) || '"' FROM withdrawals w WHERE w.entry = page.entry AND w.src = page.src) AS withdrawn,
   page.sort_key AS page_key
 FROM page CROSS JOIN k
 CROSS JOIN quad kd ON kd.s = page.lead AND kd.p = k.record_kind CROSS JOIN term kind ON kind.id = kd.o

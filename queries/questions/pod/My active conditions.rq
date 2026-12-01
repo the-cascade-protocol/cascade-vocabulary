@@ -7,13 +7,16 @@
 # and the hospitals that wrote it and that keep it, then who asserted it, in what role, and who recorded it. A list holds its values in order, separated by U+001F, a value's own
 # parts by ", ". Its code is the code IRI the entry states, in whichever listed system,
 # the first in code point order when it states several, so that each entry is one row.
+# `withdrawn` lists, for each record of the entry a person withdrew (`prov:invalidated`), "<record>, withdrawn by <name> at <time>",
+# the name as in `sources`, in code point order, separated by U+001F: a withdrawn claim stays in every row, and an entry
+# none was withdrawn from has none.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?condition ?conditionCode ?onset ?entriesForIt (COUNT(?record) AS ?records) ?entry ?entryLabel ?sources
+SELECT ?condition ?conditionCode ?onset ?entriesForIt (COUNT(?record) AS ?records) ?entry ?entryLabel ?sources ?withdrawn
 WHERE {
   { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT ?forLine; separator=""), "\u001F$", "") AS ?forIt)
     WHERE {
@@ -82,6 +85,22 @@ WHERE {
         ORDER BY ?entry ?sourceText }
     }
     GROUP BY ?entry }
+  OPTIONAL
+  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?withdrawalText, "\u001F"); separator=""), "\u001F$", "") AS ?withdrawn)
+    WHERE {
+      { SELECT ?entry ?withdrawalText
+        WHERE {
+          ?entry cascade:entryMember ?withdrawnRecord .
+          ?withdrawal prov:invalidated ?withdrawnRecord ; prov:wasAssociatedWith ?withdrawer .
+          OPTIONAL { ?withdrawal prov:startedAtTime ?withdrawnAt }
+          OPTIONAL { { ?withdrawer rdfs:label ?withdrawerLabel FILTER NOT EXISTS { ?withdrawer a cascade:Subject } }
+                     UNION { ?withdrawer a ?withdrawerKind FILTER (?withdrawerKind = cascade:Subject) BIND ("the patient" AS ?withdrawerLabel) } }
+          BIND (CONCAT(STR(?withdrawnRecord), ", withdrawn by ", STR(COALESCE(?withdrawerLabel, IF(isIRI(?withdrawer), STR(?withdrawer), 1/0))),
+                       COALESCE(CONCAT(" at ", STR(?withdrawnAt)), "")) AS ?withdrawalText)
+        }
+        ORDER BY ?entry ?withdrawalText }
+    }
+    GROUP BY ?entry }
   ?entry a cascade:ProblemOrDiagnosis ; cascade:clinicalStatus "active" ;
          cascade:conditionName ?condition ; cascade:entryMember ?record .
   FILTER NOT EXISTS { ?entry cascade:verificationStatus "refuted" }
@@ -96,5 +115,5 @@ WHERE {
   OPTIONAL { ?entry rdfs:label ?entryLabel }
   BIND (IF(?forIt = "", ?nothing, ?forIt) AS ?entriesForIt)
 }
-GROUP BY ?entry ?condition ?conditionCode ?onset ?entriesForIt ?entryLabel ?sources
+GROUP BY ?entry ?condition ?conditionCode ?onset ?entriesForIt ?entryLabel ?sources ?withdrawn
 ORDER BY ?condition ?entry

@@ -39,7 +39,32 @@ WITH
     LEFT JOIN codes ON codes.entry = v.entry AND codes.member = v.member
     LEFT JOIN term severity ON severity.id = v.severity
     LEFT JOIN strings severity_said ON severity_said.id = v.severity
-    WHERE coalesce(texts.plain, '') <> '' OR coalesce(codes.plain, '') <> '' OR v.severity IS NOT NULL)
+    WHERE coalesce(texts.plain, '') <> '' OR coalesce(codes.plain, '') <> '' OR v.severity IS NOT NULL),
+  wk (invalidated, associated, started, type, subject, label) AS (
+    SELECT (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#invalidated>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#wasAssociatedWith>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#startedAtTime>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/2000/01/rdf-schema#label>')),
+  withdrawals ( entry, line, shown) AS (
+    SELECT DISTINCT  m.entry,
+      r.lex || ', withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END)
+        || coalesce(' at ' || t.lex, ''),
+      r.lex || ', withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm_said.said, CASE WHEN agt.kind = 2 THEN agt.lex END)
+        || coalesce(' at ' || t_said.said, '')
+    FROM page JOIN allergy_member m ON m.entry = page.entry  JOIN term r ON r.id = m.record CROSS JOIN wk
+    JOIN quad iv ON iv.o = m.record AND iv.p = wk.invalidated
+    JOIN quad wa ON wa.s = iv.s AND wa.p = wk.associated
+    JOIN term agt ON agt.id = wa.o
+    LEFT JOIN quad st ON st.s = wa.o AND st.p = wk.type AND st.o = wk.subject
+    LEFT JOIN quad lb ON lb.s = wa.o AND lb.p = wk.label AND st.s IS NULL
+    LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3)
+    LEFT JOIN strings nm_said ON nm_said.id = nm.id
+    LEFT JOIN quad sa ON sa.s = iv.s AND sa.p = wk.started
+    LEFT JOIN term t ON t.id = sa.o
+    LEFT JOIN strings t_said ON t_said.id = t.id
+    WHERE (lb.o IS NULL OR nm.id IS NOT NULL) AND coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END) IS NOT NULL)
 SELECT name.nt AS allergenName, code.nt AS code, criticality.nt AS criticality,
   coalesce(status.nt, '"not stated"') AS status, category.nt AS category, onset.nt AS onset,
   (SELECT '"' || group_concat(l.shown, '\u001F' ORDER BY l.line) || '"' FROM lines l WHERE l.entry = page.entry)
@@ -50,6 +75,7 @@ SELECT name.nt AS allergenName, code.nt AS code, criticality.nt AS criticality,
   page.iri AS entry, label.nt AS entryLabel,
   (SELECT '"' || group_concat(s.shown, '\u001F' ORDER BY s.line) || '"'
    FROM allergy_source s WHERE s.entry = page.entry) AS sources,
+  (SELECT '"' || group_concat(w.shown, '\u001F' ORDER BY w.line) || '"' FROM withdrawals w WHERE w.entry = page.entry) AS withdrawn,
   page.sort_key AS page_key
 FROM page
 JOIN term name ON name.id = page.name

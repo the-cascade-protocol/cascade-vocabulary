@@ -12,7 +12,32 @@ WITH
     LIMIT coalesce(:page_size, -1)),
   strings (id, said) AS NOT MATERIALIZED (
     SELECT id, substr(nt, 2, length(nt) - 2 - coalesce(length(lang) + 1, 0)) FROM term
-    WHERE datatype IN ('http://www.w3.org/2001/XMLSchema#string', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString'))
+    WHERE datatype IN ('http://www.w3.org/2001/XMLSchema#string', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString')),
+  wk (invalidated, associated, started, type, subject, label) AS (
+    SELECT (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#invalidated>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#wasAssociatedWith>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#startedAtTime>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/2000/01/rdf-schema#label>')),
+  withdrawals ( entry, line, shown) AS (
+    SELECT DISTINCT  m.entry,
+      r.lex || ', withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END)
+        || coalesce(' at ' || t.lex, ''),
+      r.lex || ', withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm_said.said, CASE WHEN agt.kind = 2 THEN agt.lex END)
+        || coalesce(' at ' || t_said.said, '')
+    FROM page JOIN lab_result_member m ON m.entry = page.entry  JOIN term r ON r.id = m.record CROSS JOIN wk
+    JOIN quad iv ON iv.o = m.record AND iv.p = wk.invalidated
+    JOIN quad wa ON wa.s = iv.s AND wa.p = wk.associated
+    JOIN term agt ON agt.id = wa.o
+    LEFT JOIN quad st ON st.s = wa.o AND st.p = wk.type AND st.o = wk.subject
+    LEFT JOIN quad lb ON lb.s = wa.o AND lb.p = wk.label AND st.s IS NULL
+    LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3)
+    LEFT JOIN strings nm_said ON nm_said.id = nm.id
+    LEFT JOIN quad sa ON sa.s = iv.s AND sa.p = wk.started
+    LEFT JOIN term t ON t.id = sa.o
+    LEFT JOIN strings t_said ON t_said.id = t.id
+    WHERE (lb.o IS NULL OR nm.id IS NOT NULL) AND coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END) IS NOT NULL)
 SELECT performed.nt AS performed, test.nt AS test, code.nt AS code, page.value AS value, unit.nt AS unit,
   status.nt AS status,
   (SELECT '"' || nullif(group_concat(flag, '\u001F' ORDER BY flag), '') || '"' FROM (
@@ -34,6 +59,7 @@ SELECT performed.nt AS performed, test.nt AS test, code.nt AS code, page.value A
   page.iri AS entry, label.nt AS entryLabel,
   (SELECT '"' || group_concat(s.shown, '\u001F' ORDER BY s.line) || '"'
    FROM lab_result_source s WHERE s.entry = page.entry) AS sources,
+  (SELECT '"' || group_concat(w.shown, '\u001F' ORDER BY w.line) || '"' FROM withdrawals w WHERE w.entry = page.entry) AS withdrawn,
   page.sort_key AS page_key
 FROM page
 LEFT JOIN term performed ON performed.id = page.performed

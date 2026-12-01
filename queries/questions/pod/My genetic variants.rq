@@ -4,13 +4,16 @@
 # that states no code has one row without either. The page turns a literal into its code system's IRI (rule M4c). Each
 # row names each record the entry joins with the document it was derived from, when that was retrieved, and the
 # hospitals that wrote it and that keep it, then who asserted it, in what role, and who recorded it, in order, separated by U+001F, its own parts by ", ".
+# `withdrawn` lists, for each record of the entry a person withdrew (`prov:invalidated`), "<record>, withdrawn by <name> at <time>",
+# the name as in `sources`, in code point order, separated by U+001F: a withdrawn claim stays in every row, and an entry
+# none was withdrawn from has none.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT DISTINCT ?variant ?gene ?hgvs ?variation ?sources
+SELECT DISTINCT ?variant ?gene ?hgvs ?variation ?sources ?withdrawn
 WHERE {
   { SELECT ?variant ?gene ?hgvs ?variation
     WHERE {
@@ -72,6 +75,22 @@ WHERE {
                        IF(?hospitals = "", "", CONCAT(", ", ?hospitals)), ?asserted, ?recorded) AS ?sourceText)
         }
         ORDER BY ?variant ?sourceText }
+    }
+    GROUP BY ?variant }
+  OPTIONAL
+  { SELECT ?variant (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?withdrawalText, "\u001F"); separator=""), "\u001F$", "") AS ?withdrawn)
+    WHERE {
+      { SELECT ?variant ?withdrawalText
+        WHERE {
+          ?variant cascade:entryMember ?withdrawnRecord .
+          ?withdrawal prov:invalidated ?withdrawnRecord ; prov:wasAssociatedWith ?withdrawer .
+          OPTIONAL { ?withdrawal prov:startedAtTime ?withdrawnAt }
+          OPTIONAL { { ?withdrawer rdfs:label ?withdrawerLabel FILTER NOT EXISTS { ?withdrawer a cascade:Subject } }
+                     UNION { ?withdrawer a ?withdrawerKind FILTER (?withdrawerKind = cascade:Subject) BIND ("the patient" AS ?withdrawerLabel) } }
+          BIND (CONCAT(STR(?withdrawnRecord), ", withdrawn by ", STR(COALESCE(?withdrawerLabel, IF(isIRI(?withdrawer), STR(?withdrawer), 1/0))),
+                       COALESCE(CONCAT(" at ", STR(?withdrawnAt)), "")) AS ?withdrawalText)
+        }
+        ORDER BY ?variant ?withdrawalText }
     }
     GROUP BY ?variant }
 }

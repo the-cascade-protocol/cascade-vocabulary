@@ -4,12 +4,13 @@
 # only a model, an organization or no one in the pod asserted is listed only for the people who agreed to it. A decline
 # removes nothing: what puts a model's claim in the list is an agreement that counts, and one whose agreement was withdrawn
 # is not listed and is still in every view. A claim its maker withdrew is still listed as made: the withdrawal is a statement
-# of its own, which an app asks for.
+# of its own, which an app asks for. `withdrawn` lists each withdrawal of the record (`prov:invalidated`), "withdrawn by <name> at <time>",
+# in code point order, separated by U+001F, and is empty for a record none withdrew.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT DISTINCT ?entry ?entryLabel ?record ?recordLabel ?person ?personName ?how
+SELECT DISTINCT ?entry ?entryLabel ?record ?recordLabel ?person ?personName ?how ?withdrawn
 WHERE {
   ?record ^cascade:entryMember ?entry .
   OPTIONAL { ?entry rdfs:label ?entryLabel }
@@ -24,5 +25,20 @@ WHERE {
   FILTER (?kind IN (prov:Person, cascade:Subject, cascade:RelatedPerson))
   OPTIONAL { { ?person rdfs:label ?personName FILTER NOT EXISTS { ?person a cascade:Subject } }
              UNION { ?person a ?subjectKind FILTER (?subjectKind = cascade:Subject) BIND ("the patient" AS ?personName) } }
+  OPTIONAL
+  { SELECT ?record (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?withdrawalText, "\u001F"); separator=""), "\u001F$", "") AS ?withdrawn)
+    WHERE {
+      { SELECT ?record ?withdrawalText
+        WHERE {
+          ?withdrawal prov:invalidated ?record ; prov:wasAssociatedWith ?withdrawer .
+          OPTIONAL { ?withdrawal prov:startedAtTime ?withdrawnAt }
+          OPTIONAL { { ?withdrawer rdfs:label ?withdrawerLabel FILTER NOT EXISTS { ?withdrawer a cascade:Subject } }
+                     UNION { ?withdrawer a ?withdrawerKind FILTER (?withdrawerKind = cascade:Subject) BIND ("the patient" AS ?withdrawerLabel) } }
+          BIND (CONCAT("withdrawn by ", STR(COALESCE(?withdrawerLabel, IF(isIRI(?withdrawer), STR(?withdrawer), 1/0))),
+                       COALESCE(CONCAT(" at ", STR(?withdrawnAt)), "")) AS ?withdrawalText)
+        }
+        ORDER BY ?record ?withdrawalText }
+    }
+    GROUP BY ?record }
 }
 ORDER BY ?entryLabel ?entry ?record ?how ?personName ?person
