@@ -1029,6 +1029,10 @@
   mf:action [ sht:dataGraph <document-roles/neither-is-valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#document-roles/entry-revision-names-an-author> a sht:Validate ;
+  mf:action [ sht:dataGraph <document-roles/entry-revision-names-an-author.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#document-roles/author-not-attributed> a sht:Validate ;
   mf:action [ sht:dataGraph <document-roles/author-not-attributed.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

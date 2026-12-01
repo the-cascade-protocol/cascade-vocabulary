@@ -3096,7 +3096,7 @@ cascade:PersonJudgmentAuthorAssociationShape a sh:NodeShape ;
                   sh:equals prov:agent ] .
 
 cascade:DocumentRoleAttributionShape a sh:NodeShape ;
-    sh:targetSubjectsOf prov:wasGeneratedBy ;
+    sh:targetSubjectsOf pav:retrievedOn ;
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:message "A document's author and custodian, named by an association of the act that generated it, are each the object of its prov:wasAttributedTo: {?agent} is not."@en ;
