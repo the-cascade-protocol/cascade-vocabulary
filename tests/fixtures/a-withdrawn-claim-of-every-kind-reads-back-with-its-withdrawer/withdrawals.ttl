@@ -1,0 +1,14 @@
+@prefix : <urn:x:> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# the subject withdraws a claim of each kind, the asthma twice, and the lisinopril and the glucose each only of one of their two records
+
+:withdrawal0 a prov:Activity ; prov:invalidated :peanut ; prov:wasAssociatedWith :subject ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
+:withdrawal1 a prov:Activity ; prov:invalidated :asthma ; prov:wasAssociatedWith :subject ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
+:withdrawal2 a prov:Activity ; prov:invalidated :asthma ; prov:wasAssociatedWith :subject ; prov:startedAtTime "2026-03-02T09:00:00Z"^^xsd:dateTime .
+:withdrawal3 a prov:Activity ; prov:invalidated :listed ; prov:wasAssociatedWith :subject ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
+:withdrawal4 a prov:Activity ; prov:invalidated :flu ; prov:wasAssociatedWith :subject ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
+:withdrawal5 a prov:Activity ; prov:invalidated :glucoseCopy ; prov:wasAssociatedWith :subject ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
+:withdrawal6 a prov:Activity ; prov:invalidated :colonoscopy ; prov:wasAssociatedWith :subject ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
+:withdrawal7 a prov:Activity ; prov:invalidated :variant ; prov:wasAssociatedWith :subject ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
