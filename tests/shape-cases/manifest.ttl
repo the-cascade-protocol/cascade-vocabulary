@@ -1209,3 +1209,32 @@
   mf:action [ sht:dataGraph <judgment-adherence/of-a-row.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:AdherenceVerdictShape ] ] .
+
+<#judgment-link/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-link/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-link/one-record> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-link/one-record.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LinkVerdictShape ] ] .
+
+<#judgment-link/no-from-member> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-link/no-from-member.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LinkVerdictShape ] ] .
+
+<#judgment-link/two-from-members> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-link/two-from-members.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LinkVerdictShape ] ] .
+
+<#judgment-link/names-an-entry> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-link/names-an-entry.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LinkVerdictShape ] ] .
+
+<#judgment-link/from-member-of-a-same> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-link/from-member-of-a-same.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:FromMemberShape ; sh:resultPath cascade:verdict ] ] .
