@@ -1,7 +1,7 @@
 WITH
   k (current_revision, generated_at, label, generated_by, derived_from, retrieved_on, attributed, current_version,
-     foaf_name, organization_address, source_format_version, authenticated_patient, server_base_url, type, server_kind,
-     software_name, software_version) AS (
+     foaf_name, organization_address, source_format_version, authenticated_patient, server_base_url, software_name,
+     software_version) AS (
     SELECT (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#currentRevision>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#generatedAtTime>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/2000/01/rdf-schema#label>'),
@@ -15,8 +15,6 @@ WITH
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#sourceFormatVersion>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#authenticatedPatient>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#serverBaseUrl>'),
-      (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
-      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Server>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#serverSoftwareName>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#serverSoftwareVersion>')),
   chosen (entry, label, record) AS (
@@ -44,7 +42,6 @@ WITH
     SELECT DISTINCT documents.document, sn.o, sv.o FROM documents CROSS JOIN k
     CROSS JOIN quad db ON db.s = documents.document AND db.p = k.server_base_url
     CROSS JOIN quad sb ON sb.o = db.o AND sb.p = k.server_base_url
-    CROSS JOIN quad st ON st.s = sb.s AND st.p = k.type AND st.o = k.server_kind
     CROSS JOIN quad cv ON cv.s = sb.s AND cv.p = k.current_version
     LEFT JOIN quad sn ON sn.s = cv.o AND sn.p = k.software_name
     LEFT JOIN quad sv ON sv.s = cv.o AND sv.p = k.software_version),
