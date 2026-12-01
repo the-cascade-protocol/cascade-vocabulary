@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "an act typed as an import and an entry" ;
+  rdfs:comment "One act is typed as an import and as an entry session, and used a document Meridian is named on." ;
+  mf:entries (
+    <#what-happened-in-order>
+  ) .
+
+<#what-happened-in-order> a mf:QueryEvaluationTest ;
+  mf:name "what-happened-in-order" ;
+  rdfs:comment "The hospital said the act as an import and not as an entry session." ;
+  mf:action [ qt:query <../../../queries/questions/pod/What%20happened,%20in%20order.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-happened-in-order.tsv> .
