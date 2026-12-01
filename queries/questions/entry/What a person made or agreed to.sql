@@ -46,16 +46,12 @@ WITH
     LEFT JOIN quad lb ON lb.s = claimed.who AND lb.p = k.label AND st.s IS NULL
     WHERE EXISTS (SELECT 1 FROM quad ty WHERE ty.s = claimed.who AND ty.p = k.type
                   AND ty.o IN (k.person, k.subject, k.related_person))),
-  strings (id, said) AS NOT MATERIALIZED (
-    SELECT id, CASE kind WHEN 2 THEN lex WHEN 3 THEN substr(nt, 2, length(nt) - 2 - CASE WHEN lang IS NOT NULL
-      THEN length(lang) + 1 WHEN datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0
-      ELSE length(datatype) + 4 END) END FROM term),
   withdrawals (record, line, shown) AS (
     SELECT DISTINCT claimed_record.record,
       'withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END)
         || coalesce(' at ' || t.lex, ''),
-      'withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm_said.said, CASE WHEN agt.kind = 2 THEN agt.lex END)
-        || coalesce(' at ' || t_said.said, '')
+      'withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, CASE nm.kind WHEN 2 THEN nm.lex WHEN 3 THEN substr(nm.nt, 2, length(nm.nt) - 2 - CASE WHEN nm.lang IS NOT NULL THEN length(nm.lang) + 1 WHEN nm.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(nm.datatype) + 4 END) END, CASE WHEN agt.kind = 2 THEN agt.lex END)
+        || coalesce(' at ' || CASE t.kind WHEN 2 THEN t.lex WHEN 3 THEN substr(t.nt, 2, length(t.nt) - 2 - CASE WHEN t.lang IS NOT NULL THEN length(t.lang) + 1 WHEN t.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(t.datatype) + 4 END) END, '')
     FROM (SELECT DISTINCT record FROM chosen) claimed_record CROSS JOIN k
     CROSS JOIN quad iv ON iv.o = claimed_record.record AND iv.p = k.invalidated
     CROSS JOIN quad wa ON wa.s = iv.s AND wa.p = k.associated
@@ -63,10 +59,8 @@ WITH
     LEFT JOIN quad st ON st.s = wa.o AND st.p = k.type AND st.o = k.subject
     LEFT JOIN quad lb ON lb.s = wa.o AND lb.p = k.label AND st.s IS NULL
     LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3)
-    LEFT JOIN strings nm_said ON nm_said.id = nm.id
     LEFT JOIN quad sa ON sa.s = iv.s AND sa.p = k.started
     LEFT JOIN term t ON t.id = sa.o
-    LEFT JOIN strings t_said ON t_said.id = t.id
     WHERE lb.o IS NULL OR nm.id IS NOT NULL),
   withdrawn (record, shown) AS (
     SELECT record, '"' || group_concat(shown, '\u001F' ORDER BY line) || '"' FROM withdrawals

@@ -74,3 +74,13 @@ _:bayareahealthexchange rdfs:label "Bay Area Health Exchange" .
     cascade:hgvsCodingDnaExpression "NM_000249.3:c.2042C>T" .
 :variantRevision a cascade:Revision ; cascade:revisionOf :variant ; cascade:version :variantVersion ; prov:wasDerivedFrom :summary ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:appendectomy a cascade:MedicalProcedure .
+:appendectomyVersion prov:specializationOf :appendectomy ; cascade:patient :subject ; cascade:procedureName "Appendectomy" ; cascade:workflowStatus "completed" .
+:appendectomyRevision a cascade:Revision ; cascade:revisionOf :appendectomy ; cascade:version :appendectomyVersion ; prov:wasDerivedFrom :visit ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:biopsy a cascade:MedicalProcedure .
+:biopsyVersion prov:specializationOf :biopsy ; cascade:patient :subject ; cascade:procedureName "Biopsy" ; cascade:workflowStatus "completed" .
+:biopsyRevision a cascade:Revision ; cascade:revisionOf :biopsy ; cascade:version :biopsyVersion ; prov:wasDerivedFrom :visit ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .

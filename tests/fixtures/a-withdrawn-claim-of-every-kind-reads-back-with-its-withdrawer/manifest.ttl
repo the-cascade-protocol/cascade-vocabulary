@@ -62,7 +62,7 @@
 
 <#my-procedures> a mf:QueryEvaluationTest ;
   mf:name "my-procedures" ;
-  rdfs:comment "The withdrawn procedure still reads, naming the patient and the time." ;
+  rdfs:comment "The withdrawn procedure still reads, naming the patient and the time; one withdrawn by an IRI with no label names the IRI, and one withdrawn with no time names none." ;
   mf:action [ qt:query <../../../queries/questions/pod/My%20procedures.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <my-procedures.tsv> .

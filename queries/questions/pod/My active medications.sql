@@ -121,8 +121,8 @@ WITH
     SELECT DISTINCT  m.entry,
       r.lex || ', withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END)
         || coalesce(' at ' || t.lex, ''),
-      r.lex || ', withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm_said.said, CASE WHEN agt.kind = 2 THEN agt.lex END)
-        || coalesce(' at ' || t_said.said, '')
+      r.lex || ', withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, CASE nm.kind WHEN 2 THEN nm.lex WHEN 3 THEN substr(nm.nt, 2, length(nm.nt) - 2 - CASE WHEN nm.lang IS NOT NULL THEN length(nm.lang) + 1 WHEN nm.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(nm.datatype) + 4 END) END, CASE WHEN agt.kind = 2 THEN agt.lex END)
+        || coalesce(' at ' || CASE t.kind WHEN 2 THEN t.lex WHEN 3 THEN substr(t.nt, 2, length(t.nt) - 2 - CASE WHEN t.lang IS NOT NULL THEN length(t.lang) + 1 WHEN t.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(t.datatype) + 4 END) END, '')
     FROM page JOIN medication_member m ON m.entry = page.entry  JOIN term r ON r.id = m.record CROSS JOIN wk
     JOIN quad iv ON iv.o = m.record AND iv.p = wk.invalidated
     JOIN quad wa ON wa.s = iv.s AND wa.p = wk.associated
@@ -130,10 +130,8 @@ WITH
     LEFT JOIN quad st ON st.s = wa.o AND st.p = wk.type AND st.o = wk.subject
     LEFT JOIN quad lb ON lb.s = wa.o AND lb.p = wk.label AND st.s IS NULL
     LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3)
-    LEFT JOIN strings nm_said ON nm_said.id = nm.id
     LEFT JOIN quad sa ON sa.s = iv.s AND sa.p = wk.started
     LEFT JOIN term t ON t.id = sa.o
-    LEFT JOIN strings t_said ON t_said.id = t.id
     WHERE (lb.o IS NULL OR nm.id IS NOT NULL) AND coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END) IS NOT NULL)
 SELECT name.nt AS medication,
   coalesce(CASE WHEN instr(chosen.lex, 'https://ns.cascadeprotocol.org/codes/rxnorm/') = 1 THEN chosen.nt END,
