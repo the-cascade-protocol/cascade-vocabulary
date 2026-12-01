@@ -2650,7 +2650,7 @@ cascade:Judgment a owl:Class ;
 
 cascade:verdict a owl:ObjectProperty ;
     rdfs:label "verdict"@en ;
-    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged and cascade:ClockDiscounted. A retraction is an activity, not a judgment, and gives none."@en ;
+    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed and cascade:Declined. A retraction is an activity, not a judgment, and gives none."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:Same a owl:NamedIndividual ;
@@ -2694,6 +2694,14 @@ cascade:observationTimeDiscountedBy a owl:ObjectProperty ;
     rdfs:comment "Derived: a person's ClockDiscounted that stands names the act that generated this revision: no activity invalidates it, and no judgment that stands replaces it."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Judgment .
+
+cascade:Agreed a owl:NamedIndividual ;
+    rdfs:label "agreed"@en ;
+    rdfs:comment "A response: the judgment's author says each member, a claim, is right. Nothing changes in any view: a question that wants only what a person made or agreed to reads it."@en .
+
+cascade:Declined a owl:NamedIndividual ;
+    rdfs:label "declined"@en ;
+    rdfs:comment "A response: the judgment's author says each member, a claim, is not right. Not cascade:Erroneous: nothing is left out of any view for it, and the claim stays beside the response."@en .
 
 cascade:About a owl:NamedIndividual ;
     rdfs:label "about"@en ;
