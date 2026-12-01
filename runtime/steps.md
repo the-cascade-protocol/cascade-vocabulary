@@ -103,7 +103,7 @@ list's rows are `[] a cascade:RuleListRow`: no row shape and no N12 cover them.
 | `{steps}` | `that step\|"[^"]*"(?:(?:, \|, and \| and \|, or \| or )"[^"]*")*` | `"E15" and "M8"` | steps by name, joined by `,`, `and` or `or` |
 | `{record}`, `{records}` | `(?:[^:]\|:(?=\S))+` | `allergy RxNorm 1191 "Ecotrin"`, `H1-ALG-PCN`, `variant HGVS NM_000249.4:c.2042C>T` | records in words, below; several joined by `,` and `and`; a colon is part of the words when a non-space follows it, and the colon ending a step is not |
 | `{judgment}` | `(?:[^:]\|:(?=\S))+` | `J21`, `the matcher's same code of H2O-ALG-SULFA and H1-ALG-SULFA` | a judgment in words, below |
-| `{view}` | `allergies\|conditions\|immunizations\|procedures\|medications\|lab-results\|patient-profile\|variants\|variant-interpretations` | `allergies` | a view |
+| `{view}` | `allergies\|conditions\|immunizations\|procedures\|medications\|lab-results\|observations\|patient-profile\|variants\|variant-interpretations` | `allergies` | a view |
 | `{lens}` | `[a-z]+` | `export` | a lens under `queries/lenses/` |
 | `{count}` | `no file\|1 file\|\d+ files` | `no file`, `1 file`, `3 files` | how many files |
 | `{writer}` | `the first writer\|the second writer` | `the second writer` | a writer of the pod: the first, which created it, or the second |
@@ -117,7 +117,7 @@ A record is named by what a person reads in it, never by its IRI, except where a
 
 - **`<kind> <system> <code> "<name>"`**, as `allergy RxNorm 1191 "Ecotrin"`, with the code, the name or both: the
   record of that kind whose version gives them. The kinds are `allergy`, `condition`, `immunization`, `procedure`,
-  `medication`, `lab result`, `note`, `variant` and `variant interpretation`; the systems `SNOMED` (an `http://snomed.info/id/` IRI, a condition's `cascade:conditionCode` or a procedure's `cascade:procedureCode`),
+  `medication`, `lab result`, `observation`, `note`, `variant` and `variant interpretation`; the systems `SNOMED` (an `http://snomed.info/id/` IRI, a condition's `cascade:conditionCode` or a procedure's `cascade:procedureCode`),
   `RxNorm` (an `https://ns.cascadeprotocol.org/codes/rxnorm/` IRI), `NDC` (an
   `https://ns.cascadeprotocol.org/codes/ndc11/` IRI, a medication's `cascade:ndcCode`), `ICD-10-CM` (an
   `https://ns.cascadeprotocol.org/codes/icd10cm/` IRI), `LOINC` (an `http://loinc.org/rdf/` IRI) and `CVX`

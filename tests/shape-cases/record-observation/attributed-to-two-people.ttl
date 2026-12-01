@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:7b2d4f60-91a3-4c8e-b5d7-0e3a6c8f1d24> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:7b2d4f60-91a3-4c8e-b5d7-0e3a6c8f1d24> ;
+    cascade:patient :patient ;
+    cascade:testName "Limp" ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "limped after practice" ;
+    cascade:workflowStatus "noticed" ;
+    prov:wasAttributedTo :parent , :coach .

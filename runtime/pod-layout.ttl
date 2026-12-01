@@ -60,6 +60,8 @@ cascade:SyncFromAnotherWriter rdfs:subClassOf prov:Activity .
    cascade:writtenByQueryPath "views/medication-dispenses.rq" ; dct:title "Medication dispenses" .
 [] a cascade:Placement ; solid:forClass cascade:LaboratoryTestResult ; solid:instance <clinical/lab-results.ttl> ;
    cascade:writtenByQueryPath "views/lab-results.rq" ; dct:title "Lab results" .
+[] a cascade:Placement ; solid:forClass cascade:Observation ; solid:instance <clinical/observations.ttl> ;
+   cascade:writtenByQueryPath "views/observations.rq" ; dct:title "Observations" .
 [] a cascade:Placement ; solid:forClass cascade:GeneticVariantFinding ; solid:instance <clinical/variants.ttl> ;
    cascade:writtenByQueryPath "views/variants.rq" ; dct:title "Variants" .
 [] a cascade:Placement ; solid:forClass cascade:VariantInterpretation ; solid:instance <clinical/variant-interpretations.ttl> ;

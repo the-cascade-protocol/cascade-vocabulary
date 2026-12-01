@@ -281,7 +281,8 @@ INSERT OR IGNORE INTO label_entries
 SELECT iri, lead FROM allergy UNION ALL SELECT iri, lead FROM condition
 UNION ALL SELECT iri, lead FROM immunization UNION ALL SELECT iri, lead FROM lab_result
 UNION ALL SELECT iri, lead FROM medication_dispense UNION ALL SELECT iri, lead FROM medication
-UNION ALL SELECT iri, lead FROM note UNION ALL SELECT iri, lead FROM procedure
+UNION ALL SELECT iri, lead FROM note UNION ALL SELECT iri, lead FROM observation
+UNION ALL SELECT iri, lead FROM procedure
 UNION ALL SELECT iri, lead FROM report UNION ALL SELECT iri, lead FROM variant_interpretation
 UNION ALL SELECT iri, lead FROM variant;
 INSERT OR IGNORE INTO label_patient_entries
