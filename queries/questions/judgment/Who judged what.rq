@@ -2,22 +2,28 @@
 # the member it is from, the reason given, any judgment it replaces, and, for a matcher judgment, each rule list version
 # it is asserted under, since a matcher judgment carries no time; and each person's retraction, an activity, with the
 # judgment it invalidated and no verdict. A judgment is never edited; a later one replaces it, or a retraction takes it
-# back.
+# back. A note or a question, a Web Annotation, is read as a judgment is, without a verdict. Each also gives who recorded
+# it, whoever wrote down what its author said, named as entry/Where it came from names a recorder.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT DISTINCT ?judgment ?judgmentLabel ?made ?verdict ?author ?authorLabel ?role ?member ?memberLabel ?fromMember ?reason
+SELECT DISTINCT ?judgment ?judgmentLabel ?made ?verdict ?author ?authorLabel ?role ?recorder ?recorderName ?member ?memberLabel ?fromMember ?reason
        ?replaces ?replacesLabel ?retracts ?retractsLabel ?assertedUnder
 WHERE {
-  { ?judgment a cascade:Judgment ; prov:wasAttributedTo ?author .
+  { VALUES ?kind { cascade:Judgment oa:Annotation }
+    ?judgment a ?kind ; prov:wasAttributedTo ?author .
     OPTIONAL { ?judgment prov:generatedAtTime ?made }
     OPTIONAL { ?judgment rdfs:label ?judgmentLabel }
     OPTIONAL { ?author rdfs:label ?authorLabel }
     OPTIONAL { ?judgment cascade:verdict ?verdict }
     OPTIONAL { ?judgment prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ]
                FILTER (?role != cascade:EntererRole) }
+    OPTIONAL { ?judgment prov:wasGeneratedBy/ prov:qualifiedAssociation [ prov:agent ?recorder ; prov:hadRole cascade:EntererRole ]
+               OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
+                          UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderName) } } }
     OPTIONAL { ?judgment prov:hadMember ?member .
                OPTIONAL { ?member rdfs:label ?memberLabel } }
     OPTIONAL { ?judgment cascade:fromMember ?fromMember }
@@ -32,7 +38,10 @@ WHERE {
     OPTIONAL { ?author rdfs:label ?authorLabel }
     OPTIONAL { ?judgment prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ]
                FILTER (?role != cascade:EntererRole) }
+    OPTIONAL { ?judgment  prov:qualifiedAssociation [ prov:agent ?recorder ; prov:hadRole cascade:EntererRole ]
+               OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
+                          UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderName) } } }
     OPTIONAL { ?judgment dct:description ?reason }
     OPTIONAL { ?retracts rdfs:label ?retractsLabel } }
 }
-ORDER BY ?made ?judgmentLabel ?judgment ?memberLabel ?member ?role ?replaces ?retracts ?assertedUnder
+ORDER BY ?made ?judgmentLabel ?judgment ?memberLabel ?member ?role ?recorder ?replaces ?retracts ?assertedUnder

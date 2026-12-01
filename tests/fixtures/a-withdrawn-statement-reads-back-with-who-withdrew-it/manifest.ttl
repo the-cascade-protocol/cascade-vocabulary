@@ -14,7 +14,7 @@
 
 <#who-judged-what> a mf:QueryEvaluationTest ;
   mf:name "who-judged-what" ;
-  rdfs:comment "Each withdrawal reads back as Sally's, in her role, naming what she withdrew: a question and a condition." ;
+  rdfs:comment "The question reads back as Sally's, in her role, and each withdrawal after it as hers too, naming what she withdrew: the question and a condition." ;
   mf:action [ qt:query <../../../queries/questions/judgment/Who%20judged%20what.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <who-judged-what.tsv> .
