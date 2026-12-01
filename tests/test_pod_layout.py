@@ -78,6 +78,19 @@ class TestWhereAPodKeepsItsFiles:
             conforms, report = conforms_to_its_shapes(Graph().parse(LAYOUT, publicID="https://pod.example/"))
             assert conforms, report
 
+        def test_files_the_records_of_every_class_a_view_lists(self):
+            """files the records of every class a view lists
+
+            Each class that a placement gives a view of, by `cascade:writtenByQueryPath`, has a placement of its
+            records, `cascade:holdsRecords true`, so an entry of that class is filed.
+            """
+            graph = Graph().parse(LAYOUT, publicID="https://pod.example/")
+            viewed = {graph.value(entry, URIRef(SOLID + "forClass"))
+                      for entry in graph.subjects(CASCADE.writtenByQueryPath, None)} - {None}
+            filed = {graph.value(entry, URIRef(SOLID + "forClass"))
+                     for entry in graph.subjects(CASCADE.holdsRecords, Literal(True))}
+            assert sorted(str(kind) for kind in viewed - filed) == []
+
         def test_gives_one_folder_of_zip_archives_and_places_nothing_else_in_it(self):
             """gives one folder of ZIP archives, and places nothing else in it
 
