@@ -7,6 +7,7 @@
   rdfs:label "an-organisations-claim-reads-as-the-organisations" ;
   rdfs:comment "Fernhill Clinic, an organisation, is named in cascade:AuthorRole of the session in which the subject, who ran the pod, entered its diagnosis of asthma, and the subject is named as its recorder." ;
   mf:entries (
+    <#where-it-came-from>
     <#my-condition-history>
   ) .
 
@@ -16,3 +17,10 @@
   mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <my-condition-history.tsv> .
+
+<#where-it-came-from> a mf:QueryEvaluationTest ;
+  mf:name "where-it-came-from" ;
+  rdfs:comment "The asthma reads back as the clinic's by its name, in no person's role, and recorded by the patient." ;
+  mf:action [ qt:query <../../../queries/questions/entry/Where%20it%20came%20from.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <where-it-came-from.tsv> .
