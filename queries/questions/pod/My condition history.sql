@@ -25,13 +25,19 @@ WITH
           FROM condition_member_values v) v
     JOIN page ON page.entry = v.entry JOIN term m ON m.id = v.member
     LEFT JOIN term st ON st.id = v.status LEFT JOIN strings st_said ON st_said.id = v.status
-    LEFT JOIN term ab ON ab.id = v.abatement LEFT JOIN strings ab_said ON ab_said.id = v.abatement)
+    LEFT JOIN term ab ON ab.id = v.abatement LEFT JOIN strings ab_said ON ab_said.id = v.abatement),
+  categories (entry, line, shown) AS (
+    SELECT v.entry, m.lex || ' ' || cat.lex || char(31), m.lex || ' ' || cat_said.said
+    FROM condition_member_values v JOIN page ON page.entry = v.entry JOIN term m ON m.id = v.member
+    JOIN term cat ON cat.id = v.category JOIN strings cat_said ON cat_said.id = v.category)
 SELECT name.nt AS condition, code.nt AS conditionCode,
   CASE WHEN page.refuted THEN '"ruled out"' ELSE status.nt END AS status,
   verification.nt AS verificationStatus, onset.nt AS onset,
   CASE WHEN NOT page.refuted THEN abated.nt END AS abated,
   (SELECT '"' || group_concat(s.shown, '\u001F' ORDER BY s.line) || '"' FROM statuses s WHERE s.entry = page.entry)
     AS statuses,
+  (SELECT '"' || group_concat(s.shown, '\u001F' ORDER BY s.line) || '"' FROM categories s WHERE s.entry = page.entry)
+    AS categories,
   (SELECT '"' || group_concat(f.shown, '\u001F' ORDER BY f.name_key, f.for_entry) || '"'
    FROM condition_for f WHERE f.entry = page.entry) AS entriesForIt,
   '"' || (SELECT count(*) FROM condition_member m WHERE m.entry = page.entry

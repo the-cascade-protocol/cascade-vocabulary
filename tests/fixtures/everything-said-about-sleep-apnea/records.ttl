@@ -1,0 +1,75 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix icd: <https://ns.cascadeprotocol.org/codes/icd10cm/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject , prov:Person .
+
+:sally a cascade:RelatedPerson .
+:sallyVersion prov:specializationOf :sally ; foaf:name "Sally" ;
+    cascade:relationshipToSubject "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> .
+:sallyRevision a cascade:Revision ; cascade:revisionOf :sally ; cascade:version :sallyVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:model a prov:SoftwareAgent ; rdfs:label "Example assistant model" ; pav:version "2026-11" .
+
+:clinic a cascade:Organization .
+:clinicVersion prov:specializationOf :clinic ; foaf:name "Fernhill Clinic" .
+:clinicRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:summary a prov:Entity ; pav:retrievedOn "2026-01-05T00:00:00Z"^^xsd:dateTime ;
+    prov:wasAttributedTo :clinic ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :clinic ; prov:hadRole cascade:AuthorRole ] ] .
+
+:subjectsSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-01-02T08:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :subject ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] ,
+                              [ prov:agent :subject ; prov:hadRole cascade:EntererRole ] .
+:sallysSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-01-03T08:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] ,
+                              [ prov:agent :sally ; prov:hadRole cascade:EntererRole ] .
+:modelsSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-01-04T08:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :model ; prov:hadRole cascade:AuthorRole ] ,
+                              [ prov:agent :model ; prov:hadRole cascade:EntererRole ] .
+
+:snoring a cascade:ProblemOrDiagnosis .
+:snoringVersion prov:specializationOf :snoring ; cascade:patient :subject ; cascade:conditionName "Snores loudly" ;
+    cascade:conditionCategory "health-concern" .
+:snoringRevision a cascade:Revision ; cascade:revisionOf :snoring ; cascade:version :snoringVersion ;
+    prov:wasGeneratedBy :subjectsSession ;
+    prov:generatedAtTime "2026-01-02T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T08:00:00Z"^^xsd:dateTime .
+
+:pauses a cascade:ProblemOrDiagnosis .
+:pausesVersion prov:specializationOf :pauses ; cascade:patient :subject ; cascade:conditionName "Stops breathing in his sleep" ;
+    cascade:conditionCategory "health-concern" .
+:pausesRevision a cascade:Revision ; cascade:revisionOf :pauses ; cascade:version :pausesVersion ;
+    prov:wasGeneratedBy :sallysSession ;
+    prov:generatedAtTime "2026-01-03T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-03T08:00:00Z"^^xsd:dateTime .
+
+:claim a cascade:ProblemOrDiagnosis .
+:claimVersion prov:specializationOf :claim ; cascade:patient :subject ; cascade:conditionName "Possible sleep apnea" ;
+    cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "health-concern" .
+:claimRevision a cascade:Revision ; cascade:revisionOf :claim ; cascade:version :claimVersion ;
+    prov:wasGeneratedBy :modelsSession ;
+    prov:generatedAtTime "2026-01-04T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-04T08:00:00Z"^^xsd:dateTime .
+
+:diagnosis a cascade:ProblemOrDiagnosis .
+:diagnosisVersion prov:specializationOf :diagnosis ; cascade:patient :subject ; cascade:conditionName "Sleep apnea" ;
+    cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "encounter-diagnosis" ; cascade:clinicalStatus "active" .
+:diagnosisRevision a cascade:Revision ; cascade:revisionOf :diagnosis ; cascade:version :diagnosisVersion ;
+    prov:wasDerivedFrom :summary ;
+    prov:generatedAtTime "2026-01-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-05T00:00:00Z"^^xsd:dateTime .
+
+:oldDiagnosis a cascade:ProblemOrDiagnosis .
+:oldDiagnosisVersion prov:specializationOf :oldDiagnosis ; cascade:patient :subject ; cascade:conditionName "Tonsillitis" ;
+    cascade:clinicalStatus "resolved" .
+:oldDiagnosisRevision a cascade:Revision ; cascade:revisionOf :oldDiagnosis ; cascade:version :oldDiagnosisVersion ;
+    prov:wasDerivedFrom :summary ;
+    prov:generatedAtTime "2026-01-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-05T00:00:00Z"^^xsd:dateTime .

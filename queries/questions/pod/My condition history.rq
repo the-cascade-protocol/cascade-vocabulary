@@ -7,7 +7,9 @@
 # considered and refuted is never read as one that resolved; otherwise it is that record's clinical status, or none when
 # it states none, and an entry ruled out has no abatement day. The verification status is as the source writes it. The
 # entries whose status is active and not ruled out are the ones `pod/My active conditions` lists. A record's own status
-# is its clinical status, "ruled out" alone when it is refuted; the day it abated follows a clinical status, never "ruled out". A list
+# is its clinical status, "ruled out" alone when it is refuted; the day it abated follows a clinical status, never "ruled out".
+# The categories are each record's own category, as "<record> <category>", of the records that state one, which is
+# how a concern, a health-concern, reads apart from a diagnosis; an entry whose records state none has none. A list
 # holds its values in order,
 # separated by U+001F; a value's own parts are ended by ", ". Its code is the code IRI the
 # entry states, in whichever listed system, the first in code point order when it states several, so that each entry
@@ -18,7 +20,7 @@ PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?condition ?conditionCode ?status ?verificationStatus ?onset ?abated ?statuses ?entriesForIt
+SELECT ?condition ?conditionCode ?status ?verificationStatus ?onset ?abated ?statuses ?categories ?entriesForIt
        (COUNT(?record) AS ?records) ?entry ?entryLabel ?sources
 WHERE {
   { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT ?forLine; separator=""), "\u001F$", "") AS ?forIt)
@@ -86,6 +88,18 @@ WHERE {
     }
     GROUP BY ?entry }
   ?entry a cascade:ProblemOrDiagnosis ; cascade:conditionName ?condition ; cascade:entryMember ?record .
+  OPTIONAL
+  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?categoryText, "\u001F"); separator=""), "\u001F$", "") AS ?categories)
+    WHERE {
+      { SELECT ?entry ?categoryText
+        WHERE {
+          ?entry cascade:memberCurrentValues ?values .
+          ?values cascade:valuesOfMember ?member ; cascade:conditionCategory ?category .
+          BIND (CONCAT(STR(?member), " ", ?category) AS ?categoryText)
+        }
+        ORDER BY ?entry ?categoryText }
+    }
+    GROUP BY ?entry }
   OPTIONAL { ?entry cascade:clinicalStatus ?clinicalStatus }
   OPTIONAL { ?entry cascade:verificationStatus ?verificationStatus }
   OPTIONAL {
@@ -102,5 +116,5 @@ WHERE {
   BIND (IF(BOUND(?verificationStatus) && ?verificationStatus = "refuted", "ruled out", ?clinicalStatus) AS ?status)
   BIND (IF(?forIt = "", ?nothing, ?forIt) AS ?entriesForIt)
 }
-GROUP BY ?entry ?condition ?conditionCode ?status ?verificationStatus ?onset ?abated ?entryLabel ?statuses ?entriesForIt ?sources
+GROUP BY ?entry ?condition ?conditionCode ?status ?verificationStatus ?onset ?abated ?entryLabel ?statuses ?categories ?entriesForIt ?sources
 ORDER BY ?condition ?entry

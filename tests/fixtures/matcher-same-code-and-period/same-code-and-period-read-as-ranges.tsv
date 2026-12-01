@@ -13,3 +13,11 @@
 <urn:x:monthB>	<urn:x:monthA>
 <urn:x:yearEndA>	<urn:x:yearEndB>
 <urn:x:yearEndB>	<urn:x:yearEndA>
+<urn:x:concernB>	<urn:x:concernA>
+<urn:x:concernA>	<urn:x:concernB>
+<urn:x:diagnosisB>	<urn:x:diagnosisA>
+<urn:x:diagnosisA>	<urn:x:diagnosisB>
+<urn:x:listItemA>	<urn:x:diagnosisA>
+<urn:x:diagnosisA>	<urn:x:listItemA>
+<urn:x:listItemA>	<urn:x:diagnosisB>
+<urn:x:diagnosisB>	<urn:x:listItemA>
