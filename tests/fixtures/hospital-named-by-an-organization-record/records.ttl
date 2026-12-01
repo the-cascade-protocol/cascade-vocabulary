@@ -15,6 +15,9 @@
     prov:startedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime .
 
 :firstDocument a prov:Entity ; pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    cascade:sourceFormatVersion "4.0.1" ; cascade:authenticatedPatient "Patient/finn" ;
+    cascade:serverBaseUrl "https://fhir.example-hospital.example/api/FHIR/R4" ;
+    cascade:answersForRecordClass cascade:ProblemOrDiagnosis ; cascade:refusedForRecordClass cascade:AllergyOrIntolerance ;
     prov:wasAttributedTo :clinic ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:CustodianRole ; prov:agent :clinic ] ,
         [ prov:hadRole cascade:AuthorRole ; prov:agent :clinic ] ] .
@@ -29,11 +32,21 @@
     prov:wasDerivedFrom :firstDocument ; prov:wasGeneratedBy :firstImport ;
     prov:generatedAtTime "2026-01-01T00:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:05Z"^^xsd:dateTime .
 :clinicSecondVersion prov:specializationOf :clinic ; foaf:name "Fernhill Family Clinic" ;
+    cascade:organizationAddress "12 Harbour Road, Bellingham, WA 98225" ;
     org:identifier "urn:oid:2.16.840.1.113883.19.5.2"^^<urn:ietf:rfc:3986> .
 :clinicSecondRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicSecondVersion ;
     prov:wasRevisionOf :clinicFirstRevision ;
     prov:wasDerivedFrom :secondDocument ; prov:wasGeneratedBy :secondImport ;
     prov:generatedAtTime "2026-01-02T00:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:05Z"^^xsd:dateTime .
+
+:connect a prov:Activity, cascade:ConnectToServer ; prov:startedAtTime "2025-12-31T00:00:00Z"^^xsd:dateTime .
+<urn:uuid:2a9d950c-1569-8bcd-82c8-498ead29a162> a cascade:Server ;
+    cascade:serverBaseUrl "https://fhir.example-hospital.example/api/FHIR/R4" .
+:serverVersion prov:specializationOf <urn:uuid:2a9d950c-1569-8bcd-82c8-498ead29a162> ;
+    cascade:serverSoftwareName "Example EHR" ; cascade:serverSoftwareVersion "2026.2" .
+:serverRevision a cascade:Revision ; cascade:revisionOf <urn:uuid:2a9d950c-1569-8bcd-82c8-498ead29a162> ;
+    cascade:version :serverVersion ; prov:wasGeneratedBy :connect ;
+    prov:generatedAtTime "2025-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-31T00:00:00Z"^^xsd:dateTime .
 
 :asthma a cascade:ProblemOrDiagnosis .
 :asthmaVersion prov:specializationOf :asthma ; cascade:patient :subject ; cascade:conditionName "Asthma" .

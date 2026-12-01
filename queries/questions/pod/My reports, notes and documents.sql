@@ -2,12 +2,13 @@
 -- screens' entries are one list, in the order their sort keys give, a page taking the first entries of each screen
 -- and then the first of those.
 WITH
-  k (record_kind, current_version, attachment, content_type, title) AS (
+  k (record_kind, current_version, attachment, content_type, title, url) AS (
     SELECT (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#recordKind>'),
       (SELECT id FROM term WHERE nt = '<http://purl.org/pav/hasCurrentVersion>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#attachment>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#attachmentContentType>'),
-      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#attachmentTitle>')),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#attachmentTitle>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#attachmentUrl>')),
   page (src, entry, iri, sort_key, lead, name, title, date, issued, content_status, conclusion, narrative, status,
         label) AS (
     SELECT * FROM (
@@ -46,11 +47,13 @@ SELECT date.nt AS date, issued.nt AS issued, kind.nt AS kind,
   name.nt AS name, title.nt AS title, status.nt AS status, content_status.nt AS contentStatus,
   conclusion.nt AS conclusion, narrative.nt AS text,
   (SELECT '"' || group_concat(shown, '\u001F' ORDER BY line) || '"' FROM (
-     SELECT DISTINCT ct.lex || coalesce(' ' || ti.lex, '') AS line,
+     SELECT DISTINCT ct.lex || coalesce(' ' || ti.lex, '') || coalesce(' at ' || ur.lex, '') AS line,
        substr(ct.nt, 2, length(ct.nt) - 2 - CASE WHEN ct.lang IS NOT NULL THEN length(ct.lang) + 1
          WHEN ct.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(ct.datatype) + 4 END)
        || coalesce(' ' || substr(ti.nt, 2, length(ti.nt) - 2 - CASE WHEN ti.lang IS NOT NULL THEN length(ti.lang) + 1
-         WHEN ti.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(ti.datatype) + 4 END), '') AS shown
+         WHEN ti.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(ti.datatype) + 4 END), '')
+       || coalesce(' at ' || substr(ur.nt, 2, length(ur.nt) - 2 - CASE WHEN ur.lang IS NOT NULL THEN length(ur.lang) + 1
+         WHEN ur.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(ur.datatype) + 4 END), '') AS shown
      FROM (SELECT record FROM report_member WHERE page.src = 0 AND entry = page.entry
            UNION ALL SELECT record FROM note_member WHERE page.src = 1 AND entry = page.entry) m
      JOIN quad cv ON cv.s = m.record AND cv.p = k.current_version
@@ -58,7 +61,9 @@ SELECT date.nt AS date, issued.nt AS issued, kind.nt AS kind,
      JOIN quad cq ON cq.s = att.o AND cq.p = k.content_type
      JOIN term ct ON ct.id = cq.o
      LEFT JOIN quad tq ON tq.s = att.o AND tq.p = k.title
-     LEFT JOIN term ti ON ti.id = tq.o)) AS attachments,
+     LEFT JOIN term ti ON ti.id = tq.o
+     LEFT JOIN quad uq ON uq.s = att.o AND uq.p = k.url
+     LEFT JOIN term ur ON ur.id = uq.o)) AS attachments,
   (SELECT '"' || group_concat(shown, '\u001F' ORDER BY shown) || '"' FROM (
      SELECT DISTINCT
        CASE WHEN lab.entry IS NOT NULL THEN substr(lab.iri, 2, length(lab.iri) - 2)
