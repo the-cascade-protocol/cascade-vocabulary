@@ -1,0 +1,2 @@
+?member	?property	?reason	?named
+<urn:x:heartRate>	<https://ns.cascadeprotocol.org/cascade#resultValueKind>	<https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown>	"resultValueKind"

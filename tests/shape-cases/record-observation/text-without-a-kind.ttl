@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:0e8a5c13-6d27-4f9b-a4c0-83b1d5e72f96> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:0e8a5c13-6d27-4f9b-a4c0-83b1d5e72f96> ;
+    cascade:patient :patient ;
+    cascade:testName "Limp" ;
+    cascade:resultValueText "limped after practice" .

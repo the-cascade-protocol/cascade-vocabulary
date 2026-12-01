@@ -1,0 +1,15 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:3c5e7a91-2b4d-8f60-a1c3-5d7e9f1b3a52> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:3c5e7a91-2b4d-8f60-a1c3-5d7e9f1b3a52> ;
+    cascade:patient :patient ;
+    cascade:testName "Blood pressure" ;
+    cascade:resultValueKind cascade:RatioResultValue ;
+    cascade:resultRatioNumerator :numerator ;
+    cascade:resultRatioDenominator :denominator .
+:numerator cascade:decimalValue "120"^^xsd:decimal ; cascade:writtenValue "120" .
+:denominator cascade:decimalValue "80"^^xsd:decimal ; cascade:writtenValue "80" .

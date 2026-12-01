@@ -139,7 +139,7 @@ CREATE TABLE asked (
 -- A row for each record a screen shows in an entry: `file` the view's address, `type` the entry's class, `entry` as the
 -- view's file names it, `label` its label's term id and `record`; `source` is the key the screen holds the entry by, which
 -- its finish deletes the rows of, and gives again, for each entry it fills. A question that asks which entry shows a
--- record reads this, never the twelve screens' tables: a statement that reads each of them in turn nests one subquery
+-- record reads this, never the thirteen screens' tables: a statement that reads each of them in turn nests one subquery
 -- for each, and the same ones again in each place it reads them, deeper than a runtime's SQLite allows.
 CREATE TABLE shown_in_entry (
   file TEXT NOT NULL,

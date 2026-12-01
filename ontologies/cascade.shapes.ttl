@@ -373,17 +373,16 @@ cascade:VaccinationShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
-cascade:LaboratoryTestResultShape a sh:NodeShape ;
-    sh:targetClass cascade:LaboratoryTestResult ;
+cascade:ResultOfATestShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:testName , cascade:testCode , cascade:testCodeInOtherSystem , cascade:resultValueText , cascade:resultUnitText ,
-        cascade:referenceRangeText , cascade:resultClinicallyRelevantTime ;
+        cascade:resultClinicallyRelevantTime ;
 
     sh:property [
         sh:path cascade:testName ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
         sh:minLength 1 ;
-        sh:message "A lab result states at most one non-empty test name"@en
+        sh:message "A test result states at most one non-empty test name"@en
     ] ;
 
     sh:property [
@@ -420,17 +419,11 @@ cascade:LaboratoryTestResultShape a sh:NodeShape ;
         sh:path cascade:resultValueText ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:message "Lab result must not carry more than one resultValueText; two readings of the same analyte are two records"@en
+        sh:message "A test result must not carry more than one resultValueText; two readings of the same analyte are two records"@en
     ] ;
 
     sh:property [
         sh:path cascade:resultUnitText ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1
-    ] ;
-
-    sh:property [
-        sh:path cascade:referenceRangeText ;
         sh:datatype xsd:string ;
         sh:maxCount 1
     ] ;
@@ -443,32 +436,53 @@ cascade:LaboratoryTestResultShape a sh:NodeShape ;
     ] ;
 
     sh:property [
-        sh:path dct:identifier ;
-        sh:nodeKind sh:Literal ;
-        sh:minLength 1 ;
-        sh:message "A lab result's business identifier is a non-empty literal, whose datatype names the identifier system, or a plain string when no system is stated."@en
-    ] ;
-
-    sh:property [
-        sh:path cascade:workflowStatus ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:in ("registered" "preliminary" "final" "amended" "corrected" "cancelled" "entered-in-error" "unknown") ;
-        sh:message "Lab result status should be one of the ObservationStatus codes: registered, preliminary, final, amended, corrected, cancelled, entered-in-error, unknown"@en ;
-        sh:severity sh:Warning
-    ] ;
-
-    sh:property [
-        sh:path prov:wasAttributedTo ;
-        sh:nodeKind sh:IRI ;
-        sh:maxCount 1 ;
-        sh:message "A lab result's version is attributed to at most one organization, the one its performer names, by the IRI of its cascade:Organization record"@en
-    ] ;
-
-    sh:property [
         sh:path cascade:sourceRecordId ;
         sh:datatype xsd:string ;
         sh:maxCount 1
+    ] .
+
+cascade:LaboratoryTestResultShape a sh:NodeShape ;
+    sh:targetClass cascade:LaboratoryTestResult ;
+    sh:targetSubjectsOf cascade:referenceRangeText ;
+
+    sh:property [
+        sh:path cascade:referenceRangeText ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1
+    ] ;
+
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node [
+            sh:property [
+                sh:path dct:identifier ;
+                sh:nodeKind sh:Literal ;
+                sh:minLength 1 ;
+                sh:message "A lab result's business identifier is a non-empty literal, whose datatype names the identifier system, or a plain string when no system is stated."@en
+            ] , [
+                sh:path cascade:workflowStatus ;
+                sh:datatype xsd:string ;
+                sh:maxCount 1 ;
+                sh:in ("registered" "preliminary" "final" "amended" "corrected" "cancelled" "entered-in-error" "unknown") ;
+                sh:message "Lab result status should be one of the ObservationStatus codes: registered, preliminary, final, amended, corrected, cancelled, entered-in-error, unknown"@en ;
+                sh:severity sh:Warning
+            ] , [
+                sh:path prov:wasAttributedTo ;
+                sh:nodeKind sh:IRI ;
+                sh:maxCount 1 ;
+                sh:message "A lab result's version is attributed to at most one organization, the one its performer names, by the IRI of its cascade:Organization record"@en
+            ]
+        ]
+    ] .
+
+cascade:ObservationShape a sh:NodeShape ;
+    sh:targetClass cascade:Observation ;
+
+    sh:property [
+        sh:path ( [ sh:inversePath prov:specializationOf ] cascade:resultValueKind ) ;
+        sh:in ( cascade:QuantityResultValue cascade:TextResultValue ) ;
+        sh:message "An observation's value is a number with a unit, cascade:QuantityResultValue, or words, cascade:TextResultValue"@en ;
+        sh:severity sh:Violation
     ] .
 
 # Procedures and medications
@@ -1470,13 +1484,13 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
         sh:path cascade:resultValueKind ;
         sh:maxCount 1 ;
         sh:in ( cascade:QuantityResultValue cascade:RatioResultValue cascade:RangeResultValue cascade:CodedResultValue cascade:TextResultValue ) ;
-        sh:message "A lab result's value is of one kind: cascade:QuantityResultValue, cascade:RatioResultValue, cascade:RangeResultValue, cascade:CodedResultValue or cascade:TextResultValue."@en ;
+        sh:message "A result's value is of one kind: cascade:QuantityResultValue, cascade:RatioResultValue, cascade:RangeResultValue, cascade:CodedResultValue or cascade:TextResultValue."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:resultQuantity ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:message "A lab result has at most one quantity as its value, a node of its version."@en ;
+        sh:message "A result has at most one quantity as its value, a node of its version."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:resultRatioNumerator ;
@@ -1526,17 +1540,17 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
     ] , [
         sh:path cascade:resultInterpretationCode ;
         sh:nodeKind sh:IRI ;
-        sh:message "A lab result's interpretation is a code IRI, one for each flag its source gave."@en ;
+        sh:message "A result's interpretation is a code IRI, one for each flag its source gave."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:resultInterpretationCode ;
         sh:node cascade:ObservationInterpretationCodeShape ;
-        sh:message "A lab result's interpretation should be a code of HL7 v3 ObservationInterpretation, as its source gave it: H, L, A, N and the others HL7 Terminology lists."@en ;
+        sh:message "A result's interpretation should be a code of HL7 v3 ObservationInterpretation, as its source gave it: H, L, A, N and the others HL7 Terminology lists."@en ;
         sh:severity sh:Warning
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "A lab result's value is held only by the properties of its kind: {?property} is not one of {?kind}'s."@en ;
+        sh:message "A result's value is held only by the properties of its kind: {?property} is not one of {?kind}'s."@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?kind ?property WHERE {
   $this ?property ?value ; <https://ns.cascadeprotocol.org/cascade#resultValueKind> ?kind .
@@ -1553,7 +1567,7 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
 }"""
     ] , [
         a sh:SPARQLConstraint ;
-        sh:message "A lab result's version that holds a value says which kind it is, by cascade:resultValueKind: it holds {?property} and no kind."@en ;
+        sh:message "A result's version that holds a value says which kind it is, by cascade:resultValueKind: it holds {?property} and no kind."@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?property WHERE {
   $this ?property ?value .
