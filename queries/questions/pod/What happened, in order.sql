@@ -1,5 +1,5 @@
 WITH
-  k (type, document_import, hand_entry_session, connect, sync, matcher_run, migration, judgment, activity, started_at,
+  k (type, document_import, hand_entry_session, connect, sync, matcher_run, migration, judgment, annotation, activity, started_at,
      generated_at, generated_by, revision_of, association, had_role, had_plan, agent, label, used, attributed,
      current_version, foaf_name, informed_by, invalidated, associated, had_member, author_role, enterer_role,
      proposer_role, subject) AS (
@@ -11,6 +11,7 @@ WITH
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#MatcherRun>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#RuleListVersionMigration>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Judgment>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#Annotation>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#Activity>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#startedAtTime>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#generatedAtTime>'),
@@ -61,14 +62,14 @@ WITH
     LEFT JOIN quad st ON st.s = ag.o AND st.p = k.type AND st.o = k.subject
     LEFT JOIN quad lb ON lb.s = ag.o AND lb.p = k.label AND st.s IS NULL
     LEFT JOIN term lt ON lt.id = lb.o),
-  hospitals (act, name, name_kind, name_lex) AS (
-    SELECT acts.act, nt.nt, nt.kind, nt.lex FROM acts CROSS JOIN k
+  hospitals (act, kind, name, name_kind, name_lex) AS (
+    SELECT acts.act, acts.kind, nt.nt, nt.kind, nt.lex FROM acts CROSS JOIN k
     CROSS JOIN quad u ON u.s = acts.act AND u.p = k.used
     CROSS JOIN quad a ON a.s = u.o AND a.p = k.attributed
     CROSS JOIN quad l ON l.s = a.o AND l.p = k.label
     CROSS JOIN term nt ON nt.id = l.o
     WHERE acts.kind = k.document_import
-    UNION SELECT acts.act, nt.nt, nt.kind, nt.lex FROM acts CROSS JOIN k
+    UNION SELECT acts.act, acts.kind, nt.nt, nt.kind, nt.lex FROM acts CROSS JOIN k
     CROSS JOIN quad u ON u.s = acts.act AND u.p = k.used
     CROSS JOIN quad a ON a.s = u.o AND a.p = k.attributed
     CROSS JOIN quad c ON c.s = a.o AND c.p = k.current_version
@@ -88,7 +89,7 @@ WITH
     GROUP BY acts.act),
   judged (act, started, said_by, generation) AS (
     SELECT DISTINCT j.s, ga.o, at.o, gb.o FROM k
-    CROSS JOIN quad j ON j.p = k.type AND j.o = k.judgment
+    CROSS JOIN quad j ON j.p = k.type AND j.o IN (k.judgment, k.annotation)
     CROSS JOIN quad ga ON ga.s = j.s AND ga.p = k.generated_at
     CROSS JOIN quad at ON at.s = j.s AND at.p = k.attributed
     LEFT JOIN quad gb ON gb.s = j.s AND gb.p = k.generated_by),
@@ -123,7 +124,7 @@ WITH
     FROM acts CROSS JOIN k
     LEFT JOIN adapters ad ON ad.act = acts.act
     LEFT JOIN authors au ON au.act = acts.act
-    LEFT JOIN hospitals ho ON ho.act = acts.act AND (au.name IS NULL OR ho.name = au.name)
+    LEFT JOIN hospitals ho ON ho.act = acts.act AND ho.kind = acts.kind AND (au.name IS NULL OR ho.name = au.name)
     LEFT JOIN recorders rec ON rec.holder = acts.act
     LEFT JOIN revised rv ON rv.act = acts.act
     LEFT JOIN quad cs ON cs.s = acts.act AND cs.p = k.informed_by AND acts.kind = k.matcher_run

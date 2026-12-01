@@ -1,11 +1,12 @@
 # Every act that changed the pod, oldest first: each import, entry session, connect, sync, matcher run and rule list version
-# migration from when it started, and each judgment and retraction a person made from when they made it, with how it got
+# migration from when it started, and each judgment, note, question and retraction a person made from when they made it, with how it got
 # in, who said it and who wrote it down, by name (the subject is the patient), and how many records it revised, named or
 # took back. An import's channel is the adapter that converted its documents, and it was said by whoever each document is
 # attributed to; an act a model proposed is a model proposal. A matcher run names the act whose records it took, and comes
 # after it; one at an open or a recheck names none. A matcher judgment carries no time and has no row.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -42,7 +43,8 @@ WHERE {
           IF(COALESCE(STR(?adapter), "") = "fhir-r4", "FHIR import",
           IF(COALESCE(STR(?adapter), "") = "ccda", "C-CDA import", "Document import")))))))) AS ?channel) }
   UNION
-  { ?act a cascade:Judgment ; prov:generatedAtTime ?started ; prov:wasAttributedTo ?saidBy .
+  { VALUES ?judged { cascade:Judgment oa:Annotation }
+    ?act a ?judged ; prov:generatedAtTime ?started ; prov:wasAttributedTo ?saidBy .
     OPTIONAL { { ?saidBy rdfs:label ?saidByName FILTER NOT EXISTS { ?saidBy a cascade:Subject } }
                UNION { ?saidBy a ?saidByKind FILTER (?saidByKind = cascade:Subject) BIND ("the patient" AS ?saidByName) } }
     OPTIONAL { ?act prov:wasGeneratedBy/prov:qualifiedAssociation ?recording .

@@ -11,7 +11,8 @@
 
 :proposed a prov:Activity , cascade:HandEntrySession ; rdfs:label "proposed by the family assistant" ;
     prov:startedAtTime "2026-03-22T20:40:00Z"^^xsd:dateTime ;
-    prov:qualifiedAssociation [ prov:agent :assistant ; prov:hadRole cascade:AuthorRole , cascade:ModelProposerRole ] ,
+    prov:qualifiedAssociation [ prov:agent :assistant ; prov:hadRole cascade:ModelProposerRole ] ,
+                              [ prov:agent :alex ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] ,
                               [ prov:agent :alex ; prov:hadRole cascade:EntererRole ] .
 
 :diagnosis a cascade:ProblemOrDiagnosis .
