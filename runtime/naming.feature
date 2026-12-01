@@ -246,16 +246,21 @@ Feature: Naming
         |                                                             | "1e02d09492d21a132aef10b909874b404155cef7a9bd1acb8821b3788eb9288d"     |
         |                                                             | "04c54966bb53953f974b6cba0af456156debf4f8bd1a634c942fa3cecd5da19b"     |
 
-  Rule: N10. A person's judgment, and a person's retraction, keeps the IRI its input gives it
-    A judgment a person makes arrives with its name: whoever made it minted that once, as the subject's ID was minted. A
-    runtime files it under that IRI and gives it no other; it is neither a new random UUID nor named by a rule. So a
-    judgment can name another person's judgment, and an answer can name it, on every run. A person's retraction, a
-    prov:Activity that prov:invalidated a judgment, arrives with its name too and
-    is filed under it, in the folder pod-layout.ttl gives what states prov:invalidated, even when it also states prov:used
-    (cascade:Placement). A person's judgment names the part its author acted in, cascade:PatientRole or
+  Rule: N10. A person's judgment, note and retraction keep the IRI their input gives them, and each names who recorded it
+    A judgment or a note a person makes arrives with its name: whoever made it minted that once, as the subject's ID was
+    minted. A runtime files it under that IRI and gives it no other; it is neither a new random UUID nor named by a rule.
+    So a judgment can name another person's judgment, and an answer can name it, on every run. A judgment goes in the
+    judgments folder. A note or a question, a Web Annotation that states oa:motivatedBy, goes in the folder
+    pod-layout.ttl gives what states it. A person's retraction, a prov:Activity that prov:invalidated a judgment, an
+    assertion, a note or a record, arrives with its name too and is filed under it, in the folder pod-layout.ttl gives
+    what states prov:invalidated, even when it also states prov:used (cascade:Placement). A retraction leaves what it
+    invalidates in every view and in every file: it is a statement of its own, and judgment/Who judged what reads who made
+    it. A person's judgment or note names the part its author acted in, cascade:PatientRole or
     cascade:RelatedPersonRole, on a prov:qualifiedAssociation of the act that generated it, a blank node filed with the
-    judgment; a retraction, an act itself, names it on its own association. A model that proposed either is named on
-    another association of the same act (Y3).
+    statement; a retraction, an act itself, names it on its own association. A model that proposed either is named on
+    another association of the same act (Y3). Who recorded it, whoever wrote down what its author said, is named on one
+    more, in cascade:EntererRole. Where the input names none, the runtime adds one whose prov:agent is whoever runs the pod,
+    as A12 does for an entry's session, and never works the recorder out later.
 
     Example: a person's About and its retraction are each filed under the IRI they arrived with, in their own step's file
       Given a new pod for Cleo on 2026-03-01 at 09:00
@@ -273,6 +278,82 @@ Feature: Naming
         | step                               | filed                                           | kind             | verdict       |
         | <urn:cascade:step:about-r>         | <urn:uuid:b8d3f1a7-2c69-4e5b-9f14-3a7e6d2c8b91> | cascade:Judgment | cascade:About |
         | <urn:cascade:step:retract-about-r> | <urn:uuid:f2b6d9a4-7e3c-4815-b9d7-5a8e2c6f1d43> | prov:Activity    |               |
+
+    Example: a related person's agreement is the claim's own answer, in her role, recorded by whoever runs the pod
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben enters "family" on 2026-02-01 at 08:40
+      And Sally runs Ben's pod
+      When Sally files the judgment "sally-agrees-with-the-peanut-allergy" on 2026-02-02 at 18:00
+      And the query is:
+        """
+        SELECT ?verdict ?claim ?asserter ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:sally-agrees-with-the-peanut-allergy> prov:generated ?file }
+          GRAPH ?file {
+            ?judgment a cascade:Judgment ; cascade:verdict ?verdict ; prov:hadMember ?claim ; prov:wasGeneratedBy ?act .
+            ?act prov:qualifiedAssociation [ prov:hadRole cascade:RelatedPersonRole ; prov:agent ?asserter ] ,
+                                           [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+          }
+        }
+        """
+      Then it answers:
+        | verdict        | claim            | asserter | recorder |
+        | cascade:Agreed | allergy "Peanut" | Sally    | Sally    |
+
+    Example: a question for the visit, written down by Sally, is filed under the IRI it arrived with, in its own folder, and names her as its recorder
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben enters "family" on 2026-02-01 at 08:40
+      When Ben files the note "question-for-the-visit" on 2026-02-03 at 09:00
+      And the query is:
+        """
+        SELECT ?note ?motivation ?target ?asserter ?recorder ?folder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:question-for-the-visit> prov:generated ?file }
+          GRAPH ?file {
+            ?note a oa:Annotation ; oa:motivatedBy ?motivation ; oa:hasTarget ?target ; prov:wasGeneratedBy ?act .
+            ?act prov:qualifiedAssociation [ prov:hadRole cascade:PatientRole ; prov:agent ?asserter ] ,
+                                           [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+          }
+          BIND (STRBEFORE(STRAFTER(STR(?file), "https://pod.example/"), "/") AS ?folder)
+        }
+        """
+      Then it answers:
+        | note                                            | motivation     | target           | asserter | recorder | folder        |
+        | <urn:uuid:0b664034-d65f-4afe-bfba-06def43af1a6> | oa:questioning | allergy "Peanut" | Ben      | Sally    | "annotations" |
+
+    Example: a person's retraction of a note is filed in the retractions folder and leaves the note where it is
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben enters "family" on 2026-02-01 at 08:40
+      And Ben files the note "question-for-the-visit" on 2026-02-03 at 09:00
+      When Ben files the judgment "withdraw-the-question" on 2026-02-04 at 09:00
+      And the query is:
+        """
+        SELECT ?withdrawn ?withdrawnBy ?folder ?stillThere WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:withdraw-the-question> prov:generated ?file }
+          GRAPH ?file { ?retraction prov:invalidated ?withdrawn ; prov:wasAssociatedWith ?withdrawnBy }
+          BIND (REPLACE(STRAFTER(STR(?file), "https://pod.example/"), "^([^/]+/[^/]+)/.*$", "$1") AS ?folder)
+          BIND (EXISTS { ?withdrawn a oa:Annotation } AS ?stillThere)
+        }
+        """
+      Then it answers:
+        | withdrawn                                       | withdrawnBy | folder                  | stillThere |
+        | <urn:uuid:0b664034-d65f-4afe-bfba-06def43af1a6> | Ben         | "judgments/retractions" | true       |
+
+    Example: a person's retraction of a record leaves it in its view, and says who withdrew it
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      When Ben files the judgment "withdraw-the-peanut-allergy" on 2026-02-05 at 09:00
+      And the query is:
+        """
+        SELECT ?name ?withdrawnBy WHERE {
+          ?entry a cascade:AllergyOrIntolerance ; cascade:allergenName ?name ; cascade:entryMember ?record .
+          ?retraction prov:invalidated ?record ; prov:wasAssociatedWith ?withdrawnBy .
+        }
+        """
+      Then it answers:
+        | name     | withdrawnBy |
+        | "Peanut" | Ben         |
 
   Rule: N11. A mapping row is named from its subject, its predicate and its object
     cascade:TableRowNamingRule. Its IRI is its SSSOM record_id, and the rule's inputs, in this order, are the IRIs of
