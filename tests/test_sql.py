@@ -152,7 +152,7 @@ LOOP_STEP = re.compile(r"^(?:SCAN|SEARCH|CO-ROUTINE|MATERIALIZE) ")
 
 
 def made_by_views(entries=400):
-    """The rows of `view_statements` that a pod of `entries` entries gives, as the twelve views' triples make them: for each
+    """The rows of `view_statements` that a pod of `entries` entries gives, as the thirteen views' triples make them: for each
     entry its member and lead, the node of its current values, whose member owns it, and six values of the node and six of
     the entry, each in a predicate of its own."""
     cascade = "<https://ns.cascadeprotocol.org/cascade#"

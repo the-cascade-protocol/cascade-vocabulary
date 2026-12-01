@@ -1,6 +1,6 @@
 -- part: prepare
 -- The statements the views make, a view's entries and the nodes named after them as the derived state names them,
--- each view's in a statement of its own, which a runtime's SQLite nests deeper than it would the twelve in one.
+-- each view's in a statement of its own, which a runtime's SQLite nests deeper than it would the thirteen in one.
 DROP TABLE IF EXISTS temp.view_statements;
 CREATE TEMP TABLE view_statements (address TEXT, s TEXT, p TEXT, o TEXT) STRICT;
 INSERT INTO view_statements SELECT k.address, x.s, x.p, x.o FROM allergy_terms k CROSS JOIN allergy_triples x;
