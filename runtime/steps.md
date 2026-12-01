@@ -58,12 +58,7 @@ and `scripted-input/people.ttl` gives each person's subject (`foaf:name`) and po
 | `tables/<name>/` | the tables an open step gives the pod, laid out as `references/` |
 
 The runtime gives each import and each connect a new random UUID on every run, keeps each entry session's IRI, and
-gives the session the step's time. A step that is refused writes nothing, and the example goes on. The only Bridge output saved is three hand-made
-inputs that no Bridge produces, each a named failure fixture: `finn/bridge/stray-statement/`
-holds a statement about nothing (`<urn:example:stray>`), for A14's refused graph; `finn/bridge/type-filed-nowhere/`
-types its record `cascade:NoSuchRecord`, for A14's record of a type the pod files nowhere;
-`finn/bridge/import-disagreement/AllergyIntolerance-disagreeing/` describes its import as "Another export", for A14's
-import whose documents disagree. A document of such a step that its folder holds no output for is the example's error,
+gives the session the step's time. A step that is refused writes nothing, and the example goes on. A document of such a step that its folder holds no output for is the example's error,
 not a refusal.
 
 **The matcher's reference tables** are `references/` until an open step names other tables, in Turtle:
@@ -150,13 +145,7 @@ A record is named by what a person reads in it, never by its IRI, except where a
 Each names exactly one thing in the pod, or the step fails.
 
 A judgment a person makes is named by its handle in a kit (`J21`) or by its file's name (`"retract-b"`). A matcher
-judgment is named `the matcher's <justification> of <records>`, the justification in words: `same code`,
-`same code and date`, `same mapped code`, `same mapped code and date`, `same medication code`, `same result`,
-`same converted code`, `same code and period`, `same brand generic`, `same product code`, `same variation`,
-`same variation through the table`, `same self-asserted base URL and authorization endpoint on one host`,
-`same business identifier and test code within one organization`,
-`same note type and text grown within one organization`, `same note type and text` or
-`same note or document master identifier`. A
+judgment is named `the matcher's <justification> of <records>`, the justification in words, as `same code and date`. A
 reference series is named by its `rdfs:label` in `references/` or any of the person's `tables/` folders, one series per label, and a version `<label> version <version>`, as `RxNorm product ingredients version 2`. A version of
 a record is `version N of <record>`, where the record's versions are numbered from 1 in the order its revisions first
 name them, and a document `the document of <record>`, the one its first revision is derived from, or `the document "<path>"`, the file at that path under the person's `downloads/`, named by N5. An entry of a view is
