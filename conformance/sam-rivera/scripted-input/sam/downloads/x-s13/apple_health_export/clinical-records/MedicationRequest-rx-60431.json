@@ -1,0 +1,38 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "rx-60431",
+  "meta": {
+    "versionId": "1",
+    "lastUpdated": "2022-11-02T16:45:00Z"
+  },
+  "status": "active",
+  "intent": "order",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "2123076",
+        "display": "NDA020983 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler"
+      }
+    ],
+    "text": "albuterol 90 MCG/ACTUAT Metered Dose Inhaler"
+  },
+  "subject": {
+    "reference": "Patient/448907"
+  },
+  "authoredOn": "2022-11-02",
+  "dosageInstruction": [
+    {
+      "text": "Inhale 2 puffs every 4 hours as needed for wheezing."
+    }
+  ],
+  "dispenseRequest": {
+    "numberOfRepeatsAllowed": 5,
+    "expectedSupplyDuration": {
+      "value": 30,
+      "unit": "days",
+      "system": "http://unitsofmeasure.org",
+      "code": "d"
+    }
+  }
+}

@@ -59,6 +59,7 @@
         { "@id": "conformance/priya-natarajan/" },
         { "@id": "conformance/martin-okafor/" },
         { "@id": "conformance/tamsin-vale/" },
+        { "@id": "conformance/sam-rivera/" },
         { "@id": "queries/questions/pod/My%20reports%2C%20notes%20and%20documents.rq" },
         { "@id": "queries/questions/pod/My%20active%20medications.rq" },
         { "@id": "queries/questions/pod/My%20lab%20results.rq" },
@@ -579,6 +580,11 @@
       "@id": "conformance/tamsin-vale/",
       "@type": "Dataset",
       "name": "Tamsin Vale"
+    },
+    {
+      "@id": "conformance/sam-rivera/",
+      "@type": "Dataset",
+      "name": "Sam Rivera"
     },
     { "@id": "people/ines-calloway/expected/story.json", "@type": "File", "encodingFormat": "application/json", "isBasedOn": { "@id": "https://github.com/the-cascade-protocol/cascade-sandbox/blob/26a037695e3d9ed7c3c8f248145866c2d1307ccd/stories/stories.json" } },
     { "@id": "people/ines-calloway/sources/cascade-north/fhir.json", "@type": "File", "encodingFormat": "application/json", "isBasedOn": { "@id": "https://github.com/the-cascade-protocol/cascade-sandbox/blob/26a037695e3d9ed7c3c8f248145866c2d1307ccd/data/cascade-north/patients/story-statin.json" } },

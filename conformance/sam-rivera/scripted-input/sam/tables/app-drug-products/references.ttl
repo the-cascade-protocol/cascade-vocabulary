@@ -1,0 +1,26 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> a cascade:ReferenceSeries ;
+    rdfs:label "Matcher rules" ;
+    cascade:defaultTableVersion <urn:uuid:ae65e38f-9301-4831-b0b2-f54005d465e1> .
+
+<urn:uuid:ae65e38f-9301-4831-b0b2-f54005d465e1> a prov:Entity ;
+    prov:specializationOf <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> ;
+    pav:version "19" .
+
+<urn:uuid:ba449905-29d9-4ed5-b1f8-d2e8464e8ae4> a cascade:ReferenceSeries ;
+    rdfs:label "NLM RxNorm Prescribable drug products subset for Sam Rivera" ;
+    cascade:tableKind cascade:DrugProducts ;
+    cascade:defaultTableVersion <ni:///sha-256;-Wtk6PEk7b-t1J2jt5v79YFpItQikf0ca3VmwmTQ5b0> ;
+    dct:license <http://creativecommons.org/publicdomain/mark/1.0/> ;
+    dct:bibliographicCitation "This product uses publicly available data from the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product." .
+
+<ni:///sha-256;-Wtk6PEk7b-t1J2jt5v79YFpItQikf0ca3VmwmTQ5b0> a prov:Entity ;
+    prov:specializationOf <urn:uuid:ba449905-29d9-4ed5-b1f8-d2e8464e8ae4> ;
+    pav:version "2026-10-05 (builder 8)" ;
+    rdfs:comment "The published 2026-10-05 (builder 8) version's row of the one drug product in his medications, NDA020983 200 ACTUAT albuterol 0.09 MG/ACTUAT Metered Dose Inhaler (2123076), and no others." ;
+    prov:wasDerivedFrom <ni:///sha-256;DeYEGPUu7mWKnzhFOflQQSLDiYKcIodm1rjI2SQWJkc> .

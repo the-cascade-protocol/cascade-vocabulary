@@ -1,0 +1,29 @@
+{
+  "records": {
+    "APP-MED-ALBUTEROL": {"entry": "scripted-input/sam/entries/S1.ttl", "position": 0},
+    "APP-CON-KNEE": {"entry": "scripted-input/sam/entries/S3.ttl", "position": 0},
+    "APP-OBS-LIMP": {"entry": "scripted-input/sam/entries/S4.ttl", "position": 0},
+    "APP-OBS-TEMPERATURE": {"entry": "scripted-input/sam/entries/S5.ttl", "position": 0},
+    "APP-CON-WHEEZING": {"entry": "scripted-input/sam/entries/S6.ttl", "position": 0},
+    "APP-CON-EIA": {"entry": "scripted-input/sam/entries/S11.ttl", "position": 0},
+    "LV-CON-ASTHMA": {"server": "https://ehr.larkspur.example/fhir/R4", "type": "Condition", "id": "pr-30214"},
+    "LV-MED-ALBUTEROL": {"server": "https://ehr.larkspur.example/fhir/R4", "type": "MedicationRequest", "id": "rx-60431"},
+    "LV-CON-OSGOOD": {"server": "https://ehr.larkspur.example/fhir/R4", "type": "Condition", "id": "pr-30362"}
+  },
+  "profiles": {
+    "LV-PAT": {"server": "https://ehr.larkspur.example/fhir/R4", "type": "Patient", "id": "448907"}
+  },
+  "judgments": {
+    "J1": "urn:uuid:809f68bf-786b-4525-8b59-b3f9e31679e0",
+    "J2": "urn:uuid:504f445f-d0d1-4078-bc23-3ec38a5da275",
+    "J3": "urn:uuid:dc47abf7-0747-4e64-a5e0-cbf519a4dbdb",
+    "J4": "urn:uuid:e3d83b52-a2b4-4803-af95-b53395a3d066",
+    "N1": "urn:uuid:51dff173-6d70-4e2d-b994-8049301d0eb3",
+    "N2": "urn:uuid:5fd1e9ab-eaab-4080-9c4c-a39872156332",
+    "J5": "urn:uuid:88cd3c6e-fa7a-4887-9ee0-7130cb86b044",
+    "J6": "urn:uuid:6122d187-ec32-428b-ad7b-1774a7ba0764",
+    "J7": "urn:uuid:bdfa92c6-a969-44f3-8507-651a16671fef",
+    "J8": "urn:uuid:b222310c-3b88-4493-8721-956844358367",
+    "J9": "urn:uuid:2273196a-d1e3-444f-b549-656047466f5f"
+  }
+}
