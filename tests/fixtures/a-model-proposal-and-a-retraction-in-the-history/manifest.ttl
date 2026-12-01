@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a model proposal and a retraction in the history" ;
+  rdfs:comment "Alex says yes to a diagnosis a family assistant proposes, in an entry session Alex writes down; Sam judges it erroneous on the assistant's proposal, Alex writing it down; Alex takes that back, Sam writing it down; and Sam takes it back again on the assistant's proposal, writing down no one." ;
+  mf:entries (
+    <#what-happened-in-order>
+  ) .
+
+<#what-happened-in-order> a mf:QueryEvaluationTest ;
+  mf:name "what-happened-in-order" ;
+  rdfs:comment "Each act an association names in cascade:ModelProposerRole is a model proposal, and any other a person entered is entered in an app; a session is said by the person who said yes, its author, a judgment by whom it is attributed to, and a retraction by whom it is associated with, each by label, the subject as the patient; who wrote each down is its recorder. The judgment counts the record it names and each retraction the judgment it takes back." ;
+  mf:action [ qt:query <../../../queries/questions/pod/What%20happened,%20in%20order.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-happened-in-order.tsv> .

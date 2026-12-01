@@ -1,0 +1,5 @@
+?started	?act	?actLabel	?channel	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
+"2026-03-22T20:40:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:proposed>	"proposed by the family assistant"	"Model proposal"	<urn:x:alex>	"Alex Rivera"	<urn:x:alex>	"Alex Rivera"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+"2026-03-23T08:15:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:erroneous>	"Erroneous · the patient · 2026-03-23 · Exercise-induced asthma"	"Model proposal"	<urn:x:sam>	"the patient"	<urn:x:alex>	"Alex Rivera"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+"2026-03-25T19:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:withdrawn>	"Retraction · Alex Rivera · 2026-03-25 · of Erroneous · Exercise-induced asthma"	"Entered in an app"	<urn:x:alex>	"Alex Rivera"	<urn:x:sam>	"the patient"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+"2026-03-26T18:45:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:proposedWithdrawal>	"Retraction · the patient · 2026-03-26 · of Erroneous · Exercise-induced asthma"	"Model proposal"	<urn:x:sam>	"the patient"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	

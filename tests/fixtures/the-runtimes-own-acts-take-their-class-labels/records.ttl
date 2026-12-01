@@ -1,0 +1,26 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:recheck a prov:Activity , cascade:MatcherRun ; prov:startedAtTime "2026-03-01T08:00:00Z"^^xsd:dateTime .
+
+:connect a prov:Activity , cascade:ConnectToServer ; prov:startedAtTime "2026-03-01T08:55:00Z"^^xsd:dateTime .
+<urn:uuid:2a9d950c-1569-8bcd-82c8-498ead29a162> a cascade:Server ; cascade:serverBaseUrl "https://fhir.example-hospital.example/api/FHIR/R4" .
+:serverV1 prov:specializationOf <urn:uuid:2a9d950c-1569-8bcd-82c8-498ead29a162> ; cascade:serverSoftwareName "Example EHR" .
+:serverR1 a cascade:Revision ; cascade:revisionOf <urn:uuid:2a9d950c-1569-8bcd-82c8-498ead29a162> ; cascade:version :serverV1 ;
+    prov:wasGeneratedBy :connect ;
+    prov:generatedAtTime "2026-03-01T08:55:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T08:55:00Z"^^xsd:dateTime .
+
+:otherWritersImport a prov:Activity , cascade:DocumentImport ; prov:startedAtTime "2026-03-02T10:00:00Z"^^xsd:dateTime .
+:sync a prov:Activity , cascade:SyncFromAnotherWriter ; prov:wasInformedBy :otherWritersImport ;
+    prov:startedAtTime "2026-03-03T10:00:00Z"^^xsd:dateTime .
+:afterSync a prov:Activity , cascade:MatcherRun ; prov:wasInformedBy :sync ;
+    prov:startedAtTime "2026-03-03T10:00:00Z"^^xsd:dateTime .
+
+:migration a prov:Activity , cascade:RuleListVersionMigration ; prov:startedAtTime "2026-03-04T06:00:00Z"^^xsd:dateTime .
+:releaseRetraction a prov:Activity ; prov:invalidated :assertion ; prov:used :ruleListVersion .
+
+:machineSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :a , :b ;
+    prov:wasAttributedTo cascade:CascadeMatcher .
+:assertion cascade:assertedJudgment :machineSame .
