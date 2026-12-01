@@ -2292,6 +2292,12 @@ oa:classifying a oa:Motivation ;
     dct:source <https://www.w3.org/TR/2017/REC-annotation-vocab-20170223/> ;
     dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
 
+rdf:value a rdf:Property ;
+    rdfs:label "value"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/1999/02/22-rdf-syntax-ns#> ;
+    dct:source <https://www.w3.org/TR/2014/REC-rdf-schema-20140225/#ch_value> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
 oa:commenting a oa:Motivation ;
     rdfs:label "commenting"@en ;
     rdfs:isDefinedBy <http://www.w3.org/ns/oa#> ;
