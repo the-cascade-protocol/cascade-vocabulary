@@ -285,9 +285,10 @@ Feature: Arrivals
     draft may be a cascade:RelatedPerson, a person other than the subject, who acts in the pod under that record's IRI.
     The entry names who asserted its claims, on a prov:qualifiedAssociation in cascade:AuthorRole that is also in
     cascade:PatientRole for the subject and cascade:RelatedPersonRole for a related person; a model asserting in its
-    own name is in no person's role. Where the entry names no association in cascade:EntererRole, the session gets one
-    whose prov:agent is whoever runs the pod when the entry is made, as the app says: the subject, unless a step says
-    another person runs it, or a model acting in that session. The pod never works the recorder out later.
+    own name is in no person's role. Where the entry says how they know, that association keeps its cascade:basis; the
+    pod never supplies one. Where the entry names no association in cascade:EntererRole, the session gets one whose
+    prov:agent is whoever runs the pod when the entry is made, as the app says: the subject, unless a step says another
+    person runs it, or a model acting in that session. The pod never works the recorder out later.
 
     Example: an entry writes its session and, for each draft, a record with its version and a first revision
       Given a new pod for Ben on 2026-02-01 at 08:00
@@ -329,26 +330,27 @@ Feature: Arrivals
         | asserter | asserterRole        | recorder |
         | Ben      | cascade:PatientRole | Ben      |
 
-    Example: what the coach told Sally, entered while she runs Ben's pod, is the coach's, recorded by her
+    Example: what the coach told Sally, entered while she runs Ben's pod, is the coach's, seen by him, recorded by her
       Given a new pod for Ben on 2026-02-01 at 08:00
       And Ben enters "family" on 2026-02-01 at 08:10
       And Sally runs Ben's pod
       When Sally enters "sprain-dan-saw" on 2026-02-02 at 18:00
       When the query is:
         """
-        SELECT ?asserter ?asserterRole ?recorder WHERE {
+        SELECT ?asserter ?asserterRole ?basis ?recorder WHERE {
           GRAPH <urn:cascade:steps> { <urn:cascade:step:sprain-dan-saw> prov:generated ?file }
           GRAPH ?file {
             ?session a cascade:HandEntrySession ;
-              prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole , ?asserterRole ; prov:agent ?asserter ] ,
+              prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole , ?asserterRole ; prov:agent ?asserter ;
+                                          cascade:basis ?basis ] ,
                                         [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
             FILTER (?asserterRole != cascade:AuthorRole)
           }
         }
         """
       Then it answers:
-        | asserter | asserterRole              | recorder |
-        | Dan      | cascade:RelatedPersonRole | Sally    |
+        | asserter | asserterRole              | basis               | recorder |
+        | Dan      | cascade:RelatedPersonRole | cascade:SawItHappen | Sally    |
 
     Example: an entry that names its recorder keeps it, whoever runs the pod
       Given a new pod for Ben on 2026-02-01 at 08:00

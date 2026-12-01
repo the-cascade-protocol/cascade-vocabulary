@@ -1088,7 +1088,7 @@
 <#hand-entry-session/basis-of-the-recorder> a sht:Validate ;
   mf:action [ sht:dataGraph <hand-entry-session/basis-of-the-recorder.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:AssociationBasisShape ] ] .
+              sh:result [ sh:sourceShape cascade:BasisGiverShape ] ] .
 
 <#model-proposed-write/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <model-proposed-write/valid.ttl> ] ;
