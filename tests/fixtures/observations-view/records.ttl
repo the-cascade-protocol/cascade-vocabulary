@@ -20,6 +20,7 @@
 
 :fever a cascade:Observation .
 :feverVersion prov:specializationOf :fever ; cascade:patient :subject ; cascade:testName "Body temperature" ;
+    cascade:testCode <http://loinc.org/rdf/8310-5> ; cascade:testCodeInOtherSystem "TEMP"^^<urn:oid:2.16.840.1.113883.19.5.99999.1> ;
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:feverVersion#value> ;
     cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime .
 <urn:x:feverVersion#value> cascade:decimalValue "38.5"^^xsd:decimal ; cascade:writtenValue "38.5" ; cascade:ucumUnit "Cel" ;
