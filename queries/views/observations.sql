@@ -2,7 +2,7 @@
 -- each entry with a lead, holding what the view states of it, its value as the view writes it; `observation_member` its
 -- records; `observation_code` and `observation_code_other_system` its codes; `observation_member_values` each member's
 -- current values, with their codes; `observation_member_values_absent` why a member's values hold no value for a
--- property, a row for each reason. The column that reads the labels output, filled by finish, is `observation.label`.
+-- property, a row for each reason. The columns that read the labels output, filled by finish, are `observation.label` and `observation_source`.
 
 -- part: tables
 CREATE VIEW observation_terms AS SELECT
@@ -23,6 +23,16 @@ CREATE VIEW observation_terms AS SELECT
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#ucumUnit>') AS ucum_unit,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#resultClinicallyRelevantTime>') AS performed,
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/2000/01/rdf-schema#label>') AS label,
+  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#currentRevision>') AS current_revision,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#wasDerivedFrom>') AS derived_from,
+  (SELECT id FROM term WHERE nt = '<http://purl.org/pav/retrievedOn>') AS retrieved_on,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#wasGeneratedBy>') AS generated_by,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#qualifiedAssociation>') AS association,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#hadRole>') AS had_role,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#agent>') AS agent,
+  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#AuthorRole>') AS author_role,
+  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#CustodianRole>') AS custodian_role,
+  (SELECT id FROM term WHERE nt = '<http://xmlns.com/foaf/0.1/name>') AS foaf_name,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#valueAbsentForReason>') AS value_absent,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#absentValueProperty>') AS absent_value_property,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#absentReasonCode>') AS absent_reason_code,
@@ -53,6 +63,13 @@ CREATE TABLE observation_member (
   PRIMARY KEY (entry, record)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX observation_member_record ON observation_member (record);
+-- Where each of the entry's records came from, `line` as the list questions show it, `shown` the same in N-Triples.
+CREATE TABLE observation_source (
+  entry INTEGER NOT NULL,
+  line TEXT NOT NULL,
+  shown TEXT NOT NULL,
+  PRIMARY KEY (entry, line)
+) STRICT, WITHOUT ROWID;
 CREATE TABLE observation_code (
   entry INTEGER NOT NULL,
   code INTEGER NOT NULL,
@@ -141,6 +158,7 @@ INSERT INTO sqlite_stat1 (tbl, idx, stat) VALUES
   ('observation_code_other_system', 'observation_code_other_system', '112 1 1'),
   ('observation_member', 'observation_member', '9000 2 1'),
   ('observation_member', 'observation_member_record', '9000 1'),
+  ('observation_source', 'observation_source', '9000 2 1'),
   ('observation_member_values', 'observation_member_values', '9000 2 1'),
   ('observation_member_values_absent', 'observation_member_values_absent', '112 1 1 1 1'),
   ('observation_member_values_code', 'observation_member_values_code', '9000 2 1 1'),
@@ -153,7 +171,24 @@ DELETE FROM observation_filled;
 INSERT INTO observation_filled (entry)
   SELECT term FROM scope
   UNION SELECT q.o FROM observation_terms k CROSS JOIN scope JOIN quad q ON q.s = scope.term AND q.p = k.in_entry
-  UNION SELECT entry FROM observation_member WHERE record IN (SELECT term FROM scope);
+  UNION SELECT entry FROM observation_member WHERE record IN (SELECT term FROM scope)
+  UNION SELECT e.o FROM observation_terms k CROSS JOIN scope
+    CROSS JOIN quad ag ON ag.o = scope.term AND ag.p = k.agent
+    CROSS JOIN quad a ON a.o = ag.s AND a.p = k.association
+    CROSS JOIN quad g ON g.o = a.s AND g.p = k.generated_by
+    CROSS JOIN quad cr ON cr.o = g.s AND cr.p = k.current_revision
+    CROSS JOIN quad e ON e.s = cr.s AND e.p = k.in_entry
+  UNION SELECT e.o FROM observation_terms k CROSS JOIN scope
+    CROSS JOIN quad ag ON ag.o = scope.term AND ag.p = k.agent
+    CROSS JOIN quad a ON a.o = ag.s AND a.p = k.association
+    CROSS JOIN quad g ON g.o = a.s AND g.p = k.generated_by
+    CROSS JOIN quad d ON d.o = g.s AND d.p = k.derived_from
+    CROSS JOIN quad cr ON cr.o = d.s AND cr.p = k.current_revision
+    CROSS JOIN quad e ON e.s = cr.s AND e.p = k.in_entry
+  UNION SELECT e.o FROM observation_terms k CROSS JOIN scope
+    CROSS JOIN quad d ON d.o = scope.term AND d.p = k.derived_from
+    CROSS JOIN quad cr ON cr.o = d.s AND cr.p = k.current_revision
+    CROSS JOIN quad e ON e.s = cr.s AND e.p = k.in_entry;
 
 DELETE FROM observation WHERE entry IN (SELECT entry FROM observation_filled);
 DELETE FROM observation_member WHERE entry IN (SELECT entry FROM observation_filled);
@@ -289,6 +324,104 @@ INSERT INTO shown_in_entry (file, type, entry, label, record, source)
 SELECT '<' || k.address || '>', '<https://ns.cascadeprotocol.org/cascade#Observation>', e.iri, e.label, m.record, e.entry
 FROM observation_terms k CROSS JOIN observation e CROSS JOIN observation_member m ON m.entry = e.entry
 WHERE e.entry IN (SELECT entry FROM observation_filled);
+
+DELETE FROM observation_source WHERE entry IN (SELECT entry FROM observation_filled);
+INSERT OR IGNORE INTO observation_source (entry, line, shown)
+WITH
+  records (entry, record) AS (
+    SELECT entry, record FROM observation_member WHERE entry IN (SELECT entry FROM observation_filled)),
+  documents (record, document, retrieved) AS (
+    SELECT DISTINCT cr.s, d.o, rt.o FROM observation_terms k CROSS JOIN quad cr
+    JOIN quad d ON d.s = cr.o AND d.p = k.derived_from
+    LEFT JOIN quad rt ON rt.s = d.o AND rt.p = k.retrieved_on
+    WHERE cr.p = k.current_revision AND cr.s IN (SELECT record FROM records)),
+  hospitals (document, line, shown) AS (
+    SELECT DISTINCT g.s,
+      CASE WHEN r.o = k.author_role THEN 'written by ' ELSE 'kept by ' END || n.lex,
+      CASE WHEN r.o = k.author_role THEN 'written by ' ELSE 'kept by ' END
+        || substr(n.nt, 2, length(n.nt) - 2 - coalesce(length(n.lang) + 1, 0))
+    FROM observation_terms k CROSS JOIN quad g
+    JOIN quad a ON a.s = g.o AND a.p = k.association
+    JOIN quad r ON r.s = a.o AND r.p = k.had_role AND r.o IN (k.author_role, k.custodian_role)
+    JOIN quad ag ON ag.s = a.o AND ag.p = k.agent
+    JOIN term n ON n.id IN (
+      SELECT l.o FROM quad l WHERE l.s = ag.o AND l.p = k.label
+      UNION SELECT x.o FROM quad v JOIN quad x ON x.s = v.o AND x.p = k.foaf_name
+      WHERE v.s = ag.o AND v.p = k.current_version
+        AND NOT EXISTS (SELECT 1 FROM quad l WHERE l.s = ag.o AND l.p = k.label))
+    WHERE g.p = k.generated_by AND g.s IN (SELECT document FROM documents)
+      AND n.datatype IN ('http://www.w3.org/2001/XMLSchema#string', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString')),
+  came (record, document, retrieved, hospitals, hospitals_shown) AS (
+    SELECT documents.record, documents.document, documents.retrieved,
+      (SELECT group_concat(line, ', ' ORDER BY line) FROM hospitals h WHERE h.document = documents.document),
+      (SELECT group_concat(shown, ', ' ORDER BY line) FROM hospitals h WHERE h.document = documents.document)
+    FROM documents
+    UNION ALL
+    SELECT record, NULL, NULL, NULL, NULL FROM records
+    WHERE record NOT IN (SELECT record FROM documents)),
+  stated (record, document, document_shown, retrieved, retrieved_shown, hospitals, hospitals_shown) AS (
+    SELECT came.record, d.lex,
+      CASE d.kind WHEN 2 THEN d.lex WHEN 3 THEN substr(d.nt, 2, length(d.nt) - 2 - CASE WHEN d.lang IS NOT NULL
+        THEN length(d.lang) + 1 WHEN d.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0
+        ELSE length(d.datatype) + 4 END) END,
+      t.lex,
+      CASE t.kind WHEN 2 THEN t.lex WHEN 3 THEN substr(t.nt, 2, length(t.nt) - 2 - CASE WHEN t.lang IS NOT NULL
+        THEN length(t.lang) + 1 WHEN t.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0
+        ELSE length(t.datatype) + 4 END) END,
+      came.hospitals, came.hospitals_shown
+    FROM came LEFT JOIN term d ON d.id = came.document LEFT JOIN term t ON t.id = came.retrieved),
+  ids (enterer, patient, related_person, version, type, subject) AS (
+    SELECT (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#EntererRole>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#PatientRole>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#RelatedPersonRole>'),
+      (SELECT id FROM term WHERE nt = '<http://purl.org/pav/version>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>')),
+  said (record, recorded, name, name_shown, version, version_shown, related, patient) AS (
+    SELECT DISTINCT records.record, r.o = ids.enterer,
+      coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END),
+      coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END,
+        CASE nm.kind WHEN 2 THEN nm.lex WHEN 3 THEN substr(nm.nt, 2, length(nm.nt) - 2 - CASE WHEN nm.lang IS NOT NULL
+        THEN length(nm.lang) + 1 WHEN nm.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0
+        ELSE length(nm.datatype) + 4 END) END, CASE WHEN agt.kind = 2 THEN agt.lex END),
+      v.lex, CASE v.kind WHEN 2 THEN v.lex WHEN 3 THEN substr(v.nt, 2, length(v.nt) - 2 - CASE WHEN v.lang IS NOT NULL
+        THEN length(v.lang) + 1 WHEN v.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0
+        ELSE length(v.datatype) + 4 END) END,
+      cap.o = ids.related_person, cap.o = ids.patient
+    FROM records CROSS JOIN observation_terms k CROSS JOIN ids
+    JOIN quad cr ON cr.s = records.record AND cr.p = k.current_revision
+    JOIN quad gb ON gb.s = cr.o AND gb.p = k.generated_by
+    JOIN quad a ON a.s = gb.o AND a.p = k.association
+    JOIN quad r ON r.s = a.o AND r.p = k.had_role AND r.o IN (k.author_role, ids.enterer)
+    JOIN quad ag ON ag.s = a.o AND ag.p = k.agent
+    JOIN term agt ON agt.id = ag.o
+    LEFT JOIN quad st ON st.s = ag.o AND st.p = ids.type AND st.o = ids.subject
+    LEFT JOIN quad l ON l.s = ag.o AND l.p = k.label AND st.s IS NULL
+    LEFT JOIN term nm ON nm.id = l.o
+    LEFT JOIN quad pv ON pv.s = ag.o AND pv.p = ids.version AND r.o = k.author_role
+    LEFT JOIN term v ON v.id = pv.o AND v.kind IN (2, 3)
+    LEFT JOIN quad cap ON cap.s = a.o AND cap.p = k.had_role AND cap.o IN (ids.patient, ids.related_person)
+      AND r.o = k.author_role
+    WHERE nm.id IS NULL OR nm.kind IN (2, 3)),
+  parts (record, recorded, line, shown) AS (
+    SELECT DISTINCT record, recorded,
+      CASE WHEN recorded THEN ', recorded by ' || name ELSE ', asserted by ' || name || coalesce(' (version ' || version || ')', '')
+        || CASE WHEN related THEN ' as a related person' WHEN patient AND name <> 'the patient' THEN ' as the patient' ELSE '' END END,
+      CASE WHEN recorded THEN ', recorded by ' || name_shown ELSE ', asserted by ' || name_shown
+        || coalesce(' (version ' || version_shown || ')', '')
+        || CASE WHEN related THEN ' as a related person' WHEN patient AND name <> 'the patient' THEN ' as the patient' ELSE '' END END
+    FROM said WHERE name IS NOT NULL),
+  made (record, line, shown) AS (
+    SELECT record, group_concat(line, '' ORDER BY recorded, line), group_concat(shown, '' ORDER BY recorded, line)
+    FROM parts GROUP BY record)
+SELECT records.entry,
+  r.lex || CASE WHEN stated.document_shown IS NULL THEN '' ELSE ' from ' || stated.document END
+    || CASE WHEN stated.retrieved_shown IS NULL THEN '' ELSE ', retrieved ' || stated.retrieved END
+    || coalesce(', ' || stated.hospitals, '') || coalesce(made.line, ''),
+  r.lex || coalesce(' from ' || stated.document_shown, '') || coalesce(', retrieved ' || stated.retrieved_shown, '')
+    || coalesce(', ' || stated.hospitals_shown, '') || coalesce(made.shown, '')
+FROM records CROSS JOIN stated ON stated.record = records.record JOIN term r ON r.id = records.record
+LEFT JOIN made ON made.record = records.record;
 
 -- part: triples
 SELECT s, p, o FROM observation_triples

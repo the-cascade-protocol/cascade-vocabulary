@@ -216,8 +216,9 @@ WHERE {
   UNION
   { SELECT ?thing (MIN(?l) AS ?label)
     WHERE {
-      ?thing a cascade:RelatedPerson ; pav:hasCurrentVersion/foaf:name ?l .
+      ?thing pav:hasCurrentVersion/foaf:name ?l .
       FILTER NOT EXISTS { ?thing rdfs:label [] }
+      FILTER NOT EXISTS { ?thing a cascade:Subject }
     }
     GROUP BY ?thing }
   UNION

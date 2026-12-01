@@ -13,6 +13,8 @@ SELECT performed.nt AS performed, name.nt AS name, code.nt AS code, page.value A
           AND (NOT EXISTS (SELECT 1 FROM asked) OR m.record IN (SELECT term FROM asked)))
     || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS records,
   page.iri AS entry, label.nt AS entryLabel,
+  (SELECT '"' || group_concat(s.shown, '\u001F' ORDER BY s.line) || '"'
+   FROM observation_source s WHERE s.entry = page.entry) AS sources,
   page.sort_key AS page_key
 FROM page
 LEFT JOIN term performed ON performed.id = page.performed

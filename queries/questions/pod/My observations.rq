@@ -1,10 +1,64 @@
-# Read from the view alone, as an app would, newest first, with how many records each entry joins. A day and a time are
+# Read from the view alone, as an app would, newest first, with how many records each entry joins and each record with the
+# document it was derived from, when that was retrieved, and the hospitals that wrote it and that keep it, then who asserted it, in what role,
+# and who recorded it, in order, separated by U+001F, its own parts by ", ". A day and a time are
 # not comparable, so entries are ordered by their day first, then by the time as written, and an entry's rows by code.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?performed ?name ?code ?value ?unit (COUNT(?record) AS ?records) ?entry ?entryLabel
+SELECT ?performed ?name ?code ?value ?unit (COUNT(?record) AS ?records) ?entry ?entryLabel ?sources
 WHERE {
+  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?sourceText, "\u001F"); separator=""), "\u001F$", "") AS ?sources)
+    WHERE {
+      { SELECT ?entry ?sourceText
+        WHERE {
+          { SELECT ?entry ?sourceRecord ?document ?retrievedOn
+                   (REPLACE(GROUP_CONCAT(DISTINCT COALESCE(CONCAT(?hospital, ", "), ""); separator=""), ", $", "") AS ?hospitals)
+                   (GROUP_CONCAT(DISTINCT COALESCE(?assertedBy, ""); separator="") AS ?asserted)
+                   (GROUP_CONCAT(DISTINCT COALESCE(?recordedBy, ""); separator="") AS ?recorded)
+            WHERE {
+              { SELECT ?entry ?sourceRecord ?document ?retrievedOn ?hospital ?assertedBy ?recordedBy
+                WHERE {
+                  ?entry a cascade:Observation ; cascade:entryMember ?sourceRecord .
+                  OPTIONAL { ?sourceRecord cascade:currentRevision/prov:wasDerivedFrom ?document .
+                             OPTIONAL { ?document pav:retrievedOn ?retrievedOn }
+                             OPTIONAL { ?document prov:wasGeneratedBy/prov:qualifiedAssociation ?association .
+                                        ?association prov:hadRole ?hospitalRole ; prov:agent ?agent
+                                        FILTER (?hospitalRole IN (cascade:AuthorRole, cascade:CustodianRole))
+                                        OPTIONAL { ?agent rdfs:label ?agentLabel }
+                                        OPTIONAL { ?agent pav:hasCurrentVersion/foaf:name ?agentName }
+                                        BIND (CONCAT(IF(?hospitalRole = cascade:AuthorRole, "written by ", "kept by "),
+                                                     COALESCE(?agentLabel, ?agentName)) AS ?hospital) } }
+                  OPTIONAL { ?sourceRecord cascade:currentRevision/prov:wasGeneratedBy/prov:qualifiedAssociation ?asserting .
+                             ?asserting prov:hadRole ?asserterRole ; prov:agent ?asserter
+                             FILTER (?asserterRole = cascade:AuthorRole)
+                             OPTIONAL { { ?asserter rdfs:label ?asserterLabel FILTER NOT EXISTS { ?asserter a cascade:Subject } }
+                                        UNION { ?asserter a ?asserterKind FILTER (?asserterKind = cascade:Subject) BIND ("the patient" AS ?asserterLabel) } }
+                             OPTIONAL { ?asserter pav:version ?asserterVersion }
+                             OPTIONAL { ?asserting prov:hadRole ?capacity FILTER (?capacity IN (cascade:PatientRole, cascade:RelatedPersonRole)) }
+                             BIND (STR(COALESCE(?asserterLabel, IF(isIRI(?asserter), STR(?asserter), 1/0))) AS ?asserterName)
+                             BIND (CONCAT(", asserted by ", ?asserterName, COALESCE(CONCAT(" (version ", STR(?asserterVersion), ")"), ""),
+                                          COALESCE(IF(?capacity = cascade:RelatedPersonRole, " as a related person",
+                                                      IF(?capacity = cascade:PatientRole && STR(?asserterName) != "the patient", " as the patient", "")), "")) AS ?assertedBy) }
+                  OPTIONAL { ?sourceRecord cascade:currentRevision/prov:wasGeneratedBy/prov:qualifiedAssociation ?recording .
+                             ?recording prov:hadRole ?recorderRole ; prov:agent ?recorder
+                             FILTER (?recorderRole = cascade:EntererRole)
+                             OPTIONAL { { ?recorder rdfs:label ?recorderLabel FILTER NOT EXISTS { ?recorder a cascade:Subject } }
+                                        UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderLabel) } }
+                             BIND (CONCAT(", recorded by ", STR(COALESCE(?recorderLabel, IF(isIRI(?recorder), STR(?recorder), 1/0)))) AS ?recordedBy) }
+                }
+                ORDER BY ?entry ?sourceRecord ?document ?hospital ?assertedBy ?recordedBy }
+            }
+            GROUP BY ?entry ?sourceRecord ?document ?retrievedOn }
+          BIND (CONCAT(STR(?sourceRecord), COALESCE(CONCAT(" from ", STR(?document)), ""),
+                       COALESCE(CONCAT(", retrieved ", STR(?retrievedOn)), ""),
+                       IF(?hospitals = "", "", CONCAT(", ", ?hospitals)), ?asserted, ?recorded) AS ?sourceText)
+        }
+        ORDER BY ?entry ?sourceText }
+    }
+    GROUP BY ?entry }
   ?entry a cascade:Observation ; cascade:entryMember ?record .
   OPTIONAL { ?entry cascade:resultClinicallyRelevantTime ?performed }
   OPTIONAL { ?entry cascade:testName ?name }
@@ -13,5 +67,5 @@ WHERE {
   OPTIONAL { ?entry cascade:resultUnitText ?unit }
   OPTIONAL { ?entry rdfs:label ?entryLabel }
 }
-GROUP BY ?entry ?performed ?name ?code ?value ?unit ?entryLabel
+GROUP BY ?entry ?performed ?name ?code ?value ?unit ?entryLabel ?sources
 ORDER BY DESC(COALESCE(SUBSTR(STR(?performed), 1, 10), "")) DESC(COALESCE(STR(?performed), "")) ?name ?entry ?code

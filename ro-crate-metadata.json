@@ -506,7 +506,8 @@
       { "@id": "#my-observations-column-unit" },
       { "@id": "#my-observations-column-records" },
       { "@id": "#my-observations-column-entry" },
-      { "@id": "#my-observations-column-entryLabel" } ] },
+      { "@id": "#my-observations-column-entryLabel" },
+      { "@id": "#my-observations-column-sources" } ] },
     { "@id": "#my-observations-column-performed", "@type": "csvw:Column", "csvw:name": "performed" },
     { "@id": "#my-observations-column-name", "@type": "csvw:Column", "csvw:name": "name" },
     { "@id": "#my-observations-column-code", "@type": "csvw:Column", "csvw:name": "code" },
@@ -515,6 +516,7 @@
     { "@id": "#my-observations-column-records", "@type": "csvw:Column", "csvw:name": "records" },
     { "@id": "#my-observations-column-entry", "@type": "csvw:Column", "csvw:name": "entry" },
     { "@id": "#my-observations-column-entryLabel", "@type": "csvw:Column", "csvw:name": "entryLabel" },
+    { "@id": "#my-observations-column-sources", "@type": "csvw:Column", "csvw:name": "sources", "csvw:separator": "\u001f" },
     { "@id": "queries/questions/pod/My%20medication%20history.rq", "@type": "File", "encodingFormat": "application/sparql-query", "csvw:tableSchema": { "@id": "#my-medication-history-columns" } },
     { "@id": "#my-medication-history-columns", "@type": "csvw:Schema", "csvw:column": [
       { "@id": "#my-medication-history-column-medication" },

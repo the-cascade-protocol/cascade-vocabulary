@@ -28,7 +28,8 @@
 --            scope; each a record in scope is in now; each one was in when the screen was last filled, which the
 --            screen's own member table remembers; and each the view's `.sql` names as showing what a term in scope
 --            states: a document's statements, in the source line of each record whose current revision derives
---            from it, and an agent's name, in those of each document it made; and, for the conditions screen, the
+--            from it, and an agent's name, in those of each document it made and of each record whose current
+--            revision's activity names the agent; and, for the conditions screen, the
 --            entries given for a condition, through the reason a record in scope's current version names, through the
 --            reasons the medications, procedures and immunizations screens hold of the entry a record in scope is in,
 --            and through the records of those entries the screen remembers. Those screens' fills may run before the

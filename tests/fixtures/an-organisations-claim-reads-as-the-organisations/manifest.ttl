@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "an-organisations-claim-reads-as-the-organisations" ;
+  rdfs:comment "Fernhill Clinic, an organisation, is named in cascade:AuthorRole of the session in which the subject, who ran the pod, entered its diagnosis of asthma, and the subject is named as its recorder." ;
+  mf:entries (
+    <#where-it-came-from>
+    <#my-condition-history>
+  ) .
+
+<#my-condition-history> a mf:QueryEvaluationTest ;
+  mf:name "my-condition-history" ;
+  rdfs:comment "The asthma says it was asserted by the clinic by its name, with no role of a person's, and recorded by the patient." ;
+  mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <my-condition-history.tsv> .
+
+<#where-it-came-from> a mf:QueryEvaluationTest ;
+  mf:name "where-it-came-from" ;
+  rdfs:comment "The asthma reads back as the clinic's by its name, in no person's role, and recorded by the patient." ;
+  mf:action [ qt:query <../../../queries/questions/entry/Where%20it%20came%20from.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <where-it-came-from.tsv> .
