@@ -1294,3 +1294,8 @@
   mf:action [ sht:dataGraph <judgment-retraction/of-a-revision.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:RetractionShape ; sh:resultPath prov:invalidated ] ] .
+
+<#note/classifying-too> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/classifying-too.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoteShape ] ] .

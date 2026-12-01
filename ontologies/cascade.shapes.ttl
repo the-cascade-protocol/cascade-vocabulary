@@ -2720,7 +2720,7 @@ cascade:ResponseVerdictShape a sh:NodeShape ;
 cascade:NoteShape a sh:NodeShape ;
     sh:targetSubjectsOf oa:motivatedBy ;
     sh:or (
-        [ sh:property [ sh:path oa:motivatedBy ; sh:hasValue oa:classifying ] ]
+        [ sh:class cascade:FindingForReview ]
         [ sh:property [ sh:path oa:motivatedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( oa:commenting oa:questioning ) ] ,
                       [ sh:path oa:hasTarget ; sh:minCount 1 ; sh:node cascade:KeptThingShape ] ,
                       [ sh:path oa:hasBody ; sh:minCount 1 ; sh:maxCount 1 ;
