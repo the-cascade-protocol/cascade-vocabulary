@@ -1,0 +1,5 @@
+?started	?act	?actLabel	?channel	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
+"2026-03-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:pull>	"Larkspur download"	"FHIR import"		"Larkspur Valley Health"			"2"^^<http://www.w3.org/2001/XMLSchema#integer>	
+"2026-03-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:run>		"Matcher"						<urn:x:pull>
+"2026-03-02T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:entered>	"entered in the Cascade app"	"Entered in an app"	<urn:x:alex>	"the patient"	<urn:x:alex>	"the patient"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+"2026-03-03T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:same>	"Same · the patient · 2026-03-03 · Peanut"	"Entered in an app"	<urn:x:alex>	"the patient"	<urn:x:alex>	"the patient"	"2"^^<http://www.w3.org/2001/XMLSchema#integer>	
