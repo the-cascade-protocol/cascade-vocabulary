@@ -780,7 +780,7 @@ Feature: The matcher's procedure
 
     Example: a concern and a diagnosis of one code whose periods overlap are two conditions, and two concerns are one
       Given Hana enters "sleep-apnea" on 2026-07-02 at 10:00
-      And the matcher runs on the records of that entry on 2026-07-02 at 10:05
+      And the matcher runs on the records of that entry on 2026-07-02 at 10:05 (match-sleep-apnea)
       Then the matcher's judgments holding condition ICD-10-CM G47.30 "Sleep apnea, a concern", condition ICD-10-CM G47.30 "Sleep apnea, another concern" and condition ICD-10-CM G47.30 "Sleep apnea, a diagnosis" are:
         | justification        | members                                                                                                         |
         | same code and period | condition ICD-10-CM G47.30 "Sleep apnea, a concern", condition ICD-10-CM G47.30 "Sleep apnea, another concern" |
