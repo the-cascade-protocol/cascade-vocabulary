@@ -16,7 +16,8 @@ WHERE {
     OPTIONAL { ?judgment rdfs:label ?judgmentLabel }
     OPTIONAL { ?author rdfs:label ?authorLabel }
     OPTIONAL { ?judgment cascade:verdict ?verdict }
-    OPTIONAL { ?judgment prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ] }
+    OPTIONAL { ?judgment prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ]
+               FILTER (?role != cascade:EntererRole) }
     OPTIONAL { ?judgment prov:hadMember ?member .
                OPTIONAL { ?member rdfs:label ?memberLabel } }
     OPTIONAL { ?judgment cascade:fromMember ?fromMember }
@@ -29,7 +30,8 @@ WHERE {
     OPTIONAL { ?judgment prov:startedAtTime ?made }
     OPTIONAL { ?judgment rdfs:label ?judgmentLabel }
     OPTIONAL { ?author rdfs:label ?authorLabel }
-    OPTIONAL { ?judgment prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ] }
+    OPTIONAL { ?judgment prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ]
+               FILTER (?role != cascade:EntererRole) }
     OPTIONAL { ?judgment dct:description ?reason }
     OPTIONAL { ?retracts rdfs:label ?retractsLabel } }
 }

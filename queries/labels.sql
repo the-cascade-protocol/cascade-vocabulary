@@ -30,6 +30,7 @@ CREATE TEMP VIEW IF NOT EXISTS label_terms AS SELECT
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#AuthorRole>') AS author_role,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#CustodianRole>') AS custodian_role,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#PatientRole>') AS patient_role,
+  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#EntererRole>') AS enterer_role,
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#generatedAtTime>') AS generated_at_time,
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#specializationOf>') AS specialization_of,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#version>') AS version,
@@ -429,7 +430,7 @@ SELECT thing, label FROM (
   LEFT JOIN quad gb ON gb.s = j.s AND gb.p = k.generated_by
   LEFT JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
   LEFT JOIN quad qg ON qg.s = qa.o AND qg.p = k.agent AND qg.o = w.o
-  LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role
+  LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role AND ro.o IS NOT k.enterer_role
   LEFT JOIN quad hm ON hm.s = j.s AND hm.p = k.had_member
   LEFT JOIN label_specializations sp ON sp.record = hm.o
   LEFT JOIN quad dn ON dn.s = sp.version AND dn.p = k.display_name
@@ -447,7 +448,7 @@ SELECT thing, label FROM (
                             WHEN ro.o IS NULL AND EXISTS (
                               SELECT 1 FROM quad xa
                               CROSS JOIN quad xg ON xg.s = xa.o AND xg.p = k.agent AND xg.o = wa.o
-                              CROSS JOIN quad xr ON xr.s = xa.o AND xr.p = k.had_role
+                              CROSS JOIN quad xr ON xr.s = xa.o AND xr.p = k.had_role AND xr.o IS NOT k.enterer_role
                               WHERE xa.s = iv.activity AND xa.p = k.association) THEN NULL
                             ELSE 'a person' END) || ' · ' ||
       CASE WHEN t.lex IS NOT NULL THEN substr(t.lex, 1, 10)
@@ -465,7 +466,7 @@ SELECT thing, label FROM (
   LEFT JOIN term rn ON rn.id = rf.o
   LEFT JOIN quad qa ON qa.s = iv.activity AND qa.p = k.association
   LEFT JOIN quad qg ON qg.s = qa.o AND qg.p = k.agent AND qg.o = wa.o
-  LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role
+  LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role AND ro.o IS NOT k.enterer_role
   LEFT JOIN quad sq ON sq.s = iv.activity AND sq.p = k.started_at_time
   LEFT JOIN term t ON t.id = sq.o
   LEFT JOIN label_retracted_verdict rv ON rv.retracted = iv.retracted

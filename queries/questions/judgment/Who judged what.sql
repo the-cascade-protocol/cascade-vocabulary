@@ -1,7 +1,7 @@
 WITH
   k (type, judgment_class, activity_class, attributed, generated_at, started_at, label, verdict, generated_by,
      qualified_association, agent, had_role, member, from_member, description, replaces, asserted_judgment, asserted_under,
-     invalidated, associated) AS (
+     invalidated, associated, enterer_role) AS (
     SELECT (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Judgment>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#Activity>'),
@@ -21,13 +21,14 @@ WITH
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#assertedJudgment>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#assertedUnderRuleListVersion>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#invalidated>'),
-      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#wasAssociatedWith>')),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#wasAssociatedWith>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#EntererRole>')),
   generated (judgment, author, generation, association, role) AS (
     SELECT DISTINCT j.s, ag.o, ge.o, qa.o, ro.o FROM k CROSS JOIN quad j ON j.p = k.type AND j.o = k.judgment_class
     CROSS JOIN quad ge ON ge.s = j.s AND ge.p = k.generated_by
     CROSS JOIN quad qa ON qa.s = ge.o AND qa.p = k.qualified_association
     CROSS JOIN quad ag ON ag.s = qa.o AND ag.p = k.agent
-    CROSS JOIN quad ro ON ro.s = qa.o AND ro.p = k.had_role),
+    CROSS JOIN quad ro ON ro.s = qa.o AND ro.p = k.had_role AND ro.o IS NOT k.enterer_role),
   -- A judgment names its maker, a hub every judgment file restates, so a maker is looked up once, not once for each statement of it.
   makers (agent, label) AS (
     SELECT DISTINCT m.o, l.o FROM (SELECT DISTINCT q.o FROM k CROSS JOIN quad q ON q.p IN (k.attributed, k.associated)) m CROSS JOIN k
@@ -39,7 +40,7 @@ WITH
     SELECT DISTINCT rt.s, ag.o, qa.o, ro.o FROM k CROSS JOIN quad rt ON rt.p = k.invalidated
     CROSS JOIN quad qa ON qa.s = rt.s AND qa.p = k.qualified_association
     CROSS JOIN quad ag ON ag.s = qa.o AND ag.p = k.agent
-    CROSS JOIN quad ro ON ro.s = qa.o AND ro.p = k.had_role),
+    CROSS JOIN quad ro ON ro.s = qa.o AND ro.p = k.had_role AND ro.o IS NOT k.enterer_role),
   said (judgment, label, made, verdict, author, author_label, generation, association, role, member, member_label,
         from_member, reason, replaces, replaces_label, assertion, asserted_under, retracts, retracts_label) AS (
     SELECT DISTINCT j.s, jl.o, ma.o, ve.o, au.o, al.label, g.generation, g.association, g.role, hm.o, ml.o, fm.o, de.o, rp.o, rl.o, an.assertion, an.under,
