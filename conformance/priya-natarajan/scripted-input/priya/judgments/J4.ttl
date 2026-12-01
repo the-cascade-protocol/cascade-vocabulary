@@ -6,10 +6,10 @@
     cascade:verdict cascade:Same ;
     prov:hadMember <urn:uuid:9497431c-48fd-877f-9d90-cb6b2e16cd37> ,
                    <urn:uuid:6403335b-0709-8906-8c7c-cd8dfc0d854a> ;
-    prov:wasAttributedTo <https://pod.priya-natarajan.example/profile/card.ttl#me> ;
+    prov:wasAttributedTo <urn:uuid:1df86788-b7f6-4417-87bc-5e36cd211759> ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [
-        prov:agent <https://pod.priya-natarajan.example/profile/card.ttl#me> ;
+        prov:agent <urn:uuid:1df86788-b7f6-4417-87bc-5e36cd211759> ;
         prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2025-05-20T19:35:00Z"^^xsd:dateTime .
 
-<https://pod.priya-natarajan.example/profile/card.ttl#me> a prov:Person .
+<urn:uuid:1df86788-b7f6-4417-87bc-5e36cd211759> a prov:Person .

@@ -1,0 +1,17 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:sally a cascade:RelatedPerson .
+:sallyVersion prov:specializationOf :sally ;
+    foaf:name "Sally" ;
+    cascade:relationshipToSubject "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> ;
+    cascade:relationshipToSubjectSince "2015"^^xsd:gYear .
+
+:dan a cascade:RelatedPerson .
+:danVersion prov:specializationOf :dan ;
+    foaf:name "Dan" ;
+    cascade:relationshipToSubject "O"^^<http://terminology.hl7.org/CodeSystem/v2-0131> ;
+    cascade:relationshipToSubjectText "football coach" .

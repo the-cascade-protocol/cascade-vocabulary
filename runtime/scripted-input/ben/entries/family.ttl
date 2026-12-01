@@ -1,0 +1,21 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:2620b815-a2f9-491a-99e4-3a77b31cb357> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ;
+                              prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+
+<urn:cascade:output-0> a cascade:RelatedPerson .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  foaf:name "Sally" ;
+  cascade:relationshipToSubject "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> ;
+  cascade:relationshipToSubjectSince "2015"^^xsd:gYear .
+<urn:cascade:output-1> a cascade:RelatedPerson .
+<urn:cascade:output-1-version> prov:specializationOf <urn:cascade:output-1> ;
+  foaf:name "Dan" ;
+  cascade:relationshipToSubject "O"^^<http://terminology.hl7.org/CodeSystem/v2-0131> ;
+  cascade:relationshipToSubjectText "football coach" .

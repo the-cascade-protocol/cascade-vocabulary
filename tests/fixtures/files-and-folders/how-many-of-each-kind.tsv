@@ -1,5 +1,5 @@
 ?type	?things
-<http://www.w3.org/ns/prov#Person>	"1"^^<http://www.w3.org/2001/XMLSchema#integer>
+<http://www.w3.org/ns/prov#Person>	"2"^^<http://www.w3.org/2001/XMLSchema#integer>
 <http://www.w3.org/ns/solid/terms#TypeIndex>	"1"^^<http://www.w3.org/2001/XMLSchema#integer>
 <http://www.w3.org/ns/solid/terms#TypeRegistration>	"6"^^<http://www.w3.org/2001/XMLSchema#integer>
 <http://www.w3.org/ns/solid/terms#UnlistedDocument>	"1"^^<http://www.w3.org/2001/XMLSchema#integer>

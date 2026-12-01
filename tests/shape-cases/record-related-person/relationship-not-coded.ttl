@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+:sally a cascade:RelatedPerson .
+:sallyVersion prov:specializationOf :sally ;
+    foaf:name "Sally" ;
+    cascade:relationshipToSubject "mother" .

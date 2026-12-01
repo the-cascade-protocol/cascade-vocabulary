@@ -71,12 +71,14 @@ Feature: Consent tiers
   Rule: Y3. A write a model proposed names the model as its proposer, and the person who said yes
     The act that wrote it, an entry's session, the act that generated a judgment or a retraction, has one
     prov:qualifiedAssociation in cascade:ModelProposerRole, whose prov:agent is the model, a prov:SoftwareAgent named
-    by an IRI and typed in the act's file, never the runtime; and one in cascade:PatientRole, whose prov:agent is the
-    person who said yes. A judgment is prov:wasAttributedTo that person, and a retraction prov:wasAssociatedWith them,
-    as the person's own are, and the agent of a retraction's association in cascade:PatientRole is that same person.
-    The door writes the person's prov:Person type in the act's own file, and no prov:wasAssociatedWith from the act to
-    the model. Its time is the yes. A write the person makes themselves names no model, so a reader tells the two apart
-    by the role alone.
+    by an IRI and typed in the act's file, never the runtime; and one whose prov:agent is the person who said yes,
+    whoever runs the pod, in cascade:PatientRole for the subject and cascade:RelatedPersonRole for anyone else. On an
+    entry's session that association is also in cascade:AuthorRole, since the claims are the person's, and the session
+    names its recorder as A12 says. A judgment is prov:wasAttributedTo that person, and a retraction
+    prov:wasAssociatedWith them, as the person's own are, and the agent of a retraction's association in that role is
+    that same person. The door writes the person's prov:Person type in the act's own file, and no
+    prov:wasAssociatedWith from the act to the model. Its time is the yes. A write the person makes themselves names no
+    model, so a reader tells the two apart by the role alone.
 
     Example: an entry a model proposed names, on its session, the model and the person who said yes
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -100,8 +102,8 @@ Feature: Consent tiers
         }
         """
       Then it answers:
-        | record             | started                              | person                                    | proposedByAModel |
-        | condition "Asthma" | "2026-01-02T09:00:00Z"^^xsd:dateTime | <https://pod.example/profile/card.ttl#me> | true             |
+        | record             | started                              | person | proposedByAModel |
+        | condition "Asthma" | "2026-01-02T09:00:00Z"^^xsd:dateTime | Ada    | true             |
 
     Example: a judgment a model proposed is the person's and names the model, and one the person made names none
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -127,11 +129,11 @@ Feature: Consent tiers
         }
         """
       Then it answers:
-        | member              | author                                    | at                                   | proposedByAModel |
-        | allergy "Latex"     | <https://pod.example/profile/card.ttl#me> | "2026-01-03T09:00:00Z"^^xsd:dateTime | false            |
-        | allergy "Mango"     | <https://pod.example/profile/card.ttl#me> | "2026-01-03T09:00:00Z"^^xsd:dateTime | false            |
-        | allergy "Peanut"    | <https://pod.example/profile/card.ttl#me> | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
-        | allergy "Shellfish" | <https://pod.example/profile/card.ttl#me> | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
+        | member              | author | at                                   | proposedByAModel |
+        | allergy "Latex"     | Ada    | "2026-01-03T09:00:00Z"^^xsd:dateTime | false            |
+        | allergy "Mango"     | Ada    | "2026-01-03T09:00:00Z"^^xsd:dateTime | false            |
+        | allergy "Peanut"    | Ada    | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
+        | allergy "Shellfish" | Ada    | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
 
     Example: a retraction a model proposed names, on itself, the model and the person who said yes
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -155,5 +157,5 @@ Feature: Consent tiers
         }
         """
       Then it answers:
-        | retracted                                       | person                                    | at                                   | proposedByAModel |
-        | <urn:uuid:5e068021-5ff8-4580-8246-4f28453ace64> | <https://pod.example/profile/card.ttl#me> | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
+        | retracted                                       | person | at                                   | proposedByAModel |
+        | <urn:uuid:5e068021-5ff8-4580-8246-4f28453ace64> | Ada    | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |

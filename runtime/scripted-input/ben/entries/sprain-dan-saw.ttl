@@ -1,0 +1,13 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:92722855-767b-42e7-8899-5ae035fac2d3> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:5b0e8f0d-d418-83e6-a430-c7ebcb634082> ;
+                              prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] .
+
+<urn:cascade:output-0> a cascade:ProblemOrDiagnosis .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:conditionName "Ankle sprain" ;
+  cascade:patient <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> .

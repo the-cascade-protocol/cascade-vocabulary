@@ -11,7 +11,7 @@
   cascade:basis cascade:OwnerStatement ;
   prov:hadMember <urn:uuid:56e875f6-e008-8222-9c87-fac86fea8647> , <urn:uuid:03838691-6e0f-85bd-8b2a-70c0b5a3e53e> ,
     <urn:uuid:0de4921b-84d0-84da-afeb-1e546a42af37> ;
-  prov:wasAttributedTo <https://pod.example/profile/card.ttl#me> ;
+  prov:wasAttributedTo <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ;
   prov:generatedAtTime "2026-10-03T09:05:00Z"^^xsd:dateTime .
 
-<https://pod.example/profile/card.ttl#me> a prov:Person .
+<urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> a prov:Person .

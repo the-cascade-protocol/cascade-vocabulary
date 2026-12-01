@@ -1,0 +1,21 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject , prov:Person .
+
+:model a prov:SoftwareAgent ; rdfs:label "Example assistant model" ; pav:version "2026-11" .
+
+:modelsSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-01-02T09:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :model ; prov:hadRole cascade:AuthorRole ] ,
+                              [ prov:agent :model ; prov:hadRole cascade:EntererRole ] .
+
+:fever a cascade:ProblemOrDiagnosis .
+:feverVersion prov:specializationOf :fever ; cascade:patient :subject ; cascade:conditionName "Fever" .
+:feverRevision a cascade:Revision ; cascade:revisionOf :fever ; cascade:version :feverVersion ;
+    prov:wasGeneratedBy :modelsSession ;
+    prov:generatedAtTime "2026-01-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T09:00:00Z"^^xsd:dateTime .

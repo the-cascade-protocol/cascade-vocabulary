@@ -1,0 +1,20 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:4a7e1c93-6b25-4d08-9f3a-2e8c5b1d7a60> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:b8d3f512-0c47-4e69-a1d5-7f2e9c4a6b38> ;
+                              prov:hadRole cascade:AuthorRole ] ,
+                            [ prov:agent <urn:uuid:b8d3f512-0c47-4e69-a1d5-7f2e9c4a6b38> ;
+                              prov:hadRole cascade:EntererRole ] .
+
+<urn:uuid:b8d3f512-0c47-4e69-a1d5-7f2e9c4a6b38> a prov:SoftwareAgent ;
+  rdfs:label "Example assistant model" ;
+  pav:version "2026-11" .
+
+<urn:cascade:output-0> a cascade:ProblemOrDiagnosis .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:conditionName "Fever" ;
+  cascade:patient <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> .

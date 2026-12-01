@@ -10,7 +10,7 @@
   cascade:subject <urn:uuid:5f8d2b6e-1a47-4c93-8e05-b6c9d3a1f724> ;
   cascade:basis cascade:OwnerStatement ;
   prov:hadMember <urn:uuid:2bc0e98f-bb1f-894c-9867-e7b4f0ad348e> ;
-  prov:wasAttributedTo <https://pod.example/profile/card.ttl#me> ;
+  prov:wasAttributedTo <urn:uuid:5f8d2b6e-1a47-4c93-8e05-b6c9d3a1f724> ;
   prov:generatedAtTime "2026-05-01T09:05:00Z"^^xsd:dateTime .
 
-<https://pod.example/profile/card.ttl#me> a prov:Person .
+<urn:uuid:5f8d2b6e-1a47-4c93-8e05-b6c9d3a1f724> a prov:Person .

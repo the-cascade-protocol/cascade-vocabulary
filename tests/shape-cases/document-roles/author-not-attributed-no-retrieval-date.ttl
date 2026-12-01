@@ -1,0 +1,7 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<ni:///sha-256;doc-author-unattributed-undated> a prov:Entity ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent _:clinic ; prov:hadRole cascade:AuthorRole ] ] .
+_:clinic rdfs:label "Fernhill Clinic" .

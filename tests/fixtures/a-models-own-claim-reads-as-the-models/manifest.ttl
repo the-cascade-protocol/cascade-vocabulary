@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-models-own-claim-reads-as-the-models" ;
+  rdfs:comment "A model, a prov:SoftwareAgent with its name and version, enters a fever in its own name while it runs the pod: its session names it in cascade:AuthorRole and cascade:EntererRole, in no person's role, and names no person." ;
+  mf:entries (
+    <#where-it-came-from>
+  ) .
+
+<#where-it-came-from> a mf:QueryEvaluationTest ;
+  mf:name "where-it-came-from" ;
+  rdfs:comment "The fever reads back as the model's, with its name and version, acting in no person's role and with no relationship, and recorded by it." ;
+  mf:action [ qt:query <../../../queries/questions/entry/Where%20it%20came%20from.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <where-it-came-from.tsv> .
