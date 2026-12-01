@@ -1,0 +1,10 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# the anemia again, from a download whose record's IRI sorts before the portal's
+:anaemiaFromDownload a cascade:ProblemOrDiagnosis .
+:anaemiaFromDownloadVersion prov:specializationOf :anaemiaFromDownload ; cascade:patient :subject ; cascade:conditionName "Anemia" .
+:anaemiaFromDownloadRevision a cascade:Revision ; cascade:revisionOf :anaemiaFromDownload ; cascade:version :anaemiaFromDownloadVersion ;
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .

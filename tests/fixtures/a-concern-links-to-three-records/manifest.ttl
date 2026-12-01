@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-concern-links-to-three-records" ;
-  rdfs:comment "Sally, the subject's mother, enters a condition, always tired, and links it to three records of the clinic: anemia, hypothyroidism and sleep apnea." ;
+  rdfs:comment "Sally, the subject's mother, enters a condition, always tired, and links it to three records of the clinic: anemia, hypothyroidism and sleep apnea. A download of the anemia, in a file of its own beside the judgment that joins it, renames the anemia's entry when the pod is built with them." ;
   mf:entries (
     <#who-judged-what>
   ) .
