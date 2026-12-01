@@ -1238,3 +1238,59 @@
   mf:action [ sht:dataGraph <judgment-link/from-member-of-a-same.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:FromMemberShape ; sh:resultPath cascade:verdict ] ] .
+
+<#note/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#note/no-body> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/no-body.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoteShape ] ] .
+
+<#note/a-body-of-a-number> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/a-body-of-a-number.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoteShape ] ] .
+
+<#note/no-target> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/no-target.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoteShape ] ] .
+
+<#note/two-motivations> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/two-motivations.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoteShape ] ] .
+
+<#note/names-an-entry> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/names-an-entry.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoteShape ] ] .
+
+<#note/by-a-person-with-no-role> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/by-a-person-with-no-role.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PersonJudgmentShape ] ] .
+
+<#judgment-response/recorded-by-another> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-response/recorded-by-another.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-retraction/of-a-note> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-retraction/of-a-note.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-retraction/of-a-record> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-retraction/of-a-record.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-retraction/of-a-row> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-retraction/of-a-row.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RetractionShape ; sh:resultPath prov:invalidated ] ] .
+
+<#judgment-retraction/of-a-revision> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-retraction/of-a-revision.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RetractionShape ; sh:resultPath prov:invalidated ] ] .
