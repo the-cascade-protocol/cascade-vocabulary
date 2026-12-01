@@ -6,7 +6,7 @@
 <> a mf:Manifest ;
   rdfs:label "observations-view" ;
   rdfs:comment "Sally, the subject's mother, enters a temperature of 38.5 °C that she took and a limp she noticed, each as an observation: a number with a unit, and words." ;
-  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/views/observations.rq> ;
+  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/views/> ;
   mf:entries (
     <#the-observations-view>
     <#my-observations>
