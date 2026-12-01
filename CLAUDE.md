@@ -1,14 +1,9 @@
 # cascade-vocabulary — Agent Context
 
-The contract a Cascade pod is built and read by; [`README.md`](README.md) names the parts.
-
-A design here is judged by the eight principles in [`PRINCIPLES.md`](PRINCIPLES.md), and every rule answers to them.
-[`CONTRIBUTING.md`](CONTRIBUTING.md) says how to run the tests and what a pull request must pass.
+A design here is judged by the eight principles in [`PRINCIPLES.md`](PRINCIPLES.md). The number after each rule
+below is the principle it serves.
 
 ## The rules
-
-Only what no check catches and the files do not show. The number after each rule is the principle in
-[`PRINCIPLES.md`](PRINCIPLES.md) that it serves.
 
 - **Content is on a version, not on its record, and no shape requires it but one:** every version of a medication says
   whether it came from a prescription or from a list of what the person takes. A source may omit anything else. (4)
