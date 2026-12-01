@@ -420,11 +420,13 @@ class TestDerivationOrder:
         def test_reads_in_no_derivation_a_term_a_later_one_writes(self, lens):
             """reads, in no derivation, a term a later one writes
 
-            Takes the derivations a lens runs, in order; one that reads a term (a class or a property) which a later
-            derivation writes fails, so the order never needs a second pass.
+            Takes the derivations a lens runs, in order, then the views; one that reads a term (a class or a property)
+            which a later derivation or a view writes fails, so the order never needs a second pass and a derivation
+            gives the same answer with the views in the pod.
             """
             steps = contract.derivations(lens)
-            found = {(step, later, str(term)) for i, step in enumerate(steps) for later in steps[i + 1:]
+            found = {(step, later, str(term)) for i, step in enumerate(steps)
+                     for later in steps[i + 1:] + sorted(contract.named("views").values())
                      for term in reads(step) & writes(later)}
             assert found == set()
 

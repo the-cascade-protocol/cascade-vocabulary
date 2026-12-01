@@ -18,7 +18,6 @@ from naming import query_fingerprint
 ADDRESS = "https://pod.example/"
 DERIVED = "urn:cascade:derived:"
 ENTRY = "urn:cascade:entry:"
-KEPT = "membersJoinedByCurrentTableVersion"
 LAYOUT_GRAPH = "urn:cascade:pod-layout"
 MF_MANIFEST = URIRef("http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#Manifest")
 

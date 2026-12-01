@@ -100,6 +100,10 @@
   mf:action [ sht:dataGraph <version/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#version/nothing-of-its-content> a sht:Validate ;
+  mf:action [ sht:dataGraph <version/nothing-of-its-content.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#version/patient-a-literal> a sht:Validate ;
   mf:action [ sht:dataGraph <version/patient-a-literal.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
