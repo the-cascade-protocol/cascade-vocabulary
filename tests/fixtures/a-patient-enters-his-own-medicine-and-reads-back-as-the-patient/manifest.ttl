@@ -8,6 +8,7 @@
   rdfs:comment "Ben, the subject, enters ibuprofen in a session that names him in cascade:AuthorRole and cascade:PatientRole and as its recorder." ;
   mf:entries (
     <#where-it-came-from>
+    <#my-medication-history>
   ) .
 
 <#where-it-came-from> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <../../../queries/questions/entry/Where%20it%20came%20from.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <where-it-came-from.tsv> .
+
+<#my-medication-history> a mf:QueryEvaluationTest ;
+  mf:name "my-medication-history" ;
+  rdfs:comment "The ibuprofen's sources line says it was asserted by the patient and recorded by the patient, the patient's role not said twice." ;
+  mf:action [ qt:query <../../../queries/questions/pod/My%20medication%20history.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <my-medication-history.tsv> .

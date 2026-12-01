@@ -8,6 +8,7 @@
   rdfs:comment "Dan, the subject's football coach, a related person whose relationship is other with the family's words, tells Sally, his mother, of an ankle sprain, and she enters it: the session names Dan in cascade:AuthorRole and Sally in cascade:EntererRole." ;
   mf:entries (
     <#where-it-came-from>
+    <#my-condition-history>
   ) .
 
 <#where-it-came-from> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <../../../queries/questions/entry/Where%20it%20came%20from.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <where-it-came-from.tsv> .
+
+<#my-condition-history> a mf:QueryEvaluationTest ;
+  mf:name "my-condition-history" ;
+  rdfs:comment "The sprain's sources line says it was asserted by Dan as a related person and recorded by Sally." ;
+  mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <my-condition-history.tsv> .
