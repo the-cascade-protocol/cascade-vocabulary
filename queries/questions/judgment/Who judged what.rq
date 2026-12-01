@@ -21,7 +21,8 @@ WHERE {
     OPTIONAL { ?judgment cascade:verdict ?verdict }
     OPTIONAL { ?judgment prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ]
                FILTER (?role != cascade:EntererRole) }
-    OPTIONAL { ?judgment prov:wasGeneratedBy/ prov:qualifiedAssociation [ prov:agent ?recorder ; prov:hadRole cascade:EntererRole ]
+    OPTIONAL { ?judgment prov:wasGeneratedBy/ prov:qualifiedAssociation [ prov:agent ?recorder ; prov:hadRole ?recorderRole ]
+               FILTER (?recorderRole = cascade:EntererRole)
                OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
                           UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderName) } } }
     OPTIONAL { ?judgment prov:hadMember ?member .
@@ -38,7 +39,8 @@ WHERE {
     OPTIONAL { ?author rdfs:label ?authorLabel }
     OPTIONAL { ?judgment prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ]
                FILTER (?role != cascade:EntererRole) }
-    OPTIONAL { ?judgment  prov:qualifiedAssociation [ prov:agent ?recorder ; prov:hadRole cascade:EntererRole ]
+    OPTIONAL { ?judgment  prov:qualifiedAssociation [ prov:agent ?recorder ; prov:hadRole ?recorderRole ]
+               FILTER (?recorderRole = cascade:EntererRole)
                OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
                           UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderName) } } }
     OPTIONAL { ?judgment dct:description ?reason }
