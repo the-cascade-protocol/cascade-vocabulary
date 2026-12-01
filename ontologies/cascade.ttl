@@ -268,37 +268,43 @@ cascade:LaboratoryTestResult a owl:Class ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> .
 
+cascade:Observation a owl:Class ;
+    rdfs:label "observation"@en ;
+    rdfs:comment "Something someone measured or noticed that no laboratory performed, whoever it was: a temperature a parent took at home, a limp noticed after practice, a hospital's vital sign, a watch's heart rate, as a FHIR Observation that is not a laboratory result or a C-CDA Vital Sign Observation. What was observed is named by cascade:testName and its codes, and its value is a number with a unit (cascade:QuantityResultValue) or words (cascade:TextResultValue), as a lab result's is."@en ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> .
+
 cascade:testName a owl:DatatypeProperty ;
     rdfs:label "test name"@en ;
-    rdfs:comment "Of a version of a lab result, the test's name as the source wrote it, as FHIR's Observation.code, its text or else its first coding's display, or a C-CDA Result Observation's code, its original text or its displayName."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a version of a lab result or an observation, the test's or the thing observed's name as the source wrote it, as FHIR's Observation.code, its text or else its first coding's display, or a C-CDA Result Observation's code, its original text or its displayName; as a person wrote it where one entered it."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.code> .
 
 cascade:testCode a owl:ObjectProperty ;
     rdfs:label "test code"@en ;
-    rdfs:comment "Of a version of a lab result, a LOINC or SNOMED CT code for its test, as a coding of FHIR's Observation.code or a C-CDA Result Observation's code and its translations: a code IRI, one for each. A code in another system is a cascade:testCodeInOtherSystem."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a version of a lab result or an observation, a LOINC or SNOMED CT code for its test or for what was observed, as a coding of FHIR's Observation.code or a C-CDA Result Observation's code and its translations: a code IRI, one for each. A code in another system is a cascade:testCodeInOtherSystem."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.code> .
 
 cascade:testCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:label "test code in another system"@en ;
-    rdfs:comment "Of a version of a lab result, a code the source gave for its test in a system this kind has no property of its own for, as a literal typed by its Coding.system URI: the code as its lexical form, and as its datatype the URI cascade:codingSystemUri would hold, HL7 Terminology's preferred one where it registers one, else urn:oid: and the OID. One per coding, compared with sameTerm, never =. A LOINC or SNOMED CT code is a cascade:testCode IRI instead."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a version of a lab result or an observation, a code the source gave for its test or for what was observed in a system this kind has no property of its own for, as a literal typed by its Coding.system URI: the code as its lexical form, and as its datatype the URI cascade:codingSystemUri would hold, HL7 Terminology's preferred one where it registers one, else urn:oid: and the OID. One per coding, compared with sameTerm, never =. A LOINC or SNOMED CT code is a cascade:testCode IRI instead."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.code> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
 cascade:resultValueText a owl:DatatypeProperty ;
     rdfs:label "result value text"@en ;
-    rdfs:comment "Of a version of a lab result, its value as one string, written only for a value that is words or a number the typed forms refuse: from FHIR, Observation.valueString or a valueCodeableConcept's text or first display, or the refused number written out; from C-CDA, a Result Observation's first value where it is an ST or a coded value, or the refused number as the document wrote it. A number the typed forms hold has no cascade:resultValueText: it is on the cascade:Quantity nodes cascade:resultValueKind says hold it."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a version of a lab result or an observation, its value as one string, written only for a value that is words or a number the typed forms refuse: from FHIR, Observation.valueString or a valueCodeableConcept's text or first display, or the refused number written out; from C-CDA, a Result Observation's first value where it is an ST or a coded value, or the refused number as the document wrote it; the words a person entered. A number the typed forms hold has no cascade:resultValueText: it is on the cascade:Quantity nodes cascade:resultValueKind says hold it."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.value_x_> .
 
 cascade:resultUnitText a owl:DatatypeProperty ;
     rdfs:label "result unit text"@en ;
-    rdfs:comment "Of a version of a lab result, the unit of a number the typed forms refuse, as the source wrote it, beside that number in its cascade:resultValueText, and written only then: from FHIR, a valueQuantity's unit or else its code; from C-CDA, a PQ's or one-bound IVL_PQ's unit. A number the typed forms hold has no cascade:resultUnitText: its unit is its cascade:ucumUnit and cascade:unitText."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a version of a lab result or an observation, the unit of a number the typed forms refuse, as the source wrote it, beside that number in its cascade:resultValueText, and written only then: from FHIR, a valueQuantity's unit or else its code; from C-CDA, a PQ's or one-bound IVL_PQ's unit. A number the typed forms hold has no cascade:resultUnitText: its unit is its cascade:ucumUnit and cascade:unitText."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.value_x_> .
 
@@ -311,8 +317,8 @@ cascade:referenceRangeText a owl:DatatypeProperty ;
 
 cascade:resultClinicallyRelevantTime a owl:DatatypeProperty ;
     rdfs:label "result clinically relevant time"@en ;
-    rdfs:comment "Of a version of a lab result, the time its value is about, as FHIR's Observation.effectiveDateTime, effectivePeriod start or effectiveInstant, or a C-CDA Result Observation's effectiveTime, its value or else its low, typed by the precision the source wrote it to. Not when the result was issued."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a version of a lab result or an observation, the time its value is about, as FHIR's Observation.effectiveDateTime, effectivePeriod start or effectiveInstant, or a C-CDA Result Observation's effectiveTime, its value or else its low, typed by the precision the source wrote it to. Not when the result was issued."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.effective_x_> .
 
@@ -1496,8 +1502,8 @@ cascade:unitText a owl:DatatypeProperty ;
 
 cascade:resultValueKind a owl:ObjectProperty ;
     rdfs:label "result value kind"@en ;
-    rdfs:comment "Which of the kinds in cascade:ResultValueKinds a lab result's value is, and so which properties hold it."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Which of the kinds in cascade:ResultValueKinds a lab result's or an observation's value is, and so which properties hold it. An observation's is a cascade:QuantityResultValue or a cascade:TextResultValue."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:range skos:Concept .
 
 cascade:ResultValueKinds a skos:ConceptScheme ;
@@ -1533,8 +1539,8 @@ cascade:TextResultValue a skos:Concept ;
 
 cascade:resultQuantity a owl:ObjectProperty ;
     rdfs:label "result quantity"@en ;
-    rdfs:comment "Of a lab result whose value is a quantity, that quantity, <version>#value."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a lab result or an observation whose value is a quantity, that quantity, <version>#value."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:range cascade:Quantity .
 
 cascade:resultRatioNumerator a owl:ObjectProperty ;

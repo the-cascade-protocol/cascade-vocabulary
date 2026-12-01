@@ -10,6 +10,7 @@ INSERT INTO view_statements SELECT k.address, x.s, x.p, x.o FROM lab_result_term
 INSERT INTO view_statements SELECT k.address, x.s, x.p, x.o FROM medication_dispense_terms k CROSS JOIN medication_dispense_triples x;
 INSERT INTO view_statements SELECT k.address, x.s, x.p, x.o FROM medication_terms k CROSS JOIN medication_triples x;
 INSERT INTO view_statements SELECT k.address, x.s, x.p, x.o FROM note_terms k CROSS JOIN note_triples x;
+INSERT INTO view_statements SELECT k.address, x.s, x.p, x.o FROM observation_terms k CROSS JOIN observation_triples x;
 INSERT INTO view_statements SELECT k.address, x.s, x.p, x.o FROM patient_profile_terms k CROSS JOIN patient_profile_triples x;
 INSERT INTO view_statements SELECT k.address, x.s, x.p, x.o FROM procedure_terms k CROSS JOIN procedure_triples x;
 INSERT INTO view_statements SELECT k.address, x.s, x.p, x.o FROM report_terms k CROSS JOIN report_triples x;

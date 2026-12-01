@@ -1189,4 +1189,5 @@
 <#record-observation/value-a-ratio> a sht:Validate ;
   mf:action [ sht:dataGraph <record-observation/value-a-ratio.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:ObservationShape ; sh:resultPath cascade:resultValueKind ] ] .
+              sh:result [ sh:sourceShape cascade:ObservationShape ;
+                          sh:resultPath ( [ sh:inversePath prov:specializationOf ] cascade:resultValueKind ) ] ] .

@@ -383,7 +383,7 @@ cascade:LaboratoryTestResultShape a sh:NodeShape ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
         sh:minLength 1 ;
-        sh:message "A lab result states at most one non-empty test name"@en
+        sh:message "A lab result or an observation states at most one non-empty test name"@en
     ] ;
 
     sh:property [
@@ -420,7 +420,7 @@ cascade:LaboratoryTestResultShape a sh:NodeShape ;
         sh:path cascade:resultValueText ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:message "Lab result must not carry more than one resultValueText; two readings of the same analyte are two records"@en
+        sh:message "A lab result or an observation must not carry more than one resultValueText; two readings of the same analyte are two records"@en
     ] ;
 
     sh:property [
@@ -469,6 +469,16 @@ cascade:LaboratoryTestResultShape a sh:NodeShape ;
         sh:path cascade:sourceRecordId ;
         sh:datatype xsd:string ;
         sh:maxCount 1
+    ] .
+
+cascade:ObservationShape a sh:NodeShape ;
+    sh:targetClass cascade:Observation ;
+
+    sh:property [
+        sh:path ( [ sh:inversePath prov:specializationOf ] cascade:resultValueKind ) ;
+        sh:in ( cascade:QuantityResultValue cascade:TextResultValue ) ;
+        sh:message "An observation's value is a number with a unit, cascade:QuantityResultValue, or words, cascade:TextResultValue"@en ;
+        sh:severity sh:Violation
     ] .
 
 # Procedures and medications
