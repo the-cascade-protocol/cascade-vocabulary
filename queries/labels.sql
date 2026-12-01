@@ -53,7 +53,6 @@ CREATE TEMP VIEW IF NOT EXISTS label_terms AS SELECT
   (SELECT id FROM term WHERE nt = '<http://purl.org/pav/version>') AS pav_version,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#patient>') AS patient,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>') AS subject,
-  (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#RelatedPerson>') AS related_person,
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#motivatedBy>') AS motivated_by,
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#questioning>') AS questioning,
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#hasTarget>') AS has_target,
@@ -530,16 +529,16 @@ SELECT thing, label FROM (
     AND NOT EXISTS (SELECT 1 FROM quad l WHERE l.s = pv.patient AND l.p = k.label AND l.g IS NOT k.file)
   GROUP BY st.nt) WHERE label IS NOT NULL;
 
--- a related person
+-- an agent named by its current version
 INSERT OR IGNORE INTO label_named
 SELECT thing, label FROM (
   SELECT st.nt AS thing, min(nm.lex) AS label
-  FROM label_terms k CROSS JOIN quad r CROSS JOIN term st ON st.id = r.s
-  CROSS JOIN quad cv ON cv.s = r.s AND cv.p = k.current_version
+  FROM label_terms k CROSS JOIN quad cv CROSS JOIN term st ON st.id = cv.s
   CROSS JOIN quad fn ON fn.s = cv.o AND fn.p = k.foaf_name
   CROSS JOIN term nm ON nm.id = fn.o
-  WHERE r.p = k.type AND r.o = k.related_person
-    AND NOT EXISTS (SELECT 1 FROM quad l WHERE l.s = r.s AND l.p = k.label AND l.g IS NOT k.file)
+  WHERE cv.p = k.current_version
+    AND NOT EXISTS (SELECT 1 FROM quad l WHERE l.s = cv.s AND l.p = k.label AND l.g IS NOT k.file)
+    AND NOT EXISTS (SELECT 1 FROM quad s WHERE s.s = cv.s AND s.p = k.type AND s.o = k.subject)
   GROUP BY st.nt) WHERE label IS NOT NULL;
 
 -- the subject

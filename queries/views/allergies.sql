@@ -461,8 +461,12 @@ WITH
     SELECT DISTINCT records.record, r.o = ids.enterer,
       coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END),
       coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END,
-        substr(nm.nt, 2, length(nm.nt) - 2 - coalesce(length(nm.lang) + 1, 0)), CASE WHEN agt.kind = 2 THEN agt.lex END),
-      v.lex, substr(v.nt, 2, length(v.nt) - 2 - coalesce(length(v.lang) + 1, 0)),
+        CASE nm.kind WHEN 2 THEN nm.lex WHEN 3 THEN substr(nm.nt, 2, length(nm.nt) - 2 - CASE WHEN nm.lang IS NOT NULL
+        THEN length(nm.lang) + 1 WHEN nm.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0
+        ELSE length(nm.datatype) + 4 END) END, CASE WHEN agt.kind = 2 THEN agt.lex END),
+      v.lex, CASE v.kind WHEN 2 THEN v.lex WHEN 3 THEN substr(v.nt, 2, length(v.nt) - 2 - CASE WHEN v.lang IS NOT NULL
+        THEN length(v.lang) + 1 WHEN v.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0
+        ELSE length(v.datatype) + 4 END) END,
       cap.o = ids.related_person, cap.o = ids.patient
     FROM records CROSS JOIN allergy_terms k CROSS JOIN ids
     JOIN quad cr ON cr.s = records.record AND cr.p = k.current_revision
@@ -473,14 +477,12 @@ WITH
     JOIN term agt ON agt.id = ag.o
     LEFT JOIN quad st ON st.s = ag.o AND st.p = ids.type AND st.o = ids.subject
     LEFT JOIN quad l ON l.s = ag.o AND l.p = k.label AND st.s IS NULL
-    LEFT JOIN quad cv ON cv.s = ag.o AND cv.p = k.current_version AND st.s IS NULL
-    LEFT JOIN quad fn ON fn.s = cv.o AND fn.p = k.foaf_name
-    LEFT JOIN term nm ON nm.id = coalesce(l.o, fn.o)
+    LEFT JOIN term nm ON nm.id = l.o
     LEFT JOIN quad pv ON pv.s = ag.o AND pv.p = ids.version AND r.o = k.author_role
-    LEFT JOIN term v ON v.id = pv.o AND v.datatype IN ('http://www.w3.org/2001/XMLSchema#string', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString')
+    LEFT JOIN term v ON v.id = pv.o AND v.kind IN (2, 3)
     LEFT JOIN quad cap ON cap.s = a.o AND cap.p = k.had_role AND cap.o IN (ids.patient, ids.related_person)
       AND r.o = k.author_role
-    WHERE nm.id IS NULL OR nm.datatype IN ('http://www.w3.org/2001/XMLSchema#string', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#langString')),
+    WHERE nm.id IS NULL OR nm.kind IN (2, 3)),
   parts (record, recorded, line, shown) AS (
     SELECT DISTINCT record, recorded,
       CASE WHEN recorded THEN ', recorded by ' || name ELSE ', asserted by ' || name || coalesce(' (version ' || version || ')', '')

@@ -7,7 +7,7 @@
 
 :subject a cascade:Subject , prov:Person .
 
-:model a prov:SoftwareAgent ; rdfs:label "Typed model" ; pav:version "1.0"^^xsd:decimal .
+:model a prov:SoftwareAgent ; rdfs:label "Typed model" ; pav:version "2026-11"^^xsd:token .
 :numbered a prov:SoftwareAgent ; rdfs:label 5 .
 
 :modelsSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
