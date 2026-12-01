@@ -1,0 +1,62 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:ben a cascade:Subject .
+:sally a prov:Person ; rdfs:label "Sally" .
+:scribe a prov:SoftwareAgent ; rdfs:label "Scribe 2" .
+:clinic a prov:Organization ; rdfs:label "Riverside Clinic" .
+
+# Sally says it, Ben types it in: the recorder is the subject
+:recordedBySubject a cascade:Judgment ; cascade:verdict cascade:Different ; prov:hadMember :a , :b ;
+    prov:wasAttributedTo :sally ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:RelatedPersonRole ] ,
+                                                    [ prov:agent :ben ; prov:hadRole cascade:EntererRole ] ] ;
+    prov:generatedAtTime "2026-01-01T09:00:00Z"^^xsd:dateTime .
+
+# Ben says it, Sally types it in: the recorder is a related person
+:recordedByRelatedPerson a cascade:Judgment ; cascade:verdict cascade:Different ; prov:hadMember :c , :d ;
+    prov:wasAttributedTo :ben ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ,
+                                                    [ prov:agent :sally ; prov:hadRole cascade:EntererRole ] ] ;
+    prov:generatedAtTime "2026-01-02T09:00:00Z"^^xsd:dateTime .
+
+# Ben says it to a model that writes it down
+:recordedByModel a cascade:Judgment ; cascade:verdict cascade:Different ; prov:hadMember :e , :f ;
+    prov:wasAttributedTo :ben ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ,
+                                                    [ prov:agent :scribe ; prov:hadRole cascade:EntererRole ] ] ;
+    prov:generatedAtTime "2026-01-03T09:00:00Z"^^xsd:dateTime .
+
+# Ben says it at a clinic, which writes it down
+:recordedByOrganisation a cascade:Judgment ; cascade:verdict cascade:Different ; prov:hadMember :g , :h ;
+    prov:wasAttributedTo :ben ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ,
+                                                    [ prov:agent :clinic ; prov:hadRole cascade:EntererRole ] ] ;
+    prov:generatedAtTime "2026-01-04T09:00:00Z"^^xsd:dateTime .
+
+# Sally takes the first back and writes that down herself
+:withdrawal a prov:Activity ; prov:invalidated :recordedBySubject ;
+    prov:wasAssociatedWith :sally ;
+    prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:RelatedPersonRole ] ,
+                              [ prov:agent :sally ; prov:hadRole cascade:EntererRole ] ;
+    prov:startedAtTime "2026-01-05T09:00:00Z"^^xsd:dateTime .
+
+# A question Ben put to the next visit, and a note Sally wrote for him, each written down by someone else
+:question a oa:Annotation ; oa:motivatedBy oa:questioning ; oa:hasTarget :a ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "Is it safe?" ] ;
+    prov:wasAttributedTo :ben ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ,
+                                                    [ prov:agent :sally ; prov:hadRole cascade:EntererRole ] ] ;
+    prov:generatedAtTime "2026-01-06T09:00:00Z"^^xsd:dateTime .
+
+:note a oa:Annotation ; oa:motivatedBy oa:commenting ; oa:hasTarget :a ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "He had it again on Sunday." ] ;
+    prov:wasAttributedTo :sally ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:RelatedPersonRole ] ,
+                                                    [ prov:agent :ben ; prov:hadRole cascade:EntererRole ] ] ;
+    prov:generatedAtTime "2026-01-07T09:00:00Z"^^xsd:dateTime .
