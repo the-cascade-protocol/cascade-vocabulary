@@ -2292,6 +2292,24 @@ oa:classifying a oa:Motivation ;
     dct:source <https://www.w3.org/TR/2017/REC-annotation-vocab-20170223/> ;
     dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
 
+oa:commenting a oa:Motivation ;
+    rdfs:label "commenting"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/oa#> ;
+    dct:source <https://www.w3.org/TR/2017/REC-annotation-vocab-20170223/> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
+oa:questioning a oa:Motivation ;
+    rdfs:label "questioning"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/oa#> ;
+    dct:source <https://www.w3.org/TR/2017/REC-annotation-vocab-20170223/> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
+oa:TextualBody a rdfs:Class ;
+    rdfs:label "TextualBody"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/oa#> ;
+    dct:source <https://www.w3.org/TR/2017/REC-annotation-vocab-20170223/> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
 oa:hasSource a rdf:Property ;
     rdfs:label "hasSource"@en ;
     rdfs:isDefinedBy <http://www.w3.org/ns/oa#> ;

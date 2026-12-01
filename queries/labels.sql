@@ -53,6 +53,9 @@ CREATE TEMP VIEW IF NOT EXISTS label_terms AS SELECT
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#patient>') AS patient,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>') AS subject,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#RelatedPerson>') AS related_person,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#motivatedBy>') AS motivated_by,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#questioning>') AS questioning,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#hasTarget>') AS has_target,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#inEntry>') AS in_entry,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#dateFrom>') AS date_from,
   (SELECT g.id FROM quad w JOIN quad x ON x.s = w.s JOIN term i ON i.id = x.o JOIN term g ON g.nt = '<' || i.lex || '>'
@@ -214,6 +217,17 @@ FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidation
 CROSS JOIN quad a ON a.s = i.retracted AND a.p = k.asserted_judgment
 CROSS JOIN quad v ON v.s = a.o AND v.p = k.verdict CROSS JOIN term n ON n.id = v.o
 WHERE n.lex IS NOT NULL;
+INSERT OR IGNORE INTO label_retracted_verdict
+SELECT i.retracted, CASE WHEN m.o = k.questioning THEN 'a question' ELSE 'a note' END
+FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
+CROSS JOIN quad m ON m.s = i.retracted AND m.p = k.motivated_by;
+INSERT OR IGNORE INTO label_retracted_verdict
+SELECT i.retracted, 'a ' || lower(n.lex)
+FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
+CROSS JOIN quad rk ON rk.s = i.retracted AND rk.p = k.record_kind CROSS JOIN term n ON n.id = rk.o
+WHERE n.lex IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM quad m WHERE m.s = i.retracted AND m.p = k.motivated_by)
+  AND NOT EXISTS (SELECT 1 FROM label_retracted_verdict v WHERE v.retracted = i.retracted);
 CREATE TEMP TABLE IF NOT EXISTS label_retracted_about (
   retracted INTEGER NOT NULL,
   about TEXT NOT NULL,
@@ -233,6 +247,20 @@ FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidation
 CROSS JOIN quad a ON a.s = i.retracted AND a.p = k.asserted_judgment
 CROSS JOIN quad m ON m.s = a.o AND m.p = k.had_member
 CROSS JOIN label_specializations sp ON sp.record = m.o
+CROSS JOIN quad d ON d.s = sp.version AND d.p = k.display_name CROSS JOIN term n ON n.id = d.o
+WHERE n.lex IS NOT NULL;
+
+INSERT OR IGNORE INTO label_retracted_about
+SELECT i.retracted, n.lex
+FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
+CROSS JOIN quad t ON t.s = i.retracted AND t.p = k.has_target
+CROSS JOIN label_specializations sp ON sp.record = t.o
+CROSS JOIN quad d ON d.s = sp.version AND d.p = k.display_name CROSS JOIN term n ON n.id = d.o
+WHERE n.lex IS NOT NULL;
+INSERT OR IGNORE INTO label_retracted_about
+SELECT i.retracted, n.lex
+FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
+CROSS JOIN label_specializations sp ON sp.record = i.retracted
 CROSS JOIN quad d ON d.s = sp.version AND d.p = k.display_name CROSS JOIN term n ON n.id = d.o
 WHERE n.lex IS NOT NULL;
 
@@ -424,7 +452,7 @@ SELECT thing, label FROM (
                             ELSE 'a person' END) || ' · ' ||
       CASE WHEN t.lex IS NOT NULL THEN substr(t.lex, 1, 10)
            ELSE substr(sparql_replace(st.lex, '^.*[:/#]', ''), 1, 8) END || ' · of ' ||
-      coalesce(rv.verdict, 'a judgment') || ' · ' || coalesce(ra.about, 'a patient profile')) AS label
+      coalesce(rv.verdict, 'a statement') || ' · ' || coalesce(ra.about, 'a patient profile')) AS label
   FROM label_terms k CROSS JOIN label_invalidations iv
   CROSS JOIN term st ON st.id = iv.activity
   CROSS JOIN quad ty ON ty.s = iv.activity AND ty.p = k.type AND ty.o = k.activity
