@@ -1,0 +1,32 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject , prov:Person .
+
+:typing a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :subject ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] ,
+                              [ prov:agent :subject ; prov:hadRole cascade:EntererRole ] .
+
+:editing a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-03-05T20:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :subject ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] ,
+                              [ prov:agent :subject ; prov:hadRole cascade:EntererRole ] .
+
+:concern a cascade:ProblemOrDiagnosis .
+:typed prov:specializationOf :concern ; cascade:patient :subject ; cascade:conditionCategory "health-concern" ;
+    cascade:conditionName "Tired all the time" ;
+    cascade:narrativeText "tired all the time, even after 10 hours of sleep. could it be how he sleeps?" .
+:edited prov:specializationOf :concern ; cascade:patient :subject ; cascade:conditionCategory "health-concern" ;
+    cascade:conditionName "Possible sleep apnea" ;
+    cascade:narrativeText "he snores and stops breathing at night. possible sleep apnea" .
+
+:typedRevision a cascade:Revision ; cascade:revisionOf :concern ; cascade:version :typed ;
+    prov:wasGeneratedBy :typing ;
+    prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime .
+:editedRevision a cascade:Revision ; cascade:revisionOf :concern ; cascade:version :edited ;
+    prov:wasRevisionOf :typedRevision ; prov:wasGeneratedBy :editing ;
+    prov:generatedAtTime "2026-03-05T20:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-05T20:00:00Z"^^xsd:dateTime .
