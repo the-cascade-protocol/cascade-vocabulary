@@ -8,7 +8,7 @@
   rdfs:comment "Asthma from a document that names Fernhill's organization record as its custodian and as its author; a later document names the record again, whose current version renames it Fernhill Family Clinic and gives its address. The first document was pulled from a server whose connect reported its software, logged in as Finn, in FHIR 4.0.1, and answered for conditions and refused allergies." ;
   mf:entries (
     <#where-it-came-from>
-    <#what-each-source-answered>
+    <#what-each-pull-answered-and-refused>
   ) .
 
 <#where-it-came-from> a mf:QueryEvaluationTest ;
@@ -18,9 +18,9 @@
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <where-it-came-from.tsv> .
 
-<#what-each-source-answered> a mf:QueryEvaluationTest ;
-  mf:name "what-each-source-answered" ;
+<#what-each-pull-answered-and-refused> a mf:QueryEvaluationTest ;
+  mf:name "what-each-pull-answered-and-refused" ;
   rdfs:comment "The first document once for each class: conditions answered, allergies refused, with its hospital and when it was retrieved." ;
-  mf:action [ qt:query <../../../queries/questions/pod/What%20each%20source%20answered.rq> ;
+  mf:action [ qt:query <../../../queries/questions/pod/What%20each%20pull%20answered%20and%20refused.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-each-source-answered.tsv> .
+  mf:result <what-each-pull-answered-and-refused.tsv> .
