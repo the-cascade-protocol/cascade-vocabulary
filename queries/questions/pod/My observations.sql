@@ -27,7 +27,9 @@ WITH
     JOIN term agt ON agt.id = wa.o
     LEFT JOIN quad st ON st.s = wa.o AND st.p = wk.type AND st.o = wk.subject
     LEFT JOIN quad lb ON lb.s = wa.o AND lb.p = wk.label AND st.s IS NULL
-    LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3)
+    LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3) AND NOT EXISTS
+      (SELECT 1 FROM quad lb2 JOIN term n2 ON n2.id = lb2.o AND n2.kind IN (2, 3)
+       WHERE lb2.s = wa.o AND lb2.p = wk.label AND n2.lex < nm.lex)
     LEFT JOIN quad sa ON sa.s = iv.s AND sa.p = wk.started
     LEFT JOIN term t ON t.id = sa.o
     WHERE (lb.o IS NULL OR nm.id IS NOT NULL) AND coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END) IS NOT NULL)

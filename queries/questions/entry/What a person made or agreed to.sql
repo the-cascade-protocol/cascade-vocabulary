@@ -58,7 +58,9 @@ WITH
     CROSS JOIN term agt ON agt.id = wa.o
     LEFT JOIN quad st ON st.s = wa.o AND st.p = k.type AND st.o = k.subject
     LEFT JOIN quad lb ON lb.s = wa.o AND lb.p = k.label AND st.s IS NULL
-    LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3)
+    LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3) AND NOT EXISTS
+      (SELECT 1 FROM quad lb2 JOIN term n2 ON n2.id = lb2.o AND n2.kind IN (2, 3)
+       WHERE lb2.s = wa.o AND lb2.p = k.label AND n2.lex < nm.lex)
     LEFT JOIN quad sa ON sa.s = iv.s AND sa.p = k.started
     LEFT JOIN term t ON t.id = sa.o
     WHERE lb.o IS NULL OR nm.id IS NOT NULL),
