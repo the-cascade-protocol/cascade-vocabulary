@@ -1181,3 +1181,17 @@
   mf:action [ sht:dataGraph <record-procedure/hgvs-code-malformed.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:MedicalProcedureShape ; sh:resultPath cascade:procedureCode ] ] .
+
+<#judgment-response/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-response/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-response/names-an-entry> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-response/names-an-entry.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ResponseVerdictShape ; sh:resultPath prov:hadMember ] ] .
+
+<#judgment-response/names-a-revision> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-response/names-a-revision.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ResponseVerdictShape ; sh:resultPath prov:hadMember ] ] .
