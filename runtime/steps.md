@@ -17,7 +17,7 @@ named. A `Then` reads the pod as the writer that took the step read at holds it.
 
 A `Given` or `When` step may end with a label in parentheses, `(E13)`, which names it. Otherwise a step is named by the
 name it quotes: an import by its export's, its download's or its pull's, a download's extension kept, a connect by its
-folder's, an entry, a judgment or a proposal by its file's, an open by its tables folder's. The pod's creation, a reference
+folder's, an entry, a judgment, a note or a proposal by its file's, an open by its tables folder's. The pod's creation, a reference
 version's arrival, a matcher run and a recheck are named `pod`, `reference`, `matcher` and `recheck`, a second
 writer's start `writer`, a writer's receiving of files `sync` and a step saying who runs the pod `runs`. Two steps of one example never share a name: where
 they would, the later is labelled. A name is letters, digits, `-`, `_` and `.`, so that `urn:cascade:step:NAME` below
@@ -53,6 +53,7 @@ and `scripted-input/people.ttl` gives each person's subject (`foaf:name`) and po
 | `bridge/<step>/<file stem>/graph.ttl` | Bridge output saved by hand for a document of an import step, in a folder named as the step, because a conversion carries its import's start: a step whose folder holds any reads it, and any other import step's download is converted with the Bridge and the adapters the runtime is configured with, as a person's import does |
 | `entries/<entry>.ttl` | an entry: its session, the `urn:uuid:` the app minted for it once, and its drafts `urn:cascade:output-N`, with their versions |
 | `judgments/<judgment>.ttl` | one judgment a person makes, under the IRI it keeps |
+| `annotations/<note>.ttl` | one note or question a person makes, a Web Annotation, under the IRI it keeps |
 | `proposals/<proposal>.ttl` | one write a model proposes, as it would ask a tool at `cascade:ConsentTierAsk` for it, saying nothing of who or when: an entry's drafts `urn:cascade:output-N`, with their versions; a judgment, a blank node with its verdict and members; or a retraction, a blank node that `prov:invalidated` a judgment |
 | `references/` | the matcher's reference tables, below |
 | `tables/<name>/` | the tables an open step gives the pod, laid out as `references/` |
@@ -193,15 +194,24 @@ step fails if another runs it. Its session names as its recorder whoever runs th
 ### `{someone} runs {person}'s pod`
 
 From this step on, the person named runs the pod of `{person}`, its subject, until another such step: an entry that
-names no recorder is recorded by them (A12), and a yes to a model's proposal is theirs (Y3). Until a step says
+names no recorder is recorded by them (A12), and so is a judgment, a note or a retraction that names none (N10), and a
+yes to a model's proposal is theirs (Y3). Until a step says
 otherwise, the subject runs the pod. It writes nothing.
 
-### `{person} files the judgment {name} on {time}`
+### `{someone} files the judgment {name} on {time}`
 
-The person makes the judgment `judgments/<name>.ttl`. A revision's name depends on its run, so the file names one as
+The person who runs the pod, whom `{someone}` names, makes the judgment `judgments/<name>.ttl`, in the subject's folder,
+a retraction included; the step fails if another runs it. Its act names as its recorder whoever runs the pod, unless the
+file names one (N10). A revision's name depends on its run, so the file names one as
 `<urn:cascade:revision-setting:{version}>`, `{version}` a version's IRI: the one revision that sets that version. An
 act's name is random, so the file names one as `<urn:cascade:act-of-step:{step}>`, `{step}` an earlier step's name: the
 act that step performed.
+
+### `{someone} files the note {name} on {time}`
+
+The person who runs the pod, whom `{someone}` names, makes the note or question `annotations/<name>.ttl`, in the
+subject's folder; the step fails if another runs it. Its act names as its recorder whoever runs the pod, unless the file
+names one (N10).
 
 ### `version {name} of {name} arrives on {time}`
 

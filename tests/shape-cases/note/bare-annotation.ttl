@@ -1,0 +1,5 @@
+@prefix : <#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+
+# an annotation with no motivation, body or target
+:note a oa:Annotation .

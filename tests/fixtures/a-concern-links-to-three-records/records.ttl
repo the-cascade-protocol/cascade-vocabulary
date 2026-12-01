@@ -1,0 +1,52 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject , prov:Person .
+
+:sally a cascade:RelatedPerson , prov:Person .
+:sallyVersion prov:specializationOf :sally ; foaf:name "Sally" ;
+    cascade:relationshipToSubject "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> .
+:sallyRevision a cascade:Revision ; cascade:revisionOf :sally ; cascade:version :sallyVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:clinic a cascade:Organization .
+:clinicVersion prov:specializationOf :clinic ; foaf:name "Fernhill Clinic" .
+:clinicRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:summary a prov:Entity ; pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    prov:wasAttributedTo :clinic ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :clinic ; prov:hadRole cascade:AuthorRole ] ] .
+
+:sallysSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-01-03T08:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] ,
+                              [ prov:agent :sally ; prov:hadRole cascade:EntererRole ] .
+
+# the condition Sally entered
+:tired a cascade:ProblemOrDiagnosis .
+:tiredVersion prov:specializationOf :tired ; cascade:patient :subject ; cascade:conditionName "Always tired" .
+:tiredRevision a cascade:Revision ; cascade:revisionOf :tired ; cascade:version :tiredVersion ;
+    prov:wasGeneratedBy :sallysSession ;
+    prov:generatedAtTime "2026-01-03T08:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-03T08:00:00Z"^^xsd:dateTime .
+
+# the three records of the clinic
+:anemia a cascade:ProblemOrDiagnosis .
+:anemiaVersion prov:specializationOf :anemia ; cascade:patient :subject ; cascade:conditionName "Anemia" .
+:anemiaRevision a cascade:Revision ; cascade:revisionOf :anemia ; cascade:version :anemiaVersion ; prov:wasDerivedFrom :summary ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:hypothyroidism a cascade:ProblemOrDiagnosis .
+:hypothyroidismVersion prov:specializationOf :hypothyroidism ; cascade:patient :subject ; cascade:conditionName "Hypothyroidism" .
+:hypothyroidismRevision a cascade:Revision ; cascade:revisionOf :hypothyroidism ; cascade:version :hypothyroidismVersion ; prov:wasDerivedFrom :summary ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:sleepApnea a cascade:ProblemOrDiagnosis .
+:sleepApneaVersion prov:specializationOf :sleepApnea ; cascade:patient :subject ; cascade:conditionName "Sleep apnea" .
+:sleepApneaRevision a cascade:Revision ; cascade:revisionOf :sleepApnea ; cascade:version :sleepApneaVersion ; prov:wasDerivedFrom :summary ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

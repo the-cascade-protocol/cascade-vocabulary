@@ -1,0 +1,20 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:0b664034-d65f-4afe-bfba-06def43af1a6> a oa:Annotation ;
+    oa:motivatedBy oa:questioning ;
+    oa:hasTarget <urn:uuid:25a4876c-740b-8654-81ef-adf78e45f6d2> ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "Is it safe to eat food made where peanuts are used?" ] ;
+    prov:wasAttributedTo <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [
+        prov:agent <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ;
+        prov:hadRole cascade:PatientRole ] ,
+      [ prov:agent <urn:uuid:143730b3-312d-8238-842b-750e73ed9da6> ;
+        prov:hadRole cascade:EntererRole ] ] ;
+    prov:generatedAtTime "2026-02-03T09:00:00Z"^^xsd:dateTime .
+
+<urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> a prov:Person .
+<urn:uuid:143730b3-312d-8238-842b-750e73ed9da6> a prov:Person .

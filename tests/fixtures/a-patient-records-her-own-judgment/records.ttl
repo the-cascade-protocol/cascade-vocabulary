@@ -1,0 +1,11 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:alex a cascade:Subject , prov:Person .
+
+:wrong a cascade:ProblemOrDiagnosis .
+:wrongVersion prov:specializationOf :wrong ; cascade:patient :alex ; cascade:conditionName "Asthma" .
+:wrongRevision a cascade:Revision ; cascade:revisionOf :wrong ; cascade:version :wrongVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

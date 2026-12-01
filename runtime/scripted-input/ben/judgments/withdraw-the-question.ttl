@@ -1,0 +1,13 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:2a2356dc-7edd-4d2a-b6ee-24afdfda38cd> a prov:Activity ;
+    prov:invalidated <urn:uuid:0b664034-d65f-4afe-bfba-06def43af1a6> ;
+    prov:wasAssociatedWith <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ;
+    prov:qualifiedAssociation [
+        prov:agent <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ;
+        prov:hadRole cascade:PatientRole ] ;
+    prov:startedAtTime "2026-02-04T09:00:00Z"^^xsd:dateTime .
+
+<urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> a prov:Person .
