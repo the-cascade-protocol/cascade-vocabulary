@@ -371,9 +371,9 @@ cascade:allergyCriticality a owl:DatatypeProperty ;
 
 cascade:conditionCategory a owl:DatatypeProperty ;
     rdfs:label "condition category"@en ;
-    rdfs:comment "Of a version of a condition, whether it is an item of the person's problem list or a diagnosis made at an encounter: problem-list-item or encounter-diagnosis, as the first of FHIR's Condition.category, or mapped from the code of the C-CDA section that holds it."@en ;
+    rdfs:comment "Of a version of a condition, whether it is an item of the person's problem list, a diagnosis made at an encounter, or a health concern: problem-list-item or encounter-diagnosis, as the first of FHIR's Condition.category, or mapped from the code of the C-CDA section that holds it, or health-concern, as US Core's code for a concern of the person or of someone else about them that is outside the provider's problem list. The matcher never joins a health concern with a condition of another category."@en ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.category> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.category> , <https://hl7.org/fhir/us/core/CodeSystem-condition-category.html> .
 
 cascade:abatementDate a owl:DatatypeProperty ;
     rdfs:label "abatement date"@en ;
