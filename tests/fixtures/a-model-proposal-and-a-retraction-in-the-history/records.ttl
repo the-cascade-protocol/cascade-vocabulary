@@ -1,0 +1,20 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
+:alex a prov:Person ; rdfs:label "Alex Rivera" .
+:assistant a prov:SoftwareAgent ; rdfs:label "Family assistant" ; pav:version "2026-11" .
+
+:proposed a prov:Activity , cascade:HandEntrySession ; rdfs:label "proposed by the family assistant" ;
+    prov:startedAtTime "2026-03-22T20:40:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :assistant ; prov:hadRole cascade:AuthorRole , cascade:ModelProposerRole ] ,
+                              [ prov:agent :alex ; prov:hadRole cascade:EntererRole ] .
+
+:diagnosis a cascade:ProblemOrDiagnosis .
+:diagnosisV1 prov:specializationOf :diagnosis ; cascade:patient :sam ; cascade:conditionName "Exercise-induced asthma" .
+:diagnosisR1 a cascade:Revision ; cascade:revisionOf :diagnosis ; cascade:version :diagnosisV1 ; prov:wasGeneratedBy :proposed ;
+    prov:generatedAtTime "2026-03-22T20:40:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-22T20:40:00Z"^^xsd:dateTime .
