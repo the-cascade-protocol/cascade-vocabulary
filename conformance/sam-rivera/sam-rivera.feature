@@ -8,8 +8,8 @@ Feature: Sam Rivera's pod
 
   The scenario, https://github.com/the-cascade-protocol/cascade-vocabulary/issues/623: Sam's story, steps S1 to S15, and
   under each thing it plants what happens in it. A record, a profile, a judgment and a note are named by the handle
-  expected/handles.json gives it: LV is Larkspur Valley Health's FHIR, APP an entry made in Sam's pod. Alex names Sam's
-  family as his pod is created, and runs it from then on. Her app opens the pod with the vocabulary's rule list version
+  expected/handles.json gives it: LV is Larkspur Valley Health's FHIR, APP an entry made in Sam's pod. Sam's family is
+  named as his pod is created, in an entry of his own, and Alex runs the pod from then on. Her app opens the pod with the vocabulary's rule list version
   19 and the drug products table Sam's inhaler is in (app-drug-products). The AI assistant's suggestion (S11) is an entry
   that names the assistant as the one who asserts it, which Alex lets it write: the one it would make through a door that
   asks her is hers, not the assistant's (consent.feature, Y3).
@@ -75,6 +75,21 @@ Feature: Sam Rivera's pod
         | APP-CON-EIA         | <urn:uuid:8a1506aa-e35d-4e10-990d-42fb7c5c158b> | cascade:WorkedItOutFromOtherRecords | Alex     |
         | LV-CON-OSGOOD       | "Larkspur Valley Health"                        |                                     |          |
 
+    Example: the limp is an observation in words and the temperature one with a quantity
+      When the query is:
+        """
+        SELECT ?record ?test ?kind ?text ?value ?unit WHERE {
+          ?record a cascade:Observation .
+          ?version prov:specializationOf ?record ; cascade:testName ?test ; cascade:resultValueKind ?kind .
+          OPTIONAL { ?version cascade:resultValueText ?text }
+          OPTIONAL { ?version cascade:resultQuantity ?quantity . ?quantity cascade:decimalValue ?value ; cascade:ucumUnit ?unit }
+        }
+        """
+      Then it answers:
+        | record              | test               | kind                        | text                        | value | unit  |
+        | APP-OBS-LIMP        | "Limp"             | cascade:TextResultValue     | "Sam limped after practice" |       |       |
+        | APP-OBS-TEMPERATURE | "Body temperature" | cascade:QuantityResultValue |                             | 38.5  | "Cel" |
+
     Example: the AI assistant that made a claim is a model, named with its version
       When the query is:
         """
@@ -97,6 +112,21 @@ Feature: Sam Rivera's pod
         | APP-CON-KNEE     | 2026-03-03 at 17:45 | 1       | Knee pain      | my knee hurts after football    |                     |
         | APP-CON-KNEE     | 2026-03-21 at 09:00 | 2       | Left knee pain |                                 | 2026-03-03 at 17:45 |
         | APP-CON-WHEEZING | 2026-03-08 at 16:00 | 1       | Wheezing       | I saw Sam wheezing in my garden |                     |
+
+    Example: the correction is Alex's, and the first version is still Sam's
+      When the query is:
+        """
+        SELECT ?record ?at ?maker ?recorder WHERE {
+          ?revision a cascade:Revision ; cascade:revisionOf ?record ; prov:generatedAtTime ?at ; prov:wasGeneratedBy ?act .
+          { ?revision prov:wasRevisionOf ?other } UNION { ?other prov:wasRevisionOf ?revision }
+          ?act prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent ?maker ] ,
+                                         [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+        }
+        """
+      Then it answers:
+        | record       | at                                   | maker | recorder |
+        | APP-CON-KNEE | "2026-03-03T17:45:00Z"^^xsd:dateTime | Sam   | Alex     |
+        | APP-CON-KNEE | "2026-03-21T09:00:00Z"^^xsd:dateTime | Alex  | Alex     |
 
   Rule: W3. Two FHIR downloads from his clinic, the second adding one record
     The first download (S2) brings the asthma diagnosis and the albuterol prescription, and Alex says the clinic's

@@ -1,0 +1,12 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:a4c91d3e-2b5f-4f7a-8e10-6c3d9b7f2a58> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+
+<urn:uuid:58858af9-286c-8630-9711-c04ea178bf2e> a cascade:AllergyOrIntolerance .
+<urn:cascade:output-0-version> prov:specializationOf <urn:uuid:58858af9-286c-8630-9711-c04ea178bf2e> ;
+  cascade:allergenName "Asthma" ;
+  cascade:patient <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> .
