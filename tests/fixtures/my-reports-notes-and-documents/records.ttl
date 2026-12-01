@@ -74,7 +74,8 @@
 :cobalaminVersion prov:specializationOf :cobalamin ; cascade:patient :subject ; cascade:reportName "Cobalamin" ;
     cascade:reportCode <http://loinc.org/rdf/2132-9> ; cascade:reportIssuedTime "2025-03-15T09:00:00Z"^^xsd:dateTime ;
     cascade:workflowStatus "final" ; cascade:attachment <urn:x:cobalaminVersion#attachment-1> .
-<urn:x:cobalaminVersion#attachment-1> cascade:attachmentContentType "application/pdf" ; cascade:attachmentTitle "Vitamin B12 report" .
+<urn:x:cobalaminVersion#attachment-1> cascade:attachmentContentType "application/pdf" ; cascade:attachmentTitle "Vitamin B12 report" ;
+    cascade:attachmentUrl "Binary/b12"^^xsd:anyURI .
 :cobalaminRevision a cascade:Revision ; cascade:revisionOf :cobalamin ; cascade:version :cobalaminVersion ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 :glucose0 a cascade:LaboratoryTestResult .

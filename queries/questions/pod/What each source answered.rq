@@ -1,0 +1,18 @@
+# For each document a pull brought, each class of record its source answered a search for or refused one for, with each
+# hospital that wrote or keeps the document and when it was retrieved. A refusal is not an absence: the pod holds no record
+# of that class from that pull because the source would not say. A class the document names neither way has no row.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?retrieved ?document ?hospital ?recordClass ?answer
+WHERE {
+  { ?document cascade:answersForRecordClass ?recordClass . BIND ("answered" AS ?answer) }
+  UNION
+  { ?document cascade:refusedForRecordClass ?recordClass . BIND ("refused" AS ?answer) }
+  OPTIONAL { ?document pav:retrievedOn ?retrieved }
+  OPTIONAL { ?document prov:wasAttributedTo/(rdfs:label|pav:hasCurrentVersion/foaf:name) ?hospital }
+}
+ORDER BY ?retrieved ?document ?hospital ?recordClass ?answer

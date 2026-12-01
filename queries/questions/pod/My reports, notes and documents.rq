@@ -2,7 +2,8 @@
 # each report and each note or document entry, newest first, never more, so its text is given once. Each row holds the
 # entry's kind, date, time issued, name, title, status, content status, conclusion and text; every code it states,
 # an IRI or, in another system, the code and its system; each attachment its records' current versions hold, by media
-# type and title, a file the pod keeps but does not read, so a report sent only as a PDF says so; each result a report
+# type, title and address, a file the pod keeps but does not read, so a report sent only as a PDF says so and where it
+# is; each result a report
 # names, by its entry in the lab results view, with its test, value, unit, reference range and the interpretation flags
 # its source gave it; and each record the entry joins, with the document it was derived from, when that was retrieved,
 # and the hospitals that wrote it and that keep it. A list holds its values in order, separated by U+001F,
@@ -53,7 +54,9 @@ WHERE {
           OPTIONAL { ?entry cascade:entryMember/pav:hasCurrentVersion/cascade:attachment ?attached .
                      ?attached cascade:attachmentContentType ?contentType .
                      OPTIONAL { ?attached cascade:attachmentTitle ?attachmentTitle }
-                     BIND (CONCAT(?contentType, COALESCE(CONCAT(" ", ?attachmentTitle), "")) AS ?attachment) }
+                     OPTIONAL { ?attached cascade:attachmentUrl ?attachmentUrl }
+                     BIND (CONCAT(?contentType, COALESCE(CONCAT(" ", ?attachmentTitle), ""),
+                                  COALESCE(CONCAT(" at ", STR(?attachmentUrl)), "")) AS ?attachment) }
         }
         ORDER BY ?entry ?reportCode ?reportOther ?noteType ?noteOther ?attachment }
     }
