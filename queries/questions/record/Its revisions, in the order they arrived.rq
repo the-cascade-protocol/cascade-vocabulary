@@ -1,4 +1,5 @@
 # A revision is one arrival: it carries a version, which is the content, and names the document it was derived from.
+# ?versionText is the version's text as its maker wrote it: a source's narrative, or a person's words as they typed them.
 # A version seen before is named again, not copied, and Current marks the revision the views read.
 # ?arrived is the pod's clock; ?observed is when the source was observed saying the revision's state, and ?changed the
 # source's own change time, the two clocks the ladder ranks by; a pull's document says the instant its source answered
@@ -10,7 +11,7 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT DISTINCT ?record ?recordLabel ?arrived ?observed ?changed ?revision ?revisionLabel ?current ?previous ?previousLabel
-       ?version ?versionLabel ?change ?document ?documentLabel ?retrieved ?answeredAsOf ?hospital ?transmitter ?import
+       ?version ?versionLabel ?versionText ?change ?document ?documentLabel ?retrieved ?answeredAsOf ?hospital ?transmitter ?import
        ?importLabel ?started
 WHERE {
   { SELECT ?version (MIN(?received) AS ?first)
@@ -25,6 +26,7 @@ WHERE {
   OPTIONAL { ?revision rdfs:label ?revisionLabel }
   OPTIONAL { ?record rdfs:label ?recordLabel }
   OPTIONAL { ?version rdfs:label ?versionLabel }
+  OPTIONAL { ?version cascade:narrativeText ?versionText }
   OPTIONAL { ?revision prov:wasRevisionOf ?previous .
              OPTIONAL { ?previous rdfs:label ?previousLabel } }
   OPTIONAL { ?revision prov:wasDerivedFrom ?document .

@@ -3,7 +3,7 @@
 # is written in, the patient the connection that fetched it logged in as, and the software of the server it was fetched from
 # as that server last reported it, not as it reported it when the document was fetched. A record the person entered has no document.
 # Of an entry's session, who asserted its claims, by their label (the subject is the patient), and, for a model, version,
-# the role a person asserted them in, and who wrote them down, named the same.
+# the role a person asserted them in, how they say they know them, and who wrote them down, named the same.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX pav: <http://purl.org/pav/>
@@ -12,7 +12,7 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT DISTINCT ?entry ?entryLabel ?record ?recordLabel ?arrived ?import ?importLabel ?document ?documentLabel ?hospital ?retrieved
        ?hospitalAddress ?formatVersion ?authenticatedPatient ?serverSoftware ?serverSoftwareVersion
-       ?asserter ?asserterName ?asserterVersion ?asserterRole ?recorder ?recorderName
+       ?asserter ?asserterName ?asserterVersion ?asserterRole ?asserterBasis ?recorder ?recorderName
 WHERE {
   ?record ^cascade:entryMember ?entry ; cascade:currentRevision ?revision .
   ?revision prov:generatedAtTime ?arrived .
@@ -27,7 +27,8 @@ WHERE {
                                    UNION { ?asserter a ?asserterKind FILTER (?asserterKind = cascade:Subject) BIND ("the patient" AS ?asserterName) } }
                         OPTIONAL { ?asserter pav:version ?asserterVersion }
                         OPTIONAL { ?asserting prov:hadRole ?asserterRole
-                                   FILTER (?asserterRole IN (cascade:PatientRole, cascade:RelatedPersonRole)) } }
+                                   FILTER (?asserterRole IN (cascade:PatientRole, cascade:RelatedPersonRole)) }
+                        OPTIONAL { ?asserting cascade:basis ?asserterBasis } }
              OPTIONAL { ?import prov:qualifiedAssociation ?recording .
                         ?recording prov:hadRole ?recorded ; prov:agent ?recorder .
                         FILTER (?recorded = cascade:EntererRole)
@@ -48,4 +49,4 @@ WHERE {
 }
 ORDER BY ?entryLabel ?entry ?arrived ?recordLabel ?record ?document ?hospital ?retrieved ?hospitalAddress ?formatVersion
          ?authenticatedPatient ?serverSoftware ?serverSoftwareVersion ?asserter ?asserterName ?asserterVersion ?asserterRole
-         ?recorder ?recorderName
+         ?asserterBasis ?recorder ?recorderName

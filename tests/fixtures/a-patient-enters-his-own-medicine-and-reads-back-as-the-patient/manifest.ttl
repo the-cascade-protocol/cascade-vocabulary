@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-patient-enters-his-own-medicine-and-reads-back-as-the-patient" ;
-  rdfs:comment "Ben, the subject, enters ibuprofen in a session that names him in cascade:AuthorRole and cascade:PatientRole and as its recorder." ;
+  rdfs:comment "Ben, the subject, enters ibuprofen in a session that names him in cascade:AuthorRole and cascade:PatientRole, knowing it by remembering it, and as its recorder." ;
   mf:entries (
     <#where-it-came-from>
   ) .
 
 <#where-it-came-from> a mf:QueryEvaluationTest ;
   mf:name "where-it-came-from" ;
-  rdfs:comment "The medicine reads back as asserted and recorded by the patient, not by the subject's label." ;
+  rdfs:comment "The medicine reads back as asserted and recorded by the patient, not by the subject's label, known by remembering it." ;
   mf:action [ qt:query <../../../queries/questions/entry/Where%20it%20came%20from.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <where-it-came-from.tsv> .

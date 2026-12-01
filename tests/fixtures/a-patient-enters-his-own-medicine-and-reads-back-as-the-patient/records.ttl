@@ -8,7 +8,8 @@
 
 :session a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
     prov:startedAtTime "2026-01-02T08:00:00Z"^^xsd:dateTime ;
-    prov:qualifiedAssociation [ prov:agent :subject ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] ,
+    prov:qualifiedAssociation [ prov:agent :subject ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ;
+                                cascade:basis cascade:RemembersIt ] ,
                               [ prov:agent :subject ; prov:hadRole cascade:EntererRole ] .
 
 :ibuprofen a cascade:PrescribedOrReportedMedication .

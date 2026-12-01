@@ -1,7 +1,7 @@
 WITH
   k (revision_of, version, generated_at, current_revision, observed_as_of, last_update, label, was_revision_of,
      derived_from, retrieved_on, answered_as_of, attributed, current_version, foaf_name, generated_by, association,
-     had_role, agent, transmitter_role, started_at, whole) AS (
+     had_role, agent, transmitter_role, started_at, narrative_text, whole) AS (
     SELECT (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#revisionOf>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#version>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#generatedAtTime>'),
@@ -22,6 +22,7 @@ WITH
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#agent>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#TransmitterRole>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#startedAtTime>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#narrativeText>'),
       NOT EXISTS (SELECT 1 FROM asked)),
   asking (record) AS (
     SELECT term FROM asked
@@ -54,11 +55,11 @@ WITH
     CROSS JOIN quad ag ON ag.s = s.o AND ag.p = k.agent
     CROSS JOIN quad tl ON tl.s = ag.o AND tl.p = k.label),
   said (record, record_label, arrived, observed, changed, revision, revision_label, current, previous, previous_label,
-        version, version_label, change, document, document_label, retrieved, answered_as_of, hospital, transmitter,
-        import, import_label, started) AS (
+        version, version_label, version_text, change, document, document_label, retrieved, answered_as_of, hospital,
+        transmitter, import, import_label, started) AS (
     SELECT DISTINCT revisions.record, rl.o, revisions.arrived, ob.o, ch.o, revisions.revision, vl.o,
       CASE WHEN now.o IS NOT NULL AND now.o = revisions.revision THEN 1 ELSE 0 END,
-      pr.o, prl.o, revisions.version, ver.o,
+      pr.o, prl.o, revisions.version, ver.o, vt.o,
       CASE WHEN t.instant = revisions.first THEN 0 ELSE 1 END,
       doc.document, dl.o, rt.o, aa.o, hos.hospital, tr.transmitter, im.o, il.o, st.o
     FROM revisions CROSS JOIN k CROSS JOIN term t ON t.id = revisions.arrived
@@ -68,6 +69,7 @@ WITH
     LEFT JOIN quad vl ON vl.s = revisions.revision AND vl.p = k.label
     LEFT JOIN quad rl ON rl.s = revisions.record AND rl.p = k.label
     LEFT JOIN quad ver ON ver.s = revisions.version AND ver.p = k.label
+    LEFT JOIN quad vt ON vt.s = revisions.version AND vt.p = k.narrative_text
     LEFT JOIN quad pr ON pr.s = revisions.revision AND pr.p = k.was_revision_of
     LEFT JOIN quad prl ON prl.s = pr.o AND prl.p = k.label
     LEFT JOIN documents doc ON doc.revision = revisions.revision
@@ -84,6 +86,7 @@ SELECT record.nt AS record, record_label.nt AS recordLabel, arrived.nt AS arrive
   CASE said.current WHEN 1 THEN '"true"^^<http://www.w3.org/2001/XMLSchema#boolean>'
     ELSE '"false"^^<http://www.w3.org/2001/XMLSchema#boolean>' END AS current,
   previous.nt AS previous, previous_label.nt AS previousLabel, version.nt AS version, version_label.nt AS versionLabel,
+  version_text.nt AS versionText,
   CASE said.change WHEN 0 THEN '"a new version"' ELSE '"an earlier version again"' END AS change,
   document.nt AS document, document_label.nt AS documentLabel, retrieved.nt AS retrieved,
   answered_as_of.nt AS answeredAsOf, hospital.nt AS hospital, transmitter.nt AS transmitter, import.nt AS import,
@@ -97,6 +100,7 @@ LEFT JOIN term revision_label ON revision_label.id = said.revision_label
 LEFT JOIN term previous ON previous.id = said.previous
 LEFT JOIN term previous_label ON previous_label.id = said.previous_label
 LEFT JOIN term version_label ON version_label.id = said.version_label
+LEFT JOIN term version_text ON version_text.id = said.version_text
 LEFT JOIN term document ON document.id = said.document
 LEFT JOIN term document_label ON document_label.id = said.document_label
 LEFT JOIN term retrieved ON retrieved.id = said.retrieved
