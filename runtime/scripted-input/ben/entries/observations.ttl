@@ -1,0 +1,26 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b0e7c1a-3d42-4f8e-9a16-2c7d4e9f0b83> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ;
+                              prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+
+<urn:cascade:output-0> a cascade:Observation .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:testName "Body temperature" ;
+  cascade:resultValueKind cascade:QuantityResultValue ;
+  cascade:resultQuantity <urn:cascade:output-0-version#value> ;
+  cascade:resultClinicallyRelevantTime "2026-02-01T07:30:00Z"^^xsd:dateTime ;
+  cascade:patient <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> .
+<urn:cascade:output-0-version#value> cascade:decimalValue "38.5"^^xsd:decimal ; cascade:writtenValue "38.5" ;
+  cascade:ucumUnit "Cel" ; cascade:unitText "°C" .
+<urn:cascade:output-1> a cascade:Observation .
+<urn:cascade:output-1-version> prov:specializationOf <urn:cascade:output-1> ;
+  cascade:testName "Limp" ;
+  cascade:resultValueKind cascade:TextResultValue ;
+  cascade:resultValueText "He limped after practice" ;
+  cascade:resultClinicallyRelevantTime "2026-01-31"^^xsd:date ;
+  cascade:patient <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> .

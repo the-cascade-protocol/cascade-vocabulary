@@ -16,6 +16,7 @@
 [] a cascade:Placement ; solid:forClass cascade:PrescribedOrReportedMedication ; solid:instanceContainer <records/medications/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:MedicationDispense ; solid:instanceContainer <records/medication-dispenses/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:LaboratoryTestResult ; solid:instanceContainer <records/lab-results/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
+[] a cascade:Placement ; solid:forClass cascade:Observation ; solid:instanceContainer <records/observations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:GeneticVariantFinding ; solid:instanceContainer <records/variants/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:VariantInterpretation ; solid:instanceContainer <records/variant-interpretations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:DiagnosticReport ; solid:instanceContainer <records/reports/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
