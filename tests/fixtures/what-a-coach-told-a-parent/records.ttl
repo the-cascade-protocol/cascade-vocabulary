@@ -23,7 +23,7 @@
 :sallysSession a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
     prov:startedAtTime "2026-01-02T18:00:00Z"^^xsd:dateTime ;
     prov:qualifiedAssociation [ prov:agent :dan ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ;
-                                cascade:basis cascade:WasToldIt ] ,
+                                cascade:basis cascade:SawItHappen ] ,
                               [ prov:agent :sally ; prov:hadRole cascade:EntererRole ] .
 
 :sprain a cascade:ProblemOrDiagnosis .

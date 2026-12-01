@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "what-a-coach-told-a-parent" ;
-  rdfs:comment "Dan, the subject's football coach, a related person whose relationship is other with the family's words, tells Sally, his mother, of an ankle sprain he was told of, and she enters it: the session names Dan in cascade:AuthorRole, knowing it by being told, and Sally in cascade:EntererRole." ;
+  rdfs:comment "Dan, the subject's football coach, a related person whose relationship is other with the family's words, tells Sally, his mother, of an ankle sprain, and she enters it: the session names Dan in cascade:AuthorRole and Sally in cascade:EntererRole." ;
   mf:entries (
     <#where-it-came-from>
   ) .
 
 <#where-it-came-from> a mf:QueryEvaluationTest ;
   mf:name "where-it-came-from" ;
-  rdfs:comment "The sprain reads back as the coach's, a related person whose relationship is other, known by being told, recorded by Sally." ;
+  rdfs:comment "The sprain reads back as the coach's, a related person whose relationship is other, recorded by Sally." ;
   mf:action [ qt:query <../../../queries/questions/entry/Where%20it%20came%20from.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <where-it-came-from.tsv> .

@@ -3023,6 +3023,7 @@ cascade:AssociationBasisShape a sh:NodeShape ;
     sh:targetSubjectsOf prov:hadRole ;
     sh:property [
         sh:path cascade:basis ;
+        sh:maxCount 1 ;
         sh:in ( cascade:MeasuredIt cascade:SawItHappen cascade:RemembersIt cascade:WasToldIt cascade:ReadItInADocument
                 cascade:WorkedItOutFromOtherRecords ) ;
         sh:message "An association's basis is cascade:MeasuredIt, cascade:SawItHappen, cascade:RemembersIt, cascade:WasToldIt, cascade:ReadItInADocument or cascade:WorkedItOutFromOtherRecords."@en ;

@@ -2717,7 +2717,7 @@ cascade:subject a owl:ObjectProperty ;
 
 cascade:basis a owl:ObjectProperty ;
     rdfs:label "basis"@en ;
-    rdfs:comment "Of an About judgment, why its member is taken to be the subject's, exactly one of cascade:PortalAuthenticated, cascade:RelatedPersonConnection, cascade:SameDemographics and cascade:OwnerStatement. Of an association in cascade:AuthorRole, how its agent says it knows what it asserted: cascade:MeasuredIt, cascade:SawItHappen, cascade:RemembersIt, cascade:WasToldIt, cascade:ReadItInADocument or cascade:WorkedItOutFromOtherRecords, as the maker gives it, and none where the maker gives none."@en ;
+    rdfs:comment "What the one making a claim rests it on, as the maker gives it, and none where the maker gives none."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Judgment prov:Association ) ] .
 
 cascade:justification a owl:ObjectProperty ;

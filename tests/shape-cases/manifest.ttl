@@ -1085,6 +1085,15 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:AssociationBasisShape ; sh:resultPath cascade:basis ] ] .
 
+<#hand-entry-session/basis-two-ways-of-knowing> a sht:Validate ;
+  mf:action [ sht:dataGraph <hand-entry-session/basis-two-ways-of-knowing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AssociationBasisShape ; sh:resultPath cascade:basis ] ] .
+
+<#hand-entry-session/basis-was-told-it> a sht:Validate ;
+  mf:action [ sht:dataGraph <hand-entry-session/basis-was-told-it.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#hand-entry-session/basis-of-the-recorder> a sht:Validate ;
   mf:action [ sht:dataGraph <hand-entry-session/basis-of-the-recorder.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
