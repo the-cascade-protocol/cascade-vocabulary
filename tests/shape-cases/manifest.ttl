@@ -1038,6 +1038,11 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:DocumentRoleAttributionShape ] ] .
 
+<#document-roles/author-not-attributed-no-retrieval-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <document-roles/author-not-attributed-no-retrieval-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentRoleAttributionShape ] ] .
+
 <#document-roles/transmitter-attributed> a sht:Validate ;
   mf:action [ sht:dataGraph <document-roles/transmitter-attributed.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

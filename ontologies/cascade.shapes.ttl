@@ -3096,7 +3096,7 @@ cascade:PersonJudgmentAuthorAssociationShape a sh:NodeShape ;
                   sh:equals prov:agent ] .
 
 cascade:DocumentRoleAttributionShape a sh:NodeShape ;
-    sh:targetSubjectsOf pav:retrievedOn ;
+    sh:targetSubjectsOf prov:wasGeneratedBy ;
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:message "A document's author and custodian, named by an association of the act that generated it, are each the object of its prov:wasAttributedTo: {?agent} is not."@en ;
@@ -3107,6 +3107,7 @@ cascade:DocumentRoleAttributionShape a sh:NodeShape ;
                 <http://www.w3.org/ns/prov#hadRole> ?role .
   FILTER (?role IN (<https://ns.cascadeprotocol.org/cascade#AuthorRole>, <https://ns.cascadeprotocol.org/cascade#CustodianRole>))
   FILTER NOT EXISTS { $this <http://www.w3.org/ns/prov#wasAttributedTo> ?agent }
+  FILTER NOT EXISTS { $this <http://www.w3.org/ns/prov#wasGeneratedBy> ?session . ?session a <https://ns.cascadeprotocol.org/cascade#HandEntrySession> }
 }""" ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
