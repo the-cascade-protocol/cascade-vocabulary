@@ -93,7 +93,7 @@ WHERE {
     WHERE {
       { SELECT ?entry ?categoryText
         WHERE {
-          ?entry a cascade:ProblemOrDiagnosis ; cascade:memberCurrentValues ?values .
+          ?entry cascade:memberCurrentValues ?values .
           ?values cascade:valuesOfMember ?member ; cascade:conditionCategory ?category .
           BIND (CONCAT(STR(?member), " ", ?category) AS ?categoryText)
         }
