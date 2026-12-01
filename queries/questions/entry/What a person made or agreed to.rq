@@ -30,11 +30,16 @@ WHERE {
     WHERE {
       { SELECT ?record ?withdrawalText
         WHERE {
-          ?withdrawal prov:invalidated ?record ; prov:wasAssociatedWith ?withdrawer .
-          OPTIONAL { ?withdrawal prov:startedAtTime ?withdrawnAt }
-          OPTIONAL { { ?withdrawer rdfs:label ?withdrawerLabel FILTER NOT EXISTS { ?withdrawer a cascade:Subject } }
-                     UNION { ?withdrawer a ?withdrawerKind FILTER (?withdrawerKind = cascade:Subject) BIND ("the patient" AS ?withdrawerLabel) } }
-          BIND (CONCAT("withdrawn by ", STR(COALESCE(?withdrawerLabel, IF(isIRI(?withdrawer), STR(?withdrawer), 1/0))),
+          { SELECT ?record ?withdrawal ?withdrawer ?withdrawnAt (MIN(?rankedName) AS ?named)
+            WHERE {
+              ?withdrawal prov:invalidated ?record ; prov:wasAssociatedWith ?withdrawer .
+              OPTIONAL { ?withdrawal prov:startedAtTime ?withdrawnAt }
+              { ?withdrawer a ?withdrawerKind FILTER (?withdrawerKind = cascade:Subject) BIND ("0the patient" AS ?rankedName) }
+              UNION { ?withdrawer rdfs:label ?withdrawerLabel BIND (CONCAT("1", STR(?withdrawerLabel)) AS ?rankedName) }
+              UNION { ?withdrawal prov:wasAssociatedWith ?withdrawer FILTER (isIRI(?withdrawer)) BIND (CONCAT("2", STR(?withdrawer)) AS ?rankedName) }
+            }
+            GROUP BY ?record ?withdrawal ?withdrawer ?withdrawnAt }
+          BIND (CONCAT("withdrawn by ", SUBSTR(?named, 2),
                        COALESCE(CONCAT(" at ", STR(?withdrawnAt)), "")) AS ?withdrawalText)
         }
         ORDER BY ?record ?withdrawalText }

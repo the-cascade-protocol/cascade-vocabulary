@@ -16,3 +16,6 @@
 # a withdrawer with no label that is an IRI is named by it, and a withdrawal with no time names none
 :withdrawal8 a prov:Activity ; prov:invalidated :appendectomy ; prov:wasAssociatedWith :unlabelledAgent ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
 :withdrawal9 a prov:Activity ; prov:invalidated :biopsy ; prov:wasAssociatedWith :subject .
+
+# a withdrawer that is a blank node with no label has no line to write, and the colonoscopy's other withdrawal keeps its own
+:withdrawal10 a prov:Activity ; prov:invalidated :colonoscopy ; prov:wasAssociatedWith [ ] ; prov:startedAtTime "2026-03-03T09:00:00Z"^^xsd:dateTime .
