@@ -1,0 +1,18 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject , prov:Person ; rdfs:label "The person this pod is about" .
+
+:about a cascade:Judgment ; cascade:verdict cascade:About ; prov:hadMember :profile ; cascade:subject :subject ;
+    cascade:basis cascade:OwnerStatement ;
+    prov:wasAttributedTo :subject ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :subject ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T09:00:00Z"^^xsd:dateTime .
+
+:retraction a prov:Activity ; prov:invalidated :about ;
+    prov:wasAssociatedWith :subject ;
+    prov:qualifiedAssociation [ prov:agent :subject ; prov:hadRole cascade:PatientRole ] ;
+    prov:startedAtTime "2026-02-02T09:00:00Z"^^xsd:dateTime .

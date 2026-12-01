@@ -1,0 +1,4 @@
+?thing	?label
+<urn:x:about>	"About · the patient · 2026-02-01 · a patient profile"
+<urn:x:retraction>	"Retraction · the patient · 2026-02-02 · of About · a patient profile"
+<urn:x:subject>	"The person this pod is about"

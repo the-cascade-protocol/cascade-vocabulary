@@ -1,0 +1,15 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:1d14c97e-e0e3-468b-9df0-c4d32887dcf9> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ;
+                              prov:hadRole cascade:AuthorRole , cascade:PatientRole ] ,
+                            [ prov:agent <urn:uuid:143730b3-312d-8238-842b-750e73ed9da6> ;
+                              prov:hadRole cascade:EntererRole ] .
+
+<urn:cascade:output-0> a cascade:ProblemOrDiagnosis .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:conditionName "Headache" ;
+  cascade:patient <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> .

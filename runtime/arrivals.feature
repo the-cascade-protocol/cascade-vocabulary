@@ -303,6 +303,66 @@ Feature: Arrivals
         | allergy "Peanut"   | version 1 of allergy "Peanut"   | "2026-02-01T08:30:00Z"^^xsd:dateTime | "2026-02-01T08:30:00Z"^^xsd:dateTime | "entered in the Cascade app" |          |
         | condition "Asthma" | version 1 of condition "Asthma" | "2026-02-01T08:30:00Z"^^xsd:dateTime | "2026-02-01T08:30:00Z"^^xsd:dateTime | "entered in the Cascade app" |          |
 
+    Example: an entry that names no recorder is recorded by whoever runs the pod, the subject until a step names another
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben enters "entry" on 2026-02-01 at 08:30
+      When the query is:
+        """
+        SELECT ?asserter ?asserterRole ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:entry> prov:generated ?file }
+          GRAPH ?file {
+            ?session a cascade:HandEntrySession ;
+              prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole , ?asserterRole ; prov:agent ?asserter ] ,
+                                        [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+            FILTER (?asserterRole != cascade:AuthorRole)
+          }
+        }
+        """
+      Then it answers:
+        | asserter | asserterRole        | recorder |
+        | Ben      | cascade:PatientRole | Ben      |
+
+    Example: what the coach told Sally, entered while she runs Ben's pod, is the coach's, recorded by her
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "family" on 2026-02-01 at 08:10
+      And Sally runs Ben's pod
+      When Sally enters "sprain-dan-saw" on 2026-02-02 at 18:00
+      When the query is:
+        """
+        SELECT ?asserter ?asserterRole ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:sprain-dan-saw> prov:generated ?file }
+          GRAPH ?file {
+            ?session a cascade:HandEntrySession ;
+              prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole , ?asserterRole ; prov:agent ?asserter ] ,
+                                        [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+            FILTER (?asserterRole != cascade:AuthorRole)
+          }
+        }
+        """
+      Then it answers:
+        | asserter | asserterRole              | recorder |
+        | Dan      | cascade:RelatedPersonRole | Sally    |
+
+    Example: an entry that names its recorder keeps it, whoever runs the pod
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "family" on 2026-02-01 at 08:10
+      When Ben enters "what-sally-wrote-down" on 2026-02-03 at 09:00
+      When the query is:
+        """
+        SELECT ?asserter ?asserterRole ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:what-sally-wrote-down> prov:generated ?file }
+          GRAPH ?file {
+            ?session a cascade:HandEntrySession ;
+              prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole , ?asserterRole ; prov:agent ?asserter ] ,
+                                        [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+            FILTER (?asserterRole != cascade:AuthorRole)
+          }
+        }
+        """
+      Then it answers:
+        | asserter | asserterRole        | recorder |
+        | Ben      | cascade:PatientRole | Sally    |
+
   Rule: A13. The pod's creation writes the subject as a cascade:Subject
     With it, the owner's profile, saying only who the owner is, where the pod's root is and where the preferences file
     is, and the preferences file, saying only that it is one and where the owner's type index is. The build writes the

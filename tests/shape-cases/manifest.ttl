@@ -318,6 +318,10 @@
   mf:action [ sht:dataGraph <judgment-different/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#judgment-different/by-a-related-person> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-different/by-a-related-person.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#judgment-different/a-justification> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-different/a-justification.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
@@ -336,11 +340,6 @@
   mf:action [ sht:dataGraph <judgment-about/no-basis.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:AboutVerdictShape ] ] .
-
-<#judgment-about/subject-is-its-author> a sht:Validate ;
-  mf:action [ sht:dataGraph <judgment-about/subject-is-its-author.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:AboutShape ; sh:resultPath cascade:subject ] ] .
 
 <#judgment-about/same-demographics-by-a-person> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-about/same-demographics-by-a-person.ttl> ] ;
@@ -685,6 +684,20 @@
   mf:action [ sht:dataGraph <document/a-field-not-carried-naming-no-document.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:SourcePlaceNotCarriedShape ; sh:resultPath ( oa:hasTarget oa:hasSource ) ] ] .
+
+<#record-related-person/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-related-person/relationship-not-coded> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/relationship-not-coded.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RelatedPersonShape ; sh:resultPath cascade:relationshipToSubject ] ] .
+
+<#record-related-person/since-not-a-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/since-not-a-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RelatedPersonShape ; sh:resultPath cascade:relationshipToSubjectSince ] ] .
 
 <#record-organization/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <record-organization/valid.ttl> ] ;
@@ -1051,6 +1064,10 @@
 
 <#model-proposed-write/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <model-proposed-write/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#model-proposed-write/yes-from-a-related-person> a sht:Validate ;
+  mf:action [ sht:dataGraph <model-proposed-write/yes-from-a-related-person.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
 <#model-proposed-write/no-one-said-yes> a sht:Validate ;

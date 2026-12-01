@@ -3,11 +3,11 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-:alex a prov:Person .
+:alex a cascade:Subject , prov:Person .
 
 :judgment a cascade:Judgment ;
     cascade:verdict cascade:About ;
-    cascade:subject :subject ;
+    cascade:subject :alex ;
     cascade:basis cascade:OwnerStatement ;
     prov:hadMember :profile ;
     prov:wasAttributedTo :alex ;
