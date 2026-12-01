@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-named-person-entering-for-themselves-reads-as-the-patient" ;
+  rdfs:comment "Ben, a person with a label of his own who is not the subject's own node, enters a cough in a session that names him in cascade:AuthorRole and cascade:PatientRole and as its recorder." ;
+  mf:entries (
+    <#my-condition-history>
+  ) .
+
+<#my-condition-history> a mf:QueryEvaluationTest ;
+  mf:name "my-condition-history" ;
+  rdfs:comment "The cough says it was asserted by Ben as the patient and recorded by Ben." ;
+  mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <my-condition-history.tsv> .

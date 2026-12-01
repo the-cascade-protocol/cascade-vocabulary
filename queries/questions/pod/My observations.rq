@@ -39,7 +39,7 @@ WHERE {
                              OPTIONAL { ?asserter pav:hasCurrentVersion/foaf:name ?asserterNamed }
                              OPTIONAL { ?asserter pav:version ?asserterVersion }
                              OPTIONAL { ?asserting prov:hadRole ?capacity FILTER (?capacity IN (cascade:PatientRole, cascade:RelatedPersonRole)) }
-                             BIND (COALESCE(?asserterLabel, ?asserterNamed, STR(?asserter)) AS ?asserterName)
+                             BIND (COALESCE(?asserterLabel, ?asserterNamed, IF(isIRI(?asserter), STR(?asserter), 1/0)) AS ?asserterName)
                              BIND (CONCAT(", asserted by ", ?asserterName, COALESCE(CONCAT(" (version ", ?asserterVersion, ")"), ""),
                                           COALESCE(IF(?capacity = cascade:RelatedPersonRole, " as a related person",
                                                       IF(?capacity = cascade:PatientRole && STR(?asserterName) != "the patient", " as the patient", "")), "")) AS ?assertedBy) }
@@ -49,7 +49,7 @@ WHERE {
                              OPTIONAL { { ?recorder rdfs:label ?recorderLabel FILTER NOT EXISTS { ?recorder a cascade:Subject } }
                                         UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderLabel) } }
                              OPTIONAL { ?recorder pav:hasCurrentVersion/foaf:name ?recorderNamed }
-                             BIND (CONCAT(", recorded by ", COALESCE(?recorderLabel, ?recorderNamed, STR(?recorder))) AS ?recordedBy) }
+                             BIND (CONCAT(", recorded by ", COALESCE(?recorderLabel, ?recorderNamed, IF(isIRI(?recorder), STR(?recorder), 1/0))) AS ?recordedBy) }
                 }
                 ORDER BY ?entry ?sourceRecord ?document ?hospital ?assertedBy ?recordedBy }
             }
