@@ -3,4 +3,7 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-:session a prov:Activity, cascade:HandEntrySession ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
+:session a prov:Activity, cascade:HandEntrySession ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :coach ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ;
+                                cascade:basis cascade:SawItHappen ] ,
+                              [ prov:agent :mother ; prov:hadRole cascade:EntererRole ] .

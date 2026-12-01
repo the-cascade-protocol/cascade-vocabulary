@@ -565,6 +565,7 @@ class TestProv:
         @pytest.mark.parametrize("subject_class, predicate", [
             pytest.param(PROV.Association, PROV.hadRole, id="an association's role"),
             pytest.param(PROV.Association, PROV.agent, id="an association's agent"),
+            pytest.param(PROV.Association, CASCADE_NS.basis, id="how an association's agent knows what it asserted"),
             pytest.param(CASCADE_NS.FindingForReview, PROV.wasDerivedFrom, id="what a finding for review is derived from"),
             pytest.param(CASCADE_NS.View, PROV.wasDerivedFrom, id="what a view is derived from"),
         ])

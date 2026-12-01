@@ -3098,6 +3098,26 @@ cascade:HandEntrySessionShape a sh:NodeShape ;
   FILTER (?version != ?other)
 }""" ] .
 
+cascade:BasisGiverShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:basis ;
+    sh:or (
+        [ sh:class cascade:Judgment ]
+        [ sh:property [ sh:path prov:hadRole ; sh:hasValue cascade:AuthorRole ] ]
+    ) ;
+    sh:message "Only an About judgment or an association in cascade:AuthorRole gives a basis: how the one who asserted knows, never how the one who wrote it down does."@en ;
+    sh:severity sh:Violation .
+
+cascade:AssociationBasisShape a sh:NodeShape ;
+    sh:targetSubjectsOf prov:hadRole ;
+    sh:property [
+        sh:path cascade:basis ;
+        sh:maxCount 1 ;
+        sh:in ( cascade:MeasuredIt cascade:SawItHappen cascade:RemembersIt cascade:WasToldIt cascade:ReadItInADocument
+                cascade:WorkedItOutFromOtherRecords ) ;
+        sh:message "An association's basis is cascade:MeasuredIt, cascade:SawItHappen, cascade:RemembersIt, cascade:WasToldIt, cascade:ReadItInADocument or cascade:WorkedItOutFromOtherRecords."@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:ConnectToServerShape a sh:NodeShape ;
     sh:targetClass cascade:ConnectToServer ;
     sh:property [
