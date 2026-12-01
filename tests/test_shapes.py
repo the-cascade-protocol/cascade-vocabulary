@@ -168,6 +168,17 @@ class TestShapesThatFindAWrongPod:
                         if severities()[name].get(key) != severity}
             assert unpinned == {}
 
+        def test_tells_an_observation_nothing_of_a_lab_result(self):
+            """tells an observation nothing of a lab result
+
+            An observation that holds text and no value kind is refused by a shape that both kinds share, and what it
+            says never calls the observation a lab result.
+            """
+            data = parsed(cases()["record-observation/text-without-a-kind"][0])
+            _, report, _ = validate(data, shacl_graph=shapes())
+            messages = {str(m) for m in report.objects(None, SH.resultMessage)}
+            assert messages and not [m for m in messages if "lab result" in m], messages
+
 
 class TestNameShapes:
     """Shapes that check a name against the address it comes from · cascade:ServerRecordNameShape, cascade:ServerNameShape

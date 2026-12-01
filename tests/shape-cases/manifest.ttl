@@ -542,27 +542,27 @@
 <#record-lab-result/two-values> a sht:Validate ;
   mf:action [ sht:dataGraph <record-lab-result/two-values.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath cascade:resultValueText ] ] .
+              sh:result [ sh:sourceShape cascade:ResultOfATestShape ; sh:resultPath cascade:resultValueText ] ] .
 
 <#record-lab-result/two-performing-organizations> a sht:Validate ;
   mf:action [ sht:dataGraph <record-lab-result/two-performing-organizations.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath prov:wasAttributedTo ] ] .
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
 
 <#record-lab-result/identifier-an-iri> a sht:Validate ;
   mf:action [ sht:dataGraph <record-lab-result/identifier-an-iri.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath dct:identifier ] ] .
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
 
 <#record-lab-result/other-system-code-snomed-ct> a sht:Validate ;
   mf:action [ sht:dataGraph <record-lab-result/other-system-code-snomed-ct.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath cascade:testCodeInOtherSystem ] ] .
+              sh:result [ sh:sourceShape cascade:ResultOfATestShape ; sh:resultPath cascade:testCodeInOtherSystem ] ] .
 
 <#record-lab-result/other-system-code-loinc-by-its-oid> a sht:Validate ;
   mf:action [ sht:dataGraph <record-lab-result/other-system-code-loinc-by-its-oid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath cascade:testCodeInOtherSystem ] ] .
+              sh:result [ sh:sourceShape cascade:ResultOfATestShape ; sh:resultPath cascade:testCodeInOtherSystem ] ] .
 
 <#record-variant/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <record-variant/valid.ttl> ] ;
@@ -1191,3 +1191,12 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:ObservationShape ;
                           sh:resultPath ( [ sh:inversePath prov:specializationOf ] cascade:resultValueKind ) ] ] .
+
+<#record-observation/attributed-to-two-people> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/attributed-to-two-people.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/text-without-a-kind> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/text-without-a-kind.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .

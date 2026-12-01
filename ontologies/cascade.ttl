@@ -270,7 +270,7 @@ cascade:LaboratoryTestResult a owl:Class ;
 
 cascade:Observation a owl:Class ;
     rdfs:label "observation"@en ;
-    rdfs:comment "Something someone measured or noticed that no laboratory performed, whoever it was: a temperature a parent took at home, a limp noticed after practice, a hospital's vital sign, a watch's heart rate, as a FHIR Observation that is not a laboratory result or a C-CDA Vital Sign Observation. What was observed is named by cascade:testName and its codes, and its value is a number with a unit (cascade:QuantityResultValue) or words (cascade:TextResultValue), as a lab result's is."@en ;
+    rdfs:comment "Something someone measured or noticed that is not a laboratory test result, whoever made it: a temperature a parent took at home, a limp noticed after practice, a hospital's vital sign, a watch's heart rate, as a FHIR Observation whose category is not laboratory, or a C-CDA Vital Sign Observation. What was observed is named by cascade:testName and its codes, and its value is a number with a unit (cascade:QuantityResultValue) or words (cascade:TextResultValue), as a lab result's is."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> .
 
