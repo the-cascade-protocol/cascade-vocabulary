@@ -3,7 +3,8 @@
 # A version seen before is named again, not copied, and Current marks the revision the views read.
 # ?arrived is the pod's clock; ?observed is when the source was observed saying the revision's state, and ?changed the
 # source's own change time, the two clocks the ladder ranks by; a pull's document says the instant its source answered
-# as of (?answeredAsOf).
+# as of (?answeredAsOf). ?asserter is who said the revision (the author of the import that brought it) and ?recorder who
+# wrote it down, each by their label, the subject as the patient.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX pav: <http://purl.org/pav/>
@@ -12,7 +13,7 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT DISTINCT ?record ?recordLabel ?arrived ?observed ?changed ?revision ?revisionLabel ?current ?previous ?previousLabel
        ?version ?versionLabel ?versionText ?change ?document ?documentLabel ?retrieved ?answeredAsOf ?hospital ?transmitter ?import
-       ?importLabel ?started
+       ?importLabel ?started ?asserter ?asserterName ?recorder ?recorderName
 WHERE {
   { SELECT ?version (MIN(?received) AS ?first)
     WHERE { ?any cascade:version ?version ; prov:generatedAtTime ?received . }
@@ -39,6 +40,16 @@ WHERE {
                         FILTER (?transmitterRole = cascade:TransmitterRole) } }
   OPTIONAL { ?revision prov:wasGeneratedBy ?import .
              OPTIONAL { ?import rdfs:label ?importLabel }
-             OPTIONAL { ?import prov:startedAtTime ?started } }
+             OPTIONAL { ?import prov:startedAtTime ?started }
+             OPTIONAL { ?import prov:qualifiedAssociation ?asserting .
+                        ?asserting prov:hadRole ?asserted ; prov:agent ?asserter .
+                        FILTER (?asserted = cascade:AuthorRole)
+                        OPTIONAL { { ?asserter rdfs:label ?asserterName FILTER NOT EXISTS { ?asserter a cascade:Subject } }
+                                   UNION { ?asserter a ?asserterKind FILTER (?asserterKind = cascade:Subject) BIND ("the patient" AS ?asserterName) } } }
+             OPTIONAL { ?import prov:qualifiedAssociation ?recording .
+                        ?recording prov:hadRole ?recorded ; prov:agent ?recorder .
+                        FILTER (?recorded = cascade:EntererRole)
+                        OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
+                                   UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderName) } } } }
 }
-ORDER BY ?recordLabel ?record ?arrived ?revision ?document ?retrieved ?answeredAsOf ?hospital ?transmitter
+ORDER BY ?recordLabel ?record ?arrived ?revision ?document ?retrieved ?answeredAsOf ?hospital ?transmitter ?asserter ?recorder

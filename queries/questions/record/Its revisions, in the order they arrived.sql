@@ -1,7 +1,7 @@
 WITH
   k (revision_of, version, generated_at, current_revision, observed_as_of, last_update, label, was_revision_of,
      derived_from, retrieved_on, answered_as_of, attributed, current_version, foaf_name, generated_by, association,
-     had_role, agent, transmitter_role, started_at, narrative_text, whole) AS (
+     had_role, agent, transmitter_role, started_at, narrative_text, type, subject, author_role, enterer_role, whole) AS (
     SELECT (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#revisionOf>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#version>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#generatedAtTime>'),
@@ -23,6 +23,10 @@ WITH
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#TransmitterRole>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#startedAtTime>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#narrativeText>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#AuthorRole>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#EntererRole>'),
       NOT EXISTS (SELECT 1 FROM asked)),
   asking (record) AS (
     SELECT term FROM asked
@@ -54,14 +58,34 @@ WITH
     CROSS JOIN quad ro ON ro.s = s.o AND ro.p = k.had_role AND ro.o = k.transmitter_role
     CROSS JOIN quad ag ON ag.s = s.o AND ag.p = k.agent
     CROSS JOIN quad tl ON tl.s = ag.o AND tl.p = k.label),
+  asserters (revision, asserter, name, is_subject) AS (
+    SELECT DISTINCT revisions.revision, ag.o, lb.o, st.s IS NOT NULL
+    FROM revisions CROSS JOIN k
+    CROSS JOIN quad gb ON gb.s = revisions.revision AND gb.p = k.generated_by
+    CROSS JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
+    CROSS JOIN quad ar ON ar.s = qa.o AND ar.p = k.had_role AND ar.o = k.author_role
+    CROSS JOIN quad ag ON ag.s = qa.o AND ag.p = k.agent
+    LEFT JOIN quad st ON st.s = ag.o AND st.p = k.type AND st.o = k.subject
+    LEFT JOIN quad lb ON lb.s = ag.o AND lb.p = k.label AND st.s IS NULL),
+  recorders (revision, recorder, name, is_subject) AS (
+    SELECT DISTINCT revisions.revision, ag.o, lb.o, st.s IS NOT NULL
+    FROM revisions CROSS JOIN k
+    CROSS JOIN quad gb ON gb.s = revisions.revision AND gb.p = k.generated_by
+    CROSS JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
+    CROSS JOIN quad er ON er.s = qa.o AND er.p = k.had_role AND er.o = k.enterer_role
+    CROSS JOIN quad ag ON ag.s = qa.o AND ag.p = k.agent
+    LEFT JOIN quad st ON st.s = ag.o AND st.p = k.type AND st.o = k.subject
+    LEFT JOIN quad lb ON lb.s = ag.o AND lb.p = k.label AND st.s IS NULL),
   said (record, record_label, arrived, observed, changed, revision, revision_label, current, previous, previous_label,
         version, version_label, version_text, change, document, document_label, retrieved, answered_as_of, hospital,
-        transmitter, import, import_label, started) AS (
+        transmitter, import, import_label, started, asserter, asserter_name, asserter_is_subject, recorder, recorder_name,
+        recorder_is_subject) AS (
     SELECT DISTINCT revisions.record, rl.o, revisions.arrived, ob.o, ch.o, revisions.revision, vl.o,
       CASE WHEN now.o IS NOT NULL AND now.o = revisions.revision THEN 1 ELSE 0 END,
       pr.o, prl.o, revisions.version, ver.o, vt.o,
       CASE WHEN t.instant = revisions.first THEN 0 ELSE 1 END,
-      doc.document, dl.o, rt.o, aa.o, hos.hospital, tr.transmitter, im.o, il.o, st.o
+      doc.document, dl.o, rt.o, aa.o, hos.hospital, tr.transmitter, im.o, il.o, st.o,
+      asr.asserter, asr.name, asr.is_subject, rec.recorder, rec.name, rec.is_subject
     FROM revisions CROSS JOIN k CROSS JOIN term t ON t.id = revisions.arrived
     LEFT JOIN quad now ON now.s = revisions.record AND now.p = k.current_revision
     LEFT JOIN quad ob ON ob.s = revisions.revision AND ob.p = k.observed_as_of
@@ -80,7 +104,9 @@ WITH
     LEFT JOIN transmitters tr ON tr.document = doc.document
     LEFT JOIN quad im ON im.s = revisions.revision AND im.p = k.generated_by
     LEFT JOIN quad il ON il.s = im.o AND il.p = k.label
-    LEFT JOIN quad st ON st.s = im.o AND st.p = k.started_at)
+    LEFT JOIN quad st ON st.s = im.o AND st.p = k.started_at
+    LEFT JOIN asserters asr ON asr.revision = revisions.revision
+    LEFT JOIN recorders rec ON rec.revision = revisions.revision)
 SELECT record.nt AS record, record_label.nt AS recordLabel, arrived.nt AS arrived, observed.nt AS observed,
   changed.nt AS changed, revision.nt AS revision, revision_label.nt AS revisionLabel,
   CASE said.current WHEN 1 THEN '"true"^^<http://www.w3.org/2001/XMLSchema#boolean>'
@@ -90,7 +116,10 @@ SELECT record.nt AS record, record_label.nt AS recordLabel, arrived.nt AS arrive
   CASE said.change WHEN 0 THEN '"a new version"' ELSE '"an earlier version again"' END AS change,
   document.nt AS document, document_label.nt AS documentLabel, retrieved.nt AS retrieved,
   answered_as_of.nt AS answeredAsOf, hospital.nt AS hospital, transmitter.nt AS transmitter, import.nt AS import,
-  import_label.nt AS importLabel, started.nt AS started
+  import_label.nt AS importLabel, started.nt AS started, asserter.nt AS asserter,
+  coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS asserterName,
+  recorder.nt AS recorder,
+  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS recorderName
 FROM said CROSS JOIN term record ON record.id = said.record CROSS JOIN term arrived ON arrived.id = said.arrived
 CROSS JOIN term revision ON revision.id = said.revision CROSS JOIN term version ON version.id = said.version
 LEFT JOIN term record_label ON record_label.id = said.record_label
@@ -110,6 +139,10 @@ LEFT JOIN term transmitter ON transmitter.id = said.transmitter
 LEFT JOIN term import ON import.id = said.import
 LEFT JOIN term import_label ON import_label.id = said.import_label
 LEFT JOIN term started ON started.id = said.started
+LEFT JOIN term asserter ON asserter.id = said.asserter
+LEFT JOIN term asserter_name ON asserter_name.id = said.asserter_name
+LEFT JOIN term recorder ON recorder.id = said.recorder
+LEFT JOIN term recorder_name ON recorder_name.id = said.recorder_name
 ORDER BY record_label.kind, record_label.lex, record.kind, record.lex, arrived.instant, revision.kind, revision.lex,
   document.kind, document.lex, retrieved.kind, retrieved.instant, answered_as_of.kind, answered_as_of.instant,
-  hospital.kind, hospital.lex, transmitter.kind, transmitter.lex
+  hospital.kind, hospital.lex, transmitter.kind, transmitter.lex, asserter.kind, asserter.lex, recorder.kind, recorder.lex
