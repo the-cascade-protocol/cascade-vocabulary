@@ -8,6 +8,7 @@
   rdfs:comment "Sally, the subject's mother, enters a cough and an asthma, writes a question for the next visit about the cough, and then withdraws the question and the cough." ;
   mf:entries (
     <#who-judged-what>
+    <#what-a-person-made-or-agreed-to>
     <#my-condition-history>
     <#what-everything-is-called>
   ) .
@@ -19,9 +20,16 @@
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <who-judged-what.tsv> .
 
+<#what-a-person-made-or-agreed-to> a mf:QueryEvaluationTest ;
+  mf:name "what-a-person-made-or-agreed-to" ;
+  rdfs:comment "The withdrawn cough is still listed as made by Sally, naming who withdrew it and when; the asthma, never withdrawn, has none." ;
+  mf:action [ qt:query <../../../queries/questions/entry/What%20a%20person%20made%20or%20agreed%20to.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-a-person-made-or-agreed-to.tsv> .
+
 <#my-condition-history> a mf:QueryEvaluationTest ;
   mf:name "my-condition-history" ;
-  rdfs:comment "The withdrawn cough is still in the condition history, beside the asthma: a withdrawal leaves nothing out of any view." ;
+  rdfs:comment "The withdrawn cough is still in the condition history, beside the asthma, and its row names who withdrew it and when; the asthma, never withdrawn, has none: a withdrawal leaves nothing out of any view." ;
   mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <my-condition-history.tsv> .
