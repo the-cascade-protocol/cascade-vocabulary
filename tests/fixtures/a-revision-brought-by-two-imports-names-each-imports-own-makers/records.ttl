@@ -1,0 +1,28 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject , prov:Person .
+:alex a prov:Person ; rdfs:label "Alex" .
+:pat a prov:Person ; rdfs:label "Pat" .
+:clinic a prov:SoftwareAgent .
+
+:typed a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-01-02T08:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :subject ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ;
+                                cascade:basis cascade:RemembersIt ] ,
+                              [ prov:agent :alex ; prov:hadRole cascade:EntererRole ] .
+
+:synced a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered from the clinic's list" ;
+    prov:startedAtTime "2026-01-02T09:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :clinic ; prov:hadRole cascade:AuthorRole ] ,
+                              [ prov:agent :pat ; prov:hadRole cascade:EntererRole ] .
+
+:ibuprofen a cascade:PrescribedOrReportedMedication .
+:ibuprofenVersion prov:specializationOf :ibuprofen ; cascade:patient :subject ; cascade:drugName "Ibuprofen" ;
+    cascade:prescribedOrReported "reportedUse" .
+:ibuprofenRevision a cascade:Revision ; cascade:revisionOf :ibuprofen ; cascade:version :ibuprofenVersion ;
+    prov:wasGeneratedBy :typed , :synced ;
+    prov:generatedAtTime "2026-01-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T09:00:00Z"^^xsd:dateTime .
