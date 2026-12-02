@@ -8,6 +8,7 @@
   rdfs:comment "Three profiles the person claimed by About: a hospital's, born 1968-11-04, female and not dead; a clinic's, born in November 1968, of unknown gender and dead on 2026-01-15; and one the person entered that says none of these. A fourth, from the clinic's summary, no About claims." ;
   mf:entries (
     <#the-person-this-pod-is-about>
+    <#what-each-import-brought-in>
   ) .
 
 <#the-person-this-pod-is-about> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <../../../queries/questions/pod/The%20person%20this%20pod%20is%20about.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-person-this-pod-is-about.tsv> .
+
+<#what-each-import-brought-in> a mf:QueryEvaluationTest ;
+  mf:name "what-each-import-brought-in" ;
+  rdfs:comment "The import that brought the hospital's profile, with the entry that profile is shown in, as the SQL screen names it too." ;
+  mf:action [ qt:query <../../../queries/questions/pod/What%20each%20import%20brought%20in.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-each-import-brought-in.tsv> .
