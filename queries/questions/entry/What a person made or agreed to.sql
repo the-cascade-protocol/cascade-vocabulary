@@ -74,6 +74,8 @@ LEFT JOIN term withdrawn_at ON withdrawn_at.id = withdrawal.at
 ORDER BY entry_label.kind, entry_label.lex, substr(said.entry, 2, length(said.entry) - 2), record.kind, record.lex,
   said.how, CASE WHEN said.is_subject THEN 3 ELSE person_name.kind END,
   CASE WHEN said.is_subject THEN 'the patient' ELSE person_name.lex END, person.kind, person.lex,
-  withdrawn_at.kind, withdrawn_at.lex, withdrawer.kind, withdrawer.lex,
+  withdrawn_at.kind, withdrawn_at.lex,
+  CASE WHEN withdrawer.kind = 2 THEN 2 WHEN withdrawal.is_subject THEN 3 ELSE withdrawer_name.kind END,
+  CASE WHEN withdrawer.kind = 2 THEN withdrawer.lex WHEN withdrawal.is_subject THEN 'the patient' ELSE withdrawer_name.lex END,
   CASE WHEN withdrawal.is_subject THEN 3 ELSE withdrawer_name.kind END,
   CASE WHEN withdrawal.is_subject THEN 'the patient' ELSE withdrawer_name.lex END

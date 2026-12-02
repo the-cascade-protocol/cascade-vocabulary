@@ -6,7 +6,7 @@
 # is not listed and is still in every view. A claim its maker withdrew is still listed as made: the withdrawal is a statement
 # of its own, which an app asks for. Each withdrawal of the record (`prov:invalidated`) is a row of its own, in time order, giving
 # who withdrew it (`withdrawnBy`, the withdrawer's IRI, or its label for a blank node, and `withdrawnByLabel`, named as the people
-# are, the subject the patient) and when (`withdrawnAt`); a record none withdrew has none.
+# are, the subject the patient) and when (`withdrawnAt`); a record none withdrew has none. A withdrawer with two labels gives one row per label.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
