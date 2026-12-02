@@ -58,8 +58,8 @@ WITH
     CROSS JOIN quad ro ON ro.s = s.o AND ro.p = k.had_role AND ro.o = k.transmitter_role
     CROSS JOIN quad ag ON ag.s = s.o AND ag.p = k.agent
     CROSS JOIN quad tl ON tl.s = ag.o AND tl.p = k.label),
-  asserters (revision, asserter, name, is_subject) AS (
-    SELECT DISTINCT revisions.revision, ag.o, lb.o, st.s IS NOT NULL
+  asserters (import, asserter, name, is_subject) AS (
+    SELECT DISTINCT gb.o, ag.o, lb.o, st.s IS NOT NULL
     FROM revisions CROSS JOIN k
     CROSS JOIN quad gb ON gb.s = revisions.revision AND gb.p = k.generated_by
     CROSS JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
@@ -67,8 +67,8 @@ WITH
     CROSS JOIN quad ag ON ag.s = qa.o AND ag.p = k.agent
     LEFT JOIN quad st ON st.s = ag.o AND st.p = k.type AND st.o = k.subject
     LEFT JOIN quad lb ON lb.s = ag.o AND lb.p = k.label AND st.s IS NULL),
-  recorders (revision, recorder, name, is_subject) AS (
-    SELECT DISTINCT revisions.revision, ag.o, lb.o, st.s IS NOT NULL
+  recorders (import, recorder, name, is_subject) AS (
+    SELECT DISTINCT gb.o, ag.o, lb.o, st.s IS NOT NULL
     FROM revisions CROSS JOIN k
     CROSS JOIN quad gb ON gb.s = revisions.revision AND gb.p = k.generated_by
     CROSS JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
@@ -105,8 +105,8 @@ WITH
     LEFT JOIN quad im ON im.s = revisions.revision AND im.p = k.generated_by
     LEFT JOIN quad il ON il.s = im.o AND il.p = k.label
     LEFT JOIN quad st ON st.s = im.o AND st.p = k.started_at
-    LEFT JOIN asserters asr ON asr.revision = revisions.revision
-    LEFT JOIN recorders rec ON rec.revision = revisions.revision)
+    LEFT JOIN asserters asr ON asr.import = im.o
+    LEFT JOIN recorders rec ON rec.import = im.o)
 SELECT record.nt AS record, record_label.nt AS recordLabel, arrived.nt AS arrived, observed.nt AS observed,
   changed.nt AS changed, revision.nt AS revision, revision_label.nt AS revisionLabel,
   CASE said.current WHEN 1 THEN '"true"^^<http://www.w3.org/2001/XMLSchema#boolean>'
@@ -145,4 +145,5 @@ LEFT JOIN term recorder ON recorder.id = said.recorder
 LEFT JOIN term recorder_name ON recorder_name.id = said.recorder_name
 ORDER BY record_label.kind, record_label.lex, record.kind, record.lex, arrived.instant, revision.kind, revision.lex,
   document.kind, document.lex, retrieved.kind, retrieved.instant, answered_as_of.kind, answered_as_of.instant,
-  hospital.kind, hospital.lex, transmitter.kind, transmitter.lex, asserter.kind, asserter.lex, recorder.kind, recorder.lex
+  hospital.kind, hospital.lex, transmitter.kind, transmitter.lex, asserter.kind, asserter.lex, asserter_name.kind,
+  asserter_name.lex, recorder.kind, recorder.lex, recorder_name.kind, recorder_name.lex

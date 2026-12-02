@@ -52,4 +52,5 @@ WHERE {
                         OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
                                    UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderName) } } } }
 }
-ORDER BY ?recordLabel ?record ?arrived ?revision ?document ?retrieved ?answeredAsOf ?hospital ?transmitter ?asserter ?recorder
+ORDER BY ?recordLabel ?record ?arrived ?revision ?document ?retrieved ?answeredAsOf ?hospital ?transmitter ?asserter ?asserterName ?recorder
+         ?recorderName

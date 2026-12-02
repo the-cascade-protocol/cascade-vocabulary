@@ -57,8 +57,8 @@ WITH
     CROSS JOIN quad cv ON cv.s = sb.s AND cv.p = k.current_version
     LEFT JOIN quad sn ON sn.s = cv.o AND sn.p = k.software_name
     LEFT JOIN quad sv ON sv.s = cv.o AND sv.p = k.software_version),
-  asserters (revision, asserter, name, is_subject, version, role, basis) AS (
-    SELECT DISTINCT arrivals.revision, ag.o, lb.o, st.s IS NOT NULL, av.o, cr.o, bs.o
+  asserters (import, asserter, name, is_subject, version, role, basis) AS (
+    SELECT DISTINCT gb.o, ag.o, lb.o, st.s IS NOT NULL, av.o, cr.o, bs.o
     FROM arrivals CROSS JOIN k
     CROSS JOIN quad gb ON gb.s = arrivals.revision AND gb.p = k.generated_by
     CROSS JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
@@ -69,8 +69,8 @@ WITH
     LEFT JOIN quad av ON av.s = ag.o AND av.p = k.pav_version
     LEFT JOIN quad cr ON cr.s = qa.o AND cr.p = k.had_role AND cr.o IN (k.patient_role, k.related_person_role)
     LEFT JOIN quad bs ON bs.s = qa.o AND bs.p = k.basis),
-  recorders (revision, recorder, name, is_subject) AS (
-    SELECT DISTINCT arrivals.revision, ag.o, lb.o, st.s IS NOT NULL
+  recorders (import, recorder, name, is_subject) AS (
+    SELECT DISTINCT gb.o, ag.o, lb.o, st.s IS NOT NULL
     FROM arrivals CROSS JOIN k
     CROSS JOIN quad gb ON gb.s = arrivals.revision AND gb.p = k.generated_by
     CROSS JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
@@ -96,8 +96,8 @@ WITH
     LEFT JOIN quad ap ON ap.s = doc.document AND ap.p = k.authenticated_patient
     LEFT JOIN hospitals hos ON hos.document = doc.document
     LEFT JOIN servers srv ON srv.document = doc.document
-    LEFT JOIN asserters asr ON asr.revision = arrivals.revision
-    LEFT JOIN recorders rec ON rec.revision = arrivals.revision)
+    LEFT JOIN asserters asr ON asr.import = im.o
+    LEFT JOIN recorders rec ON rec.import = im.o)
 SELECT said.entry AS entry, entry_label.nt AS entryLabel, record.nt AS record, record_label.nt AS recordLabel,
   arrived.nt AS arrived, import.nt AS import, import_label.nt AS importLabel, document.nt AS document,
   document_label.nt AS documentLabel, hospital.nt AS hospital, retrieved.nt AS retrieved,
