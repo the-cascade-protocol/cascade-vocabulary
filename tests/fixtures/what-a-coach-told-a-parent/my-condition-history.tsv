@@ -1,2 +1,2 @@
-?condition	?conditionCode	?status	?verificationStatus	?onset	?abated	?statuses	?categories	?entriesForIt	?records	?entry	?entryLabel	?sources
-"Ankle sprain"						"urn:x:sprain with no status"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	<https://pod.example/clinical/conditions.ttl#3b741f610fcaf379455ac0c342497b1710387b6ee927572c77543a05cabfb577>	"Condition entry · Ankle sprain"	"urn:x:sprain, asserted by Dan as a related person, recorded by Sally"
+?condition	?conditionCode	?status	?verificationStatus	?onset	?abated	?statuses	?categories	?entriesForIt	?records	?entry	?entryLabel	?sources	?withdrawn
+"Ankle sprain"						"urn:x:sprain with no status"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	<https://pod.example/clinical/conditions.ttl#3b741f610fcaf379455ac0c342497b1710387b6ee927572c77543a05cabfb577>	"Condition entry · Ankle sprain"	"urn:x:sprain, asserted by Dan as a related person, recorded by Sally"	

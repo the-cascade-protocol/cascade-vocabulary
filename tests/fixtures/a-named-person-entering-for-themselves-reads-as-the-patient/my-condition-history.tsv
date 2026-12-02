@@ -1,2 +1,2 @@
-?condition	?conditionCode	?status	?verificationStatus	?onset	?abated	?statuses	?categories	?entriesForIt	?records	?entry	?entryLabel	?sources
-"Cough"						"urn:x:cough with no status"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	<https://pod.example/clinical/conditions.ttl#6ea90e6f299734ddd26e196e9b9da81d025045741c6d6147ba6527632c8e20ac>	"Condition entry · Cough"	"urn:x:cough, asserted by Ben as the patient, recorded by Ben"
+?condition	?conditionCode	?status	?verificationStatus	?onset	?abated	?statuses	?categories	?entriesForIt	?records	?entry	?entryLabel	?sources	?withdrawn
+"Cough"						"urn:x:cough with no status"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	<https://pod.example/clinical/conditions.ttl#6ea90e6f299734ddd26e196e9b9da81d025045741c6d6147ba6527632c8e20ac>	"Condition entry · Cough"	"urn:x:cough, asserted by Ben as the patient, recorded by Ben"	
