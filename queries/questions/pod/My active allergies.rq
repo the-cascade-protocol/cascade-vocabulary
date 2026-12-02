@@ -6,13 +6,16 @@
 # the entry's lead is read as much as the lead. A list holds its values in order, separated by U+001F, a
 # record stating none of them is left out, and a list with nothing in it is unbound; a value's own parts are ended
 # by ", ".
+# `withdrawn` lists, for each record of the entry a person withdrew (`prov:invalidated`), "<record>, withdrawn by <name> at <time>",
+# the name as in `sources`, in code point order, separated by U+001F: a withdrawn claim stays in every row, and an entry
+# none was withdrawn from has none.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?allergenName ?code ?criticality ?status ?category ?onset ?reactionsByRecord (COUNT(?record) AS ?records) ?entry ?entryLabel ?sources
+SELECT ?allergenName ?code ?criticality ?status ?category ?onset ?reactionsByRecord (COUNT(?record) AS ?records) ?entry ?entryLabel ?sources ?withdrawn
 WHERE {
   { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT COALESCE(CONCAT(?memberText, "\u001F"), ""); separator=""), "\u001F$", "") AS ?allReactions)
     WHERE {
@@ -104,6 +107,27 @@ WHERE {
         ORDER BY ?entry ?sourceText }
     }
     GROUP BY ?entry }
+  OPTIONAL
+  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?withdrawalText, "\u001F"); separator=""), "\u001F$", "") AS ?withdrawn)
+    WHERE {
+      { SELECT ?entry ?withdrawalText
+        WHERE {
+          { SELECT ?entry ?withdrawnRecord ?withdrawal ?withdrawer ?withdrawnAt (MIN(?rankedName) AS ?named)
+            WHERE {
+              ?entry cascade:entryMember ?withdrawnRecord .
+              ?withdrawal prov:invalidated ?withdrawnRecord ; prov:wasAssociatedWith ?withdrawer .
+              OPTIONAL { ?withdrawal prov:startedAtTime ?withdrawnAt }
+              { ?withdrawer a ?withdrawerKind FILTER (?withdrawerKind = cascade:Subject) BIND ("0the patient" AS ?rankedName) }
+              UNION { ?withdrawer rdfs:label ?withdrawerLabel BIND (CONCAT("1", STR(?withdrawerLabel)) AS ?rankedName) }
+              UNION { ?withdrawal prov:wasAssociatedWith ?withdrawer FILTER (isIRI(?withdrawer)) BIND (CONCAT("2", STR(?withdrawer)) AS ?rankedName) }
+            }
+            GROUP BY ?entry ?withdrawnRecord ?withdrawal ?withdrawer ?withdrawnAt }
+          BIND (CONCAT(STR(?withdrawnRecord), ", withdrawn by ", SUBSTR(?named, 2),
+                       COALESCE(CONCAT(" at ", STR(?withdrawnAt)), "")) AS ?withdrawalText)
+        }
+        ORDER BY ?entry ?withdrawalText }
+    }
+    GROUP BY ?entry }
   ?entry a cascade:AllergyOrIntolerance ;
          cascade:allergenName ?allergenName ; cascade:entryMember ?record .
   OPTIONAL { ?entry cascade:clinicalStatus ?stated }
@@ -116,5 +140,5 @@ WHERE {
   BIND (COALESCE(?stated, "not stated") AS ?status)
   BIND (IF(?allReactions = "", 1/0, ?allReactions) AS ?reactionsByRecord)
 }
-GROUP BY ?entry ?allergenName ?code ?criticality ?status ?category ?onset ?reactionsByRecord ?entryLabel ?sources
+GROUP BY ?entry ?allergenName ?code ?criticality ?status ?category ?onset ?reactionsByRecord ?entryLabel ?sources ?withdrawn
 ORDER BY ?allergenName ?entry ?code

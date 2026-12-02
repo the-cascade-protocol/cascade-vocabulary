@@ -414,9 +414,9 @@ Feature: Arrivals
       When Ben enters "observations" on 2026-02-01 at 08:30
       And the query "questions/pod/My observations.rq" is asked
       Then it answers:
-        | performed                            | name               | code | value                      | unit | records | entry                                       | entryLabel                                                   | sources                                                                                    |
-        | "2026-02-01T07:30:00Z"^^xsd:dateTime | "Body temperature" |      | "38.5"                     | "°C" | 1       | the entry of observation "Body temperature" | "Observation entry · Body temperature · 2026-02-01T07:30:00Z" | "urn:uuid:b2c93bbb-75ed-8739-b676-cdc0e6922301, asserted by the patient, recorded by the patient" |
-        | "2026-01-31"^^xsd:date               | "Limp"             |      | "He limped after practice" |      | 1       | the entry of observation "Limp"             | "Observation entry · Limp · 2026-01-31"                      | "urn:uuid:6b3d3132-f366-8e58-be93-00a2ca210ca6, asserted by the patient, recorded by the patient" |
+        | performed                            | name               | code | value                      | unit | records | entry                                       | entryLabel                                                   | sources                                                                                    | withdrawn |
+        | "2026-02-01T07:30:00Z"^^xsd:dateTime | "Body temperature" |      | "38.5"                     | "°C" | 1       | the entry of observation "Body temperature" | "Observation entry · Body temperature · 2026-02-01T07:30:00Z" | "urn:uuid:b2c93bbb-75ed-8739-b676-cdc0e6922301, asserted by the patient, recorded by the patient" |           |
+        | "2026-01-31"^^xsd:date              | "Limp"             |      | "He limped after practice" |      | 1       | the entry of observation "Limp"             | "Observation entry · Limp · 2026-01-31"                      | "urn:uuid:6b3d3132-f366-8e58-be93-00a2ca210ca6, asserted by the patient, recorded by the patient" |           |
 
   Rule: A13. The pod's creation writes the subject as a cascade:Subject
     With it, the owner's profile, saying only who the owner is, where the pod's root is and where the preferences file

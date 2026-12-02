@@ -4,13 +4,16 @@
 # document it was derived from, when that was retrieved, and the hospitals that wrote it and that keep it, then who asserted it, in what role, and who recorded it, in order,
 # separated by U+001F, its own parts by ", ". Times written with a zone are ordered by their wall time as written,
 # not as instants: 23:00-05:00 sorts before 01:00Z the next day, though it is later.
+# `withdrawn` lists, for each record of the entry a person withdrew (`prov:invalidated`), "<record>, withdrawn by <name> at <time>",
+# the name as in `sources`, in code point order, separated by U+001F: a withdrawn claim stays in every row, and an entry
+# none was withdrawn from has none.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?performed ?procedure ?procedureCode ?status ?narrativeTexts (COUNT(?record) AS ?records) ?entry ?entryLabel ?sources
+SELECT ?performed ?procedure ?procedureCode ?status ?narrativeTexts (COUNT(?record) AS ?records) ?entry ?entryLabel ?sources ?withdrawn
 WHERE {
   { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT ?narrativeLine; separator=""), "\u001F$", "") AS ?said)
     WHERE {
@@ -73,6 +76,27 @@ WHERE {
         ORDER BY ?entry ?sourceText }
     }
     GROUP BY ?entry }
+  OPTIONAL
+  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?withdrawalText, "\u001F"); separator=""), "\u001F$", "") AS ?withdrawn)
+    WHERE {
+      { SELECT ?entry ?withdrawalText
+        WHERE {
+          { SELECT ?entry ?withdrawnRecord ?withdrawal ?withdrawer ?withdrawnAt (MIN(?rankedName) AS ?named)
+            WHERE {
+              ?entry cascade:entryMember ?withdrawnRecord .
+              ?withdrawal prov:invalidated ?withdrawnRecord ; prov:wasAssociatedWith ?withdrawer .
+              OPTIONAL { ?withdrawal prov:startedAtTime ?withdrawnAt }
+              { ?withdrawer a ?withdrawerKind FILTER (?withdrawerKind = cascade:Subject) BIND ("0the patient" AS ?rankedName) }
+              UNION { ?withdrawer rdfs:label ?withdrawerLabel BIND (CONCAT("1", STR(?withdrawerLabel)) AS ?rankedName) }
+              UNION { ?withdrawal prov:wasAssociatedWith ?withdrawer FILTER (isIRI(?withdrawer)) BIND (CONCAT("2", STR(?withdrawer)) AS ?rankedName) }
+            }
+            GROUP BY ?entry ?withdrawnRecord ?withdrawal ?withdrawer ?withdrawnAt }
+          BIND (CONCAT(STR(?withdrawnRecord), ", withdrawn by ", SUBSTR(?named, 2),
+                       COALESCE(CONCAT(" at ", STR(?withdrawnAt)), "")) AS ?withdrawalText)
+        }
+        ORDER BY ?entry ?withdrawalText }
+    }
+    GROUP BY ?entry }
   ?entry a cascade:MedicalProcedure ; cascade:entryMember ?record .
   OPTIONAL { ?entry cascade:procedureDate ?performed }
   OPTIONAL { ?entry cascade:procedureName ?procedure }
@@ -87,5 +111,5 @@ WHERE {
   OPTIONAL { ?entry rdfs:label ?entryLabel }
   BIND (IF(?said = "", ?nothing, ?said) AS ?narrativeTexts)
 }
-GROUP BY ?entry ?performed ?procedure ?procedureCode ?status ?narrativeTexts ?entryLabel ?sources
+GROUP BY ?entry ?performed ?procedure ?procedureCode ?status ?narrativeTexts ?entryLabel ?sources ?withdrawn
 ORDER BY DESC(COALESCE(STR(?performed), "")) ?procedure ?entry
