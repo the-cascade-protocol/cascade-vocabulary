@@ -3,7 +3,9 @@
 # it is asserted under, since a matcher judgment carries no time; and each person's retraction, an activity, with the
 # judgment it invalidated and no verdict. A judgment is never edited; a later one replaces it, or a retraction takes it
 # back. A note or a question, a Web Annotation, is read as a judgment is, without a verdict. Each also gives who recorded
-# it, whoever wrote down what its author said, named as entry/Where it came from names a recorder.
+# it, whoever wrote down what its author said, named as entry/Where it came from names a recorder. `about` is what a
+# row is about: a judgment's member, what a note or a question targets, what a retraction took back. The subject is
+# "the patient" wherever it is named.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX oa: <http://www.w3.org/ns/oa#>
@@ -11,13 +13,14 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT DISTINCT ?judgment ?judgmentLabel ?made ?verdict ?author ?authorLabel ?role ?recorder ?recorderName ?member ?memberLabel ?fromMember ?reason
-       ?replaces ?replacesLabel ?retracts ?retractsLabel ?assertedUnder
+       ?replaces ?replacesLabel ?retracts ?retractsLabel ?assertedUnder ?about
 WHERE {
   { VALUES ?kind { cascade:Judgment oa:Annotation }
     ?judgment a ?kind ; prov:wasAttributedTo ?author .
     OPTIONAL { ?judgment prov:generatedAtTime ?made }
     OPTIONAL { ?judgment rdfs:label ?judgmentLabel }
-    OPTIONAL { ?author rdfs:label ?authorLabel }
+    OPTIONAL { { ?author rdfs:label ?authorLabel FILTER NOT EXISTS { ?author a cascade:Subject } }
+               UNION { ?author a ?authorKind FILTER (?authorKind = cascade:Subject) BIND ("the patient" AS ?authorLabel) } }
     OPTIONAL { ?judgment cascade:verdict ?verdict }
     OPTIONAL { ?judgment prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ]
                FILTER (?role != cascade:EntererRole) }
@@ -25,8 +28,9 @@ WHERE {
                FILTER (?recorderRole = cascade:EntererRole)
                OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
                           UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderName) } } }
-    OPTIONAL { ?judgment prov:hadMember ?member .
-               OPTIONAL { ?member rdfs:label ?memberLabel } }
+    OPTIONAL { { ?judgment prov:hadMember ?member . BIND (?member AS ?about)
+                 OPTIONAL { ?member rdfs:label ?memberLabel } }
+               UNION { ?judgment oa:hasTarget ?about } }
     OPTIONAL { ?judgment cascade:fromMember ?fromMember }
     OPTIONAL { ?judgment dct:description ?reason }
     OPTIONAL { ?judgment dct:replaces ?replaces .
@@ -36,7 +40,8 @@ WHERE {
   { ?judgment a prov:Activity ; prov:invalidated ?retracts ; prov:wasAssociatedWith ?author .
     OPTIONAL { ?judgment prov:startedAtTime ?made }
     OPTIONAL { ?judgment rdfs:label ?judgmentLabel }
-    OPTIONAL { ?author rdfs:label ?authorLabel }
+    OPTIONAL { { ?author rdfs:label ?authorLabel FILTER NOT EXISTS { ?author a cascade:Subject } }
+               UNION { ?author a ?authorKind FILTER (?authorKind = cascade:Subject) BIND ("the patient" AS ?authorLabel) } }
     OPTIONAL { ?judgment prov:qualifiedAssociation [ prov:agent ?author ; prov:hadRole ?role ]
                FILTER (?role != cascade:EntererRole) }
     OPTIONAL { ?judgment  prov:qualifiedAssociation [ prov:agent ?recorder ; prov:hadRole ?recorderRole ]
@@ -44,6 +49,7 @@ WHERE {
                OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
                           UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject) BIND ("the patient" AS ?recorderName) } } }
     OPTIONAL { ?judgment dct:description ?reason }
-    OPTIONAL { ?retracts rdfs:label ?retractsLabel } }
+    OPTIONAL { ?retracts rdfs:label ?retractsLabel }
+    BIND (?retracts AS ?about) }
 }
-ORDER BY ?made ?judgmentLabel ?judgment ?memberLabel ?member ?role ?recorder ?replaces ?retracts ?assertedUnder
+ORDER BY ?made ?judgmentLabel ?judgment ?memberLabel ?member ?role ?recorder ?replaces ?retracts ?assertedUnder ?about
