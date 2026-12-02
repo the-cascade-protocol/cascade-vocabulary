@@ -1,0 +1,65 @@
+# One row for each entry of each view, with the view's title as the type index registers it, how many records the entry
+# joins, and, as the view states them, its categories, its status and its date. The status is the clinical status, else
+# a medication's lifecycle, else the workflow status, and "ruled out" when the entry's verification status is refuted, as
+# pod/My condition history reads it; a view that states none of them gives none. The date is the first the view states of
+# the onset, the start of use, the day a prescription was written, the day of a procedure, of a vaccination, the time a
+# result is about, a report's, a note's, the time a dispense was handed over or prepared, and the day of an
+# interpretation. The categories are those of an allergy or a report entry, and of a condition entry's members' current
+# values. Who said it is each maker of a record's current revision, named as pod/Every record, who said it and how it
+# arrived names them, a maker with no name left out. A list holds its values in code point order, separated by U+001F.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX solid: <http://www.w3.org/ns/solid/terms#>
+
+SELECT ?view ?title ?entry ?entryLabel ?categories ?status ?date (COUNT(DISTINCT ?member) AS ?records) ?asserters
+WHERE {
+  GRAPH ?view { ?entry cascade:entryMember ?member }
+  OPTIONAL { ?registration solid:instance ?view ; dct:title ?title }
+  OPTIONAL { ?entry rdfs:label ?entryLabel }
+  OPTIONAL { ?entry cascade:clinicalStatus ?clinicalStatus }
+  OPTIONAL { ?entry cascade:verificationStatus ?verificationStatus }
+  OPTIONAL { ?entry cascade:lifecycle ?lifecycle }
+  OPTIONAL { ?entry cascade:workflowStatus ?workflowStatus }
+  BIND (IF(BOUND(?verificationStatus) && ?verificationStatus = "refuted", "ruled out",
+           COALESCE(?clinicalStatus, ?lifecycle, ?workflowStatus)) AS ?status)
+  OPTIONAL { ?entry cascade:onsetDate ?onset }
+  OPTIONAL { ?entry cascade:medicationUseStartDate ?started }
+  OPTIONAL { ?entry cascade:prescriptionWrittenDate ?written }
+  OPTIONAL { ?entry cascade:procedureDate ?performed }
+  OPTIONAL { ?entry cascade:vaccinationOccurrenceTime ?vaccinated }
+  OPTIONAL { ?entry cascade:resultClinicallyRelevantTime ?resulted }
+  OPTIONAL { ?entry cascade:reportEffectiveTime ?reported }
+  OPTIONAL { ?entry cascade:noteOrDocumentDate ?noted }
+  OPTIONAL { ?entry cascade:dispenseHandedOverTime ?handedOver }
+  OPTIONAL { ?entry cascade:dispensePreparedTime ?prepared }
+  OPTIONAL { ?entry cascade:variantInterpretationDate ?interpreted }
+  BIND (COALESCE(?onset, ?started, ?written, ?performed, ?vaccinated, ?resulted, ?reported, ?noted, ?handedOver, ?prepared,
+                 ?interpreted) AS ?date)
+  OPTIONAL
+  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?category, "\u001F"); separator=""), "\u001F$", "") AS ?categories)
+    WHERE {
+      { SELECT ?entry ?category
+        WHERE { ?entry cascade:allergyCategory|cascade:reportCategory|cascade:memberCurrentValues/cascade:conditionCategory ?stated
+                BIND (STR(?stated) AS ?category) }
+        ORDER BY ?entry ?category }
+    }
+    GROUP BY ?entry }
+  OPTIONAL
+  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?name, "\u001F"); separator=""), "\u001F$", "") AS ?asserters)
+    WHERE {
+      { SELECT ?entry ?name
+        WHERE { ?entry cascade:entryMember/cascade:currentRevision ?revision .
+                ?revision prov:wasGeneratedBy | prov:wasDerivedFrom/prov:wasGeneratedBy ?making .
+                ?making prov:qualifiedAssociation ?asserting .
+                ?asserting prov:hadRole ?asserted ; prov:agent ?maker .
+                FILTER (?asserted = cascade:AuthorRole)
+                { ?maker rdfs:label ?label FILTER NOT EXISTS { ?maker a cascade:Subject } BIND (STR(?label) AS ?name) }
+                UNION { ?maker a ?makerKind FILTER (?makerKind = cascade:Subject) BIND ("the patient" AS ?name) } }
+        ORDER BY ?entry ?name }
+    }
+    GROUP BY ?entry }
+}
+GROUP BY ?view ?title ?entry ?entryLabel ?categories ?status ?date ?asserters
+ORDER BY ?title ?view ?entryLabel ?entry
