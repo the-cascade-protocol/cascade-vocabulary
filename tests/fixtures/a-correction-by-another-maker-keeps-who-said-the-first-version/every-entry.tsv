@@ -1,0 +1,2 @@
+?view	?title	?entry	?entryLabel	?categories	?status	?date	?records	?asserters
+<https://pod.example/clinical/conditions.ttl>	"Conditions"	<https://pod.example/clinical/conditions.ttl#d2ddb96629de2a6c15abbc6bab87545188385ad359d6dc2bb22b20597798040d>	"Condition entry · Sciatica"	"health-concern"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	"Alex"

@@ -13,7 +13,15 @@
     <#my-active-allergies>
     <#its-padded-onset>
     <#its-type-and-notes>
+    <#every-entry>
   ) .
+
+<#every-entry> a mf:QueryEvaluationTest ;
+  mf:name "every-entry" ;
+  rdfs:comment "One row for each entry in the allergies view: the peanut entry of two records counts both, and names Northgate, the author of the one document it holds, once, the session that brought the other naming no one; each gives the category, status and onset its view states, the dust mite none." ;
+  mf:action [ qt:query <../../../queries/questions/pod/Every%20entry,%20by%20view.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <every-entry.tsv> .
 
 <#its-padded-onset> a mf:QueryEvaluationTest ;
   mf:name "its-padded-onset" ;

@@ -8,6 +8,8 @@
   rdfs:comment "The subject says a concern and Alex writes it down; later Alex changes it and writes the change down herself: two revisions of one record, each by its own makers. The pod is built from these files, as a rebuild makes it." ;
   mf:entries (
     <#its-revisions>
+    <#every-record>
+    <#every-entry>
   ) .
 
 <#its-revisions> a mf:QueryEvaluationTest ;
@@ -16,3 +18,17 @@
   mf:action [ qt:query <../../../queries/questions/record/Its%20revisions,%20in%20the%20order%20they%20arrived.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <its-revisions.tsv> .
+
+<#every-record> a mf:QueryEvaluationTest ;
+  mf:name "every-record" ;
+  rdfs:comment "The record is one row, said by Alex, who said its current revision, and wrote that down, while it arrived when the first revision did, by the act that brought that one; it has had two versions, and states the category health-concern." ;
+  mf:action [ qt:query <../../../queries/questions/pod/Every%20record,%20who%20said%20it%20and%20how%20it%20arrived.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <every-record.tsv> .
+
+<#every-entry> a mf:QueryEvaluationTest ;
+  mf:name "every-entry" ;
+  rdfs:comment "The condition's entry, in the conditions view, gives the category its record's current version states and Alex as who said it, and no status or onset, since the record states neither." ;
+  mf:action [ qt:query <../../../queries/questions/pod/Every%20entry,%20by%20view.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <every-entry.tsv> .
