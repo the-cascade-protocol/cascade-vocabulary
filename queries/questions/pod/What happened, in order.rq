@@ -58,7 +58,7 @@ WHERE {
     OPTIONAL { ?act prov:wasGeneratedBy/prov:qualifiedAssociation/prov:hadRole ?proposed
                FILTER (?proposed = cascade:ModelProposerRole) }
     OPTIONAL { { SELECT ?act (COUNT(DISTINCT ?member) AS ?records)
-                 WHERE { ?act prov:hadMember ?member } GROUP BY ?act } }
+                 WHERE { ?act prov:hadMember|oa:hasTarget ?member } GROUP BY ?act } }
     BIND (IF(BOUND(?proposed), "Model proposal", "Entered in an app") AS ?channel) }
   UNION
   { ?act a prov:Activity ; prov:invalidated [] ; prov:wasAssociatedWith ?saidBy ; prov:startedAtTime ?started .

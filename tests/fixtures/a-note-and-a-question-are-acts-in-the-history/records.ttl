@@ -9,6 +9,8 @@
 :sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
 :alex a prov:Person ; rdfs:label "Alex Rivera" .
 
+:diagnosisVersion prov:specializationOf :diagnosis ; cascade:displayName "Left knee pain" .
+
 :note a oa:Annotation ; oa:motivatedBy oa:commenting ; oa:hasTarget :diagnosis ;
     oa:hasBody [ a oa:TextualBody ; rdf:value "Started after the swim meet." ] ;
     prov:wasAttributedTo :sam ;

@@ -1,6 +1,7 @@
-# A name for every record, version, revision, document, judgment, retraction, reference version, entry and patient
-# profile, made from what each says: its kind, its name, where it came from and when; a matcher judgment, which gives no
-# time, by the start of its name instead. Names only help people read; nothing depends on them.
+# A name for every record, version, revision, document, judgment, note, question, retraction, reference version, entry and
+# patient profile, made from what each says: its kind, its name, where it came from and when; a matcher judgment, which
+# gives no time, by the start of its name instead. A judgment is named for its verdict and a note or a question for its
+# motivation, a verdict as its words, "Supports link". Names only help people read; nothing depends on them.
 # An entry is labelled as the view holding it names it: a view is built before this file, and its graph holds each entry
 # resolved against the view's address (N13), so the placeholder only the derived state holds is never labelled.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -125,18 +126,24 @@ WHERE {
     WHERE {
       { SELECT ?who (MIN(?name) AS ?machine)
         WHERE {
-          { SELECT DISTINCT ?who WHERE { ?judgment a cascade:Judgment ; prov:wasAttributedTo ?who } }
+          { SELECT DISTINCT ?who WHERE { VALUES ?judged { cascade:Judgment oa:Annotation }
+                                         ?judgment a ?judged ; prov:wasAttributedTo ?who } }
           OPTIONAL { ?who rdfs:label|pav:hasCurrentVersion/foaf:name ?name FILTER NOT EXISTS { ?who a cascade:Subject } }
         }
         GROUP BY ?who }
-      ?thing a cascade:Judgment ; prov:wasAttributedTo ?who .
+      VALUES ?kind { cascade:Judgment oa:Annotation }
+      ?thing a ?kind ; prov:wasAttributedTo ?who .
       FILTER NOT EXISTS { ?thing rdfs:label [] }
       OPTIONAL { ?thing prov:generatedAtTime ?t }
       OPTIONAL { ?thing cascade:verdict ?verdict }
+      OPTIONAL { ?thing oa:motivatedBy ?motive }
       OPTIONAL { ?thing prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?who ; prov:hadRole ?role ]
                  FILTER (?role != cascade:EntererRole) }
-      OPTIONAL { ?thing prov:hadMember/^prov:specializationOf/cascade:displayName ?about }
-      BIND (CONCAT(REPLACE(STR(?verdict), "^.*#", ""), " · ",
+      OPTIONAL { ?thing (prov:hadMember|oa:hasTarget)/^prov:specializationOf/cascade:displayName ?about }
+      BIND (REPLACE(REPLACE(STR(?verdict), "^.*#", ""), "([a-z])([A-Z])", "$1 $2") AS ?verdictWords)
+      BIND (IF(BOUND(?verdict), CONCAT(UCASE(SUBSTR(?verdictWords, 1, 1)), LCASE(SUBSTR(?verdictWords, 2))),
+               IF(?kind = oa:Annotation, IF(BOUND(?motive) && ?motive = oa:questioning, "Question", "Note"), ?verdict)) AS ?said)
+      BIND (CONCAT(?said, " · ",
                    COALESCE(?machine, IF(?role = cascade:PatientRole, "the patient", "a person")), " · ",
                    IF(BOUND(?t), SUBSTR(STR(?t), 1, 10), SUBSTR(REPLACE(STR(?thing), "^.*[:/#]", ""), 1, 8)), " · ",
                    COALESCE(?about, "a patient profile")) AS ?l)
@@ -158,10 +165,11 @@ WHERE {
       OPTIONAL { ?retracted oa:hasTarget/^prov:specializationOf/cascade:displayName ?noteAbout }
       OPTIONAL { ?retracted cascade:recordKind ?retractedKind }
       OPTIONAL { ?retracted ^prov:specializationOf/cascade:displayName ?recordAbout }
+      BIND (REPLACE(REPLACE(STR(?retractedVerdict), "^.*#", ""), "([a-z])([A-Z])", "$1 $2") AS ?retractedWords)
       BIND (CONCAT("Retraction · ",
                    COALESCE(?named, IF(BOUND(?who), IF(BOUND(?role) && ?role = cascade:PatientRole, "the patient", "a person"), "a release")), " · ",
                    IF(BOUND(?t), SUBSTR(STR(?t), 1, 10), SUBSTR(REPLACE(STR(?thing), "^.*[:/#]", ""), 1, 8)), " · of ",
-                   COALESCE(REPLACE(STR(?retractedVerdict), "^.*#", ""),
+                   COALESCE(CONCAT(UCASE(SUBSTR(?retractedWords, 1, 1)), LCASE(SUBSTR(?retractedWords, 2))),
                             IF(BOUND(?motive), IF(?motive = oa:questioning, "a question", "a note"), CONCAT("a ", LCASE(?retractedKind))),
                             "a statement"), " · ",
                    COALESCE(?retractedAbout, ?noteAbout, ?recordAbout, "a patient profile")) AS ?l)

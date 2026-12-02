@@ -2,7 +2,8 @@
 # the member it is from, the reason given, any judgment it replaces, and, for a matcher judgment, each rule list version
 # it is asserted under, since a matcher judgment carries no time; and each person's retraction, an activity, with the
 # judgment it invalidated and no verdict. A judgment is never edited; a later one replaces it, or a retraction takes it
-# back. A note or a question, a Web Annotation, is read as a judgment is, without a verdict. Each also gives who recorded
+# back. A note or a question, a Web Annotation, is read as a judgment is, without a verdict but with its motivation and its
+# text. Each also gives who recorded
 # it, whoever wrote down what its author said, named as entry/Where it came from names a recorder. `about` is what a
 # row is about: a judgment's member, what a note or a question targets, what a retraction took back. The subject is
 # "the patient" wherever it is named.
@@ -10,10 +11,11 @@ PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT DISTINCT ?judgment ?judgmentLabel ?made ?verdict ?author ?authorLabel ?role ?recorder ?recorderName ?member ?memberLabel ?fromMember ?reason
-       ?replaces ?replacesLabel ?retracts ?retractsLabel ?assertedUnder ?about
+       ?replaces ?replacesLabel ?retracts ?retractsLabel ?assertedUnder ?about ?motivation ?text
 WHERE {
   { VALUES ?kind { cascade:Judgment oa:Annotation }
     ?judgment a ?kind ; prov:wasAttributedTo ?author .
@@ -31,6 +33,8 @@ WHERE {
     OPTIONAL { { ?judgment prov:hadMember ?member . BIND (?member AS ?about)
                  OPTIONAL { ?member rdfs:label ?memberLabel } }
                UNION { ?judgment oa:hasTarget ?about } }
+    OPTIONAL { ?judgment oa:motivatedBy ?motivation }
+    OPTIONAL { ?judgment oa:hasBody/rdf:value ?text }
     OPTIONAL { ?judgment cascade:fromMember ?fromMember }
     OPTIONAL { ?judgment dct:description ?reason }
     OPTIONAL { ?judgment dct:replaces ?replaces .
