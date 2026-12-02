@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-claim-withdrawn-twice-lists-each-withdrawal" ;
+  rdfs:comment "Sally, the subject's mother, enters a cough and an asthma. She withdraws the cough, and a day later a withdrawer known only by a label, a blank node, withdraws it again." ;
+  mf:entries (
+    <#what-a-person-made-or-agreed-to>
+  ) .
+
+<#what-a-person-made-or-agreed-to> a mf:QueryEvaluationTest ;
+  mf:name "what-a-person-made-or-agreed-to" ;
+  rdfs:comment "The cough is listed as made by Sally once for each withdrawal, in time order: first by Sally, whose IRI and label are given, then by the withdrawer with no IRI, whose label is given as the withdrawer. At one later time, Sally and two withdrawers with no IRI follow in the order of what withdrawnBy holds (an IRI before a label, labels alphabetically), not of the order they were written. The asthma, never withdrawn, has none." ;
+  mf:action [ qt:query <../../../queries/questions/entry/What%20a%20person%20made%20or%20agreed%20to.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-a-person-made-or-agreed-to.tsv> .

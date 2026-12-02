@@ -46,37 +46,36 @@ WITH
     LEFT JOIN quad lb ON lb.s = claimed.who AND lb.p = k.label AND st.s IS NULL
     WHERE EXISTS (SELECT 1 FROM quad ty WHERE ty.s = claimed.who AND ty.p = k.type
                   AND ty.o IN (k.person, k.subject, k.related_person))),
-  withdrawals (record, line, shown) AS (
-    SELECT DISTINCT claimed_record.record,
-      'withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, nm.lex, CASE WHEN agt.kind = 2 THEN agt.lex END)
-        || coalesce(' at ' || t.lex, ''),
-      'withdrawn by ' || coalesce(CASE WHEN st.s IS NOT NULL THEN 'the patient' END, CASE nm.kind WHEN 2 THEN nm.lex WHEN 3 THEN substr(nm.nt, 2, length(nm.nt) - 2 - CASE WHEN nm.lang IS NOT NULL THEN length(nm.lang) + 1 WHEN nm.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(nm.datatype) + 4 END) END, CASE WHEN agt.kind = 2 THEN agt.lex END)
-        || coalesce(' at ' || CASE t.kind WHEN 2 THEN t.lex WHEN 3 THEN substr(t.nt, 2, length(t.nt) - 2 - CASE WHEN t.lang IS NOT NULL THEN length(t.lang) + 1 WHEN t.datatype = 'http://www.w3.org/2001/XMLSchema#string' THEN 0 ELSE length(t.datatype) + 4 END) END, '')
+  withdrawals (record, withdrawer, name, is_subject, at) AS (
+    SELECT DISTINCT claimed_record.record, wa.o, lb.o, st.s IS NOT NULL, sa.o
     FROM (SELECT DISTINCT record FROM chosen) claimed_record CROSS JOIN k
     CROSS JOIN quad iv ON iv.o = claimed_record.record AND iv.p = k.invalidated
     CROSS JOIN quad wa ON wa.s = iv.s AND wa.p = k.associated
-    CROSS JOIN term agt ON agt.id = wa.o
     LEFT JOIN quad st ON st.s = wa.o AND st.p = k.type AND st.o = k.subject
     LEFT JOIN quad lb ON lb.s = wa.o AND lb.p = k.label AND st.s IS NULL
-    LEFT JOIN term nm ON nm.id = lb.o AND nm.kind IN (2, 3) AND NOT EXISTS
-      (SELECT 1 FROM quad lb2 JOIN term n2 ON n2.id = lb2.o AND n2.kind IN (2, 3)
-       WHERE lb2.s = wa.o AND lb2.p = k.label AND n2.lex < nm.lex)
-    LEFT JOIN quad sa ON sa.s = iv.s AND sa.p = k.started
-    LEFT JOIN term t ON t.id = sa.o
-    WHERE lb.o IS NULL OR nm.id IS NOT NULL),
-  withdrawn (record, shown) AS (
-    SELECT record, '"' || group_concat(shown, '\u001F' ORDER BY line) || '"' FROM withdrawals
-    WHERE line IS NOT NULL GROUP BY record)
+    LEFT JOIN quad sa ON sa.s = iv.s AND sa.p = k.started)
 SELECT said.entry AS entry, entry_label.nt AS entryLabel, record.nt AS record, record_label.nt AS recordLabel,
   person.nt AS person,
   coalesce(person_name.nt, CASE WHEN said.is_subject THEN '"the patient"' END) AS personName,
-  '"' || said.how || '"' AS how, withdrawn.shown AS withdrawn
+  '"' || said.how || '"' AS how,
+  CASE WHEN withdrawer.kind = 2 THEN withdrawer.nt
+       ELSE coalesce(withdrawer_name.nt, CASE WHEN withdrawal.is_subject THEN '"the patient"' END) END AS withdrawnBy,
+  coalesce(withdrawer_name.nt, CASE WHEN withdrawal.is_subject THEN '"the patient"' END) AS withdrawnByLabel,
+  withdrawn_at.nt AS withdrawnAt
 FROM said CROSS JOIN k CROSS JOIN term record ON record.id = said.record CROSS JOIN term person ON person.id = said.who
 LEFT JOIN term entry_label ON entry_label.id = said.entry_label
 LEFT JOIN quad rl ON rl.s = said.record AND rl.p = k.label
 LEFT JOIN term record_label ON record_label.id = rl.o
 LEFT JOIN term person_name ON person_name.id = said.name
-LEFT JOIN withdrawn ON withdrawn.record = said.record
+LEFT JOIN withdrawals withdrawal ON withdrawal.record = said.record
+LEFT JOIN term withdrawer ON withdrawer.id = withdrawal.withdrawer
+LEFT JOIN term withdrawer_name ON withdrawer_name.id = withdrawal.name
+LEFT JOIN term withdrawn_at ON withdrawn_at.id = withdrawal.at
 ORDER BY entry_label.kind, entry_label.lex, substr(said.entry, 2, length(said.entry) - 2), record.kind, record.lex,
   said.how, CASE WHEN said.is_subject THEN 3 ELSE person_name.kind END,
-  CASE WHEN said.is_subject THEN 'the patient' ELSE person_name.lex END, person.kind, person.lex
+  CASE WHEN said.is_subject THEN 'the patient' ELSE person_name.lex END, person.kind, person.lex,
+  withdrawn_at.kind, withdrawn_at.lex,
+  CASE WHEN withdrawer.kind = 2 THEN 2 WHEN withdrawal.is_subject THEN 3 ELSE withdrawer_name.kind END,
+  CASE WHEN withdrawer.kind = 2 THEN withdrawer.lex WHEN withdrawal.is_subject THEN 'the patient' ELSE withdrawer_name.lex END,
+  CASE WHEN withdrawal.is_subject THEN 3 ELSE withdrawer_name.kind END,
+  CASE WHEN withdrawal.is_subject THEN 'the patient' ELSE withdrawer_name.lex END

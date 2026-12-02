@@ -11,6 +11,8 @@
 <urn:x:fromDocument>	"Allergy · Peanut · Northgate · peanut"
 <urn:x:fromDocumentRevision>	"Revision · Peanut · peanut · received 2026-01-01"
 <urn:x:fromDocumentVersion>	"Allergy version · Peanut · active · peanut · first received 2026-01-01"
+<urn:x:medicationActive>	"active"
+<urn:x:medicationStopped>	"stopped"
 <urn:x:profile>	"Patient profile · Northgate · first received 2026-01-01"
 <urn:x:refuted>	"Condition · Pulmonary embolism · own entry"
 <urn:x:refutedRevision>	"Revision · Pulmonary embolism · own entry · received 2026-03-01"
