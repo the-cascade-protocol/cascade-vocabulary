@@ -1,7 +1,7 @@
 ?started	?act	?actLabel	?channel	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
-"2026-03-01T08:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:recheck>		"Matcher"						
+"2026-03-01T08:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:recheck>		"Matcher"	<https://ns.cascadeprotocol.org/cascade#CascadeMatcher>	"Cascade matcher"				
 "2026-03-01T08:55:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:connect>		"Connect to a server"					"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
 "2026-03-02T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:otherWritersImport>		"Document import"						
 "2026-03-03T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:sync>		"Sync from another writer"						
-"2026-03-03T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:afterSync>		"Matcher"						<urn:x:sync>
+"2026-03-03T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:afterSync>		"Matcher"	<https://ns.cascadeprotocol.org/cascade#CascadeMatcher>	"Cascade matcher"				<urn:x:sync>
 "2026-03-04T06:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:migration>		"Rule list version migration"						
