@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-correction-by-another-maker-keeps-who-said-the-first-version" ;
+  rdfs:comment "The subject says a concern and Alex writes it down; later Alex changes it and writes the change down herself: two revisions of one record, each by its own makers. The pod is built from these files, as a rebuild makes it." ;
+  mf:entries (
+    <#its-revisions>
+  ) .
+
+<#its-revisions> a mf:QueryEvaluationTest ;
+  mf:name "its-revisions" ;
+  rdfs:comment "Each revision names who said its version and who wrote it down, by the import that brought it: the first the patient and Alex, the second Alex and Alex." ;
+  mf:action [ qt:query <../../../queries/questions/record/Its%20revisions,%20in%20the%20order%20they%20arrived.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <its-revisions.tsv> .

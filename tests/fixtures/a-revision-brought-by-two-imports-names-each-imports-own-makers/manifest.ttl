@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-revision-brought-by-two-imports-names-each-imports-own-makers" ;
+  rdfs:comment "One revision of ibuprofen was brought by two imports: one the subject said and Alex typed, one a clinic system (with no label) said and Pat typed. The pod is built from these files, as a rebuild makes it." ;
+  mf:entries (
+    <#its-revisions>
+    <#where-it-came-from>
+  ) .
+
+<#its-revisions> a mf:QueryEvaluationTest ;
+  mf:name "its-revisions" ;
+  rdfs:comment "The revision has one row for each import, each with its own makers: the patient and Alex on the first, the unlabelled clinic system and Pat on the second, never the first's asserter beside the second's recorder." ;
+  mf:action [ qt:query <../../../queries/questions/record/Its%20revisions,%20in%20the%20order%20they%20arrived.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <its-revisions.tsv> .
+
+<#where-it-came-from> a mf:QueryEvaluationTest ;
+  mf:name "where-it-came-from" ;
+  rdfs:comment "The entry has one row for each import of its current revision, each with its own makers, and the patient's role and basis on the first only." ;
+  mf:action [ qt:query <../../../queries/questions/entry/Where%20it%20came%20from.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <where-it-came-from.tsv> .
