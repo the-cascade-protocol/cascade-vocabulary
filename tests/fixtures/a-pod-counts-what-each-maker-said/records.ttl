@@ -89,3 +89,11 @@ _:harbourC rdfs:label "Harbour Hospital" .
 :harbourCoughVersion prov:specializationOf :harbourCough ; cascade:patient :ben ; cascade:conditionName "Cough" .
 :harbourCoughRevision a cascade:Revision ; cascade:revisionOf :harbourCough ; cascade:version :harbourCoughVersion ; prov:wasDerivedFrom :harbourTwo ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+# a document whose author is a blank node that is typed, as an organisation, and labelled: the row still names no maker and no kind
+:riversideOne prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent _:riverside ; prov:hadRole cascade:AuthorRole ] ] .
+_:riverside a cascade:Organization ; rdfs:label "Riverside Trust" .
+:riversideAsthma a cascade:ProblemOrDiagnosis .
+:riversideAsthmaVersion prov:specializationOf :riversideAsthma ; cascade:patient :ben ; cascade:conditionName "Asthma" .
+:riversideAsthmaRevision a cascade:Revision ; cascade:revisionOf :riversideAsthma ; cascade:version :riversideAsthmaVersion ; prov:wasDerivedFrom :riversideOne ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

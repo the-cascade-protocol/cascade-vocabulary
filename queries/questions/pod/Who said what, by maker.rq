@@ -5,8 +5,8 @@
 # with that verdict. linked: links it made, judgments with a cascade:fromMember. noted: notes and questions it wrote. joined: judgments it
 # made that records are the same or are different. withdrew: what it took back. wrote down: claims, judgments, notes and questions, and
 # retractions, it recorded in cascade:EntererRole for another author. A withdrawal is counted and takes nothing from what was said.
-# A maker that is a blank node, as an adapter writes a document's author with only a label, is not named by the row: its things fall into
-# one row for each name, with no maker, and one with no name for the unlabelled.
+# A maker that is a blank node, as an adapter writes a document's author with only a label, is not named by the row, and its kind, version and
+# relationship are not read: its things fall into one row for each name, with no maker, and one with no name for the unlabelled.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX pav: <http://purl.org/pav/>
@@ -53,11 +53,11 @@ WHERE {
     ?recording prov:hadRole ?recorderRole ; prov:agent ?agent .
     FILTER (?recorderRole = cascade:EntererRole && ?author != ?agent) }
   BIND (IF(isIRI(?agent), ?agent, ?none) AS ?maker)
-  OPTIONAL { ?agent a ?kind FILTER (?kind IN (cascade:Subject, cascade:RelatedPerson, cascade:Organization, prov:SoftwareAgent)) }
+  OPTIONAL { ?agent a ?kind FILTER (isIRI(?agent) && ?kind IN (cascade:Subject, cascade:RelatedPerson, cascade:Organization, prov:SoftwareAgent)) }
   OPTIONAL { { ?agent rdfs:label ?name FILTER NOT EXISTS { ?agent a cascade:Subject } }
              UNION { ?agent a ?subjectKind FILTER (?subjectKind = cascade:Subject) BIND ("the patient" AS ?name) } }
-  OPTIONAL { ?agent pav:version ?version }
-  OPTIONAL { ?agent pav:hasCurrentVersion/cascade:relationshipToSubject ?relationship }
+  OPTIONAL { ?agent pav:version ?version FILTER (isIRI(?agent)) }
+  OPTIONAL { ?agent pav:hasCurrentVersion/cascade:relationshipToSubject ?relationship FILTER (isIRI(?agent)) }
 }
 GROUP BY ?maker ?name ?kind ?version ?relationship
 ORDER BY ?maker
