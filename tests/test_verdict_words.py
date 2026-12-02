@@ -26,10 +26,12 @@ def capitalised(text):
 
 def label_of_a_judgment_with(engine, verdict, number):
     """The first part of the label labels.rq gives a judgment that gives the verdict, alone in a pod."""
-    judgment = URIRef(f"urn:x:judgment{number}")
+    judgment, act, said, someone = (URIRef(f"urn:x:{name}{number}") for name in ("judgment", "act", "said", "someone"))
     store = ENGINES[engine]()
     store.add({(judgment, RDF.type, CASCADE.Judgment), (judgment, CASCADE.verdict, verdict),
-               (judgment, URIRef(PROV + "wasAttributedTo"), URIRef("urn:x:someone"))})
+               (judgment, URIRef(PROV + "wasAttributedTo"), someone), (judgment, URIRef(PROV + "wasGeneratedBy"), act),
+               (act, URIRef(PROV + "qualifiedAssociation"), said), (said, URIRef(PROV + "agent"), someone),
+               (said, URIRef(PROV + "hadRole"), CASCADE.PatientRole)})
     labels = {s: str(o) for s, p, o in store.construct(query("labels.rq")) if p == RDFS.label}
     return labels[judgment].split(" · ")[0]
 

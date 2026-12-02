@@ -58,6 +58,7 @@ CREATE TEMP VIEW IF NOT EXISTS label_terms AS SELECT
   (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#hasTarget>') AS has_target,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#inEntry>') AS in_entry,
   (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#dateFrom>') AS date_from,
+  (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#Annotation>') AS annotation,
   (SELECT g.id FROM quad w JOIN quad x ON x.s = w.s JOIN term i ON i.id = x.o JOIN term g ON g.nt = '<' || i.lex || '>'
    WHERE w.p = (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#writtenByQueryPath>')
      AND w.o = (SELECT id FROM term WHERE nt = '"labels.rq"')
@@ -201,6 +202,20 @@ WHERE e.p = k.type AND e.o = k.entity
   AND NOT EXISTS (SELECT 1 FROM quad s WHERE s.s = e.s AND s.p = k.specialization_of)
   AND NOT EXISTS (SELECT 1 FROM quad r WHERE r.s = e.s AND r.p = k.type AND r.o = k.revision);
 
+-- Each verdict as its words: the local name split where a lower-case letter meets a capital, the first letter a capital
+-- and the rest lower-case, "Supports link".
+CREATE TEMP TABLE IF NOT EXISTS label_verdict_words (
+  verdict INTEGER PRIMARY KEY,
+  words TEXT NOT NULL
+) STRICT;
+DELETE FROM label_verdict_words;
+INSERT OR IGNORE INTO label_verdict_words
+SELECT verdict, upper(substr(split, 1, 1)) || lower(substr(split, 2)) FROM (
+  SELECT DISTINCT n.id AS verdict, sparql_replace(sparql_replace(n.lex, '^.*#', ''), '([a-z])([A-Z])', '$1 $2') AS split
+  FROM (SELECT DISTINCT o FROM quad WHERE p = (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#verdict>')) v
+  CROSS JOIN term n ON n.id = v.o
+  WHERE n.lex IS NOT NULL);
+
 -- What a retraction's retracted thing says of itself, or of the judgment it asserts: its verdict, and the name of what
 -- the judgment is about.
 CREATE TEMP TABLE IF NOT EXISTS label_retracted_verdict (
@@ -210,16 +225,14 @@ CREATE TEMP TABLE IF NOT EXISTS label_retracted_verdict (
 ) STRICT, WITHOUT ROWID;
 DELETE FROM label_retracted_verdict;
 INSERT OR IGNORE INTO label_retracted_verdict
-SELECT i.retracted, sparql_replace(n.lex, '^.*#', '')
+SELECT i.retracted, w.words
 FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
-CROSS JOIN quad v ON v.s = i.retracted AND v.p = k.verdict CROSS JOIN term n ON n.id = v.o
-WHERE n.lex IS NOT NULL;
+CROSS JOIN quad v ON v.s = i.retracted AND v.p = k.verdict CROSS JOIN label_verdict_words w ON w.verdict = v.o;
 INSERT OR IGNORE INTO label_retracted_verdict
-SELECT i.retracted, sparql_replace(n.lex, '^.*#', '')
+SELECT i.retracted, w.words
 FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
 CROSS JOIN quad a ON a.s = i.retracted AND a.p = k.asserted_judgment
-CROSS JOIN quad v ON v.s = a.o AND v.p = k.verdict CROSS JOIN term n ON n.id = v.o
-WHERE n.lex IS NOT NULL;
+CROSS JOIN quad v ON v.s = a.o AND v.p = k.verdict CROSS JOIN label_verdict_words w ON w.verdict = v.o;
 INSERT OR IGNORE INTO label_retracted_verdict
 SELECT i.retracted, CASE WHEN m.o = k.questioning THEN 'a question' ELSE 'a note' END
 FROM label_terms k CROSS JOIN (SELECT DISTINCT retracted FROM label_invalidations) i
@@ -412,11 +425,11 @@ UPDATE label_attributed_names SET name = (
   WHERE cv.s = label_attributed_names.agent AND cv.p = k.current_version)
 WHERE name IS NULL;
 
--- a judgment
+-- a judgment, a note or a question
 INSERT OR IGNORE INTO label_named
 SELECT thing, label FROM (
   SELECT st.nt AS thing, min(
-      sparql_replace(vd.lex, '^.*#', '') || ' · ' ||
+      coalesce(vw.words, CASE WHEN j.o = k.annotation THEN CASE WHEN mo.o = k.questioning THEN 'Question' ELSE 'Note' END END) || ' · ' ||
       coalesce(an.name,
                CASE WHEN ro.o IS NULL THEN NULL WHEN ro.o = k.patient_role THEN 'the patient' ELSE 'a person' END) || ' · ' ||
       CASE WHEN t.lex IS NOT NULL THEN substr(t.lex, 1, 10)
@@ -429,16 +442,17 @@ SELECT thing, label FROM (
   LEFT JOIN quad gt ON gt.s = j.s AND gt.p = k.generated_at_time
   LEFT JOIN term t ON t.id = gt.o
   LEFT JOIN quad vq ON vq.s = j.s AND vq.p = k.verdict
-  LEFT JOIN term vd ON vd.id = vq.o
+  LEFT JOIN label_verdict_words vw ON vw.verdict = vq.o
+  LEFT JOIN quad mo ON mo.s = j.s AND mo.p = k.motivated_by
   LEFT JOIN quad gb ON gb.s = j.s AND gb.p = k.generated_by
   LEFT JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
   LEFT JOIN quad qg ON qg.s = qa.o AND qg.p = k.agent AND qg.o = w.o
   LEFT JOIN quad ro ON ro.s = qg.s AND ro.p = k.had_role AND ro.o IS NOT k.enterer_role
-  LEFT JOIN quad hm ON hm.s = j.s AND hm.p = k.had_member
+  LEFT JOIN quad hm ON hm.s = j.s AND hm.p IN (k.had_member, k.has_target)
   LEFT JOIN label_specializations sp ON sp.record = hm.o
   LEFT JOIN quad dn ON dn.s = sp.version AND dn.p = k.display_name
   LEFT JOIN term ab ON ab.id = dn.o
-  WHERE j.p = k.type AND j.o = k.judgment
+  WHERE j.p = k.type AND j.o IN (k.judgment, k.annotation)
     AND NOT EXISTS (SELECT 1 FROM quad l WHERE l.s = j.s AND l.p = k.label AND l.g IS NOT k.file)
   GROUP BY st.nt) WHERE label IS NOT NULL;
 

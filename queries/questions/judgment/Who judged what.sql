@@ -1,7 +1,7 @@
 WITH
   k (type, judgment_class, activity_class, attributed, generated_at, started_at, label, verdict, generated_by,
      qualified_association, agent, had_role, member, from_member, description, replaces, asserted_judgment, asserted_under,
-     invalidated, associated, enterer_role, annotation_class, subject, has_target) AS (
+     invalidated, associated, enterer_role, annotation_class, subject, has_target, motivated_by, has_body, rdf_value) AS (
     SELECT (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Judgment>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#Activity>'),
@@ -25,7 +25,10 @@ WITH
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#EntererRole>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#Annotation>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>'),
-      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#hasTarget>')),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#hasTarget>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#motivatedBy>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#hasBody>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#value>')),
   generated (judgment, author, generation, association, role) AS (
     SELECT DISTINCT j.s, ag.o, ge.o, qa.o, ro.o FROM k CROSS JOIN quad j ON j.p = k.type AND j.o IN (k.judgment_class, k.annotation_class)
     CROSS JOIN quad ge ON ge.s = j.s AND ge.p = k.generated_by
@@ -59,9 +62,9 @@ WITH
     CROSS JOIN quad ro ON ro.s = qa.o AND ro.p = k.had_role AND ro.o IS NOT k.enterer_role),
   said (judgment, label, made, verdict, author, author_label, generation, association, role, member, member_label,
         from_member, reason, replaces, replaces_label, assertion, asserted_under, retracts, retracts_label, recorder, recorder_name,
-        recorder_is_subject, author_is_subject, about) AS (
+        recorder_is_subject, author_is_subject, about, motivation, body_text) AS (
     SELECT DISTINCT j.s, jl.o, ma.o, ve.o, au.o, al.label, g.generation, g.association, g.role, ab.member, ml.o, fm.o, de.o, rp.o, rl.o, an.assertion, an.under,
-      NULL, NULL, rc.recorder, rc.name, rc.is_subject, al.is_subject, ab.about
+      NULL, NULL, rc.recorder, rc.name, rc.is_subject, al.is_subject, ab.about, mo.o, tx.o
     FROM k CROSS JOIN quad j ON j.p = k.type AND j.o IN (k.judgment_class, k.annotation_class)
     CROSS JOIN quad au ON au.s = j.s AND au.p = k.attributed
     LEFT JOIN quad ma ON ma.s = j.s AND ma.p = k.generated_at
@@ -71,6 +74,9 @@ WITH
     LEFT JOIN generated g ON g.judgment = j.s AND g.author = au.o
     LEFT JOIN judged_about ab ON ab.judgment = j.s
     LEFT JOIN quad ml ON ml.s = ab.member AND ml.p = k.label
+    LEFT JOIN quad mo ON mo.s = j.s AND mo.p = k.motivated_by
+    LEFT JOIN quad hb ON hb.s = j.s AND hb.p = k.has_body
+    LEFT JOIN quad tx ON tx.s = hb.o AND tx.p = k.rdf_value
     LEFT JOIN quad fm ON fm.s = j.s AND fm.p = k.from_member
     LEFT JOIN quad de ON de.s = j.s AND de.p = k.description
     LEFT JOIN quad rp ON rp.s = j.s AND rp.p = k.replaces
@@ -80,7 +86,7 @@ WITH
     LEFT JOIN recorders rc ON rc.act = gb.o
     UNION ALL
     SELECT DISTINCT j.s, jl.o, ma.o, NULL, au.o, al.label, NULL, r.association, r.role, NULL, NULL, NULL, de.o, NULL, NULL, NULL, NULL,
-      rt.o, rtl.o, rc.recorder, rc.name, rc.is_subject, al.is_subject, rt.o
+      rt.o, rtl.o, rc.recorder, rc.name, rc.is_subject, al.is_subject, rt.o, NULL, NULL
     FROM k CROSS JOIN quad j ON j.p = k.type AND j.o = k.activity_class
     CROSS JOIN quad rt ON rt.s = j.s AND rt.p = k.invalidated
     CROSS JOIN quad au ON au.s = j.s AND au.p = k.associated
@@ -95,7 +101,8 @@ SELECT DISTINCT judgment.nt AS judgment, label.nt AS judgmentLabel, made.nt AS m
   coalesce(author_label.nt, CASE WHEN said.author_is_subject THEN '"the patient"' END) AS authorLabel, role.nt AS role, recorder.nt AS recorder,
   coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS recorderName, member.nt AS member, member_label.nt AS memberLabel, from_member.nt AS fromMember,
   reason.nt AS reason, replaces.nt AS replaces, replaces_label.nt AS replacesLabel, retracts.nt AS retracts,
-  retracts_label.nt AS retractsLabel, asserted_under.nt AS assertedUnder, about.nt AS about
+  retracts_label.nt AS retractsLabel, asserted_under.nt AS assertedUnder, about.nt AS about, motivation.nt AS motivation,
+  body_text.nt AS text
 FROM said CROSS JOIN term judgment ON judgment.id = said.judgment
 CROSS JOIN term author ON author.id = said.author
 LEFT JOIN term label ON label.id = said.label
@@ -115,6 +122,8 @@ LEFT JOIN term retracts ON retracts.id = said.retracts
 LEFT JOIN term retracts_label ON retracts_label.id = said.retracts_label
 LEFT JOIN term asserted_under ON asserted_under.id = said.asserted_under
 LEFT JOIN term about ON about.id = said.about
+LEFT JOIN term motivation ON motivation.id = said.motivation
+LEFT JOIN term body_text ON body_text.id = said.body_text
 ORDER BY made.kind, made.instant, label.kind, label.lex, judgment.kind, judgment.lex, member_label.kind, member_label.lex,
   member.kind, member.lex, role.kind, role.lex, recorder.kind, recorder.lex, replaces.kind, replaces.lex, retracts.kind, retracts.lex,
   asserted_under.kind, asserted_under.lex, about.kind, about.lex

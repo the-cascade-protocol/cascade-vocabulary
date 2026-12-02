@@ -2,7 +2,7 @@ WITH
   k (type, document_import, hand_entry_session, connect, sync, matcher_run, migration, judgment, annotation, activity, started_at,
      generated_at, generated_by, revision_of, association, had_role, had_plan, agent, label, used, attributed,
      current_version, foaf_name, informed_by, invalidated, associated, had_member, author_role, enterer_role,
-     proposer_role, subject) AS (
+     proposer_role, subject, has_target) AS (
     SELECT (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#DocumentImport>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#HandEntrySession>'),
@@ -33,7 +33,8 @@ WITH
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#AuthorRole>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#EntererRole>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#ModelProposerRole>'),
-      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>')),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/oa#hasTarget>')),
   -- An agent is named by its label, or as the patient where it is the subject.
   recorders (holder, agent, name, name_kind, name_lex) AS (
     SELECT DISTINCT qa.s, ag.o, coalesce(lt.nt, CASE WHEN st.s IS NOT NULL THEN '"the patient"' END),
@@ -95,7 +96,7 @@ WITH
     LEFT JOIN quad gb ON gb.s = j.s AND gb.p = k.generated_by),
   members (act, records) AS (
     SELECT j.act, count(DISTINCT m.o) FROM (SELECT DISTINCT act FROM judged) j CROSS JOIN k
-    CROSS JOIN quad m ON m.s = j.act AND m.p = k.had_member
+    CROSS JOIN quad m ON m.s = j.act AND m.p IN (k.had_member, k.has_target)
     GROUP BY j.act),
   retracted (act, started, said_by) AS (
     SELECT DISTINCT r.s, st.o, aw.o FROM k
