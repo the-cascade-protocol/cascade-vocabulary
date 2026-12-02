@@ -99,7 +99,7 @@ WITH
     LEFT JOIN recorders rc ON rc.act = j.s)
 SELECT DISTINCT judgment.nt AS judgment, label.nt AS judgmentLabel, made.nt AS made, verdict.nt AS verdict, author.nt AS author,
   coalesce(author_label.nt, CASE WHEN said.author_is_subject THEN '"the patient"' END) AS authorLabel, role.nt AS role, recorder.nt AS recorder,
-  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS recorderName, member.nt AS member, member_label.nt AS memberLabel, from_member.nt AS fromMember,
+  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS recorderLabel, member.nt AS member, member_label.nt AS memberLabel, from_member.nt AS fromMember,
   reason.nt AS reason, replaces.nt AS replaces, replaces_label.nt AS replacesLabel, retracts.nt AS retracts,
   retracts_label.nt AS retractsLabel, asserted_under.nt AS assertedUnder, about.nt AS about, motivation.nt AS motivation,
   body_text.nt AS text
