@@ -116,10 +116,13 @@ SELECT record.nt AS record, record_label.nt AS recordLabel, arrived.nt AS arrive
   CASE said.change WHEN 0 THEN '"a new version"' ELSE '"an earlier version again"' END AS change,
   document.nt AS document, document_label.nt AS documentLabel, retrieved.nt AS retrieved,
   answered_as_of.nt AS answeredAsOf, hospital.nt AS hospital, transmitter.nt AS transmitter, import.nt AS import,
-  import_label.nt AS importLabel, started.nt AS started, asserter.nt AS asserter,
-  coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS asserterName,
-  recorder.nt AS recorder,
-  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS recorderName
+  import_label.nt AS importLabel, started.nt AS started, 
+  CASE WHEN asserter.kind = 2 THEN asserter.nt
+       ELSE coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) END AS saidBy,
+  coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS saidByLabel,
+  CASE WHEN recorder.kind = 2 THEN recorder.nt
+       ELSE coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) END AS writtenDownBy,
+  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS writtenDownByLabel
 FROM said CROSS JOIN term record ON record.id = said.record CROSS JOIN term arrived ON arrived.id = said.arrived
 CROSS JOIN term revision ON revision.id = said.revision CROSS JOIN term version ON version.id = said.version
 LEFT JOIN term record_label ON record_label.id = said.record_label

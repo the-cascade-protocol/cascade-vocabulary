@@ -1,0 +1,31 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject , prov:Person .
+
+:labelled a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-03-03T09:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent [ a prov:Person ; rdfs:label "Dr Lee" ] ; prov:hadRole cascade:AuthorRole ] ,
+                              [ prov:agent [ a prov:Person ; rdfs:label "Dana" ] ; prov:hadRole cascade:EntererRole ] .
+
+:unlabelled a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
+    prov:startedAtTime "2026-03-04T09:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent [ a prov:Person ] ; prov:hadRole cascade:AuthorRole ] ,
+                              [ prov:agent [ a prov:Person ] ; prov:hadRole cascade:EntererRole ] .
+
+:cough a cascade:ProblemOrDiagnosis .
+:coughSaid prov:specializationOf :cough ; cascade:patient :subject ; cascade:conditionCategory "health-concern" ;
+    cascade:conditionName "Cough" .
+:coughRevision a cascade:Revision ; cascade:revisionOf :cough ; cascade:version :coughSaid ;
+    prov:wasGeneratedBy :labelled ;
+    prov:generatedAtTime "2026-03-03T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-03T09:00:00Z"^^xsd:dateTime .
+
+:rash a cascade:ProblemOrDiagnosis .
+:rashSaid prov:specializationOf :rash ; cascade:patient :subject ; cascade:conditionCategory "health-concern" ;
+    cascade:conditionName "Rash" .
+:rashRevision a cascade:Revision ; cascade:revisionOf :rash ; cascade:version :rashSaid ;
+    prov:wasGeneratedBy :unlabelled ;
+    prov:generatedAtTime "2026-03-04T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-04T09:00:00Z"^^xsd:dateTime .

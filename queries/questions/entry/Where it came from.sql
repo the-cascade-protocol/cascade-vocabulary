@@ -102,10 +102,15 @@ SELECT said.entry AS entry, entry_label.nt AS entryLabel, record.nt AS record, r
   arrived.nt AS arrived, import.nt AS import, import_label.nt AS importLabel, document.nt AS document,
   document_label.nt AS documentLabel, hospital.nt AS hospital, retrieved.nt AS retrieved,
   address.nt AS hospitalAddress, format_version.nt AS formatVersion, authenticated_patient.nt AS authenticatedPatient,
-  software.nt AS serverSoftware, software_version.nt AS serverSoftwareVersion, asserter.nt AS asserter,
-  coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS asserterName, asserter_version.nt AS asserterVersion, asserter_role.nt AS asserterRole,
-  asserter_basis.nt AS asserterBasis, recorder.nt AS recorder,
-  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS recorderName
+  software.nt AS serverSoftware, software_version.nt AS serverSoftwareVersion, 
+  CASE WHEN asserter.kind = 2 THEN asserter.nt
+       ELSE coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) END AS saidBy,
+  coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS saidByLabel,
+  asserter_version.nt AS asserterVersion, asserter_role.nt AS asserterRole,
+  asserter_basis.nt AS asserterBasis,
+  CASE WHEN recorder.kind = 2 THEN recorder.nt
+       ELSE coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) END AS writtenDownBy,
+  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS writtenDownByLabel
 FROM said CROSS JOIN term record ON record.id = said.record CROSS JOIN term arrived ON arrived.id = said.arrived
 LEFT JOIN term entry_label ON entry_label.id = said.entry_label
 LEFT JOIN term record_label ON record_label.id = said.record_label
