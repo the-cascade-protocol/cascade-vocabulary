@@ -1,0 +1,7 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+:penicillin a cascade:Record ; rdfs:label "Penicillin G" .
+:bicillin a cascade:Record ; rdfs:label "Bicillin" .
+:latex a cascade:Record ; rdfs:label "Latex" .

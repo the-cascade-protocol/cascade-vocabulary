@@ -1,0 +1,3 @@
+?started	?run	?judgment	?member	?memberLabel	?justification	?ruleListVersion
+"2026-04-02T09:05:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:runOne>	<urn:x:samePenicillin>	<urn:x:bicillin>	"Bicillin"	<https://ns.cascadeprotocol.org/cascade#SameCode>	<urn:x:rules1>
+"2026-04-02T09:05:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:runOne>	<urn:x:samePenicillin>	<urn:x:penicillin>	"Penicillin G"	<https://ns.cascadeprotocol.org/cascade#SameCode>	<urn:x:rules1>
