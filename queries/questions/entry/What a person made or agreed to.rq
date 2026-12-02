@@ -4,13 +4,14 @@
 # only a model, an organization or no one in the pod asserted is listed only for the people who agreed to it. A decline
 # removes nothing: what puts a model's claim in the list is an agreement that counts, and one whose agreement was withdrawn
 # is not listed and is still in every view. A claim its maker withdrew is still listed as made: the withdrawal is a statement
-# of its own, which an app asks for. `withdrawn` lists each withdrawal of the record (`prov:invalidated`), "withdrawn by <name> at <time>",
-# in code point order, separated by U+001F, and is empty for a record none withdrew.
+# of its own, which an app asks for. Each withdrawal of the record (`prov:invalidated`) is a row of its own, in time order, giving
+# who withdrew it (`withdrawnBy`, the withdrawer's IRI, or its label for a blank node, and `withdrawnByLabel`, named as the people
+# are, the subject the patient) and when (`withdrawnAt`); a record none withdrew has none.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT DISTINCT ?entry ?entryLabel ?record ?recordLabel ?person ?personName ?how ?withdrawn
+SELECT DISTINCT ?entry ?entryLabel ?record ?recordLabel ?person ?personName ?how ?withdrawnBy ?withdrawnByLabel ?withdrawnAt
 WHERE {
   ?record ^cascade:entryMember ?entry .
   OPTIONAL { ?entry rdfs:label ?entryLabel }
@@ -26,24 +27,10 @@ WHERE {
   OPTIONAL { { ?person rdfs:label ?personName FILTER NOT EXISTS { ?person a cascade:Subject } }
              UNION { ?person a ?subjectKind FILTER (?subjectKind = cascade:Subject) BIND ("the patient" AS ?personName) } }
   OPTIONAL
-  { SELECT ?record (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?withdrawalText, "\u001F"); separator=""), "\u001F$", "") AS ?withdrawn)
-    WHERE {
-      { SELECT ?record ?withdrawalText
-        WHERE {
-          { SELECT ?record ?withdrawal ?withdrawer ?withdrawnAt (MIN(?rankedName) AS ?named)
-            WHERE {
-              ?withdrawal prov:invalidated ?record ; prov:wasAssociatedWith ?withdrawer .
-              OPTIONAL { ?withdrawal prov:startedAtTime ?withdrawnAt }
-              { ?withdrawer a ?withdrawerKind FILTER (?withdrawerKind = cascade:Subject) BIND ("0the patient" AS ?rankedName) }
-              UNION { ?withdrawer rdfs:label ?withdrawerLabel BIND (CONCAT("1", STR(?withdrawerLabel)) AS ?rankedName) }
-              UNION { ?withdrawal prov:wasAssociatedWith ?withdrawer FILTER (isIRI(?withdrawer)) BIND (CONCAT("2", STR(?withdrawer)) AS ?rankedName) }
-            }
-            GROUP BY ?record ?withdrawal ?withdrawer ?withdrawnAt }
-          BIND (CONCAT("withdrawn by ", SUBSTR(?named, 2),
-                       COALESCE(CONCAT(" at ", STR(?withdrawnAt)), "")) AS ?withdrawalText)
-        }
-        ORDER BY ?record ?withdrawalText }
-    }
-    GROUP BY ?record }
+  { ?withdrawal prov:invalidated ?record ; prov:wasAssociatedWith ?withdrawer .
+    OPTIONAL { ?withdrawal prov:startedAtTime ?withdrawnAt }
+    OPTIONAL { { ?withdrawer rdfs:label ?withdrawnByLabel FILTER NOT EXISTS { ?withdrawer a cascade:Subject } }
+               UNION { ?withdrawer a ?withdrawerKind FILTER (?withdrawerKind = cascade:Subject) BIND ("the patient" AS ?withdrawnByLabel) } }
+    BIND (IF(isIRI(?withdrawer), ?withdrawer, ?withdrawnByLabel) AS ?withdrawnBy) }
 }
-ORDER BY ?entryLabel ?entry ?record ?how ?personName ?person
+ORDER BY ?entryLabel ?entry ?record ?how ?personName ?person ?withdrawnAt ?withdrawnBy ?withdrawnByLabel
