@@ -1,3 +1,3 @@
 ?started	?act	?actLabel	?channel	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
-"2026-03-15T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:note>		"Entered in an app"	<urn:x:sam>	"the patient"	<urn:x:alex>	"Alex Rivera"		
-"2026-03-16T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:question>		"Entered in an app"	<urn:x:sam>	"the patient"				
+"2026-03-15T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:note>	"Note · the patient · 2026-03-15 · Left knee pain"	"Entered in an app"	<urn:x:sam>	"the patient"	<urn:x:alex>	"Alex Rivera"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>
+"2026-03-16T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:question>	"Question · a person · 2026-03-16 · Left knee pain"	"Entered in an app"	<urn:x:sam>	"the patient"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>
