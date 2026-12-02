@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a matcher run is said by the runtime that ran it" ;
+  rdfs:comment "A runtime, named by its checkout's address and carrying no label, imports a document; it runs the matcher on what the import brought, and again at an open, that second run with no cause." ;
+  mf:entries (
+    <#what-happened-in-order>
+  ) .
+
+<#what-happened-in-order> a mf:QueryEvaluationTest ;
+  mf:name "what-happened-in-order" ;
+  rdfs:comment "Each matcher run is said by the runtime it is associated with, named as the matcher is named, and has no one who wrote it down. The import, which names no runtime as its sayer, is said by no one." ;
+  mf:action [ qt:query <../../../queries/questions/pod/What%20happened,%20in%20order.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-happened-in-order.tsv> .
