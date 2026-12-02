@@ -45,6 +45,11 @@ WITH
       (SELECT id FROM term WHERE nt = '<http://purl.org/pav/version>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#basis>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#relationshipToSubject>')),
+  kr (association, had_role, author_role, enterer_role) AS (
+    SELECT (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#qualifiedAssociation>'),
+      (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#hadRole>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#AuthorRole>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#EntererRole>')),
   asking (record) AS MATERIALIZED (
     SELECT term FROM asked
     UNION ALL SELECT DISTINCT q.o FROM quad q WHERE q.p = (SELECT revision_of FROM k) AND NOT EXISTS (SELECT 1 FROM asked)),
@@ -103,27 +108,30 @@ WITH
     CROSS JOIN term st ON st.id = n.s AND st.kind = 2),
   judgments (record, list) AS (
     SELECT record, '"' || group_concat(value, '\u001F' ORDER BY value) || '"' FROM about_values GROUP BY record),
-  currents (record, revision) AS MATERIALIZED (
-    SELECT DISTINCT firsts.record, cr.o FROM firsts CROSS JOIN k
-    CROSS JOIN quad cr ON cr.s = firsts.record AND cr.p = k.current_revision),
-  recorders (record, recorder, name, is_subject) AS (
-    SELECT DISTINCT currents.record, ag.o, lb.o, st.s IS NOT NULL
-    FROM currents CROSS JOIN k
-    CROSS JOIN quad gb ON gb.s = currents.revision AND gb.p = k.generated_by
-    CROSS JOIN quad qa ON qa.s = gb.o AND qa.p = k.association
+  -- Each act that wrote a record's current revision or made the document it came from. A CTE is expanded at each
+  -- reference, and SQLite 3.54 refuses a statement whose expansions open a thousand cursors, so this reads asking once.
+  making (record, act) AS MATERIALIZED (
+    SELECT DISTINCT asking.record, coalesce(gb.o, st.o) FROM asking CROSS JOIN k
+    CROSS JOIN quad cr ON cr.s = asking.record AND cr.p = k.current_revision
+    CROSS JOIN quad st ON st.s = cr.o AND st.p IN (k.generated_by, k.derived_from)
+    LEFT JOIN quad gb ON gb.s = st.o AND gb.p = k.generated_by AND st.p = k.derived_from
+    WHERE st.p = k.generated_by OR gb.o IS NOT NULL),
+  -- Each of those acts that names a maker or a recorder, so a maker is paired only with the recorder of its own act.
+  naming (record, act) AS (
+    SELECT DISTINCT making.record, making.act FROM making CROSS JOIN kr
+    CROSS JOIN quad qa ON qa.s = making.act AND qa.p = kr.association
+    CROSS JOIN quad nr ON nr.s = qa.o AND nr.p = kr.had_role AND nr.o IN (kr.author_role, kr.enterer_role)),
+  recorders (record, act, recorder, name, is_subject) AS (
+    SELECT DISTINCT making.record, making.act, ag.o, lb.o, st.s IS NOT NULL
+    FROM making CROSS JOIN k
+    CROSS JOIN quad qa ON qa.s = making.act AND qa.p = k.association
     CROSS JOIN quad er ON er.s = qa.o AND er.p = k.had_role AND er.o = k.enterer_role
     CROSS JOIN quad ag ON ag.s = qa.o AND ag.p = k.agent
     LEFT JOIN quad st ON st.s = ag.o AND st.p = k.type AND st.o = k.subject
     LEFT JOIN quad lb ON lb.s = ag.o AND lb.p = k.label AND st.s IS NULL),
-  making (record, act) AS (
-    SELECT currents.record, gb.o FROM currents CROSS JOIN k
-    CROSS JOIN quad gb ON gb.s = currents.revision AND gb.p = k.generated_by
-    UNION SELECT currents.record, gb.o FROM currents CROSS JOIN k
-    CROSS JOIN quad df ON df.s = currents.revision AND df.p = k.derived_from
-    CROSS JOIN quad gb ON gb.s = df.o AND gb.p = k.generated_by),
-  makers (record, asserter, name, is_subject, version, role, basis, relationship) AS MATERIALIZED (
-    SELECT DISTINCT making.record, CASE WHEN mt.kind = 2 THEN ag.o END, lb.o, st.s IS NOT NULL, pv.o, ro.o, bs.o,
-      CASE WHEN mt.kind = 2 THEN rs.o END
+  makers (record, act, asserter, name, is_subject, version, role, basis, relationship) AS MATERIALIZED (
+    SELECT DISTINCT making.record, making.act, CASE WHEN mt.kind = 2 THEN ag.o END, lb.o, st.s IS NOT NULL, pv.o, ro.o,
+      bs.o, CASE WHEN mt.kind = 2 THEN rs.o END
     FROM making CROSS JOIN k CROSS JOIN km
     CROSS JOIN quad qa ON qa.s = making.act AND qa.p = k.association
     CROSS JOIN quad ar ON ar.s = qa.o AND ar.p = k.had_role AND ar.o = k.author_role
@@ -149,8 +157,9 @@ WITH
     LEFT JOIN categories ON categories.record = firsts.record
     LEFT JOIN judgments ON judgments.record = firsts.record
     LEFT JOIN shown_in_entry se ON se.record = firsts.record
-    LEFT JOIN makers mk ON mk.record = firsts.record
-    LEFT JOIN recorders rc ON rc.record = firsts.record)
+    LEFT JOIN naming nm ON nm.record = firsts.record
+    LEFT JOIN makers mk ON mk.record = nm.record AND mk.act = nm.act
+    LEFT JOIN recorders rc ON rc.record = nm.record AND rc.act = nm.act)
 SELECT record.nt AS record, record_label.nt AS recordLabel, kind.nt AS kind, said.categories AS categories,
   asserter.nt AS asserter,
   coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS asserterName,

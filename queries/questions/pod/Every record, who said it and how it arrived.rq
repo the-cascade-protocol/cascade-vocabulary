@@ -1,15 +1,18 @@
-# Every record the pod holds a revision of, a related person's and an organisation's too, hidden or not: one row for each
-# record and each maker who said its current revision, so a record whose current revision two makers said has a row for
-# each, and one whose current revision names no maker, or that has none, a row with none. The maker is the agent in
-# cascade:AuthorRole of the act that wrote the current revision or of the act that made the document it came from, as
-# pod/Who said what, by maker counts a claim, named as entry/Where it came from names an asserter, with its version, the
-# role it asserted in, how it says it knows, and how a related person stands to the subject; one that is a blank node, as
-# an adapter writes a document's author with only a label, is named by its label alone. Who wrote the current revision
-# down is named the same. Each row also gives the record's kind, the categories its current version states, when its
-# first revision arrived, with the act that brought it and that act's channel as pod/What happened, in order names it,
-# how many versions it has had, the entry that shows it, none for a record no view shows, and each judgment, note,
-# question and retraction that is about it, as judgment/Who judged what gives what each is about. A list holds its values
-# in code point order, separated by U+001F.
+# Every record the pod holds a revision of, a related person's and an organisation's too, hidden or not. One row is a
+# record, one act that brought its first revision, and one maker and one recorder of the same act that said its current
+# revision: so a record has a row for each act that brought its first revision times each maker-and-recorder pair, never
+# a maker beside the recorder of another act, and a record whose current revision no act names a maker or recorder of, or
+# that has none, a row with neither. An act that said the current revision is the act that wrote it or the act that made
+# the document it came from, and its maker is its agent in cascade:AuthorRole, as pod/Who said what, by maker counts a
+# claim, named as entry/Where it came from names an asserter, with its version, the role it asserted in, how it says it
+# knows, and how a related person stands to the subject; one that is a blank node, as an adapter writes a document's
+# author with only a label, is named by its label alone. Its recorder, its agent in cascade:EntererRole, is named the
+# same; an act with a maker and no recorder, or a recorder and no maker, gives the other none. Each row also gives the
+# record's kind, the categories its current version states, when its first revision arrived, with the act that brought it
+# and that act's channel as pod/What happened, in order names it, so an act of two kinds gives a row for each channel, how
+# many versions it has had, the entry that shows it, none for a record no view shows, and each judgment, note, question
+# and retraction that is about it, as judgment/Who judged what gives what each is about. A list holds its values in code
+# point order, separated by U+001F.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX pav: <http://purl.org/pav/>
@@ -66,15 +69,16 @@ WHERE {
   OPTIONAL { GRAPH ?view { ?entry cascade:entryMember ?record }
              OPTIONAL { ?entry rdfs:label ?entryLabel } }
   OPTIONAL { ?record cascade:currentRevision ?current .
-             OPTIONAL { ?current prov:wasGeneratedBy ?act .
-                        ?act prov:qualifiedAssociation ?recording .
+             ?current prov:wasGeneratedBy | prov:wasDerivedFrom/prov:wasGeneratedBy ?making .
+             ?making prov:qualifiedAssociation/prov:hadRole ?named
+             FILTER (?named IN (cascade:AuthorRole, cascade:EntererRole))
+             OPTIONAL { ?making prov:qualifiedAssociation ?recording .
                         ?recording prov:hadRole ?recorded ; prov:agent ?recorder .
                         FILTER (?recorded = cascade:EntererRole)
                         OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
                                    UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject)
                                            BIND ("the patient" AS ?recorderName) } } }
-             OPTIONAL { ?current prov:wasGeneratedBy | prov:wasDerivedFrom/prov:wasGeneratedBy ?making .
-                        ?making prov:qualifiedAssociation ?asserting .
+             OPTIONAL { ?making prov:qualifiedAssociation ?asserting .
                         ?asserting prov:hadRole ?asserted ; prov:agent ?maker .
                         FILTER (?asserted = cascade:AuthorRole)
                         BIND (IF(isIRI(?maker), ?maker, ?none) AS ?asserter)

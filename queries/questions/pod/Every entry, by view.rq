@@ -1,7 +1,9 @@
 # One row for each entry of each view, with the view's title as the type index registers it, how many records the entry
 # joins, and, as the view states them, its categories, its status and its date. The status is the clinical status, else
 # a medication's lifecycle, else the workflow status, and "ruled out" when the entry's verification status is refuted, as
-# pod/My condition history reads it; a view that states none of them gives none. The date is the first the view states of
+# pod/My condition history reads it; a view that states none of them gives none. It is the term the view states, so a
+# literal for a condition's ("active") and an IRI for a medication's lifecycle (cascade:MedicationActive), which a page
+# shows by its label. The date is the first the view states of
 # the onset, the start of use, the day a prescription was written, the day of a procedure, of a vaccination, the time a
 # result is about, a report's, a note's, the time a dispense was handed over or prepared, and the day of an
 # interpretation. The categories are those of an allergy or a report entry, and of a condition entry's members' current
