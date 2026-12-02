@@ -1,6 +1,6 @@
 WITH
   k (type, judgment_class, counts, yes, verdict, about, not_about, member, subject, attributed, current_version,
-     specialization_of, patient, label, name, derived_from, version) AS (
+     specialization_of, patient, label, name, derived_from, version, subject_class) AS (
     SELECT (SELECT id FROM term WHERE nt = '<http://www.w3.org/1999/02/22-rdf-syntax-ns#type>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Judgment>'),
       (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#countsUnderLens>'),
@@ -17,7 +17,8 @@ WITH
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/2000/01/rdf-schema#label>'),
       (SELECT id FROM term WHERE nt = '<http://xmlns.com/foaf/0.1/name>'),
       (SELECT id FROM term WHERE nt = '<http://www.w3.org/ns/prov#wasDerivedFrom>'),
-      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#version>')),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#version>'),
+      (SELECT id FROM term WHERE nt = '<https://ns.cascadeprotocol.org/cascade#Subject>')),
   -- An agent is a hub every file of its documents restates, so its names are looked up once, not once for each document.
   agent_names (agent, hospital) AS (
     SELECT DISTINCT a.o, l.o FROM (SELECT DISTINCT q.o FROM k CROSS JOIN quad q ON q.p = k.attributed) a CROSS JOIN k
@@ -52,19 +53,21 @@ WITH
     CROSS JOIN quad h ON h.s = a.s AND h.p = k.member
     CROSS JOIN quad su ON su.s = a.s AND su.p = k.subject
     LEFT JOIN quad cu ON cu.s = a.s AND cu.p = k.counts),
-  solved (profile, hospital, records, subject, about, counts, profile_label, subject_label, about_label) AS (
+  solved (profile, hospital, records, subject, about, counts, profile_label, subject_label, about_label, subject_is_patient) AS (
     SELECT DISTINCT counted.profile, counted.hospital, counted.records, claimed.subject, claimed.about,
       claimed.counted = k.yes AND NOT EXISTS (
         SELECT 1 FROM quad d CROSS JOIN quad dv ON dv.s = d.s AND dv.p = k.verdict AND dv.o = k.not_about
         CROSS JOIN quad dh ON dh.s = d.s AND dh.p = k.member AND dh.o = claimed.profile
         CROSS JOIN quad ds ON ds.s = d.s AND ds.p = k.subject AND ds.o = claimed.subject
         WHERE d.p = k.counts AND d.o = k.yes),
-      pl.o, sl.o, al.o
+      pl.o, sl.o, al.o, st.s IS NOT NULL
     FROM counted CROSS JOIN k CROSS JOIN claimed ON claimed.profile = counted.profile
     LEFT JOIN quad pl ON pl.s = counted.profile AND pl.p = k.label
-    LEFT JOIN quad sl ON sl.s = claimed.subject AND sl.p = k.label
+    LEFT JOIN quad st ON st.s = claimed.subject AND st.p = k.type AND st.o = k.subject_class
+    LEFT JOIN quad sl ON sl.s = claimed.subject AND sl.p = k.label AND st.s IS NULL
     LEFT JOIN quad al ON al.s = claimed.about AND al.p = k.label)
-SELECT profile.nt AS profile, profile_label.nt AS profileLabel, subject.nt AS subject, subject_label.nt AS subjectLabel,
+SELECT profile.nt AS profile, profile_label.nt AS profileLabel, subject.nt AS subject,
+  coalesce(subject_label.nt, CASE WHEN solved.subject_is_patient THEN '"the patient"' END) AS subjectLabel,
   CASE WHEN solved.counts THEN '"true"^^<http://www.w3.org/2001/XMLSchema#boolean>'
        ELSE '"false"^^<http://www.w3.org/2001/XMLSchema#boolean>' END AS counts,
   about.nt AS about, about_label.nt AS aboutLabel, hospital.nt AS hospital,
