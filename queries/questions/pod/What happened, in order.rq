@@ -3,7 +3,8 @@
 # in, who said it and who wrote it down, by name (the subject is the patient), and how many records it revised, named or
 # took back. An import's channel is the adapter that converted its documents, and it was said by whoever each document is
 # attributed to; an act a model proposed is a model proposal. A matcher run names the act whose records it took, and comes
-# after it; one at an open or a recheck names none. A matcher judgment carries no time and has no row.
+# after it; one at an open or a recheck names none. A matcher run is said by the runtime it is associated with, named as the matcher
+# is, when that runtime has an address. A matcher judgment carries no time and has no row.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX oa: <http://www.w3.org/ns/oa#>
@@ -24,6 +25,8 @@ WHERE {
                           UNION { ?saidBy a ?saidByKind FILTER (?saidByKind = cascade:Subject) BIND ("the patient" AS ?saidByName) } } }
     OPTIONAL { ?act prov:used/prov:wasAttributedTo/(rdfs:label|pav:hasCurrentVersion/foaf:name) ?saidByName
                FILTER (?kind = cascade:DocumentImport) }
+    OPTIONAL { ?act prov:wasAssociatedWith ?saidBy FILTER (?kind = cascade:MatcherRun && isIRI(?saidBy))
+               BIND ("Cascade matcher" AS ?saidByName) }
     OPTIONAL { ?act prov:qualifiedAssociation ?recording .
                ?recording prov:hadRole ?recorded ; prov:agent ?writtenDownBy .
                FILTER (?recorded = cascade:EntererRole)
