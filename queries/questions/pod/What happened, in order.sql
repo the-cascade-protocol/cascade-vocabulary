@@ -119,7 +119,9 @@ WITH
         WHEN ad.adapter = 'fhir-r4' THEN 'FHIR import'
         WHEN ad.adapter = 'ccda' THEN 'C-CDA import'
         ELSE 'Document import' END,
-      au.agent, coalesce(au.name, ho.name), coalesce(au.name_kind, ho.name_kind), coalesce(au.name_lex, ho.name_lex),
+      au.agent, coalesce(au.name, ho.name, CASE WHEN acts.kind = k.matcher_run THEN '"Cascade matcher"' END),
+      coalesce(au.name_kind, ho.name_kind, CASE WHEN acts.kind = k.matcher_run THEN 3 END),
+      coalesce(au.name_lex, ho.name_lex, CASE WHEN acts.kind = k.matcher_run THEN 'Cascade matcher' END),
       rec.agent, rec.name, rec.name_kind, rec.name_lex, rv.records, cs.o
     FROM acts CROSS JOIN k
     LEFT JOIN adapters ad ON ad.act = acts.act
@@ -157,7 +159,8 @@ WITH
     LEFT JOIN quad lb ON lb.s = h.said_by AND lb.p = k.label AND st.s IS NULL AND h.said_name IS NULL
     LEFT JOIN term lt ON lt.id = lb.o)
 SELECT DISTINCT started.nt AS started, act.nt AS act, act_label.nt AS actLabel, '"' || named.channel || '"' AS channel,
-  said_by.nt AS saidBy, named.said_name AS saidByName, written_by.nt AS writtenDownBy,
+  coalesce(said_by.nt, CASE WHEN named.channel = 'Matcher' THEN '<https://ns.cascadeprotocol.org/cascade#CascadeMatcher>' END) AS saidBy,
+  named.said_name AS saidByName, written_by.nt AS writtenDownBy,
   named.written_name AS writtenDownByName,
   '"' || named.records || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS records, cause.nt AS cause
 FROM named CROSS JOIN k
