@@ -9,7 +9,15 @@
   mf:entries (
     <#its-revisions>
     <#where-it-came-from>
+    <#every-record>
   ) .
+
+<#every-record> a mf:QueryEvaluationTest ;
+  mf:name "every-record" ;
+  rdfs:comment "Ibuprofen's one revision has two makers, each beside the recorder of its own import: the patient, with the patient's role and basis, beside Alex, and the unlabelled clinic system beside Pat, never the patient beside Pat. Both imports brought that first revision, so each pair has a row for each of them." ;
+  mf:action [ qt:query <../../../queries/questions/pod/Every%20record,%20who%20said%20it%20and%20how%20it%20arrived.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <every-record.tsv> .
 
 <#its-revisions> a mf:QueryEvaluationTest ;
   mf:name "its-revisions" ;
