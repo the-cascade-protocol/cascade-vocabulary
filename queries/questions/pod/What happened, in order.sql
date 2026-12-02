@@ -76,11 +76,6 @@ WITH
     CROSS JOIN quad n ON n.s = c.o AND n.p = k.foaf_name
     CROSS JOIN term nt ON nt.id = n.o
     WHERE acts.kind = k.document_import),
-  runtimes (act, agent) AS (
-    SELECT DISTINCT acts.act, aw.o FROM acts CROSS JOIN k
-    CROSS JOIN quad aw ON aw.s = acts.act AND aw.p = k.associated
-    CROSS JOIN term at ON at.id = aw.o AND at.kind = 2
-    WHERE acts.kind = k.matcher_run),
   adapters (act, adapter) AS (
     SELECT DISTINCT acts.act, pt.lex FROM acts CROSS JOIN k
     CROSS JOIN quad qa ON qa.s = acts.act AND qa.p = k.association
@@ -124,14 +119,13 @@ WITH
         WHEN ad.adapter = 'fhir-r4' THEN 'FHIR import'
         WHEN ad.adapter = 'ccda' THEN 'C-CDA import'
         ELSE 'Document import' END,
-      coalesce(au.agent, rt.agent), coalesce(au.name, ho.name, CASE WHEN rt.agent IS NOT NULL THEN '"Cascade matcher"' END),
-      coalesce(au.name_kind, ho.name_kind, CASE WHEN rt.agent IS NOT NULL THEN 3 END),
-      coalesce(au.name_lex, ho.name_lex, CASE WHEN rt.agent IS NOT NULL THEN 'Cascade matcher' END),
+      au.agent, coalesce(au.name, ho.name, CASE WHEN acts.kind = k.matcher_run THEN '"Cascade matcher"' END),
+      coalesce(au.name_kind, ho.name_kind, CASE WHEN acts.kind = k.matcher_run THEN 3 END),
+      coalesce(au.name_lex, ho.name_lex, CASE WHEN acts.kind = k.matcher_run THEN 'Cascade matcher' END),
       rec.agent, rec.name, rec.name_kind, rec.name_lex, rv.records, cs.o
     FROM acts CROSS JOIN k
     LEFT JOIN adapters ad ON ad.act = acts.act
     LEFT JOIN authors au ON au.act = acts.act
-    LEFT JOIN runtimes rt ON rt.act = acts.act
     LEFT JOIN hospitals ho ON ho.act = acts.act AND ho.kind = acts.kind AND (au.name IS NULL OR ho.name = au.name)
     LEFT JOIN recorders rec ON rec.holder = acts.act
     LEFT JOIN revised rv ON rv.act = acts.act
@@ -165,7 +159,8 @@ WITH
     LEFT JOIN quad lb ON lb.s = h.said_by AND lb.p = k.label AND st.s IS NULL AND h.said_name IS NULL
     LEFT JOIN term lt ON lt.id = lb.o)
 SELECT DISTINCT started.nt AS started, act.nt AS act, act_label.nt AS actLabel, '"' || named.channel || '"' AS channel,
-  said_by.nt AS saidBy, named.said_name AS saidByName, written_by.nt AS writtenDownBy,
+  coalesce(said_by.nt, CASE WHEN named.channel = 'Matcher' THEN '<https://ns.cascadeprotocol.org/cascade#CascadeMatcher>' END) AS saidBy,
+  named.said_name AS saidByName, written_by.nt AS writtenDownBy,
   named.written_name AS writtenDownByName,
   '"' || named.records || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS records, cause.nt AS cause
 FROM named CROSS JOIN k
