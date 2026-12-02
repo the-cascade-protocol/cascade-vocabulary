@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-pod-counts-what-each-maker-said" ;
+  rdfs:comment "The subject Ben, his mother Sally, an assistant model, a clinic and the matcher each make something. Ben's asthma has two revisions; Sally says the cough and Ben types it in; the model says a fever and a clinic's document the clinic's asthma. Ben declines the fever, Sally agrees with it, Ben writes that down for her, and she then withdraws it. Sally links the cough to the asthma, Ben notes the asthma, and the matcher judges the two asthmas the same." ;
+  mf:entries (
+    <#who-said-what-by-maker>
+  ) .
+
+<#who-said-what-by-maker> a mf:QueryEvaluationTest ;
+  mf:name "who-said-what-by-maker" ;
+  rdfs:comment "One row for each of the five makers, and one with no maker for the authors of two documents, each a blank node labelled Harbour Hospital, as an adapter writes them. A claim counts once however many revisions it has, by whoever asserted it, the clinic through its document; a withdrawal is counted and leaves the agreement counted; Ben wrote down the cough and Sally's agreement, and Sally wrote down nothing of her own." ;
+  mf:action [ qt:query <../../../queries/questions/pod/Who%20said%20what,%20by%20maker.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <who-said-what-by-maker.tsv> .
