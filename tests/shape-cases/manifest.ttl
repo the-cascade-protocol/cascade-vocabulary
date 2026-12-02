@@ -808,6 +808,10 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .
 
+<#lab-result-value/words-of-a-member-in-a-view> a sht:Validate ;
+  mf:action [ sht:dataGraph <lab-result-value/words-of-a-member-in-a-view.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#finding/different-result-values-of-one-result> a sht:Validate ;
   mf:action [ sht:dataGraph <finding/different-result-values-of-one-result.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

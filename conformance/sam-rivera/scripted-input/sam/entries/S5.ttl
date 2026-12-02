@@ -1,0 +1,20 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:0d4923b5-3a38-4975-8e46-7ba4e59fbf61> a prov:Activity ;
+  rdfs:label "entered by Alex in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:fbd9f93d-d5f3-8394-8518-f7df39721962> ;
+                              prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ;
+                              cascade:basis cascade:MeasuredIt ] .
+
+<urn:cascade:output-0> a cascade:Observation .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:testName "Body temperature" ;
+  cascade:resultValueKind cascade:QuantityResultValue ;
+  cascade:resultQuantity <urn:cascade:output-0-version#value> ;
+  cascade:resultClinicallyRelevantTime "2026-03-06T07:05:00Z"^^xsd:dateTime ;
+  cascade:patient <urn:uuid:86a36fcd-0c82-4657-8ad6-aeeac406a7f3> .
+<urn:cascade:output-0-version#value> cascade:decimalValue "38.5"^^xsd:decimal ; cascade:writtenValue "38.5" ;
+  cascade:ucumUnit "Cel" ; cascade:unitText "°C" .

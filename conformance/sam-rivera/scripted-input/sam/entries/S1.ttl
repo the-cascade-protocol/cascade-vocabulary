@@ -1,0 +1,18 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:3e32bb28-02a0-4fb0-8b28-83eb22b4f961> a prov:Activity ;
+  rdfs:label "entered by Alex in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:fbd9f93d-d5f3-8394-8518-f7df39721962> ;
+                              prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ;
+                              cascade:basis cascade:RemembersIt ] .
+
+<urn:cascade:output-0> a cascade:PrescribedOrReportedMedication .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:drugName "Albuterol inhaler" ;
+  cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/2123076> ;
+  cascade:prescribedOrReported "reportedUse" ;
+  cascade:medicationUseStartDate "2022"^^xsd:gYear ;
+  cascade:patient <urn:uuid:86a36fcd-0c82-4657-8ad6-aeeac406a7f3> .

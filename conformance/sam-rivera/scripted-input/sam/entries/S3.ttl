@@ -1,0 +1,15 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:78f76875-c99c-4260-a917-1125ab3f6c20> a prov:Activity ;
+  rdfs:label "typed by Sam in the Cascade app on Alex's phone" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:86a36fcd-0c82-4657-8ad6-aeeac406a7f3> ;
+                              prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+
+<urn:cascade:output-0> a cascade:ProblemOrDiagnosis .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:conditionCategory "health-concern" ;
+  cascade:conditionName "Knee pain" ;
+  cascade:narrativeText "my knee hurts after football" ;
+  cascade:patient <urn:uuid:86a36fcd-0c82-4657-8ad6-aeeac406a7f3> .

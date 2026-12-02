@@ -1577,6 +1577,7 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
                         <https://ns.cascadeprotocol.org/cascade#resultValueText>))
   FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#resultValueKind> ?kind }
   FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#entryMember> ?member }
+  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#valuesOfMember> ?valued }
 }"""
     ] .
 

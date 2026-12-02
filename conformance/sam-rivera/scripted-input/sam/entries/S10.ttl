@@ -1,0 +1,14 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:e28a17f7-6cac-402c-b8f7-01aeea428b5c> a prov:Activity ;
+  rdfs:label "corrected by Alex in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:fbd9f93d-d5f3-8394-8518-f7df39721962> ;
+                              prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] .
+
+<urn:uuid:6108851c-2eec-825a-a303-21d3c1f83652> a cascade:ProblemOrDiagnosis .
+<urn:cascade:output-0-version> prov:specializationOf <urn:uuid:6108851c-2eec-825a-a303-21d3c1f83652> ;
+  cascade:conditionCategory "health-concern" ;
+  cascade:conditionName "Left knee pain" ;
+  cascade:patient <urn:uuid:86a36fcd-0c82-4657-8ad6-aeeac406a7f3> .
