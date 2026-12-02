@@ -28,7 +28,8 @@ WHERE {
                                                        prov:hadMember ?profile ; cascade:subject ?subject }
         AS ?counts)
   OPTIONAL { ?profile rdfs:label ?profileLabel }
-  OPTIONAL { ?subject rdfs:label ?subjectLabel }
+  OPTIONAL { { ?subject rdfs:label ?subjectLabel FILTER NOT EXISTS { ?subject a cascade:Subject } }
+             UNION { ?subject a ?subjectKind FILTER (?subjectKind = cascade:Subject) BIND ("the patient" AS ?subjectLabel) } }
   OPTIONAL { ?about rdfs:label ?aboutLabel }
 }
 ORDER BY ?profileLabel ?profile ?aboutLabel ?about ?hospital

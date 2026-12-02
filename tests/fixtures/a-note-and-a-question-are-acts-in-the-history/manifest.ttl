@@ -8,6 +8,7 @@
   rdfs:comment "Sam's note is written down by Alex, and Sam's question names no act that generated it." ;
   mf:entries (
     <#what-happened-in-order>
+    <#who-judged-what>
   ) .
 
 <#what-happened-in-order> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <../../../queries/questions/pod/What%20happened,%20in%20order.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <what-happened-in-order.tsv> .
+
+<#who-judged-what> a mf:QueryEvaluationTest ;
+  mf:name "who-judged-what" ;
+  rdfs:comment "A note and a question each read back as their author's, with what they target as their about; the note names its recorder, and the question, with no generating act, names none." ;
+  mf:action [ qt:query <../../../queries/questions/judgment/Who%20judged%20what.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <who-judged-what.tsv> .
