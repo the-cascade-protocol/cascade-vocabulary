@@ -1,0 +1,2 @@
+?started	?import	?importLabel	?record	?recordLabel	?revision	?revisionLabel	?version	?versionLabel	?arrivedAs	?entry	?entryLabel
+"2026-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:northImport>	"North Hospital download"	<urn:x:north>	"Priya Natarajan"	<urn:x:northRevision>	"Revision · no name · North Hospital · received 2026-01-01"	<urn:x:northVersion>		"a new record"	<https://pod.example/clinical/patient-profile.ttl#e7648c0677f0f1195ea3ee221c45ec14fe9f9e40c12ce2d828e20ef05ee199ad>	"Patient entry"

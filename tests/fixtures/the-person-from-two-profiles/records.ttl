@@ -20,7 +20,8 @@ _:southclinic rdfs:label "South Clinic" .
 :north a cascade:PatientProfile .
 :northVersion prov:specializationOf :north ; foaf:name "Priya Natarajan" ; cascade:dateOfBirth "1968-11-04"^^xsd:date ;
     cascade:administrativeGender "female" ; cascade:deceased false .
-:northRevision a cascade:Revision ; cascade:revisionOf :north ; cascade:version :northVersion ; prov:wasDerivedFrom :northSummary ;
+:northImport a cascade:DocumentImport ; rdfs:label "North Hospital download" ; prov:startedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:northRevision a cascade:Revision ; cascade:revisionOf :north ; cascade:version :northVersion ; prov:wasDerivedFrom :northSummary ; prov:wasGeneratedBy :northImport ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 :south a cascade:PatientProfile .

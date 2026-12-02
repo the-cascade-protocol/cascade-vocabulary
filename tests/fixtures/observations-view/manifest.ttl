@@ -9,6 +9,7 @@
   ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/views/> ;
   mf:entries (
     <#the-observations-view>
+    <#what-each-import-brought-in>
     <#my-observations>
   ) .
 
@@ -25,3 +26,10 @@
   mf:action [ qt:query <../../../queries/questions/pod/My%20observations.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <my-observations.tsv> .
+
+<#what-each-import-brought-in> a mf:QueryEvaluationTest ;
+  mf:name "what-each-import-brought-in" ;
+  rdfs:comment "Sally's session brought both observations as new records, each with the entry it is shown in, which the SQL screen names as the SPARQL one does." ;
+  mf:action [ qt:query <../../../queries/questions/pod/What%20each%20import%20brought%20in.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-each-import-brought-in.tsv> .

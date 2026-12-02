@@ -17,6 +17,8 @@ WITH
     UNION ALL SELECT m.record, e.iri, e.label FROM medication_dispense_member m JOIN medication_dispense e ON e.entry = m.entry
     UNION ALL SELECT m.record, e.iri, e.label FROM medication_member m JOIN medication e ON e.entry = m.entry
     UNION ALL SELECT m.record, e.iri, e.label FROM note_member m JOIN note e ON e.entry = m.entry
+    UNION ALL SELECT m.record, e.iri, e.label FROM observation_member m JOIN observation e ON e.entry = m.entry
+    UNION ALL SELECT m.profile, m.iri, m.label FROM patient_profile_member m
     UNION ALL SELECT m.record, e.iri, e.label FROM procedure_member m JOIN procedure e ON e.entry = m.entry
     UNION ALL SELECT m.record, e.iri, e.label FROM report_member m JOIN report e ON e.entry = m.entry
     UNION ALL SELECT m.record, e.iri, e.label FROM variant_interpretation_member m JOIN variant_interpretation e ON e.entry = m.entry
