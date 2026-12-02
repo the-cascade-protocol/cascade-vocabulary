@@ -1,0 +1,4 @@
+?started	?act	?actLabel	?channel	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
+"2026-03-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:pull>		"Document import"						
+"2026-03-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:run>		"Matcher"	<https://ns.cascadeprotocol.org/cascade#CascadeMatcher>	"Cascade matcher"				<urn:x:pull>
+"2026-03-02T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:recheck>		"Matcher"	<https://ns.cascadeprotocol.org/cascade#CascadeMatcher>	"Cascade matcher"				
