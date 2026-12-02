@@ -72,3 +72,20 @@
 :clinicAsthmaVersion prov:specializationOf :clinicAsthma ; cascade:patient :ben ; cascade:conditionName "Asthma" .
 :clinicAsthmaRevision a cascade:Revision ; cascade:revisionOf :clinicAsthma ; cascade:version :clinicAsthmaVersion ; prov:wasDerivedFrom :summary ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+# two documents whose authors are untyped blank nodes with only a label, as an adapter writes them; the second document has two acts, each naming one
+:harbourOne prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent _:harbourA ; prov:hadRole cascade:AuthorRole ] ] .
+:harbourTwo prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent _:harbourB ; prov:hadRole cascade:AuthorRole ] ] ,
+                                [ prov:qualifiedAssociation [ prov:agent _:harbourC ; prov:hadRole cascade:AuthorRole ] ] .
+_:harbourA rdfs:label "Harbour Hospital" .
+_:harbourB rdfs:label "Harbour Hospital" .
+_:harbourC rdfs:label "Harbour Hospital" .
+
+:harbourAsthma a cascade:ProblemOrDiagnosis .
+:harbourAsthmaVersion prov:specializationOf :harbourAsthma ; cascade:patient :ben ; cascade:conditionName "Asthma" .
+:harbourAsthmaRevision a cascade:Revision ; cascade:revisionOf :harbourAsthma ; cascade:version :harbourAsthmaVersion ; prov:wasDerivedFrom :harbourOne ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:harbourCough a cascade:ProblemOrDiagnosis .
+:harbourCoughVersion prov:specializationOf :harbourCough ; cascade:patient :ben ; cascade:conditionName "Cough" .
+:harbourCoughRevision a cascade:Revision ; cascade:revisionOf :harbourCough ; cascade:version :harbourCoughVersion ; prov:wasDerivedFrom :harbourTwo ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

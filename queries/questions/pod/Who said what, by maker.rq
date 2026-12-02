@@ -5,6 +5,8 @@
 # with that verdict. linked: links it made, judgments with a cascade:fromMember. noted: notes and questions it wrote. joined: judgments it
 # made that records are the same or are different. withdrew: what it took back. wrote down: claims, judgments, notes and questions, and
 # retractions, it recorded in cascade:EntererRole for another author. A withdrawal is counted and takes nothing from what was said.
+# A maker that is a blank node, as an adapter writes a document's author with only a label, is not named by the row: its things fall into
+# one row for each name, with no maker, and one with no name for the unlabelled.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX pav: <http://purl.org/pav/>
@@ -18,43 +20,44 @@ SELECT ?maker ?name ?kind ?version ?relationship
 WHERE {
   { ?revision cascade:revisionOf ?claim ; prov:wasGeneratedBy | prov:wasDerivedFrom/prov:wasGeneratedBy ?act .
     ?act prov:qualifiedAssociation ?authoring .
-    ?authoring prov:hadRole ?authorRole ; prov:agent ?maker .
+    ?authoring prov:hadRole ?authorRole ; prov:agent ?agent .
     FILTER (?authorRole = cascade:AuthorRole) }
   UNION
-  { ?agreement cascade:verdict ?agreedVerdict ; prov:wasAttributedTo ?maker .
+  { ?agreement cascade:verdict ?agreedVerdict ; prov:wasAttributedTo ?agent .
     FILTER (?agreedVerdict = cascade:Agreed) }
   UNION
-  { ?refusal cascade:verdict ?declinedVerdict ; prov:wasAttributedTo ?maker .
+  { ?refusal cascade:verdict ?declinedVerdict ; prov:wasAttributedTo ?agent .
     FILTER (?declinedVerdict = cascade:Declined) }
   UNION
-  { ?link cascade:fromMember ?from ; prov:wasAttributedTo ?maker . }
+  { ?link cascade:fromMember ?from ; prov:wasAttributedTo ?agent . }
   UNION
-  { ?note a ?noteClass ; prov:wasAttributedTo ?maker .
+  { ?note a ?noteClass ; prov:wasAttributedTo ?agent .
     FILTER (?noteClass = oa:Annotation) }
   UNION
-  { ?join cascade:verdict ?joinedVerdict ; prov:wasAttributedTo ?maker .
+  { ?join cascade:verdict ?joinedVerdict ; prov:wasAttributedTo ?agent .
     FILTER (?joinedVerdict IN (cascade:Same, cascade:Different)) }
   UNION
-  { ?act prov:invalidated ?withdrawn ; prov:wasAssociatedWith ?maker . }
+  { ?act prov:invalidated ?withdrawn ; prov:wasAssociatedWith ?agent . }
   UNION
   { ?revision cascade:revisionOf ?written ; prov:wasGeneratedBy ?act .
     ?act prov:qualifiedAssociation ?authoring , ?recording .
     ?authoring prov:hadRole ?authorRole ; prov:agent ?author .
-    ?recording prov:hadRole ?recorderRole ; prov:agent ?maker .
-    FILTER (?authorRole = cascade:AuthorRole && ?recorderRole = cascade:EntererRole && ?author != ?maker) }
+    ?recording prov:hadRole ?recorderRole ; prov:agent ?agent .
+    FILTER (?authorRole = cascade:AuthorRole && ?recorderRole = cascade:EntererRole && ?author != ?agent) }
   UNION
   { ?written a ?writtenClass ; prov:wasAttributedTo ?author ; prov:wasGeneratedBy/prov:qualifiedAssociation ?recording .
-    ?recording prov:hadRole ?recorderRole ; prov:agent ?maker .
-    FILTER (?writtenClass IN (cascade:Judgment, oa:Annotation) && ?recorderRole = cascade:EntererRole && ?author != ?maker) }
+    ?recording prov:hadRole ?recorderRole ; prov:agent ?agent .
+    FILTER (?writtenClass IN (cascade:Judgment, oa:Annotation) && ?recorderRole = cascade:EntererRole && ?author != ?agent) }
   UNION
   { ?written prov:invalidated ?taken ; prov:wasAssociatedWith ?author ; prov:qualifiedAssociation ?recording .
-    ?recording prov:hadRole ?recorderRole ; prov:agent ?maker .
-    FILTER (?recorderRole = cascade:EntererRole && ?author != ?maker) }
-  OPTIONAL { ?maker a ?kind FILTER (?kind IN (cascade:Subject, cascade:RelatedPerson, cascade:Organization, prov:SoftwareAgent)) }
-  OPTIONAL { { ?maker rdfs:label ?name FILTER NOT EXISTS { ?maker a cascade:Subject } }
-             UNION { ?maker a ?subjectKind FILTER (?subjectKind = cascade:Subject) BIND ("the patient" AS ?name) } }
-  OPTIONAL { ?maker pav:version ?version }
-  OPTIONAL { ?maker pav:hasCurrentVersion/cascade:relationshipToSubject ?relationship }
+    ?recording prov:hadRole ?recorderRole ; prov:agent ?agent .
+    FILTER (?recorderRole = cascade:EntererRole && ?author != ?agent) }
+  BIND (IF(isIRI(?agent), ?agent, ?none) AS ?maker)
+  OPTIONAL { ?agent a ?kind FILTER (?kind IN (cascade:Subject, cascade:RelatedPerson, cascade:Organization, prov:SoftwareAgent)) }
+  OPTIONAL { { ?agent rdfs:label ?name FILTER NOT EXISTS { ?agent a cascade:Subject } }
+             UNION { ?agent a ?subjectKind FILTER (?subjectKind = cascade:Subject) BIND ("the patient" AS ?name) } }
+  OPTIONAL { ?agent pav:version ?version }
+  OPTIONAL { ?agent pav:hasCurrentVersion/cascade:relationshipToSubject ?relationship }
 }
 GROUP BY ?maker ?name ?kind ?version ?relationship
 ORDER BY ?maker

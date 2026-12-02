@@ -94,14 +94,17 @@ WITH
     CROSS JOIN quad qb ON qb.s = iv.s AND qb.p = k.qualified_association
     CROSS JOIN quad rr ON rr.s = qb.o AND rr.p = k.had_role AND rr.o = k.enterer_role
     CROSS JOIN quad rg ON rg.s = qb.o AND rg.p = k.agent AND rg.o IS NOT au.o),
-  counted (maker, said, agreed, declined, linked, noted, joined, withdrew, wrote_down) AS (
-    SELECT maker, count(DISTINCT CASE WHEN what = 'said' THEN thing END), count(DISTINCT CASE WHEN what = 'agreed' THEN thing END),
+  counted (maker, label, said, agreed, declined, linked, noted, joined, withdrew, wrote_down) AS (
+    SELECT CASE WHEN mt.kind = 1 THEN NULL ELSE acted.maker END, CASE WHEN mt.kind = 1 THEN bl.o END,
+      count(DISTINCT CASE WHEN what = 'said' THEN thing END), count(DISTINCT CASE WHEN what = 'agreed' THEN thing END),
       count(DISTINCT CASE WHEN what = 'declined' THEN thing END), count(DISTINCT CASE WHEN what = 'linked' THEN thing END),
       count(DISTINCT CASE WHEN what = 'noted' THEN thing END), count(DISTINCT CASE WHEN what = 'joined' THEN thing END),
       count(DISTINCT CASE WHEN what = 'withdrew' THEN thing END), count(DISTINCT CASE WHEN what = 'wrote down' THEN thing END)
-    FROM acted GROUP BY maker)
+    FROM acted CROSS JOIN k CROSS JOIN term mt ON mt.id = acted.maker
+    LEFT JOIN quad bl ON bl.s = acted.maker AND bl.p = k.label AND mt.kind = 1
+    GROUP BY CASE WHEN mt.kind = 1 THEN NULL ELSE acted.maker END, CASE WHEN mt.kind = 1 THEN bl.o END)
 SELECT DISTINCT maker.nt AS maker,
-  CASE WHEN st.s IS NOT NULL THEN '"the patient"' ELSE name.nt END AS name, kind.nt AS kind, version.nt AS version,
+  CASE WHEN st.s IS NOT NULL THEN '"the patient"' ELSE coalesce(name.nt, blank_name.nt) END AS name, kind.nt AS kind, version.nt AS version,
   relationship.nt AS relationship,
   '"' || counted.said || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS said,
   '"' || counted.agreed || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS agreed,
@@ -112,7 +115,8 @@ SELECT DISTINCT maker.nt AS maker,
   '"' || counted.withdrew || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS withdrew,
   '"' || counted.wrote_down || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS wroteDown
 FROM counted CROSS JOIN k
-CROSS JOIN term maker ON maker.id = counted.maker
+LEFT JOIN term maker ON maker.id = counted.maker
+LEFT JOIN term blank_name ON blank_name.id = counted.label
 LEFT JOIN quad st ON st.s = counted.maker AND st.p = k.type AND st.o = k.subject
 LEFT JOIN quad nm ON nm.s = counted.maker AND nm.p = k.label AND st.s IS NULL
 LEFT JOIN term name ON name.id = nm.o
