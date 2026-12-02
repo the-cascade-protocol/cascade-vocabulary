@@ -19,9 +19,9 @@ PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT DISTINCT ?record ?recordLabel ?kind ?categories ?asserter ?asserterName ?asserterVersion ?asserterRole
-       ?asserterBasis ?relationship ?recorder ?recorderName ?arrived ?import ?importLabel ?channel ?versions ?entry
-       ?entryLabel ?judgments
+SELECT DISTINCT ?record ?recordLabel ?kind ?category ?saidBy ?saidByLabel ?saidByVersion ?role ?howTheyKnew
+       ?relationship ?writtenDownBy ?writtenDownByLabel ?arrived ?import ?importLabel ?channel ?versions ?entry
+       ?entryLabel ?whatOthersSaid
 WHERE {
   { SELECT ?record (MIN(?at) AS ?arrived) (COUNT(DISTINCT ?anyVersion) AS ?versions)
     WHERE { ?anyRevision cascade:revisionOf ?record ; prov:generatedAtTime ?at .
@@ -47,16 +47,16 @@ WHERE {
   OPTIONAL { ?record a ?kind FILTER (STRSTARTS(STR(?kind), STR(cascade:)) && ?kind != cascade:Record) }
   OPTIONAL { ?record rdfs:label ?recordLabel }
   OPTIONAL
-  { SELECT ?record (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?category, "\u001F"); separator=""), "\u001F$", "") AS ?categories)
+  { SELECT ?record (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?each, "\u001F"); separator=""), "\u001F$", "") AS ?category)
     WHERE {
-      { SELECT ?record ?category
+      { SELECT ?record ?each
         WHERE { ?record pav:hasCurrentVersion/(cascade:allergyCategory|cascade:conditionCategory|cascade:reportCategory) ?stated
-                BIND (STR(?stated) AS ?category) }
-        ORDER BY ?record ?category }
+                BIND (STR(?stated) AS ?each) }
+        ORDER BY ?record ?each }
     }
     GROUP BY ?record }
   OPTIONAL
-  { SELECT ?record (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?about, "\u001F"); separator=""), "\u001F$", "") AS ?judgments)
+  { SELECT ?record (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?about, "\u001F"); separator=""), "\u001F$", "") AS ?whatOthersSaid)
     WHERE {
       { SELECT ?record ?about
         WHERE { { ?said prov:hadMember ?record ; a ?judged FILTER (?judged = cascade:Judgment) }
@@ -75,19 +75,20 @@ WHERE {
              OPTIONAL { ?making prov:qualifiedAssociation ?recording .
                         ?recording prov:hadRole ?recorded ; prov:agent ?recorder .
                         FILTER (?recorded = cascade:EntererRole)
-                        OPTIONAL { { ?recorder rdfs:label ?recorderName FILTER NOT EXISTS { ?recorder a cascade:Subject } }
+                        OPTIONAL { { ?recorder rdfs:label ?writtenDownByLabel FILTER NOT EXISTS { ?recorder a cascade:Subject } }
                                    UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject)
-                                           BIND ("the patient" AS ?recorderName) } } }
+                                           BIND ("the patient" AS ?writtenDownByLabel) } }
+                        BIND (IF(isIRI(?recorder), ?recorder, ?writtenDownByLabel) AS ?writtenDownBy) }
              OPTIONAL { ?making prov:qualifiedAssociation ?asserting .
                         ?asserting prov:hadRole ?asserted ; prov:agent ?maker .
                         FILTER (?asserted = cascade:AuthorRole)
-                        BIND (IF(isIRI(?maker), ?maker, ?none) AS ?asserter)
-                        OPTIONAL { { ?maker rdfs:label ?asserterName FILTER NOT EXISTS { ?maker a cascade:Subject } }
-                                   UNION { ?maker a ?makerKind FILTER (?makerKind = cascade:Subject) BIND ("the patient" AS ?asserterName) } }
-                        OPTIONAL { ?maker pav:version ?asserterVersion }
-                        OPTIONAL { ?asserting prov:hadRole ?asserterRole
-                                   FILTER (?asserterRole IN (cascade:PatientRole, cascade:RelatedPersonRole)) }
-                        OPTIONAL { ?asserting cascade:basis ?asserterBasis }
+                        OPTIONAL { { ?maker rdfs:label ?saidByLabel FILTER NOT EXISTS { ?maker a cascade:Subject } }
+                                   UNION { ?maker a ?makerKind FILTER (?makerKind = cascade:Subject) BIND ("the patient" AS ?saidByLabel) } }
+                        BIND (IF(isIRI(?maker), ?maker, ?saidByLabel) AS ?saidBy)
+                        OPTIONAL { ?maker pav:version ?saidByVersion }
+                        OPTIONAL { ?asserting prov:hadRole ?role
+                                   FILTER (?role IN (cascade:PatientRole, cascade:RelatedPersonRole)) }
+                        OPTIONAL { ?asserting cascade:basis ?howTheyKnew }
                         OPTIONAL { ?maker pav:hasCurrentVersion/cascade:relationshipToSubject ?relationship FILTER (isIRI(?maker)) } } }
 }
-ORDER BY ?recordLabel ?record ?asserterName ?asserter ?asserterRole
+ORDER BY ?recordLabel ?record ?saidByLabel ?saidBy ?role

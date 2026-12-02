@@ -160,16 +160,18 @@ WITH
     LEFT JOIN naming nm ON nm.record = firsts.record
     LEFT JOIN makers mk ON mk.record = nm.record AND mk.act = nm.act
     LEFT JOIN recorders rc ON rc.record = nm.record AND rc.act = nm.act)
-SELECT record.nt AS record, record_label.nt AS recordLabel, kind.nt AS kind, said.categories AS categories,
-  asserter.nt AS asserter,
-  coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS asserterName,
-  asserter_version.nt AS asserterVersion, asserter_role.nt AS asserterRole, asserter_basis.nt AS asserterBasis,
-  relationship.nt AS relationship, recorder.nt AS recorder,
-  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS recorderName,
+SELECT record.nt AS record, record_label.nt AS recordLabel, kind.nt AS kind, said.categories AS category,
+  coalesce(asserter.nt, asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS saidBy,
+  coalesce(asserter_name.nt, CASE WHEN said.asserter_is_subject THEN '"the patient"' END) AS saidByLabel,
+  asserter_version.nt AS saidByVersion, asserter_role.nt AS role, asserter_basis.nt AS howTheyKnew,
+  relationship.nt AS relationship,
+  CASE WHEN recorder.kind = 2 THEN recorder.nt
+       ELSE coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) END AS writtenDownBy,
+  coalesce(recorder_name.nt, CASE WHEN said.recorder_is_subject THEN '"the patient"' END) AS writtenDownByLabel,
   arrived.nt AS arrived, import.nt AS import, import_label.nt AS importLabel,
   CASE WHEN said.channel IS NOT NULL THEN '"' || said.channel || '"' END AS channel,
   '"' || said.versions || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS versions, said.entry AS entry,
-  entry_label.nt AS entryLabel, said.judgments AS judgments
+  entry_label.nt AS entryLabel, said.judgments AS whatOthersSaid
 FROM said CROSS JOIN term record ON record.id = said.record CROSS JOIN term arrived ON arrived.id = said.arrived
 LEFT JOIN term record_label ON record_label.id = said.record_label
 LEFT JOIN term kind ON kind.id = said.kind

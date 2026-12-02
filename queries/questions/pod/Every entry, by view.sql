@@ -127,8 +127,8 @@ WITH
     LEFT JOIN stated d10 ON d10.entry = en.entry AND d10.p = '<https://ns.cascadeprotocol.org/cascade#dispensePreparedTime>'
     LEFT JOIN stated d11 ON d11.entry = en.entry AND d11.p = '<https://ns.cascadeprotocol.org/cascade#variantInterpretationDate>')
 SELECT shown.view AS view, title.nt AS title, shown.entry AS entry, entry_label.nt AS entryLabel,
-  shown.categories AS categories, shown.status AS status, shown.date AS date,
-  '"' || shown.records || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS records, shown.asserters AS asserters
+  shown.categories AS category, shown.status AS status, shown.date AS onsetOrDate,
+  '"' || shown.records || '"^^<http://www.w3.org/2001/XMLSchema#integer>' AS records, shown.asserters AS saidBy
 FROM shown LEFT JOIN term title ON title.id = shown.title
 LEFT JOIN term entry_label ON entry_label.id = shown.label
 ORDER BY title.kind, title.lex, substr(shown.view, 2, length(shown.view) - 2), entry_label.kind, entry_label.lex,

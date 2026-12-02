@@ -15,7 +15,7 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX solid: <http://www.w3.org/ns/solid/terms#>
 
-SELECT ?view ?title ?entry ?entryLabel ?categories ?status ?date (COUNT(DISTINCT ?member) AS ?records) ?asserters
+SELECT ?view ?title ?entry ?entryLabel ?category ?status ?onsetOrDate (COUNT(DISTINCT ?member) AS ?records) ?saidBy
 WHERE {
   GRAPH ?view { ?entry cascade:entryMember ?member }
   OPTIONAL { ?registration solid:instance ?view ; dct:title ?title }
@@ -38,18 +38,18 @@ WHERE {
   OPTIONAL { ?entry cascade:dispensePreparedTime ?prepared }
   OPTIONAL { ?entry cascade:variantInterpretationDate ?interpreted }
   BIND (COALESCE(?onset, ?started, ?written, ?performed, ?vaccinated, ?resulted, ?reported, ?noted, ?handedOver, ?prepared,
-                 ?interpreted) AS ?date)
+                 ?interpreted) AS ?onsetOrDate)
   OPTIONAL
-  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?category, "\u001F"); separator=""), "\u001F$", "") AS ?categories)
+  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?each, "\u001F"); separator=""), "\u001F$", "") AS ?category)
     WHERE {
-      { SELECT ?entry ?category
+      { SELECT ?entry ?each
         WHERE { ?entry cascade:allergyCategory|cascade:reportCategory|cascade:memberCurrentValues/cascade:conditionCategory ?stated
-                BIND (STR(?stated) AS ?category) }
-        ORDER BY ?entry ?category }
+                BIND (STR(?stated) AS ?each) }
+        ORDER BY ?entry ?each }
     }
     GROUP BY ?entry }
   OPTIONAL
-  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?name, "\u001F"); separator=""), "\u001F$", "") AS ?asserters)
+  { SELECT ?entry (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?name, "\u001F"); separator=""), "\u001F$", "") AS ?saidBy)
     WHERE {
       { SELECT ?entry ?name
         WHERE { ?entry cascade:entryMember/cascade:currentRevision ?revision .
@@ -63,5 +63,5 @@ WHERE {
     }
     GROUP BY ?entry }
 }
-GROUP BY ?view ?title ?entry ?entryLabel ?categories ?status ?date ?asserters
+GROUP BY ?view ?title ?entry ?entryLabel ?category ?status ?onsetOrDate ?saidBy
 ORDER BY ?title ?view ?entryLabel ?entry
