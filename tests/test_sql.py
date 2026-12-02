@@ -346,6 +346,7 @@ class TestPlansOfTheQuestions:
         """
         ran = engine_ran(engine)
         plans = answer_plans_over_rows(engine)
-        assert [relative for relative, _ in plans] == ["queries/questions/entry/What it shows.rq"]
+        assert [relative for relative, _ in plans] == ["queries/questions/entry/What it shows.rq",
+                                                       "queries/questions/pod/Every entry, by view.rq"]
         found = [f"{relative}: {detail}" for relative, plan in plans for detail in unindexed_loops(plan)]
         assert found == [], f"on SQLite {ran}"

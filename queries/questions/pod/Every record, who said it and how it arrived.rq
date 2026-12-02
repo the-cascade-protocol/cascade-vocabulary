@@ -1,0 +1,94 @@
+# Every record the pod holds a revision of, a related person's and an organisation's too, hidden or not. One row is a
+# record, one act that brought its first revision, and one maker and one recorder of the same act that said its current
+# revision: so a record has a row for each act that brought its first revision times each maker-and-recorder pair, never
+# a maker beside the recorder of another act, and a record whose current revision no act names a maker or recorder of, or
+# that has none, a row with neither. An act that said the current revision is the act that wrote it or the act that made
+# the document it came from, and its maker is its agent in cascade:AuthorRole, as pod/Who said what, by maker counts a
+# claim, named as entry/Where it came from names an asserter, with its version, the role it asserted in, how it says it
+# knows, and how a related person stands to the subject; one that is a blank node, as an adapter writes a document's
+# author with only a label, is named by its label alone. Its recorder, its agent in cascade:EntererRole, is named the
+# same; an act with a maker and no recorder, or a recorder and no maker, gives the other none. Each row also gives the
+# record's kind, the categories its current version states, when its first revision arrived, with the act that brought it
+# and that act's channel as pod/What happened, in order names it, so an act of two kinds gives a row for each channel, how
+# many versions it has had, the entry that shows it, none for a record no view shows, and each judgment, note, question
+# and retraction that is about it, as judgment/Who judged what gives what each is about. A list holds its values in code
+# point order, separated by U+001F.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?record ?recordLabel ?kind ?category ?saidBy ?saidByLabel ?saidByVersion ?role ?howTheyKnew
+       ?relationship ?writtenDownBy ?writtenDownByLabel ?arrived ?import ?importLabel ?channel ?versions ?entry
+       ?entryLabel ?whatOthersSaid
+WHERE {
+  { SELECT ?record (MIN(?at) AS ?arrived) (COUNT(DISTINCT ?anyVersion) AS ?versions)
+    WHERE { ?anyRevision cascade:revisionOf ?record ; prov:generatedAtTime ?at .
+            OPTIONAL { ?anyRevision cascade:version ?anyVersion } }
+    GROUP BY ?record }
+  ?first cascade:revisionOf ?record ; prov:generatedAtTime ?arrived .
+  OPTIONAL { ?first prov:wasGeneratedBy ?import .
+             OPTIONAL { ?import rdfs:label ?importLabel }
+             OPTIONAL { ?import a ?importKind
+                        FILTER (?importKind IN (cascade:DocumentImport, cascade:HandEntrySession, cascade:ConnectToServer,
+                                                cascade:SyncFromAnotherWriter, cascade:MatcherRun,
+                                                cascade:RuleListVersionMigration)) }
+             OPTIONAL { ?import prov:qualifiedAssociation/prov:hadPlan/rdfs:label ?adapter }
+             OPTIONAL { ?import prov:qualifiedAssociation/prov:hadRole ?proposed FILTER (?proposed = cascade:ModelProposerRole) }
+             BIND (IF(BOUND(?proposed), "Model proposal",
+                   IF(?importKind = cascade:HandEntrySession, "Entered in an app",
+                   IF(?importKind = cascade:MatcherRun, "Matcher",
+                   IF(?importKind = cascade:ConnectToServer, "Connect to a server",
+                   IF(?importKind = cascade:SyncFromAnotherWriter, "Sync from another writer",
+                   IF(?importKind = cascade:RuleListVersionMigration, "Rule list version migration",
+                   IF(COALESCE(STR(?adapter), "") = "fhir-r4", "FHIR import",
+                   IF(COALESCE(STR(?adapter), "") = "ccda", "C-CDA import", "Document import")))))))) AS ?channel) }
+  OPTIONAL { ?record a ?kind FILTER (STRSTARTS(STR(?kind), STR(cascade:)) && ?kind != cascade:Record) }
+  OPTIONAL { ?record rdfs:label ?recordLabel }
+  OPTIONAL
+  { SELECT ?record (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?each, "\u001F"); separator=""), "\u001F$", "") AS ?category)
+    WHERE {
+      { SELECT ?record ?each
+        WHERE { ?record pav:hasCurrentVersion/(cascade:allergyCategory|cascade:conditionCategory|cascade:reportCategory) ?stated
+                BIND (STR(?stated) AS ?each) }
+        ORDER BY ?record ?each }
+    }
+    GROUP BY ?record }
+  OPTIONAL
+  { SELECT ?record (REPLACE(GROUP_CONCAT(DISTINCT CONCAT(?about, "\u001F"); separator=""), "\u001F$", "") AS ?whatOthersSaid)
+    WHERE {
+      { SELECT ?record ?about
+        WHERE { { ?said prov:hadMember ?record ; a ?judged FILTER (?judged = cascade:Judgment) }
+                UNION { ?said oa:hasTarget ?record ; a ?noted FILTER (?noted = oa:Annotation) }
+                UNION { ?said prov:invalidated ?record ; a ?acted FILTER (?acted = prov:Activity) }
+                BIND (STR(?said) AS ?about) }
+        ORDER BY ?record ?about }
+    }
+    GROUP BY ?record }
+  OPTIONAL { GRAPH ?view { ?entry cascade:entryMember ?record }
+             OPTIONAL { ?entry rdfs:label ?entryLabel } }
+  OPTIONAL { ?record cascade:currentRevision ?current .
+             ?current prov:wasGeneratedBy | prov:wasDerivedFrom/prov:wasGeneratedBy ?making .
+             ?making prov:qualifiedAssociation/prov:hadRole ?named
+             FILTER (?named IN (cascade:AuthorRole, cascade:EntererRole))
+             OPTIONAL { ?making prov:qualifiedAssociation ?recording .
+                        ?recording prov:hadRole ?recorded ; prov:agent ?recorder .
+                        FILTER (?recorded = cascade:EntererRole)
+                        OPTIONAL { { ?recorder rdfs:label ?writtenDownByLabel FILTER NOT EXISTS { ?recorder a cascade:Subject } }
+                                   UNION { ?recorder a ?recorderKind FILTER (?recorderKind = cascade:Subject)
+                                           BIND ("the patient" AS ?writtenDownByLabel) } }
+                        BIND (IF(isIRI(?recorder), ?recorder, ?writtenDownByLabel) AS ?writtenDownBy) }
+             OPTIONAL { ?making prov:qualifiedAssociation ?asserting .
+                        ?asserting prov:hadRole ?asserted ; prov:agent ?maker .
+                        FILTER (?asserted = cascade:AuthorRole)
+                        OPTIONAL { { ?maker rdfs:label ?saidByLabel FILTER NOT EXISTS { ?maker a cascade:Subject } }
+                                   UNION { ?maker a ?makerKind FILTER (?makerKind = cascade:Subject) BIND ("the patient" AS ?saidByLabel) } }
+                        BIND (IF(isIRI(?maker), ?maker, ?saidByLabel) AS ?saidBy)
+                        OPTIONAL { ?maker pav:version ?saidByVersion }
+                        OPTIONAL { ?asserting prov:hadRole ?role
+                                   FILTER (?role IN (cascade:PatientRole, cascade:RelatedPersonRole)) }
+                        OPTIONAL { ?asserting cascade:basis ?howTheyKnew }
+                        OPTIONAL { ?maker pav:hasCurrentVersion/cascade:relationshipToSubject ?relationship FILTER (isIRI(?maker)) } } }
+}
+ORDER BY ?recordLabel ?record ?saidByLabel ?saidBy ?role

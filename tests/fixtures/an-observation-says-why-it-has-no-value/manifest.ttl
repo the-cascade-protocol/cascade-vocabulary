@@ -9,7 +9,15 @@
   ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/views/observations.rq> ;
   mf:entries (
     <#its-members-absent-values>
+    <#every-entry>
   ) .
+
+<#every-entry> a mf:QueryEvaluationTest ;
+  mf:name "every-entry" ;
+  rdfs:comment "The observations view states no status for its entry, so the row has none, and its date is the time the result is about; the record names no maker and no category." ;
+  mf:action [ qt:query <../../../queries/questions/pod/Every%20entry,%20by%20view.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <every-entry.tsv> .
 
 <#its-members-absent-values> a mf:QueryEvaluationTest ;
   mf:name "its-members-absent-values" ;

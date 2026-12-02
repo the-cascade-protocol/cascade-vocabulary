@@ -1,0 +1,2 @@
+?view	?title	?entry	?entryLabel	?category	?status	?onsetOrDate	?records	?saidBy
+<https://pod.example/clinical/observations.ttl>	"Observations"	<https://pod.example/clinical/observations.ttl#dd0c96cfcdfbd669ffdd27387a606a48758e47009ae867bdf69f8a1eaf7cdc7d>	"Observation entry · Heart rate · 2026-03-02T07:30:00Z"			"2026-03-02T07:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	

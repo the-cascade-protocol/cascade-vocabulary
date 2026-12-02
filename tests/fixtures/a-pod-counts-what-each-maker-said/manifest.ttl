@@ -8,7 +8,15 @@
   rdfs:comment "The subject Ben, his mother Sally, an assistant model, a clinic and the matcher each make something. Ben's asthma has two revisions; Sally says the cough and Ben types it in; the model says a fever and a clinic's document the clinic's asthma. Ben declines the fever, Sally agrees with it, Ben writes that down for her, and she then withdraws it. Sally links the cough to the asthma, Ben notes the asthma, and the matcher judges the two asthmas the same." ;
   mf:entries (
     <#who-said-what-by-maker>
+    <#every-record>
   ) .
+
+<#every-record> a mf:QueryEvaluationTest ;
+  mf:name "every-record" ;
+  rdfs:comment "Each record has one row, Sally's and the clinic's own too, with no maker. Ben's asthma names Ben's note, the matcher's Same and Sally's link; the cough Sally said names her link and how she stands to Ben, mother; the fever names Ben's refusal and Sally's agreement, which her withdrawal takes nothing from; the clinic said its asthma through its document, and a document's author that is a blank node, Harbour Hospital or Riverside Trust, is named by its label alone." ;
+  mf:action [ qt:query <../../../queries/questions/pod/Every%20record,%20who%20said%20it%20and%20how%20it%20arrived.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <every-record.tsv> .
 
 <#who-said-what-by-maker> a mf:QueryEvaluationTest ;
   mf:name "who-said-what-by-maker" ;

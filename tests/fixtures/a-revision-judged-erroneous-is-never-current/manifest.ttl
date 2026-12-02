@@ -10,7 +10,15 @@
     <#the-current-revision>
     <#why-it-is-in-no-view>
     <#the-revisions-judged-erroneous>
+    <#every-record>
   ) .
+
+<#every-record> a mf:QueryEvaluationTest ;
+  mf:name "every-record" ;
+  rdfs:comment "Both allergies have a row: the one with no current revision, which no view shows, with no entry, label or maker, and the other with its entry and two versions; neither names a maker, and neither is named by a judgment, since each Erroneous names a revision." ;
+  mf:action [ qt:query <../../../queries/questions/pod/Every%20record,%20who%20said%20it%20and%20how%20it%20arrived.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <every-record.tsv> .
 
 <#the-current-revision> a mf:QueryEvaluationTest ;
   mf:name "the-current-revision" ;
