@@ -12,7 +12,7 @@
 
 <#what-a-person-made-or-agreed-to> a mf:QueryEvaluationTest ;
   mf:name "what-a-person-made-or-agreed-to" ;
-  rdfs:comment "The cough is listed as made by Sally once for each withdrawal, in time order: first by Sally, whose IRI and label are given, then by the withdrawer with no IRI, whose label is given as the withdrawer. The asthma, never withdrawn, has none." ;
+  rdfs:comment "The cough is listed as made by Sally once for each withdrawal, in time order: first by Sally, whose IRI and label are given, then by the withdrawer with no IRI, whose label is given as the withdrawer. At one later time, Sally and two withdrawers with no IRI follow in the order of what withdrawnBy holds (an IRI before a label, labels alphabetically), not of the order they were written. The asthma, never withdrawn, has none." ;
   mf:action [ qt:query <../../../queries/questions/entry/What%20a%20person%20made%20or%20agreed%20to.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <what-a-person-made-or-agreed-to.tsv> .
