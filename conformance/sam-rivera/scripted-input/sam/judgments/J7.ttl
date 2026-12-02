@@ -1,0 +1,17 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:bdfa92c6-a969-44f3-8507-651a16671fef> a prov:Activity ;
+    prov:invalidated <urn:uuid:4734183c-7f56-812c-991c-54cae433de84> ;
+    dct:description "it was his hay fever"@en ;
+    prov:wasAssociatedWith <urn:uuid:b824a555-ef60-849f-abb6-2df1a0b018ba> ;
+    prov:qualifiedAssociation [
+        prov:agent <urn:uuid:b824a555-ef60-849f-abb6-2df1a0b018ba> ;
+        prov:hadRole cascade:RelatedPersonRole ] ;
+    prov:startedAtTime "2026-03-25T18:00:00Z"^^xsd:dateTime .
+
+<urn:uuid:b824a555-ef60-849f-abb6-2df1a0b018ba> a prov:Person .

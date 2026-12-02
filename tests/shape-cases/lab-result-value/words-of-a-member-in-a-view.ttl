@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+
+:entry a cascade:Observation ;
+    cascade:entryMember :limp ;
+    cascade:leadMember :limp ;
+    cascade:testName "Limp" ;
+    cascade:resultValueText "Sam limped after practice" ;
+    cascade:memberCurrentValues :limpsValues .
+
+:limpsValues cascade:valuesOfMember :limp ;
+    cascade:testName "Limp" ;
+    cascade:resultValueText "Sam limped after practice" .

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<HealthData locale="en_US">
+ <ExportDate value="2026-03-02 19:00:02 +0000"/>
+ <ClinicalRecord type="HKClinicalTypeIdentifierConditionRecord" identifier="pr-30214" sourceName="Larkspur Valley Health" sourceURL="https://EHR.Larkspur.example/fhir/R4/Condition/pr-30214" fhirVersion="4.0.1" receivedDate="2026-03-02 18:58:00 +0000" resourceFilePath="/clinical-records/Condition-pr-30214.json"/>
+ <ClinicalRecord type="HKClinicalTypeIdentifierMedicationRecord" identifier="rx-60431" sourceName="Larkspur Valley Health" sourceURL="https://EHR.Larkspur.example/fhir/R4/MedicationRequest/rx-60431" fhirVersion="4.0.1" receivedDate="2026-03-02 18:58:00 +0000" resourceFilePath="/clinical-records/MedicationRequest-rx-60431.json"/>
+</HealthData>

@@ -1,0 +1,4 @@
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pim: <http://www.w3.org/ns/pim/space#> .
+
+<urn:uuid:86a36fcd-0c82-4657-8ad6-aeeac406a7f3> foaf:name "Sam" ; pim:storage <https://pod.sam-rivera.example/> .

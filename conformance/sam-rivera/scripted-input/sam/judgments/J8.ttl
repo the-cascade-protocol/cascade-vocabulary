@@ -1,0 +1,18 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:b222310c-3b88-4493-8721-956844358367> a cascade:Judgment ;
+    cascade:verdict cascade:IsAboutLink ;
+    prov:hadMember <urn:uuid:6108851c-2eec-825a-a303-21d3c1f83652> , <urn:uuid:33550475-4ed6-8169-87d5-6b15a7cacd2d> ;
+    cascade:fromMember <urn:uuid:6108851c-2eec-825a-a303-21d3c1f83652> ;
+    prov:wasAttributedTo <urn:uuid:fbd9f93d-d5f3-8394-8518-f7df39721962> ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [
+        prov:agent <urn:uuid:fbd9f93d-d5f3-8394-8518-f7df39721962> ;
+        prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:generatedAtTime "2026-03-26T20:00:00Z"^^xsd:dateTime .
+
+<urn:uuid:fbd9f93d-d5f3-8394-8518-f7df39721962> a prov:Person .

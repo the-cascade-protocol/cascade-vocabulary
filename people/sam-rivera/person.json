@@ -1,0 +1,12 @@
+{
+  "id": "sam-rivera",
+  "name": { "family": "Rivera", "given": ["Sam"] },
+  "birthDate": "2014-09-12",
+  "gender": "male",
+  "subject": {
+    "iri": "urn:uuid:86a36fcd-0c82-4657-8ad6-aeeac406a7f3",
+    "name": "Sam",
+    "storage": "https://pod.sam-rivera.example/"
+  },
+  "kit": "conformance/sam-rivera"
+}

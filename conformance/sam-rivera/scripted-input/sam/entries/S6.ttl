@@ -1,0 +1,16 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:3c646a6e-da77-4bf1-b7b4-57ae4e557d3b> a prov:Activity ;
+  rdfs:label "entered by Alex for Rosa in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:b824a555-ef60-849f-abb6-2df1a0b018ba> ;
+                              prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ;
+                              cascade:basis cascade:SawItHappen ] .
+
+<urn:cascade:output-0> a cascade:ProblemOrDiagnosis .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:conditionCategory "health-concern" ;
+  cascade:conditionName "Wheezing" ;
+  cascade:narrativeText "I saw Sam wheezing in my garden" ;
+  cascade:patient <urn:uuid:86a36fcd-0c82-4657-8ad6-aeeac406a7f3> .
