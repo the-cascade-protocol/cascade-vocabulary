@@ -1833,7 +1833,17 @@ cascade:RevisionShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:message "A revision names at most one source, the document its arrival came from."@en ;
         sh:severity sh:Violation
-    ] .
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A revision's record is the record its version is a version of: {?record} is not."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?record WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#revisionOf> ?record ;
+        <https://ns.cascadeprotocol.org/cascade#version> ?version .
+  FILTER EXISTS { ?version <http://www.w3.org/ns/prov#specializationOf> ?any }
+  FILTER NOT EXISTS { ?version <http://www.w3.org/ns/prov#specializationOf> ?record }
+}""" ] .
 
 cascade:CurrentRevisionShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:currentRevision ;

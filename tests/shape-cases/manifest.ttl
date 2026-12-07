@@ -132,6 +132,11 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:RevisionShape ; sh:resultPath cascade:version ] ] .
 
+<#revision/of-another-record-than-its-versions> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/of-another-record-than-its-versions.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RevisionShape ] ] .
+
 <#revision/arrival-time-a-date> a sht:Validate ;
   mf:action [ sht:dataGraph <revision/arrival-time-a-date.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
