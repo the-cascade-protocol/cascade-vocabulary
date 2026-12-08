@@ -1,4 +1,4 @@
-# An import is one run of the Bridge over one download, or one session of the person entering things. Rows come in the
+# An import is one run of the adapters over one download, or one session of the person entering things. Rows come in the
 # order the imports started: every revision it added, the record it revised, and the version it carries. Arrived as says
 # whether the revision began its record ("a new record", it follows no earlier revision) or came after one ("a new
 # version"); Entry is the entry that record is shown in now, unbound when no entry shows it.

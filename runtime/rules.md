@@ -15,7 +15,7 @@ first) is replayed into a new pod and its `Then` steps read the result; examples
 share the replay of them, since a step's writes depend only on the steps before it and its input.
 
 It reports in EARL as
-[`engine/executing.md`](https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/engine/executing.md) describes, with
+[`compatibility.md`](https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/compatibility.md#the-report) describes, with
 the runtime as `earl:subject`: one assertion per example, and one per check 2 to 5 of each kit as
 [`the-kit.feature`](the-kit.feature) names them. An example's test is the feature file's IRI followed by `#` and the
 example's name in lower case, each run of other characters than letters and digits made one hyphen; two examples

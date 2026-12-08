@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-document-holds-two-fields-its-adapter-did-not-carry" ;
-  rdfs:comment "An allergy document, pulled on 2 January 2026 and converted by fhir-r4 0.1.0, kept with two rows the Bridge returned: its onsetString once, and the authorString of its reaction's notes twice." ;
+  rdfs:comment "An allergy document, pulled on 2 January 2026 and converted by fhir-r4 0.1.0, kept with two rows the adapter returned: its onsetString once, and the authorString of its reaction's notes twice." ;
   mf:entries (
     <#what-each-document-holds-that-was-not-carried>
   ) .

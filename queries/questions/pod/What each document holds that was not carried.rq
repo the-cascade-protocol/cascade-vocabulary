@@ -1,8 +1,8 @@
-# What each kept document held that its adapter did not carry, as the Bridge counted it at import: one row for each place,
+# What each kept document held that its adapter did not carry, as the adapter counted it at import: one row for each place,
 # with how many nodes stand there and the address of the first, and the document, where it was retrieved from, the import
 # that brought it by its label, when it was imported and by which adapter. Rows come by document, then the place counted most
-# first. The document is kept whole, so each place is still in it at that address. A document imported before the Bridge
-# counted, or by an adapter that lists nothing it carries, has no row: no row does not say that everything came across.
+# first. The document is kept whole, so each place is still in it at that address. A document imported before adapters
+# counted has no row: no row does not say that everything came across.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX pav: <http://purl.org/pav/>

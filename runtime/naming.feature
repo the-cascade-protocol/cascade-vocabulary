@@ -10,8 +10,8 @@ Feature: Naming
   exports that change them. Ben enters a peanut allergy and an asthma by hand. Cleo claims her hospital profile with
   an About, imports five allergies, enters ten more by hand, and judges some herself.
 
-  Rule: N1. A record from a document keeps the name the Bridge gave it
-    The Bridge names
+  Rule: N1. A record from a document keeps the name its adapter gave it
+    An adapter names
     each record by its rule, cascade:RecordFromServerNamingRule, cascade:RecordFromDocumentNamingRule,
     cascade:RecordFromCcdaNamingRule, cascade:RecordFromCcdaWithoutIdNamingRule or cascade:ContainedRecordNamingRule,
     as tests/vectors/naming/ shows.
@@ -39,8 +39,7 @@ Feature: Naming
         | condition "Asthma" | cascade:EnteredRecordNamingRule, urn:uuid:ee6c4455-4446-4a5a-b28b-dedf744f4c01, 1 | urn:uuid:58858af9-286c-8630-9711-c04ea178bf2e |
 
   Rule: N3. A version is named from its content
-    cascade:VersionNamingRule, the Bridge's VersioningTest in
-    https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/vocab/bridge.ttl. An entry's versions are named by the
+    cascade:VersionNamingRule, as tests/vectors/naming/ shows. An entry's versions are named by the
     same rule, with a reference to a draft record replaced by that record's name.
 
     Example: an entry's versions are named from their content, a draft's reference replaced by its record's name
@@ -180,22 +179,21 @@ Feature: Naming
         | random | informedBy                                      | runtime     |
         | true   | <urn:uuid:4c555575-696f-4a0a-b4fa-228549fb872f> | the runtime |
 
-  Rule: N8. What a runtime gives the Bridge
+  Rule: N8. What a runtime gives an adapter
     - The adapter: <repository>/tree/<commit>/, at the commit the run reads, of the adapter the document is offered to.
       A document is offered, one adapter at a time, to the adapters cascade-runtime.json names whose
-      bridge:sourceMediaType is the media type its importer gives it, in that order: each is asked whether it accepts
+      media type is the one its importer gives it, in that order: each is asked whether it accepts
       the document, and the first whose answer is yes converts it. A no passes it to the next; a document failure
       refuses the step (A14).
-    - The vocabulary: the same form, for the repository the adapter's bridge:cascadeVocabularyRepository
-      names, at the commit the run reads.
-    - A document: its N5 name, which is the name the Bridge itself gives it.
+    - The vocabulary: the same form, for the vocabulary cascade-runtime.json names, at the commit the run reads.
+    - A document: its N5 name, which is the name the adapter itself gives it.
     - Its facts: the document's IRI followed by #facts.
 
     A checkout used as it is on disk is named by the commit it is at. Each IRI ends in a slash, so every file's path
     resolves against it.
 
-    No example shows this rule, because what the Bridge is given never reaches the pod. engine/library.md in
-    cascade-bridge-spec and the runtime's Bridge interface use it, and their own tests check it.
+    No example shows this rule, because what an adapter is given never reaches the pod. A runtime's adapter
+    interface uses it, and its own tests check it.
 
   Rule: N9. A file's name comes from the name of what it holds
     For a urn:uuid: name, the UUID; for an ni:///sha-256; name, the hash in lowercase hex. An RDF file adds .ttl; a stored
