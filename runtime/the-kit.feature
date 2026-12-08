@@ -9,8 +9,8 @@ Feature: The conformance kit
     fail for its own reason. A runtime
     runs them on its one SPARQL engine; whether two engines agree is the vocabulary's own check, made over the fixtures
     of its queries.
-  - scripted-input/alex/ holds what the steps name. A kit saves no Bridge output: the runtime converts its downloads
-    with the Bridge and the adapters it is configured with, as a person's import does. The facts the importer gives the Bridge are not input: the importer writes them from export.xml.
+  - scripted-input/alex/ holds what the steps name. A kit saves no adapter's output: the runtime converts its downloads
+    with the adapters it is configured with, as a person's import does. The facts the importer gives an adapter are not input: the importer writes them from export.xml.
   - expected/ holds handles.json, the scenario's name inputs for each record and profile it gives a handle, and
     nothing else.
 

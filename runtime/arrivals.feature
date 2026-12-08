@@ -158,8 +158,8 @@ Feature: Arrivals
     Kept is its bytes under attachments/, and its description, whether it wrote a revision, repeated a state the pod
     holds, reported an older state (A18), raised findings or brought no record at all (a lone Patient). A document
     whose bytes the pod already keeps is not brought again (A1).
-    Its description also keeps each row the Bridge returned of what it held that its adapter does not carry, as a
-    cascade:SourcePlaceNotCarried annotation, and none where the Bridge returned none. A row's target selects the first
+    Its description also keeps each row its adapter returned of what it held that the adapter does not carry, as a
+    cascade:SourcePlaceNotCarried annotation, and none where the adapter returned none. A row's target selects the first
     node at its place in the form N4 gives an arrival's selector.
 
     Example: a document that wrote no revision is kept, and the import that brought it is written
@@ -189,7 +189,7 @@ Feature: Arrivals
 
   Rule: A11. An import that kept any document writes its description once
     That description is that it is a cascade:DocumentImport and a prov:Activity; the label, the start and the
-    association the Bridge gave; the runtime that performed the import (N7); and prov:used for each kept document. The
+    association the adapter gave; the runtime that performed the import (N7); and prov:used for each kept document. The
     import's snapshot (N14) is in its file.
     An import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing, not
     even itself.
@@ -467,8 +467,7 @@ Feature: Arrivals
     Health export whose export.xml it cannot read, a downloaded file that is not well-formed or a pull whose pull.json
     names no FHIR base; a connect whose connect.json names no FHIR base that can be normalised or no client id, whose
     capability.json is no CapabilityStatement, or whose smart-configuration.json is no JSON object; a document no
-    adapter of its media type accepts, as a CDA that is not a C-CDA, or one the Bridge fails on (a
-    bridge:documentFailure); a graph holding a statement about no record, version, arrival, document or import; a
+    adapter of its media type accepts, as a CDA that is not a C-CDA, or one its adapter fails on; a graph holding a statement about no record, version, arrival, document or import; a
     record or draft of a type the pod files nowhere; one import's documents disagreeing on the import's description; an
     entry holding other than one activity; an entry whose activity states a property by which the layout files an
     activity elsewhere than an entry's; and an entry whose draft names a record the pod holds as another kind than it

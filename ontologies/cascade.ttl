@@ -3161,7 +3161,7 @@ cascade:fileAddedToSet a owl:DatatypeProperty ;
 
 cascade:DocumentImport a owl:Class ;
     rdfs:label "document import"@en ;
-    rdfs:comment "An act: one run of the Bridge over the documents of one export, download or pull, filing the records they bring; prov:used each document it kept."@en ;
+    rdfs:comment "An act: one run of the adapters over the documents of one export, download or pull, filing the records they bring; prov:used each document it kept."@en ;
     rdfs:subClassOf prov:Activity .
 
 cascade:HandEntrySession a owl:Class ;
@@ -3409,7 +3409,7 @@ cascade:BridgeFindingKinds a skos:ConceptScheme ;
 cascade:SourcePlaceNotCarried a skos:Concept ;
     skos:inScheme cascade:BridgeFindingKinds ;
     skos:prefLabel "a place in the document its adapter does not carry"@en ;
-    skos:definition "A place in a document where the Bridge, at import, found nodes that match no line of the adapter's list of carried fields, so what they hold became no part of any record. The document itself is kept whole, so what is there is still in it at that address: not translated, not lost."@en .
+    skos:definition "A place in a document where the adapter, at import, found values that none of its rows carries, so what they hold became no part of any record. The document itself is kept whole, so what is there is still in it at that address: not translated, not lost."@en .
 
 cascade:placeInSourceSchema a owl:DatatypeProperty ;
     rdfs:label "place in source schema"@en ;
