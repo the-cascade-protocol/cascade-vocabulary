@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "two-documents-hold-a-field-not-carried-at-one-place" ;
-  rdfs:comment "One export brought two allergy documents, and the Bridge returned a row at Annotation/authorString for each: once in the first, three times in the second." ;
+  rdfs:comment "One export brought two allergy documents, and the adapter returned a row at Annotation/authorString for each: once in the first, three times in the second." ;
   mf:entries (
     <#what-each-document-holds-that-was-not-carried>
   ) .

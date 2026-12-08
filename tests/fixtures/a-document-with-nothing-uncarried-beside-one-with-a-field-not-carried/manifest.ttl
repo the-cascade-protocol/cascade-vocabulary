@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-document-with-nothing-uncarried-beside-one-with-a-field-not-carried" ;
-  rdfs:comment "One export brought two allergy documents and states where neither was retrieved from: the Bridge returned one row for the peanut's, its recorder, and none for the latex's." ;
+  rdfs:comment "One export brought two allergy documents and states where neither was retrieved from: the adapter returned one row for the peanut's, its recorder, and none for the latex's." ;
   mf:entries (
     <#what-each-document-holds-that-was-not-carried>
   ) .
