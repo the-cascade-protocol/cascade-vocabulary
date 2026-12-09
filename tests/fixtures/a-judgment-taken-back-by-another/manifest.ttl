@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-judgment-taken-back-by-another" ;
-  rdfs:comment "Ana's Same over two allergies, which Ben withdraws; Ana's Erroneous, which she withdraws herself; and a model's Erroneous, which Ana withdraws." ;
+  rdfs:comment "Ana's Same over two allergies, which Ben withdraws; Ana's Erroneous, which she withdraws herself; and a model's Erroneous, which Ana withdraws; and Ana's Different, which she withdraws with Ben as its recorder." ;
   mf:entries (
     <#review>
   ) .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists Ana's Same, withdrawn by Ben, with each record it named (N10); not her own withdrawal, nor the model's judgment, which was no person's." ;
+  rdfs:comment "GET /review lists Ana's Same, withdrawn by Ben, with each record it named (N10); not her own withdrawal, nor the model's judgment, which was no person's, nor her Different, which Ben only wrote down." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

@@ -2,10 +2,14 @@
 # with the rule that lists it, are those of runtime/steps.md's "the review lists" step:
 #   clock-behind (A19): an act's revisions showed the writer's clock behind; it names the revision, until a person
 #     acknowledges that warning on the act that wrote it, or discounts its clock.
-#   source-went-back (A18): an import's source reported older states; it names each record that went back, until a person
-#     acknowledges that warning on it.
-#   withdrawn-by-another, replaced-by-another (N10): a person's judgment another agent invalidated, or that a judgment of
-#     another maker no act retracted replaces (dct:replaces); it names what the judgment was about.
+#   source-went-back (A18, C7): an import's source reported older states; it names each record that went back, until a
+#     person files a Before between its older revision and one the finding says it contradicts, or one person's
+#     acknowledgement of that warning names the record, the document of its older state and the document of every
+#     state of it the finding contradicts. Two people's acknowledgements each naming some of those do not add up.
+#   withdrawn-by-another, replaced-by-another (N10): a person's judgment invalidated by an act whose author, the agent of
+#     its association in the part of a patient or a related person, is another, or that a judgment of another maker no
+#     act retracted replaces (dct:replaces); it names what the judgment was about. The recorder of the act and a model
+#     that proposed it are not its author.
 #   changed-since-judged (N16): a counting Same a member of which changed since it was made: a person's, once a member's
 #     current revision came from a document the Same does not name; a machine's, once a member's current version is not
 #     one it was made from, unless a person's counting Same over all its members names a document of that revision. It
@@ -13,8 +17,9 @@
 #   profile-unanswered, profile-held-back (M2a): a profile a record's current version names that no counting About or
 #     NotAbout answers; and one a counting NotAbout denies while a person's counting About for the same subject claims
 #     it, unless that person's own NotAbout came after. It names the profile.
-#   no-longer-joined (M19): two records a matcher Same that no longer counts joined, now in two entries, not judged
-#     different and not acknowledged as no longer reached, with the least such Same; it names both.
+#   no-longer-joined (M19, O1): two records a lapsed matcher Same joined (queries/derivations/lapsed-sames.rq), now in
+#     two entries, not judged different and not acknowledged as no longer reached, with the least such Same; it names
+#     both. A Same a release retracted has not lapsed (N15), so its pair is not offered back.
 #   possibly-same-medication (M16): two medications in two entries whose current versions share an RxNorm code or an NDC,
 #     not judged different and not listed as no longer joined; it names both, the lesser first as what it is about.
 #   different-result-values, different-result-units (M21): a finding of two results at one instant, while both are at the
@@ -25,13 +30,17 @@
 #     names each member.
 #   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
 #     other Sames still join in one entry, with the least of the counting Differents that name both.
-# An entry is named as cascade:inEntry names it (queries/reads/entry.rq). Four kinds the runtime lists are not written
-# here, each clearer as its rule than as a query, and each tested against its fixtures by the runtime: dates-cannot-tell
-# (M14), two conditions of one code in two entries whose dates, each read as the days its precision covers, cannot tell
-# whether they are one; and three from the ladder that picks a record's current revision (runtime/currency.feature):
-# befores-form-a-cycle (C4), each person's Before that the record's other Befores order the other way, naming the
-# record, and observed-later and no-basis (C5, C7), a pick among states at other versions that the source's change time
-# and ancestry left, naming the revision shown and then each candidate at another version.
+#   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, whose dates cannot
+#     tell whether they are one: either has no onset, or one has no end it can read and began on or before the other's
+#     end, each date read as the days its precision covers, as R8 reads it. It names both, the lesser first as what it
+#     is about.
+#   befores-form-a-cycle (C4): a person's counting Before of two revisions of one record that the record's other Befores
+#     order the other way, neither revision judged erroneous; it names the record.
+#   observed-later, no-basis (C5, C7): a record whose current revision was picked from candidates at other versions that
+#     the source's change time and ancestry left, by the observation time, or by the least IRI where a candidate at
+#     another version was observed at the same instant or either carries a ClockDiscounted. It names the revision shown
+#     and each such candidate.
+# An entry is named as cascade:inEntry names it (queries/reads/entry.rq).
 # A finding is a cascade:FindingForReview whose oa:hasBody says what was found and whose oa:hasTarget is what it is
 # about. A person's answer counts when the lens counts it (queries/lenses/everyday.rq): it is attributed to a person,
 # and no act invalidated it.
@@ -42,6 +51,7 @@ PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 SELECT ?kind ?about ?named
 WHERE {
@@ -56,10 +66,21 @@ WHERE {
     }
   } UNION {
     BIND ("source-went-back" AS ?kind)
-    ?about oa:hasBody cascade:SourceReportedOlderStates ; oa:hasTarget [ cascade:revisionOf ?named ] .
+    ?about oa:hasBody cascade:SourceReportedOlderStates ; oa:hasTarget ?older .
+    ?older cascade:revisionOf ?named .
+    FILTER NOT EXISTS {
+      ?about cascade:contradictedEarlierRevision ?contradicted .
+      ?older cascade:judgedBefore|^cascade:judgedBefore ?contradicted .
+    }
     FILTER NOT EXISTS {
       ?answer cascade:countsUnderLens true ; prov:hadMember ?named ; prov:wasAttributedTo [ a prov:Person ] ;
               cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:SourceReportedOlderStates .
+      ?older prov:wasDerivedFrom ?olderDocument . ?answer prov:hadMember ?olderDocument .
+      FILTER NOT EXISTS {
+        ?about cascade:contradictedEarlierRevision ?contradicted .
+        ?contradicted cascade:revisionOf ?named ; prov:wasDerivedFrom ?contradictedDocument .
+        FILTER NOT EXISTS { ?answer prov:hadMember ?contradictedDocument }
+      }
     }
   } UNION {
     BIND ("withdrawn-by-another" AS ?kind)
@@ -67,8 +88,8 @@ WHERE {
     ?maker a prov:Person .
     FILTER EXISTS {
       ?withdrawal prov:invalidated ?about .
-      { ?withdrawal prov:wasAssociatedWith ?by } UNION { ?withdrawal prov:qualifiedAssociation [ prov:agent ?by ] }
-      FILTER (?by != ?maker)
+      ?withdrawal prov:qualifiedAssociation [ prov:agent ?by ; prov:hadRole ?part ] .
+      FILTER (?part IN (cascade:PatientRole, cascade:RelatedPersonRole) && ?by != ?maker)
     }
   } UNION {
     BIND ("replaced-by-another" AS ?kind)
@@ -154,11 +175,8 @@ WHERE {
     BIND ("no-longer-joined" AS ?kind)
     { SELECT ?one ?other (IRI(MIN(STR(?lapsed))) AS ?about)
       WHERE {
-        ?lapsed prov:wasAttributedTo cascade:CascadeMatcher ; cascade:verdict cascade:Same ; prov:hadMember ?one , ?other .
+        ?lapsed cascade:lapsed true ; prov:hadMember ?one , ?other .
         FILTER (STR(?one) < STR(?other))
-        FILTER NOT EXISTS { ?lapsed cascade:countsUnderLens true }
-        FILTER NOT EXISTS { ?undoing prov:invalidated ?lapsed }
-        FILTER NOT EXISTS { ?replacing dct:replaces ?lapsed FILTER NOT EXISTS { ?undone prov:invalidated ?replacing } }
         ?one cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
         FILTER (?oneEntry != ?otherEntry)
         FILTER NOT EXISTS { ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?one , ?other }
@@ -185,10 +203,7 @@ WHERE {
         FILTER (?oneEntry != ?otherEntry)
         FILTER NOT EXISTS { ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?about , ?other }
         FILTER NOT EXISTS {
-          ?lapsed prov:wasAttributedTo cascade:CascadeMatcher ; cascade:verdict cascade:Same ; prov:hadMember ?about , ?other .
-          FILTER NOT EXISTS { ?lapsed cascade:countsUnderLens true }
-          FILTER NOT EXISTS { ?undoing prov:invalidated ?lapsed }
-          FILTER NOT EXISTS { ?replacing dct:replaces ?lapsed FILTER NOT EXISTS { ?undone prov:invalidated ?replacing } }
+          ?lapsed cascade:lapsed true ; prov:hadMember ?about , ?other .
           FILTER NOT EXISTS {
             ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
                           cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember ?about , ?other .
@@ -232,5 +247,84 @@ WHERE {
     BIND ("joined-on-one-day" AS ?kind)
     ?about cascade:countsUnderLens true ; cascade:verdict cascade:Same ; cascade:justification cascade:SameResultOnOneDay ;
            prov:hadMember ?named .
+  } UNION {
+    BIND ("dates-cannot-tell" AS ?kind)
+    { SELECT ?about ?other
+      WHERE {
+        { SELECT ?record ?code ?entry ?from ?to ?open
+          WHERE {
+            ?record cascade:recordKind "Condition" ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+            ?version cascade:conditionCode ?code .
+            OPTIONAL { ?version cascade:onsetDate ?onset }
+            OPTIONAL { ?version cascade:abatementDate ?end }
+            OPTIONAL { ?version cascade:clinicalStatus ?status }
+            BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-01-01"),
+                     IF(DATATYPE(?onset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?onset), 1, 7), "-01"), SUBSTR(STR(?onset), 1, 10))) AS ?from)
+            BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-12-31"),
+                     IF(DATATYPE(?onset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?onset), 1, 7), "-31"), SUBSTR(STR(?onset), 1, 10))) AS ?onsetTo)
+            BIND (IF(BOUND(?end) && isLiteral(?end) && DATATYPE(?end) IN (xsd:date, xsd:dateTime), SUBSTR(STR(?end), 1, 10),
+                     IF(BOUND(?end) && isLiteral(?end) && DATATYPE(?end) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?end), 1, 7), "-31"),
+                        IF(BOUND(?end) && isLiteral(?end) && DATATYPE(?end) = xsd:gYear, CONCAT(SUBSTR(STR(?end), 1, 4), "-12-31"), ""))) AS ?endTo)
+            BIND (COALESCE(?status, "") IN ("active", "recurrence", "relapse") AS ?keepsGoing)
+            BIND (?endTo != "" && ?endTo >= ?from AS ?ends)
+            BIND (IF(?ends, ?endTo, IF(?keepsGoing, "9999-12-31", ?onsetTo)) AS ?to)
+            BIND (!?ends && !?keepsGoing AS ?open)
+          } }
+        { SELECT (?record AS ?other) ?code (?entry AS ?otherEntry) (?from AS ?otherFrom) (?to AS ?otherTo) (?open AS ?otherOpen)
+          WHERE {
+            ?record cascade:recordKind "Condition" ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+            ?version cascade:conditionCode ?code .
+            OPTIONAL { ?version cascade:onsetDate ?onset }
+            OPTIONAL { ?version cascade:abatementDate ?end }
+            OPTIONAL { ?version cascade:clinicalStatus ?status }
+            BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-01-01"),
+                     IF(DATATYPE(?onset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?onset), 1, 7), "-01"), SUBSTR(STR(?onset), 1, 10))) AS ?from)
+            BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-12-31"),
+                     IF(DATATYPE(?onset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?onset), 1, 7), "-31"), SUBSTR(STR(?onset), 1, 10))) AS ?onsetTo)
+            BIND (IF(BOUND(?end) && isLiteral(?end) && DATATYPE(?end) IN (xsd:date, xsd:dateTime), SUBSTR(STR(?end), 1, 10),
+                     IF(BOUND(?end) && isLiteral(?end) && DATATYPE(?end) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?end), 1, 7), "-31"),
+                        IF(BOUND(?end) && isLiteral(?end) && DATATYPE(?end) = xsd:gYear, CONCAT(SUBSTR(STR(?end), 1, 4), "-12-31"), ""))) AS ?endTo)
+            BIND (COALESCE(?status, "") IN ("active", "recurrence", "relapse") AS ?keepsGoing)
+            BIND (?endTo != "" && ?endTo >= ?from AS ?ends)
+            BIND (IF(?ends, ?endTo, IF(?keepsGoing, "9999-12-31", ?onsetTo)) AS ?to)
+            BIND (!?ends && !?keepsGoing AS ?open)
+          } }
+        BIND (?record AS ?about)
+        FILTER (STR(?about) < STR(?other) && ?entry != ?otherEntry)
+        FILTER (!BOUND(?from) || !BOUND(?otherFrom) || (?open && ?from <= ?otherTo) || (?otherOpen && ?otherFrom <= ?to))
+        FILTER NOT EXISTS { ?about cascade:currentlyDifferent ?other }
+      }
+      GROUP BY ?about ?other }
+    FILTER (BOUND(?about))
+    VALUES ?side { 1 2 }
+    BIND (IF(?side = 1, ?about, ?other) AS ?named)
+  } UNION {
+    BIND ("befores-form-a-cycle" AS ?kind)
+    ?about cascade:countsUnderLens true ; cascade:verdict cascade:Before ; cascade:earlierMember ?earlier ;
+           prov:hadMember ?later .
+    ?earlier cascade:revisionOf ?named . ?later cascade:revisionOf ?named .
+    FILTER (?earlier != ?later)
+    ?later cascade:judgedBeforeRevisionOfSameRecord+ ?earlier .
+    FILTER NOT EXISTS { ?earlier cascade:revisionJudgedErroneousBy [] }
+    FILTER NOT EXISTS { ?later cascade:revisionJudgedErroneousBy [] }
+  } UNION {
+    { { SELECT ?about (IF(SUM(?tied) > 0, "no-basis", "observed-later") AS ?kind)
+        WHERE {
+          ?about cascade:currentRevision ?shown ; cascade:currentRevisionCandidate ?other .
+          ?shown cascade:version ?version . ?other cascade:version ?otherVersion .
+          FILTER (?otherVersion != ?version)
+          FILTER NOT EXISTS { ?later cascade:laterInAncestryThan ?other }
+          OPTIONAL { ?shown cascade:observedAsOf ?seen }
+          OPTIONAL { ?other cascade:observedAsOf ?otherSeen }
+          OPTIONAL { ?shown cascade:observationTimeDiscountedBy ?discount }
+          OPTIONAL { ?other cascade:observationTimeDiscountedBy ?otherDiscount }
+          BIND (IF(BOUND(?discount) || BOUND(?otherDiscount) || COALESCE(?seen = ?otherSeen, !BOUND(?seen) && !BOUND(?otherSeen)),
+                   1, 0) AS ?tied)
+        }
+        GROUP BY ?about }
+      FILTER (BOUND(?about)) }
+    ?about cascade:currentRevision ?shown ; cascade:currentRevisionCandidate ?named .
+    ?shown cascade:version ?version . ?named cascade:version ?namedVersion .
+    FILTER (?named = ?shown || (?namedVersion != ?version && NOT EXISTS { ?later cascade:laterInAncestryThan ?named }))
   }
 }

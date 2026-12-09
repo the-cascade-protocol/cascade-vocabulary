@@ -9,6 +9,7 @@
   mf:entries (
     <#which-count>
     <#which-have-lapsed>
+    <#review>
   ) .
 
 <#which-count> a mf:QueryEvaluationTest ;
@@ -24,3 +25,10 @@
   mf:action [ qt:query <which-have-lapsed.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <which-have-lapsed.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the lapsed same code matcher judgment's pair, now in two entries, as no longer joined (M19, O1): the matcher judgment asserted again joins Sulfamethoxazole and Septra, and Bactrim stands alone. Not the pair of the matcher judgment a release retracted, which has not lapsed (N15), though its two records are in two entries too." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

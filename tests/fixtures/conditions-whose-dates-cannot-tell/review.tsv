@@ -1,0 +1,9 @@
+?kind	?about	?named
+"dates-cannot-tell"	<urn:x:dualA>	<urn:x:dualA>
+"dates-cannot-tell"	<urn:x:dualA>	<urn:x:dualB>
+"dates-cannot-tell"	<urn:x:noEndA>	<urn:x:noEndA>
+"dates-cannot-tell"	<urn:x:noEndA>	<urn:x:noEndB>
+"dates-cannot-tell"	<urn:x:noOnsetA>	<urn:x:noOnsetA>
+"dates-cannot-tell"	<urn:x:noOnsetA>	<urn:x:noOnsetB>
+"dates-cannot-tell"	<urn:x:snomedA>	<urn:x:snomedA>
+"dates-cannot-tell"	<urn:x:snomedA>	<urn:x:snomedB>
