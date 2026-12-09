@@ -25,7 +25,9 @@ is an IRI.
 
 **The dataset a `Then` reads** is the one each step has always been read against. Each file of the pod is a named
 graph, named by the pod's address plus its path. The lens's derived state is the graph `urn:cascade:derived:<lens>`,
-and the files built from that state, the views, the labels, the type index and `manifest.ttl`, are graphs too. The
+and the type index and `manifest.ttl` are graphs too. The pod holds no view and no label (A15): under the everyday lens
+the steps that read entries, an entry's fields, why a record is in no entry and the review read them from the
+runtime's derived state as its calls give them, and under another lens from the views worked out in memory. The
 pod's layout, [`pod-layout.ttl`](pod-layout.ttl) read with the pod's address as its base, is the graph
 `urn:cascade:pod-layout`. The default graph is the union of all of these. One more graph, `urn:cascade:steps`, outside
 the default graph, lists what each step wrote, up to the one read at: `<urn:cascade:step:NAME> prov:generated <file>`,
@@ -415,8 +417,8 @@ Whether the judgment has `cascade:lapsed true` under the lens.
 | members |
 |---|
 
-The entries of the view that hold any record the table names are exactly these, each with exactly those members
-(`cascade:entryMember`).
+The entries of the kind the view lists that hold any record the table names are exactly these, each with exactly those
+members.
 
 ### `the {view} view has no entry`
 
@@ -429,7 +431,20 @@ The view holds no entry.
 
 The entry holding the record has, for each field the table names, exactly these values; with `only`, it states nothing
 else but its members. The fields are `type`, `status`, `criticality`, `abatement date`, `status from` and
-`lead member`.
+`lead member`. A medication's status is its lifecycle class (L1), a dispense's its class by L2.
+
+### `the review lists:`, `the review lists nothing`, `the review lists no {name}`
+
+| needs | records |
+|---|---|
+
+What the pod's review lists, one line for each thing that waits on the person, with what it `needs` and the records
+or profiles it names, in words joined by `, `. With a table, the review holds exactly these lines of each `needs` the
+table names; `nothing`, no line at all; `no "<needs>"`, no line of that kind. The kinds are `clock-behind` (A19),
+`source-went-back` (A18), `withdrawn-by-another` and `replaced-by-another` (a person's judgment someone else took back),
+`changed-since-judged` (a Same whose member changed since it was made), `profile-unanswered` and `profile-held-back`
+(M2a), `no-longer-joined` (M19), `possibly-same-medication` (M16), and `different-result-values` and
+`different-result-units` (R16, R17).
 
 ### `{records} is/are in no view`
 

@@ -143,8 +143,8 @@ Feature: Priya Natarajan's pod
     Fernhill writes one id for Claritin and fluticasone, so each is named by its download and its place, and the adapter
     says the source broke its own definition. Claritin in the second download, FFC-MED-CLARITIN-2, is a record of its
     own. Neither Claritin states a start (P13), and a record with no start joins no other medication (M15), so under the
-    rule list's version 19 the matcher keeps the two apart, although they share a product code. "What needs review"
-    lists the pair as possibly the same medication (M16), and Priya joins it with a Same, J5, which outranks the matcher
+    rule list's version 19 the matcher keeps the two apart, although they share a product code. The review lists the
+    pair as possibly the same medication (M16), and Priya joins it with a Same, J5, which outranks the matcher
     (P15).
 
     Example: Claritin, under an id Fernhill repeats, is a new record in the second download
@@ -160,25 +160,24 @@ Feature: Priya Natarajan's pod
         | APP-MED-LORATADINE, FFC-MED-CLARITIN |
         | FFC-MED-CLARITIN-2                   |
 
-    Example: "What needs review" lists the two Claritin records as possibly the same medication
+    Example: the review lists the two Claritin records as possibly the same medication
       When the pod is read as it stood after "M8"
-      And the query "questions/entry/What needs review.rq" is asked
-      Then it answers:
-        | entry                         | entryLabel                                        | needs                          | finding | judgment | judgmentLabel | record           | recordLabel                                                | otherRecord        | otherRecordLabel                                           |
-        | the entry of FFC-MED-CLARITIN | "Medication entry · loratadine 10 MG Oral Tablet" | "possibly the same medication" |         |          |               | FFC-MED-CLARITIN | "Medication · Claritin 10 MG Oral Tablet · Fernhill Family Clinic · received 2025-05-20" | FFC-MED-CLARITIN-2 | "Medication · Claritin 10 MG Oral Tablet · Fernhill Family Clinic · received 2025-08-12" |
+      Then the review lists:
+        | needs                    | records                              |
+        | possibly-same-medication | FFC-MED-CLARITIN, FFC-MED-CLARITIN-2 |
 
   Rule: P11. A repeated id with its status changed is a new record, joined to the old one
     In the second Fernhill download fluticasone's status is completed, and, named by its download as P10 says,
     FFC-MED-FLUTICASONE-2 is a record of its own. Both state the same start, 2024-10-15, so their periods share that
     day, and the matcher joins it to FFC-MED-FLUTICASONE-1 by the same product code (M15, M16).
 
-    Example: fluticasone, completed in the second download, is a new record joined to the first in one entry, which it leads and shows completed
+    Example: fluticasone, completed in the second download, is a new record joined to the first in one entry, which it leads and shows stopped
       Then the medications view holds these entries:
         | members                                      |
         | FFC-MED-FLUTICASONE-1, FFC-MED-FLUTICASONE-2 |
       And the entry of FFC-MED-FLUTICASONE-2 shows:
         | field         | value                 |
-        | status        | completed             |
+        | status        | stopped               |
         | lead member   | FFC-MED-FLUTICASONE-2 |
 
   Rule: P12. A name read through an originalText reference
@@ -230,9 +229,8 @@ Feature: Priya Natarajan's pod
         | members                                                  |
         | APP-MED-LORATADINE, FFC-MED-CLARITIN, FFC-MED-CLARITIN-2 |
 
-    Example: with J5, "What needs review" lists the Claritin pair no more
-      When the query "questions/entry/What needs review.rq" is asked
-      Then it answers nothing
+    Example: with J5, the review lists the Claritin pair no more
+      Then the review lists no "possibly-same-medication"
 
     Example: her loratadine leads that entry, since she entered it
       Then the entry of APP-MED-LORATADINE shows:

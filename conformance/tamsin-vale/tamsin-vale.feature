@@ -33,14 +33,14 @@ Feature: Tamsin Vale's pod
     The second pull holds the same record with new content: completed, ended 2024-04-15. By A5 it is a revision after
     the first, and the entry shows the record as the second pull has it.
 
-    Example: the second pull, which has the metformin stopped, writes a second revision of it, and its entry now shows it completed
+    Example: the second pull, which has the metformin stopped, writes a second revision of it, and its entry now shows it stopped
       Then CN-MED-METFORMIN has these revisions:
         | arrived             | version | workflow status | after               |
         | 2024-02-01 at 09:05 | 1       | active          |                     |
         | 2025-02-01 at 09:05 | 2       | completed       | 2024-02-01 at 09:05 |
       And the entry of CN-MED-METFORMIN shows:
-        | field  | value     |
-        | status | completed |
+        | field  | value   |
+        | status | stopped |
 
   Rule: T3. A result pulled again unchanged writes nothing
     CN-A1C-1 to CN-A1C-3 are in both pulls, each with the same content. Each arrives again at the version its current

@@ -1059,9 +1059,9 @@ Feature: The matcher's procedure
         | kind | under | justification | members |
 
   Rule: M19. A person answers a finding of matcher judgments no longer reached over the records of its pairs, never by naming the finding
-    "What needs review" lists the finding as one line, its pairs: each pair of records of a matcher judgment it names
-    that are now in two entries and not judged different, with the matcher judgment of least IRI that names it; a lapsed
-    Same the finding names is listed with it and never alone, and one no finding names is listed alone (O1). The finding
+    The review lists each pair of records of a matcher judgment that no longer counts and that are now in two entries
+    and not judged different, as a line that needs `no-longer-joined`, with the matcher judgment of least IRI that names
+    it, whether or not a finding names it (O1). The finding
     is named by its triples and a matcher judgment by the versions it used, so a field rename or a rebuild works both
     out again under other names: an answer names what the finding is about, the records of each pair, never the finding.
     A person answers a pair with a Same or a Different over its records, which joins or parts it as any Same or
@@ -1080,26 +1080,23 @@ Feature: The matcher's procedure
       And the matcher runs on the records of that entry on 2026-09-02 at 09:05
       And the pod is opened with the tables "app-drug-products" on 2026-09-03 at 09:00
 
-    Example: the review page lists the finding as one line of the pairs it names that are now apart
+    Example: the review lists each pair the finding names that is now apart
       The product pair, which R11 joins again, is in one entry and not listed.
 
-      When the query "questions/entry/What needs review.rq" is asked
-      Then it answers:
-        | entry                                                     | entryLabel                                           | needs                                              | finding                                                     | judgment                                                                                                                    | judgmentLabel                                    | record                                       | recordLabel                                   | otherRecord                          | otherRecordLabel                      |
-        | the entry of medication RxNorm 29046 "Lisinopril tablets" | "Medication entry · Lisinopril tablets · 2024-06-01" | "no longer joined under a newer rule list version" | <ni:///sha-256;XD97L8aa6qyALK1msjIjSSZ9tfgEQiDvuC7WLeiPYrE> | the matcher's same medication code of medication RxNorm 29046 "Lisinopril" and medication RxNorm 29046 "Lisinopril tablets" | "Same · Cascade matcher · 02a10a91 · Lisinopril" | medication RxNorm 29046 "Lisinopril tablets" | "Medication · Lisinopril tablets · own entry" | medication RxNorm 29046 "Lisinopril" | "Medication · Lisinopril · own entry" |
+      Then the review lists:
+        | needs            | records                                                                            |
+        | no-longer-joined | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets" |
 
     Example: a person's Same over a pair's records joins it and takes it off the review page
       When Gus files the judgment "same-over-the-lisinopril-records-after-the-tables" on 2026-09-04 at 09:00
-      And the query "questions/entry/What needs review.rq" is asked
-      Then it answers nothing
+      Then the review lists no "no-longer-joined"
       And the medications view holds these entries:
         | members                                                                            |
         | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets" |
 
     Example: an acknowledgement of the kind naming a pair's records takes it off the review page and leaves it apart
       When Gus files the judgment "acknowledge-the-finding" on 2026-09-04 at 09:00
-      And the query "questions/entry/What needs review.rq" is asked
-      Then it answers nothing
+      Then the review lists no "no-longer-joined"
       And the medications view holds these entries:
         | members                                      |
         | medication RxNorm 29046 "Lisinopril"         |

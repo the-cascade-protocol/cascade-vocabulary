@@ -599,9 +599,8 @@ Feature: Naming
       Then that step is refused
       And "sync" wrote no file
 
-    Example: a person's retraction of a model's judgment is kept, and "What needs review" does not list it
+    Example: a person's retraction of a model's judgment is kept, and the review does not list it
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo files the judgment "model-about-r" on 2026-03-04 at 07:00
       When Cleo files the judgment "retract-model-about-r" on 2026-03-04 at 12:00
-      And the query "questions/judgment/What needs review.rq" is asked
-      Then it answers nothing
+      Then the review lists no "withdrawn-by-another"
