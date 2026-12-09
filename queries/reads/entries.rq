@@ -4,7 +4,7 @@
 # from a document (queries/derivations/lead-members.rq), and the entry is named by its lead's current version
 # (cascade:displayName, queries/derivations/records.rq). Its status is the one stated by the member status-sources.rq
 # picks: a verification status of refuted rules the record out and reads "refuted"; a medication's or a dispense's
-# status is the class rules L1 and L2 give what its source wrote (medication-lifecycles.rq,
+# status is its entry's cascade:statusLifecycle, the class rules L1 and L2 give (medication-lifecycles.rq,
 # medication-dispense-lifecycles.rq), as a word; any other kind's is its clinical, workflow or content status as written.
 # Its date is the cascade:displayDate of the member queries/derivations/date-sources.rq picks among those that state one,
 # ranked as C7 ranks the members an entry takes its dates from; an allergy, which has no display date, takes its onset
@@ -28,11 +28,8 @@ WHERE {
     OPTIONAL { ?stating cascade:clinicalStatus ?clinical }
     OPTIONAL { ?stating cascade:workflowStatus ?workflow }
     OPTIONAL { ?stating cascade:noteOrDocumentContentStatus ?content }
-    OPTIONAL { ?from cascade:currentVersionStatusLifecycle ?statedClass }
   }
-  # L1 and L2 class a medication or dispense that states no status too, as unknown: the lead's class stands then.
-  OPTIONAL { ?lead cascade:currentVersionStatusLifecycle ?leadClass }
-  BIND (COALESCE(?statedClass, ?leadClass) AS ?class)
+  OPTIONAL { ?entry cascade:statusLifecycle ?class }
   # cascade:MedicationEnteredInError reads "entered-in-error", cascade:MedicationDispenseInProgress "in-progress".
   BIND (LCASE(REPLACE(REPLACE(STRAFTER(STR(?class), "#Medication"), "^Dispense", ""), "([a-z])([A-Z])", "$1-$2"))
         AS ?classWord)

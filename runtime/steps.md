@@ -105,7 +105,7 @@ list's rows are `[] a cascade:RuleListRow`: no row shape and no N12 cover them.
 | `{steps}` | `that step\|"[^"]*"(?:(?:, \|, and \| and \|, or \| or )"[^"]*")*` | `"E15" and "M8"` | steps by name, joined by `,`, `and` or `or` |
 | `{record}`, `{records}` | `(?:[^:]\|:(?=\S))+` | `allergy RxNorm 1191 "Ecotrin"`, `H1-ALG-PCN`, `variant HGVS NM_000249.4:c.2042C>T` | records in words, below; several joined by `,` and `and`; a colon is part of the words when a non-space follows it, and the colon ending a step is not |
 | `{judgment}` | `(?:[^:]\|:(?=\S))+` | `J21`, `the matcher's same code of H2O-ALG-SULFA and H1-ALG-SULFA` | a judgment in words, below |
-| `{view}` | `allergies\|conditions\|immunizations\|procedures\|medications\|lab-results\|observations\|patient-profile\|variants\|variant-interpretations` | `allergies` | a view |
+| `{view}` | `allergies\|conditions\|immunizations\|procedures\|medications\|lab-results\|observations\|patient-profile\|variants\|variant-interpretations` | `allergies` | a kind of entry, below |
 | `{lens}` | `[a-z]+` | `export` | a lens under `queries/lenses/` |
 | `{count}` | `no file\|1 file\|\d+ files` | `no file`, `1 file`, `3 files` | how many files |
 | `{writer}` | `the first writer\|the second writer` | `the second writer` | a writer of the pod: the first, which created it, or the second |
@@ -113,21 +113,27 @@ list's rows are `[] a cascade:RuleListRow`: no row shape and no N12 cover them.
 A parameter matches the regular expression beside it, each `\|` written so in the table being an alternation. A time in
 a table is written the same way, with or without its `at`.
 
+A `{view}` names a kind of entry by its folder: `allergies` is the folder `records/allergies/` that
+[`pod-layout.ttl`](pod-layout.ttl) gives by `solid:instanceContainer`, and its entries are those of the records of the
+class it gives that folder by `solid:forClass`. `patient-profile` is the subject's: it has one entry, whose members
+are the profiles [`queries/reads/subject.rq`](../queries/reads/subject.rq) gives as counted, or no entry when it
+counts none.
+
 ### Things in words
 
 A record is named by what a person reads in it, never by its IRI, except where a naming rule's example shows the IRI:
 
 - **`<kind> <system> <code> "<name>"`**, as `allergy RxNorm 1191 "Ecotrin"`, with the code, the name or both: the
   record of that kind whose version gives them. The kinds are `allergy`, `condition`, `immunization`, `procedure`,
-  `medication`, `lab result`, `observation`, `note`, `variant` and `variant interpretation`; the systems `SNOMED` (an `http://snomed.info/id/` IRI, a condition's `cascade:conditionCode` or a procedure's `cascade:procedureCode`),
+  `medication`, `dispense`, `lab result`, `observation`, `note`, `variant` and `variant interpretation`; the systems `SNOMED` (an `http://snomed.info/id/` IRI, a condition's `cascade:conditionCode` or a procedure's `cascade:procedureCode`),
   `RxNorm` (an `https://ns.cascadeprotocol.org/codes/rxnorm/` IRI), `NDC` (an
   `https://ns.cascadeprotocol.org/codes/ndc11/` IRI, a medication's `cascade:ndcCode`), `ICD-10-CM` (an
   `https://ns.cascadeprotocol.org/codes/icd10cm/` IRI), `LOINC` (an `http://loinc.org/rdf/` IRI) and `CVX`
   (a `cascade:vaccineCode`), `HGVS` (a variant's `cascade:hgvsCodingDnaExpression`, the expression as written, as in
   `variant HGVS NM_000249.4:c.2042C>T`) and `ClinVar` (a variant's `cascade:clinvarVariationId`, the digits, as in
-  `variant ClinVar 90011`); the name is the version's allergen, condition, vaccine, procedure, drug or test name, a note's
+  `variant ClinVar 90011`); the name is the version's allergen, condition, vaccine, procedure, drug (of a medication or a dispense) or test name, a note's
   title, or a variant's HGVS expression. A `variant interpretation` has neither a code nor a name, so no step names one: a step
-  names the variant it interprets, and the interpretation is read by its place in the view. Each
+  names the variant it interprets, and the interpretation is read by its place in its entry. Each
   draft of an entry has a name of its own, so no record is named by its position.
 - **`… from <source>`**, where two imported records share code and name: `from codeine-1` is the record whose
   `cascade:sourceRecordId` the export gave as `codeine-1`. A variant has no such term, so it is never named so.
@@ -153,7 +159,7 @@ A judgment a person makes is named by its handle in a kit (`J21`) or by its file
 judgment is named `the matcher's <justification> of <records>`, the justification in words, as `same code and date`. A
 reference series is named by its `rdfs:label` in `references/` or any of the person's `tables/` folders, one series per label, and a version `<label> version <version>`, as `RxNorm product ingredients version 2`. A version of
 a record is `version N of <record>`, where the record's versions are numbered from 1 in the order its revisions first
-name them, and a document `the document of <record>`, the one its first revision is derived from, or `the document "<path>"`, the file at that path under the person's `downloads/`, named by N5. An entry of a view is
+name them, and a document `the document of <record>`, the one its first revision is derived from, or `the document "<path>"`, the file at that path under the person's `downloads/`, named by N5. An entry is
 `the entry of <record>`: the entry that holds the record under the lens read at (`cascade:inEntry`).
 Exactly one entry must hold it, or the example is in error.
 
@@ -244,7 +250,7 @@ The steps after this one are taken by that writer. It changes nothing.
 ### `{writer} receives the files of {writer} on {time}`
 
 The first writer named is given every file the second holds in a folder the layout gives by `solid:instanceContainer`,
-the views', the archives' and the requirements' folders aside, writes each it lacks, at its path or in an archive, and writes a sync if
+the archives' and the requirements' folders aside, writes each it lacks, at its path or in an archive, and writes a sync if
 `sync.feature` says it does. The steps after it are
 the receiving writer's.
 
@@ -417,12 +423,12 @@ Whether the judgment has `cascade:lapsed true` under the lens.
 | members |
 |---|
 
-The entries of the kind the view lists that hold any record the table names are exactly these, each with exactly those
+The entries of that kind that hold any record the table names are exactly these, each with exactly those
 members.
 
 ### `the {view} view has no entry`
 
-The view holds no entry.
+There is no entry of that kind.
 
 ### `the entry of {record} shows:`, `the entry of {record} shows only:`
 
@@ -432,6 +438,13 @@ The view holds no entry.
 The entry holding the record has, for each field the table names, exactly these values; with `only`, it states nothing
 else but its members. The fields are `type`, `status`, `criticality`, `abatement date`, `status from` and
 `lead member`. A medication's status is its lifecycle class (L1), a dispense's its class by L2.
+
+### `these entries have these statuses:`
+
+| record | status |
+|---|---|
+
+The entry holding each record shows that status, as `the entry of {record} shows:` reads its `status`.
 
 ### `the review lists:`, `the review lists nothing`, `the review lists no {name}`
 
@@ -445,19 +458,18 @@ it, are `clock-behind` (A19), `source-went-back` (A18), `withdrawn-by-another` a
 `changed-since-judged` (N16), `profile-unanswered` and `profile-held-back` (M2a), `no-longer-joined` (M19),
 `possibly-same-medication` (M16), `different-result-values`, `different-result-units` and `joined-on-one-day` (M21),
 `dates-cannot-tell` (M14), `criticality-disagrees` and `judged-different-still-joined` (C6), `befores-form-a-cycle`
-(C4), and `observed-later` and `no-basis` (C5, C7). The vocabulary's `queries/reads/review.rq` gives all but
-`dates-cannot-tell` and the last three.
+(C4), and `observed-later` and `no-basis` (C5, C7). The vocabulary's `queries/reads/review.rq` gives them all.
 
 ### `{records} is/are in no view`
 
-No view holds the record, or any of the records.
+No entry holds the record, or any of the records.
 
 ### `these records are in no view, for these reasons:`
 
 | record | reason | because |
 |---|---|---|
 
-No view holds the record, and it is left out for exactly that reason (`cascade:leftOutFor`), in words, `because` of that
+No entry holds the record, and it is left out for exactly that reason (`cascade:leftOutFor`), in words, `because` of that
 thing. The vocabulary's `queries/reads/left-out.rq` gives these rows.
 
 ### `these are named:`

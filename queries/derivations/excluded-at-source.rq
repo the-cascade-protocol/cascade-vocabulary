@@ -1,4 +1,4 @@
-# A record whose current version its source marks entered in error is left out of every view, and so is an allergy it
+# A record whose current version its source marks entered in error is left out of every entry, and so is an allergy it
 # marks refuted: by its verification status, or, for an immunization, a lab result, a procedure, a variant, a variant
 # interpretation, a report, a note or document or a medication dispense, which state entered in error as their status, by
 # its workflow status, and a note or document also by the status of its content. A condition it marks refuted is an

@@ -1314,25 +1314,9 @@ cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;
     rdfs:comment "Derived: the member whose date the entry shows."@en .
 
-cascade:medicationUseStartDateFrom a owl:ObjectProperty ;
-    rdfs:label "medication use start date from"@en ;
-    rdfs:comment "Derived: the member whose start of use a medication entry shows."@en .
-
-cascade:prescriptionWrittenDateFrom a owl:ObjectProperty ;
-    rdfs:label "prescription written date from"@en ;
-    rdfs:comment "Derived: the member whose prescription's written date a medication entry shows."@en .
-
-cascade:dosageFrom a owl:ObjectProperty ;
-    rdfs:label "dosage from"@en ;
-    rdfs:comment "Derived: the member whose dosage text a medication entry shows when its lead states none."@en .
-
 cascade:onsetDateFrom a owl:ObjectProperty ;
     rdfs:label "onset date from"@en ;
     rdfs:comment "Derived: the member whose onset date an allergy entry shows when its lead states none, chosen among the members that state one; derived for every entry whose members state an onset date."@en .
-
-cascade:allergyCategoryFrom a owl:ObjectProperty ;
-    rdfs:label "allergy category from"@en ;
-    rdfs:comment "Derived: the member whose category an allergy entry shows when its lead states none, chosen among the members that state one."@en .
 
 cascade:topCriticality a owl:DatatypeProperty ;
     rdfs:label "top criticality"@en ;
@@ -2520,23 +2504,11 @@ cascade:statusLifecycle a owl:ObjectProperty ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
     rdfs:range skos:Concept .
 
-cascade:statusLifecycleStep a owl:DatatypeProperty ;
-    rdfs:label "status lifecycle step"@en ;
-    rdfs:comment "Derived: which step of the matching order in runtime rule L1 classified the entry: 2 for an absent or blank status, 3 for a FHIR status code, 4 for a synonym, 5 for a fragment, 6 for none of them, which leaves the class unknown and unmatched."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
-    rdfs:range xsd:integer .
-
 cascade:currentVersionStatusLifecycle a owl:ObjectProperty ;
     rdfs:label "current version status lifecycle"@en ;
     rdfs:comment "Derived: of a medication record in an entry, the lifecycle class of its own current version's status, by runtime rule L1; of a medication dispense in an entry, by rule L2. A rule reads a copy's own class, never its entry's, which is the class of the one member the entry takes its status from."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
     rdfs:range skos:Concept .
-
-cascade:currentVersionStatusLifecycleStep a owl:DatatypeProperty ;
-    rdfs:label "current version status lifecycle step"@en ;
-    rdfs:comment "Derived: which step of the matching order in runtime rule L1 classified the record's current version's status, numbered as cascade:statusLifecycleStep."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
-    rdfs:range xsd:integer .
 
 cascade:medicationExposureStart a owl:DatatypeProperty ;
     rdfs:label "medication exposure start"@en ;

@@ -171,8 +171,6 @@ Feature: Alex Rivera's pod
   Rule: P12. A Same chain through two kinds of machine sameness
     The flu shots: J6 (same code and date, E5) and J17 (same mapped code and date, E13). One entry under everyday;
     under export J17 does not count.
-    The table that joined the flu entry is J17's own prov:wasDerivedFrom, as the matcher examples show; no view is
-    written, so none names what it was built with.
 
     Example: the flu shot joined only through the vaccine group table is in the flu entry in everyday use
       When the pod is read as it stood after "E13"

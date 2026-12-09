@@ -390,14 +390,15 @@ Feature: Naming
 
     Nothing outside the pod's reads cites an entry. An app's statement about an entry names the records the person was
     shown in it, never the entry, and never changes after; it finds the entry again by the record's entry
-    (cascade:inEntry), read after every import or rebuild, and a read adds nothing to it. A runtime that removes an
+    (cascade:inEntry), read after every import or judgment, and a read adds nothing to it. A runtime that removes an
     original carries a statement whose every record it removes to the records their entry then holds, signed as the
     runtime and listed for review; no runtime removes an original yet. A record is in at most one entry: it is in one,
     or it is left out for a reason (cascade:leftOutFor), or neither, which means the pod no longer holds it. A statement
     whose records are now in two entries is shown with each.
 
     No example shows this rule, because an example names an entry by a record it holds. Every query that names an
-    entry names it by this placeholder, which tests/test_queries.py checks.
+    entry builds its name by this rule's expression, CONCAT("urn:cascade:entry:", SHA256(MIN(STR(...)))), which
+    tests/test_queries.py checks.
 
   Rule: N14. Every act leaves one snapshot, chained to the writer's previous one
     A node in the act's own file, a cascade:Snapshot, prov:wasGeneratedBy the act
