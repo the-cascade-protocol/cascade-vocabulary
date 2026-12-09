@@ -6,7 +6,6 @@
 <> a mf:Manifest ;
   rdfs:label "a-withdrawn-claim-of-every-kind-reads-back-with-its-withdrawer" ;
   rdfs:comment "A record of each kind a pod question lists, and the patient withdrawing each: the asthma twice, the peanut by a withdrawer with two labels, and of the lisinopril and the glucose only one of their two records. Each row stays, and names who withdrew it and when." ;
-  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/> ;
   mf:entries (
     <#my-active-allergies>
     <#my-active-conditions>

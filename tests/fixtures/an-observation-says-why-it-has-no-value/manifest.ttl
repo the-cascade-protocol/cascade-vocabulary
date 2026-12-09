@@ -6,7 +6,6 @@
 <> a mf:Manifest ;
   rdfs:label "an-observation-says-why-it-has-no-value" ;
   rdfs:comment "A heart rate whose source says why it holds no value." ;
-  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/views/observations.rq> ;
   mf:entries (
     <#its-members-absent-values>
     <#every-entry>

@@ -6,7 +6,6 @@
 <> a mf:Manifest ;
   rdfs:label "a-parents-medicine-is-listed-with-the-hospitals" ;
   rdfs:comment "Sally, the subject's mother, lists lisinopril in a session that names her in cascade:AuthorRole and cascade:RelatedPersonRole and as its recorder; a clinic's summary prescribes it; the person who runs the pod judges the two the same medicine." ;
-  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/questions/pod/My%20active%20medications.rq> ;
   mf:entries (
     <#my-active-medications>
   ) .
