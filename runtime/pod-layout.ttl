@@ -46,8 +46,6 @@ cascade:SyncFromAnotherWriter rdfs:subClassOf prov:Activity .
 [] a cascade:Placement ; solid:forClass cascade:FindingForReview ; solid:instanceContainer <findings/> ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass oa:Annotation ; cascade:forSubjectsOf oa:motivatedBy ; solid:instanceContainer <annotations/> ; cascade:subfolderPrefixLength 2 .
 
-[] a cascade:Placement ; solid:forClass cascade:View ; solid:instanceContainer <clinical/> ; dct:title "Views, written only on request, outside the pod" .
-
 [] a cascade:Placement ; solid:forClass foaf:PersonalProfileDocument ; solid:instance <profile/card.ttl> .
 [] a cascade:Placement ; solid:forClass pim:ConfigurationFile ; solid:instance <settings/preferences> .
 [] a cascade:Placement ; solid:forClass solid:TypeIndex ; solid:instance <settings/privateTypeIndex.ttl> .

@@ -140,7 +140,7 @@ Feature: Currency
     versions (N15), an open, which gives the pod the tables it is read with, and a change to the trusted makers change
     what every record's judgments count, and are worked out whole; a runtime may work out any step whole. The derived
     state is the runtime's own, kept beside the pod and never written into it: a step writes the type index and the
-    manifest, and no view and no label (A15). A runtime that opens a pod again may take the derived state it kept
+    manifest, and nothing it works out (A15). A runtime that opens a pod again may take the derived state it kept
     instead of working it out only when what it kept names the pod as it stands; otherwise it works it out again. The
     manifest's build activity used the writer's last snapshot (prov:used), and the manifest is written after the files
     it describes.
