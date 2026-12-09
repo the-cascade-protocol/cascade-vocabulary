@@ -7,10 +7,10 @@ Feature: Medication lifecycle
 
   Rule: L1. A medication record's status, and so its entry's, is classed active, stopped, paused, unknown or entered-in-error by the first step of this order that holds
     Each record in an entry is classed by the status of its own current version, derived as
-    cascade:currentVersionStatusLifecycle and cascade:currentVersionStatusLifecycleStep, which a rule reads. The entry
-    has the class and step of the member it takes its status from, and is unknown at step 2 when no member gives one.
-    The class is the concept of cascade:MedicationLifecycle the entry shows, derived as cascade:statusLifecycle, and the step that gave it as cascade:statusLifecycleStep. The rows each step reads, and the
-    precedence of step 5, are in queries/derivations/medication-lifecycles.rq.
+    cascade:currentVersionStatusLifecycle, which a rule reads. The entry has the class of the member it takes its status
+    from, and is unknown when no member gives one. The class is the concept of cascade:MedicationLifecycle the entry
+    shows, derived as cascade:statusLifecycle. The rows each step reads, and the precedence of step 5, are in
+    queries/derivations/medication-lifecycles.rq.
 
     1. The key is the status lower-cased, each run of other characters than a-z and 0-9 made one space, and trimmed. A
        key also equals a row's text when both agree with their spaces removed.
@@ -27,7 +27,7 @@ Feature: Medication lifecycle
        wrote it.
     5. A key that contains fragments has the most conservative class among them, in the order entered-in-error, stopped,
        paused, unknown, active.
-    6. Any other status is unknown, and its step is 6: it is reported as unmatched.
+    6. Any other status is unknown.
 
     A negated hold, as "no longer on hold", is not read: no order of fragments reads it right, and it is classed stopped.
 
@@ -68,7 +68,7 @@ Feature: Medication lifecycle
         | medication "status: NotActive"        | stopped |
         | medication "status: currently taking" | active  |
 
-    Example: step 6, text nothing matches is unknown and unmatched, as is a C-CDA status the ConceptMap leaves unmapped
+    Example: step 6, text nothing matches is unknown, as is a C-CDA status the ConceptMap leaves unmapped
       Then these entries have these statuses:
         | record                            | status  |
         | medication "status: see pharmacy" | unknown |

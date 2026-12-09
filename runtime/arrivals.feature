@@ -556,14 +556,15 @@ Feature: Arrivals
     What a runtime works out from the pod's files, a record's current version, its entry and every other derivation, is
     worked out when it is read, and no step writes it into the pod; the type index registers none of it.
 
-    Example: an entry of an allergy and a condition writes no worked-out file
+    Example: an entry of an allergy and a condition writes no worked-out triple
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "entry" on 2026-02-01 at 08:30
       And the query is:
         """
         SELECT ?file WHERE {
           GRAPH <urn:cascade:steps> { ?step prov:generated ?file }
-          FILTER (STRSTARTS(STR(?file), "https://pod.example/clinical/"))
+          GRAPH ?file { ?thing ?derived ?value }
+          FILTER (?derived IN (cascade:inEntry, cascade:currentRevision, cascade:countsUnderLens))
         }
         """
       Then it answers nothing

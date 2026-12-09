@@ -1676,13 +1676,13 @@ cascade:VersionWithPaddedDateTimeShape a sh:NodeShape ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "A padded time is the node <version>#padded- and its property's local name, or, where its subject's IRI has a fragment already, <subject>-padded- and the local name; and its subject holds one xsd:dateTime under that property: {?node} is not."@en ;
+        sh:message "A padded time is the node <version>#padded- and its property's local name, and its subject holds one xsd:dateTime under that property: {?node} is not."@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?node WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#paddedDateTime> ?node .
   OPTIONAL { ?node <https://ns.cascadeprotocol.org/cascade#paddedDateTimeProperty> ?property }
   FILTER (!BOUND(?property)
-          || STR(?node) != CONCAT(STR($this), IF(CONTAINS(STR($this), "#"), "-padded-", "#padded-"), REPLACE(STR(?property), "^.*[#/]", ""))
+          || STR(?node) != CONCAT(STR($this), "#padded-", REPLACE(STR(?property), "^.*[#/]", ""))
           || NOT EXISTS { $this ?property ?time .
                           FILTER (isLiteral(?time) && DATATYPE(?time) = <http://www.w3.org/2001/XMLSchema#dateTime>) })
 }"""
