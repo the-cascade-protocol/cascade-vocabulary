@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "what an AI model took part in is generated or assisted" ;
+  rdfs:comment "Sam's pod: the model's own suggestion, a concern Alex put into words with the model's help, a decline the model proposed and Alex said yes to, a record the model wrote down for Alex, one the model claimed and also wrote down, a note Alex made alone, and a conversation of the app's question, Alex's answer and the model's reply." ;
+  mf:entries (
+    <#ai-involvement>
+  ) .
+
+<#ai-involvement> a mf:QueryEvaluationTest ;
+  mf:name "ai-involvement" ;
+  rdfs:comment "The model's own suggestion, the one it claimed and wrote down, and its message are AI-generated; the concern it informed, the decline it proposed and the record it wrote down are AI-assisted; Alex's note, her message and the app's question give no row." ;
+  mf:action [ qt:query <../../../queries/reads/ai-involvement.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <ai-involvement.tsv> .

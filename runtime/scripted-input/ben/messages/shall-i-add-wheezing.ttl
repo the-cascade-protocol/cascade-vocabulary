@@ -15,6 +15,6 @@
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent <urn:uuid:b8d3f512-0c47-4e69-a1d5-7f2e9c4a6b38> ; prov:hadRole cascade:AuthorRole ] ] ;
     prov:generatedAtTime "2026-02-04T18:00:30Z"^^xsd:dateTime .
 
-<urn:uuid:b8d3f512-0c47-4e69-a1d5-7f2e9c4a6b38> a cascade:AIModel ;
+<urn:uuid:b8d3f512-0c47-4e69-a1d5-7f2e9c4a6b38> a cascade:AIModel , prov:SoftwareAgent ;
   rdfs:label "Example assistant model" ;
   pav:version "2026-11" .

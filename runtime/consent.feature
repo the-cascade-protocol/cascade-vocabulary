@@ -70,8 +70,8 @@ Feature: Consent tiers
 
   Rule: Y3. A write a model proposed names the model as its proposer, and the person who said yes
     The act that wrote it, an entry's session, the act that generated a judgment or a retraction, has one
-    prov:qualifiedAssociation in cascade:ModelProposerRole, whose prov:agent is the model, a prov:SoftwareAgent named
-    by an IRI and typed in the act's file, never the runtime; and one whose prov:agent is the person who said yes,
+    prov:qualifiedAssociation in cascade:ModelProposerRole, whose prov:agent is the model, a cascade:AIModel and a
+    prov:SoftwareAgent named by an IRI and typed as both in the act's file, never the runtime; and one whose prov:agent is the person who said yes,
     whoever runs the pod, in cascade:PatientRole for the subject and cascade:RelatedPersonRole for anyone else. On an
     entry's session that association is also in cascade:AuthorRole, since the claims are the person's, and the session
     names its recorder as A12 says. A judgment is prov:wasAttributedTo that person, and a retraction
@@ -159,3 +159,54 @@ Feature: Consent tiers
       Then it answers:
         | retracted                                       | person | at                                   | proposedByAModel |
         | <urn:uuid:5e068021-5ff8-4580-8246-4f28453ace64> | Ada    | "2026-01-04T09:00:00Z"^^xsd:dateTime | true             |
+
+  Rule: Y4. What an AI model took part in says whether it is AI-generated or AI-assisted, by the part the model played
+    A model that says or claims something in its own name is its author: a cascade:AIModel in cascade:AuthorRole on the
+    act that wrote it, or the one a message is attributed to. What it wrote is AI-generated (cascade:AIGenerated). A
+    person who asserts what a model helped them record is its author, and the model is named in the part it played on
+    the same act: cascade:InformantRole when it reported what helped the person put it into words and fields, as in a
+    guided conversation, and the person confirmed the result; cascade:ModelProposerRole when it proposed the write
+    through a tool and the person said yes (Y3); cascade:EntererRole when it wrote down what the person said (A12). What
+    was written is AI-assisted (cascade:AIAssisted). A model in cascade:AuthorRole makes it AI-generated whatever other
+    part it also played. The app names the model's part as it was, and the pod never works it out later. An app is a
+    plain prov:SoftwareAgent and takes none of these parts as a model: a question it asks on its own is no model's.
+    queries/reads/ai-involvement.rq names each statement's involvement from these parts; an export labels each with HL7
+    AI Transparency on FHIR's AIAST.
+
+    Example: a concern a model helped Ben put into words names Ben as its author and the model as its informant
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben enters "concern-shaped-in-a-conversation" on 2026-02-04 at 18:01
+      When the query is:
+        """
+        SELECT ?author ?model ?role WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:concern-shaped-in-a-conversation> prov:generated ?file }
+          GRAPH ?file {
+            ?session a cascade:HandEntrySession ;
+              prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent ?author ] ,
+                                        [ prov:hadRole ?role ; prov:agent ?model ] .
+            ?author a prov:Person .
+            ?model a cascade:AIModel .
+          }
+        }
+        """
+      Then it answers:
+        | author | model                                           | role                 |
+        | Ben    | <urn:uuid:b8d3f512-0c47-4e69-a1d5-7f2e9c4a6b38> | cascade:InformantRole |
+
+    Example: a claim a model makes in its own name names the model as its author
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben enters "model-asserts" on 2026-02-04 at 18:01
+      When the query is:
+        """
+        SELECT ?model ?version WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:model-asserts> prov:generated ?file }
+          GRAPH ?file {
+            ?session a cascade:HandEntrySession ;
+              prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent ?model ] .
+            ?model a cascade:AIModel ; pav:version ?version .
+          }
+        }
+        """
+      Then it answers:
+        | model                                           | version   |
+        | <urn:uuid:b8d3f512-0c47-4e69-a1d5-7f2e9c4a6b38> | "2026-11" |

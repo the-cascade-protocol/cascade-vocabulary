@@ -2895,7 +2895,29 @@ cascade:RelatedPersonRole a prov:Role ;
 
 cascade:ModelProposerRole a prov:Role ;
     rdfs:label "model proposer role"@en ;
-    rdfs:comment "The part a model played in an act it proposed through a tool at cascade:ConsentTierAsk, which was written once the person said yes: an entry's session, the act that generated a judgment, or a retraction."@en .
+    rdfs:comment "The part a model, a cascade:AIModel, played in an act it proposed through a tool at cascade:ConsentTierAsk, which was written once the person said yes: an entry's session, the act that generated a judgment, or a retraction. What it wrote is AI-assisted."@en .
+
+cascade:InformantRole a prov:Role ;
+    rdfs:label "informant role"@en ;
+    rdfs:comment "The part an AI model played in what a person asserts by reporting information that contributed to it, as in a guided conversation: it asked, laid the person's words out into fields or suggested links, and the person confirmed the result before it was written. The person is the author, in cascade:AuthorRole on the same act, and what was written is AI-assisted. Not cascade:ModelProposerRole, which is for a write a model proposed through a tool, and not cascade:EntererRole, which is for whoever wrote it down. HL7's provenance participant type informant, an agent who reported information that contributed to the entity, which defines a code and no concept IRI, and which HL7 AI Transparency on FHIR's own example gives an AI that added to what a person authored."@en ;
+    rdfs:seeAlso <http://terminology.hl7.org/CodeSystem/provenance-participant-type> ,
+                 <https://hl7.org/fhir/uv/aitransparency/en/Provenance-AI-Authored-Element.html> .
+
+cascade:AIInvolvements a skos:ConceptScheme ;
+    rdfs:label "AI involvements"@en ;
+    rdfs:comment "How an AI model took part in a statement the pod holds, as the read queries/reads/ai-involvement.rq names it from the roles of the act that wrote it. Never written to a pod: the roles are what is stated."@en .
+
+cascade:AIGenerated a skos:Concept ;
+    skos:inScheme cascade:AIInvolvements ;
+    skos:prefLabel "AI-generated"@en ;
+    skos:definition "An AI model is the author: a cascade:AIModel in cascade:AuthorRole on the act that wrote it, or the one a message is attributed to. HL7 AI Transparency on FHIR's AIAST label, with an AI Provenance whose AI agent is the author."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/uv/aitransparency/en/requirements.html> .
+
+cascade:AIAssisted a skos:Concept ;
+    skos:inScheme cascade:AIInvolvements ;
+    skos:prefLabel "AI-assisted"@en ;
+    skos:definition "A person is the author and an AI model helped: a cascade:AIModel in cascade:InformantRole, cascade:ModelProposerRole or cascade:EntererRole on the act that wrote it, and none in cascade:AuthorRole. HL7 AI Transparency on FHIR's AIAST label, with an AI Provenance whose person agent is the author and whose AI agent is the informant."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/uv/aitransparency/en/requirements.html> .
 
 dct:replaces a rdf:Property ;
     rdfs:label "Replaces"@en ;
@@ -3532,7 +3554,7 @@ cascade:positionInConversation a owl:DatatypeProperty ;
 
 cascade:AIModel a owl:Class ;
     rdfs:label "AI model"@en ;
-    rdfs:comment "A software agent that is an AI model, such as a large language model, as the author of what it says: one version of it, named by an IRI with its rdfs:label and its one pav:version, so a new version is a new IRI. What it authors is AI-generated. An app, or any other software that is not an AI model, is a plain prov:SoftwareAgent, so its words, such as a question it asks on its own, are never read as a model's. HL7 AI Transparency on FHIR's AI Device, a FHIR Device whose type is Artificial-Intelligence in AIdeviceTypeCS; an export labels what an AI model authored with that guide's AIAST."@en ;
+    rdfs:comment "A software agent that is an AI model, such as a large language model, as the author of what it says: one version of it, named by an IRI with its rdfs:label and its one pav:version, so a new version is a new IRI. What it authors is AI-generated. It is typed as both a cascade:AIModel and a prov:SoftwareAgent, as an import is typed both a cascade:DocumentImport and a prov:Activity, so a reader needs no inference. An app, or any other software that is not an AI model, is a plain prov:SoftwareAgent, so its words, such as a question it asks on its own, are never read as a model's. HL7 AI Transparency on FHIR's AI Device, a FHIR Device whose type is Artificial-Intelligence in AIdeviceTypeCS; an export labels what an AI model authored with that guide's AIAST."@en ;
     rdfs:subClassOf prov:SoftwareAgent ;
     rdfs:seeAlso <https://hl7.org/fhir/uv/aitransparency/en/StructureDefinition-AI-Device.html> ,
                  <https://hl7.org/fhir/uv/aitransparency/en/CodeSystem-AIdeviceTypeCS.html> .
