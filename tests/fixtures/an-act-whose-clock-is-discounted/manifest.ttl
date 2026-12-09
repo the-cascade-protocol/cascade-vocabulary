@@ -12,6 +12,8 @@
     <#what-needs-review>
     <#the-revisions-whose-observation-time-is-discounted>
     <#the-lead-candidates>
+    <#the-records>
+    <#the-entries>
   ) .
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
@@ -48,3 +50,17 @@
   mf:action [ qt:query <the-lead-candidates.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-lead-candidates.tsv> .
+
+<#the-records> a mf:QueryEvaluationTest ;
+  mf:name "the-records" ;
+  rdfs:comment "Every revision of the five conditions, with the one the ladder picks once the second writer's clock is discounted current." ;
+  mf:action [ qt:query <../../../queries/reads/record.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-records.tsv> .
+
+<#the-entries> a mf:QueryEvaluationTest ;
+  mf:name "the-entries" ;
+  rdfs:comment "Each condition is an entry of its own but the two migraines, one entry named from the one noted on the skewed clock, each member by its current revision." ;
+  mf:action [ qt:query <../../../queries/reads/entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entries.tsv> .

@@ -10,6 +10,7 @@
     <#the-current-revisions>
     <#what-needs-review>
     <#the-revisions-later-in-ancestry>
+    <#the-records>
   ) .
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
@@ -32,3 +33,10 @@
   mf:action [ qt:query <the-revisions-later-in-ancestry.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-revisions-later-in-ancestry.tsv> .
+
+<#the-records> a mf:QueryEvaluationTest ;
+  mf:name "the-records" ;
+  rdfs:comment "Each record's two pulls with the documents they were read from, the later pull in ancestry current." ;
+  mf:action [ qt:query <../../../queries/reads/record.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-records.tsv> .

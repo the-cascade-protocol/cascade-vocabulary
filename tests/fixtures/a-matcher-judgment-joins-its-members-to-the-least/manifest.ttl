@@ -9,6 +9,7 @@
   mf:entries (
     <#star-pairs>
     <#entries>
+    <#the-entries>
   ) .
 
 <#star-pairs> a mf:QueryEvaluationTest ;
@@ -24,3 +25,10 @@
   mf:action [ qt:query <entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <entries.tsv> .
+
+<#the-entries> a mf:QueryEvaluationTest ;
+  mf:name "the-entries" ;
+  rdfs:comment "The three members of one matcher judgment in an entry named from a1, the two of the other in one named from b1." ;
+  mf:action [ qt:query <../../../queries/reads/entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entries.tsv> .

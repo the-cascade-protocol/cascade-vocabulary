@@ -9,6 +9,7 @@
   ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/views/> ;
   mf:entries (
     <#an-entry-each>
+    <#the-entries>
   ) .
 
 <#an-entry-each> a mf:QueryEvaluationTest ;
@@ -17,3 +18,10 @@
   mf:action [ qt:query <an-entry-each.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <an-entry-each.tsv> .
+
+<#the-entries> a mf:QueryEvaluationTest ;
+  mf:name "the-entries" ;
+  rdfs:comment "The allergy and the condition each in an entry of its own, though a Same names both." ;
+  mf:action [ qt:query <../../../queries/reads/entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entries.tsv> .

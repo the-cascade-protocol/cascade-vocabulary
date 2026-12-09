@@ -9,6 +9,7 @@
   mf:entries (
     <#one-entry-named-from-its-smallest-member>
     <#judged-different-still-joined>
+    <#the-entry>
   ) .
 
 <#one-entry-named-from-its-smallest-member> a mf:QueryEvaluationTest ;
@@ -24,3 +25,10 @@
   mf:action [ qt:query <../../../queries/questions/entry/What%20needs%20review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <judged-different-still-joined.tsv> .
+
+<#the-entry> a mf:QueryEvaluationTest ;
+  mf:name "the-entry" ;
+  rdfs:comment "A, B and C in one entry named from A, each by its one revision; none was read from a document." ;
+  mf:action [ qt:query <../../../queries/reads/entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry.tsv> .

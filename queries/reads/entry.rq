@@ -1,0 +1,20 @@
+# An entry, one thing in the person's life, and the records that make it up, each as it stands now. Records of one kind
+# that are currently the same, directly or through each other, make one entry (queries/derivations/entries.rq), named
+# from its least member so that the same records always make the same entry. Two records are currently the same when a
+# Same that counts under the lens names both, unless a Different that counts names them too
+# (queries/derivations/same-pairs.rq, different-pairs.rq). Each member is shown by its current revision, its version
+# and the documents that revision was read from.
+#
+# The runtime's call is GET /entries/{entry}. Bind ?entry to ask of one entry; unbound, it answers for every entry.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?entry ?record ?revision ?version ?document
+WHERE {
+  ?record cascade:inEntry ?entry .
+  OPTIONAL {
+    ?record cascade:currentRevision ?revision ; pav:hasCurrentVersion ?version .
+    OPTIONAL { ?revision prov:wasDerivedFrom ?document }
+  }
+}

@@ -11,6 +11,7 @@
     <#why-it-is-in-no-view>
     <#the-revisions-judged-erroneous>
     <#every-record>
+    <#the-records>
   ) .
 
 <#every-record> a mf:QueryEvaluationTest ;
@@ -40,3 +41,10 @@
   mf:action [ qt:query <the-revisions-judged-erroneous.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-revisions-judged-erroneous.tsv> .
+
+<#the-records> a mf:QueryEvaluationTest ;
+  mf:name "the-records" ;
+  rdfs:comment "Every revision of both allergies; the first allergy's active revision is current, and the allergy whose one revision is erroneous has none current." ;
+  mf:action [ qt:query <../../../queries/reads/record.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-records.tsv> .
