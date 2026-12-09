@@ -458,7 +458,7 @@ No view holds the record, or any of the records.
 |---|---|---|
 
 No view holds the record, and it is left out for exactly that reason (`cascade:leftOutFor`), in words, `because` of that
-thing.
+thing. The vocabulary's `queries/reads/left-out.rq` gives these rows.
 
 ### `these are named:`
 
