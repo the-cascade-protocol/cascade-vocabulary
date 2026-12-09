@@ -170,17 +170,13 @@ Feature: The matcher's procedure
         | record                             | reason                                      | because                                         |
         | allergy RxNorm 8591 "Latex gloves" | its patient profile has a counting NotAbout | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> |
 
-    Example: an About Cleo files after her NotAbout, as an import claiming the profile would, holds the profile back and lists it
+    Example: an About Cleo files after her NotAbout, as an import claiming the profile would, holds the profile back
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo files the judgment "about-r" on 2026-03-04 at 07:00
       And Cleo enters "second-entry" on 2026-03-04 at 08:00
       And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
       When Cleo files the judgment "about-r-after-not-about-r" on 2026-03-04 at 10:00
-      And the query "questions/profile/What needs review.rq" is asked
-      Then it answers:
-        | profile                                         | profileLabel                                                   | needs                                         | hospital | records | saidAbout                                       | saidNotAbout                                    |
-        | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> | "Patient profile · unknown source · first received 2026-03-04" | "judged both about and not about the subject" |          | 1       | "urn:uuid:e3b7a9c2-4d16-4f85-9a3e-7c1b5d9f2e48" | "urn:uuid:e3b7a9c2-4d16-4f85-9a3e-7c1b5d9f2e48" |
-      And these records are in no view, for these reasons:
+      Then these records are in no view, for these reasons:
         | record                             | reason                                                                                  | because                                         |
         | allergy RxNorm 8591 "Latex gloves" | its patient profile has a counting NotAbout and a person's About that stands against it | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> |
 

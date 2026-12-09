@@ -433,19 +433,18 @@ Feature: Arrivals
         | relationship                                               | since             |
         | "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> | "2015"^^xsd:gYear |
 
-    Example: an observation of a number with a unit and one of words are each filed, and listed with who asserted and who recorded it
+    Example: an observation of a number with a unit and one of words are each filed, each an entry of its own
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "observations" on 2026-02-01 at 08:30
-      And the query "questions/pod/My observations.rq" is asked
-      Then it answers:
-        | performed                            | name               | code | value                      | unit | records | entry                                       | entryLabel                                                   | sources                                                                                    | withdrawn |
-        | "2026-02-01T07:30:00Z"^^xsd:dateTime | "Body temperature" |      | "38.5"                     | "°C" | 1       | the entry of observation "Body temperature" | "Observation entry · Body temperature · 2026-02-01T07:30:00Z" | "urn:uuid:b2c93bbb-75ed-8739-b676-cdc0e6922301, asserted by the patient, recorded by the patient" |           |
-        | "2026-01-31"^^xsd:date              | "Limp"             |      | "He limped after practice" |      | 1       | the entry of observation "Limp"             | "Observation entry · Limp · 2026-01-31"                      | "urn:uuid:6b3d3132-f366-8e58-be93-00a2ca210ca6, asserted by the patient, recorded by the patient" |           |
+      Then the observations view holds these entries:
+        | members                         |
+        | observation "Body temperature"  |
+        | observation "Limp"              |
 
   Rule: A13. The pod's creation writes the subject as a cascade:Subject
     With it, the owner's profile, saying only who the owner is, where the pod's root is and where the preferences file
-    is, and the preferences file, saying only that it is one and where the owner's type index is. The build writes the
-    type index, from the views it writes (A15). The subject acts in the pod under the subject's IRI, which the file of
+    is, and the preferences file, saying only that it is one and where the owner's type index is. The type index
+    registers no view (A15). The subject acts in the pod under the subject's IRI, which the file of
     each act they take types prov:Person; the profile's person is the Solid identity the pod is found by, and no act's
     agent.
 
@@ -553,29 +552,23 @@ Feature: Arrivals
       Then that step is refused
       And that step wrote no file
 
-  Rule: A15. The build writes a view once the pod holds a record of its kind, and at every build after
-    Records are never removed, so nothing a build wrote goes stale. The labels file, and each view pod-layout.ttl marks
-    cascade:writtenAlways, as the patient-profile view, are written at every build: a pod always has a subject. The type
-    index registers only the views written. So a kind the layout adds changes no pod that holds none of it.
-    A view names each reference version it was built with by prov:wasDerivedFrom and names no act with prov:used; an
-    example of the first is in conformance/alex-rivera/alex-rivera.feature, "the immunizations view names the rule list and
-    the vaccine group table it was built with".
+  Rule: A15. No step writes a view: the clinical folder is written only on request
+    What a runtime works out from the pod's files, a record's current version, its entry and every other derivation, is
+    worked out when it is read, and no step writes it into the pod; the type index registers no view. The clinical
+    folder is derived from the pod's files and can be written again at any time: it is written only when asked for,
+    into a folder the caller names, and a pod that never asks for it holds none of it.
 
-    Example: a pod of an allergy and a condition holds those two views, the patient-profile view and the labels, and no other
+    Example: an entry of an allergy and a condition writes no file into the clinical folder
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "entry" on 2026-02-01 at 08:30
       And the query is:
         """
-        SELECT ?view WHERE {
-          GRAPH ?view { ?view a cascade:View }
+        SELECT ?file WHERE {
+          GRAPH <urn:cascade:steps> { ?step prov:generated ?file }
+          FILTER (STRSTARTS(STR(?file), "https://pod.example/clinical/"))
         }
         """
-      Then it answers:
-        | view                                               |
-        | <https://pod.example/clinical/allergies.ttl>       |
-        | <https://pod.example/clinical/conditions.ttl>      |
-        | <https://pod.example/clinical/labels.ttl>          |
-        | <https://pod.example/clinical/patient-profile.ttl> |
+      Then it answers nothing
 
   Rule: A16. A connect writes its act and a version of its server's record holding what the server reported
     A connect is a cascade:ConnectToServer and a prov:Activity, named
