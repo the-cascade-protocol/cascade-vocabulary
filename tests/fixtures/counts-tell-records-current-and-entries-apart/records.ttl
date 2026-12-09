@@ -1,0 +1,21 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:penicillin a cascade:AllergyOrIntolerance .
+:penicillinVersion prov:specializationOf :penicillin ; cascade:patient :subject ; cascade:allergenName "Penicillin" .
+:penicillinRevision a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :penicillinVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:penicillinAgain a cascade:AllergyOrIntolerance .
+:penicillinAgainVersion prov:specializationOf :penicillinAgain ; cascade:patient :subject ; cascade:allergenName "Penicillin" .
+:penicillinAgainRevision a cascade:Revision ; cascade:revisionOf :penicillinAgain ; cascade:version :penicillinAgainVersion ;
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .
+
+:latex a cascade:AllergyOrIntolerance .
+:latexVersion prov:specializationOf :latex ; cascade:patient :subject ; cascade:allergenName "Latex" .
+:latexRevision a cascade:Revision ; cascade:revisionOf :latex ; cascade:version :latexVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
