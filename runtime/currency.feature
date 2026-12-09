@@ -66,9 +66,8 @@ Feature: Currency
         | allergy "Peanut" | version | 1     |
 
   Rule: C4. Befores that form a cycle remove nothing, and the record is listed for review
-    Two Befores ordering two revisions both ways, directly or through others, remove neither, and
-    queries/questions/record/What needs review.rq lists each such Before, as
-    tests/fixtures/a-cycle-of-befores-removes-nothing shows.
+    Two Befores ordering two revisions both ways, directly or through others, remove neither, and the record waits on
+    the person with each such Before, as tests/fixtures/a-cycle-of-befores-removes-nothing shows.
 
     Example: two Befores ordering the two states both ways leave the clocks' pick
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -81,8 +80,7 @@ Feature: Currency
         | allergy "Peanut" | version | 2     |
 
   Rule: C5. The review page lists every pick the source's change time did not decide
-    queries/questions/record/What needs review.rq lists each record whose
-    current revision was picked from candidates at other versions by the observation time ("observed later") or the
+    The review lists each record whose current revision was picked from candidates at other versions by the observation time ("observed later") or the
     least IRI ("no basis"), beside the state shown and each state not shown, but not a pick between two live pulls of
     one source whose snapshots ancestry orders: documents with a pav:retrievedOn and no cascade:answeredAsOf, naming
     one transmitter agent or none. Two exports, a file and a pull, or two transmitters are two paths, which ancestry
@@ -94,22 +92,19 @@ Feature: Currency
   Rule: C6. An entry shows every member, its lead's first
     An entry's cascade:leadMember is a record the person entered when it holds one; otherwise the member left once a
     Before outside a cycle has placed the others' current revisions before it, ranked as the ladder's last three steps
-    rank revisions. A view takes the entry's name and codes from its lead, and holds each member's current values as a
-    node of its own (cascade:memberCurrentValues), named after the entry and the member (N13), which names the member it
-    came from (cascade:valuesOfMember); queries/questions/entry/What it shows.rq lists them from the view alone, the
-    lead's first. No merged record is stored, and no triple of a version is copied into a view, so no count over the
-    union sees one twice.
+    rank revisions. An entry takes its name and codes from its lead, and shows each member's current values, the lead's
+    first. No merged record is stored, and no triple of a version is copied, so no count over the union sees one twice.
 
     No example here shows this rule: no scripted input but a kit's joins a record the person entered to an imported
-    one. Priya's kit shows it, P15 and P11, and tests/fixtures/the-lead-member and allergies-view show the rest.
+    one. Priya's kit shows it, P15 and P11, and tests/fixtures/the-lead-member shows the rest.
 
   Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a
     person, whose one member is an act, says the times its writer's clock gave are known wrong, usually in answer to a
     finding that the clock was behind (A19). It carries no offset. While it stands, the ladder ranks every revision the
     act generated as carrying no cascade:observedAsOf (queries/derivations/revision-judgments.rq): at step 4 such a
-    revision stands beside the greatest observation time, so a pick between them falls to the least IRI, and
-    queries/questions/record/What needs review.rq lists it with "no basis"; the lead and the members an entry takes
+    revision stands beside the greatest observation time, so a pick between them falls to the least IRI, and the
+    review lists it with "no basis"; the lead and the members an entry takes
     its status and dates from are ranked the same way. A pick ancestry orders is untouched, ancestry being no clock.
     Nothing is rewritten, and retracting the judgment restores the ranking. It is not Erroneous over the act: the
     content is sound, only its clock is not. The review page lists a finding that a writer's clock was behind with each
@@ -154,10 +149,9 @@ Feature: Currency
     same as and makes an entry. One entered in error is still left out, and so is an allergy refuted. The entry takes its
     clinical status, verification status and abatement date from the member it takes its status from, as every status is
     taken (queries/derivations/status-sources.rq), and a verification status refuted states a status by
-    itself, so a record that states no clinical status can be that member. queries/views/conditions.rq holds the entry's
-    verification status and each member's own beside its clinical status, so the status of a member the entry did not take
-    is still shown. queries/questions/pod/My condition history.rq reads the entry as "ruled out" whatever its clinical
-    status, never as resolved, and queries/questions/pod/My active conditions.rq leaves it out.
+    itself, so a record that states no clinical status can be that member. The entry shows its verification status and
+    each member's own beside its clinical status, so the status of a member the entry did not take is still shown, and it
+    reads as "ruled out" whatever its clinical status, never as resolved, and never as active.
 
     No example here shows this rule: no scripted input holds a refuted condition. The fixtures
     tests/fixtures/conditions-ruled-out-at-source and left-out-at-source show it.

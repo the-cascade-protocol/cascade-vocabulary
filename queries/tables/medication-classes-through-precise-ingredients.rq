@@ -1,7 +1,7 @@
 # Each class of each active medication entry, by the drug class rows of the tables an app holds, told apart by the
-# precise ingredient a code holds. It reads the entries of the views, as the pod questions do, and the rows inside
-# GRAPH ?product and GRAPH ?origin, as a rule's query does. The entry is active by rule L1, as pod/My active medications
-# has it, and its codes are the RxNorm codes it states, the one the source selected and each it carries, a literal read
+# precise ingredient a code holds. It reads each entry by its lead's current version, and the rows inside GRAPH ?product
+# and GRAPH ?origin, as a rule's query does. The entry is active by rule L1 (cascade:statusLifecycle), and its name and
+# codes are its lead's: the RxNorm codes it states, the one the source selected and each it carries, a literal read
 # as the IRI of that code. ?entry, ?medication and ?class are as they sound, ?relation is the class row's predicate
 # (cascade:establishedPharmacologicClass, cascade:mechanismOfActionClass, cascade:physiologicEffectClass or cascade:chemicalStructureClass), ?origin
 # the version of the drug classes table that holds the row, and ?through the code the row is on, which ?stated says the
@@ -30,6 +30,7 @@
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX obo: <http://purl.obolibrary.org/obo/>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 SELECT ?entry ?medication ?class ?relation ?origin (SUBSTR(MIN(CONCAT(?step, STR(?on))), 2) AS ?through) (STRSTARTS(MIN(CONCAT(?step, STR(?on))), "0") AS ?stated)
@@ -37,8 +38,9 @@ WHERE {
   {
     { SELECT ?entry ?medication ?code
       WHERE {
-        ?entry a cascade:PrescribedOrReportedMedication ; cascade:lifecycle cascade:MedicationActive ; cascade:drugName ?medication .
-        ?entry (cascade:userSelectedCode | cascade:rxNormCode) ?written .
+        ?entry cascade:leadMember ?lead ; cascade:statusLifecycle cascade:MedicationActive .
+        ?lead a cascade:PrescribedOrReportedMedication ; pav:hasCurrentVersion ?leadVersion .
+        ?leadVersion cascade:drugName ?medication ; (cascade:userSelectedCode | cascade:rxNormCode) ?written .
         BIND (IF(isIRI(?written), ?written, IRI(CONCAT("https://ns.cascadeprotocol.org/codes/rxnorm/", ENCODE_FOR_URI(STR(?written))))) AS ?code)
         FILTER (STRSTARTS(STR(?code), "https://ns.cascadeprotocol.org/codes/rxnorm/"))
       } }
@@ -61,8 +63,9 @@ WHERE {
       GROUP BY ?product ?ingredient ?origin ?relation ?code }
     { SELECT ?entry ?medication ?code
       WHERE {
-        ?entry a cascade:PrescribedOrReportedMedication ; cascade:lifecycle cascade:MedicationActive ; cascade:drugName ?medication .
-        ?entry (cascade:userSelectedCode | cascade:rxNormCode) ?written .
+        ?entry cascade:leadMember ?lead ; cascade:statusLifecycle cascade:MedicationActive .
+        ?lead a cascade:PrescribedOrReportedMedication ; pav:hasCurrentVersion ?leadVersion .
+        ?leadVersion cascade:drugName ?medication ; (cascade:userSelectedCode | cascade:rxNormCode) ?written .
         BIND (IF(isIRI(?written), ?written, IRI(CONCAT("https://ns.cascadeprotocol.org/codes/rxnorm/", ENCODE_FOR_URI(STR(?written))))) AS ?code)
         FILTER (STRSTARTS(STR(?code), "https://ns.cascadeprotocol.org/codes/rxnorm/"))
       } }
@@ -93,8 +96,9 @@ WHERE {
       GROUP BY ?product }
     { SELECT ?entry ?medication ?code
       WHERE {
-        ?entry a cascade:PrescribedOrReportedMedication ; cascade:lifecycle cascade:MedicationActive ; cascade:drugName ?medication .
-        ?entry (cascade:userSelectedCode | cascade:rxNormCode) ?written .
+        ?entry cascade:leadMember ?lead ; cascade:statusLifecycle cascade:MedicationActive .
+        ?lead a cascade:PrescribedOrReportedMedication ; pav:hasCurrentVersion ?leadVersion .
+        ?leadVersion cascade:drugName ?medication ; (cascade:userSelectedCode | cascade:rxNormCode) ?written .
         BIND (IF(isIRI(?written), ?written, IRI(CONCAT("https://ns.cascadeprotocol.org/codes/rxnorm/", ENCODE_FOR_URI(STR(?written))))) AS ?code)
         FILTER (STRSTARTS(STR(?code), "https://ns.cascadeprotocol.org/codes/rxnorm/"))
       } }

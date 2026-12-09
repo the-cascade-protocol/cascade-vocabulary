@@ -9,7 +9,6 @@
   mf:entries (
     <#the-current-revisions>
     <#the-entry>
-    <#what-needs-review>
     <#the-revisions-whose-observation-time-is-discounted>
     <#the-lead-candidates>
     <#the-records>
@@ -29,13 +28,6 @@
   mf:action [ qt:query <the-entry.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry.tsv> .
-
-<#what-needs-review> a mf:QueryEvaluationTest ;
-  mf:name "what-needs-review" ;
-  rdfs:comment "Gout's and eczema's picks are listed with no basis, eczema's though its shown revision was observed later, and the clock finding, answered by the discount, is not." ;
-  mf:action [ qt:query <../../../queries/questions/record/What%20needs%20review.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-needs-review.tsv> .
 
 <#the-revisions-whose-observation-time-is-discounted> a mf:QueryEvaluationTest ;
   mf:name "the-revisions-whose-observation-time-is-discounted" ;

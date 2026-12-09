@@ -1,4 +1,0 @@
-PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
-
-SELECT DISTINCT ?entry ?field ?value
-WHERE { GRAPH <https://pod.example/clinical/variants.ttl> { ?entry cascade:entryMember [] ; ?field ?value FILTER (?field != cascade:memberCurrentValues) } }

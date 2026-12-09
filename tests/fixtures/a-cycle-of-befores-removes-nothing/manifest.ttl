@@ -8,7 +8,6 @@
   rdfs:comment "A condition stamped active in January and resolved in February, and two people's Befores ordering its two revisions both ways." ;
   mf:entries (
     <#the-current-revision>
-    <#what-needs-review>
     <#the-record>
   ) .
 
@@ -18,13 +17,6 @@
   mf:action [ qt:query <the-current-revision.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revision.tsv> .
-
-<#what-needs-review> a mf:QueryEvaluationTest ;
-  mf:name "what-needs-review" ;
-  rdfs:comment "The pair the Befores order both ways is listed once." ;
-  mf:action [ qt:query <../../../queries/questions/record/What%20needs%20review.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-needs-review.tsv> .
 
 <#the-record> a mf:QueryEvaluationTest ;
   mf:name "the-record" ;

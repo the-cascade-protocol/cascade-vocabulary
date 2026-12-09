@@ -1,2 +1,0 @@
-?condition	?conditionCode	?status	?verificationStatus	?onset	?abated	?statuses	?categories	?entriesForIt	?records	?entry	?entryLabel	?sources	?withdrawn
-"Fever"						"urn:x:fever with no status"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	<https://pod.example/clinical/conditions.ttl#28695d31b3910530db6885641a37baef610aa24f15672562eea12245657b09d9>	"Condition entry · Fever"	"urn:x:fever, asserted by Example assistant model (version 2026-11), recorded by Example assistant model"	

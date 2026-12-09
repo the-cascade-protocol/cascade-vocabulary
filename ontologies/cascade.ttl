@@ -1384,18 +1384,6 @@ cascade:forSubjectsOf a owl:ObjectProperty ;
     rdfs:comment "Narrows the placement's class to the things that state this property."@en ;
     rdfs:domain cascade:Placement .
 
-cascade:writtenByQueryPath a owl:DatatypeProperty ;
-    rdfs:label "written by query path"@en ;
-    rdfs:comment "The path under queries/ of the query that writes the placement's file."@en ;
-    rdfs:domain cascade:Placement ;
-    rdfs:range xsd:string .
-
-cascade:writtenAlways a owl:DatatypeProperty ;
-    rdfs:label "written always"@en ;
-    rdfs:comment "Whether the build writes the placement's view at every build, rather than once the pod holds a record of its class."@en ;
-    rdfs:domain cascade:Placement ;
-    rdfs:range xsd:boolean .
-
 cascade:holdsRecords a owl:DatatypeProperty ;
     rdfs:label "holds records"@en ;
     rdfs:comment "Whether the placement's folder holds the records of its class, each with its versions and revisions, which an import files and a pod's records are read from."@en ;

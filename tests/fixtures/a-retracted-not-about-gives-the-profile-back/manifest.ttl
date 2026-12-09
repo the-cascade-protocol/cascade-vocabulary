@@ -8,7 +8,6 @@
   rdfs:comment "A parent's About over a profile and their NotAbout after it, retracted; and over another, an About, a NotAbout retracted, and a NotAbout filed again." ;
   mf:entries (
     <#whose-records-are-the-subjects>
-    <#why-it-is-in-no-view>
     <#the-subjects-profiles>
   ) .
 
@@ -18,13 +17,6 @@
   mf:action [ qt:query <whose-records-are-the-subjects.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <whose-records-are-the-subjects.tsv> .
-
-<#why-it-is-in-no-view> a mf:QueryEvaluationTest ;
-  mf:name "why-it-is-in-no-view" ;
-  rdfs:comment "Only the second profile's record is left out, its profile judged not about the subject." ;
-  mf:action [ qt:query <../../../queries/questions/record/Why%20it%20is%20in%20no%20view.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <why-it-is-in-no-view.tsv> .
 
 <#the-subjects-profiles> a mf:QueryEvaluationTest ;
   mf:name "the-subjects-profiles" ;

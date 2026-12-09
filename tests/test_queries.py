@@ -1,10 +1,9 @@
 import re
 from functools import lru_cache
-from pathlib import Path
 
 import pytest
 from pyparsing import ParseException, ParseResults
-from rdflib import RDF, Graph, Literal, Namespace, URIRef, Variable
+from rdflib import RDF, Graph, Literal, URIRef, Variable
 from rdflib.paths import Path as PropertyPath
 from rdflib.plugins.sparql.parserutils import CompValue
 
@@ -14,7 +13,6 @@ from engines import ENGINES, marked_groups, opened, parse_once, prepared, warm
 from ontologies import terms
 
 CASCADE = "https://ns.cascadeprotocol.org/cascade#"
-RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
 URI_SPACE = URIRef("http://rdfs.org/ns/void#uriSpace")
 
 
@@ -193,95 +191,22 @@ def kinds_of_record():
 
 
 def record_types():
-    """Each type the derivation that says what a record is lists, by the name of the view that writes it, if one does."""
-    listed = {row[Variable("type")] for row in kinds_of_record()}
-    views = {kind: name for name, view in contract.named("views").items() for kind in writes(view)}
-    return {kind: views.get(kind) for kind in listed}
+    """Each type the derivation that says what a record is lists, by its word there."""
+    return {row[Variable("type")]: str(row[Variable("kind")]) for row in kinds_of_record()}
 
 
 def kinds_named_out_of_place(relative, text):
-    """The record types the query names though it is not about that one kind: only the derivation that lists them, a
-    view, and a question named for a view, in the singular or the plural, may name its kind."""
+    """The record types the query names though it is not about that one kind: only the derivation that lists them, and
+    a query whose name holds the kind's word, in the singular or the plural, may name its kind."""
     if relative == RECORDS:
         return set()
-    views = record_types()
-    named = set(iris(prepared(text).algebra)) & set(views)
+    kinds = record_types()
 
     def singular(name):
-        return "-" + "-".join(word.removesuffix("s") for word in words(name)) + "-"
+        return "-" + "-".join(word.removesuffix("s") for word in re.findall(r"[a-z0-9]+", name.lower())) + "-"
 
-    return {kind for kind in named if singular(views[kind]) not in singular(Path(relative).stem)}
-
-
-KINDS = ("entry", "record", "judgment", "profile")
-DERIVED_ABSENCES = {URIRef("http://purl.org/dc/terms/replaces"), URIRef("http://www.w3.org/ns/prov#invalidated"),
-                    URIRef("http://www.w3.org/ns/prov#wasRevisionOf")}
-
-
-def every_question():
-    return list(contract.questions().values())
-
-
-def restated_absences(text):
-    algebra = prepared(text).algebra
-    bound = {node["arg"] for node in nodes(algebra) if node.name == "Builtin_BOUND"}
-    found = []
-    for node in nodes(algebra):
-        if node.name == "Builtin_NOTEXISTS" and DERIVED_ABSENCES & set(iris(node["graph"])):
-            found.append("not-exists")
-        if node.name == "Minus" and DERIVED_ABSENCES & set(iris(node["p2"])):
-            found.append("minus")
-        if node.name == "LeftJoin" and DERIVED_ABSENCES & set(iris(node["p2"])) and bound & node["p2"]["_vars"]:
-            found.append("optional-bound")
-    return found
-
-
-def variables_in(expression):
-    if isinstance(expression, Variable):
-        return {str(expression)}
-    if isinstance(expression, CompValue):
-        return set().union(*(variables_in(value) for value in expression.values()))
-    if isinstance(expression, (list, tuple)):
-        return set().union(*(variables_in(value) for value in expression))
-    return set()
-
-
-def joined_columns(node):
-    """The variables a node's solutions give that hold text a GROUP_CONCAT joined, or that an expression or a sample of
-    such a variable gives."""
-    inner = set().union(*(joined_columns(node[key]) for key in ("p", "p1", "p2")
-                          if key in node and isinstance(node[key], CompValue)))
-    if node.name == "AggregateJoin":
-        return inner | {str(a["res"]) for a in node["A"] if a.name == "Aggregate_GroupConcat"
-                        or (a.name in ("Aggregate_Sample", "Aggregate_Min", "Aggregate_Max")
-                            and variables_in(a["vars"]) & inner)}
-    if node.name == "Extend":
-        return inner | ({str(node["var"])} if variables_in(node["expr"]) & inner else set())
-    if node.name == "Project":
-        return inner & {str(v) for v in node["PV"]}
-    return inner
-
-
-CSVW = Namespace("http://www.w3.org/ns/csvw#")
-UNIT_SEPARATOR = "\x1f"
-
-
-@lru_cache(maxsize=None)
-def declared_columns():
-    """Each question's columns the crate declares as CSVW says them once it is read as JSON-LD: the path under QUERIES
-    gives each column's name with its separator, or None."""
-    graph = contract.crate_graph()
-    declared = {}
-    for file, schema in graph.subject_objects(CSVW.tableSchema):
-        declared[Path(contract.crate_path(file)).relative_to("queries").as_posix()] = {
-            str(graph.value(column, CSVW["name"])):
-                None if (separator := graph.value(column, CSVW.separator)) is None else str(separator)
-            for column in graph.objects(schema, CSVW.column)}
-    return declared
-
-
-def words(text):
-    return re.findall(r"[a-z0-9]+", text.lower())
+    named = set(iris(prepared(text).algebra)) & set(kinds)
+    return {kind for kind in named if singular(kinds[kind]) not in singular(relative.rsplit("/", 1)[-1].removesuffix(".rq"))}
 
 
 def short(term):
@@ -420,14 +345,12 @@ class TestDerivationOrder:
         def test_reads_in_no_derivation_a_term_a_later_one_writes(self, lens):
             """reads, in no derivation, a term a later one writes
 
-            Takes the derivations a lens runs, in order, then the views; one that reads a term (a class or a property)
-            which a later derivation writes, or a view writes and does not copy from what it reads, fails, so the order
-            never needs a second pass and a derivation gives the same answer with the views in the pod.
+            Takes the derivations a lens runs, in order; one that reads a term (a class or a property) which a later
+            derivation writes fails, so the order never needs a second pass.
             """
             steps = contract.derivations(lens)
-            views = sorted(contract.named("views").values())
-            found = {(step, later, str(term)) for i, step in enumerate(steps) for later in steps[i + 1:] + views
-                     for term in reads(step) & (writes(later) - (reads(later) if later in views else set()))}
+            found = {(step, later, str(term)) for i, step in enumerate(steps) for later in steps[i + 1:]
+                     for term in reads(step) & writes(later)}
             assert found == set()
 
         @pytest.mark.parametrize("lens", sorted(contract.named("lenses")))
@@ -437,10 +360,10 @@ class TestDerivationOrder:
 
 
 class TestKindsOfRecord:
-    """Kinds of record in the queries · queries/derivations/records.rq, queries/views/
+    """Kinds of record in the queries · queries/derivations/records.rq
 
-    `derivations/records.rq` lists each kind of record with its word, and a view of its own lists the records of each
-    kind. Every other query says `cascade:Record`, so a kind added later reaches it with no edit.
+    `derivations/records.rq` lists each kind of record with its word. Every other query says `cascade:Record`, so a kind
+    added later reaches it with no edit.
     """
 
     class TestGivenTheRecordsDerivation:
@@ -460,26 +383,10 @@ class TestKindsOfRecord:
             """names a record type only when it is about that one kind
 
             Every query's algebra is searched for the record types the records derivation lists; a type named outside
-            that derivation, its own view, and a question named for that view fails.
+            that derivation and a query whose name holds the kind's word fails.
             """
             offenders = {relative: sorted(map(str, kinds)) for relative in every_query()
                          if (kinds := kinds_named_out_of_place(relative, contract.query(relative)))}
-            assert offenders == {}
-
-    class TestGivenAnyView:
-        def test_types_every_record_it_reads_through_in_entry(self):
-            """types every record it reads through `cascade:inEntry`
-
-            Each is typed by a class the view names, not necessarily the view's own.
-            """
-            offenders = {}
-            for relative in sorted(contract.named("views").values()):
-                patterns = [t for node in nodes(prepared(contract.query(relative)).algebra["p"]) if node.name == "BGP"
-                            for t in node["triples"]]
-                typed = {s for s, p, o in patterns if p == RDF.type and isinstance(o, URIRef)}
-                untyped = {s for s, p, o in patterns if p == URIRef(CASCADE + "inEntry")} - typed
-                if untyped:
-                    offenders[relative] = sorted(map(str, untyped))
             assert offenders == {}
 
     class TestGivenTheReasonsARecordIsInNoView:
@@ -505,110 +412,6 @@ class TestKindsOfRecord:
                 "PatientProfileJudgedBothAboutAndNotAbout": ["derivations/excluded-for-their-patient.rq"],
                 "NoPatient": ["derivations/excluded-for-their-patient.rq"],
             }
-
-        def test_reads_in_why_it_is_in_no_view_only_the_recorded_reasons(self):
-            """reads, in `record/Why it is in no view`, only the recorded reasons and their `rdfs:label`s"""
-            terms = {URIRef(CASCADE + term) for term in ("Record", "leftOutFor", "leftOutReason", "leftOutBecauseOf")}
-            assert reads(contract.questions()["record/Why it is in no view"]) == terms | {RDF.type, URIRef(RDFS_LABEL)}
-
-
-class TestNamedQuestions:
-    """Named questions an app asks a pod · queries/questions/
-
-    A named question is a SELECT an app runs by its name, such as `pod/My active allergies`. It reads the derived state
-    and the views, and never works out again what a derivation has recorded.
-    """
-
-    class TestGivenTheFolders:
-        """given the folders of `queries/questions/`"""
-
-        def test_holds_pod_and_one_folder_for_each_of_the_four_kinds(self):
-            """holds `pod` and one folder for each of the four kinds
-
-            A question outside `pod` is about one thing of its kind: an `entry`, a `record`, a `judgment` or a `profile`.
-            """
-            assert {Path(relative).parent.name for relative in every_question()} == {"pod", *KINDS}
-
-    class TestGivenAnyQuestion:
-        def test_is_a_select(self):
-            """is a select
-
-            Every named question is compared with the form SELECT; one written as a CONSTRUCT, ASK or DESCRIBE fails.
-            """
-            offenders = sorted(relative for relative in every_question()
-                               if prepared(contract.query(relative)).algebra.name != "SelectQuery")
-            assert offenders == []
-
-        def test_returns_for_every_label_column_the_column_it_is_named_for(self):
-            """returns, for every column ending in `Label`, the column it is named for
-
-            For each column of a question named `xLabel`, the column `x` must be one of the question's columns too.
-            """
-            offenders = {}
-            for relative in every_question():
-                columns = {str(v) for v in prepared(contract.query(relative)).algebra["PV"]}
-                labelled = {column[:-len("Label")] for column in columns if column.endswith("Label")}
-                if not labelled <= columns:
-                    offenders[relative] = sorted(labelled - columns)
-            assert offenders == {}
-
-        def test_asks_for_no_absence_the_derivations_already_record(self):
-            """asks for no absence the derivations already record
-
-            An absence is a link that is not there, such as a version no `dct:replaces`, `prov:invalidated` or
-            `prov:wasRevisionOf` points at. The derivations already record such absences, so a question reads what they
-            recorded. A question fails if it works one out again by not finding the link: a `NOT EXISTS` or a `MINUS` over
-            one of the three, or an `OPTIONAL` over one followed by a test that its variable is unbound.
-            """
-            offenders = {relative: restated for relative in every_question()
-                         if (restated := restated_absences(contract.query(relative)))}
-            assert offenders == {}
-
-        def test_declares_in_the_crate_each_column_it_joins_with_group_concat_by_the_unit_separator(self):
-            """declares in the crate each column it joins with `GROUP_CONCAT`, with the separator U+001F, and no other column with one
-
-            A column whose text a `GROUP_CONCAT` joins, or an expression or a sample of one, is a list. The question's
-            entry in `ro-crate-metadata.json`, read as JSON-LD, gives it a `csvw:separator` of U+001F, which XML 1.0 and
-            FHIR strings exclude, so a runtime splits it without guessing. A question fails if it has no table schema, if
-            a list column has another separator or none, or if a column that is not a list has one.
-            """
-            offenders = {}
-            for relative in every_question():
-                joined = joined_columns(prepared(contract.query(relative)).algebra["p"])
-                declared = declared_columns().get(relative, {})
-                separated = {name for name, separator in declared.items() if separator is not None}
-                wrong = {name for name in joined if declared.get(name) != UNIT_SEPARATOR} | (separated - joined)
-                if wrong:
-                    offenders[relative] = sorted(wrong)
-            assert offenders == {}
-
-        def test_declares_in_the_crate_every_column_it_gives_and_no_column_it_lacks(self):
-            """declares in the crate every column it gives, and no column it lacks
-
-            The names of the columns in a question's table schema in `ro-crate-metadata.json` are compared with the
-            variables of its `SELECT`. A column missing from the schema, or one that is not a variable of the `SELECT`,
-            fails; every question that joins a column has such a schema.
-            """
-            offenders = {}
-            for relative in every_question():
-                projected = {str(v) for v in prepared(contract.query(relative)).algebra["PV"]}
-                declared = set(declared_columns().get(relative, {}))
-                if (declared or joined_columns(prepared(contract.query(relative)).algebra["p"])) and declared != projected:
-                    offenders[relative] = {"given and not declared": sorted(projected - declared),
-                                           "declared and not given": sorted(declared - projected)}
-            assert offenders == {}
-
-    class TestGivenAQuestionFiledUnderAKind:
-        def test_returns_a_column_named_for_the_kind(self):
-            """returns a column named for the kind
-
-            A question filed under `entry`, `record`, `judgment` or `profile` must give a column of that very name,
-            which holds the thing it is about.
-            """
-            offenders = sorted(relative for relative in every_question() if Path(relative).parent.name in KINDS
-                               and Path(relative).parent.name not in
-                               [str(v) for v in prepared(contract.query(relative)).algebra["PV"]])
-            assert offenders == []
 
 
 class TestMatcherComparisons:

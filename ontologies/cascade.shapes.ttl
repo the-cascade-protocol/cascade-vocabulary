@@ -2455,14 +2455,6 @@ cascade:PlacementShape a sh:NodeShape ;
         sh:minInclusive 1 ;
         sh:maxCount 1
     ] , [
-        sh:path cascade:writtenByQueryPath ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1
-    ] , [
-        sh:path cascade:writtenAlways ;
-        sh:datatype xsd:boolean ;
-        sh:maxCount 1
-    ] , [
         sh:path cascade:holdsRecords ;
         sh:datatype xsd:boolean ;
         sh:maxCount 1

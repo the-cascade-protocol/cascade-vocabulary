@@ -39,9 +39,8 @@ Feature: The matcher's procedure
 
     A run given an activity writes its act, prov:wasInformedBy that activity, whether or not it files anything else, unless
     a run informed by that activity is already in the pod and finds nothing new (M9): the pod then says that arrival was
-    taken, and queries/questions/pod/Which arrivals has the matcher not taken.rq lists each import, entry session, connect
-    and sync that brought a record the matcher takes (M2) and that no run is informed by, as one is after a stop between
-    the arrival and its run. A recheck and an open's run are informed by no activity and take none, so one that finds
+    taken. Each import, entry session, connect and sync that brought a record the matcher takes (M2) and that no run is
+    informed by is an arrival not taken, as one is after a stop between the arrival and its run. A recheck and an open's run are informed by no activity and take none, so one that finds
     nothing new writes nothing, and clears nothing.
 
     No example can tell this from taking the records whose first revision's file the step wrote, since in a pod that
@@ -150,7 +149,7 @@ Feature: The matcher's procedure
     left out because its profile has a counting NotAbout. An About by a person that it does not outrank, filed by its own
     maker after it or by another person at any time, stands against it: the records stay hidden, left out because the
     profile has a counting NotAbout and a person's About that stands against it, and
-    queries/questions/profile/What needs review.rq lists the profile with the people on both sides. Only an act that names
+    the review lists the profile with the people on both sides. Only an act that names
     the NotAbout, its retraction or a judgment replacing it, lifts it, so no later import or About gives the records back.
 
     The examples have one person, the pod's owner; tests/fixtures/a-profile-judged-both-about-and-not-about-is-held-back
@@ -818,7 +817,7 @@ Feature: The matcher's procedure
 
     With no drug products version held, no RxNorm code joins. A pair that shares a code and is left apart, such as two
     records of one ingredient, one dose form, one brand name or a product the table does not list, is "possibly the same
-    medication" on "What needs review", for a person to confirm. No step asks a question, so the vocabulary's fixtures
+    medication" on the review, for a person to confirm. No step asks a question, so the vocabulary's fixtures
     show it. R10 joins only records that share no code, so a brand and its generic that also share a code that is not a
     product are left to a person too. So are a pair of one product or one NDC that the period test (M15) keeps apart,
     as two courses or one course with a gap.
@@ -1156,7 +1155,7 @@ Feature: The matcher's procedure
     annotations alone being 1, and the litre's two symbols, l and L, are one with any prefix, so mmol/l is mmol/L;
     every other difference of case is kept, as UCUM is case-sensitive, so Mmol/L is not mmol/L. R15 joins as R6 does
     on one day, when at least one of the two is stamped with the day alone: two draws in a day are common, so the join
-    is likely, and "What needs review" lists the entry with its Same. Two instants never join, though they are on one
+    is likely, and the review lists the entry with its Same. Two instants never join, though they are on one
     day.
 
     Two results of one code at one instant are joined by neither when their values differ: values of two kinds, or of
@@ -1168,7 +1167,7 @@ Feature: The matcher's procedure
     (cascade:DifferentResultUnitsAtOneInstant). Each finding is named by its triples (cascade:FindingNamingRule) as
     M18's is: its type, its kind, its oa:motivatedBy oa:classifying, the two records as its oa:hasTarget and their
     current versions as its prov:wasDerivedFrom. A run files it for each pair the query gives that the pod holds no
-    finding of, so a second run files none. "What needs review" lists it while both records are still at those versions, until a
+    finding of, so a second run files none. The review lists it while both records are still at those versions, until a
     person acknowledges it, with an acknowledgement of its kind naming the two results and no other record, or judges the two the same or different, or while R18 joins them and one says it was
     corrected or amended (M22). The review page's
     lines for R15's joins and for the findings are shown by the vocabulary's fixtures.
@@ -1210,7 +1209,7 @@ Feature: The matcher's procedure
     since an organization runs many systems and nothing says which issued it. Times are compared as M21 compares them:
     two with a time zone when they name one moment, two with none when written alike, one of each never, a day alone
     only with that day. A source that files serial draws under one accession gives them one identifier, and their times
-    keep them apart; a correction keeps its specimen's time, so it joins. The value is not compared: "What needs review"
+    keep them apart; a correction keeps its specimen's time, so it joins. The value is not compared: the review
     leaves out a finding of R16 or R17 of two results R18 joins when the current version of one says it was corrected or
     amended (cascade:workflowStatus), and lists it otherwise, since two channels of one organization disagreeing is for
     a person to see; it never counts R18 as a kind of sameness of its own. An agent that is no organization record, as

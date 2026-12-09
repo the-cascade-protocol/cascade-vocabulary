@@ -1,5 +1,4 @@
-"""The contract's files as the tests read them: its queries, the order the root crate runs the derivations in, and the
-files pod-layout.ttl says a query writes."""
+"""The contract's files as the tests read them: its queries and the order the root crate runs the derivations in."""
 
 import base64
 import json
@@ -10,7 +9,7 @@ from urllib.parse import unquote
 
 from gherkin.parser import Parser
 from gherkin.pickles.compiler import Compiler
-from rdflib import Graph, Literal, Namespace
+from rdflib import Graph, Namespace
 
 ROOT = Path(__file__).absolute().parent.parent
 QUERIES = ROOT / "queries"
@@ -18,7 +17,6 @@ LAYOUT = ROOT / "runtime" / "pod-layout.ttl"
 FEATURES = sorted([*ROOT.glob("runtime/*.feature"), *ROOT.glob("conformance/*/*.feature")])
 PROV = Namespace("http://www.w3.org/ns/prov#")
 CASCADE = Namespace("https://ns.cascadeprotocol.org/cascade#")
-SOLID = Namespace("http://www.w3.org/ns/solid/terms#")
 BASE = "https://pod.invalid/"
 
 
@@ -46,14 +44,6 @@ def query(relative):
 @cache
 def named(folder):
     return {path.stem: path.relative_to(QUERIES).as_posix() for path in sorted((QUERIES / folder).glob("*.rq"))}
-
-
-@cache
-def questions():
-    """Each question's path under QUERIES, by its path under questions/ without the suffix."""
-    folder = QUERIES / "questions"
-    return {path.relative_to(folder).with_suffix("").as_posix(): path.relative_to(QUERIES).as_posix()
-            for path in sorted(folder.rglob("*.rq"))}
 
 
 @cache
@@ -105,13 +95,3 @@ def crate_path(node):
 
 def derivations(lens):
     return sorted([*named("derivations").values(), named("lenses")[lens]], key=positions().__getitem__)
-
-
-@cache
-def written():
-    """Each file a query writes, by its path in a pod, with that query's path under QUERIES, the class it lists if it is
-    a view or None, and whether the layout marks it written always."""
-    graph = Graph().parse(LAYOUT, publicID=BASE)
-    return {str(graph.value(placement, SOLID.instance))[len(BASE):]:
-            (str(by), graph.value(placement, SOLID.forClass), (placement, CASCADE.writtenAlways, Literal(True)) in graph)
-            for placement, by in graph.subject_objects(CASCADE.writtenByQueryPath)}
