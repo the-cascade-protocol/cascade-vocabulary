@@ -8,7 +8,6 @@
   rdfs:comment "One reference series, a product ingredient table, whose second version revises its first and changes the row that joined a brand allergy to its ingredient's, and the matcher's judgment joining the two by the first version's rows, asserted under a rule list version whose same mapped code row runs the query the current rule list names for it." ;
   mf:entries (
     <#the-current-reference-version>
-    <#which-reference-versions-are-current>
     <#matcher-judgments-that-count>
   ) .
 
@@ -18,13 +17,6 @@
   mf:action [ qt:query <the-current-reference-version.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-reference-version.tsv> .
-
-<#which-reference-versions-are-current> a mf:QueryEvaluationTest ;
-  mf:name "which-reference-versions-are-current" ;
-  rdfs:comment "The question lists the series and its current version only." ;
-  mf:action [ qt:query <../../../queries/questions/pod/Which%20reference%20versions%20are%20current.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <which-reference-versions-are-current.tsv> .
 
 <#matcher-judgments-that-count> a mf:QueryEvaluationTest ;
   mf:name "matcher-judgments-that-count" ;

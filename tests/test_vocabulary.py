@@ -605,26 +605,22 @@ class TestProv:
 class TestRootCrate:
     """The root crate · ro-crate-metadata.json
 
-    The root crate has an entry for a file a tool finds by its role, such as a derivation's position or a question's
-    columns, and for a file copied from elsewhere, with its source and licence. No other file is listed.
+    The root crate has an entry for a file a tool finds by its role, such as a derivation's position, and for a file
+    copied from elsewhere, with its source and licence. No other file is listed.
     """
 
     class TestGivenTheRootCrate:
-        def test_names_every_file_by_an_id_a_json_ld_reader_keeps_with_its_table_schema(self):
-            """names every file by an id a JSON-LD reader keeps, and gives each question its table schema there
+        def test_names_every_file_by_an_id_a_json_ld_reader_keeps(self):
+            """names every file by an id a JSON-LD reader keeps
 
             The crate is read as JSON-LD, each `@id` as written and none re-encoded. The files the crate describes are
-            exactly the files that have an `encodingFormat` in what the reader gives, and each file whose entry has a
-            `csvw:tableSchema` has one there. An `@id` that is not an IRI, such as a path with a space, is dropped by the
-            reader and fails.
+            exactly the files that have an `encodingFormat` in what the reader gives. An `@id` that is not an IRI, such
+            as a path with a space, is dropped by the reader and fails.
             """
             graph = contract.crate_graph()
             read = {contract.crate_path(file) for file in graph.subjects(URIRef("https://schema.org/encodingFormat"))}
             described = {path for path, entity in crate().items() if "encodingFormat" in entity}
-            declared = {path for path, entity in crate().items() if "csvw:tableSchema" in entity}
-            schemas = {contract.crate_path(file) for file in graph.subjects(URIRef("http://www.w3.org/ns/csvw#tableSchema"))}
             assert read == described
-            assert declared and schemas == declared
 
         def test_decodes_only_the_ids_that_are_paths(self):
             """decodes the `@id` of a path and keeps an absolute URL and a `#fragment` as written

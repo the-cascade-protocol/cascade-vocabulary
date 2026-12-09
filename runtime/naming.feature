@@ -378,7 +378,7 @@ Feature: Naming
     tests/table-versions/.
 
   Rule: N13. A view entry is named relative to its view
-    cascade:ViewEntryNamingRule: the view's path as pod-layout.ttl places it, #, and the lower-case hexadecimal SHA-256
+    cascade:ViewEntryNamingRule: the view's path in the pod's clinical/ folder, #, and the lower-case hexadecimal SHA-256
     of the IRI of its least member in code point order. SPARQL cannot mint a relative IRI, so
     queries/derivations/entries.rq names each entry by a placeholder, urn:cascade:entry: and that hex, as
     urn:cascade:this-version stands for a version until it is named. When the runtime writes or shares a view, it writes
@@ -389,15 +389,15 @@ Feature: Naming
     node named as the entry is, followed by -, and the lower-case hexadecimal SHA-256 of the member's IRI: <#hex-hex>.
 
     Nothing outside the view cites an entry. An app's statement about an entry names the records the person was shown in
-    it, never the entry, and never changes after; it finds the entry again by the question record/Which entry shows it,
+    it, never the entry, and never changes after; it finds the entry again by the record's entry (cascade:inEntry),
     read after every import or rebuild, and a read adds nothing to it. A runtime that removes an original carries a
     statement whose every record it removes to the records their entry then holds, signed as the runtime and listed for
-    review; no runtime removes an original yet. A record is in at most one entry: it has a row in that question, or none and a row in record/Why it is in no view, or
-    neither, which means the pod no longer holds it. A statement whose records are now in two entries is shown with each.
+    review; no runtime removes an original yet. A record is in at most one entry: it is in one, or it is left out for a
+    reason (cascade:leftOutFor), or neither, which means the pod no longer holds it. A statement whose records are now in
+    two entries is shown with each.
 
-    No example shows this rule, because a query reads an entry's IRI resolved against the view's address, and the
-    derived state, which examples query, holds the placeholder. The kit's
-    check 5 holds every view a replay writes to it, and tests/vectors/naming/ names an entry.
+    No example shows this rule, because the derived state, which examples query, holds the placeholder.
+    tests/vectors/naming/ names an entry.
 
   Rule: N14. Every act leaves one snapshot, chained to the writer's previous one
     A node in the act's own file, a cascade:Snapshot, prov:wasGeneratedBy the act
@@ -480,12 +480,12 @@ Feature: Naming
     run, so two writers on one release write one file with one content, whatever order they met the versions in, and a
     pod that holds those retractions already, from another writer, writes nothing. A matcher judgment counts and lapses by the
     assertions no retraction invalidates: one whose every assertion a release retracted neither counts nor lapses, so
-    "What needs review" never offers its pair back. An assertion under the release or a version after it is not
+    the review never offers its pair back. An assertion under the release or a version after it is not
     declared wrong: a version that ships the rule fixed, or runs it again, asserts the matcher judgment again and it can join its
     pair again (M9). A person's retraction invalidates a person's judgment, never the matcher's (N16). Hana's pod and the apps' tables are opening.feature's.
 
     Example: adopting a release that declares R4 wrong retracts the assertions of R4's two matcher judgments before the open's matcher runs, and neither matcher judgment counts nor lapses
-      Opened with "app-fewer-rules" instead, the two matcher judgments lapse and "What needs review" lists their pairs (O1).
+      Opened with "app-fewer-rules" instead, the two matcher judgments lapse and the review lists their pairs (O1).
 
       Given a new pod for Hana on 2026-07-01 at 09:00
       And the pod is opened with the tables "app" on 2026-07-01 at 09:01

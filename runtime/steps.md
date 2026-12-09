@@ -27,7 +27,7 @@ is an IRI.
 graph, named by the pod's address plus its path. The lens's derived state is the graph `urn:cascade:derived:<lens>`,
 and the type index and `manifest.ttl` are graphs too. The pod holds no view and no label (A15): under the everyday lens
 the steps that read entries, an entry's fields, why a record is in no entry and the review read them from the
-runtime's derived state as its calls give them, and under another lens from the views worked out in memory. The
+runtime's derived state as its calls give them, under the lens read at. The
 pod's layout, [`pod-layout.ttl`](pod-layout.ttl) read with the pod's address as its base, is the graph
 `urn:cascade:pod-layout`. The default graph is the union of all of these. One more graph, `urn:cascade:steps`, outside
 the default graph, lists what each step wrote, up to the one read at: `<urn:cascade:step:NAME> prov:generated <file>`,
@@ -154,7 +154,7 @@ judgment is named `the matcher's <justification> of <records>`, the justificatio
 reference series is named by its `rdfs:label` in `references/` or any of the person's `tables/` folders, one series per label, and a version `<label> version <version>`, as `RxNorm product ingredients version 2`. A version of
 a record is `version N of <record>`, where the record's versions are numbered from 1 in the order its revisions first
 name them, and a document `the document of <record>`, the one its first revision is derived from, or `the document "<path>"`, the file at that path under the person's `downloads/`, named by N5. An entry of a view is
-`the entry of <record>`: the entry, in the views of the lens read at, that holds the record (`cascade:entryMember`).
+`the entry of <record>`: the entry that holds the record under the lens read at (`cascade:inEntry`).
 Exactly one entry must hold it, or the example is in error.
 
 The matcher is `https://ns.cascadeprotocol.org/cascade#CascadeMatcher`, a `prov:SoftwareAgent` labelled `Cascade matcher`.
