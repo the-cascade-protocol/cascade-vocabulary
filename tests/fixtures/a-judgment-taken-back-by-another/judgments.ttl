@@ -30,3 +30,12 @@
 :anaWithdrawsTheModels a prov:Activity ; prov:invalidated :modelsErroneous ;
     prov:wasAssociatedWith :ana ; prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ;
     prov:startedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+:anasDifferent a cascade:Judgment ; cascade:verdict cascade:Different ; prov:hadMember :r , :s ;
+    prov:wasAttributedTo :ana ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:anaWithdrawsHerDifferentAsBenRecords a prov:Activity ; prov:invalidated :anasDifferent ;
+    prov:wasAssociatedWith :ana ; prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ,
+        [ prov:agent :ben ; prov:hadRole cascade:EntererRole ] ;
+    prov:startedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .

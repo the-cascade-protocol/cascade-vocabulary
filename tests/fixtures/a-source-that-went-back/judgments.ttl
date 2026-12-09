@@ -12,3 +12,16 @@
     cascade:answersWarningOfKind cascade:SourceReportedOlderStates ; prov:hadMember :psoriasis , :pulledSecond , :pulledFirst ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-01-11T00:00:00Z"^^xsd:dateTime .
+:ben a prov:Person .
+:goutRecordOnly a cascade:Judgment ; cascade:verdict cascade:Acknowledged ;
+    cascade:answersWarningOfKind cascade:SourceReportedOlderStates ; prov:hadMember :gout ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime .
+:asthmaRestoreSeen a cascade:Judgment ; cascade:verdict cascade:Acknowledged ;
+    cascade:answersWarningOfKind cascade:SourceReportedOlderStates ; prov:hadMember :asthma , :pulledAfterTheRestore ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime .
+:asthmaSecondPullSeen a cascade:Judgment ; cascade:verdict cascade:Acknowledged ;
+    cascade:answersWarningOfKind cascade:SourceReportedOlderStates ; prov:hadMember :asthma , :pulledSecond ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-03T00:00:00Z"^^xsd:dateTime .
