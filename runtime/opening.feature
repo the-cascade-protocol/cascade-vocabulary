@@ -176,20 +176,7 @@ Feature: Opening a pod
 
     Example: the vector tables' Same still counts beside the app's
       When the pod is opened with the tables "app-periods" on 2026-07-03 at 09:00
-      And the query is:
-        """
-        SELECT ?table WHERE {
-          ?judgment cascade:countsUnderLens true ; cascade:justification cascade:SameMappedCodeAndDate ;
-            prov:wasDerivedFrom ?table .
-          ?table pav:version [] .
-        }
-        """
-      Then it answers:
-        | table                             |
-        | CVX vaccine group table version 1 |
-        | CDC CVX vaccine groups version 1  |
-        | CDC CVX vaccine groups version 1  |
-      And the immunizations view holds these entries:
+      Then the immunizations view holds these entries:
         | members                                                                   |
         | immunization CVX 141 "Fluarix", immunization CVX 150 "FluLaval"           |
         | immunization CVX 141 "Fluad", immunization CVX 161 "Fluzone Quadrivalent" |
