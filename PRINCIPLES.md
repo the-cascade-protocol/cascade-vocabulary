@@ -31,7 +31,7 @@ Before adding a term, look for one that already says it: first in a standard, th
 - Does this add a special case where a general pattern already covers it?
 
 ## 4. Record what was said and who said it, and no more
-A pod holds claims and observations from many sources, each with its maker. Where two sources disagree, both stay. The pod never states a date, a precision, an absence or a certainty no source gave. Medical knowledge and clinical judgment belong to whoever reads the pod. This governs what is stored. A view may compute a date or a grouping from what is stored, and what it computes is never written back as something a source said.
+A pod holds claims and observations from many sources, each with its maker. Where two sources disagree, both stay. The pod never states a date, a precision, an absence or a certainty no source gave. Medical knowledge and clinical judgment belong to whoever reads the pod. This governs what is stored. A runtime may compute a date or a grouping from what is stored, and what it computes is never written back as something a source said.
 
 *Example:* `cascade:ValueAbsentForReason` is written only where a source said why a value is missing; a value left out with no reason gets nothing, since a missing triple says nothing was said.
 
@@ -42,7 +42,7 @@ A pod holds claims and observations from many sources, each with its maker. Wher
 ## 5. Make everything traceable and undoable
 For anything in a pod or shown from it, someone can find out where it came from, who made it, what it rests on, and why something else was left out. Plenty may happen without asking the person. Nothing happens without a trace, and a wrong step can be found and reversed. Removing something is the one step that cannot be reversed: it leaves a record that something was removed and by whom, without the content.
 
-*Example:* the question [`record/Why it is in no view`](queries/questions/record/Why%20it%20is%20in%20no%20view.rq) gives, for a record that appears in no summary of the pod, each `cascade:leftOutReason` and the thing it rests on.
+*Example:* for a record that appears in no entry, a runtime gives each `cascade:leftOutReason` and the thing it rests on.
 
 - Six months on, can someone answer "why does it say this?" and "why is that not here?"
 - When this goes wrong, how does anyone find out, and how do they undo it?
@@ -51,7 +51,7 @@ For anything in a pod or shown from it, someone can find out where it came from,
 ## 6. Same files, same answers, for anyone
 A pod is plain files in open formats. Any implementation reading them gets the same answers, anyone can check that with ordinary tools, and the pod stays usable if our software disappears. Where an answer needs outside knowledge, such as which drugs share an ingredient, it comes from a versioned table the pod names: same files, same tables, same answers.
 
-*Example:* `cascade:defaultTableVersion` is the version of a reference table a runtime uses until the pod names another as current. The question [`pod/Which reference versions are current`](queries/questions/pod/Which%20reference%20versions%20are%20current.rq) asks which versions are current.
+*Example:* `cascade:defaultTableVersion` is the version of a reference table a runtime uses until the pod names another as current. Rule M10 in [`runtime/matcher.feature`](runtime/matcher.feature) says which version is current: the one the pod names, else the series' default.
 
 - Could a second team build this from the written rules alone and get the same result?
 - If our software vanished tomorrow, could the person still open and use their pod?
