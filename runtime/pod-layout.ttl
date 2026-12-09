@@ -73,6 +73,7 @@ cascade:SyncFromAnotherWriter rdfs:subClassOf prov:Activity .
    cascade:writtenByQueryPath "views/notes-and-documents.rq" ; dct:title "Notes and documents" .
 [] a cascade:Placement ; solid:forClass cascade:PatientProfile ; solid:instance <clinical/patient-profile.ttl> ;
    cascade:writtenByQueryPath "views/patient-profile.rq" ; cascade:writtenAlways true ; dct:title "Patient profile" .
+[] a cascade:Placement ; solid:instance <clinical/labels.ttl> ; cascade:writtenByQueryPath "labels.rq" .
 
 [] a cascade:Placement ; solid:forClass foaf:PersonalProfileDocument ; solid:instance <profile/card.ttl> .
 [] a cascade:Placement ; solid:forClass pim:ConfigurationFile ; solid:instance <settings/preferences> .
