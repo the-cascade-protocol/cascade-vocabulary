@@ -344,14 +344,18 @@ Feature: Naming
       When Ben files the judgment "withdraw-the-peanut-allergy" on 2026-02-05 at 09:00
       And the query is:
         """
-        SELECT ?name ?withdrawnBy WHERE {
-          ?entry a cascade:AllergyOrIntolerance ; cascade:allergenName ?name ; cascade:entryMember ?record .
+        SELECT DISTINCT ?name ?withdrawnBy WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?version prov:specializationOf ?record ; cascade:allergenName ?name .
           ?retraction prov:invalidated ?record ; prov:wasAssociatedWith ?withdrawnBy .
         }
         """
       Then it answers:
         | name     | withdrawnBy |
         | "Peanut" | Ben         |
+      And the allergies view holds these entries:
+        | members          |
+        | allergy "Peanut" |
 
   Rule: N11. A mapping row is named from its subject, its predicate and its object
     cascade:TableRowNamingRule. Its IRI is its SSSOM record_id, and the rule's inputs, in this order, are the IRIs of

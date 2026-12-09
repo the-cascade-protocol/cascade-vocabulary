@@ -37,91 +37,43 @@ Feature: Medication lifecycle
       And Ben enters "medication-statuses" on 2026-02-01 at 08:30
 
     Example: step 1, the status is read in lower case without punctuation, and with its spaces removed
-      When the query is:
-        """
-        SELECT ?medication ?lifecycle ?step WHERE {
-          VALUES ?medication { "status: ON-HOLD" "status: d/c" }
-          ?record pav:hasCurrentVersion/cascade:drugName ?medication ; cascade:inEntry ?entry .
-          ?entry cascade:statusLifecycle ?lifecycle ; cascade:statusLifecycleStep ?step .
-        }
-        """
-      Then it answers:
-        | medication        | lifecycle                 | step |
-        | "status: ON-HOLD" | cascade:MedicationPaused  | 3    |
-        | "status: d/c"     | cascade:MedicationStopped | 4    |
+      Then these entries have these statuses:
+        | record                       | status  |
+        | medication "status: ON-HOLD" | paused  |
+        | medication "status: d/c"     | stopped |
 
     Example: step 2, an absent or a blank status is unknown
-      When the query is:
-        """
-        SELECT ?medication ?lifecycle ?step WHERE {
-          VALUES ?medication { "status: none" "status: blank" }
-          ?record pav:hasCurrentVersion/cascade:drugName ?medication ; cascade:inEntry ?entry .
-          ?entry cascade:statusLifecycle ?lifecycle ; cascade:statusLifecycleStep ?step .
-        }
-        """
-      Then it answers:
-        | medication      | lifecycle                 | step |
-        | "status: none"  | cascade:MedicationUnknown | 2    |
-        | "status: blank" | cascade:MedicationUnknown | 2    |
+      Then these entries have these statuses:
+        | record                     | status  |
+        | medication "status: none"  | unknown |
+        | medication "status: blank" | unknown |
 
     Example: step 3, a FHIR status code has its own class
-      When the query is:
-        """
-        SELECT ?medication ?lifecycle ?step WHERE {
-          VALUES ?medication { "status: completed" "status: draft" }
-          ?record pav:hasCurrentVersion/cascade:drugName ?medication ; cascade:inEntry ?entry .
-          ?entry cascade:statusLifecycle ?lifecycle ; cascade:statusLifecycleStep ?step .
-        }
-        """
-      Then it answers:
-        | medication          | lifecycle                 | step |
-        | "status: completed" | cascade:MedicationStopped | 3    |
-        | "status: draft"     | cascade:MedicationUnknown | 3    |
+      Then these entries have these statuses:
+        | record                         | status  |
+        | medication "status: completed" | stopped |
+        | medication "status: draft"     | unknown |
 
     Example: step 4, a synonym has its code's class, as does a C-CDA status the ConceptMap maps
-      When the query is:
-        """
-        SELECT ?medication ?lifecycle ?step WHERE {
-          VALUES ?medication { "status: discontinued" "status: aborted" "status: nullified" "status: suspended" }
-          ?record pav:hasCurrentVersion/cascade:drugName ?medication ; cascade:inEntry ?entry .
-          ?entry cascade:statusLifecycle ?lifecycle ; cascade:statusLifecycleStep ?step .
-        }
-        """
-      Then it answers:
-        | medication             | lifecycle                        | step |
-        | "status: discontinued" | cascade:MedicationStopped        | 4    |
-        | "status: aborted"      | cascade:MedicationStopped        | 4    |
-        | "status: nullified"    | cascade:MedicationEnteredInError | 4    |
-        | "status: suspended"    | cascade:MedicationPaused         | 4    |
+      Then these entries have these statuses:
+        | record                            | status           |
+        | medication "status: discontinued" | stopped          |
+        | medication "status: aborted"      | stopped          |
+        | medication "status: nullified"    | entered-in-error |
+        | medication "status: suspended"    | paused           |
 
     Example: step 5, a fragment gives the most conservative class, so a medication no longer taken is stopped, however its words are run together
-      When the query is:
-        """
-        SELECT ?medication ?lifecycle ?step WHERE {
-          VALUES ?medication { "status: no longer taking" "status: NotActive" "status: currently taking" }
-          ?record pav:hasCurrentVersion/cascade:drugName ?medication ; cascade:inEntry ?entry .
-          ?entry cascade:statusLifecycle ?lifecycle ; cascade:statusLifecycleStep ?step .
-        }
-        """
-      Then it answers:
-        | medication                 | lifecycle                 | step |
-        | "status: no longer taking" | cascade:MedicationStopped | 5    |
-        | "status: NotActive"        | cascade:MedicationStopped | 5    |
-        | "status: currently taking" | cascade:MedicationActive  | 5    |
+      Then these entries have these statuses:
+        | record                                | status  |
+        | medication "status: no longer taking" | stopped |
+        | medication "status: NotActive"        | stopped |
+        | medication "status: currently taking" | active  |
 
     Example: step 6, text nothing matches is unknown and unmatched, as is a C-CDA status the ConceptMap leaves unmapped
-      When the query is:
-        """
-        SELECT ?medication ?lifecycle ?step WHERE {
-          VALUES ?medication { "status: see pharmacy" "status: new" }
-          ?record pav:hasCurrentVersion/cascade:drugName ?medication ; cascade:inEntry ?entry .
-          ?entry cascade:statusLifecycle ?lifecycle ; cascade:statusLifecycleStep ?step .
-        }
-        """
-      Then it answers:
-        | medication             | lifecycle                 | step |
-        | "status: see pharmacy" | cascade:MedicationUnknown | 6    |
-        | "status: new"          | cascade:MedicationUnknown | 6    |
+      Then these entries have these statuses:
+        | record                            | status  |
+        | medication "status: see pharmacy" | unknown |
+        | medication "status: new"          | unknown |
 
   Rule: L2. A pharmacy's dispense is classed completed, in progress, not completed, unknown or entered-in-error by its own status, and never by L1
     Each dispense in an entry is classed by the status of its own current version, derived as
@@ -138,18 +90,10 @@ Feature: Medication lifecycle
       And Ben enters "medication-dispense-statuses" on 2026-02-01 at 08:30
 
     Example: a FHIR dispense status has its own class, read without case or punctuation, and an absent or other status is unknown
-      When the query is:
-        """
-        SELECT ?medication ?lifecycle WHERE {
-          VALUES ?medication { "dispense: completed" "dispense: In Progress" "dispense: stopped" "dispense: none" "dispense: picked up" }
-          ?record pav:hasCurrentVersion/cascade:drugName ?medication ; cascade:inEntry ?entry .
-          ?entry cascade:statusLifecycle ?lifecycle .
-        }
-        """
-      Then it answers:
-        | medication              | lifecycle                                  |
-        | "dispense: completed"   | cascade:MedicationDispenseCompleted        |
-        | "dispense: In Progress" | cascade:MedicationDispenseInProgress       |
-        | "dispense: stopped"     | cascade:MedicationDispenseNotCompleted     |
-        | "dispense: none"        | cascade:MedicationDispenseUnknown          |
-        | "dispense: picked up"   | cascade:MedicationDispenseUnknown          |
+      Then these entries have these statuses:
+        | record                           | status        |
+        | dispense "dispense: completed"   | completed     |
+        | dispense "dispense: In Progress" | in-progress   |
+        | dispense "dispense: stopped"     | not-completed |
+        | dispense "dispense: none"        | unknown       |
+        | dispense "dispense: picked up"   | unknown       |

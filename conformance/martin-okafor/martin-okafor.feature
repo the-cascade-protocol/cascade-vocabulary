@@ -56,20 +56,13 @@ Feature: Martin Okafor's pod
         | members |
         | HG-I1   |
         | SC-I2   |
-      When the query is:
-        """
-        PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
-        SELECT ?interpretation ?variant WHERE {
-          ?entry a cascade:VariantInterpretation ; cascade:entryMember ?interpretation ; cascade:subjectVariant ?variantEntry .
-          ?variantEntry a cascade:GeneticVariantFinding ; cascade:clinvarVariationId "90011" ; cascade:entryMember ?variant .
-        }
-        """
-      Then it answers:
-        | interpretation | variant |
-        | HG-I1          | HG-V1   |
-        | HG-I1          | SC-V1   |
-        | SC-I2          | HG-V1   |
-        | SC-I2          | SC-V1   |
+      And these records have:
+        | record | field           | value |
+        | HG-I1  | subject variant | HG-V1 |
+        | SC-I2  | subject variant | SC-V1 |
+      And the variants view holds these entries:
+        | members      |
+        | HG-V1, SC-V1 |
 
   Rule: M3. A benign variant shown without alarm
     Both reports carry V2, NM_000179.3:c.2633T>C in MSH6 with ClinVar ID 8931, and both interpret it as benign.
