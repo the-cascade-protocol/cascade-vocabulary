@@ -66,6 +66,12 @@ Feature: Priya Natarajan's pod
         | justification     | members                                |
         | same product code | KHF-MED-LISINOPRIL, KHC-MED-LISINOPRIL |
 
+    Example: the FHIR prescription of lisinopril and the C-CDA's list entry of it are one entry
+      When the pod is read as it stood after "M2"
+      Then the medications view holds these entries:
+        | members                                |
+        | KHC-MED-LISINOPRIL, KHF-MED-LISINOPRIL |
+
   Rule: P3. The same lab result from FHIR and from C-CDA
     Potassium on 2025-03-27 is KHF-LAB-K-0327, at 2025-03-27T12:00:00Z, 4.1 in mmol/L, and KHC-LAB-K-0327, at
     20250327120000+0000, 4.1 in mmol/l: the matcher joins them by the same result, a LOINC code, an instant, a value
