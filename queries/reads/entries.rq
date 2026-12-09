@@ -15,14 +15,11 @@ PREFIX pav: <http://purl.org/pav/>
 SELECT DISTINCT ?entry ?lead ?name ?status ?criticality
 WHERE {
   VALUES (?kind ?wanted) { (UNDEF UNDEF) }
-  # The steps that pick the lead and the status name the entry as its view lists it; the lead's
-  # cascade:inEntry names it as GET /entries/{entry} does.
-  ?listed cascade:leadMember ?lead .
-  ?lead cascade:inEntry ?entry .
+  ?entry cascade:leadMember ?lead .
   FILTER (!BOUND(?kind) || EXISTS { ?lead a ?kind })
   OPTIONAL { ?lead pav:hasCurrentVersion [ cascade:displayName ?name ] }
   OPTIONAL {
-    ?listed cascade:statusFrom ?from .
+    ?entry cascade:statusFrom ?from .
     ?from pav:hasCurrentVersion ?stating .
     OPTIONAL { ?stating cascade:verificationStatus ?verification }
     OPTIONAL { ?stating cascade:clinicalStatus ?clinical }

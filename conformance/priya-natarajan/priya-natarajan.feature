@@ -273,8 +273,8 @@ Feature: Priya Natarajan's pod
     potassium's code, LOINC 2823-3, joins the held names version. Lisinopril 10 MG Oral Tablet (RxNorm 314076) bears no
     class row: it maps to lisinopril (29046), and FDA classes lisinopril anhydrous (1546022), which maps to lisinopril
     too, as an angiotensin converting enzyme inhibitor (N0000175562) acting by that mechanism (N0000000181).
-    That class is not shown here: `tables/medication-classes.rq` reads the entries of the views, which no runtime writes
-    since the store epic, and its fixture `medication-classes` holds this case.
+    That class is not shown here: `tables/medication-classes.rq` reads each entry's lead member and lifecycle, which the
+    vocabulary's derivations give and a kit's replay does not derive, so its fixture `medication-classes` holds this case.
 
     Example: her potassium's code joins the names version the app holds
       When the pod is opened with the tables "app-names-classes" on 2025-08-13 at 09:00
@@ -300,8 +300,8 @@ Feature: Priya Natarajan's pod
     alternatives (R-a), and the anion gap (33037-3) as optional. Her two potassium entries are in it, and she has no
     sodium and no chloride: the panel is hers to pick, and nothing says her potassium was drawn in it.
 
-    No example: `tables/panel-results.rq` reads the entries of the views, which no runtime writes since the store
-    epic; its fixture `panel-results` holds this case.
+    No example: `tables/panel-results.rq` reads each entry's lead member, which the vocabulary's derivations give and a
+    kit's replay does not derive; its fixture `panel-results` holds this case.
 
   Rule: An estradiol tablet is an estrogen, told from a product of fluoroestradiol F-18 by its precise ingredient
     Priya enters estradiol 1 MG Oral Tablet (RxNorm 197658) she takes. An app opens her pod with tables of its own
@@ -314,5 +314,6 @@ Feature: Priya Natarajan's pod
     and is in estradiol's own classes. Asked the published tables/medication-classes.rq, which cannot tell the two
     apart, it is in neither.
 
-    No example: `tables/medication-classes-through-precise-ingredients.rq` reads the entries of the views, which no
-    runtime writes since the store epic; its fixture `medication-classes-through-precise-ingredients` holds this case.
+    No example: `tables/medication-classes-through-precise-ingredients.rq` reads each entry's lead member, which the
+    vocabulary's derivations give and a kit's replay does not derive; its fixture
+    `medication-classes-through-precise-ingredients` holds this case.

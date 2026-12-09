@@ -8,15 +8,15 @@
 # associated with; any other act by its author (cascade:AuthorRole). Who wrote it down is its recorder
 # (cascade:EntererRole), of the act itself or of the act that generated the judgment or note. An act is a model's
 # proposal when an association of it, or of the act that generated it, is in cascade:ModelProposerRole. Each agent is
-# named "the patient" when it is the subject, else by its label, else by the name its current version gives (a
-# hospital's organization record).
+# named "the patient" when it is the subject, else by the text of its label, else by the text of the name its current
+# version gives (a hospital's organization record).
 #
 # How many records it touched: the records an act revised; the records a judgment or note names; the things a
 # retraction took back. A matcher run's cause is the act whose records it took (prov:wasInformedBy); one at an open or
 # a recheck has none. An import's adapter is its plan's label. A matcher's judgment carries no time and has no row.
 #
-# The runtime's call is GET /activity, which lists the rows oldest first, an act with no cause before one with a cause
-# at the same instant.
+# The runtime's call is GET /activity. The rows are oldest first, an act with no cause before one with a cause at the
+# same instant (an unbound ?cause orders first), then by the act.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX oa: <http://www.w3.org/ns/oa#>
@@ -76,10 +76,11 @@ WHERE {
   OPTIONAL { ?said a ?saidClass FILTER (?saidClass = cascade:Subject) BIND ("the patient" AS ?saidPatient) }
   OPTIONAL { ?said rdfs:label ?saidLabel }
   OPTIONAL { ?said pav:hasCurrentVersion/foaf:name ?saidNamed }
-  BIND (COALESCE(?saidPatient, ?saidLabel, ?saidNamed) AS ?saidByName)
+  BIND (COALESCE(?saidPatient, STR(?saidLabel), STR(?saidNamed)) AS ?saidByName)
   OPTIONAL { ?wrote a ?wroteClass FILTER (?wroteClass = cascade:Subject) BIND ("the patient" AS ?wrotePatient) }
   OPTIONAL { ?wrote rdfs:label ?wroteLabel }
   OPTIONAL { ?wrote pav:hasCurrentVersion/foaf:name ?wroteNamed }
-  BIND (COALESCE(?wrotePatient, ?wroteLabel, ?wroteNamed) AS ?writtenDownByName)
+  BIND (COALESCE(?wrotePatient, STR(?wroteLabel), STR(?wroteNamed)) AS ?writtenDownByName)
   BIND (COALESCE(?counted, 0) AS ?records)
 }
+ORDER BY ?started ?cause ?act

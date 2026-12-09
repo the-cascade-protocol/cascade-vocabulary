@@ -127,7 +127,7 @@ class TestWhatEachQueryGives:
         def test_shows_a_record_whose_original_was_removed_in_no_entry_and_gives_no_reason(self):
             """shows a record whose original was removed in no entry once the pod is rebuilt, and gives no reason it is in none
 
-            So the pod no longer holds it, which a record hidden from every view, with its reason, is not.
+            So the pod no longer holds it, which a record left out of every entry, with its reason, is not.
             """
             removed = ("portal.ttl",)
             assert self.shows(self.PORTAL, *removed) == set()

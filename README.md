@@ -12,9 +12,10 @@ listed. The package a runtime loads:
   carries its `dct:source` and `dct:license`. An adapter is the converter that turns a source's files, such as FHIR or
   C-CDA, into a pod's records, and the adapters read these two files by their paths.
 - [`queries/`](queries): readable SPARQL over a pod's files. [`reads/`](queries/reads) asks what a runtime's calls
-  answer (the entries, one entry, a record, counts, what waits on review, an import, whom the pod is about), each
-  tested on fixtures; a runtime's answers are checked against them. [`lenses/`](queries/lenses) says which judgments
-  count, [`matcher/`](queries/matcher) holds the matcher's comparisons and [`tables/`](queries/tables) reads the
+  answer (the entries, one entry, a record, counts, what waits on review, an import and what it did not carry, whom
+  the pod is about, every act in order), each tested on fixtures; a runtime's answers are checked against them.
+  [`derivations/`](queries/derivations) works out what the reads rest on, such as each record's current version and
+  which records make one entry; [`lenses/`](queries/lenses) says which judgments count, [`matcher/`](queries/matcher) holds the matcher's comparisons and [`tables/`](queries/tables) reads the
   reference tables. A runtime serves an app from its own store, not by running these: they explain how the records,
   revisions, versions, documents and judgments fit together, and they are what its answers are held to.
 - [`runtime/`](runtime): what a runtime does when something arrives, as numbered rules in Gherkin feature files, each

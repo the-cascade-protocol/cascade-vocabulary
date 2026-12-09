@@ -8,7 +8,7 @@
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
-SELECT ?kind (COUNT(DISTINCT ?record) AS ?records) (COUNT(DISTINCT ?current) AS ?current)
+SELECT ?kind (COUNT(DISTINCT ?record) AS ?records) (COUNT(DISTINCT ?current) AS ?withCurrent)
        (COUNT(DISTINCT ?entry) AS ?entries)
 WHERE {
   ?record a cascade:Record ; cascade:recordKind ?kind .

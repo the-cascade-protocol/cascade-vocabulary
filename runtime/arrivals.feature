@@ -1,6 +1,6 @@
 Feature: Arrivals
   Which arrivals a runtime writes, and what each writes: when an import brings a document, an entry brings drafts, an
-  app connects to a server, or the pod is created; and which views the build writes.
+  app connects to a server, or the pod is created.
 
   Each pod starts empty, at https://pod.example/, with one person as its subject (scripted-input/people.ttl). Ada
   imports Apple Health exports of four allergies (peanut, latex, shellfish, mango) from one hospital, and later

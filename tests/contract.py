@@ -2,10 +2,8 @@
 
 import base64
 import json
-import re
 from functools import cache
 from pathlib import Path
-from urllib.parse import unquote
 
 from gherkin.parser import Parser
 from gherkin.pickles.compiler import Compiler
@@ -17,7 +15,6 @@ LAYOUT = ROOT / "runtime" / "pod-layout.ttl"
 FEATURES = sorted([*ROOT.glob("runtime/*.feature"), *ROOT.glob("conformance/*/*.feature")])
 PROV = Namespace("http://www.w3.org/ns/prov#")
 CASCADE = Namespace("https://ns.cascadeprotocol.org/cascade#")
-BASE = "https://pod.invalid/"
 
 
 def feature_documents():
@@ -67,30 +64,16 @@ def crate_graph():
                          format="json-ld", publicID=CRATE_BASE)
 
 
-def is_path_id(id):
-    return isinstance(id, str) and not id.startswith("#") and not re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", id)
-
-
-def decoded_ids(value):
-    """The crate's JSON, each path `@id` decoded: a file's `@id` is its path as a URI path, percent-encoded. An `@id` with
-    a URI scheme or starting `#` is not a path and is kept as written."""
-    if isinstance(value, dict):
-        return {key: unquote(item) if key == "@id" and is_path_id(item) else decoded_ids(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [decoded_ids(item) for item in value]
-    return value
-
-
 @cache
 def crate_entities():
-    """The root crate's entities, each by the path of the file it names as it is on disk, every reference decoded too."""
+    """The root crate's entities, each by the path of the file it names."""
     crate = json.loads((ROOT / "ro-crate-metadata.json").read_text(encoding="utf-8"))
-    return {entity["@id"]: entity for entity in decoded_ids(crate["@graph"])}
+    return {entity["@id"]: entity for entity in crate["@graph"]}
 
 
 def crate_path(node):
-    """The path of the file a crate's node names, as it is on disk: the node's IRI under the crate, decoded."""
-    return unquote(str(node).removeprefix(CRATE_BASE))
+    """The path of the file a crate's node names: the node's IRI under the crate."""
+    return str(node).removeprefix(CRATE_BASE)
 
 
 def derivations(lens):

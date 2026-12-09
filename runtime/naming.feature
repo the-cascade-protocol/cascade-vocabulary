@@ -252,8 +252,8 @@ Feature: Naming
     pod-layout.ttl gives what states it. A person's retraction, a prov:Activity that prov:invalidated a judgment, an
     assertion, a note or a record, arrives with its name too and is filed under it, in the folder pod-layout.ttl gives
     what states prov:invalidated, even when it also states prov:used (cascade:Placement). A retraction leaves what it
-    invalidates in every view and in every file: it is a statement of its own, and judgment/Who judged what reads who made
-    it. A person's judgment or note names the part its author acted in, cascade:PatientRole or
+    invalidates in every file: it is a statement of its own, and the activity read (queries/reads/activity.rq) gives who
+    made it. A person's judgment or note names the part its author acted in, cascade:PatientRole or
     cascade:RelatedPersonRole, on a prov:qualifiedAssociation of the act that generated it, a blank node filed with the
     statement; a retraction, an act itself, names it on its own association. A model that proposed either is named on
     another association of the same act (Y3). Who recorded it, whoever wrote down what its author said, is named on one

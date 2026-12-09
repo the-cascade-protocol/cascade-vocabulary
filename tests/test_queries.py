@@ -298,7 +298,7 @@ class TestQueryForm:
 class TestDerivationOrder:
     """The order a runtime runs the derivations and a lens in · queries/derivations/, queries/lenses/, ro-crate-metadata.json
 
-    A derivation is a query whose answer a runtime adds to a pod's derived state before any view or question reads it. The
+    A derivation is a query whose answer a runtime adds to a pod's derived state before any read uses it. The
     root crate gives each one its position, and a lens runs last among them at one position.
     """
 
