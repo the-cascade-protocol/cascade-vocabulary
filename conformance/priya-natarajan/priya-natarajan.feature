@@ -267,14 +267,16 @@ Feature: Priya Natarajan's pod
     potassium's code, LOINC 2823-3, joins the held names version. Lisinopril 10 MG Oral Tablet (RxNorm 314076) bears no
     class row: it maps to lisinopril (29046), and FDA classes lisinopril anhydrous (1546022), which maps to lisinopril
     too, as an angiotensin converting enzyme inhibitor (N0000175562) acting by that mechanism (N0000000181).
+    That class is not shown here: `tables/medication-classes.rq` reads the entries of the views, which no runtime writes
+    since the store epic, and its fixture `medication-classes` holds this case.
 
     Example: her potassium's code joins the names version the app holds
       When the pod is opened with the tables "app-names-classes" on 2025-08-13 at 09:00
       And the query is:
         """
         PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-        SELECT ?record ?name ?version WHERE {
-          ?record pav:hasCurrentVersion/cascade:testCode ?code .
+        SELECT DISTINCT ?record ?name ?version WHERE {
+          ?held prov:specializationOf ?record ; cascade:testCode ?code .
           ?version prov:specializationOf/cascade:tableKind cascade:CodeNames .
           GRAPH ?version { ?code skos:prefLabel ?name }
         }
@@ -285,14 +287,6 @@ Feature: Priya Natarajan's pod
         | KHC-LAB-K-0327 | "Potassium [Moles/volume] in Serum or Plasma" | Regenstrief LOINC names subset for Priya Natarajan version 2.83 |
         | KHF-LAB-K-0610 | "Potassium [Moles/volume] in Serum or Plasma" | Regenstrief LOINC names subset for Priya Natarajan version 2.83 |
 
-    Example: her lisinopril is an angiotensin converting enzyme inhibitor through lisinopril anhydrous
-      When the pod is opened with the tables "app-names-classes" on 2025-08-13 at 09:00
-      And the query "tables/medication-classes.rq" is asked
-      Then it answers:
-        | entry                           | medication                     | class                                                    | relation                              | origin                                                               | through                                               | stated |
-        | the entry of KHF-MED-LISINOPRIL | "lisinopril 10 MG Oral Tablet" | <https://ns.cascadeprotocol.org/codes/medrt/N0000175562> | cascade:establishedPharmacologicClass | VA MED-RT drug classes subset for Priya Natarajan version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/1546022" | false  |
-        | the entry of KHF-MED-LISINOPRIL | "lisinopril 10 MG Oral Tablet" | <https://ns.cascadeprotocol.org/codes/medrt/N0000000181> | cascade:mechanismOfActionClass        | VA MED-RT drug classes subset for Priya Natarajan version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/1546022" | false  |
-
   Rule: Her lab results in a LOINC panel she names
     An app opens her pod with tables of its own (app-panels): the published LOINC panel members rows of the Electrolytes
     1998 panel (24326-1), and the vocabulary's rule list version 19. LOINC lists sodium (2951-2), potassium (2823-3) and
@@ -300,15 +294,8 @@ Feature: Priya Natarajan's pod
     alternatives (R-a), and the anion gap (33037-3) as optional. Her two potassium entries are in it, and she has no
     sodium and no chloride: the panel is hers to pick, and nothing says her potassium was drawn in it.
 
-    Example: her potassium is in the electrolytes panel, which misses her sodium and chloride
-      When the pod is opened with the tables "app-panels" on 2025-08-13 at 09:00
-      And the query "tables/panel-results.rq" is asked
-      Then it answers:
-        | panel                          | member                        | sequence | required | via                            | origin                                                                  | entry                       |
-        | <http://loinc.org/rdf/24326-1> | <http://loinc.org/rdf/2951-2> | 1        | "R"      | <http://loinc.org/rdf/24326-1> | Regenstrief LOINC panel members subset for Priya Natarajan version 2.83 |                             |
-        | <http://loinc.org/rdf/24326-1> | <http://loinc.org/rdf/2823-3> | 2        | "R"      | <http://loinc.org/rdf/24326-1> | Regenstrief LOINC panel members subset for Priya Natarajan version 2.83 | the entry of KHF-LAB-K-0327 |
-        | <http://loinc.org/rdf/24326-1> | <http://loinc.org/rdf/2823-3> | 2        | "R"      | <http://loinc.org/rdf/24326-1> | Regenstrief LOINC panel members subset for Priya Natarajan version 2.83 | the entry of KHF-LAB-K-0610 |
-        | <http://loinc.org/rdf/24326-1> | <http://loinc.org/rdf/2075-0> | 3        | "R"      | <http://loinc.org/rdf/24326-1> | Regenstrief LOINC panel members subset for Priya Natarajan version 2.83 |                             |
+    No example: `tables/panel-results.rq` reads the entries of the views, which no runtime writes since the store
+    epic; its fixture `panel-results` holds this case.
 
   Rule: An estradiol tablet is an estrogen, told from a product of fluoroestradiol F-18 by its precise ingredient
     Priya enters estradiol 1 MG Oral Tablet (RxNorm 197658) she takes. An app opens her pod with tables of its own
@@ -321,12 +308,5 @@ Feature: Priya Natarajan's pod
     and is in estradiol's own classes. Asked the published tables/medication-classes.rq, which cannot tell the two
     apart, it is in neither.
 
-    Example: her estradiol is an estrogen through estradiol
-      Given Priya enters "estradiol" on 2025-08-13 at 08:00
-      When the pod is opened with the tables "app-precise" on 2025-08-13 at 09:00
-      And the query "tables/medication-classes-through-precise-ingredients.rq" is asked
-      Then it answers:
-        | entry                                                              | medication                   | class                                                    | relation                              | origin                                                                            | through                                            | stated |
-        | the entry of medication RxNorm 197658 "estradiol 1 MG Oral Tablet" | "estradiol 1 MG Oral Tablet" | <https://ns.cascadeprotocol.org/codes/medrt/N0000175825> | cascade:establishedPharmacologicClass | VA MED-RT drug classes, subset for Priya Natarajan's estradiol version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/4083" | false  |
-        | the entry of medication RxNorm 197658 "estradiol 1 MG Oral Tablet" | "estradiol 1 MG Oral Tablet" | <https://ns.cascadeprotocol.org/codes/medrt/N0000000100> | cascade:mechanismOfActionClass        | VA MED-RT drug classes, subset for Priya Natarajan's estradiol version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/4083" | false  |
-        | the entry of medication RxNorm 197658 "estradiol 1 MG Oral Tablet" | "estradiol 1 MG Oral Tablet" | <http://id.nlm.nih.gov/mesh/M0447348>                    | cascade:chemicalStructureClass        | VA MED-RT drug classes, subset for Priya Natarajan's estradiol version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/4083" | false  |
+    No example: `tables/medication-classes-through-precise-ingredients.rq` reads the entries of the views, which no
+    runtime writes since the store epic; its fixture `medication-classes-through-precise-ingredients` holds this case.

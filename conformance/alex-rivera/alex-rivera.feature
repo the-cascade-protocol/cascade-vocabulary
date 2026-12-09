@@ -168,6 +168,8 @@ Feature: Alex Rivera's pod
   Rule: P12. A Same chain through two kinds of machine sameness
     The flu shots: J6 (same code and date, E5) and J17 (same mapped code and date, E13). One entry under everyday,
     listed for review; under export J17 does not count.
+    The table that joined the flu entry is J17's own prov:wasDerivedFrom, as the matcher examples show; no view is
+    written, so none names what it was built with.
 
     Example: the flu shot joined only through the vaccine group table is in the flu entry in everyday use
       When the pod is read as it stood after "E13"
@@ -180,27 +182,6 @@ Feature: Alex Rivera's pod
       Then the immunizations view holds these entries:
         | members       |
         | H2F-IMM-FLU25 |
-
-    Example: the flu entry names the vaccine group table that joined it
-      When the pod is read as it stood after "E13"
-      And the query "tables/joined-by.rq" is asked
-      Then it answers:
-        | entry                     | used                                    |
-        | the entry of H1-IMM-FLU25 | CVX vaccine group table version 2026-08 |
-
-    Example: the immunizations view names the rule list and the vaccine group table it was built with
-      When the query is:
-        """
-        SELECT ?used WHERE {
-          GRAPH <https://pod.alex-rivera.example/clinical/immunizations.ttl> {
-            <https://pod.alex-rivera.example/clinical/immunizations.ttl> a cascade:View ; prov:wasDerivedFrom ?used
-          }
-        }
-        """
-      Then it answers:
-        | used                                    |
-        | Matcher rules version 19                |
-        | CVX vaccine group table version 2026-08 |
 
   Rule: P13. A retracted judgment
     J20 retracts J10: bronchitis and asthma are apart again, and nothing replaces J10.
@@ -229,17 +210,10 @@ Feature: Alex Rivera's pod
 
     Example: the matcher's Same of the sulfa records still counts once one of them changed, and is listed for review
       When the pod is read as it stood after "M7"
-      And the query is:
-        """
-        SELECT DISTINCT ?judgment WHERE {
-          ?judgment cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:hadMember ?record .
-          ?record pav:hasCurrentVersion ?now .
-          FILTER NOT EXISTS { ?judgment prov:wasDerivedFrom ?now }
-        }
-        """
-      Then it answers:
-        | judgment                                                  |
-        | the matcher's same code of H1-ALG-SULFA and H2O-ALG-SULFA |
+      Then the matcher's same code of H1-ALG-SULFA and H2O-ALG-SULFA counts
+      And the review lists:
+        | needs                | records                     |
+        | changed-since-judged | H1-ALG-SULFA, H2O-ALG-SULFA |
 
     Example: once Alex's own Same answers it, the review lists no judgment changed since it was made
       When the pod is read as it stood after "J10"
@@ -303,17 +277,9 @@ Feature: Alex Rivera's pod
       Then the procedures view holds these entries:
         | members                                    |
         | H1-PROC-COLO, H2O-PROC-COLO, H2F-PROC-COLO |
-      When the query is:
-        """
-        SELECT ?record ?otherRecord WHERE {
-          ?record cascade:currentlyDifferent ?otherRecord ; cascade:inEntry ?entry .
-          ?otherRecord cascade:inEntry ?entry .
-          FILTER (STR(?record) < STR(?otherRecord))
-        }
-        """
-      Then it answers:
-        | record        | otherRecord  |
-        | H2O-PROC-COLO | H1-PROC-COLO |
+      And the review lists:
+        | needs                         | records                     |
+        | judged-different-still-joined | H1-PROC-COLO, H2O-PROC-COLO |
 
     Example: Alex's second Different parts the third colonoscopy record from the first
       When the pod is read as it stood after "J24"
