@@ -5,6 +5,17 @@
 #     record that went back (A18); each record waits until a person acknowledges that warning on it.
 #   withdrawn-by-another, replaced-by-another: a person's judgment that someone else invalidated, or replaced by a
 #     judgment of their own (dct:replaces), names what it was about.
+#   criticality-disagrees: an entry whose members' current versions state more than one allergy criticality; it names
+#     each member.
+#   two-kinds-of-sameness: an entry the matcher joined through two justifications, unless all are exact identity of a
+#     medication product (R5, R11) or all say the members are one note (R19, R20, R21); a shared business identifier
+#     within one organization (R18) is certain and adds no kind. It names each member.
+#   judged-different-still-joined: two records currently different (queries/derivations/different-pairs.rq) that other
+#     Sames still join in one entry, with the least of the counting Differents that name both.
+# An entry is named as cascade:inEntry names it (queries/reads/entry.rq). Two more kinds the runtime lists are not
+# written here: two conditions of one code whose dates cannot tell whether they are one, which reads each date as the
+# days its precision covers (the matcher's rule R8) and is clearer as the rule than as a query; and a Same of a result on
+# one day (R15).
 # A finding is a cascade:FindingForReview whose oa:hasBody says what was found and whose oa:hasTarget is what it is
 # about. A person's answer counts when the lens counts it (queries/lenses/everyday.rq): it is attributed to a person,
 # and no act invalidated it.
@@ -13,6 +24,7 @@
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 SELECT ?kind ?about ?name
@@ -46,5 +58,38 @@ WHERE {
     ?maker a prov:Person .
     ?later dct:replaces ?about ; prov:wasAttributedTo ?by .
     FILTER (?by != ?maker)
+  } UNION {
+    BIND ("criticality-disagrees" AS ?kind)
+    { SELECT ?about
+      WHERE { ?member cascade:inEntry ?about ; pav:hasCurrentVersion/cascade:allergyCriticality ?criticality }
+      GROUP BY ?about
+      HAVING (COUNT(DISTINCT ?criticality) > 1) }
+    ?name cascade:inEntry ?about .
+  } UNION {
+    BIND ("two-kinds-of-sameness" AS ?kind)
+    { SELECT ?about
+      WHERE {
+        ?same cascade:countsUnderLens true ; cascade:verdict cascade:Same ; cascade:justification ?why ;
+              prov:wasAttributedTo/a prov:SoftwareAgent ; prov:hadMember/cascade:inEntry ?about .
+        FILTER (?why != cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization)
+      }
+      GROUP BY ?about
+      HAVING (COUNT(DISTINCT ?why) > 1
+              && SUM(IF(?why IN (cascade:SameMedicationCode, cascade:SameProductCode), 0, 1)) > 0
+              && SUM(IF(?why IN (cascade:SameNoteTypeAndTextGrownWithinOneOrganization, cascade:SameNoteTypeAndText,
+                                   cascade:SameNoteOrDocumentMasterIdentifier), 0, 1)) > 0) }
+    ?name cascade:inEntry ?about .
+  } UNION {
+    BIND ("judged-different-still-joined" AS ?kind)
+    ?record cascade:currentlyDifferent ?otherRecord ; cascade:inEntry ?entry .
+    ?otherRecord cascade:inEntry ?entry .
+    FILTER (STR(?record) < STR(?otherRecord))
+    ?about cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?record , ?otherRecord .
+    FILTER NOT EXISTS {
+      ?less cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?record , ?otherRecord .
+      FILTER (STR(?less) < STR(?about))
+    }
+    VALUES ?side { 1 2 }
+    BIND (IF(?side = 1, ?record, ?otherRecord) AS ?name)
   }
 }

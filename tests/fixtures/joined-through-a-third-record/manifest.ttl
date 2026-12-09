@@ -10,6 +10,7 @@
     <#one-entry-named-from-its-smallest-member>
     <#judged-different-still-joined>
     <#the-entry>
+    <#review>
   ) .
 
 <#one-entry-named-from-its-smallest-member> a mf:QueryEvaluationTest ;
@@ -32,3 +33,10 @@
   mf:action [ qt:query <../../../queries/reads/entry.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists A and C, judged different and still joined through B, with the Different." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .
