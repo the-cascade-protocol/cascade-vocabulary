@@ -46,7 +46,7 @@ cascade:SyncFromAnotherWriter rdfs:subClassOf prov:Activity .
 [] a cascade:Placement ; solid:forClass cascade:FindingForReview ; solid:instanceContainer <findings/> ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass oa:Annotation ; cascade:forSubjectsOf oa:motivatedBy ; solid:instanceContainer <annotations/> ; cascade:subfolderPrefixLength 2 .
 
-[] a cascade:Placement ; solid:forClass cascade:View ; solid:instanceContainer <clinical/> ; dct:title "Rebuildable views" .
+[] a cascade:Placement ; solid:forClass cascade:View ; solid:instanceContainer <clinical/> ; dct:title "Views, written only on request, outside the pod" .
 [] a cascade:Placement ; solid:forClass cascade:AllergyOrIntolerance ; solid:instance <clinical/allergies.ttl> ;
    cascade:writtenByQueryPath "views/allergies.rq" ; dct:title "Allergies" .
 [] a cascade:Placement ; solid:forClass cascade:ProblemOrDiagnosis ; solid:instance <clinical/conditions.ttl> ;
@@ -73,7 +73,6 @@ cascade:SyncFromAnotherWriter rdfs:subClassOf prov:Activity .
    cascade:writtenByQueryPath "views/notes-and-documents.rq" ; dct:title "Notes and documents" .
 [] a cascade:Placement ; solid:forClass cascade:PatientProfile ; solid:instance <clinical/patient-profile.ttl> ;
    cascade:writtenByQueryPath "views/patient-profile.rq" ; cascade:writtenAlways true ; dct:title "Patient profile" .
-[] a cascade:Placement ; solid:instance <clinical/labels.ttl> ; cascade:writtenByQueryPath "labels.rq" .
 
 [] a cascade:Placement ; solid:forClass foaf:PersonalProfileDocument ; solid:instance <profile/card.ttl> .
 [] a cascade:Placement ; solid:forClass pim:ConfigurationFile ; solid:instance <settings/preferences> .

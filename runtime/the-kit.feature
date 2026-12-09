@@ -24,9 +24,7 @@ Feature: The conformance kit
     own: its tests are the examples.
 
   Rule: Check 2. Every RDF file of the pod conforms to the vocabulary's shapes
-    Each read with the files that describe what it names, less clinical/labels.ttl. That file gives a label, for people
-    to read, to things other files describe, the subject among them, and cascade:SubjectShape is closed: read with the rest,
-    it would refuse the subject's rdfs:label.
+    Each read with the files that describe what it names.
 
     No example states this check: SPARQL cannot run SHACL.
 
@@ -48,8 +46,9 @@ Feature: The conformance kit
 
     No example states this check: SPARQL cannot read a stored document's bytes.
 
-  Rule: Check 5. No view the runtime wrote, nor any view it shares, holds the pod's address
-    A view entry is written in the view file as <#hex>, relative to its view
+  Rule: Check 5. No view the runtime writes on request, nor any view it shares, holds the pod's address
+    The pod holds no view (A15); a runtime writes views only when asked, outside the pod. A view entry is written in the
+    view file as <#hex>, relative to its view
     (N13), never as the derivations' placeholder urn:cascade:entry:<hex>, and no IRI a view file holds, as its bytes
     write it, begins with the pod's address: a view says nothing of where the pod lives.
 

@@ -241,10 +241,9 @@ Feature: Alex Rivera's pod
         | judgment                                                  |
         | the matcher's same code of H1-ALG-SULFA and H2O-ALG-SULFA |
 
-    Example: once Alex's own Same answers it, nothing is listed for review
+    Example: once Alex's own Same answers it, the review lists no judgment changed since it was made
       When the pod is read as it stood after "J10"
-      When the query "questions/judgment/What needs review.rq" is asked
-      Then it answers nothing
+      Then the review lists no "changed-since-judged"
 
   Rule: P16. An entry the patient adds, the owner's own act
     APP-ALG-PEANUT, E3: the subject's without any About; its criticality counts, and it supplies no status.
