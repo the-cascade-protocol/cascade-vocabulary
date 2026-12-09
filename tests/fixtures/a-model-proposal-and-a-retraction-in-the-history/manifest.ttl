@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a model proposal and a retraction in the history" ;
+  rdfs:comment "Alex says yes to a diagnosis a family assistant proposes, in an entry session Alex writes down; Sam judges it erroneous on the assistant's proposal, Alex writing it down; Alex takes that back, Sam writing it down; and Sam takes it back again on the assistant's proposal, writing down no one." ;
+  mf:entries (
+    <#the-activity>
+  ) .
+
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "Each act an association of it, or of the act that generated it, names in cascade:ModelProposerRole is a model's proposal. The session is said by its author, the judgment by whom it is attributed to, and each retraction by whom it is associated with, by label, the subject as the patient; who wrote each down is its recorder. The judgment counts the record it names and each retraction the judgment it took back." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <activity.tsv> .
