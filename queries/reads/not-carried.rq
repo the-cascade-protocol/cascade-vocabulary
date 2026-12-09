@@ -15,6 +15,7 @@ WHERE {
   ?note oa:hasBody cascade:SourcePlaceNotCarried ; oa:hasTarget ?target ;
         cascade:placeInSourceSchema ?place ; cascade:occurrenceCount ?count .
   ?target oa:hasSource ?document .
-  ?import prov:used ?document .
+  VALUES ?act { cascade:DocumentImport cascade:HandEntrySession }
+  ?import a ?act ; prov:used ?document .
   OPTIONAL { ?target oa:hasSelector [ rdf:value ?first ] }
 }

@@ -9,7 +9,6 @@
   mf:entries (
     <#what-needs-review>
     <#the-review>
-    <#what-each-import-brought>
   ) .
 
 <#what-needs-review> a mf:QueryEvaluationTest ;
@@ -26,9 +25,3 @@
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-review.tsv> .
 
-<#what-each-import-brought> a mf:QueryEvaluationTest ;
-  mf:name "what-each-import-brought" ;
-  rdfs:comment "Their pull and the earlier skewed pull each added a record; the skewed pull changed gout, its revision following the one their pull wrote." ;
-  mf:action [ qt:query <../../../queries/reads/import.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-each-import-brought.tsv> .

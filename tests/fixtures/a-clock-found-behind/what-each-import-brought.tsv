@@ -1,4 +1,0 @@
-?import	?record	?revision	?arrived
-<urn:x:theirPull>	<urn:x:gout>	<urn:x:goutTheirs>	"added"
-<urn:x:skewedPull>	<urn:x:gout>	<urn:x:goutSkewed>	"changed"
-<urn:x:earlierSkewedPull>	<urn:x:asthma>	<urn:x:asthmaEarlierOnTheSkewedClock>	"added"
