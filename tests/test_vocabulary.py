@@ -567,7 +567,6 @@ class TestProv:
             pytest.param(PROV.Association, PROV.agent, id="an association's agent"),
             pytest.param(PROV.Association, CASCADE_NS.basis, id="how an association's agent knows what it asserted"),
             pytest.param(CASCADE_NS.FindingForReview, PROV.wasDerivedFrom, id="what a finding for review is derived from"),
-            pytest.param(CASCADE_NS.View, PROV.wasDerivedFrom, id="what a view is derived from"),
         ])
         def test_reaches_every_domain_of_that_property(self, subject_class, predicate):
             """reaches every domain of that property

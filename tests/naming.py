@@ -17,7 +17,7 @@ XSD_STRING = "http://www.w3.org/2001/XMLSchema#string"
 RULES = {local: CASCADE + local for local in (
     "RecordFromServerNamingRule", "RecordFromDocumentNamingRule", "RecordFromCcdaNamingRule",
     "RecordFromCcdaWithoutIdNamingRule", "ContainedRecordNamingRule", "EnteredRecordNamingRule", "VersionNamingRule", "RevisionNamingRule",
-    "DocumentNamingRule", "FindingNamingRule", "TableRowNamingRule", "TableVersionNamingRule", "ViewEntryNamingRule",
+    "DocumentNamingRule", "FindingNamingRule", "TableRowNamingRule", "TableVersionNamingRule",
     "SnapshotNamingRule", "ServerNamingRule", "OrganizationNamingRule", "MatcherJudgmentNamingRule",
     "MatcherJudgmentAssertionNamingRule", "ReleaseRetractionNamingRule")}
 
@@ -319,12 +319,6 @@ def snapshot_name(act, description, first_parent, merged_parents, set_hash):
                                           *counted(merged_parents), set_hash])
 
 
-def view_entry_name(view, least_member):
-    """view: the view's path as runtime/pod-layout.ttl places it, so the name is relative to the pod and holds no
-    address."""
-    return f"{view}#{hashlib.sha256(least_member.encode('utf-8')).hexdigest()}"
-
-
 def named(rule, inputs):
     """A rule's name from its inputs as a vector's bridge:nameInputs lists them: strings in the rule's order, a list
     input as a list."""
@@ -344,7 +338,6 @@ def named(rule, inputs):
         "ReleaseRetractionNamingRule": lambda: release_retraction_name(*inputs),
         "TableRowNamingRule": lambda: table_row_name(*inputs),
         "SnapshotNamingRule": lambda: snapshot_name(inputs[0], inputs[1], *(inputs[2] or [None]), inputs[3], inputs[4]),
-        "ViewEntryNamingRule": lambda: view_entry_name(*inputs),
     }
     return one_of[rule]()
 

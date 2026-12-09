@@ -377,27 +377,21 @@ Feature: Naming
     No example shows this rule, because no step names a version. The vocabulary's tests check it on
     tests/table-versions/.
 
-  Rule: N13. A view entry is named relative to its view
-    cascade:ViewEntryNamingRule: the view's path in the pod's clinical/ folder, #, and the lower-case hexadecimal SHA-256
-    of the IRI of its least member in code point order. SPARQL cannot mint a relative IRI, so
-    queries/derivations/entries.rq names each entry by a placeholder, urn:cascade:entry: and that hex, as
-    urn:cascade:this-version stands for a version until it is named. When the runtime writes or shares a view, it writes
-    each entry in the view file as <#hex>, the relative reference from the view's own path, never resolved against the
-    pod's address, and no placeholder remains. An entry is named in the view that gives it members; another view in the
-    same folder cites it by the relative reference from its own path, as the variant interpretations view cites a
-    variant's entry as <variants.ttl#hex>. A member's current values in the view (cascade:memberCurrentValues) are a
-    node named as the entry is, followed by -, and the lower-case hexadecimal SHA-256 of the member's IRI: <#hex-hex>.
+  Rule: N13. An entry is named by its least member
+    An entry is named urn:cascade:entry: and the lower-case hexadecimal SHA-256 of the IRI of its least member in code
+    point order (queries/derivations/entries.rq), and the store names it so too. No file of the pod holds that name: an
+    entry is worked out from the records and judgments whenever it is read.
 
-    Nothing outside the view cites an entry. An app's statement about an entry names the records the person was shown in
-    it, never the entry, and never changes after; it finds the entry again by the record's entry (cascade:inEntry),
-    read after every import or rebuild, and a read adds nothing to it. A runtime that removes an original carries a
-    statement whose every record it removes to the records their entry then holds, signed as the runtime and listed for
-    review; no runtime removes an original yet. A record is in at most one entry: it is in one, or it is left out for a
-    reason (cascade:leftOutFor), or neither, which means the pod no longer holds it. A statement whose records are now in
-    two entries is shown with each.
+    Nothing outside the pod's reads cites an entry. An app's statement about an entry names the records the person was
+    shown in it, never the entry, and never changes after; it finds the entry again by the record's entry
+    (cascade:inEntry), read after every import or rebuild, and a read adds nothing to it. A runtime that removes an
+    original carries a statement whose every record it removes to the records their entry then holds, signed as the
+    runtime and listed for review; no runtime removes an original yet. A record is in at most one entry: it is in one,
+    or it is left out for a reason (cascade:leftOutFor), or neither, which means the pod no longer holds it. A statement
+    whose records are now in two entries is shown with each.
 
-    No example shows this rule, because the derived state, which examples query, holds the placeholder.
-    tests/vectors/naming/ names an entry.
+    No example shows this rule, because an example names an entry by a record it holds. Every query that names an
+    entry names it by this placeholder, which tests/test_queries.py checks.
 
   Rule: N14. Every act leaves one snapshot, chained to the writer's previous one
     A node in the act's own file, a cascade:Snapshot, prov:wasGeneratedBy the act

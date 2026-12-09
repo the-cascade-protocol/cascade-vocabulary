@@ -444,7 +444,7 @@ Feature: Arrivals
   Rule: A13. The pod's creation writes the subject as a cascade:Subject
     With it, the owner's profile, saying only who the owner is, where the pod's root is and where the preferences file
     is, and the preferences file, saying only that it is one and where the owner's type index is. The type index
-    registers no view (A15). The subject acts in the pod under the subject's IRI, which the file of
+    registers nothing a runtime works out (A15). The subject acts in the pod under the subject's IRI, which the file of
     each act they take types prov:Person; the profile's person is the Solid identity the pod is found by, and no act's
     agent.
 
@@ -552,13 +552,11 @@ Feature: Arrivals
       Then that step is refused
       And that step wrote no file
 
-  Rule: A15. No step writes a view: the clinical folder is written only on request
+  Rule: A15. No step writes what a runtime works out from the pod's files
     What a runtime works out from the pod's files, a record's current version, its entry and every other derivation, is
-    worked out when it is read, and no step writes it into the pod; the type index registers no view. The clinical
-    folder is derived from the pod's files and can be written again at any time: it is written only when asked for,
-    into a folder the caller names, and a pod that never asks for it holds none of it.
+    worked out when it is read, and no step writes it into the pod; the type index registers none of it.
 
-    Example: an entry of an allergy and a condition writes no file into the clinical folder
+    Example: an entry of an allergy and a condition writes no worked-out file
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "entry" on 2026-02-01 at 08:30
       And the query is:

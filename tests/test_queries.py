@@ -269,8 +269,8 @@ class TestQueryForm:
                          if (found := constant_objects_in_optionals(parsed(relative)))}
             assert offenders == {}
 
-        def test_names_a_view_entry_only_by_n13s_placeholder(self):
-            """names a view entry only by N13's placeholder
+        def test_names_an_entry_only_by_n13s_placeholder(self):
+            """names an entry only by N13's placeholder
 
             Counts `CONCAT("urn:cascade:entry:"` in each query's text against the count of the full placeholder,
             `CONCAT("urn:cascade:entry:", SHA256(MIN(STR(`; a query that builds an entry IRI any other way fails.

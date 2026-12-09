@@ -435,24 +435,6 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:PersonJudgmentDerivedFromNoVersionShape ] ] .
 
-<#view-allergies/valid> a sht:Validate ;
-  mf:action [ sht:dataGraph <view-allergies/valid.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
-
-<#view-allergies/category-not-a-fhir-code> a sht:Validate ;
-  mf:action [ sht:dataGraph <view-allergies/category-not-a-fhir-code.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:AllergyOrIntoleranceShape ; sh:resultPath cascade:allergyCategory ] ] .
-
-<#view-patient-profile/valid> a sht:Validate ;
-  mf:action [ sht:dataGraph <view-patient-profile/valid.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
-
-<#view-patient-profile/date-of-birth-a-string> a sht:Validate ;
-  mf:action [ sht:dataGraph <view-patient-profile/date-of-birth-a-string.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:PatientProfileShape ; sh:resultPath cascade:dateOfBirth ] ] .
-
 <#record-patient-profile/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <record-patient-profile/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
@@ -581,10 +563,6 @@
   mf:action [ sht:dataGraph <record-variant/hgvs-with-gene.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:GeneticVariantFindingShape ; sh:resultPath cascade:hgvsCodingDnaExpression ] ] .
-
-<#record-variant/entry-with-two-expressions> a sht:Validate ;
-  mf:action [ sht:dataGraph <record-variant/entry-with-two-expressions.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
 <#record-variant-interpretation/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <record-variant-interpretation/valid.ttl> ] ;
@@ -807,10 +785,6 @@
   mf:action [ sht:dataGraph <lab-result-value/value-of-no-kind.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .
-
-<#lab-result-value/words-of-a-member-in-a-view> a sht:Validate ;
-  mf:action [ sht:dataGraph <lab-result-value/words-of-a-member-in-a-view.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
 <#finding/different-result-values-of-one-result> a sht:Validate ;
   mf:action [ sht:dataGraph <finding/different-result-values-of-one-result.ttl> ] ;
@@ -1213,11 +1187,6 @@
   mf:action [ sht:dataGraph <judgment-response/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
-<#judgment-response/names-an-entry> a sht:Validate ;
-  mf:action [ sht:dataGraph <judgment-response/names-an-entry.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:ResponseVerdictShape ] ] .
-
 <#judgment-response/names-a-revision> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-response/names-a-revision.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
@@ -1229,11 +1198,6 @@
 
 <#judgment-adherence/of-a-condition> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-adherence/of-a-condition.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:AdherenceVerdictShape ] ] .
-
-<#judgment-adherence/of-a-row> a sht:Validate ;
-  mf:action [ sht:dataGraph <judgment-adherence/of-a-row.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:AdherenceVerdictShape ] ] .
 
@@ -1253,11 +1217,6 @@
 
 <#judgment-link/two-from-members> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-link/two-from-members.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:LinkVerdictShape ] ] .
-
-<#judgment-link/names-an-entry> a sht:Validate ;
-  mf:action [ sht:dataGraph <judgment-link/names-an-entry.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:LinkVerdictShape ] ] .
 
@@ -1290,11 +1249,6 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:NoteShape ] ] .
 
-<#note/names-an-entry> a sht:Validate ;
-  mf:action [ sht:dataGraph <note/names-an-entry.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:NoteShape ] ] .
-
 <#note/by-a-person-with-no-role> a sht:Validate ;
   mf:action [ sht:dataGraph <note/by-a-person-with-no-role.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
@@ -1311,11 +1265,6 @@
 <#judgment-retraction/of-a-record> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-retraction/of-a-record.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
-
-<#judgment-retraction/of-a-row> a sht:Validate ;
-  mf:action [ sht:dataGraph <judgment-retraction/of-a-row.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:RetractionShape ; sh:resultPath prov:invalidated ] ] .
 
 <#judgment-retraction/of-a-revision> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-retraction/of-a-revision.ttl> ] ;

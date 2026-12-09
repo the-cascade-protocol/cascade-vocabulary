@@ -816,7 +816,7 @@ cascade:GeneticVariantFindingShape a sh:NodeShape ;
                 sh:maxCount 1
             ]
         ] ;
-        sh:message "Every version of a variant states at most one HGVS coding expression: only an entry of the variants view takes every member's"@en
+        sh:message "Every version of a variant states at most one HGVS coding expression."@en
     ] ;
 
     sh:property [
@@ -827,7 +827,7 @@ cascade:GeneticVariantFindingShape a sh:NodeShape ;
                 sh:maxCount 1
             ]
         ] ;
-        sh:message "Every version of a variant states at most one ClinVar VariationID: only an entry of the variants view takes every member's"@en
+        sh:message "Every version of a variant states at most one ClinVar VariationID."@en
     ] ;
 
     sh:property [
@@ -838,7 +838,7 @@ cascade:GeneticVariantFindingShape a sh:NodeShape ;
                 sh:maxCount 1
             ]
         ] ;
-        sh:message "Every version of a variant states at most one gene symbol: only an entry of the variants view takes every member's"@en
+        sh:message "Every version of a variant states at most one gene symbol."@en
     ] ;
 
     sh:property [
@@ -1576,8 +1576,6 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
                         <https://ns.cascadeprotocol.org/cascade#resultValueRangeHigh>, <https://ns.cascadeprotocol.org/cascade#resultValueCode>,
                         <https://ns.cascadeprotocol.org/cascade#resultValueText>))
   FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#resultValueKind> ?kind }
-  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#entryMember> ?member }
-  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#valuesOfMember> ?valued }
 }"""
     ] .
 
@@ -1678,7 +1676,7 @@ cascade:VersionWithPaddedDateTimeShape a sh:NodeShape ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "A padded time is the node <version>#padded- and its property's local name, or, of a view's entry or a member's values in a view, whose IRIs have a fragment already, <entry>-padded- and the local name; and its subject holds one xsd:dateTime under that property: {?node} is not."@en ;
+        sh:message "A padded time is the node <version>#padded- and its property's local name, or, where its subject's IRI has a fragment already, <subject>-padded- and the local name; and its subject holds one xsd:dateTime under that property: {?node} is not."@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?node WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#paddedDateTime> ?node .
@@ -2608,7 +2606,7 @@ cascade:RetractionShape a sh:NodeShape ;
     sh:property [
         sh:path prov:invalidated ;
         sh:node cascade:StatedThingShape ;
-        sh:message "A retraction invalidates anything stated, named by its IRI; only a row of a view, a revision or a version, which the pod works out, is refused."@en ;
+        sh:message "A retraction invalidates anything stated, named by its IRI; only a revision or a version, which the pod works out, is refused."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path prov:startedAtTime ;
@@ -2695,16 +2693,14 @@ cascade:AcknowledgedShape a sh:NodeShape ;
     sh:message "An Acknowledged names the kind of warning it answers and, as its members, what that warning is about: records, documents or acts, never a version, a revision, a judgment or a matcher judgment assertion; one of a pair kind names exactly the pair's two records. No other judgment names a kind of warning."@en ;
     sh:severity sh:Violation .
 
-# What a person or a release states, a judgment, an assertion, a note or a record, is named by its own IRI, never by a row
-# of a view, a revision or a version, which a rebuild or a later run names again. These shapes' sh:not shapes hold over the
+# What a person or a release states, a judgment, an assertion, a note or a record, is named by its own IRI, never by a
+# revision or a version, which a rebuild or a later run names again. These shapes' sh:not shapes hold over the
 # pod's union of files.
 cascade:StatedThingShape a sh:NodeShape ;
     sh:nodeKind sh:IRI ;
-    sh:not [ sh:path cascade:entryMember ; sh:minCount 1 ] ,
-           [ sh:path [ sh:inversePath cascade:inEntry ] ; sh:minCount 1 ] ,
-           [ sh:class cascade:Revision ] ,
+    sh:not [ sh:class cascade:Revision ] ,
            [ sh:path prov:specializationOf ; sh:minCount 1 ] ;
-    sh:message "A statement or a retraction names what was stated, never a row of a view, a revision or a version, which the pod derives or names again."@en ;
+    sh:message "A statement or a retraction names what was stated, never a revision or a version, which the pod derives or names again."@en ;
     sh:severity sh:Violation .
 
 # What a statement is about is a record or a note, never another statement.
@@ -2712,7 +2708,7 @@ cascade:KeptThingShape a sh:NodeShape ;
     sh:node cascade:StatedThingShape ;
     sh:not [ sh:class cascade:Judgment ] ,
            [ sh:class cascade:MatcherJudgmentAssertion ] ;
-    sh:message "A statement names a record or a note, never a row of a view, a revision, a version, a judgment or an assertion, which the pod derives or names again."@en ;
+    sh:message "A statement names a record or a note, never a revision, a version, a judgment or an assertion, which the pod derives or names again."@en ;
     sh:severity sh:Violation .
 
 cascade:ResponseVerdictShape a sh:NodeShape ;
@@ -2721,7 +2717,7 @@ cascade:ResponseVerdictShape a sh:NodeShape ;
         [ sh:not [ sh:path cascade:verdict ; sh:minCount 1 ; sh:in ( cascade:Agreed cascade:Declined ) ] ]
         [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:node cascade:StatedThingShape ] ]
     ) ;
-    sh:message "An Agreed or a Declined names the claims it answers, any claim, never a row of a view, a revision or a version, which the pod derives or names again."@en ;
+    sh:message "An Agreed or a Declined names the claims it answers, any claim, never a revision or a version, which the pod derives or names again."@en ;
     sh:severity sh:Violation .
 
 cascade:NoteShape a sh:NodeShape ;
@@ -2747,7 +2743,7 @@ cascade:AdherenceVerdictShape a sh:NodeShape ;
         [ sh:not [ sh:path cascade:verdict ; sh:minCount 1 ; sh:in ( cascade:Taking cascade:StoppedTaking cascade:NotSureIfTaking ) ] ]
         [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:class cascade:PrescribedOrReportedMedication ; sh:node cascade:KeptThingShape ] ]
     ) ;
-    sh:message "A Taking, a StoppedTaking or a NotSureIfTaking is about medication records, each named by its record, never a row of a view."@en ;
+    sh:message "A Taking, a StoppedTaking or a NotSureIfTaking is about medication records, each named by its record."@en ;
     sh:severity sh:Violation .
 
 cascade:LinkVerdictShape a sh:NodeShape ;
@@ -2758,7 +2754,7 @@ cascade:LinkVerdictShape a sh:NodeShape ;
         [ sh:property [ sh:path prov:hadMember ; sh:minCount 2 ; sh:node cascade:KeptThingShape ] ,
                       [ sh:path cascade:fromMember ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ]
     ) ;
-    sh:message "A link names at least two records, never a row of a view, a revision, a version, a judgment or an assertion, and the one it is from."@en ;
+    sh:message "A link names at least two records, never a revision, a version, a judgment or an assertion, and the one it is from."@en ;
     sh:severity sh:Violation .
 
 cascade:FromMemberShape a sh:NodeShape ;
