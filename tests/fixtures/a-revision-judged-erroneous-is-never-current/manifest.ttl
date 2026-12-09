@@ -10,6 +10,7 @@
     <#the-current-revision>
     <#the-revisions-judged-erroneous>
     <#the-records>
+    <#one-record-asked-for>
   ) .
 
 <#the-current-revision> a mf:QueryEvaluationTest ;
@@ -32,3 +33,11 @@
   mf:action [ qt:query <../../../queries/reads/record.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-records.tsv> .
+
+<#one-record-asked-for> a mf:QueryEvaluationTest ;
+  mf:name "one-record-asked-for" ;
+  rdfs:comment "GET /records/{record} for the Latex allergy alone: its one revision, which is not current, and not the other allergy's." ;
+  mf:action [ qt:query <../../../queries/reads/record.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:alone> ] ;
+  mf:result <one-record-asked-for.tsv> .

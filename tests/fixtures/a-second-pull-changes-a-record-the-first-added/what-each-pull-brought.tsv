@@ -1,0 +1,4 @@
+?import	?record	?revision	?arrived
+<urn:x:firstPull>	<urn:x:peanut>	<urn:x:peanutR1>	"added"
+<urn:x:secondPull>	<urn:x:peanut>	<urn:x:peanutR2>	"changed"
+<urn:x:secondPull>	<urn:x:latex>	<urn:x:latexR1>	"added"
