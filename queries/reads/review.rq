@@ -6,10 +6,10 @@
 #     person files a Before between its older revision and one the finding says it contradicts, or one person's
 #     acknowledgement of that warning names the record, the document of its older state and the document of every
 #     state of it the finding contradicts. Two people's acknowledgements each naming some of those do not add up.
-#   withdrawn-by-another, replaced-by-another (N10): a person's judgment invalidated by an act whose author, the agent of
-#     its association in the part of a patient or a related person, is another, or that a judgment of another maker no
-#     act retracted replaces (dct:replaces); it names what the judgment was about. The recorder of the act and a model
-#     that proposed it are not its author.
+#   withdrawn-by-another, replaced-by-another (N10): a person's judgment invalidated by an act another is associated
+#     with (prov:wasAssociatedWith, whom queries/reads/activity.rq gives as saying a retraction), or that a judgment of
+#     another maker no act retracted replaces (dct:replaces); it names what the judgment was about. The recorder of the
+#     act and a model that proposed it, each named on a qualified association alone, are not another.
 #   changed-since-judged (N16): a counting Same a member of which changed since it was made: a person's, once a member's
 #     current revision came from a document the Same does not name; a machine's, once a member's current version is not
 #     one it was made from, unless a person's counting Same over all its members names a document of that revision. It
@@ -88,8 +88,8 @@ WHERE {
     ?maker a prov:Person .
     FILTER EXISTS {
       ?withdrawal prov:invalidated ?about .
-      ?withdrawal prov:qualifiedAssociation [ prov:agent ?by ; prov:hadRole ?part ] .
-      FILTER (?part IN (cascade:PatientRole, cascade:RelatedPersonRole) && ?by != ?maker)
+      ?withdrawal prov:wasAssociatedWith ?by .
+      FILTER (?by != ?maker)
     }
   } UNION {
     BIND ("replaced-by-another" AS ?kind)
