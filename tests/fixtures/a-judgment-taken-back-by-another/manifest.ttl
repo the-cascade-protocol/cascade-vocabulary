@@ -4,15 +4,15 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 <> a mf:Manifest ;
-  rdfs:label "two-kinds-of-machine-sameness" ;
-  rdfs:comment "An immunization entry the machine joined through SameCodeAndDate and SameMappedCodeAndDate, and a note entry it joined through SameNoteTypeAndTextGrownWithinOneOrganization, SameNoteTypeAndText and SameNoteOrDocumentMasterIdentifier." ;
+  rdfs:label "a-judgment-taken-back-by-another" ;
+  rdfs:comment "Ana's Same over two allergies, which Ben withdraws; Ana's Erroneous, which she withdraws herself; and a model's Erroneous, which Ana withdraws." ;
   mf:entries (
     <#review>
   ) .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists the immunization entry, joined by the same code and date and by a mapped code and date, with each member; the note entry, joined three ways that each say one note, is not listed." ;
+  rdfs:comment "GET /review lists Ana's Same, withdrawn by Ben, with each record it named (N10); not her own withdrawal, nor the model's judgment, which was no person's." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

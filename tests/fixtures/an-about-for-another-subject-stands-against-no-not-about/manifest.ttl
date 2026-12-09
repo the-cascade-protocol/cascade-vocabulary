@@ -6,4 +6,13 @@
 <> a mf:Manifest ;
   rdfs:label "an-about-for-another-subject-stands-against-no-not-about" ;
   rdfs:comment "Over one profile, a parent's About for one subject and another parent's NotAbout for the other." ;
-  mf:entries () .
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists no profile: an About for one subject and a NotAbout for the other do not stand against each other (M2a)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

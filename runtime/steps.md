@@ -440,11 +440,13 @@ else but its members. The fields are `type`, `status`, `criticality`, `abatement
 
 What the pod's review lists, one line for each thing that waits on the person, with what it `needs` and the records
 or profiles it names, in words joined by `, `. With a table, the review holds exactly these lines of each `needs` the
-table names; `nothing`, no line at all; `no "<needs>"`, no line of that kind. The kinds are `clock-behind` (A19),
-`source-went-back` (A18), `withdrawn-by-another` and `replaced-by-another` (a person's judgment someone else took back),
-`changed-since-judged` (a Same whose member changed since it was made), `profile-unanswered` and `profile-held-back`
-(M2a), `no-longer-joined` (M19), `possibly-same-medication` (M16), and `different-result-values` and
-`different-result-units` (R16, R17).
+table names; `nothing`, no line at all; `no "<needs>"`, no line of that kind. The kinds, each with the rule that lists
+it, are `clock-behind` (A19), `source-went-back` (A18), `withdrawn-by-another` and `replaced-by-another` (N10),
+`changed-since-judged` (N16), `profile-unanswered` and `profile-held-back` (M2a), `no-longer-joined` (M19),
+`possibly-same-medication` (M16), `different-result-values`, `different-result-units` and `joined-on-one-day` (M21),
+`dates-cannot-tell` (M14), `criticality-disagrees` and `judged-different-still-joined` (C6), `befores-form-a-cycle`
+(C4), and `observed-later` and `no-basis` (C5, C7). The vocabulary's `queries/reads/review.rq` gives all but
+`dates-cannot-tell` and the last three.
 
 ### `{records} is/are in no view`
 
@@ -456,7 +458,7 @@ No view holds the record, or any of the records.
 |---|---|---|
 
 No view holds the record, and it is left out for exactly that reason (`cascade:leftOutFor`), in words, `because` of that
-thing.
+thing. The vocabulary's `queries/reads/left-out.rq` gives these rows.
 
 ### `these are named:`
 

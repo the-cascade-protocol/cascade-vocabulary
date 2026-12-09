@@ -1,0 +1,32 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:ana a prov:Person .
+:ben a prov:Person .
+:model a prov:SoftwareAgent .
+
+:anasSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :r , :s ; prov:wasDerivedFrom :januaryDocument ;
+    prov:wasAttributedTo :ana ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:benWithdrawsAnasSame a prov:Activity ; prov:invalidated :anasSame ;
+    prov:wasAssociatedWith :ben ; prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ;
+    prov:startedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+:anasErroneous a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :s ; prov:wasDerivedFrom :januaryDocument ;
+    prov:wasAttributedTo :ana ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:anaWithdrawsHerOwn a prov:Activity ; prov:invalidated :anasErroneous ;
+    prov:wasAssociatedWith :ana ; prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ;
+    prov:startedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+:modelsErroneous a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :r ;
+    prov:wasAttributedTo :model ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :model ; prov:hadRole cascade:ModelProposerRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:anaWithdrawsTheModels a prov:Activity ; prov:invalidated :modelsErroneous ;
+    prov:wasAssociatedWith :ana ; prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ;
+    prov:startedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .

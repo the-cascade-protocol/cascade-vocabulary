@@ -6,4 +6,13 @@
 <> a mf:Manifest ;
   rdfs:label "profiles-no-one-has-answered" ;
   rdfs:comment "A profile no judgment names, whose records Northgate sent one of and Southview two; a profile a counting About claims; one a counting NotAbout denies; one whose About was retracted; a record naming the subject; a record whose first version named a profile its current version no longer names; and a profile one parent judged NotAbout and then About." ;
-  mf:entries () .
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the profile no judgment names and the one whose About was retracted as unanswered, and the one a parent judged NotAbout and then About as held back; not the claimed, the denied, nor the one no current version names (M2a)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

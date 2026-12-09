@@ -1,0 +1,32 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+# Peanut: the person's own record, which states no onset, and two a hospital sent, the later observed one onset 2020.
+:peanutEntered a cascade:AllergyOrIntolerance .
+:peanutEnteredVersion prov:specializationOf :peanutEntered ; cascade:patient :subject ; cascade:allergenName "Peanut" .
+:peanutEnteredRevision a cascade:Revision ; cascade:revisionOf :peanutEntered ; cascade:version :peanutEnteredVersion ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime .
+:peanutEarlier a cascade:AllergyOrIntolerance .
+:peanutEarlierVersion prov:specializationOf :peanutEarlier ; cascade:patient :subject ; cascade:allergenName "Peanut allergy" ;
+    cascade:onsetDate "2019-05-01"^^xsd:date .
+:peanutEarlierRevision a cascade:Revision ; cascade:revisionOf :peanutEarlier ; cascade:version :peanutEarlierVersion ;
+    prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:peanutLater a cascade:AllergyOrIntolerance .
+:peanutLaterVersion prov:specializationOf :peanutLater ; cascade:patient :subject ; cascade:allergenName "Peanut allergy" ;
+    cascade:onsetDate "2020-06-01"^^xsd:date .
+:peanutLaterRevision a cascade:Revision ; cascade:revisionOf :peanutLater ; cascade:version :peanutLaterVersion ;
+    prov:wasDerivedFrom :februaryDocument ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+# Metformin: a prescription that states only the day it was written.
+:metformin a cascade:PrescribedOrReportedMedication .
+:metforminVersion prov:specializationOf :metformin ; cascade:patient :subject ; cascade:drugName "Metformin" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2024-03-02"^^xsd:date .
+:metforminRevision a cascade:Revision ; cascade:revisionOf :metformin ; cascade:version :metforminVersion ;
+    prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

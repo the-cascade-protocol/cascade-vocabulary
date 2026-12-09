@@ -1,25 +1,37 @@
-# What waits on the person, one list with a kind on each item and a row for each thing the item names.
-#   clock-behind: an act's revisions showed the writer's clock behind, so it filed a finding naming the revision (A19);
-#     it waits until a person acknowledges that warning on the act that wrote the revision, or discounts its clock.
-#   source-went-back: an import's source reported states older than it had before, so it filed a finding naming each
-#     record that went back (A18); each record waits until a person acknowledges that warning on it.
-#   withdrawn-by-another, replaced-by-another: a person's judgment that someone else invalidated, or replaced by a
-#     judgment of their own (dct:replaces), names what it was about.
-#   criticality-disagrees: an entry whose members' current versions state more than one allergy criticality; it names
-#     each member.
-#   two-kinds-of-sameness: an entry the matcher joined through two justifications, unless all are exact identity of a
-#     medication product (R5, R11) or all say the members are one note (R19, R20, R21); a shared business identifier
-#     within one organization (R18) is certain and adds no kind. It names each member.
-#   judged-different-still-joined: two records currently different (queries/derivations/different-pairs.rq) that other
-#     Sames still join in one entry, with the least of the counting Differents that name both.
-# An entry is named as cascade:inEntry names it (queries/reads/entry.rq). Two more kinds the runtime lists are not
-# written here: two conditions of one code whose dates cannot tell whether they are one, which reads each date as the
-# days its precision covers (the matcher's rule R8) and is clearer as the rule than as a query; a Same of a result on
-# one day (R15); and three that come from the ladder of runtime/currency.feature, which picks a record's current
-# revision: befores-form-a-cycle, each person's Before that the record's other Befores order the other way, naming the
-# record (C4), and observed-later and no-basis, a pick among states at other versions that the source's change time and
-# ancestry left, naming the revision shown and then each candidate at another version (C5, C7). The fixtures named for a
-# cycle of Befores, two writers, a tie, two paths, exports and files, ancestry and a discounted clock show them.
+# What waits on the person, one list with a kind on each item and a row for each thing the item names. The kinds, each
+# with the rule that lists it, are those of runtime/steps.md's "the review lists" step:
+#   clock-behind (A19): an act's revisions showed the writer's clock behind; it names the revision, until a person
+#     acknowledges that warning on the act that wrote it, or discounts its clock.
+#   source-went-back (A18): an import's source reported older states; it names each record that went back, until a person
+#     acknowledges that warning on it.
+#   withdrawn-by-another, replaced-by-another (N10): a person's judgment another agent invalidated, or that a judgment of
+#     another maker no act retracted replaces (dct:replaces); it names what the judgment was about.
+#   changed-since-judged (N16): a counting Same a member of which changed since it was made: a person's, once a member's
+#     current revision came from a document the Same does not name; a machine's, once a member's current version is not
+#     one it was made from, unless a person's counting Same over all its members names a document of that revision. It
+#     names every member.
+#   profile-unanswered, profile-held-back (M2a): a profile a record's current version names that no counting About or
+#     NotAbout answers; and one a counting NotAbout denies while a person's counting About for the same subject claims
+#     it, unless that person's own NotAbout came after. It names the profile.
+#   no-longer-joined (M19): two records a matcher Same that no longer counts joined, now in two entries, not judged
+#     different and not acknowledged as no longer reached, with the least such Same; it names both.
+#   possibly-same-medication (M16): two medications in two entries whose current versions share an RxNorm code or an NDC,
+#     not judged different and not listed as no longer joined; it names both, the lesser first as what it is about.
+#   different-result-values, different-result-units (M21): a finding of two results at one instant, while both are at the
+#     versions it compared, until a person acknowledges it naming the two alone or judges them; and not while a counting
+#     Same of R18 joins them and the current version of one says it was corrected or amended (M22). It names both.
+#   joined-on-one-day (M21): a counting Same of a result on one day (R15); it names its members.
+#   criticality-disagrees (C6): an entry whose members' current versions state more than one allergy criticality; it
+#     names each member.
+#   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
+#     other Sames still join in one entry, with the least of the counting Differents that name both.
+# An entry is named as cascade:inEntry names it (queries/reads/entry.rq). Four kinds the runtime lists are not written
+# here, each clearer as its rule than as a query, and each tested against its fixtures by the runtime: dates-cannot-tell
+# (M14), two conditions of one code in two entries whose dates, each read as the days its precision covers, cannot tell
+# whether they are one; and three from the ladder that picks a record's current revision (runtime/currency.feature):
+# befores-form-a-cycle (C4), each person's Before that the record's other Befores order the other way, naming the
+# record, and observed-later and no-basis (C5, C7), a pick among states at other versions that the source's change time
+# and ancestry left, naming the revision shown and then each candidate at another version.
 # A finding is a cascade:FindingForReview whose oa:hasBody says what was found and whose oa:hasTarget is what it is
 # about. A person's answer counts when the lens counts it (queries/lenses/everyday.rq): it is attributed to a person,
 # and no act invalidated it.
@@ -31,58 +43,47 @@ PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
-SELECT ?kind ?about ?name
+SELECT ?kind ?about ?named
 WHERE {
   {
     BIND ("clock-behind" AS ?kind)
-    ?about oa:hasBody cascade:ClockBehind ; oa:hasTarget ?name .
+    ?about oa:hasBody cascade:ClockBehind ; oa:hasTarget ?named .
     FILTER NOT EXISTS {
-      ?name prov:wasGeneratedBy ?act .
+      ?named prov:wasGeneratedBy ?act .
       ?answer cascade:countsUnderLens true ; prov:hadMember ?act ; prov:wasAttributedTo [ a prov:Person ] .
       { ?answer cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:ClockBehind }
       UNION { ?answer cascade:verdict cascade:ClockDiscounted }
     }
   } UNION {
     BIND ("source-went-back" AS ?kind)
-    ?about oa:hasBody cascade:SourceReportedOlderStates ; oa:hasTarget [ cascade:revisionOf ?name ] .
+    ?about oa:hasBody cascade:SourceReportedOlderStates ; oa:hasTarget [ cascade:revisionOf ?named ] .
     FILTER NOT EXISTS {
-      ?answer cascade:countsUnderLens true ; prov:hadMember ?name ; prov:wasAttributedTo [ a prov:Person ] ;
+      ?answer cascade:countsUnderLens true ; prov:hadMember ?named ; prov:wasAttributedTo [ a prov:Person ] ;
               cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:SourceReportedOlderStates .
     }
   } UNION {
     BIND ("withdrawn-by-another" AS ?kind)
-    ?about a cascade:Judgment ; prov:wasAttributedTo ?maker ; prov:hadMember ?name .
+    ?about a cascade:Judgment ; prov:wasAttributedTo ?maker ; prov:hadMember ?named .
     ?maker a prov:Person .
-    ?withdrawal prov:invalidated ?about .
-    { ?withdrawal prov:wasAssociatedWith ?by } UNION { ?withdrawal prov:qualifiedAssociation [ prov:agent ?by ] }
-    FILTER (?by != ?maker)
+    FILTER EXISTS {
+      ?withdrawal prov:invalidated ?about .
+      { ?withdrawal prov:wasAssociatedWith ?by } UNION { ?withdrawal prov:qualifiedAssociation [ prov:agent ?by ] }
+      FILTER (?by != ?maker)
+    }
   } UNION {
     BIND ("replaced-by-another" AS ?kind)
-    ?about a cascade:Judgment ; prov:wasAttributedTo ?maker ; prov:hadMember ?name .
+    ?about a cascade:Judgment ; prov:wasAttributedTo ?maker ; prov:hadMember ?named .
     ?maker a prov:Person .
     ?later dct:replaces ?about ; prov:wasAttributedTo ?by .
     FILTER (?by != ?maker)
+    FILTER NOT EXISTS { ?undoing prov:invalidated ?later }
   } UNION {
     BIND ("criticality-disagrees" AS ?kind)
     { SELECT ?about
       WHERE { ?member cascade:inEntry ?about ; pav:hasCurrentVersion/cascade:allergyCriticality ?criticality }
       GROUP BY ?about
       HAVING (COUNT(DISTINCT ?criticality) > 1) }
-    ?name cascade:inEntry ?about .
-  } UNION {
-    BIND ("two-kinds-of-sameness" AS ?kind)
-    { SELECT ?about
-      WHERE {
-        ?same cascade:countsUnderLens true ; cascade:verdict cascade:Same ; cascade:justification ?why ;
-              prov:wasAttributedTo/a prov:SoftwareAgent ; prov:hadMember/cascade:inEntry ?about .
-        FILTER (?why != cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization)
-      }
-      GROUP BY ?about
-      HAVING (COUNT(DISTINCT ?why) > 1
-              && SUM(IF(?why IN (cascade:SameMedicationCode, cascade:SameProductCode), 0, 1)) > 0
-              && SUM(IF(?why IN (cascade:SameNoteTypeAndTextGrownWithinOneOrganization, cascade:SameNoteTypeAndText,
-                                   cascade:SameNoteOrDocumentMasterIdentifier), 0, 1)) > 0) }
-    ?name cascade:inEntry ?about .
+    ?named cascade:inEntry ?about .
   } UNION {
     BIND ("judged-different-still-joined" AS ?kind)
     ?record cascade:currentlyDifferent ?otherRecord ; cascade:inEntry ?entry .
@@ -94,6 +95,142 @@ WHERE {
       FILTER (STR(?less) < STR(?about))
     }
     VALUES ?side { 1 2 }
-    BIND (IF(?side = 1, ?record, ?otherRecord) AS ?name)
+    BIND (IF(?side = 1, ?record, ?otherRecord) AS ?named)
+  } UNION {
+    BIND ("changed-since-judged" AS ?kind)
+    { SELECT DISTINCT ?about
+      WHERE {
+        ?about cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:hadMember ?member .
+        ?member cascade:currentRevision ?revision ; pav:hasCurrentVersion ?version .
+        { ?about prov:wasAttributedTo/a prov:Person .
+          ?revision prov:wasDerivedFrom ?document .
+          FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?document } }
+        UNION
+        { FILTER NOT EXISTS { ?about prov:wasAttributedTo/a prov:Person }
+          FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?version }
+          FILTER NOT EXISTS {
+            ?persons cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:wasAttributedTo/a prov:Person ;
+                     prov:hadMember ?member ; prov:wasDerivedFrom ?shown .
+            ?revision prov:wasDerivedFrom ?shown .
+            FILTER NOT EXISTS { ?about prov:hadMember ?each FILTER NOT EXISTS { ?persons prov:hadMember ?each } }
+          } }
+      } }
+    ?about prov:hadMember ?named .
+  } UNION {
+    BIND ("profile-unanswered" AS ?kind)
+    { SELECT DISTINCT ?about
+      WHERE {
+        ?record pav:hasCurrentVersion/cascade:patient ?about .
+        FILTER NOT EXISTS { ?about a cascade:Subject }
+        FILTER NOT EXISTS {
+          ?answer cascade:countsUnderLens true ; prov:hadMember ?about ; cascade:verdict ?verdict .
+          FILTER (?verdict IN (cascade:About, cascade:NotAbout))
+        }
+      } }
+    BIND (?about AS ?named)
+  } UNION {
+    BIND ("profile-held-back" AS ?kind)
+    { SELECT DISTINCT ?about
+      WHERE {
+        ?notAbout cascade:countsUnderLens true ; cascade:verdict cascade:NotAbout ; prov:hadMember ?about .
+        FILTER EXISTS { ?record pav:hasCurrentVersion/cascade:patient ?about }
+        ?claim cascade:countsUnderLens true ; cascade:verdict cascade:About ; prov:hadMember ?about ;
+               prov:wasAttributedTo ?maker .
+        ?maker a prov:Person .
+        OPTIONAL { ?notAbout cascade:subject ?deniedFor }
+        OPTIONAL { ?claim cascade:subject ?claimedFor }
+        FILTER ((!BOUND(?deniedFor) && !BOUND(?claimedFor)) || ?deniedFor = ?claimedFor)
+        OPTIONAL { ?claim prov:generatedAtTime ?claimedAt }
+        FILTER NOT EXISTS {
+          ?later cascade:countsUnderLens true ; cascade:verdict cascade:NotAbout ; prov:hadMember ?about ;
+                 prov:wasAttributedTo ?maker ; prov:generatedAtTime ?laterAt .
+          OPTIONAL { ?later cascade:subject ?laterFor }
+          FILTER ((!BOUND(?claimedFor) && !BOUND(?laterFor)) || ?claimedFor = ?laterFor)
+          FILTER (?laterAt > ?claimedAt)
+        }
+      } }
+    BIND (?about AS ?named)
+  } UNION {
+    BIND ("no-longer-joined" AS ?kind)
+    { SELECT ?one ?other (IRI(MIN(STR(?lapsed))) AS ?about)
+      WHERE {
+        ?lapsed prov:wasAttributedTo cascade:CascadeMatcher ; cascade:verdict cascade:Same ; prov:hadMember ?one , ?other .
+        FILTER (STR(?one) < STR(?other))
+        FILTER NOT EXISTS { ?lapsed cascade:countsUnderLens true }
+        FILTER NOT EXISTS { ?undoing prov:invalidated ?lapsed }
+        FILTER NOT EXISTS { ?replacing dct:replaces ?lapsed FILTER NOT EXISTS { ?undone prov:invalidated ?replacing } }
+        ?one cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
+        FILTER (?oneEntry != ?otherEntry)
+        FILTER NOT EXISTS { ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?one , ?other }
+        FILTER NOT EXISTS {
+          ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
+                        cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember ?one , ?other .
+          FILTER NOT EXISTS { ?acknowledged prov:hadMember ?third FILTER (?third != ?one && ?third != ?other) }
+        }
+      }
+      GROUP BY ?one ?other }
+    FILTER (BOUND(?one))
+    VALUES ?side { 1 2 }
+    BIND (IF(?side = 1, ?one, ?other) AS ?named)
+  } UNION {
+    BIND ("possibly-same-medication" AS ?kind)
+    { SELECT DISTINCT ?about ?other
+      WHERE {
+        VALUES ?code { cascade:rxNormCode cascade:ndcCode }
+        ?about cascade:recordKind "Medication" ; pav:hasCurrentVersion ?aboutNow .
+        ?other cascade:recordKind "Medication" ; pav:hasCurrentVersion ?otherNow .
+        ?aboutNow ?code ?shared . ?otherNow ?code ?shared .
+        FILTER (STR(?about) < STR(?other))
+        ?about cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
+        FILTER (?oneEntry != ?otherEntry)
+        FILTER NOT EXISTS { ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?about , ?other }
+        FILTER NOT EXISTS {
+          ?lapsed prov:wasAttributedTo cascade:CascadeMatcher ; cascade:verdict cascade:Same ; prov:hadMember ?about , ?other .
+          FILTER NOT EXISTS { ?lapsed cascade:countsUnderLens true }
+          FILTER NOT EXISTS { ?undoing prov:invalidated ?lapsed }
+          FILTER NOT EXISTS { ?replacing dct:replaces ?lapsed FILTER NOT EXISTS { ?undone prov:invalidated ?replacing } }
+          FILTER NOT EXISTS {
+            ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
+                          cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember ?about , ?other .
+            FILTER NOT EXISTS { ?acknowledged prov:hadMember ?third FILTER (?third != ?about && ?third != ?other) }
+          }
+        }
+      } }
+    VALUES ?side { 1 2 }
+    BIND (IF(?side = 1, ?about, ?other) AS ?named)
+  } UNION {
+    ?about a cascade:FindingForReview ; oa:hasBody ?body ; oa:hasTarget ?one , ?other .
+    VALUES (?body ?kind) {
+      (cascade:DifferentResultValuesAtOneInstant "different-result-values")
+      (cascade:DifferentResultUnitsAtOneInstant "different-result-units")
+    }
+    FILTER (STR(?one) < STR(?other))
+    FILTER NOT EXISTS { ?one pav:hasCurrentVersion ?now . FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?now } }
+    FILTER NOT EXISTS { ?other pav:hasCurrentVersion ?now . FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?now } }
+    FILTER NOT EXISTS {
+      ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
+                    cascade:answersWarningOfKind ?body ; prov:hadMember ?one , ?other .
+      FILTER NOT EXISTS { ?acknowledged prov:hadMember ?third FILTER (?third != ?one && ?third != ?other) }
+    }
+    FILTER NOT EXISTS {
+      ?same cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:wasAttributedTo/a prov:Person ;
+            prov:hadMember ?one , ?other .
+    }
+    FILTER NOT EXISTS {
+      ?different cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?one , ?other .
+    }
+    FILTER NOT EXISTS {
+      ?certain cascade:countsUnderLens true ; cascade:verdict cascade:Same ;
+               cascade:justification cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization ;
+               prov:hadMember ?one , ?other .
+      { ?one pav:hasCurrentVersion/cascade:workflowStatus ?workflow } UNION { ?other pav:hasCurrentVersion/cascade:workflowStatus ?workflow }
+      FILTER (STR(?workflow) IN ("corrected", "amended"))
+    }
+    VALUES ?side { 1 2 }
+    BIND (IF(?side = 1, ?one, ?other) AS ?named)
+  } UNION {
+    BIND ("joined-on-one-day" AS ?kind)
+    ?about cascade:countsUnderLens true ; cascade:verdict cascade:Same ; cascade:justification cascade:SameResultOnOneDay ;
+           prov:hadMember ?named .
   }
 }

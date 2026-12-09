@@ -6,4 +6,13 @@
 <> a mf:Manifest ;
   rdfs:label "conditions-ruled-out-at-source" ;
   rdfs:comment "Conditions whose source marks them refuted: a pulmonary embolism resolved and refuted on one day, a negated observation that states no clinical status, a thrombosis active and refuted, a chest pain whose later record rules out what the earlier one confirmed, a cough whose later record confirms what the earlier one ruled out; and a confirmed hypertension and an appendicitis entered in error." ;
-  mf:entries () .
+  mf:entries (
+    <#the-entry-list>
+  ) .
+
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "GET /entries lists each condition but the appendicitis entered in error (C9): the embolism, the negated observation and the thrombosis read refuted whatever clinical status they state; the chest pain, led by its later record that rules it out, reads refuted; the cough, led by its later record that confirms it, reads active; the hypertension active and the ankle resolved." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-list.tsv> .

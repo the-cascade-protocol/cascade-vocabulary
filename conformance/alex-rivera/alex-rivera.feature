@@ -96,6 +96,9 @@ Feature: Alex Rivera's pod
         | record        | field       | value |
         | H1-ALG-SULFA  | criticality | low   |
         | H2O-ALG-SULFA | criticality | high  |
+      And the review lists:
+        | needs                 | records                     |
+        | criticality-disagrees | H1-ALG-SULFA, H2O-ALG-SULFA |
 
   Rule: P5. A record missing from a later export
     H1-ALG-LATEX is absent from x-e15: nothing is written, and latex stays in the view with its second version.
@@ -166,8 +169,8 @@ Feature: Alex Rivera's pod
         | H2O-PROC-COLO |
 
   Rule: P12. A Same chain through two kinds of machine sameness
-    The flu shots: J6 (same code and date, E5) and J17 (same mapped code and date, E13). One entry under everyday,
-    listed for review; under export J17 does not count.
+    The flu shots: J6 (same code and date, E5) and J17 (same mapped code and date, E13). One entry under everyday;
+    under export J17 does not count.
     The table that joined the flu entry is J17's own prov:wasDerivedFrom, as the matcher examples show; no view is
     written, so none names what it was built with.
 
