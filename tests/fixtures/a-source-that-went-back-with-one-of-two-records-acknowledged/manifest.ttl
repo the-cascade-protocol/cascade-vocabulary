@@ -8,6 +8,7 @@
   rdfs:comment "Two conditions pulled twice from one source, each changed and stamped later by the second pull. One finding names the two revisions holding the older states and the two it contradicts. The person acknowledged the finding for gout alone, naming gout and the two documents." ;
   mf:entries (
     <#what-needs-review>
+    <#the-review>
   ) .
 
 <#what-needs-review> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <../../../queries/questions/record/What%20needs%20review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <what-needs-review.tsv> .
+
+<#the-review> a mf:QueryEvaluationTest ;
+  mf:name "the-review" ;
+  rdfs:comment "The finding waits for eczema alone: the person acknowledged it for gout." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-review.tsv> .

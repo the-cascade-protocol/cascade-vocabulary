@@ -1,0 +1,20 @@
+# What a document held that its adapter did not carry, by the import that read it. An adapter that meets a place in
+# the source it has no rule for files an annotation whose body is cascade:SourcePlaceNotCarried, its target the
+# document (oa:hasSource), saying the place (cascade:placeInSourceSchema), how often it occurs
+# (cascade:occurrenceCount), and the first value there (rdf:value of its selector). The import that read the document
+# used it (prov:used).
+#
+# The runtime's call is GET /imports/{import}, its notCarried. Bind ?import to ask of one import.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+SELECT ?import ?document ?place ?count ?first
+WHERE {
+  ?note oa:hasBody cascade:SourcePlaceNotCarried ; oa:hasTarget ?target ;
+        cascade:placeInSourceSchema ?place ; cascade:occurrenceCount ?count .
+  ?target oa:hasSource ?document .
+  ?import prov:used ?document .
+  OPTIONAL { ?target oa:hasSelector [ rdf:value ?first ] }
+}

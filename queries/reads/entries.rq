@@ -1,0 +1,43 @@
+# The list of entries, each by the fields a list shows: its lead member, its name, its status and its highest
+# criticality. An entry is one thing in the person's life, made of the records of one kind that are currently the same
+# (queries/reads/entry.rq). Its lead is the member the ladder ranks first, a member the person entered before any read
+# from a document (queries/derivations/lead-members.rq), and the entry is named by its lead's current version
+# (cascade:displayName, queries/derivations/records.rq). Its status is the one stated by the member status-sources.rq
+# picks: a verification status of refuted rules the record out and reads "refuted"; a medication's or a dispense's
+# status is the class rules L1 and L2 give what its source wrote (medication-lifecycles.rq,
+# medication-dispense-lifecycles.rq), as a word; any other kind's is its clinical, workflow or content status as written.
+#
+# The runtime's call is GET /entries?kind=&status=. Bind ?kind to a record class and ?wanted to a status to filter;
+# left UNDEF, it lists every entry.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+SELECT DISTINCT ?entry ?lead ?name ?status ?criticality
+WHERE {
+  VALUES (?kind ?wanted) { (UNDEF UNDEF) }
+  # The steps that pick the lead and the status name the entry as its view lists it; the lead's
+  # cascade:inEntry names it as GET /entries/{entry} does.
+  ?listed cascade:leadMember ?lead .
+  ?lead cascade:inEntry ?entry .
+  FILTER (!BOUND(?kind) || EXISTS { ?lead a ?kind })
+  OPTIONAL { ?lead pav:hasCurrentVersion [ cascade:displayName ?name ] }
+  OPTIONAL {
+    ?listed cascade:statusFrom ?from .
+    ?from pav:hasCurrentVersion ?stating .
+    OPTIONAL { ?stating cascade:verificationStatus ?verification }
+    OPTIONAL { ?stating cascade:clinicalStatus ?clinical }
+    OPTIONAL { ?stating cascade:workflowStatus ?workflow }
+    OPTIONAL { ?stating cascade:noteOrDocumentContentStatus ?content }
+    OPTIONAL { ?from cascade:currentVersionStatusLifecycle ?statedClass }
+  }
+  # L1 and L2 class a medication or dispense that states no status too, as unknown: the lead's class stands then.
+  OPTIONAL { ?lead cascade:currentVersionStatusLifecycle ?leadClass }
+  BIND (COALESCE(?statedClass, ?leadClass) AS ?class)
+  # cascade:MedicationEnteredInError reads "entered-in-error", cascade:MedicationDispenseInProgress "in-progress".
+  BIND (LCASE(REPLACE(REPLACE(STRAFTER(STR(?class), "#Medication"), "^Dispense", ""), "([a-z])([A-Z])", "$1-$2"))
+        AS ?classWord)
+  BIND (IF(COALESCE(?verification = "refuted", false), "refuted", COALESCE(?classWord, ?clinical, ?workflow, ?content))
+        AS ?status)
+  OPTIONAL { ?entry cascade:topCriticality ?criticality }
+  FILTER (!BOUND(?wanted) || ?status = ?wanted)
+}

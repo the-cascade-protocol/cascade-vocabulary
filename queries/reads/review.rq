@@ -1,0 +1,50 @@
+# What waits on the person, one list with a kind on each item and a row for each thing the item names.
+#   clock-behind: an act's revisions showed the writer's clock behind, so it filed a finding naming the revision (A19);
+#     it waits until a person acknowledges that warning on the act that wrote the revision, or discounts its clock.
+#   source-went-back: an import's source reported states older than it had before, so it filed a finding naming each
+#     record that went back (A18); each record waits until a person acknowledges that warning on it.
+#   withdrawn-by-another, replaced-by-another: a person's judgment that someone else invalidated, or replaced by a
+#     judgment of their own (dct:replaces), names what it was about.
+# A finding is a cascade:FindingForReview whose oa:hasBody says what was found and whose oa:hasTarget is what it is
+# about. A person's answer counts when the lens counts it (queries/lenses/everyday.rq): it is attributed to a person,
+# and no act invalidated it.
+#
+# The runtime's call is GET /review.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?kind ?about ?name
+WHERE {
+  {
+    BIND ("clock-behind" AS ?kind)
+    ?about oa:hasBody cascade:ClockBehind ; oa:hasTarget ?name .
+    FILTER NOT EXISTS {
+      ?name prov:wasGeneratedBy ?act .
+      ?answer cascade:countsUnderLens true ; prov:hadMember ?act ; prov:wasAttributedTo [ a prov:Person ] .
+      { ?answer cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:ClockBehind }
+      UNION { ?answer cascade:verdict cascade:ClockDiscounted }
+    }
+  } UNION {
+    BIND ("source-went-back" AS ?kind)
+    ?about oa:hasBody cascade:SourceReportedOlderStates ; oa:hasTarget [ cascade:revisionOf ?name ] .
+    FILTER NOT EXISTS {
+      ?answer cascade:countsUnderLens true ; prov:hadMember ?name ; prov:wasAttributedTo [ a prov:Person ] ;
+              cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:SourceReportedOlderStates .
+    }
+  } UNION {
+    BIND ("withdrawn-by-another" AS ?kind)
+    ?about a cascade:Judgment ; prov:wasAttributedTo ?maker ; prov:hadMember ?name .
+    ?maker a prov:Person .
+    ?withdrawal prov:invalidated ?about .
+    { ?withdrawal prov:wasAssociatedWith ?by } UNION { ?withdrawal prov:qualifiedAssociation [ prov:agent ?by ] }
+    FILTER (?by != ?maker)
+  } UNION {
+    BIND ("replaced-by-another" AS ?kind)
+    ?about a cascade:Judgment ; prov:wasAttributedTo ?maker ; prov:hadMember ?name .
+    ?maker a prov:Person .
+    ?later dct:replaces ?about ; prov:wasAttributedTo ?by .
+    FILTER (?by != ?maker)
+  }
+}

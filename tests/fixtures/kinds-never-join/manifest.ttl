@@ -10,6 +10,8 @@
   mf:entries (
     <#an-entry-each>
     <#the-entries>
+    <#the-entry-list>
+    <#the-counts>
   ) .
 
 <#an-entry-each> a mf:QueryEvaluationTest ;
@@ -25,3 +27,17 @@
   mf:action [ qt:query <../../../queries/reads/entry.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entries.tsv> .
+
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "The allergy and the condition each in an entry of its own, which it leads and names; neither states a status." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-list.tsv> .
+
+<#the-counts> a mf:QueryEvaluationTest ;
+  mf:name "the-counts" ;
+  rdfs:comment "One allergy and one condition, each with a current version, each in an entry." ;
+  mf:action [ qt:query <../../../queries/reads/counts.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-counts.tsv> .
