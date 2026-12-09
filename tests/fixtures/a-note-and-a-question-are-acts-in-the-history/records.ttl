@@ -1,0 +1,24 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
+:alex a prov:Person ; rdfs:label "Alex Rivera" .
+
+:diagnosisVersion prov:specializationOf :diagnosis ; cascade:displayName "Left knee pain" .
+
+:note a oa:Annotation ; oa:motivatedBy oa:commenting ; oa:hasTarget :diagnosis ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "Started after the swim meet." ] ;
+    prov:wasAttributedTo :sam ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :sam ; prov:hadRole cascade:PatientRole ] ,
+                                                    [ prov:agent :alex ; prov:hadRole cascade:EntererRole ] ] ;
+    prov:generatedAtTime "2026-03-15T09:00:00Z"^^xsd:dateTime .
+
+:question a oa:Annotation ; oa:motivatedBy oa:questioning ; oa:hasTarget :diagnosis ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "Is it safe to swim?" ] ;
+    prov:wasAttributedTo :sam ;
+    prov:generatedAtTime "2026-03-16T09:00:00Z"^^xsd:dateTime .

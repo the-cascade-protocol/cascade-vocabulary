@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "an import's channel is the adapter that converted it" ;
+  rdfs:comment "Four imports on four days: one converted by the FHIR R4 adapter, one by the C-CDA adapter, one by an adapter named clinvar, and one that names no adapter; only the C-CDA import brings a record." ;
+  mf:entries (
+    <#the-activity>
+  ) .
+
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "Each import names the adapter that converted it by its plan's label, and the one that names none has no adapter; only the C-CDA import revised a record." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <activity.tsv> .

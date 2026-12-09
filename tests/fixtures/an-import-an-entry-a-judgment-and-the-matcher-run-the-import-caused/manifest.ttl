@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "an import, an entry, a judgment and the matcher run the import caused" ;
+  rdfs:comment "A FHIR import brings two allergies from Larkspur, and the matcher runs on them at the same instant; the next day the patient enters a third allergy herself, and the day after she judges it the same as one of Larkspur's." ;
+  mf:entries (
+    <#the-activity>
+  ) .
+
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "One row for each act: the import, said by the hospital its document is attributed to, converted by fhir-r4, with the two records it revised; the matcher run, said by the Cascade matcher and naming the import as its cause; the entry session and the judgment, each said and written down by the patient, with the record entered and the two records the judgment names." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <activity.tsv> .

@@ -1,0 +1,5 @@
+?act	?kind	?started	?label	?adapter	?proposed	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
+<urn:x:fhir>	"import"	"2026-03-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>		"fhir-r4"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>					"0"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:ccda>	"import"	"2026-03-02T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>		"ccda"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>					"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:clinvar>	"import"	"2026-03-03T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>		"clinvar"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>					"0"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:unnamed>	"import"	"2026-03-04T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>					"0"^^<http://www.w3.org/2001/XMLSchema#integer>	
