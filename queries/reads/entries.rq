@@ -1,18 +1,21 @@
-# The list of entries, each by the fields a list shows: its lead member, its name, its status and its highest
-# criticality. An entry is one thing in the person's life, made of the records of one kind that are currently the same
+# The list of entries, each by the fields a list shows: its lead member, its name, its status, its highest
+# criticality and its date. An entry is one thing in the person's life, made of the records of one kind that are currently the same
 # (queries/reads/entry.rq). Its lead is the member the ladder ranks first, a member the person entered before any read
 # from a document (queries/derivations/lead-members.rq), and the entry is named by its lead's current version
 # (cascade:displayName, queries/derivations/records.rq). Its status is the one stated by the member status-sources.rq
 # picks: a verification status of refuted rules the record out and reads "refuted"; a medication's or a dispense's
 # status is the class rules L1 and L2 give what its source wrote (medication-lifecycles.rq,
 # medication-dispense-lifecycles.rq), as a word; any other kind's is its clinical, workflow or content status as written.
+# Its date is the cascade:displayDate of the member queries/derivations/date-sources.rq picks among those that state one,
+# ranked as C7 ranks the members an entry takes its dates from; an allergy, which has no display date, takes its onset
+# date from the member picked the same way.
 #
 # The runtime's call is GET /entries?kind=&status=. Bind ?kind to a record class and ?wanted to a status to filter;
 # left UNDEF, it lists every entry.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
-SELECT DISTINCT ?entry ?lead ?name ?status ?criticality
+SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?date
 WHERE {
   VALUES (?kind ?wanted) { (UNDEF UNDEF) }
   ?entry cascade:leadMember ?lead .
@@ -36,5 +39,8 @@ WHERE {
   BIND (IF(COALESCE(?verification = "refuted", false), "refuted", COALESCE(?classWord, ?clinical, ?workflow, ?content))
         AS ?status)
   OPTIONAL { ?entry cascade:topCriticality ?criticality }
+  OPTIONAL { ?entry cascade:dateFrom/pav:hasCurrentVersion/cascade:displayDate ?displayed }
+  OPTIONAL { ?entry cascade:onsetDateFrom/pav:hasCurrentVersion/cascade:onsetDate ?onset }
+  BIND (COALESCE(?displayed, ?onset) AS ?date)
   FILTER (!BOUND(?wanted) || ?status = ?wanted)
 }

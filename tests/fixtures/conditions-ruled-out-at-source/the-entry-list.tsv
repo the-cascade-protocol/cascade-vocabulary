@@ -1,8 +1,8 @@
-?entry	?lead	?name	?status	?criticality
-<urn:cascade:entry:66535db03c23b4e594666b21da70b85a0ea65f2f9e8d81d75559a1025f59c33d>	<urn:x:embolism>	"Pulmonary embolism"	"refuted"	
-<urn:cascade:entry:0bf266a0cf572fa6a021d6cd0aa80d899ecfb8a2c83770c456ef3a502bdc25ba>	<urn:x:negated>	"No known problems"	"refuted"	
-<urn:cascade:entry:85ceb301825b5df3fe5bf426ccfd7ec297f594c4961bdfc0086a241ff7b6af4a>	<urn:x:thrombosis>	"Deep vein thrombosis"	"refuted"	
-<urn:cascade:entry:fd7448e0fbca2abfba9d88134c69f55eff5384c749939f4f18823fe601236576>	<urn:x:hypertension>	"Hypertension"	"active"	
-<urn:cascade:entry:21eb37feacd8117a3c334d546a1ef3365e98de3db28c588326232127a3e37106>	<urn:x:chestLater>	"Chest pain"	"refuted"	
-<urn:cascade:entry:c796148eaafcb915759fa83df02afd6f4ff80c4129e98488f174de3512736c04>	<urn:x:coughLater>	"Cough"	"active"	
-<urn:cascade:entry:1c022ecc3e5dbb25a6f3dca962af259cfee6b299bbfe1a3eb4bf9686bc727fa8>	<urn:x:ankle>	"Sprained ankle"	"resolved"	
+?entry	?lead	?name	?status	?criticality	?date
+<urn:cascade:entry:66535db03c23b4e594666b21da70b85a0ea65f2f9e8d81d75559a1025f59c33d>	<urn:x:embolism>	"Pulmonary embolism"	"refuted"		"2025-07-08"^^<http://www.w3.org/2001/XMLSchema#date>
+<urn:cascade:entry:0bf266a0cf572fa6a021d6cd0aa80d899ecfb8a2c83770c456ef3a502bdc25ba>	<urn:x:negated>	"No known problems"	"refuted"		
+<urn:cascade:entry:85ceb301825b5df3fe5bf426ccfd7ec297f594c4961bdfc0086a241ff7b6af4a>	<urn:x:thrombosis>	"Deep vein thrombosis"	"refuted"		
+<urn:cascade:entry:fd7448e0fbca2abfba9d88134c69f55eff5384c749939f4f18823fe601236576>	<urn:x:hypertension>	"Hypertension"	"active"		
+<urn:cascade:entry:21eb37feacd8117a3c334d546a1ef3365e98de3db28c588326232127a3e37106>	<urn:x:chestLater>	"Chest pain"	"refuted"		
+<urn:cascade:entry:c796148eaafcb915759fa83df02afd6f4ff80c4129e98488f174de3512736c04>	<urn:x:coughLater>	"Cough"	"active"		
+<urn:cascade:entry:1c022ecc3e5dbb25a6f3dca962af259cfee6b299bbfe1a3eb4bf9686bc727fa8>	<urn:x:ankle>	"Sprained ankle"	"resolved"		"2025-03-01"^^<http://www.w3.org/2001/XMLSchema#date>
