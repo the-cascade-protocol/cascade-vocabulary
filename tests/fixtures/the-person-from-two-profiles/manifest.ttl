@@ -20,7 +20,7 @@
 
 <#what-each-import-brought-in> a mf:QueryEvaluationTest ;
   mf:name "what-each-import-brought-in" ;
-  rdfs:comment "The import that brought the hospital's profile, with the entry that profile is shown in, as the SQL screen names it too." ;
+  rdfs:comment "The import that brought the hospital's profile, with the entry that profile is shown in." ;
   mf:action [ qt:query <../../../queries/questions/pod/What%20each%20import%20brought%20in.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <what-each-import-brought-in.tsv> .

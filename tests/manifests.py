@@ -12,7 +12,7 @@ from rdflib import BNode, Graph, Namespace, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import RDF, RDFS, XSD
 
-import sql
+import ordering
 from contract import QUERIES, named
 from engines import literal
 
@@ -118,14 +118,14 @@ def row(binding):
 
 
 def as_term(node):
-    """The sql.Term of an rdflib node, which `sql.compared` orders and ties."""
+    """The ordering.Term of an rdflib node, which `ordering.compared` orders and ties."""
     if isinstance(node, URIRef):
-        return sql.Term(sql.IRI, str(node))
+        return ordering.Term(ordering.IRI, str(node))
     if isinstance(node, BNode):
-        return sql.Term(sql.BLANK, str(node))
+        return ordering.Term(ordering.BLANK, str(node))
     if node.language:
-        return sql.Term(sql.LITERAL, str(node), sql.LANG_STRING, node.language)
-    return sql.Term(sql.LITERAL, str(node), str(node.datatype or XSD.string))
+        return ordering.Term(ordering.LITERAL, str(node), ordering.LANG_STRING, node.language)
+    return ordering.Term(ordering.LITERAL, str(node), str(node.datatype or XSD.string))
 
 
 def failure(entry, store):
@@ -139,6 +139,6 @@ def failure(entry, store):
 
     def terms(binding):
         return tuple(as_term(binding[name]) if name in binding else None for name in names)
-    lines = sql.compared(names, [terms(each) for each in wanted], [terms(each) for each in solutions],
-                         sql.final_order(query, names))
+    lines = ordering.compared(names, [terms(each) for each in wanted], [terms(each) for each in solutions],
+                              ordering.final_order(query, names))
     return "\n".join(lines) or None

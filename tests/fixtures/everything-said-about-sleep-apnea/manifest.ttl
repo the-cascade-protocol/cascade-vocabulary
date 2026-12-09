@@ -6,7 +6,6 @@
 <> a mf:Manifest ;
   rdfs:label "everything-said-about-sleep-apnea" ;
   rdfs:comment "What four makers said of one sleeping problem, each as its own entry: the patient's concern that he snores, his mother's concern that he stops breathing, a model's claim of possible sleep apnea in its own name, and a clinic's diagnosis of sleep apnea from a summary; and a clinic's earlier tonsillitis that states no category." ;
-  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/questions/pod/My%20condition%20history.rq> ;
   mf:entries (
     <#my-condition-history>
   ) .

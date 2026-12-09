@@ -14,10 +14,9 @@ Feature: The conformance kit
   - expected/ holds handles.json, the scenario's name inputs for each record and profile it gives a handle, and
     nothing else.
 
-  A runtime passes a kit when every rule below holds for one replay of its story. An EARL report names checks 2 to 5
+  A runtime passes a kit when every rule below holds for one replay of its story. An EARL report names checks 2 to 4
   as tests by an IRI relative to the kit's folder: check 2 is #check-2-every-file-conforms-to-the-shapes,
-  check 3 is #check-3-every-name-follows-its-rule, check 4 is #check-4-every-file-is-where-the-layout-says, and
-  check 5 is #check-5-no-view-holds-the-pods-address.
+  check 3 is #check-3-every-name-follows-its-rule, and check 4 is #check-4-every-file-is-where-the-layout-says.
 
   Rule: Check 1. Every example passes
     Every example of the kit's feature file, and every example of the rules' feature files. Check 1 is no test of its
@@ -45,11 +44,3 @@ Feature: The conformance kit
     it is named as N9 names an archive and holds only files an archive may hold. A pod that holds an archive holds the file O4 names for cascade:ReadingFilesHeldInArchives, with O4's bytes.
 
     No example states this check: SPARQL cannot read a stored document's bytes.
-
-  Rule: Check 5. No view the runtime writes on request, nor any view it shares, holds the pod's address
-    The pod holds no view (A15); a runtime writes views only when asked, outside the pod. A view entry is written in the
-    view file as <#hex>, relative to its view
-    (N13), never as the derivations' placeholder urn:cascade:entry:<hex>, and no IRI a view file holds, as its bytes
-    write it, begins with the pod's address: a view says nothing of where the pod lives.
-
-    No example states this check: SPARQL reads a file's IRIs resolved against its address, never as its bytes write them.

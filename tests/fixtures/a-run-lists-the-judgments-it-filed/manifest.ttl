@@ -6,7 +6,6 @@
 <> a mf:Manifest ;
   rdfs:label "matcher runs list what they filed" ;
   rdfs:comment "Two matcher runs: the first files a judgment joining two allergies and the assertion of it, and the second, over an entry whose record joins nothing, files only its own act." ;
-  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/> ;
   mf:entries (
     <#what-each-matcher-run-filed>
   ) .

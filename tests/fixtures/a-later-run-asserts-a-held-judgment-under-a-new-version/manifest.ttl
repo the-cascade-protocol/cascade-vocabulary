@@ -6,7 +6,6 @@
 <> a mf:Manifest ;
   rdfs:label "a later run asserts a held judgment under a new version" ;
   rdfs:comment "A first run files a judgment and its assertion under rule list version 1; a second files only a new assertion of the held judgment under version 2; a third derives the same judgment again and files nothing." ;
-  ctm:comparesSqlWithSparqlUnderEveryLens <../../../queries/> ;
   mf:entries (
     <#what-each-matcher-run-filed>
   ) .
