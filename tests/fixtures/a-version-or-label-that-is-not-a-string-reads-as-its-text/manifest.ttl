@@ -6,4 +6,13 @@
 <> a mf:Manifest ;
   rdfs:label "a-version-or-label-that-is-not-a-string-reads-as-its-text" ;
   rdfs:comment "A model whose version is a token, and an agent whose label is an integer, each enter a diagnosis in their own name." ;
-  mf:entries () .
+  mf:entries (
+    <#the-activity>
+  ) .
+
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "Each entry session is said and written down by its agent, named by the text of its label: the model by its label, the agent whose label is the integer 5 as \"5\"." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <activity.tsv> .
