@@ -10,6 +10,7 @@
   mf:entries (
     <#two-kinds-under-everyday>
     <#one-kind-under-export>
+    <#review>
   ) .
 
 <#two-kinds-under-everyday> a mf:QueryEvaluationTest ;
@@ -25,3 +26,10 @@
   mf:action [ qt:query <../../../queries/questions/entry/What%20needs%20review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/export.rq> ] ;
   mf:result <one-kind-under-export.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the immunization entry, joined by the same code and date and by a mapped code and date, with each member; the note entry, joined three ways that each say one note, is not listed." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

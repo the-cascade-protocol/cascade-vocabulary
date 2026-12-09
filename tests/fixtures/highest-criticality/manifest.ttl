@@ -10,6 +10,7 @@
     <#the-highest-criticality>
     <#members-disagree-on-criticality>
     <#the-entry-list>
+    <#review>
   ) .
 
 <#the-highest-criticality> a mf:QueryEvaluationTest ;
@@ -32,3 +33,10 @@
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry-list.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the entry, its members stating high, low and unable to assess, with each member." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .
