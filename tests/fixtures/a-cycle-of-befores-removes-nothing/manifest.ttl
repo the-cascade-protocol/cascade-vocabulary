@@ -9,6 +9,7 @@
   mf:entries (
     <#the-current-revision>
     <#what-needs-review>
+    <#the-record>
   ) .
 
 <#the-current-revision> a mf:QueryEvaluationTest ;
@@ -24,3 +25,10 @@
   mf:action [ qt:query <../../../queries/questions/record/What%20needs%20review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <what-needs-review.tsv> .
+
+<#the-record> a mf:QueryEvaluationTest ;
+  mf:name "the-record" ;
+  rdfs:comment "Both revisions, and the February one current: the Befores that order them both ways remove neither." ;
+  mf:action [ qt:query <../../../queries/reads/record.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-record.tsv> .

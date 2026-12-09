@@ -1,0 +1,3 @@
+?record	?revision	?version	?document	?current
+<urn:x:record>	<urn:x:x>	<urn:x:first>	<urn:x:document>	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:record>	<urn:x:y>	<urn:x:second>	<urn:x:document>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
