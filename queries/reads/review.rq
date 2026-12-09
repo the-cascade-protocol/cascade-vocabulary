@@ -14,8 +14,12 @@
 #     Sames still join in one entry, with the least of the counting Differents that name both.
 # An entry is named as cascade:inEntry names it (queries/reads/entry.rq). Two more kinds the runtime lists are not
 # written here: two conditions of one code whose dates cannot tell whether they are one, which reads each date as the
-# days its precision covers (the matcher's rule R8) and is clearer as the rule than as a query; and a Same of a result on
-# one day (R15).
+# days its precision covers (the matcher's rule R8) and is clearer as the rule than as a query; a Same of a result on
+# one day (R15); and three that come from the ladder of runtime/currency.feature, which picks a record's current
+# revision: befores-form-a-cycle, each person's Before that the record's other Befores order the other way, naming the
+# record (C4), and observed-later and no-basis, a pick among states at other versions that the source's change time and
+# ancestry left, naming the revision shown and then each candidate at another version (C5, C7). The fixtures named for a
+# cycle of Befores, two writers, a tie, two paths, exports and files, ancestry and a discounted clock show them.
 # A finding is a cascade:FindingForReview whose oa:hasBody says what was found and whose oa:hasTarget is what it is
 # about. A person's answer counts when the lens counts it (queries/lenses/everyday.rq): it is attributed to a person,
 # and no act invalidated it.
