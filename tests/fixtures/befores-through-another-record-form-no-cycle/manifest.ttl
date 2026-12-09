@@ -8,6 +8,7 @@
   rdfs:comment "A condition stamped active in January and resolved in February, the person's Before placing the February revision first, and two Befores between its revisions and the revision of a condition it is the same as, that lead from the January revision back to the February one." ;
   mf:entries (
     <#the-current-revision>
+    <#review>
   ) .
 
 <#the-current-revision> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <the-current-revision.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revision.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists no Before as in a cycle (C4): the Befores through the other record order no two revisions of one record both ways. The Same names no document, so it is listed as changed since judged (N16)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .
