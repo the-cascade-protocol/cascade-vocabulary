@@ -260,6 +260,12 @@ Feature: Naming
     more, in cascade:EntererRole. Where the input names none, the runtime adds one whose prov:agent is whoever runs the pod,
     as A12 does for an entry's session, and never works the recorder out later.
 
+    Because a judgment can name another's, the review lists a person's judgment that an act of another agent
+    invalidated (withdrawn-by-another), or that a judgment another maker filed and no act retracted replaces
+    (replaced-by-another), naming what it judged: the person whose answer it was sees that someone else took it back.
+    One a person took back themselves, one whose replacement was retracted, and a model's a person retracted, are not
+    listed. tests/fixtures/a-judgment-taken-back-by-another and a-replacement-that-was-taken-back show it.
+
     Example: a person's About and its retraction are each filed under the IRI they arrived with, in their own step's file
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo files the judgment "about-r" on 2026-03-04 at 07:00
@@ -540,6 +546,13 @@ Feature: Naming
     that holds one refuses, naming the file's path, and writes nothing, not even the files that came with it (S3 would
     break on a part of the set). Every later receive from that writer meets the same file and refuses again, so the
     writer's file is removed on the writer's device, or a Same or a Different over the records is filed instead.
+
+    What a judgment was derived from says what its maker saw, so the review lists a counting Same a member of which
+    changed since it was made (changed-since-judged), naming every member: a person's, once a member's current revision
+    came from a document the Same does not name; a machine's, once a member's current version is not one it was made
+    from, unless a person's counting Same over all its members names a document that member's current revision came
+    from. The Same still counts; a person answers it by filing a Same of their own over the records, or a Different.
+    Alex's kit shows it, P15.
 
     Example: a person's Same over two imported records names the document each was shown from, and no version
       Given a new pod for Cleo on 2026-01-01 at 09:00

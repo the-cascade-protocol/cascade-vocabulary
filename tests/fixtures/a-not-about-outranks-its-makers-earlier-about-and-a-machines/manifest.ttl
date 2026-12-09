@@ -6,4 +6,13 @@
 <> a mf:Manifest ;
   rdfs:label "a-not-about-outranks-its-makers-earlier-about-and-a-machines" ;
   rdfs:comment "A parent's About over a profile and their NotAbout after it; a Cascade matcher's counting About over another profile, made before the parent's NotAbout over it, which a time does not make a person's; and a NotAbout over a profile no record names." ;
-  mf:entries () .
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists no profile: the parent's later NotAbout outranks their About, a machine's About holds nothing back, and the third profile no record names (M2a)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

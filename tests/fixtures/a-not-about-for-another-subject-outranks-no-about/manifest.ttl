@@ -6,4 +6,13 @@
 <> a mf:Manifest ;
   rdfs:label "a-not-about-for-another-subject-outranks-no-about" ;
   rdfs:comment "Over one profile, a parent's About for the subject, another parent's NotAbout for the subject, and the first parent's NotAbout after the About for another subject." ;
-  mf:entries () .
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review holds the profile back: the second parent's NotAbout for the subject stands against the first parent's About for the subject, and the first parent's later NotAbout, for another subject, does not outrank it (M2a)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

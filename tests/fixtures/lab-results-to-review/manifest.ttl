@@ -6,4 +6,13 @@
 <> a mf:Manifest ;
   rdfs:label "lab-results-to-review" ;
   rdfs:comment "Two glucoses the matcher joined by the same result on one day, one stamped with the day alone; a potassium of 4.1 mmol/L, one of 4.1 meq/L at that instant in another time zone with a finding of the two\'s different units, and one of 4.4 mmol/L at the first\'s instant with a finding of the two\'s different values; two leukocyte counts with a finding of their values that the person acknowledged; two glucoses in mg/dL and mmol/L with a finding of their units, that the person judged different; two creatinines in mg/dL and umol/L with a finding of their units, that the person judged the same; two sodiums of 139 and 141 at one instant with a finding of their values, which the matcher joined by a shared business identifier, the second a correction and also joined to a third sodium of 141 by the same result; and two chlorides of 98 and 101 at one instant with a finding of their values, which the matcher joined by a shared business identifier, neither marked as a correction." ;
-  mf:entries () .
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the potassiums' units and values, and the chlorides' values that no correction marks (M21, M22), each finding with both results; and the glucoses' Same on one day with both (R15). Not the leukocyte counts acknowledged, the glucoses judged different, the creatinines judged the same, nor the sodiums whose join a correction marks." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

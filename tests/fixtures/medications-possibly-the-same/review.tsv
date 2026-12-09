@@ -1,0 +1,13 @@
+?kind	?about	?named
+"possibly-same-medication"	<urn:x:bridgeA>	<urn:x:bridgeA>
+"possibly-same-medication"	<urn:x:bridgeA>	<urn:x:bridgeB>
+"possibly-same-medication"	<urn:x:bridgeB>	<urn:x:bridgeB>
+"possibly-same-medication"	<urn:x:bridgeB>	<urn:x:bridgeC>
+"possibly-same-medication"	<urn:x:ingredientA>	<urn:x:ingredientA>
+"possibly-same-medication"	<urn:x:ingredientA>	<urn:x:ingredientB>
+"possibly-same-medication"	<urn:x:ndcFirstCourse>	<urn:x:ndcFirstCourse>
+"possibly-same-medication"	<urn:x:ndcFirstCourse>	<urn:x:ndcSecondCourse>
+"possibly-same-medication"	<urn:x:strengthA>	<urn:x:strengthA>
+"possibly-same-medication"	<urn:x:strengthA>	<urn:x:strengthB>
+"no-longer-joined"	<urn:x:lapsedBySharedCode>	<urn:x:lapsedA>
+"no-longer-joined"	<urn:x:lapsedBySharedCode>	<urn:x:lapsedB>

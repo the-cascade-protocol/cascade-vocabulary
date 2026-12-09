@@ -6,4 +6,13 @@
 <> a mf:Manifest ;
   rdfs:label "a-replacement-that-was-taken-back" ;
   rdfs:comment "Two of Ana's Erroneous judgments: Ben replaces each, then retracts his replacement of the first and Ana replaces his replacement of the second." ;
-  mf:entries () .
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists Ana's second Erroneous, which Ben's standing Different replaces, and Ben's, which Ana's replaces, each with what it judged (N10); not Ana's first, whose replacement Ben retracted." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

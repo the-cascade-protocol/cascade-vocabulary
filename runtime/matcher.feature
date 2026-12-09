@@ -745,6 +745,11 @@ Feature: The matcher's procedure
     episodes that are each over, and apart, do not.
     M23 says how R8 reads a date that is a year or a month.
 
+    Where R8's dates cannot tell whether two conditions of one code in two entries are one, the review lists the pair
+    (dates-cannot-tell): either has no onset, or one has no end it can read and began on or before the other's end,
+    each date read as the days its precision covers, unless the two are currently different. A person answers it with
+    a Same or a Different. tests/fixtures/conditions-whose-dates-cannot-tell shows it.
+
     A concern, a condition of the category `health-concern`, joins only another concern. A diagnosis, or a condition
     that states no category, joins only one of its own kind. Nobody has said that a worry and a diagnosis are one
     condition, so only a person's judgment joins them.

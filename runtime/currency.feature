@@ -95,6 +95,13 @@ Feature: Currency
     rank revisions. An entry takes its name and codes from its lead, and shows each member's current values, the lead's
     first. No merged record is stored, and no triple of a version is copied, so no count over the union sees one twice.
 
+    The review lists an entry whose members' current versions state more than one allergy criticality, naming each
+    member (criticality-disagrees): the entry shows the highest, and the person sees which source said less. It lists
+    two records currently different that other Sames still join in one entry, with the least counting Different that
+    names both (judged-different-still-joined): a Different keeps no entry apart, so the person sees that their
+    Different and the Sames through a third record disagree. tests/fixtures/highest-criticality and
+    joined-through-a-third-record show them.
+
     No example here shows this rule: no scripted input but a kit's joins a record the person entered to an imported
     one. Priya's kit shows it, P15 and P11, and tests/fixtures/the-lead-member shows the rest.
 
