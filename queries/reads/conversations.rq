@@ -1,0 +1,25 @@
+# The conversations a pod holds: how many messages each holds, the times of its first and last message, by position
+# (cascade:positionInConversation), not by time, and who took part, each one who said a message of it
+# (prov:wasAttributedTo), a row for each. No words. A conversation is only the name its messages share (dct:isPartOf),
+# so one with no message is not listed.
+#
+# The runtime's call is GET /conversations. The rows are by last message, newest first, then by conversation and by who
+# took part.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?conversation ?messages ?firstAt ?lastAt ?tookPart
+WHERE {
+  { SELECT ?conversation (COUNT(DISTINCT ?message) AS ?messages) (MIN(?position) AS ?first) (MAX(?position) AS ?last)
+    WHERE { ?message a cascade:ConversationMessage ; dct:isPartOf ?conversation ;
+                     cascade:positionInConversation ?position }
+    GROUP BY ?conversation }
+  ?firstMessage a cascade:ConversationMessage ; dct:isPartOf ?conversation ; cascade:positionInConversation ?first ;
+                prov:generatedAtTime ?firstAt .
+  ?lastMessage a cascade:ConversationMessage ; dct:isPartOf ?conversation ; cascade:positionInConversation ?last ;
+               prov:generatedAtTime ?lastAt .
+  { SELECT DISTINCT ?conversation ?tookPart
+    WHERE { ?said a cascade:ConversationMessage ; dct:isPartOf ?conversation ; prov:wasAttributedTo ?tookPart } }
+}
+ORDER BY DESC(?lastAt) ?conversation ?tookPart

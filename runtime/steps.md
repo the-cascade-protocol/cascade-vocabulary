@@ -17,7 +17,7 @@ named. A `Then` reads the pod as the writer that took the step read at holds it.
 
 A `Given` or `When` step may end with a label in parentheses, `(E13)`, which names it. Otherwise a step is named by the
 name it quotes: an import by its export's, its download's or its pull's, a download's extension kept, a connect by its
-folder's, an entry, a judgment, a note or a proposal by its file's, an open by its tables folder's. The pod's creation, a reference
+folder's, an entry, a judgment, a note, a message or a proposal by its file's, an open by its tables folder's. The pod's creation, a reference
 version's arrival, a matcher run and a recheck are named `pod`, `reference`, `matcher` and `recheck`, a second
 writer's start `writer`, a writer's receiving of files `sync` and a step saying who runs the pod `runs`. Two steps of one example never share a name: where
 they would, the later is labelled. A name is letters, digits, `-`, `_` and `.`, so that `urn:cascade:step:NAME` below
@@ -56,6 +56,7 @@ and `scripted-input/people.ttl` gives each person's subject (`foaf:name`) and po
 | `entries/<entry>.ttl` | an entry: its session, the `urn:uuid:` the app minted for it once, and its drafts `urn:cascade:output-N`, with their versions; a draft may instead be a record the pod holds, named by its IRI, which the entry revises |
 | `judgments/<judgment>.ttl` | one judgment a person makes, under the IRI it keeps |
 | `annotations/<note>.ttl` | one note or question a person makes, a Web Annotation, under the IRI it keeps |
+| `messages/<message>.ttl` | one message of a conversation, as the app keeps it: a `cascade:ConversationMessage` under the IRI it keeps, with its conversation, its position, who said it and in what part, when, and its words |
 | `proposals/<proposal>.ttl` | one write a model proposes, as it would ask a tool at `cascade:ConsentTierAsk` for it, saying nothing of who or when: an entry's drafts `urn:cascade:output-N`, with their versions; a judgment, a blank node with its verdict and members; or a retraction, a blank node that `prov:invalidated` a judgment |
 | `references/` | the matcher's reference tables, below |
 | `tables/<name>/` | the tables an open step gives the pod, laid out as `references/` |
@@ -214,6 +215,13 @@ act that step performed.
 The person who runs the pod, whom `{someone}` names, makes the note or question `annotations/<name>.ttl`, in the
 subject's folder; the step fails if another runs it. Its act names as its recorder whoever runs the pod, unless the file
 names one (N10).
+
+### `{someone} keeps the message {name} on {time}`
+
+The app keeps one message of a conversation, `messages/<name>.ttl`, in the subject's folder, as `{someone}`, who runs
+the pod, keeps it; the step fails if another runs it. It is filed under the IRI it arrived with, in the folder
+pod-layout.ttl gives a cascade:ConversationMessage (A22). The time is the step's; the message's own time is the one its
+file states.
 
 ### `version {name} of {name} arrives on {time}`
 

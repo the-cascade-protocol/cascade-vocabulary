@@ -1,0 +1,38 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
+:alex a prov:Person ; rdfs:label "Alex Rivera" .
+:assistant a cascade:AIModel ; rdfs:label "AI assistant" ; pav:version "2026-11" .
+
+:m2 a cascade:ConversationMessage ; dct:isPartOf :wheezing ; cascade:positionInConversation 2 ;
+    rdf:value "Would you like me to add exercise-induced asthma to Sam's record as my suggestion?" ;
+    prov:wasAttributedTo :assistant ; prov:generatedAtTime "2026-03-22T18:53:00Z"^^xsd:dateTime .
+:m3 a cascade:ConversationMessage ; dct:isPartOf :wheezing ; cascade:positionInConversation 3 ;
+    rdf:value "Yes, add it." ;
+    prov:wasAttributedTo :alex ; prov:generatedAtTime "2026-03-22T19:00:00Z"^^xsd:dateTime .
+:m5 a cascade:ConversationMessage ; dct:isPartOf :wheezing ; cascade:positionInConversation 5 ;
+    rdf:value "I told Sam and he says it isn't asthma, he's just out of puff. Put that down." ;
+    prov:wasAttributedTo :alex ; prov:generatedAtTime "2026-03-23T08:04:00Z"^^xsd:dateTime .
+
+:suggestionSession a prov:Activity , cascade:HandEntrySession ; prov:used :m2 , :m3 .
+:suggestionRevision a cascade:Revision ; cascade:revisionOf :suggestion ; prov:wasGeneratedBy :suggestionSession .
+
+:handSession a prov:Activity , cascade:HandEntrySession .
+:handRevision a cascade:Revision ; cascade:revisionOf :typedIn ; prov:wasGeneratedBy :handSession .
+
+:decline a cascade:Judgment ; cascade:verdict cascade:Declined ; prov:hadMember :suggestion ;
+    prov:wasAttributedTo :sam ;
+    prov:wasGeneratedBy [ prov:used :m5 ] .
+
+:question a oa:Annotation ; oa:motivatedBy oa:questioning ; oa:hasTarget :suggestion ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "Should he take his inhaler before football?" ] ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:used :m5 ] .
