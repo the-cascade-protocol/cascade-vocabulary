@@ -450,8 +450,9 @@ The entry holding each record shows that status, as `the entry of {record} shows
 | needs | records |
 |---|---|
 
-What the pod's review lists, one line for each thing that waits on the person, with what it `needs` and the records
-or profiles it names, in words joined by `, `. With a table, the review holds exactly these lines of each `needs` the
+What the pod's review lists, one line for each thing that waits on the person, with what it `needs` and the records,
+profiles or revisions it names, in words joined by `, `. A revision has no name in words, so a line of `clock-behind`,
+`observed-later` or `no-basis`, which names revisions, is checked by `no "<needs>"` or by a query. With a table, the review holds exactly these lines of each `needs` the
 table names; `nothing`, no line at all; `no "<needs>"`, no line of that kind. The kinds, each with the rule that lists
 it, are `clock-behind` (A19), `source-went-back` (A18), `withdrawn-by-another` and `replaced-by-another` (N10),
 `changed-since-judged` (N16), `profile-unanswered` and `profile-held-back` (M2a), `no-longer-joined` (M19),

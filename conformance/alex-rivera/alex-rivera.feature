@@ -178,6 +178,13 @@ Feature: Alex Rivera's pod
         | members                                    |
         | H1-IMM-FLU25, H2O-IMM-FLU25, H2F-IMM-FLU25 |
 
+    Example: the flu entry names the vaccine group table that joined it
+      When the pod is read as it stood after "E13"
+      And the query "tables/joined-by.rq" is asked
+      Then it answers:
+        | entry                     | used                                    |
+        | the entry of H1-IMM-FLU25 | CVX vaccine group table version 2026-08 |
+
     Example: under export the vaccine group table does not count, so that flu shot is an entry of its own
       When the pod is read as it stood after "E13", under the export lens
       Then the immunization entries include these:

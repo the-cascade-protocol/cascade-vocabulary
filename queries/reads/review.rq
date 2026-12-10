@@ -36,7 +36,8 @@
 #     end, each date read as the days its precision covers, as R8 reads it. It names both, the lesser first as what it
 #     is about.
 #   befores-form-a-cycle (C4): a person's counting Before of two revisions of one record that the record's other Befores
-#     order the other way, neither revision judged erroneous; it names the record.
+#     the ladder reads, each a person's (queries/derivations/revision-judgments.rq), order the other way, neither
+#     revision judged erroneous; it names the record.
 #   observed-later, no-basis (C5, C7): a record whose current revision was picked from candidates at other versions that
 #     the source's change time and ancestry left, by the observation time, or by the least IRI where a candidate at
 #     another version was observed at the same instant or either carries a ClockDiscounted. It names the revision shown
@@ -295,7 +296,7 @@ WHERE {
   } UNION {
     BIND ("befores-form-a-cycle" AS ?kind)
     ?about cascade:countsUnderLens true ; cascade:verdict cascade:Before ; cascade:earlierMember ?earlier ;
-           prov:hadMember ?later .
+           prov:hadMember ?later ; prov:wasAttributedTo/a prov:Person .
     ?earlier cascade:revisionOf ?named . ?later cascade:revisionOf ?named .
     FILTER (?earlier != ?later)
     ?later cascade:judgedBeforeRevisionOfSameRecord+ ?earlier .
