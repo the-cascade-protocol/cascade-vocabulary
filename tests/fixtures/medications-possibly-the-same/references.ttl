@@ -8,7 +8,10 @@
 :rules6 prov:specializationOf :rules ; pav:version "6" .
 :rules6SameMedicationCodeRule cascade:rowOfRuleListVersion :rules6 ; cascade:matcherRule cascade:SameMedicationCodeRule ;
     cascade:queryHash :sameMedicationCodeQueryBefore .
-:rules7 prov:specializationOf :rules ; pav:version "7" ; prov:wasRevisionOf :rules6 .
+:rules6SameProductCodeRule cascade:rowOfRuleListVersion :rules6 ; cascade:matcherRule cascade:SameProductCodeRule ;
+    cascade:queryHash :sameProductCodeQueryBefore .
+:rules7 prov:specializationOf :rules ; pav:version "7" ; prov:wasRevisionOf :rules6 ;
+    cascade:matcherRuleDeclaredWrong cascade:SameProductCodeRule .
 :rules7SameBrandGenericRule cascade:rowOfRuleListVersion :rules7 ; cascade:matcherRule cascade:SameBrandGenericRule ;
     cascade:queryHash :sameBrandGenericQuery .
 :rules7SameMedicationCodeRule cascade:rowOfRuleListVersion :rules7 ; cascade:matcherRule cascade:SameMedicationCodeRule ;

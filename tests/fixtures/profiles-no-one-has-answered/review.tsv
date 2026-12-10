@@ -1,6 +1,6 @@
-?kind	?about	?named
-"profile-held-back"	<urn:x:heldBack>	<urn:x:heldBack>
-"profile-unanswered"	<urn:x:unanswered>	<urn:x:unanswered>
-"profile-unanswered"	<urn:x:unclaimedAgain>	<urn:x:unclaimedAgain>
-"observed-later"	<urn:x:moved>	<urn:x:movedFirstRevision>
-"observed-later"	<urn:x:moved>	<urn:x:movedSecondRevision>
+?kind	?about	?named	?release
+"profile-held-back"	<urn:x:heldBack>	<urn:x:heldBack>	
+"profile-unanswered"	<urn:x:unanswered>	<urn:x:unanswered>	
+"profile-unanswered"	<urn:x:unclaimedAgain>	<urn:x:unclaimedAgain>	
+"observed-later"	<urn:x:moved>	<urn:x:movedFirstRevision>	
+"observed-later"	<urn:x:moved>	<urn:x:movedSecondRevision>	

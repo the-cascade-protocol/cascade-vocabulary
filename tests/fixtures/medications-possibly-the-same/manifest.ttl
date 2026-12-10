@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "medications-possibly-the-same" ;
-  rdfs:comment "Pairs of medications in two entries: two of one ingredient, two sharing a form that is no product, one pair that three records with two products make, one a Same of the shared product code joined, one judged different, one whose Same lapsed, and one whose Same lapsed and whose pair a person acknowledged as no longer reached; two courses of one NDC years apart; an entry joined by an NDC and a product code, and one joined by a product code and a brand generic." ;
+  rdfs:comment "Pairs of medications in two entries: two of one ingredient, two sharing a form that is no product, one pair that three records with two products make, one a Same of the shared product code joined, one judged different, one whose Same lapsed, one whose Same lapsed and whose pair a person acknowledged as no longer reached, and one whose Same a release withdrew; two courses of one NDC years apart; an entry joined by an NDC and a product code, and one joined by a product code and a brand generic." ;
   mf:entries (
     <#review>
   ) .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists each pair of medications in two entries whose current versions share an RxNorm code or an NDC, the lesser first (M16): the two of one ingredient, the two sharing a form, each pair the three bridging records make, and the two courses of one NDC; not the two the Same joins, nor the two judged different. The pair whose Same lapsed is listed once, as no longer joined, with that Same; the acknowledged pair is not listed at all, since the acknowledgement leaves it apart (M19)." ;
+  rdfs:comment "GET /review lists each pair of medications in two entries whose current versions share an RxNorm code or an NDC, the lesser first (M16): the two of one ingredient, the two sharing a form, each pair the three bridging records make, and the two courses of one NDC; not the two the Same joins, nor the two judged different. The pair whose Same lapsed is listed once, as no longer joined, with that Same, and so is the pair whose Same a release withdrew, with the release (N15); the acknowledged pair is not listed at all, since the acknowledgement leaves it apart (M19)." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

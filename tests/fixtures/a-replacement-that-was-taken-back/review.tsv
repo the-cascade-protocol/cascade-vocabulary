@@ -1,4 +1,4 @@
-?kind	?about	?named
-"replaced-by-another"	<urn:x:benReplacesS>	<urn:x:r>
-"replaced-by-another"	<urn:x:benReplacesS>	<urn:x:s>
-"replaced-by-another"	<urn:x:erroneousS>	<urn:x:s>
+?kind	?about	?named	?release
+"replaced-by-another"	<urn:x:benReplacesS>	<urn:x:r>	
+"replaced-by-another"	<urn:x:benReplacesS>	<urn:x:s>	
+"replaced-by-another"	<urn:x:erroneousS>	<urn:x:s>	

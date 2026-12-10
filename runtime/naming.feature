@@ -135,7 +135,8 @@ Feature: Naming
     https://github.com/the-cascade-protocol/cascade-runtime-js#unidentified for one whose commit it cannot read. A matcher run is a
     cascade:MatcherRun and a prov:Activity, prov:wasInformedBy the import or entry session whose records it takes, and is
     written only when it writes something else. A rule list version migration is a new random UUID too, a
-    cascade:RuleListVersionMigration and a prov:Activity, written only when it writes a retraction (N15). The kit's
+    cascade:RuleListVersionMigration and a prov:Activity that prov:used each release whose retractions it writes,
+    written only when it writes a retraction (N15). The kit's
     check 3 holds each of a replay's acts to it.
     A connect (A16) is named as an import is: a urn:uuid:, version 4, new on every connect. A sync is a new random UUID
     too, a cascade:SyncFromAnotherWriter and a prov:Activity, whose examples are sync.feature's.
@@ -471,7 +472,13 @@ Feature: Naming
         | "references"  | true      |
 
   Rule: N15. A release's retraction is named from the release, the assertion and the rule it declares wrong
-    A rule list version, the release, declares a matcher rule wrong by cascade:matcherRuleDeclaredWrong in its description. Whenever the pod's current rule list
+    A release withdraws a matcher's judgment when it shows that the rule that made the judgment was wrong. The judgment
+    stays in the pod: a withdrawal is a new file, a retraction, that names the judgment's assertion and the release. A
+    withdrawn judgment no longer joins its records, and the review lists the pair, now in two entries, as no longer
+    joined, naming the release, so the person can check anything done while the records were joined: a note, a judgment
+    or a model's reply may point at that time.
+
+    A release is a rule list version that declares a matcher rule wrong by cascade:matcherRuleDeclaredWrong in its description. Whenever the pod's current rule list
     version is the release or a version after it, a runtime performs the rule list version migration, an act (N7): at
     an open, before its matcher run (O1), with the version it adopts as the current one; at a sync's arrival; and before
     a matcher run. For each version on the line up to the current one that declares a rule wrong, oldest first, and each
@@ -479,14 +486,19 @@ Feature: Naming
     writes a retraction: a prov:Activity that prov:invalidated the assertion and prov:used the release, named by
     cascade:ReleaseRetractionNamingRule over, in order, the release, the assertion and the rule. It carries no time and names no
     run, so two writers on one release write one file with one content, whatever order they met the versions in, and a
-    pod that holds those retractions already, from another writer, writes nothing. A matcher judgment counts and lapses by the
-    assertions no retraction invalidates: one whose every assertion a release retracted neither counts nor lapses, so
-    the review never offers its pair back. An assertion under the release or a version after it is not
+    pod that holds those retractions already, from another writer, writes nothing. The migration prov:used each release
+    whose retractions it wrote, and the activity log lists each retraction from when the earliest migration that used its
+    release started (of two at one instant, the one of least IRI), said by the release and caused by that migration
+    (queries/reads/activity.rq). A matcher judgment counts and lapses by the
+    assertions no retraction invalidates: one whose every assertion a release retracted is withdrawn, and neither counts
+    nor lapses. The review lists its pair as it lists a lapsed one's (M19), with the release, the least IRI if more than
+    one retracted its assertions, and the acknowledgement that answers a lapsed pair answers it. An assertion under the release or a version after it is not
     declared wrong: a version that ships the rule fixed, or runs it again, asserts the matcher judgment again and it can join its
     pair again (M9). A person's retraction invalidates a person's judgment, never the matcher's (N16). Hana's pod and the apps' tables are opening.feature's.
 
     Example: adopting a release that declares R4 wrong retracts the assertions of R4's two matcher judgments before the open's matcher runs, and neither matcher judgment counts nor lapses
-      Opened with "app-fewer-rules" instead, the two matcher judgments lapse and the review lists their pairs (O1).
+      The review lists their pairs, each now in two entries. Opened with "app-fewer-rules" instead, the two matcher
+      judgments lapse, and the review lists their pairs too (O1).
 
       Given a new pod for Hana on 2026-07-01 at 09:00
       And the pod is opened with the tables "app" on 2026-07-01 at 09:01
@@ -503,6 +515,10 @@ Feature: Naming
       And the matcher's same mapped code and date of immunization CVX 141 "Fluarix" and immunization CVX 150 "FluLaval" has not lapsed
       And the matcher's same mapped code and date of immunization CVX 141 "Fluad" and immunization CVX 161 "Fluzone Quadrivalent" does not count
       And the matcher's same mapped code and date of immunization CVX 141 "Fluad" and immunization CVX 161 "Fluzone Quadrivalent" has not lapsed
+      And the review lists:
+        | needs            | records                                                                   |
+        | no-longer-joined | immunization CVX 141 "Fluarix", immunization CVX 150 "FluLaval"           |
+        | no-longer-joined | immunization CVX 141 "Fluad", immunization CVX 161 "Fluzone Quadrivalent" |
 
     Example: a writer that received another writer's retractions adopts the release and writes no migration of its own
       Given a new pod for Hana on 2026-07-01 at 09:00

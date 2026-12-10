@@ -1,3 +1,5 @@
-?kind	?about	?named
-"no-longer-joined"	<urn:x:lapsing>	<urn:x:c2>
-"no-longer-joined"	<urn:x:lapsing>	<urn:x:c3>
+?kind	?about	?named	?release
+"no-longer-joined"	<urn:x:lapsing>	<urn:x:c2>	
+"no-longer-joined"	<urn:x:lapsing>	<urn:x:c3>	
+"no-longer-joined"	<urn:x:retracted>	<urn:x:c1>	<urn:x:rules2>
+"no-longer-joined"	<urn:x:retracted>	<urn:x:c2>	<urn:x:rules2>

@@ -68,3 +68,13 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
     cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember :acknowledgedA , :acknowledgedB ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+# a Same that used version 6 of the rules, whose rule version 7 declares wrong, so its one assertion is retracted
+:withdrawnBySharedProduct a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameProductCode ;
+    prov:hadMember :withdrawnA , :withdrawnB ; prov:wasDerivedFrom :withdrawnAVersion , :withdrawnBVersion ;
+    cascade:matcherRule cascade:SameProductCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+
+:withdrawnBySharedProductUnderrules6 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :withdrawnBySharedProduct ;
+    cascade:assertedUnderRuleListVersion :rules6 .
+
+:withdrawnBySharedProductRetraction a prov:Activity ; prov:invalidated :withdrawnBySharedProductUnderrules6 ; prov:used :rules7 .
