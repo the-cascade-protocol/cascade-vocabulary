@@ -12,9 +12,9 @@ from rdflib import BNode, Graph, Namespace, URIRef
 from rdflib.collection import Collection
 from rdflib.namespace import RDF, RDFS, XSD
 
-import sql
+import ordering
 from contract import QUERIES, named
-from engines import literal
+from engines import bound_to, literal
 
 MF = Namespace("http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#")
 QT = Namespace("http://www.w3.org/2001/sw/DataAccess/tests/test-query#")
@@ -30,6 +30,7 @@ class Entry:
     query: Path | None
     result: Path | None
     records: tuple = ()
+    bound: tuple = ()
     comment: str = ""
 
 
@@ -54,6 +55,8 @@ def entries(manifest):
             lens=path(graph.value(action, CTM.lensQueryPath)), query=path(graph.value(action, QT.query)),
             result=path(graph.value(entry, MF.result)),
             records=tuple(sorted(str(record) for record in graph.objects(action, CTM.boundRecord))),
+            bound=tuple(sorted((str(graph.value(binding, CTM.variable)), graph.value(binding, CTM.value))
+                               for binding in graph.objects(action, CTM.binding))),
             comment=str(graph.value(entry, RDFS.comment) or "")))
     return found
 
@@ -118,14 +121,14 @@ def row(binding):
 
 
 def as_term(node):
-    """The sql.Term of an rdflib node, which `sql.compared` orders and ties."""
+    """The ordering.Term of an rdflib node, which `ordering.compared` orders and ties."""
     if isinstance(node, URIRef):
-        return sql.Term(sql.IRI, str(node))
+        return ordering.Term(ordering.IRI, str(node))
     if isinstance(node, BNode):
-        return sql.Term(sql.BLANK, str(node))
+        return ordering.Term(ordering.BLANK, str(node))
     if node.language:
-        return sql.Term(sql.LITERAL, str(node), sql.LANG_STRING, node.language)
-    return sql.Term(sql.LITERAL, str(node), str(node.datatype or XSD.string))
+        return ordering.Term(ordering.LITERAL, str(node), ordering.LANG_STRING, node.language)
+    return ordering.Term(ordering.LITERAL, str(node), str(node.datatype or XSD.string))
 
 
 def failure(entry, store):
@@ -133,12 +136,12 @@ def failure(entry, store):
     the query ends in an ORDER BY, in the order the result lists them; rows its keys tie may come either way round."""
     query = Path(entry.query).read_text(encoding="utf-8")
     variables, wanted = listed(entry.result)
-    names, solutions = store.answer(query, entry.records)
+    names, solutions = store.answer(bound_to(query, entry.bound), entry.records)
     if set(variables) != set(names):
         return f"expected the variables {sorted(variables)}, found {sorted(names)}"
 
     def terms(binding):
         return tuple(as_term(binding[name]) if name in binding else None for name in names)
-    lines = sql.compared(names, [terms(each) for each in wanted], [terms(each) for each in solutions],
-                         sql.final_order(query, names))
+    lines = ordering.compared(names, [terms(each) for each in wanted], [terms(each) for each in solutions],
+                              ordering.final_order(query, names))
     return "\n".join(lines) or None

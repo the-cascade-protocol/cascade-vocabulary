@@ -1,0 +1,22 @@
+# Whom the pod is about, and each patient profile a judgment ties to them or unties. Each hospital knows the person by a
+# patient profile of its own; an About judgment says a profile is the subject's, a NotAbout that it is not
+# (prov:hadMember the profile, cascade:subject the subject). A profile counts as the subject's when an About that
+# counts under the lens names it and no NotAbout that counts does (M2, M2a): the lens (queries/lenses/everyday.rq)
+# decides which judgments count, so a retracted or replaced judgment does not, and a person's NotAbout outranks an
+# About.
+#
+# The runtime's call is GET /subjects.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT DISTINCT ?subject ?profile ?counted
+WHERE {
+  ?subject a cascade:Subject .
+  ?judgment cascade:subject ?subject ; prov:hadMember ?profile ; cascade:verdict ?verdict .
+  FILTER (?verdict IN (cascade:About, cascade:NotAbout))
+  BIND (EXISTS { ?about cascade:countsUnderLens true ; cascade:verdict cascade:About ;
+                        prov:hadMember ?profile ; cascade:subject ?subject }
+        && NOT EXISTS { ?notAbout cascade:countsUnderLens true ; cascade:verdict cascade:NotAbout ;
+                               prov:hadMember ?profile ; cascade:subject ?subject }
+        AS ?counted)
+}

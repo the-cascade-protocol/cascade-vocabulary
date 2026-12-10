@@ -5,14 +5,22 @@
 
 <> a mf:Manifest ;
   rdfs:label "an import, an entry, a judgment and the matcher run the import caused" ;
-  rdfs:comment "A FHIR import brings two allergies from Larkspur, and the matcher runs on them at the same instant; the next day the patient enters a third allergy herself, and the day after she judges it the same as one of Larkspur's." ;
+  rdfs:comment "A FHIR import brings two allergies from Larkspur, and the matcher runs on them at the same instant; the next day the patient enters a third allergy herself, and the day after she judges it the same as one of Larkspur's. The matcher run names her as its recorder. A day later Northgate Clinic's organization record writes down an upload of a document attributed to no one, naming her as its author." ;
   mf:entries (
-    <#what-happened-in-order>
+    <#the-activity>
+    <#what-each-import-brought>
   ) .
 
-<#what-happened-in-order> a mf:QueryEvaluationTest ;
-  mf:name "what-happened-in-order" ;
-  rdfs:comment "One row for each act, oldest first: the import, said by the hospital its document is attributed to, with the two records it brought; the matcher run after it, naming it as its cause; the entry session and the judgment, each said and written down by the patient, with the record entered and the two records the judgment names." ;
-  mf:action [ qt:query <../../../queries/questions/pod/What%20happened,%20in%20order.rq> ;
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "One row for each act: the import, said by the hospital its document is attributed to, converted by fhir-r4, with the two records it revised; the matcher run, said by the Cascade matcher and naming the import as its cause and written down by no one, the matcher writing it; the entry session and the judgment, each said and written down by the patient, with the record entered and the two records the judgment names; and the upload, said by no one, as no document it used is attributed to anyone and an import is never said by its author, and written down by Northgate Clinic, named by its record's current version." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-happened-in-order.tsv> .
+  mf:result <activity.tsv> .
+
+<#what-each-import-brought> a mf:QueryEvaluationTest ;
+  mf:name "what-each-import-brought" ;
+  rdfs:comment "GET /imports/{import} gives the import's two records and the entry session's one, each added by its one revision; the upload revised no record." ;
+  mf:action [ qt:query <../../../queries/reads/import.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-each-import-brought.tsv> .

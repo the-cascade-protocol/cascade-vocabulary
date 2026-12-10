@@ -8,7 +8,8 @@
   rdfs:comment "An allergy entry whose three members state high, low and unable to assess." ;
   mf:entries (
     <#the-highest-criticality>
-    <#members-disagree-on-criticality>
+    <#the-entry-list>
+    <#review>
   ) .
 
 <#the-highest-criticality> a mf:QueryEvaluationTest ;
@@ -18,9 +19,16 @@
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-highest-criticality.tsv> .
 
-<#members-disagree-on-criticality> a mf:QueryEvaluationTest ;
-  mf:name "members-disagree-on-criticality" ;
-  rdfs:comment "The entry is listed for review because its members disagree." ;
-  mf:action [ qt:query <../../../queries/questions/entry/What%20needs%20review.rq> ;
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "One entry of the three allergies, led by the least IRI as none was entered by the person, named Peanut, its criticality the highest its members state, and no status, none stating one." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <members-disagree-on-criticality.tsv> .
+  mf:result <the-entry-list.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the entry, its members stating high, low and unable to assess, with each member." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

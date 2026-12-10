@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-source-that-went-back" ;
-  rdfs:comment "Three conditions pulled twice from one source, each changed and stamped later by the second pull, then pulled again after the source restored a backup: gout and eczema at the states the pod holds from the first pull, asthma at a state stamped between the two that the pod never held. The third pull's finding names the three revisions holding the older states and the three it contradicts; the person placed eczema's later state before its older one. The second pull had already reported psoriasis at a state stamped before the first pull's, and the person acknowledged that finding." ;
+  rdfs:comment "Three conditions pulled twice from one source, each changed and stamped later by the second pull, then pulled again after the source restored a backup: gout and eczema at the states the pod holds from the first pull, asthma at a state stamped between the two that the pod never held. The third pull's finding names the three revisions holding the older states and the three it contradicts; the person placed eczema's later state before its older one. The second pull had already reported psoriasis at a state stamped before the first pull's, and the person acknowledged that finding. For the third pull's finding the person acknowledged gout naming the record alone, and asthma naming it with the restored pull's document, while Ben acknowledged asthma naming it with the second pull's." ;
   mf:entries (
-    <#what-needs-review>
+    <#review>
   ) .
 
-<#what-needs-review> a mf:QueryEvaluationTest ;
-  mf:name "what-needs-review" ;
-  rdfs:comment "The third pull's finding is one line, two records at states older than the source reported on 10 January, expanding to gout and asthma, each with its later state shown and its older one not: the pick is unchanged. Eczema, which the person's Before answered, is neither counted nor listed, and the acknowledged finding is not listed." ;
-  mf:action [ qt:query <../../../queries/questions/record/What%20needs%20review.rq> ;
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists gout and asthma under the third pull's finding (A18, C7): gout's acknowledgement names neither document, and asthma's two each name one of its two documents, by two people, which do not add up. Not eczema, whose older revision the person placed by a Before against the one the finding contradicts, nor psoriasis, whose acknowledgement names it, the document of its older state and the document of the state the second pull contradicted." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-needs-review.tsv> .
+  mf:result <review.tsv> .

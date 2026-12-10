@@ -2,6 +2,7 @@
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 
@@ -29,3 +30,18 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
     cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 :lapsingUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :lapsing ;
     cascade:assertedUnderRuleListVersion :rules1 .
+
+# acknowledged: its one assertion, under version 1, a release retracted, and a person acknowledged its pair as no longer
+# reached
+:acknowledged a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameMappedCode ;
+    prov:hadMember :c4 , :c5 ; prov:wasDerivedFrom :c4Version , :c5Version ;
+    cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:acknowledgedUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :acknowledged ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+:acknowledgedUnderRules1Retraction a prov:Activity ; prov:invalidated :acknowledgedUnderRules1 ; prov:used :rules2 .
+
+:person a prov:Person .
+:acknowledgedApart a cascade:Judgment ; cascade:verdict cascade:Acknowledged ;
+    cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember :c4 , :c5 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

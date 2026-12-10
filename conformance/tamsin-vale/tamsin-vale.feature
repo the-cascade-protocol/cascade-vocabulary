@@ -12,7 +12,7 @@ Feature: Tamsin Vale's pod
   set of steps at which it can fail for its own reason. A record, a
   profile and a person's judgment are named by the handle expected/handles.json gives it: CN is Cascade North's FHIR,
   MED a medication and A1C a result, numbered in the order it was taken. J1 claims the profile both pulls name for
-  her, CN-PAT, so her records are in the views.
+  her, CN-PAT, so her records are in her entries.
 
   Background: Tamsin's story
     Given a new pod for Tamsin on 2024-02-01 at 09:00 (E1)
@@ -33,14 +33,14 @@ Feature: Tamsin Vale's pod
     The second pull holds the same record with new content: completed, ended 2024-04-15. By A5 it is a revision after
     the first, and the entry shows the record as the second pull has it.
 
-    Example: the second pull, which has the metformin stopped, writes a second revision of it, and its entry now shows it completed
+    Example: the second pull, which has the metformin stopped, writes a second revision of it, and its entry now shows it stopped
       Then CN-MED-METFORMIN has these revisions:
         | arrived             | version | workflow status | after               |
         | 2024-02-01 at 09:05 | 1       | active          |                     |
         | 2025-02-01 at 09:05 | 2       | completed       | 2024-02-01 at 09:05 |
       And the entry of CN-MED-METFORMIN shows:
-        | field  | value     |
-        | status | completed |
+        | field  | value   |
+        | status | stopped |
 
   Rule: T3. A result pulled again unchanged writes nothing
     CN-A1C-1 to CN-A1C-3 are in both pulls, each with the same content. Each arrives again at the version its current
@@ -57,7 +57,7 @@ Feature: Tamsin Vale's pod
     CN-A1C-4 to CN-A1C-6 were taken after the first pull, so only the second holds them.
 
     Example: after the second pull, each result taken between the pulls is an entry of its own
-      Then the lab-results view holds these entries:
+      Then the lab-result entries include these:
         | members  |
         | CN-A1C-4 |
         | CN-A1C-5 |

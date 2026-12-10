@@ -7,12 +7,12 @@
   rdfs:label "a-replacement-that-was-taken-back" ;
   rdfs:comment "Two of Ana's Erroneous judgments: Ben replaces each, then retracts his replacement of the first and Ana replaces his replacement of the second." ;
   mf:entries (
-    <#a-taken-back-replacement-lists-nothing>
+    <#review>
   ) .
 
-<#a-taken-back-replacement-lists-nothing> a mf:QueryEvaluationTest ;
-  mf:name "a-taken-back-replacement-lists-nothing" ;
-  rdfs:comment "Ana's judgment whose replacement Ben retracted counts again and is not listed, nor is his retracted replacement; the one whose replacement was replaced still does not count, so it is listed with Ben's replaced replacement." ;
-  mf:action [ qt:query <../../../queries/questions/judgment/What%20needs%20review.rq> ;
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists Ana's second Erroneous, which Ben's standing Different replaces, and Ben's, which Ana's replaces, each with what it judged (N10); not Ana's first, whose replacement Ben retracted." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <a-taken-back-replacement-lists-nothing.tsv> .
+  mf:result <review.tsv> .

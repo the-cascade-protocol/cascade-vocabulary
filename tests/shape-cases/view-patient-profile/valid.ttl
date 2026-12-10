@@ -1,5 +1,0 @@
-@prefix : <#> .
-@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
-
-[] a cascade:PatientProfile ;
-    cascade:entryMember :north , :south .

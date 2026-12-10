@@ -8,7 +8,6 @@
   rdfs:comment "A table series with versions 1 and 2, a rule list series with versions 1 and 4 (each revising version 1), a series with one version, a matcher and a person, and the pairs of allergies the matcher's Sames join: lapsed, filed again, judged by a person, or of a series still current." ;
   mf:entries (
     <#which-have-lapsed>
-    <#lapsed-joins-for-review>
   ) .
 
 <#which-have-lapsed> a mf:QueryEvaluationTest ;
@@ -17,10 +16,3 @@
   mf:action [ qt:query <which-have-lapsed.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <which-have-lapsed.tsv> .
-
-<#lapsed-joins-for-review> a mf:QueryEvaluationTest ;
-  mf:name "lapsed-joins-for-review" ;
-  rdfs:comment "Each pair of a lapsed Same's records that is now in two entries and not judged different is listed once, with the lapsed Same that has the smallest IRI: none for a pair filed again, joined by a person's Same, or separated by a person's Different." ;
-  mf:action [ qt:query <../../../queries/questions/entry/What%20needs%20review.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <lapsed-joins-for-review.tsv> .

@@ -1,0 +1,5 @@
+?act	?kind	?started	?label	?adapter	?proposed	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
+<urn:x:proposed>	"entry"	"2026-03-22T20:40:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"proposed by the family assistant"		"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	<urn:x:alex>	"Alex Rivera"	<urn:x:alex>	"Alex Rivera"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:erroneous>	"judgment"	"2026-03-23T08:15:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	<urn:x:sam>	"the patient"	<urn:x:alex>	"Alex Rivera"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:withdrawn>	"retraction"	"2026-03-25T19:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>	<urn:x:alex>	"Alex Rivera"	<urn:x:sam>	"the patient"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:proposedWithdrawal>	"retraction"	"2026-03-26T18:45:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	<urn:x:sam>	"the patient"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	

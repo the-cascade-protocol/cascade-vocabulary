@@ -1,8 +1,7 @@
 # cascade-vocabulary
 
 The contract a Cascade pod is built and read by. It holds no code that builds a pod, and nothing generated.
-[`ro-crate-metadata.json`](ro-crate-metadata.json) has an entry for a file a runtime finds by its role (a derivation's
-position, a question's columns) and for a file copied from elsewhere, with its source and licence; no other file is
+[`ro-crate-metadata.json`](ro-crate-metadata.json) has an entry for a file a runtime finds by its role and for a file copied from elsewhere, with its source and licence; no other file is
 listed. The package a runtime loads:
 
 - [`ontologies/`](ontologies): the terms and shapes a
@@ -12,10 +11,13 @@ listed. The package a runtime loads:
   says. Each term in the namespace says what it is in its `rdfs:comment`; a term copied from another vocabulary
   carries its `dct:source` and `dct:license`. An adapter is the converter that turns a source's files, such as FHIR or
   C-CDA, into a pod's records, and the adapters read these two files by their paths.
-- [`queries/`](queries): the standard queries over a pod: the derivations and lenses, the views and
-  labels, the matcher's comparisons, and the questions. Beside a query a runtime answers from SQLite is a `.sql` that
-  gives its rows, over the tables [`statements.sql`](queries/statements.sql) makes, calling the functions
-  [`sql-functions.json`](queries/sql-functions.json) gives the vectors of.
+- [`queries/`](queries): readable SPARQL over a pod's files. [`reads/`](queries/reads) asks what a runtime's calls
+  answer (the entries, one entry, a record, counts, what waits on review, an import and what it did not carry, whom
+  the pod is about, every act in order), each tested on fixtures; a runtime's answers are checked against them.
+  [`derivations/`](queries/derivations) works out what the reads rest on, such as each record's current version and
+  which records make one entry; [`lenses/`](queries/lenses) says which judgments count, [`matcher/`](queries/matcher) holds the matcher's comparisons and [`tables/`](queries/tables) reads the
+  reference tables. A runtime serves an app from its own store, not by running these: they explain how the records,
+  revisions, versions, documents and judgments fit together, and they are what its answers are held to.
 - [`runtime/`](runtime): what a runtime does when something arrives, as numbered rules in Gherkin feature files, each
   with the examples that show it; [`runtime/steps.md`](runtime/steps.md) lists the steps they are written in, and
   [`runtime/rules.md`](runtime/rules.md) says how a runtime runs them.

@@ -1,0 +1,18 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:parent a prov:Person .
+
+:aboutAlex a cascade:Judgment ; cascade:verdict cascade:About ; prov:hadMember :alexProfile ; cascade:subject :alex ;
+    cascade:basis cascade:OwnerStatement ;
+    prov:wasAttributedTo :parent ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :parent ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+:aboutSam a cascade:Judgment ; cascade:verdict cascade:About ; prov:hadMember :samProfile ; cascade:subject :sam ;
+    cascade:basis cascade:OwnerStatement ;
+    prov:wasAttributedTo :parent ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :parent ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+:alexNotSam a cascade:Judgment ; cascade:verdict cascade:NotAbout ; prov:hadMember :alexProfile ; cascade:subject :sam ;
+    prov:wasAttributedTo :parent ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :parent ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime .

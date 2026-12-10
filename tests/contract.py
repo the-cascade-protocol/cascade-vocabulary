@@ -1,16 +1,13 @@
-"""The contract's files as the tests read them: its queries, the order the root crate runs the derivations in, and the
-files pod-layout.ttl says a query writes."""
+"""The contract's files as the tests read them: its queries and the order the root crate runs the derivations in."""
 
 import base64
 import json
-import re
 from functools import cache
 from pathlib import Path
-from urllib.parse import unquote
 
 from gherkin.parser import Parser
 from gherkin.pickles.compiler import Compiler
-from rdflib import Graph, Literal, Namespace
+from rdflib import Graph, Namespace
 
 ROOT = Path(__file__).absolute().parent.parent
 QUERIES = ROOT / "queries"
@@ -18,8 +15,6 @@ LAYOUT = ROOT / "runtime" / "pod-layout.ttl"
 FEATURES = sorted([*ROOT.glob("runtime/*.feature"), *ROOT.glob("conformance/*/*.feature")])
 PROV = Namespace("http://www.w3.org/ns/prov#")
 CASCADE = Namespace("https://ns.cascadeprotocol.org/cascade#")
-SOLID = Namespace("http://www.w3.org/ns/solid/terms#")
-BASE = "https://pod.invalid/"
 
 
 def feature_documents():
@@ -49,14 +44,6 @@ def named(folder):
 
 
 @cache
-def questions():
-    """Each question's path under QUERIES, by its path under questions/ without the suffix."""
-    folder = QUERIES / "questions"
-    return {path.relative_to(folder).with_suffix("").as_posix(): path.relative_to(QUERIES).as_posix()
-            for path in sorted(folder.rglob("*.rq"))}
-
-
-@cache
 def positions():
     """Each query the root crate gives a position, by its path under QUERIES."""
     return {(ROOT / path).relative_to(QUERIES).as_posix(): entity["position"]
@@ -77,41 +64,17 @@ def crate_graph():
                          format="json-ld", publicID=CRATE_BASE)
 
 
-def is_path_id(id):
-    return isinstance(id, str) and not id.startswith("#") and not re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", id)
-
-
-def decoded_ids(value):
-    """The crate's JSON, each path `@id` decoded: a file's `@id` is its path as a URI path, percent-encoded. An `@id` with
-    a URI scheme or starting `#` is not a path and is kept as written."""
-    if isinstance(value, dict):
-        return {key: unquote(item) if key == "@id" and is_path_id(item) else decoded_ids(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [decoded_ids(item) for item in value]
-    return value
-
-
 @cache
 def crate_entities():
-    """The root crate's entities, each by the path of the file it names as it is on disk, every reference decoded too."""
+    """The root crate's entities, each by the path of the file it names."""
     crate = json.loads((ROOT / "ro-crate-metadata.json").read_text(encoding="utf-8"))
-    return {entity["@id"]: entity for entity in decoded_ids(crate["@graph"])}
+    return {entity["@id"]: entity for entity in crate["@graph"]}
 
 
 def crate_path(node):
-    """The path of the file a crate's node names, as it is on disk: the node's IRI under the crate, decoded."""
-    return unquote(str(node).removeprefix(CRATE_BASE))
+    """The path of the file a crate's node names: the node's IRI under the crate."""
+    return str(node).removeprefix(CRATE_BASE)
 
 
 def derivations(lens):
     return sorted([*named("derivations").values(), named("lenses")[lens]], key=positions().__getitem__)
-
-
-@cache
-def written():
-    """Each file a query writes, by its path in a pod, with that query's path under QUERIES, the class it lists if it is
-    a view or None, and whether the layout marks it written always."""
-    graph = Graph().parse(LAYOUT, publicID=BASE)
-    return {str(graph.value(placement, SOLID.instance))[len(BASE):]:
-            (str(by), graph.value(placement, SOLID.forClass), (placement, CASCADE.writtenAlways, Literal(True)) in graph)
-            for placement, by in graph.subject_objects(CASCADE.writtenByQueryPath)}

@@ -7,12 +7,12 @@
   rdfs:label "an import's channel is the adapter that converted it" ;
   rdfs:comment "Four imports on four days: one converted by the FHIR R4 adapter, one by the C-CDA adapter, one by an adapter named clinvar, and one that names no adapter; only the C-CDA import brings a record." ;
   mf:entries (
-    <#what-happened-in-order>
+    <#the-activity>
   ) .
 
-<#what-happened-in-order> a mf:QueryEvaluationTest ;
-  mf:name "what-happened-in-order" ;
-  rdfs:comment "The adapter's label tells a FHIR import from a C-CDA one; an import by any other adapter, or by none named, is a document import. An import that revised no record has no count." ;
-  mf:action [ qt:query <../../../queries/questions/pod/What%20happened,%20in%20order.rq> ;
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "Each import names the adapter that converted it by its plan's label, and the one that names none has no adapter; only the C-CDA import revised a record." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-happened-in-order.tsv> .
+  mf:result <activity.tsv> .

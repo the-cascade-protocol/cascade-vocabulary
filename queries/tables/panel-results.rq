@@ -1,7 +1,7 @@
 # The lab results of the person in each LOINC panel that lists one of them, by the panel members rows of the tables an
-# app holds, with the required members they have no result for. It reads the entries of the views, as the pod questions
-# do, and the rows inside GRAPH ?origin, as a rule's query does. A lab result entry is one with a test code; its code is
-# ?member. Nothing here says a result was drawn in a panel: a page asks of the one panel the person picked, by ?panel,
+# app holds, with the required members they have no result for. It reads each entry by its lead's current version, and
+# the rows inside GRAPH ?origin, as a rule's query does. A lab result entry is one whose lead states a test code; that
+# code is ?member. Nothing here says a result was drawn in a panel: a page asks of the one panel the person picked, by ?panel,
 # and the rows are the panel's view of what the person has.
 #
 # ?panel reaches ?member through the row of ?via, which lists ?member at ?sequence and gives its ?required as LOINC
@@ -19,12 +19,13 @@
 # entry is no row.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 SELECT DISTINCT ?panel ?member ?sequence ?required ?via ?origin ?entry
 WHERE {
   {
-    ?entry cascade:testCode ?member ; cascade:leadMember ?lead .
+    ?entry cascade:leadMember ?lead . ?lead pav:hasCurrentVersion/cascade:testCode ?member .
     ?origin prov:specializationOf/cascade:tableKind cascade:PanelMembers .
     GRAPH ?origin {
       ?row owl:annotatedSource ?via ; owl:annotatedTarget ?member ; cascade:panelSequence ?sequence .
@@ -34,7 +35,7 @@ WHERE {
   } UNION {
     { SELECT DISTINCT ?panel ?origin
       WHERE {
-        ?held cascade:testCode ?code ; cascade:leadMember ?last .
+        ?held cascade:leadMember ?last . ?last pav:hasCurrentVersion/cascade:testCode ?code .
         ?origin prov:specializationOf/cascade:tableKind cascade:PanelMembers .
         GRAPH ?origin { ?listed owl:annotatedTarget ?code ; owl:annotatedSource ?lister .
                         ?lister (^owl:annotatedTarget/owl:annotatedSource)* ?panel }
@@ -51,7 +52,7 @@ WHERE {
         FILTER NOT EXISTS { ?link cascade:observationRequiredInPanel "R" }
       }
     }
-    FILTER NOT EXISTS { ?entry cascade:testCode ?member ; cascade:leadMember ?lead }
+    FILTER NOT EXISTS { ?entry cascade:leadMember ?lead . ?lead pav:hasCurrentVersion/cascade:testCode ?member }
     BIND ("R" AS ?required)
   }
 }

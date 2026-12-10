@@ -9,10 +9,6 @@
   mf:entries (
     <#everyday-counts>
     <#export-counts>
-    <#whether-it-counts>
-    <#who-judged-what>
-    <#how-many-count-everyday>
-    <#how-many-count-for-export>
   ) .
 
 <#everyday-counts> a mf:QueryEvaluationTest ;
@@ -28,31 +24,3 @@
   mf:action [ qt:query <export-counts.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/export.rq> ] ;
   mf:result <export-counts.tsv> .
-
-<#whether-it-counts> a mf:QueryEvaluationTest ;
-  mf:name "whether-it-counts" ;
-  rdfs:comment "One row per judgment saying whether it counts, and one more for each thing that happened to it, with what did it." ;
-  mf:action [ qt:query <../../../queries/questions/judgment/Whether%20it%20counts.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <whether-it-counts.tsv> .
-
-<#who-judged-what> a mf:QueryEvaluationTest ;
-  mf:name "who-judged-what" ;
-  rdfs:comment "Everything each judgment says: when a person made it, by whom and in what role, its verdict and member, what it supersedes or retracts, and the rule list version a matcher judgment is asserted under." ;
-  mf:action [ qt:query <../../../queries/questions/judgment/Who%20judged%20what.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <who-judged-what.tsv> .
-
-<#how-many-count-everyday> a mf:QueryEvaluationTest ;
-  mf:name "how-many-count-everyday" ;
-  rdfs:comment "Under everyday, the judgments that count by verdict, justification and who made them." ;
-  mf:action [ qt:query <../../../queries/questions/pod/How%20many%20judgments%20count.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <how-many-count-everyday.tsv> .
-
-<#how-many-count-for-export> a mf:QueryEvaluationTest ;
-  mf:name "how-many-count-for-export" ;
-  rdfs:comment "Under export, the machine's SameMappedCode does not count." ;
-  mf:action [ qt:query <../../../queries/questions/pod/How%20many%20judgments%20count.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/export.rq> ] ;
-  mf:result <how-many-count-for-export.tsv> .

@@ -19,11 +19,6 @@
 <ni:///sha-256;dates-valid-procedure#absent-procedureDate> cascade:absentValueProperty cascade:procedureDate ;
     cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> .
 
-<https://pod.example/clinical/conditions.ttl#dates-valid-entry> cascade:abatementDate "2023-05-31T14:00:00"^^xsd:dateTime ;
-    cascade:paddedDateTime <https://pod.example/clinical/conditions.ttl#dates-valid-entry-padded-abatementDate> .
-<https://pod.example/clinical/conditions.ttl#dates-valid-entry-padded-abatementDate> cascade:paddedDateTimeProperty cascade:abatementDate ;
-    cascade:timeAsWritten "2023053114" .
-
 <ni:///sha-256;dates-valid-lab> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000002> ;
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2019-06"^^xsd:gYearMonth ;

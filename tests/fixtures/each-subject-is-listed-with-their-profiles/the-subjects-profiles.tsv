@@ -1,0 +1,4 @@
+?subject	?profile	?counted
+<urn:x:alex>	<urn:x:alexProfile>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:sam>	<urn:x:alexProfile>	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:sam>	<urn:x:samProfile>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>

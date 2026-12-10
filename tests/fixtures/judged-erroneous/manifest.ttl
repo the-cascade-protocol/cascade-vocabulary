@@ -13,6 +13,6 @@
 <#left-out-because-of-the-judgment> a mf:QueryEvaluationTest ;
   mf:name "left-out-because-of-the-judgment" ;
   rdfs:comment "A record a counting Erroneous judgment names is left out because of that judgment; one named only by a superseded one is not." ;
-  mf:action [ qt:query <left-out-because-of-the-judgment.rq> ;
+  mf:action [ qt:query <../../../queries/reads/left-out.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <left-out-because-of-the-judgment.tsv> .

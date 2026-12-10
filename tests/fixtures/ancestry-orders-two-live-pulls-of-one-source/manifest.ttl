@@ -8,8 +8,9 @@
   rdfs:comment "Two conditions whose source stamps no change time, each pulled twice, the second pull's snapshot descending from the first's on a clock that ran behind: one pulled directly, one through the same transmitter both times." ;
   mf:entries (
     <#the-current-revisions>
-    <#what-needs-review>
     <#the-revisions-later-in-ancestry>
+    <#the-records>
+    <#review>
   ) .
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
@@ -19,16 +20,23 @@
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revisions.tsv> .
 
-<#what-needs-review> a mf:QueryEvaluationTest ;
-  mf:name "what-needs-review" ;
-  rdfs:comment "Neither is listed: ancestry decided both picks." ;
-  mf:action [ qt:query <../../../queries/questions/record/What%20needs%20review.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-needs-review.tsv> .
-
 <#the-revisions-later-in-ancestry> a mf:QueryEvaluationTest ;
   mf:name "the-revisions-later-in-ancestry" ;
   rdfs:comment "The second pull's snapshot descends from the first's, and the pulls are of one source in each record (no transmitter, and the same one), so each record's second revision is later in ancestry than its first." ;
   mf:action [ qt:query <the-revisions-later-in-ancestry.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-revisions-later-in-ancestry.tsv> .
+
+<#the-records> a mf:QueryEvaluationTest ;
+  mf:name "the-records" ;
+  rdfs:comment "Each record's two pulls with the documents they were read from, the later pull in ancestry current." ;
+  mf:action [ qt:query <../../../queries/reads/record.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-records.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists neither condition (C5): ancestry orders two live pulls of one source, so no clock picked." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

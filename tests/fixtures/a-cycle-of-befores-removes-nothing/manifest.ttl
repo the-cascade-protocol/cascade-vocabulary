@@ -8,7 +8,8 @@
   rdfs:comment "A condition stamped active in January and resolved in February, and two people's Befores ordering its two revisions both ways." ;
   mf:entries (
     <#the-current-revision>
-    <#what-needs-review>
+    <#the-record>
+    <#review>
   ) .
 
 <#the-current-revision> a mf:QueryEvaluationTest ;
@@ -18,9 +19,16 @@
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revision.tsv> .
 
-<#what-needs-review> a mf:QueryEvaluationTest ;
-  mf:name "what-needs-review" ;
-  rdfs:comment "The pair the Befores order both ways is listed once." ;
-  mf:action [ qt:query <../../../queries/questions/record/What%20needs%20review.rq> ;
+<#the-record> a mf:QueryEvaluationTest ;
+  mf:name "the-record" ;
+  rdfs:comment "Both revisions, and the February one current: the Befores that order them both ways remove neither." ;
+  mf:action [ qt:query <../../../queries/reads/record.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-needs-review.tsv> .
+  mf:result <the-record.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists each of the two Befores with the record, since the other orders its revisions the other way (C4); the clocks' pick needs no review, the source's change time having decided it." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

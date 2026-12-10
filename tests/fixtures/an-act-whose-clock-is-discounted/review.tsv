@@ -1,0 +1,7 @@
+?kind	?about	?named	?release
+"no-basis"	<urn:x:gout>	<urn:x:goutPulledByThem>	
+"no-basis"	<urn:x:gout>	<urn:x:goutPulledOnTheSkewedClock>	
+"no-basis"	<urn:x:eczema>	<urn:x:eczemaOnTheSkewedClock>	
+"no-basis"	<urn:x:eczema>	<urn:x:eczemaPulledByThem>	
+"changed-since-judged"	<urn:x:sameMigraine>	<urn:x:migraineNotedOnTheSkewedClock>	
+"changed-since-judged"	<urn:x:sameMigraine>	<urn:x:migrainePulledByThemLater>	

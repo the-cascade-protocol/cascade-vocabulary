@@ -28,7 +28,7 @@
     rdfs:label "Cascade vocabulary"@en ;
     dct:license <https://spdx.org/licenses/Apache-2.0> , <https://spdx.org/licenses/CC-BY-4.0> .
 
-# The person, the pod and its views
+# The person and the pod
 
 cascade:PatientProfile a owl:Class ;
     rdfs:label "patient profile"@en ;
@@ -49,22 +49,10 @@ cascade:sourceRecordId a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/resource-definitions.html#Resource.id> .
 
-cascade:entryMember a owl:ObjectProperty ;
-    rdfs:label "entry member"@en ;
-    rdfs:comment "Of an entry in a view, a record it shows, one for each member: the records a Same judgment joins, or the one record an entry stands for alone. The inverse of cascade:inEntry. It states no domain, because an entry is typed only by its kind and no class is every view's entry."@en ;
-    rdfs:range cascade:Record ;
-    rdfs:subPropertyOf prov:wasDerivedFrom .
-
 cascade:PodManifest a owl:Class ;
     rdfs:label "pod manifest"@en ;
-    rdfs:comment "The pod's description of itself, in manifest.ttl, written by the runtime that built it: its title, when it was created, and the activity and software that built it, with the snapshot that activity used and the hash of what it read."@en ;
+    rdfs:comment "The pod's description of itself, in manifest.ttl, written by the runtime that wrote it last: its title, when it was created, and the activity and software that wrote it last, with the snapshot that activity used."@en ;
     rdfs:subClassOf dcat:Dataset , prov:Entity .
-
-cascade:buildInputsHash a owl:DatatypeProperty ;
-    rdfs:label "build inputs hash"@en ;
-    rdfs:comment "Of the activity that built a pod's views, a hash of everything it read: the pod's files it read, the derivations, queries and layout it ran, what the tables it was read with hold of the versions the pod files, and the runtime that ran it."@en ;
-    rdfs:domain prov:Activity ;
-    rdfs:range xsd:string .
 
 foaf:givenName a owl:DatatypeProperty ;
     rdfs:isDefinedBy <http://xmlns.com/foaf/0.1/> ;
@@ -1238,14 +1226,9 @@ prov:invalidated a owl:ObjectProperty ;
     dct:source <https://www.w3.org/ns/prov-o-20130430> ;
     dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
 
-cascade:View a owl:Class ;
-    rdfs:label "view"@en ;
-    rdfs:comment "A file the view queries build from the pod's records and judgments: deleting it loses nothing, and rerunning them rebuilds it. It says which reference versions it was built with by prov:wasDerivedFrom."@en ;
-    rdfs:subClassOf prov:Entity .
-
 cascade:countsUnderLens a owl:DatatypeProperty ;
     rdfs:label "counts under lens"@en ;
-    rdfs:comment "Derived: the judgment counts under the lens the build used."@en ;
+    rdfs:comment "Derived: the judgment counts under the lens the pod is read with."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range xsd:boolean .
 
@@ -1263,7 +1246,7 @@ cascade:lapsed a owl:DatatypeProperty ;
 
 cascade:leftOutFor a owl:ObjectProperty ;
     rdfs:label "left out for"@en ;
-    rdfs:comment "Derived: one reason no view shows the record, in this build."@en ;
+    rdfs:comment "Derived: one reason the record is in no entry."@en ;
     rdfs:domain cascade:Record .
 
 cascade:leftOutReason a owl:ObjectProperty ;
@@ -1273,7 +1256,7 @@ cascade:leftOutReason a owl:ObjectProperty ;
 
 cascade:LeftOutReasons a skos:ConceptScheme ;
     rdfs:label "left out reasons"@en ;
-    rdfs:comment "The reasons the derivations leave a record out of every view, as its cascade:leftOutReason."@en .
+    rdfs:comment "The reasons the derivations leave a record out of every entry, as its cascade:leftOutReason."@en .
 
 cascade:leftOutBecauseOf a owl:ObjectProperty ;
     rdfs:label "left out because of"@en ;
@@ -1313,7 +1296,7 @@ cascade:NoPatient a skos:Concept ;
 
 cascade:inEntry a owl:ObjectProperty ;
     rdfs:label "in entry"@en ;
-    rdfs:comment "Derived: the view entry the record belongs to in this build."@en .
+    rdfs:comment "Derived: the entry the record belongs to, named as N13 names it."@en .
 
 cascade:leadMember a owl:ObjectProperty ;
     rdfs:label "lead member"@en ;
@@ -1331,33 +1314,9 @@ cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;
     rdfs:comment "Derived: the member whose date the entry shows."@en .
 
-cascade:medicationUseStartDateFrom a owl:ObjectProperty ;
-    rdfs:label "medication use start date from"@en ;
-    rdfs:comment "Derived: the member whose start of use a medication entry shows."@en .
-
-cascade:prescriptionWrittenDateFrom a owl:ObjectProperty ;
-    rdfs:label "prescription written date from"@en ;
-    rdfs:comment "Derived: the member whose prescription's written date a medication entry shows."@en .
-
-cascade:dosageFrom a owl:ObjectProperty ;
-    rdfs:label "dosage from"@en ;
-    rdfs:comment "Derived: the member whose dosage text a medication entry shows when its lead states none."@en .
-
 cascade:onsetDateFrom a owl:ObjectProperty ;
     rdfs:label "onset date from"@en ;
-    rdfs:comment "Derived: the member whose onset date an allergy entry shows when its lead states none, chosen among the members that state one; derived for every entry whose members state an onset date, and read by the allergies view."@en .
-
-cascade:allergyCategoryFrom a owl:ObjectProperty ;
-    rdfs:label "allergy category from"@en ;
-    rdfs:comment "Derived: the member whose category an allergy entry shows when its lead states none, chosen among the members that state one."@en .
-
-cascade:memberCurrentValues a owl:ObjectProperty ;
-    rdfs:label "member current values"@en ;
-    rdfs:comment "Derived: one member's current values as the entry's view holds them, a node of the view named after the entry and the member (N13): it names the member (cascade:valuesOfMember) and states what that member's current version states of the fields the view shows, so the view holds every member's values and the member each came from."@en .
-
-cascade:valuesOfMember a owl:ObjectProperty ;
-    rdfs:label "values of member"@en ;
-    rdfs:comment "Derived: the member of an entry whose current version states the values this node of its view holds."@en .
+    rdfs:comment "Derived: the member whose onset date the entry shows, chosen as cascade:dateFrom is among the members that state one, whether or not its lead states one; derived for every entry whose members state an onset date, and shown as the date of an entry with no display date, such as an allergy."@en .
 
 cascade:topCriticality a owl:DatatypeProperty ;
     rdfs:label "top criticality"@en ;
@@ -1366,7 +1325,7 @@ cascade:topCriticality a owl:DatatypeProperty ;
 
 cascade:Placement a owl:Class ;
     rdfs:label "placement"@en ;
-    rdfs:comment "One entry of a pod's layout: where a runtime files things. It names a file (solid:instance), a folder (solid:instanceContainer), or the property whose value's folder the thing goes in (cascade:filedWith). A thing is placed by cascade:filedWith first, then by an entry whose cascade:forSubjectsOf it states, then by its solid:forClass alone; a thing stating the properties of two such entries is placed by the one for prov:invalidated over the one for prov:used, so a retraction that used a release is filed with the retractions; a file that says it is a cascade:View is placed only by the entries at or under the views folder."@en .
+    rdfs:comment "One entry of a pod's layout: where a runtime files things. It names a file (solid:instance), a folder (solid:instanceContainer), or the property whose value's folder the thing goes in (cascade:filedWith). A thing is placed by cascade:filedWith first, then by an entry whose cascade:forSubjectsOf it states, then by its solid:forClass alone; a thing stating the properties of two such entries is placed by the one for prov:invalidated over the one for prov:used, so a retraction that used a release is filed with the retractions."@en .
 
 cascade:subfolderPrefixLength a owl:DatatypeProperty ;
     rdfs:label "subfolder prefix length"@en ;
@@ -1383,18 +1342,6 @@ cascade:forSubjectsOf a owl:ObjectProperty ;
     rdfs:label "for subjects of"@en ;
     rdfs:comment "Narrows the placement's class to the things that state this property."@en ;
     rdfs:domain cascade:Placement .
-
-cascade:writtenByQueryPath a owl:DatatypeProperty ;
-    rdfs:label "written by query path"@en ;
-    rdfs:comment "The path under queries/ of the query that writes the placement's file."@en ;
-    rdfs:domain cascade:Placement ;
-    rdfs:range xsd:string .
-
-cascade:writtenAlways a owl:DatatypeProperty ;
-    rdfs:label "written always"@en ;
-    rdfs:comment "Whether the build writes the placement's view at every build, rather than once the pod holds a record of its class."@en ;
-    rdfs:domain cascade:Placement ;
-    rdfs:range xsd:boolean .
 
 cascade:holdsRecords a owl:DatatypeProperty ;
     rdfs:label "holds records"@en ;
@@ -1638,7 +1585,7 @@ cascade:absentValueProperty a owl:ObjectProperty ;
 
 cascade:absentReasonCode a owl:ObjectProperty ;
     rdfs:label "absent reason code"@en ;
-    rdfs:comment "Why the value is absent, as the source said it: the code's IRI in cascade:DataAbsentReason, as FHIR's dataAbsentReason or data-absent-reason extension gives it, or in cascade:NullFlavor, as CDA's nullFlavor gives it, one for each such coding the source gave. It is never mapped from one system into the other when written: a view that needs one list maps at read, and shows the source's own code where HL7's map has none."@en ;
+    rdfs:comment "Why the value is absent, as the source said it: the code's IRI in cascade:DataAbsentReason, as FHIR's dataAbsentReason or data-absent-reason extension gives it, or in cascade:NullFlavor, as CDA's nullFlavor gives it, one for each such coding the source gave. It is never mapped from one system into the other when written: an app that needs one list maps at read, and shows the source's own code where HL7's map has none."@en ;
     rdfs:domain cascade:ValueAbsentForReason .
 
 # Reference tables and the matcher's rule list, as a runtime is given them; none of these is written to a pod
@@ -2551,35 +2498,17 @@ solid:TypeRegistration a rdfs:Class ;
 
 # Medication lifecycle
 
-cascade:lifecycle a owl:ObjectProperty ;
-    rdfs:label "lifecycle"@en ;
-    rdfs:comment "Of a medication entry in its view, the concept of cascade:MedicationLifecycle that its status classifies to, so an app reads whether the medication is still taken without the status; cascade:MedicationUnknown where it states none. Of a medication dispense entry in its view, the concept of cascade:MedicationDispenseLifecycle, so an app reads whether it was handed over; cascade:MedicationDispenseUnknown where it states none."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
-    rdfs:range skos:Concept .
-
 cascade:statusLifecycle a owl:ObjectProperty ;
     rdfs:label "status lifecycle"@en ;
-    rdfs:comment "Derived: the lifecycle class of the status the entry shows, the cascade:currentVersionStatusLifecycle of the member it takes its status from. The medications and medication dispenses views say it as cascade:lifecycle, a name of its own because a query reading both the derived state and the view would otherwise find each triple twice."@en ;
+    rdfs:comment "Derived: the lifecycle class of the status the entry shows, the cascade:currentVersionStatusLifecycle of the member it takes its status from."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
     rdfs:range skos:Concept .
-
-cascade:statusLifecycleStep a owl:DatatypeProperty ;
-    rdfs:label "status lifecycle step"@en ;
-    rdfs:comment "Derived: which step of the matching order in runtime rule L1 classified the entry: 2 for an absent or blank status, 3 for a FHIR status code, 4 for a synonym, 5 for a fragment, 6 for none of them, which leaves the class unknown and unmatched."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
-    rdfs:range xsd:integer .
 
 cascade:currentVersionStatusLifecycle a owl:ObjectProperty ;
     rdfs:label "current version status lifecycle"@en ;
     rdfs:comment "Derived: of a medication record in an entry, the lifecycle class of its own current version's status, by runtime rule L1; of a medication dispense in an entry, by rule L2. A rule reads a copy's own class, never its entry's, which is the class of the one member the entry takes its status from."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
     rdfs:range skos:Concept .
-
-cascade:currentVersionStatusLifecycleStep a owl:DatatypeProperty ;
-    rdfs:label "current version status lifecycle step"@en ;
-    rdfs:comment "Derived: which step of the matching order in runtime rule L1 classified the record's current version's status, numbered as cascade:statusLifecycleStep."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
-    rdfs:range xsd:integer .
 
 cascade:medicationExposureStart a owl:DatatypeProperty ;
     rdfs:label "medication exposure start"@en ;
@@ -2685,7 +2614,7 @@ cascade:verdict a owl:ObjectProperty ;
 
 cascade:Same a owl:NamedIndividual ;
     rdfs:label "same"@en ;
-    rdfs:comment "The members are one thing: a view draws one entry on every member."@en .
+    rdfs:comment "The members are one thing: they make one entry."@en .
 
 cascade:Different a owl:NamedIndividual ;
     rdfs:label "different"@en ;
@@ -2693,7 +2622,7 @@ cascade:Different a owl:NamedIndividual ;
 
 cascade:Erroneous a owl:NamedIndividual ;
     rdfs:label "erroneous"@en ;
-    rdfs:comment "The members, records or a whole activity, are left out of every view; a revision it names is never its record's current one."@en .
+    rdfs:comment "The members, records or a whole activity, are left out of every entry; a revision it names is never its record's current one."@en .
 
 cascade:Before a owl:NamedIndividual ;
     rdfs:label "before"@en ;
@@ -2727,11 +2656,11 @@ cascade:observationTimeDiscountedBy a owl:ObjectProperty ;
 
 cascade:Agreed a owl:NamedIndividual ;
     rdfs:label "agreed"@en ;
-    rdfs:comment "A response: the judgment's author says each member, a claim, is right. Nothing changes in any view."@en .
+    rdfs:comment "A response: the judgment's author says each member, a claim, is right. Nothing changes in any entry."@en .
 
 cascade:Declined a owl:NamedIndividual ;
     rdfs:label "declined"@en ;
-    rdfs:comment "A response: the judgment's author says each member, a claim, is not right. Not cascade:Erroneous: nothing is left out of any view for it, and the claim stays beside the response."@en .
+    rdfs:comment "A response: the judgment's author says each member, a claim, is not right. Not cascade:Erroneous: nothing is left out of any entry for it, and the claim stays beside the response."@en .
 
 cascade:Taking a owl:NamedIndividual ;
     rdfs:label "taking"@en ;
@@ -2949,13 +2878,13 @@ dct:replaces a rdf:Property ;
 
 cascade:matcherRuleDeclaredWrong a owl:ObjectProperty ;
     rdfs:label "matcher rule declared wrong"@en ;
-    rdfs:comment "Of a rule list version, the release, a matcher rule it declares wrong: once a pod's current rule list version is the release or a version after it, the pod's cascade:RuleListVersionMigration retracts each assertion of that rule's matcher judgments under a version the release revises, so a known-bad join is not offered back. An assertion under the release or a later version is not declared wrong: a version that ships the rule fixed, or runs it again, can join the pair again."@en ;
+    rdfs:comment "Of a rule list version, the release, a matcher rule it declares wrong: once a pod's current rule list version is the release or a version after it, the pod's cascade:RuleListVersionMigration retracts each assertion of that rule's matcher judgments under a version the release revises: the join stops, and the review lists the pair so a person can check what was done while it was joined. An assertion under the release or a later version is not declared wrong: a version that ships the rule fixed, or runs it again, can join the pair again."@en ;
     rdfs:domain prov:Entity ;
     rdfs:range cascade:MatcherRule .
 
 cascade:RuleListVersionMigration a owl:Class ;
     rdfs:label "rule list version migration"@en ;
-    rdfs:comment "An act a runtime performs whenever the pod's current rule list version, or a version it revises, declares a matcher rule wrong and the pod holds an assertion of that rule's matcher judgment, under a version the declaring version revises, that no retraction invalidates: at an open, before its matcher run; at a sync's arrival; before a matcher run. It writes a retraction of each such assertion, a prov:Activity that prov:invalidated the assertion and prov:used the declaring version, named by cascade:ReleaseRetractionNamingRule with no time and no run, so two writers on one release write one file with one content, whatever order they met the versions in. It is written only when it writes a retraction."@en ;
+    rdfs:comment "An act a runtime performs whenever the pod's current rule list version, or a version it revises, declares a matcher rule wrong and the pod holds an assertion of that rule's matcher judgment, under a version the declaring version revises, that no retraction invalidates: at an open, before its matcher run; at a sync's arrival; before a matcher run. It writes a retraction of each such assertion, a prov:Activity that prov:invalidated the assertion and prov:used the declaring version, named by cascade:ReleaseRetractionNamingRule with no time and no run, so two writers on one release write one file with one content, whatever order they met the versions in. It prov:used each declaring version whose retractions it writes. Its own file says each retraction it writes prov:wasInformedBy it, so the activity log lists that retraction from when the earliest migration it was informed by started, and it is written only when it writes a retraction."@en ;
     rdfs:subClassOf prov:Activity .
 
 cascade:currentlySame a owl:ObjectProperty , owl:SymmetricProperty ;
@@ -3091,11 +3020,6 @@ cascade:TableRowNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:comment "A mapping row, its SSSOM record_id. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, in order: the IRIs of its owl:annotatedSource, owl:annotatedProperty and owl:annotatedTarget; for a panel member row, the canonical lexical form of its cascade:panelSequence."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9562#section-5.8> , <https://mapping-commons.github.io/sssom/dev/record_id/> .
 
-cascade:ViewEntryNamingRule a owl:NamedIndividual , cascade:NamingRule ;
-    rdfs:label "view entry naming rule"@en ;
-    rdfs:comment "An entry of a view is named by a relative reference: the view's path as runtime/pod-layout.ttl places it, #, and the lower-case hexadecimal SHA-256 of the IRI of its least member in code point order. It holds no pod address, and no file writes it absolutised."@en ;
-    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc3986#section-4.2> .
-
 cascade:SnapshotNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "snapshot naming rule"@en ;
     rdfs:comment "The snapshot of an act. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, in order: the act's IRI; the act's description, every triple of the act's file but those whose subject is the snapshot, named as cascade:VersionNamingRule names a version but with its blank nodes labelled by RDFC-1.0; its cascade:firstParentSnapshot as a list of none or one; its cascade:mergedParentSnapshot values as a list; its cascade:setHash as written. A list is its count, then its distinct items in code point order."@en ;
@@ -3131,7 +3055,7 @@ cascade:ReleaseRetractionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:Snapshot a owl:Class ;
     rdfs:label "snapshot"@en ;
-    rdfs:comment "The set of files a writer holds as one of its acts left it, as a git commit names its tree and its parents: a node in its act's file, prov:wasGeneratedBy the act, named by cascade:SnapshotNamingRule. The set is every file named as N9 names a file in a folder runtime/pod-layout.ttl gives by solid:instanceContainer, but the views' folder, the syncs' folder, the one it gives cascade:SyncFromAnotherWriter, and the requirements' folder, the one it gives cascade:holdsRequirementsForReadingAPod: a file the layout gives by solid:instance changes in place, and is outside it, and so is any other file in those folders. A file is in the set by its path, whether a host keeps it at that path or in an archive; an archive, in the folder the layout gives cascade:holdsFilesInArchivesOfMediaType, is not."@en ;
+    rdfs:comment "The set of files a writer holds as one of its acts left it, as a git commit names its tree and its parents: a node in its act's file, prov:wasGeneratedBy the act, named by cascade:SnapshotNamingRule. The set is every file named as N9 names a file in a folder runtime/pod-layout.ttl gives by solid:instanceContainer, the syncs' folder, the one it gives cascade:SyncFromAnotherWriter, and the requirements' folder, the one it gives cascade:holdsRequirementsForReadingAPod: a file the layout gives by solid:instance changes in place, and is outside it, and so is any other file in those folders. A file is in the set by its path, whether a host keeps it at that path or in an archive; an archive, in the folder the layout gives cascade:holdsFilesInArchivesOfMediaType, is not."@en ;
     rdfs:subClassOf prov:Entity .
 
 cascade:firstParentSnapshot a owl:ObjectProperty ;

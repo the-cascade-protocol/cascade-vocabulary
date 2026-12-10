@@ -1,0 +1,9 @@
+?act	?kind	?started	?label	?adapter	?proposed	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
+<urn:x:firstMigration>	"migration"	"2026-05-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>					"0"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:firstRetraction>	"retraction"	"2026-05-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>	<urn:x:release>	"Matcher rules 0b"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	<urn:x:firstMigration>
+<urn:x:sync>	"sync"	"2026-05-06T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>					"0"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:syncMigration>	"migration"	"2026-05-06T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>					"0"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:secondRetraction>	"retraction"	"2026-05-06T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>	<urn:x:release>	"Matcher rules 0b"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	<urn:x:syncMigration>
+<urn:x:migrationA>	"migration"	"2026-05-07T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>					"0"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:migrationB>	"migration"	"2026-05-07T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>					"0"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:thirdRetraction>	"retraction"	"2026-05-07T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>	<urn:x:release>	"Matcher rules 0b"			"1"^^<http://www.w3.org/2001/XMLSchema#integer>	<urn:x:migrationA>

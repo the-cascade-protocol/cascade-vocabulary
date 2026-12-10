@@ -1,4 +1,0 @@
-@prefix : <urn:x:> .
-@prefix prov: <http://www.w3.org/ns/prov#> .
-
-:version a prov:Entity ; prov:specializationOf :record .

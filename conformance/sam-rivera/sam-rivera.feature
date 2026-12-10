@@ -139,7 +139,7 @@ Feature: Sam Rivera's pod
       Then the matcher's judgments holding APP-MED-ALBUTEROL are:
         | justification     | members                             |
         | same product code | APP-MED-ALBUTEROL, LV-MED-ALBUTEROL |
-      And the medications view holds these entries:
+      And the medication entries include these:
         | members                             |
         | APP-MED-ALBUTEROL, LV-MED-ALBUTEROL |
       And these records have:
@@ -160,7 +160,7 @@ Feature: Sam Rivera's pod
   Rule: W4. Verdicts: still taking, not sure, agreed and declined
     Alex says Sam is taking the inhaler (J1), and when it runs out she is not sure (J3), which replaces her first answer;
     both are kept. Alex agrees with the AI assistant's suggestion (J5) and Sam declines it (J6), which Alex writes down.
-    A decline removes nothing: the suggestion is still in the conditions view.
+    A decline removes nothing: the suggestion is still a condition entry.
 
     Example: each verdict names its author, who wrote it down, its claim and any answer it replaces
       When the query is:
@@ -179,9 +179,9 @@ Feature: Sam Rivera's pod
         | J5       | cascade:Agreed          | Alex   | Alex     | APP-CON-EIA       |          |
         | J6       | cascade:Declined        | Sam    | Alex     | APP-CON-EIA       |          |
 
-    Example: Alex's agreement counts, and Sam's decline leaves the suggestion in the conditions view
+    Example: Alex's agreement counts, and Sam's decline leaves the suggestion a condition entry
       Then J5 counts
-      And the conditions view holds these entries:
+      And the condition entries include these:
         | members     |
         | APP-CON-EIA |
 
@@ -221,7 +221,7 @@ Feature: Sam Rivera's pod
 
   Rule: W7. A claim withdrawn by its maker, written down by the one who runs the pod
     Rosa thinks again: it was his hay fever. She asks Alex to take her claim back (J7, S14), so the withdrawal is Rosa's,
-    with her reason, and Alex records it. The claim stays in the pod and in its view.
+    with her reason, and Alex records it. The claim stays in the pod and in its entry.
 
     Example: Rosa's withdrawal names her, her reason and Alex as its recorder
       When the query is:
@@ -237,7 +237,7 @@ Feature: Sam Rivera's pod
         | withdrawn        | by   | role                      | recorder | reason                    |
         | APP-CON-WHEEZING | Rosa | cascade:RelatedPersonRole | Alex     | "it was his hay fever"@en |
 
-    Example: the claim Rosa withdrew is still in the conditions view
-      Then the conditions view holds these entries:
+    Example: the claim Rosa withdrew is still a condition entry
+      Then the condition entries include these:
         | members          |
         | APP-CON-WHEEZING |

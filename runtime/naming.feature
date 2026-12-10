@@ -135,7 +135,8 @@ Feature: Naming
     https://github.com/the-cascade-protocol/cascade-runtime-js#unidentified for one whose commit it cannot read. A matcher run is a
     cascade:MatcherRun and a prov:Activity, prov:wasInformedBy the import or entry session whose records it takes, and is
     written only when it writes something else. A rule list version migration is a new random UUID too, a
-    cascade:RuleListVersionMigration and a prov:Activity, written only when it writes a retraction (N15). The kit's
+    cascade:RuleListVersionMigration and a prov:Activity that prov:used each release whose retractions it writes, and
+    whose own file says each of those retractions prov:wasInformedBy it, written only when it writes a retraction (N15). The kit's
     check 3 holds each of a replay's acts to it.
     A connect (A16) is named as an import is: a urn:uuid:, version 4, new on every connect. A sync is a new random UUID
     too, a cascade:SyncFromAnotherWriter and a prov:Activity, whose examples are sync.feature's.
@@ -252,13 +253,19 @@ Feature: Naming
     pod-layout.ttl gives what states it. A person's retraction, a prov:Activity that prov:invalidated a judgment, an
     assertion, a note or a record, arrives with its name too and is filed under it, in the folder pod-layout.ttl gives
     what states prov:invalidated, even when it also states prov:used (cascade:Placement). A retraction leaves what it
-    invalidates in every view and in every file: it is a statement of its own, and judgment/Who judged what reads who made
-    it. A person's judgment or note names the part its author acted in, cascade:PatientRole or
+    invalidates in every file: it is a statement of its own, and the activity read (queries/reads/activity.rq) gives who
+    made it. A person's judgment or note names the part its author acted in, cascade:PatientRole or
     cascade:RelatedPersonRole, on a prov:qualifiedAssociation of the act that generated it, a blank node filed with the
     statement; a retraction, an act itself, names it on its own association. A model that proposed either is named on
     another association of the same act (Y3). Who recorded it, whoever wrote down what its author said, is named on one
     more, in cascade:EntererRole. Where the input names none, the runtime adds one whose prov:agent is whoever runs the pod,
     as A12 does for an entry's session, and never works the recorder out later.
+
+    Because a judgment can name another's, the review lists a person's judgment that an act of another agent
+    invalidated (withdrawn-by-another), or that a judgment another maker filed and no act retracted replaces
+    (replaced-by-another), naming what it judged: the person whose answer it was sees that someone else took it back.
+    One a person took back themselves, one whose replacement was retracted, and a model's a person retracted, are not
+    listed. tests/fixtures/a-judgment-taken-back-by-another and a-replacement-that-was-taken-back show it.
 
     Example: a person's About and its retraction are each filed under the IRI they arrived with, in their own step's file
       Given a new pod for Cleo on 2026-03-01 at 09:00
@@ -338,20 +345,24 @@ Feature: Naming
         | withdrawn                                       | withdrawnBy | folder                  | stillThere |
         | <urn:uuid:0b664034-d65f-4afe-bfba-06def43af1a6> | Ben         | "judgments/retractions" | true       |
 
-    Example: a person's retraction of a record leaves it in its view, and says who withdrew it
+    Example: a person's retraction of a record leaves it in its entry, and says who withdrew it
       Given a new pod for Ben on 2026-02-01 at 08:00
       And Ben enters "entry" on 2026-02-01 at 08:30
       When Ben files the judgment "withdraw-the-peanut-allergy" on 2026-02-05 at 09:00
       And the query is:
         """
-        SELECT ?name ?withdrawnBy WHERE {
-          ?entry a cascade:AllergyOrIntolerance ; cascade:allergenName ?name ; cascade:entryMember ?record .
+        SELECT DISTINCT ?name ?withdrawnBy WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?version prov:specializationOf ?record ; cascade:allergenName ?name .
           ?retraction prov:invalidated ?record ; prov:wasAssociatedWith ?withdrawnBy .
         }
         """
       Then it answers:
         | name     | withdrawnBy |
         | "Peanut" | Ben         |
+      And the allergy entries include these:
+        | members          |
+        | allergy "Peanut" |
 
   Rule: N11. A mapping row is named from its subject, its predicate and its object
     cascade:TableRowNamingRule. Its IRI is its SSSOM record_id, and the rule's inputs, in this order, are the IRIs of
@@ -373,27 +384,22 @@ Feature: Naming
     No example shows this rule, because no step names a version. The vocabulary's tests check it on
     tests/table-versions/.
 
-  Rule: N13. A view entry is named relative to its view
-    cascade:ViewEntryNamingRule: the view's path as pod-layout.ttl places it, #, and the lower-case hexadecimal SHA-256
-    of the IRI of its least member in code point order. SPARQL cannot mint a relative IRI, so
-    queries/derivations/entries.rq names each entry by a placeholder, urn:cascade:entry: and that hex, as
-    urn:cascade:this-version stands for a version until it is named. When the runtime writes or shares a view, it writes
-    each entry in the view file as <#hex>, the relative reference from the view's own path, never resolved against the
-    pod's address, and no placeholder remains. An entry is named in the view that gives it members; another view in the
-    same folder cites it by the relative reference from its own path, as the variant interpretations view cites a
-    variant's entry as <variants.ttl#hex>. A member's current values in the view (cascade:memberCurrentValues) are a
-    node named as the entry is, followed by -, and the lower-case hexadecimal SHA-256 of the member's IRI: <#hex-hex>.
+  Rule: N13. An entry is named by its least member
+    An entry is named urn:cascade:entry: and the lower-case hexadecimal SHA-256 of the IRI of its least member in code
+    point order (queries/derivations/entries.rq), and the store names it so too. No file of the pod holds that name: an
+    entry is worked out from the records and judgments whenever it is read.
 
-    Nothing outside the view cites an entry. An app's statement about an entry names the records the person was shown in
-    it, never the entry, and never changes after; it finds the entry again by the question record/Which entry shows it,
-    read after every import or rebuild, and a read adds nothing to it. A runtime that removes an original carries a
-    statement whose every record it removes to the records their entry then holds, signed as the runtime and listed for
-    review; no runtime removes an original yet. A record is in at most one entry: it has a row in that question, or none and a row in record/Why it is in no view, or
-    neither, which means the pod no longer holds it. A statement whose records are now in two entries is shown with each.
+    Nothing outside the pod's reads cites an entry. An app's statement about an entry names the records the person was
+    shown in it, never the entry, and never changes after; it finds the entry again by the record's entry
+    (cascade:inEntry), read after every import or judgment, and a read adds nothing to it. A runtime that removes an
+    original carries a statement whose every record it removes to the records their entry then holds, signed as the
+    runtime and listed for review; no runtime removes an original yet. A record is in at most one entry: it is in one,
+    or it is left out for a reason (cascade:leftOutFor), or neither, which means the pod no longer holds it. A statement
+    whose records are now in two entries is shown with each.
 
-    No example shows this rule, because a query reads an entry's IRI resolved against the view's address, and the
-    derived state, which examples query, holds the placeholder. The kit's
-    check 5 holds every view a replay writes to it, and tests/vectors/naming/ names an entry.
+    No example shows this rule, because an example names an entry by a record it holds. Every query that names an
+    entry builds its name by this rule's expression, CONCAT("urn:cascade:entry:", SHA256(MIN(STR(...)))), which
+    tests/test_queries.py checks.
 
   Rule: N14. Every act leaves one snapshot, chained to the writer's previous one
     A node in the act's own file, a cascade:Snapshot, prov:wasGeneratedBy the act
@@ -466,7 +472,13 @@ Feature: Naming
         | "references"  | true      |
 
   Rule: N15. A release's retraction is named from the release, the assertion and the rule it declares wrong
-    A rule list version, the release, declares a matcher rule wrong by cascade:matcherRuleDeclaredWrong in its description. Whenever the pod's current rule list
+    A release withdraws a matcher's judgment when it shows that the rule that made the judgment was wrong. The judgment
+    stays in the pod: a withdrawal is a new file, a retraction, that names the judgment's assertion and the release. A
+    withdrawn judgment no longer joins its records, and the review lists the pair, now in two entries, as no longer
+    joined, naming the release, so the person can check anything done while the records were joined: a note, a judgment
+    or a model's reply may point at that time.
+
+    A release is a rule list version that declares a matcher rule wrong by cascade:matcherRuleDeclaredWrong in its description. Whenever the pod's current rule list
     version is the release or a version after it, a runtime performs the rule list version migration, an act (N7): at
     an open, before its matcher run (O1), with the version it adopts as the current one; at a sync's arrival; and before
     a matcher run. For each version on the line up to the current one that declares a rule wrong, oldest first, and each
@@ -474,14 +486,23 @@ Feature: Naming
     writes a retraction: a prov:Activity that prov:invalidated the assertion and prov:used the release, named by
     cascade:ReleaseRetractionNamingRule over, in order, the release, the assertion and the rule. It carries no time and names no
     run, so two writers on one release write one file with one content, whatever order they met the versions in, and a
-    pod that holds those retractions already, from another writer, writes nothing. A matcher judgment counts and lapses by the
-    assertions no retraction invalidates: one whose every assertion a release retracted neither counts nor lapses, so
-    "What needs review" never offers its pair back. An assertion under the release or a version after it is not
+    pod that holds those retractions already, from another writer, writes nothing. The migration prov:used each release
+    whose retractions it wrote, and its own file says each retraction it wrote prov:wasInformedBy it, so the
+    retraction's file stays the same whoever writes it. The activity log lists each retraction from when the earliest
+    migration it was informed by started (of two at one instant, the one of least IRI), caused by that migration and
+    said by the release, which it names by its series' label and its version, as "Matcher rules 0b"
+    (queries/reads/activity.rq). So a retraction of an assertion a sync brought is listed at the migration that wrote
+    it, not at an earlier one that used the same release. A matcher judgment counts and lapses by the
+    assertions no retraction invalidates: one whose every assertion a release retracted is withdrawn, and neither counts
+    nor lapses. The review lists its pair as it lists a lapsed one's (M19), with the release, the least IRI if more than
+    one retracted its assertions, and the acknowledgement that answers a lapsed pair answers it. An assertion under the release or a version after it is not
     declared wrong: a version that ships the rule fixed, or runs it again, asserts the matcher judgment again and it can join its
     pair again (M9). A person's retraction invalidates a person's judgment, never the matcher's (N16). Hana's pod and the apps' tables are opening.feature's.
 
     Example: adopting a release that declares R4 wrong retracts the assertions of R4's two matcher judgments before the open's matcher runs, and neither matcher judgment counts nor lapses
-      Opened with "app-fewer-rules" instead, the two matcher judgments lapse and "What needs review" lists their pairs (O1).
+      The review lists their pairs, each now in two entries, and the migration's own file says each retraction was
+      informed by it. Opened with "app-fewer-rules" instead, the two matcher judgments lapse, and the review lists their
+      pairs too (O1).
 
       Given a new pod for Hana on 2026-07-01 at 09:00
       And the pod is opened with the tables "app" on 2026-07-01 at 09:01
@@ -498,6 +519,20 @@ Feature: Naming
       And the matcher's same mapped code and date of immunization CVX 141 "Fluarix" and immunization CVX 150 "FluLaval" has not lapsed
       And the matcher's same mapped code and date of immunization CVX 141 "Fluad" and immunization CVX 161 "Fluzone Quadrivalent" does not count
       And the matcher's same mapped code and date of immunization CVX 141 "Fluad" and immunization CVX 161 "Fluzone Quadrivalent" has not lapsed
+      And the review lists:
+        | needs            | records                                                                   |
+        | no-longer-joined | immunization CVX 141 "Fluarix", immunization CVX 150 "FluLaval"           |
+        | no-longer-joined | immunization CVX 141 "Fluad", immunization CVX 161 "Fluzone Quadrivalent" |
+      When the query is:
+        """
+        SELECT ?retraction WHERE {
+          GRAPH ?file { ?retraction prov:wasInformedBy ?migration . ?migration a cascade:RuleListVersionMigration }
+        }
+        """
+      Then it answers:
+        | retraction                                      |
+        | <urn:uuid:86de92fb-f9c0-85ae-9808-b7b7794735ae> |
+        | <urn:uuid:a92a17c1-a553-8cf6-a17a-931697f6f5b9> |
 
     Example: a writer that received another writer's retractions adopts the release and writes no migration of its own
       Given a new pod for Hana on 2026-07-01 at 09:00
@@ -536,6 +571,13 @@ Feature: Naming
     that holds one refuses, naming the file's path, and writes nothing, not even the files that came with it (S3 would
     break on a part of the set). Every later receive from that writer meets the same file and refuses again, so the
     writer's file is removed on the writer's device, or a Same or a Different over the records is filed instead.
+
+    What a judgment was derived from says what its maker saw, so the review lists a counting Same a member of which
+    changed since it was made (changed-since-judged), naming every member: a person's, once a member's current revision
+    came from a document the Same does not name; a machine's, once a member's current version is not one it was made
+    from, unless a person's counting Same over all its members names a document that member's current revision came
+    from. The Same still counts; a person answers it by filing a Same of their own over the records, or a Different.
+    Alex's kit shows it, P15.
 
     Example: a person's Same over two imported records names the document each was shown from, and no version
       Given a new pod for Cleo on 2026-01-01 at 09:00
@@ -599,9 +641,8 @@ Feature: Naming
       Then that step is refused
       And "sync" wrote no file
 
-    Example: a person's retraction of a model's judgment is kept, and "What needs review" does not list it
+    Example: a person's retraction of a model's judgment is kept, and the review does not list it
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo files the judgment "model-about-r" on 2026-03-04 at 07:00
       When Cleo files the judgment "retract-model-about-r" on 2026-03-04 at 12:00
-      And the query "questions/judgment/What needs review.rq" is asked
-      Then it answers nothing
+      Then the review lists no "withdrawn-by-another"

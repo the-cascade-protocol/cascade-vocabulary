@@ -1,4 +1,4 @@
-# The lens decides which judgments count, and is the one step of the build that can be swapped. This one counts a person's
+# The lens decides which judgments count, and is the one derivation that can be swapped. This one counts a person's
 # judgment not retracted, nor replaced by a judgment not itself retracted. A matcher judgment counts on the same terms when
 # the Cascade matcher made it, every reference version it used is current or has a current version whose rows join its
 # members as its rule reads them (M7), and the current version of a rule list has a row for its rule with the query hash

@@ -50,7 +50,7 @@ Feature: Priya Natarajan's pod
         | same code     | KHF-ALG-ASPIRIN, KHC-ALG-ASPIRIN |
 
     Example: Fernhill's aspirin allergy, arriving later, joins the other two in one entry
-      Then the allergies view holds these entries:
+      Then the allergy entries include these:
         | members                                           |
         | KHF-ALG-ASPIRIN, KHC-ALG-ASPIRIN, FFC-ALG-ASPIRIN |
 
@@ -65,6 +65,12 @@ Feature: Priya Natarajan's pod
       Then the matcher's judgments holding KHF-MED-LISINOPRIL are:
         | justification     | members                                |
         | same product code | KHF-MED-LISINOPRIL, KHC-MED-LISINOPRIL |
+
+    Example: the FHIR prescription of lisinopril and the C-CDA's list entry of it are one entry
+      When the pod is read as it stood after "M2"
+      Then the medication entries include these:
+        | members                                |
+        | KHC-MED-LISINOPRIL, KHF-MED-LISINOPRIL |
 
   Rule: P3. The same lab result from FHIR and from C-CDA
     Potassium on 2025-03-27 is KHF-LAB-K-0327, at 2025-03-27T12:00:00Z, 4.1 in mmol/L, and KHC-LAB-K-0327, at
@@ -82,13 +88,13 @@ Feature: Priya Natarajan's pod
 
     Example: until x-e8, amlodipine is an entry of the C-CDA's record alone
       When the pod is read as it stood after "M4"
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members            |
         | KHC-MED-AMLODIPINE |
 
     Example: x-e8's FHIR prescription of amlodipine joins the C-CDA's record in one entry
       When the pod is read as it stood after "M7"
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members                                |
         | KHC-MED-AMLODIPINE, KHF-MED-AMLODIPINE |
 
@@ -96,7 +102,7 @@ Feature: Priya Natarajan's pod
     Potassium on 2025-06-10, KHF-LAB-K-0610, has the same code as the March results and another time and value.
 
     Example: June's potassium, the same test at another time, is an entry of its own
-      Then the lab-results view holds these entries:
+      Then the lab-result entries include these:
         | members        |
         | KHF-LAB-K-0610 |
 
@@ -143,8 +149,8 @@ Feature: Priya Natarajan's pod
     Fernhill writes one id for Claritin and fluticasone, so each is named by its download and its place, and the adapter
     says the source broke its own definition. Claritin in the second download, FFC-MED-CLARITIN-2, is a record of its
     own. Neither Claritin states a start (P13), and a record with no start joins no other medication (M15), so under the
-    rule list's version 19 the matcher keeps the two apart, although they share a product code. "What needs review"
-    lists the pair as possibly the same medication (M16), and Priya joins it with a Same, J5, which outranks the matcher
+    rule list's version 19 the matcher keeps the two apart, although they share a product code. The review lists the
+    pair as possibly the same medication (M16), and Priya joins it with a Same, J5, which outranks the matcher
     (P15).
 
     Example: Claritin, under an id Fernhill repeats, is a new record in the second download
@@ -155,30 +161,29 @@ Feature: Priya Natarajan's pod
 
     Example: the matcher keeps the second Claritin apart from the first, since neither states a start
       When the pod is read as it stood after "M8"
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members                              |
         | APP-MED-LORATADINE, FFC-MED-CLARITIN |
         | FFC-MED-CLARITIN-2                   |
 
-    Example: "What needs review" lists the two Claritin records as possibly the same medication
+    Example: the review lists the two Claritin records as possibly the same medication
       When the pod is read as it stood after "M8"
-      And the query "questions/entry/What needs review.rq" is asked
-      Then it answers:
-        | entry                         | entryLabel                                        | needs                          | finding | judgment | judgmentLabel | record           | recordLabel                                                | otherRecord        | otherRecordLabel                                           |
-        | the entry of FFC-MED-CLARITIN | "Medication entry · loratadine 10 MG Oral Tablet" | "possibly the same medication" |         |          |               | FFC-MED-CLARITIN | "Medication · Claritin 10 MG Oral Tablet · Fernhill Family Clinic · received 2025-05-20" | FFC-MED-CLARITIN-2 | "Medication · Claritin 10 MG Oral Tablet · Fernhill Family Clinic · received 2025-08-12" |
+      Then the review lists:
+        | needs                    | records                              |
+        | possibly-same-medication | FFC-MED-CLARITIN, FFC-MED-CLARITIN-2 |
 
   Rule: P11. A repeated id with its status changed is a new record, joined to the old one
     In the second Fernhill download fluticasone's status is completed, and, named by its download as P10 says,
     FFC-MED-FLUTICASONE-2 is a record of its own. Both state the same start, 2024-10-15, so their periods share that
     day, and the matcher joins it to FFC-MED-FLUTICASONE-1 by the same product code (M15, M16).
 
-    Example: fluticasone, completed in the second download, is a new record joined to the first in one entry, which it leads and shows completed
-      Then the medications view holds these entries:
+    Example: fluticasone, completed in the second download, is a new record joined to the first in one entry, which it leads and shows stopped
+      Then the medication entries include these:
         | members                                      |
         | FFC-MED-FLUTICASONE-1, FFC-MED-FLUTICASONE-2 |
       And the entry of FFC-MED-FLUTICASONE-2 shows:
         | field         | value                 |
-        | status        | completed             |
+        | status        | stopped               |
         | lead member   | FFC-MED-FLUTICASONE-2 |
 
   Rule: P12. A name read through an originalText reference
@@ -226,13 +231,12 @@ Feature: Priya Natarajan's pod
       Then the matcher has no judgment holding APP-MED-LORATADINE
 
     Example: her two Sames join her loratadine and both of Fernhill's Claritin records in one entry
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members                                                  |
         | APP-MED-LORATADINE, FFC-MED-CLARITIN, FFC-MED-CLARITIN-2 |
 
-    Example: with J5, "What needs review" lists the Claritin pair no more
-      When the query "questions/entry/What needs review.rq" is asked
-      Then it answers nothing
+    Example: with J5, the review lists the Claritin pair no more
+      Then the review lists no "possibly-same-medication"
 
     Example: her loratadine leads that entry, since she entered it
       Then the entry of APP-MED-LORATADINE shows:
@@ -259,7 +263,7 @@ Feature: Priya Natarajan's pod
   Rule: She claims three profiles as hers
     J1 to J3 each claim the profile one source names for her: KHF-PAT, KHC-PAT and FFC-PAT.
 
-    No example: each example above that reads a view reads records these claims put there, and Alex's P8 shows the
+    No example: each example above that reads entries reads records these claims put in them, and Alex's P8 shows the
     profiles a person claims joined in one patient entry.
 
   Rule: The tables an app holds name her potassium and class her lisinopril
@@ -269,14 +273,16 @@ Feature: Priya Natarajan's pod
     potassium's code, LOINC 2823-3, joins the held names version. Lisinopril 10 MG Oral Tablet (RxNorm 314076) bears no
     class row: it maps to lisinopril (29046), and FDA classes lisinopril anhydrous (1546022), which maps to lisinopril
     too, as an angiotensin converting enzyme inhibitor (N0000175562) acting by that mechanism (N0000000181).
+    That class is not shown here: `tables/medication-classes.rq` reads each entry's lead member and lifecycle, which the
+    vocabulary's derivations give and a kit's replay does not derive, so its fixture `medication-classes` holds this case.
 
     Example: her potassium's code joins the names version the app holds
       When the pod is opened with the tables "app-names-classes" on 2025-08-13 at 09:00
       And the query is:
         """
         PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
-        SELECT ?record ?name ?version WHERE {
-          ?record pav:hasCurrentVersion/cascade:testCode ?code .
+        SELECT DISTINCT ?record ?name ?version WHERE {
+          ?held prov:specializationOf ?record ; cascade:testCode ?code .
           ?version prov:specializationOf/cascade:tableKind cascade:CodeNames .
           GRAPH ?version { ?code skos:prefLabel ?name }
         }
@@ -287,14 +293,6 @@ Feature: Priya Natarajan's pod
         | KHC-LAB-K-0327 | "Potassium [Moles/volume] in Serum or Plasma" | Regenstrief LOINC names subset for Priya Natarajan version 2.83 |
         | KHF-LAB-K-0610 | "Potassium [Moles/volume] in Serum or Plasma" | Regenstrief LOINC names subset for Priya Natarajan version 2.83 |
 
-    Example: her lisinopril is an angiotensin converting enzyme inhibitor through lisinopril anhydrous
-      When the pod is opened with the tables "app-names-classes" on 2025-08-13 at 09:00
-      And the query "tables/medication-classes.rq" is asked
-      Then it answers:
-        | entry                           | medication                     | class                                                    | relation                              | origin                                                               | through                                               | stated |
-        | the entry of KHF-MED-LISINOPRIL | "lisinopril 10 MG Oral Tablet" | <https://ns.cascadeprotocol.org/codes/medrt/N0000175562> | cascade:establishedPharmacologicClass | VA MED-RT drug classes subset for Priya Natarajan version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/1546022" | false  |
-        | the entry of KHF-MED-LISINOPRIL | "lisinopril 10 MG Oral Tablet" | <https://ns.cascadeprotocol.org/codes/medrt/N0000000181> | cascade:mechanismOfActionClass        | VA MED-RT drug classes subset for Priya Natarajan version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/1546022" | false  |
-
   Rule: Her lab results in a LOINC panel she names
     An app opens her pod with tables of its own (app-panels): the published LOINC panel members rows of the Electrolytes
     1998 panel (24326-1), and the vocabulary's rule list version 19. LOINC lists sodium (2951-2), potassium (2823-3) and
@@ -302,15 +300,8 @@ Feature: Priya Natarajan's pod
     alternatives (R-a), and the anion gap (33037-3) as optional. Her two potassium entries are in it, and she has no
     sodium and no chloride: the panel is hers to pick, and nothing says her potassium was drawn in it.
 
-    Example: her potassium is in the electrolytes panel, which misses her sodium and chloride
-      When the pod is opened with the tables "app-panels" on 2025-08-13 at 09:00
-      And the query "tables/panel-results.rq" is asked
-      Then it answers:
-        | panel                          | member                        | sequence | required | via                            | origin                                                                  | entry                       |
-        | <http://loinc.org/rdf/24326-1> | <http://loinc.org/rdf/2951-2> | 1        | "R"      | <http://loinc.org/rdf/24326-1> | Regenstrief LOINC panel members subset for Priya Natarajan version 2.83 |                             |
-        | <http://loinc.org/rdf/24326-1> | <http://loinc.org/rdf/2823-3> | 2        | "R"      | <http://loinc.org/rdf/24326-1> | Regenstrief LOINC panel members subset for Priya Natarajan version 2.83 | the entry of KHF-LAB-K-0327 |
-        | <http://loinc.org/rdf/24326-1> | <http://loinc.org/rdf/2823-3> | 2        | "R"      | <http://loinc.org/rdf/24326-1> | Regenstrief LOINC panel members subset for Priya Natarajan version 2.83 | the entry of KHF-LAB-K-0610 |
-        | <http://loinc.org/rdf/24326-1> | <http://loinc.org/rdf/2075-0> | 3        | "R"      | <http://loinc.org/rdf/24326-1> | Regenstrief LOINC panel members subset for Priya Natarajan version 2.83 |                             |
+    No example: `tables/panel-results.rq` reads each entry's lead member, which the vocabulary's derivations give and a
+    kit's replay does not derive; its fixture `panel-results` holds this case.
 
   Rule: An estradiol tablet is an estrogen, told from a product of fluoroestradiol F-18 by its precise ingredient
     Priya enters estradiol 1 MG Oral Tablet (RxNorm 197658) she takes. An app opens her pod with tables of its own
@@ -323,12 +314,6 @@ Feature: Priya Natarajan's pod
     and is in estradiol's own classes. Asked the published tables/medication-classes.rq, which cannot tell the two
     apart, it is in neither.
 
-    Example: her estradiol is an estrogen through estradiol
-      Given Priya enters "estradiol" on 2025-08-13 at 08:00
-      When the pod is opened with the tables "app-precise" on 2025-08-13 at 09:00
-      And the query "tables/medication-classes-through-precise-ingredients.rq" is asked
-      Then it answers:
-        | entry                                                              | medication                   | class                                                    | relation                              | origin                                                                            | through                                            | stated |
-        | the entry of medication RxNorm 197658 "estradiol 1 MG Oral Tablet" | "estradiol 1 MG Oral Tablet" | <https://ns.cascadeprotocol.org/codes/medrt/N0000175825> | cascade:establishedPharmacologicClass | VA MED-RT drug classes, subset for Priya Natarajan's estradiol version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/4083" | false  |
-        | the entry of medication RxNorm 197658 "estradiol 1 MG Oral Tablet" | "estradiol 1 MG Oral Tablet" | <https://ns.cascadeprotocol.org/codes/medrt/N0000000100> | cascade:mechanismOfActionClass        | VA MED-RT drug classes, subset for Priya Natarajan's estradiol version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/4083" | false  |
-        | the entry of medication RxNorm 197658 "estradiol 1 MG Oral Tablet" | "estradiol 1 MG Oral Tablet" | <http://id.nlm.nih.gov/mesh/M0447348>                    | cascade:chemicalStructureClass        | VA MED-RT drug classes, subset for Priya Natarajan's estradiol version 2026-10-05 | "https://ns.cascadeprotocol.org/codes/rxnorm/4083" | false  |
+    No example: `tables/medication-classes-through-precise-ingredients.rq` reads each entry's lead member, which the
+    vocabulary's derivations give and a kit's replay does not derive; its fixture
+    `medication-classes-through-precise-ingredients` holds this case.

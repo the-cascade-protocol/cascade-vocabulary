@@ -7,12 +7,20 @@
   rdfs:label "a-document-holds-two-fields-its-adapter-did-not-carry" ;
   rdfs:comment "An allergy document, pulled on 2 January 2026 and converted by fhir-r4 0.1.0, kept with two rows the adapter returned: its onsetString once, and the authorString of its reaction's notes twice." ;
   mf:entries (
-    <#what-each-document-holds-that-was-not-carried>
+    <#what-the-import-did-not-carry>
+    <#what-the-import-brought>
   ) .
 
-<#what-each-document-holds-that-was-not-carried> a mf:QueryEvaluationTest ;
-  mf:name "what-each-document-holds-that-was-not-carried" ;
-  rdfs:comment "One row for each kept row, with the document, where it was retrieved from, when it was imported and by which adapter; the place counted twice comes first." ;
-  mf:action [ qt:query <../../../queries/questions/pod/What%20each%20document%20holds%20that%20was%20not%20carried.rq> ;
+<#what-the-import-did-not-carry> a mf:QueryEvaluationTest ;
+  mf:name "what-the-import-did-not-carry" ;
+  rdfs:comment "The pull read one document holding two places its adapter did not carry: the onset as text once, and an annotation's author twice, each with the first place it occurs." ;
+  mf:action [ qt:query <../../../queries/reads/not-carried.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-each-document-holds-that-was-not-carried.tsv> .
+  mf:result <what-the-import-did-not-carry.tsv> .
+
+<#what-the-import-brought> a mf:QueryEvaluationTest ;
+  mf:name "what-the-import-brought" ;
+  rdfs:comment "The pull added peanut by its one revision." ;
+  mf:action [ qt:query <../../../queries/reads/import.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-the-import-brought.tsv> .

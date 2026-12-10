@@ -10,7 +10,6 @@
   mf:entries (
     <#what-each-record-is>
     <#the-name-and-date-of-each-version>
-    <#what-each-version-says>
   ) .
 
 <#what-each-record-is> a mf:QueryEvaluationTest ;
@@ -26,10 +25,3 @@
   mf:action [ qt:query <the-name-and-date-of-each-version.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-name-and-date-of-each-version.tsv> .
-
-<#what-each-version-says> a mf:QueryEvaluationTest ;
-  mf:name "what-each-version-says" ;
-  rdfs:comment "One row per statement of each version as its file states it, and none of the name and date the derivations copy." ;
-  mf:action [ qt:query <../../../queries/questions/record/What%20each%20version%20says.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-each-version-says.tsv> .

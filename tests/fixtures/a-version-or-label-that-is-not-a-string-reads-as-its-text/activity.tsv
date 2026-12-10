@@ -1,0 +1,3 @@
+?act	?kind	?started	?label	?adapter	?proposed	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
+<urn:x:modelsSession>	"entry"	"2026-01-02T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"entered in the Cascade app"		"false"^^<http://www.w3.org/2001/XMLSchema#boolean>	<urn:x:model>	"Typed model"	<urn:x:model>	"Typed model"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:numberedSession>	"entry"	"2026-01-03T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"entered in the Cascade app"		"false"^^<http://www.w3.org/2001/XMLSchema#boolean>	<urn:x:numbered>	"5"	<urn:x:numbered>	"5"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	

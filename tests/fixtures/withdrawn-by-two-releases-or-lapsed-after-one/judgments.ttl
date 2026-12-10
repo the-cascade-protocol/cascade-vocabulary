@@ -1,0 +1,30 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
+
+# lapsedAfterRelease: asserted under version 1, retracted by version 2; asserted again under version 3, whose query
+# version 4 does not run, and retracted by nothing
+:lapsedAfterRelease a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+    prov:hadMember :c1 , :c2 ; prov:wasDerivedFrom :c1Version , :c2Version ;
+    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:lapsedAfterReleaseUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :lapsedAfterRelease ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+:lapsedAfterReleaseUnderRules1Retraction a prov:Activity ; prov:invalidated :lapsedAfterReleaseUnderRules1 ;
+    prov:used :rules2 .
+:lapsedAfterReleaseUnderRules3 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :lapsedAfterRelease ;
+    cascade:assertedUnderRuleListVersion :rules3 .
+
+# withdrawnTwice: asserted under version 1, retracted by version 2; asserted again under version 3, retracted by
+# version 4
+:withdrawnTwice a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameMappedCode ;
+    prov:hadMember :c3 , :c4 ; prov:wasDerivedFrom :c3Version , :c4Version ;
+    cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:withdrawnTwiceUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :withdrawnTwice ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+:withdrawnTwiceUnderRules1Retraction a prov:Activity ; prov:invalidated :withdrawnTwiceUnderRules1 ; prov:used :rules2 .
+:withdrawnTwiceUnderRules3 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :withdrawnTwice ;
+    cascade:assertedUnderRuleListVersion :rules3 .
+:withdrawnTwiceUnderRules3Retraction a prov:Activity ; prov:invalidated :withdrawnTwiceUnderRules3 ; prov:used :rules4 .

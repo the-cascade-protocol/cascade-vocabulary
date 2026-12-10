@@ -9,19 +9,19 @@
 
 [] a cascade:Placement ; solid:forClass cascade:Subject ; solid:instanceContainer <subject/> ; cascade:subfolderPrefixLength 2 .
 
-[] a cascade:Placement ; solid:forClass cascade:AllergyOrIntolerance ; solid:instanceContainer <records/allergies/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:ProblemOrDiagnosis ; solid:instanceContainer <records/conditions/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:Vaccination ; solid:instanceContainer <records/immunizations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:MedicalProcedure ; solid:instanceContainer <records/procedures/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:PrescribedOrReportedMedication ; solid:instanceContainer <records/medications/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:MedicationDispense ; solid:instanceContainer <records/medication-dispenses/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:LaboratoryTestResult ; solid:instanceContainer <records/lab-results/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:Observation ; solid:instanceContainer <records/observations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:GeneticVariantFinding ; solid:instanceContainer <records/variants/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:VariantInterpretation ; solid:instanceContainer <records/variant-interpretations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:DiagnosticReport ; solid:instanceContainer <records/reports/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:ClinicalNoteOrDocument ; solid:instanceContainer <records/notes-and-documents/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass cascade:PatientProfile ; solid:instanceContainer <records/patient-profile/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
+[] a cascade:Placement ; solid:forClass cascade:AllergyOrIntolerance ; solid:instanceContainer <records/allergies/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Allergies" .
+[] a cascade:Placement ; solid:forClass cascade:ProblemOrDiagnosis ; solid:instanceContainer <records/conditions/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Conditions" .
+[] a cascade:Placement ; solid:forClass cascade:Vaccination ; solid:instanceContainer <records/immunizations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Immunizations" .
+[] a cascade:Placement ; solid:forClass cascade:MedicalProcedure ; solid:instanceContainer <records/procedures/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Procedures" .
+[] a cascade:Placement ; solid:forClass cascade:PrescribedOrReportedMedication ; solid:instanceContainer <records/medications/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Medications" .
+[] a cascade:Placement ; solid:forClass cascade:MedicationDispense ; solid:instanceContainer <records/medication-dispenses/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Medication dispenses" .
+[] a cascade:Placement ; solid:forClass cascade:LaboratoryTestResult ; solid:instanceContainer <records/lab-results/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Lab results" .
+[] a cascade:Placement ; solid:forClass cascade:Observation ; solid:instanceContainer <records/observations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Observations" .
+[] a cascade:Placement ; solid:forClass cascade:GeneticVariantFinding ; solid:instanceContainer <records/variants/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Variants" .
+[] a cascade:Placement ; solid:forClass cascade:VariantInterpretation ; solid:instanceContainer <records/variant-interpretations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Variant interpretations" .
+[] a cascade:Placement ; solid:forClass cascade:DiagnosticReport ; solid:instanceContainer <records/reports/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Reports" .
+[] a cascade:Placement ; solid:forClass cascade:ClinicalNoteOrDocument ; solid:instanceContainer <records/notes-and-documents/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Notes and documents" .
+[] a cascade:Placement ; solid:forClass cascade:PatientProfile ; solid:instanceContainer <records/patient-profile/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Patient profile" .
 [] a cascade:Placement ; solid:forClass cascade:Organization ; solid:instanceContainer <records/organizations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:RelatedPerson ; solid:instanceContainer <records/related-people/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:Server ; solid:instanceContainer <records/servers/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 .
@@ -45,35 +45,6 @@ cascade:SyncFromAnotherWriter rdfs:subClassOf prov:Activity .
 [] a cascade:Placement ; solid:forClass cascade:ReferenceSeries ; solid:instanceContainer <references/> ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:FindingForReview ; solid:instanceContainer <findings/> ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass oa:Annotation ; cascade:forSubjectsOf oa:motivatedBy ; solid:instanceContainer <annotations/> ; cascade:subfolderPrefixLength 2 .
-
-[] a cascade:Placement ; solid:forClass cascade:View ; solid:instanceContainer <clinical/> ; dct:title "Rebuildable views" .
-[] a cascade:Placement ; solid:forClass cascade:AllergyOrIntolerance ; solid:instance <clinical/allergies.ttl> ;
-   cascade:writtenByQueryPath "views/allergies.rq" ; dct:title "Allergies" .
-[] a cascade:Placement ; solid:forClass cascade:ProblemOrDiagnosis ; solid:instance <clinical/conditions.ttl> ;
-   cascade:writtenByQueryPath "views/conditions.rq" ; dct:title "Conditions" .
-[] a cascade:Placement ; solid:forClass cascade:Vaccination ; solid:instance <clinical/immunizations.ttl> ;
-   cascade:writtenByQueryPath "views/immunizations.rq" ; dct:title "Immunizations" .
-[] a cascade:Placement ; solid:forClass cascade:MedicalProcedure ; solid:instance <clinical/procedures.ttl> ;
-   cascade:writtenByQueryPath "views/procedures.rq" ; dct:title "Procedures" .
-[] a cascade:Placement ; solid:forClass cascade:PrescribedOrReportedMedication ; solid:instance <clinical/medications.ttl> ;
-   cascade:writtenByQueryPath "views/medications.rq" ; dct:title "Medications" .
-[] a cascade:Placement ; solid:forClass cascade:MedicationDispense ; solid:instance <clinical/medication-dispenses.ttl> ;
-   cascade:writtenByQueryPath "views/medication-dispenses.rq" ; dct:title "Medication dispenses" .
-[] a cascade:Placement ; solid:forClass cascade:LaboratoryTestResult ; solid:instance <clinical/lab-results.ttl> ;
-   cascade:writtenByQueryPath "views/lab-results.rq" ; dct:title "Lab results" .
-[] a cascade:Placement ; solid:forClass cascade:Observation ; solid:instance <clinical/observations.ttl> ;
-   cascade:writtenByQueryPath "views/observations.rq" ; dct:title "Observations" .
-[] a cascade:Placement ; solid:forClass cascade:GeneticVariantFinding ; solid:instance <clinical/variants.ttl> ;
-   cascade:writtenByQueryPath "views/variants.rq" ; dct:title "Variants" .
-[] a cascade:Placement ; solid:forClass cascade:VariantInterpretation ; solid:instance <clinical/variant-interpretations.ttl> ;
-   cascade:writtenByQueryPath "views/variant-interpretations.rq" ; dct:title "Variant interpretations" .
-[] a cascade:Placement ; solid:forClass cascade:DiagnosticReport ; solid:instance <clinical/reports.ttl> ;
-   cascade:writtenByQueryPath "views/reports.rq" ; dct:title "Reports" .
-[] a cascade:Placement ; solid:forClass cascade:ClinicalNoteOrDocument ; solid:instance <clinical/notes-and-documents.ttl> ;
-   cascade:writtenByQueryPath "views/notes-and-documents.rq" ; dct:title "Notes and documents" .
-[] a cascade:Placement ; solid:forClass cascade:PatientProfile ; solid:instance <clinical/patient-profile.ttl> ;
-   cascade:writtenByQueryPath "views/patient-profile.rq" ; cascade:writtenAlways true ; dct:title "Patient profile" .
-[] a cascade:Placement ; solid:instance <clinical/labels.ttl> ; cascade:writtenByQueryPath "labels.rq" .
 
 [] a cascade:Placement ; solid:forClass foaf:PersonalProfileDocument ; solid:instance <profile/card.ttl> .
 [] a cascade:Placement ; solid:forClass pim:ConfigurationFile ; solid:instance <settings/preferences> .

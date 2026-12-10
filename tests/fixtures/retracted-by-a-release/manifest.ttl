@@ -5,16 +5,16 @@
 
 <> a mf:Manifest ;
   rdfs:label "retracted-by-a-release" ;
-  rdfs:comment "A rule list whose version 2 revises version 1, drops the same mapped code rule and declares it wrong, and whose version 3 revises version 2 and runs both rules with fixed queries; two same mapped code matcher judgments asserted under version 1, each assertion retracted by version 2, one asserted again under version 3; and a same code matcher judgment asserted under version 1 alone." ;
+  rdfs:comment "A rule list whose version 2 revises version 1, drops the same mapped code rule and declares it wrong, and whose version 3 revises version 2 and runs both rules with fixed queries; two same mapped code matcher judgments asserted under version 1, each assertion retracted by version 2, one asserted again under version 3; a same code matcher judgment asserted under version 1 alone; and a same mapped code matcher judgment whose one assertion version 2 retracted, whose pair a person acknowledged as no longer reached." ;
   mf:entries (
     <#which-count>
     <#which-have-lapsed>
-    <#the-retractions-labelled>
+    <#review>
   ) .
 
 <#which-count> a mf:QueryEvaluationTest ;
   mf:name "which-count" ;
-  rdfs:comment "A matcher judgment counts by the assertions no retraction invalidates: the one asserted again under version 3 counts; the one whose only assertion a release retracted does not." ;
+  rdfs:comment "A matcher judgment counts by the assertions no retraction invalidates: the one asserted again under version 3 counts; the ones whose only assertion a release retracted do not. The person's acknowledgement counts as any person's judgment does." ;
   mf:action [ qt:query <which-count.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <which-count.tsv> .
@@ -26,9 +26,9 @@
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <which-have-lapsed.tsv> .
 
-<#the-retractions-labelled> a mf:QueryEvaluationTest ;
-  mf:name "the-retractions-labelled" ;
-  rdfs:comment "A retraction no agent made is named a release, whatever else the pod labels: its name never comes from another thing's label." ;
-  mf:action [ qt:query <the-retractions-labelled.rq> ;
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists as no longer joined the lapsed same code matcher judgment's pair, now in two entries (M19, O1), and the pair of the matcher judgment version 2 withdrew, with version 2 as its release (N15): the matcher judgment asserted again joins Sulfamethoxazole and Septra, and Bactrim stands alone. Not Gantrisin and Gantanol, whose pair a person acknowledged as no longer reached, which answers a withdrawn pair as it does a lapsed one." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <the-retractions-labelled.tsv> .
+  mf:result <review.tsv> .

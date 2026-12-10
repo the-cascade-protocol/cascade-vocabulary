@@ -7,12 +7,12 @@
   rdfs:label "an import is said by each hospital its documents name" ;
   rdfs:comment "One export brings three documents: one attributed to Meridian, named by its label; one to Larkspur's organization record, named by its current version; and one attributed to no one." ;
   mf:entries (
-    <#what-happened-in-order>
+    <#the-activity>
   ) .
 
-<#what-happened-in-order> a mf:QueryEvaluationTest ;
-  mf:name "what-happened-in-order" ;
-  rdfs:comment "The import has one row for each hospital a document it used is attributed to, by name; the document attributed to no one adds no row." ;
-  mf:action [ qt:query <../../../queries/questions/pod/What%20happened,%20in%20order.rq> ;
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "The import has one row for each hospital a document it used is attributed to: Meridian by its label, Larkspur's organization record by the name its current version gives; the document attributed to no one adds no row. It revised no record." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-happened-in-order.tsv> .
+  mf:result <activity.tsv> .
