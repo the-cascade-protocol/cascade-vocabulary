@@ -359,7 +359,7 @@ Feature: Naming
       Then it answers:
         | name     | withdrawnBy |
         | "Peanut" | Ben         |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members          |
         | allergy "Peanut" |
 

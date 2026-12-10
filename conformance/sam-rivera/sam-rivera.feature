@@ -139,7 +139,7 @@ Feature: Sam Rivera's pod
       Then the matcher's judgments holding APP-MED-ALBUTEROL are:
         | justification     | members                             |
         | same product code | APP-MED-ALBUTEROL, LV-MED-ALBUTEROL |
-      And the medications view holds these entries:
+      And the medication entries include these:
         | members                             |
         | APP-MED-ALBUTEROL, LV-MED-ALBUTEROL |
       And these records have:
@@ -181,7 +181,7 @@ Feature: Sam Rivera's pod
 
     Example: Alex's agreement counts, and Sam's decline leaves the suggestion in the conditions view
       Then J5 counts
-      And the conditions view holds these entries:
+      And the condition entries include these:
         | members     |
         | APP-CON-EIA |
 
@@ -238,6 +238,6 @@ Feature: Sam Rivera's pod
         | APP-CON-WHEEZING | Rosa | cascade:RelatedPersonRole | Alex     | "it was his hay fever"@en |
 
     Example: the claim Rosa withdrew is still in the conditions view
-      Then the conditions view holds these entries:
+      Then the condition entries include these:
         | members          |
         | APP-CON-WHEEZING |

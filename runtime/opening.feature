@@ -176,7 +176,7 @@ Feature: Opening a pod
 
     Example: the vector tables' Same still counts beside the app's
       When the pod is opened with the tables "app-periods" on 2026-07-03 at 09:00
-      Then the immunizations view holds these entries:
+      Then the immunization entries include these:
         | members                                                                   |
         | immunization CVX 141 "Fluarix", immunization CVX 150 "FluLaval"           |
         | immunization CVX 141 "Fluad", immunization CVX 161 "Fluzone Quadrivalent" |

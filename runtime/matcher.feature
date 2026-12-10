@@ -156,7 +156,7 @@ Feature: The matcher's procedure
     shows two people and three, and tests/fixtures/a-not-about-outranks-its-makers-earlier-about-and-a-machines a
     machine's About.
 
-    Example: Cleo's NotAbout after her own About leaves the profile's record in no view, and the matcher takes it no more
+    Example: Cleo's NotAbout after her own About leaves the profile's record in no entry, and the matcher takes it no more
       Of the entry's two latex allergies, only "Latex gloves" names the profile; "Latex" names Cleo herself.
 
       Given a new pod for Cleo on 2026-03-01 at 09:00
@@ -165,7 +165,7 @@ Feature: The matcher's procedure
       And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
       When the matcher runs on the records of that entry on 2026-03-04 at 09:01
       Then the matcher has no judgment holding allergy RxNorm 8591 "Latex gloves" and allergy RxNorm 8591 "Latex"
-      And these records are in no view, for these reasons:
+      And these records are in no entry, for these reasons:
         | record                             | reason                                      | because                                         |
         | allergy RxNorm 8591 "Latex gloves" | its patient profile has a counting NotAbout | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> |
 
@@ -175,7 +175,7 @@ Feature: The matcher's procedure
       And Cleo enters "second-entry" on 2026-03-04 at 08:00
       And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
       When Cleo files the judgment "about-r-after-not-about-r" on 2026-03-04 at 10:00
-      Then these records are in no view, for these reasons:
+      Then these records are in no entry, for these reasons:
         | record                             | reason                                                                                  | because                                         |
         | allergy RxNorm 8591 "Latex gloves" | its patient profile has a counting NotAbout and a person's About that stands against it | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> |
 
@@ -185,7 +185,7 @@ Feature: The matcher's procedure
       And Cleo enters "second-entry" on 2026-03-04 at 08:00
       And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
       When Cleo files the judgment "retract-not-about-r" on 2026-03-04 at 11:00
-      Then the allergies view holds these entries:
+      Then the allergy entries include these:
         | members                            |
         | allergy RxNorm 8591 "Latex gloves" |
         | allergy RxNorm 8591 "Latex"        |
@@ -450,7 +450,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                        |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex gloves" |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -473,7 +473,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                                                     |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex" |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -497,7 +497,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                                                     |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex" |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -521,7 +521,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                 |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex" |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -1094,14 +1094,14 @@ Feature: The matcher's procedure
     Example: a person's Same over a pair's records joins it and takes it off the review page
       When Gus files the judgment "same-over-the-lisinopril-records-after-the-tables" on 2026-09-04 at 09:00
       Then the review lists no "no-longer-joined"
-      And the medications view holds these entries:
+      And the medication entries include these:
         | members                                                                            |
         | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets" |
 
     Example: an acknowledgement of the kind naming a pair's records takes it off the review page and leaves it apart
       When Gus files the judgment "acknowledge-the-finding" on 2026-09-04 at 09:00
       Then the review lists no "no-longer-joined"
-      And the medications view holds these entries:
+      And the medication entries include these:
         | members                                      |
         | medication RxNorm 29046 "Lisinopril"         |
         | medication RxNorm 29046 "Lisinopril tablets" |

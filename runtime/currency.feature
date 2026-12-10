@@ -35,7 +35,7 @@ Feature: Currency
     the greatest cascade:observedAsOf, but between two imports from documents reached by one path, the one whose act's
     snapshot descends from the other's; then the least IRI. queries/derivations/current-revisions.rq and the
     derivations before it derive it, and a record's current version is its current revision's. A record with nothing
-    left has no current state and is in no view.
+    left has no current state and is in no entry.
 
     Example: a copy of an older state, observed later, does not undo the newer one
       Given a new pod for Ada on 2026-01-01 at 09:00

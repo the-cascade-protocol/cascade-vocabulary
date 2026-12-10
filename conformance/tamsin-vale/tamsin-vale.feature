@@ -57,7 +57,7 @@ Feature: Tamsin Vale's pod
     CN-A1C-4 to CN-A1C-6 were taken after the first pull, so only the second holds them.
 
     Example: after the second pull, each result taken between the pulls is an entry of its own
-      Then the lab-results view holds these entries:
+      Then the lab-result entries include these:
         | members  |
         | CN-A1C-4 |
         | CN-A1C-5 |

@@ -436,7 +436,7 @@ Feature: Arrivals
     Example: an observation of a number with a unit and one of words are each filed, each an entry of its own
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "observations" on 2026-02-01 at 08:30
-      Then the observations view holds these entries:
+      Then the observation entries include these:
         | members                         |
         | observation "Body temperature"  |
         | observation "Limp"              |
