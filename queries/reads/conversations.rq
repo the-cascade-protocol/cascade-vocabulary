@@ -1,6 +1,6 @@
 # The conversations a pod holds: how many messages each holds, the times of its first and last message, by position
 # (cascade:positionInConversation), not by time, and who took part, each one who said a message of it
-# (prov:wasAttributedTo), a row for each. No words. A conversation is only the name its messages share (dct:isPartOf),
+# (prov:wasAttributedTo), a row for each. No words. A conversation is found through its messages (dct:isPartOf),
 # so one with no message is not listed.
 #
 # The runtime's call is GET /conversations. The rows are by last message, newest first, then by conversation and by who

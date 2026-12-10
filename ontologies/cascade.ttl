@@ -3503,13 +3503,13 @@ cascade:modelToolActKind a owl:ObjectProperty ;
 
 cascade:ConversationMessage a owl:Class ;
     rdfs:label "conversation message"@en ;
-    rdfs:comment "One message of a conversation between a person and a model: what one speaker said at one time. One back-and-forth, a question and its answer, is two messages, and two messages in a row from one speaker are two messages. A statement, as a note is: its conversation (dct:isPartOf), who said it (prov:wasAttributedTo) and in what part (an association of the act that generated it), when (prov:generatedAtTime), and its words exactly as said (rdf:value). A person's message names them in cascade:PatientRole or cascade:RelatedPersonRole. A model's message names the model, a cascade:AIModel, in cascade:AuthorRole, by an IRI with its label and pav:version, and holds the words the person saw, never the model's tool calls. Words an app asks on its own, such as the first question of a conversation a button starts, are a message whose author is the app, a prov:SoftwareAgent that is no cascade:AIModel, in cascade:AuthorRole. It keeps the name its input gives it, so entering it again writes nothing new. A conversation is only the name its messages share, with no record of its own. Its order is each message's position (cascade:positionInConversation), a count from 1 that the app gives each message of the conversation when it keeps it; the time is kept too, and two messages may share one. A removed message leaves its tombstone in its place, so no position ever shifts. What was written because of a message names it: the act that wrote an entry, a judgment or a note states prov:used of each message it came from, which is provenance, not evidence. A note may be about a message. FHIR R5's Communication, the record of information conveyed from one sender at one point in time, whose sender, sent, payload and partOf a message's maker, time, words and conversation answer to."@en ;
+    rdfs:comment "One message of a conversation between a person and a model: what one speaker said at one time. One back-and-forth, a question and its answer, is two messages, and two messages in a row from one speaker are two messages. A statement, as a note is: its conversation (dct:isPartOf), who said it (prov:wasAttributedTo) and in what part (an association of the act that generated it), when (prov:generatedAtTime), and its words exactly as said (rdf:value). A person's message names them in cascade:PatientRole or cascade:RelatedPersonRole. A model's message names the model, a cascade:AIModel, in cascade:AuthorRole, by an IRI with its label and pav:version, and holds the words the person saw, never the model's tool calls. Words an app asks on its own, such as the first question of a conversation a button starts, are a message whose author is the app, a prov:SoftwareAgent that is no cascade:AIModel, in cascade:AuthorRole. It keeps the name its input gives it, so entering it again writes nothing new. Its order is each message's position (cascade:positionInConversation), a count from 1 that the app, or the runtime on its behalf, gives each message of the conversation when it keeps it; the time is kept too, and two messages may share one. A removed message leaves its tombstone in its place, so no position ever shifts. What was written because of a message names it: the act that wrote an entry, a judgment or a note states prov:used of each message it came from, which is provenance, not evidence. A note may be about a message. FHIR R5's Communication, the record of information conveyed from one sender at one point in time, whose sender, sent, payload and partOf a message's maker, time, words and conversation answer to."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R5/communication.html> .
 
 dct:isPartOf a rdf:Property ;
     rdfs:label "Is Part Of"@en ;
-    rdfs:comment "Of a cascade:ConversationMessage, the conversation it is a message of: an IRI its messages share and nothing else names."@en ;
+    rdfs:comment "Of a cascade:ConversationMessage, the conversation it is a message of: an IRI its messages share."@en ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
     rdfs:subPropertyOf dct:relation ;
     dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;
@@ -3525,7 +3525,7 @@ dct:references a rdf:Property ;
 
 cascade:messageKind a owl:ObjectProperty ;
     rdfs:label "message kind"@en ;
-    rdfs:comment "Of a cascade:ConversationMessage, the kind of exchange it is part of, a concept of cascade:ConversationMessageKinds: a question answered from the records, or a person telling something to be written down. A person's message and the message that answers it carry the same kind. None where the app that kept it does not tell them apart."@en ;
+    rdfs:comment "Of a cascade:ConversationMessage, the kind of exchange it is part of, a concept of cascade:ConversationMessageKinds: a question answered from the records, or a person telling something to be written down. A person's message and the message that answers it carry the same kind. None where the app does not tell them apart."@en ;
     rdfs:domain cascade:ConversationMessage ;
     rdfs:range skos:Concept .
 
@@ -3547,7 +3547,7 @@ cascade:TellingToBeWrittenDown a skos:Concept ;
 
 cascade:positionInConversation a owl:DatatypeProperty ;
     rdfs:label "position in conversation"@en ;
-    rdfs:comment "Of a cascade:ConversationMessage, its place in its conversation: a count from 1, one more than the message before it, given by the app that keeps it and never changed; one per message, and no two messages of one conversation share one. It means what schema.org's position means, the position of an item in a series or sequence of items."@en ;
+    rdfs:comment "Of a cascade:ConversationMessage, its place in its conversation: a count from 1, one more than the message before it, given by the app that keeps it, or by the runtime on its behalf, and never changed; one per message, and no two messages of one conversation share one. It means what schema.org's position means, the position of an item in a series or sequence of items."@en ;
     rdfs:domain cascade:ConversationMessage ;
     rdfs:range xsd:integer ;
     rdfs:seeAlso <https://schema.org/position> .
