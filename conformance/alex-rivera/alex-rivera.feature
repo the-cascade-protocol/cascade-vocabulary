@@ -50,13 +50,13 @@ Feature: Alex Rivera's pod
 
     Example: Meridian's penicillin, coded in RxNorm, is not joined with Larkspur's, coded in SNOMED CT
       When the pod is read as it stood after "E13"
-      Then the allergies view holds these entries:
+      Then the allergy entries include these:
         | members    |
         | H1-ALG-PCN |
 
     Example: Alex's Same joins the three penicillin records in one entry, even under export
       When the pod is read as it stood after "J24", under the export lens
-      Then the allergies view holds these entries:
+      Then the allergy entries include these:
         | members                              |
         | H1-ALG-PCN, H2O-ALG-PCN, H2F-ALG-PCN |
 
@@ -86,7 +86,7 @@ Feature: Alex Rivera's pod
 
     Example: sulfamethoxazole is low at Meridian and high at Larkspur, and their joined entry shows high
       When the pod is read as it stood after "E5"
-      Then the allergies view holds these entries:
+      Then the allergy entries include these:
         | members                     |
         | H1-ALG-SULFA, H2O-ALG-SULFA |
       And the entry of H1-ALG-SULFA shows:
@@ -105,15 +105,15 @@ Feature: Alex Rivera's pod
 
     Example: latex, missing from the last export, has nothing written for it and is still an entry of its own
       Then no file that "E15" or "M8" wrote names H1-ALG-LATEX
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members      |
         | H1-ALG-LATEX |
 
   Rule: P6. Entered in error at the source
     H1-ALG-CODEINE's second version, E6: left out of every view, and still in the pod.
 
-    Example: codeine, which Meridian later marks entered in error, is in no view, and both its versions are still in the pod
-      Then these records are in no view, for these reasons:
+    Example: codeine, which Meridian later marks entered in error, is in no entry, and both its versions are still in the pod
+      Then these records are in no entry, for these reasons:
         | record         | reason                         | because |
         | H1-ALG-CODEINE | entered-in-error at its source |         |
       And H1-ALG-CODEINE has these revisions:
@@ -126,7 +126,7 @@ Feature: Alex Rivera's pod
 
     Example: the same flu shot from both hospitals is one entry
       When the pod is read as it stood after "E5"
-      Then the immunizations view holds these entries:
+      Then the immunization entries include these:
         | members                     |
         | H1-IMM-FLU25, H2O-IMM-FLU25 |
 
@@ -136,7 +136,7 @@ Feature: Alex Rivera's pod
 
     Example: the three patient profiles Alex claims are one patient entry
       When the pod is read as it stood after "J24"
-      Then the patient-profile view holds these entries:
+      Then the patient-profile entries include these:
         | members                  |
         | H1-PAT, H2O-PAT, H2F-PAT |
 
@@ -153,7 +153,7 @@ Feature: Alex Rivera's pod
 
     Example: Larkspur's old and new servers send one penicillin allergy under two ids, and one entry holds both
       When the pod is read as it stood after "E13"
-      Then the allergies view holds these entries:
+      Then the allergy entries include these:
         | members                  |
         | H2O-ALG-PCN, H2F-ALG-PCN |
 
@@ -163,7 +163,7 @@ Feature: Alex Rivera's pod
 
     Example: Alex's Different keeps apart the two colonoscopies the matcher joined
       When the pod is read as it stood after "J10"
-      Then the procedures view holds these entries:
+      Then the procedure entries include these:
         | members       |
         | H1-PROC-COLO  |
         | H2O-PROC-COLO |
@@ -174,13 +174,13 @@ Feature: Alex Rivera's pod
 
     Example: the flu shot joined only through the vaccine group table is in the flu entry in everyday use
       When the pod is read as it stood after "E13"
-      Then the immunizations view holds these entries:
+      Then the immunization entries include these:
         | members                                    |
         | H1-IMM-FLU25, H2O-IMM-FLU25, H2F-IMM-FLU25 |
 
     Example: under export the vaccine group table does not count, so that flu shot is an entry of its own
       When the pod is read as it stood after "E13", under the export lens
-      Then the immunizations view holds these entries:
+      Then the immunization entries include these:
         | members       |
         | H2F-IMM-FLU25 |
 
@@ -189,7 +189,7 @@ Feature: Alex Rivera's pod
 
     Example: once Alex takes back her Same, bronchitis and asthma are apart again, and the asthma entry shows active
       When the pod is read as it stood after "J24"
-      Then the conditions view holds these entries:
+      Then the condition entries include these:
         | members                        |
         | H1-CON-BRONCH                  |
         | H2O-CON-ASTHMA, H2F-CON-ASTHMA |
@@ -260,11 +260,11 @@ Feature: Alex Rivera's pod
 
   Rule: P19. A record named from its document, not its id
     U-IMM-TDAP has no ClinicalRecord entry in x-e6, and an entry from x-e10 on: it is named from its document's SHA-256
-    and "", with a finding; it names no patient, so it is nobody's and in no view; x-e10 and every later export write
+    and "", with a finding; it names no patient, so it is nobody's and in no entry; x-e10 and every later export write
     nothing for it.
 
-    Example: the Tdap shot, a file the export's index does not list, names no patient, so it is in no view, and the exports that later list it write nothing for it
-      Then these records are in no view, for these reasons:
+    Example: the Tdap shot, a file the export's index does not list, names no patient, so it is in no entry, and the exports that later list it write nothing for it
+      Then these records are in no entry, for these reasons:
         | record     | reason              | because |
         | U-IMM-TDAP | it names no patient |         |
       And no file that "E10", "E12" or "E15" wrote names U-IMM-TDAP
@@ -275,7 +275,7 @@ Feature: Alex Rivera's pod
 
     Example: a third colonoscopy record joins the two Alex kept apart in one entry, which is listed for review
       When the pod is read as it stood after "E13"
-      Then the procedures view holds these entries:
+      Then the procedure entries include these:
         | members                                    |
         | H1-PROC-COLO, H2O-PROC-COLO, H2F-PROC-COLO |
       And the review lists:
@@ -284,7 +284,7 @@ Feature: Alex Rivera's pod
 
     Example: Alex's second Different parts the third colonoscopy record from the first
       When the pod is read as it stood after "J24"
-      Then the procedures view holds these entries:
+      Then the procedure entries include these:
         | members                      |
         | H1-PROC-COLO                 |
         | H2O-PROC-COLO, H2F-PROC-COLO |
@@ -295,7 +295,7 @@ Feature: Alex Rivera's pod
 
     Example: Alex's Same and the matcher's share a sulfa record, and make one entry of the three
       When the pod is read as it stood after "E13"
-      Then the allergies view holds these entries:
+      Then the allergy entries include these:
         | members                                    |
         | H1-ALG-SULFA, H2O-ALG-SULFA, H2F-ALG-SULFA |
 
@@ -305,7 +305,7 @@ Feature: Alex Rivera's pod
 
     Example: Alex's mistaken Same joins bronchitis with asthma, and their entry shows bronchitis's resolved status
       When the pod is read as it stood after "J10"
-      Then the conditions view holds these entries:
+      Then the condition entries include these:
         | members                       |
         | H1-CON-BRONCH, H2O-CON-ASTHMA |
       And the entry of H1-CON-BRONCH shows:
@@ -315,7 +315,7 @@ Feature: Alex Rivera's pod
 
     Example: the active asthma Alex's new server sends joins that entry, and the entry now shows active
       When the pod is read as it stood after "E13"
-      Then the conditions view holds these entries:
+      Then the condition entries include these:
         | members                                       |
         | H1-CON-BRONCH, H2O-CON-ASTHMA, H2F-CON-ASTHMA |
       And the entry of H1-CON-BRONCH shows:
@@ -335,20 +335,20 @@ Feature: Alex Rivera's pod
 
     Example: Alex's claim of her son's profile puts it in her patient entry and each of his records in her views
       When the pod is read as it stood after "J22"
-      Then the patient-profile view holds these entries:
+      Then the patient-profile entries include these:
         | members                  |
         | H1-PAT, H2O-PAT, H1P-PAT |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members      |
         | H1P-ALG-AMOX |
-      And the conditions view holds these entries:
+      And the condition entries include these:
         | members        |
         | H1P-CON-ECZEMA |
         | H1P-CON-OTITIS |
 
     Example: once Alex takes the claim back, none of her son's records is in any view
       When the pod is read as it stood after "J24"
-      Then H1P-PAT, H1P-ALG-AMOX, H1P-CON-ECZEMA and H1P-CON-OTITIS are in no view
+      Then H1P-PAT, H1P-ALG-AMOX, H1P-CON-ECZEMA and H1P-CON-OTITIS are in no entry
 
     Example: once Alex takes the claim back, nothing the import wrote is deleted
       When the pod is read as it stood after "J24"
@@ -380,7 +380,7 @@ Feature: Alex Rivera's pod
 
     Example: Alex's judgment that the echocardiogram never happened takes it out of every view, and it is still in the pod
       When the pod is read as it stood after "J24"
-      Then these records are in no view, for these reasons:
+      Then these records are in no entry, for these reasons:
         | record       | reason           | because |
         | H1-PROC-ECHO | judged erroneous | J24     |
       And H1-PROC-ECHO has these revisions:

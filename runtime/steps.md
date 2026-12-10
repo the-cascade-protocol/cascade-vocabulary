@@ -105,7 +105,7 @@ list's rows are `[] a cascade:RuleListRow`: no row shape and no N12 cover them.
 | `{steps}` | `that step\|"[^"]*"(?:(?:, \|, and \| and \|, or \| or )"[^"]*")*` | `"E15" and "M8"` | steps by name, joined by `,`, `and` or `or` |
 | `{record}`, `{records}` | `(?:[^:]\|:(?=\S))+` | `allergy RxNorm 1191 "Ecotrin"`, `H1-ALG-PCN`, `variant HGVS NM_000249.4:c.2042C>T` | records in words, below; several joined by `,` and `and`; a colon is part of the words when a non-space follows it, and the colon ending a step is not |
 | `{judgment}` | `(?:[^:]\|:(?=\S))+` | `J21`, `the matcher's same code of H2O-ALG-SULFA and H1-ALG-SULFA` | a judgment in words, below |
-| `{view}` | `allergies\|conditions\|immunizations\|procedures\|medications\|lab-results\|observations\|patient-profile\|variants\|variant-interpretations` | `allergies` | a kind of entry, below |
+| `{kind}` | `allergy\|condition\|immunization\|procedure\|medication\|lab-result\|observation\|patient-profile\|variant\|variant-interpretation` | `allergy` | a kind of entry, below |
 | `{lens}` | `[a-z]+` | `export` | a lens under `queries/lenses/` |
 | `{count}` | `no file\|1 file\|\d+ files` | `no file`, `1 file`, `3 files` | how many files |
 | `{writer}` | `the first writer\|the second writer` | `the second writer` | a writer of the pod: the first, which created it, or the second |
@@ -113,11 +113,10 @@ list's rows are `[] a cascade:RuleListRow`: no row shape and no N12 cover them.
 A parameter matches the regular expression beside it, each `\|` written so in the table being an alternation. A time in
 a table is written the same way, with or without its `at`.
 
-A `{view}` names a kind of entry by its folder: `allergies` is the folder `records/allergies/` that
-[`pod-layout.ttl`](pod-layout.ttl) gives by `solid:instanceContainer`, and its entries are those of the records of the
-class it gives that folder by `solid:forClass`. `patient-profile` is the subject's: it has one entry, whose members
-are the profiles [`queries/reads/subject.rq`](../queries/reads/subject.rq) gives as counted, or no entry when it
-counts none.
+A `{kind}` names a kind of entry as the runtime's API names it: `allergy` is the kind of the records of the class
+[`pod-layout.ttl`](pod-layout.ttl) files under `records/allergies/`. `patient-profile` is the subject's: it has one
+entry, whose members are the profiles [`queries/reads/subject.rq`](../queries/reads/subject.rq) gives as counted, or no
+entry when it counts none.
 
 ### Things in words
 
@@ -418,15 +417,15 @@ Whether the judgment has `cascade:countsUnderLens true` under the lens.
 
 Whether the judgment has `cascade:lapsed true` under the lens.
 
-### `the {view} view holds these entries:`
+### `the {kind} entries include these:`
 
 | members |
 |---|
 
-The entries of that kind that hold any record the table names are exactly these, each with exactly those
-members.
+The entries of that kind, named as the runtime's API names kinds (`allergy`, `lab-result`), that hold any record the
+table names are exactly these, each with exactly those members.
 
-### `the {view} view has no entry`
+### `there is no {kind} entry`
 
 There is no entry of that kind.
 
@@ -460,11 +459,11 @@ it, are `clock-behind` (A19), `source-went-back` (A18), `withdrawn-by-another` a
 `dates-cannot-tell` (M14), `criticality-disagrees` and `judged-different-still-joined` (C6), `befores-form-a-cycle`
 (C4), and `observed-later` and `no-basis` (C5, C7). The vocabulary's `queries/reads/review.rq` gives them all.
 
-### `{records} is/are in no view`
+### `{records} is/are in no entry`
 
 No entry holds the record, or any of the records.
 
-### `these records are in no view, for these reasons:`
+### `these records are in no entry, for these reasons:`
 
 | record | reason | because |
 |---|---|---|

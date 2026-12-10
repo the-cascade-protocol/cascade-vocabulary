@@ -34,7 +34,7 @@ Feature: Martin Okafor's pod
 
     Example: before St Columba's report, Harbourline's variant is an entry of its own
       When the pod is read as it stood after "E4"
-      Then the variants view holds these entries:
+      Then the variant entries include these:
         | members |
         | HG-V1   |
 
@@ -42,7 +42,7 @@ Feature: Martin Okafor's pod
       Then the matcher's judgments holding HG-V1 are:
         | justification                    | members      | used                                                                                                             |
         | same variation through the table | HG-V1, SC-V1 | ClinVar variant classifications subset for Martin Okafor version 2026-10, version 1 of HG-V1, version 1 of SC-V1 |
-      And the variants view holds these entries:
+      And the variant entries include these:
         | members      |
         | HG-V1, SC-V1 |
 
@@ -52,7 +52,7 @@ Feature: Martin Okafor's pod
     ClinVar's row is not in a view; the vocabulary's tables/agreement.rq fixture and the runtime's tests hold it.
 
     Example: the two reports' differing classifications are each an entry of their own, and both are about the one variant of M1
-      Then the variant-interpretations view holds these entries:
+      Then the variant-interpretation entries include these:
         | members |
         | HG-I1   |
         | SC-I2   |
@@ -60,7 +60,7 @@ Feature: Martin Okafor's pod
         | record | field           | value |
         | HG-I1  | subject variant | HG-V1 |
         | SC-I2  | subject variant | SC-V1 |
-      And the variants view holds these entries:
+      And the variant entries include these:
         | members      |
         | HG-V1, SC-V1 |
 
@@ -75,7 +75,7 @@ Feature: Martin Okafor's pod
     ClinVar ID. It joins nothing.
 
     Example: SC-V4, in a gene the table does not cover, is a variant entry of its own
-      Then the variants view holds these entries:
+      Then the variant entries include these:
         | members |
         | SC-V4   |
 
@@ -84,7 +84,7 @@ Feature: Martin Okafor's pod
     version holds that expression, so it finds no row and joins nothing.
 
     Example: HG-V5, in a gene the table covers but by an expression it does not hold, is a variant entry of its own
-      Then the variants view holds these entries:
+      Then the variant entries include these:
         | members |
         | HG-V5   |
 
@@ -96,7 +96,7 @@ Feature: Martin Okafor's pod
       Then the matcher's judgments holding HG-V2 are:
         | justification  | members      | used                                   |
         | same variation | HG-V2, SC-V2 | version 1 of HG-V2, version 1 of SC-V2 |
-      And the variants view holds these entries:
+      And the variant entries include these:
         | members      |
         | HG-V2, SC-V2 |
 

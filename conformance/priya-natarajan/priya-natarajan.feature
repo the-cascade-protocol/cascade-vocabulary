@@ -50,7 +50,7 @@ Feature: Priya Natarajan's pod
         | same code     | KHF-ALG-ASPIRIN, KHC-ALG-ASPIRIN |
 
     Example: Fernhill's aspirin allergy, arriving later, joins the other two in one entry
-      Then the allergies view holds these entries:
+      Then the allergy entries include these:
         | members                                           |
         | KHF-ALG-ASPIRIN, KHC-ALG-ASPIRIN, FFC-ALG-ASPIRIN |
 
@@ -68,7 +68,7 @@ Feature: Priya Natarajan's pod
 
     Example: the FHIR prescription of lisinopril and the C-CDA's list entry of it are one entry
       When the pod is read as it stood after "M2"
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members                                |
         | KHC-MED-LISINOPRIL, KHF-MED-LISINOPRIL |
 
@@ -88,13 +88,13 @@ Feature: Priya Natarajan's pod
 
     Example: until x-e8, amlodipine is an entry of the C-CDA's record alone
       When the pod is read as it stood after "M4"
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members            |
         | KHC-MED-AMLODIPINE |
 
     Example: x-e8's FHIR prescription of amlodipine joins the C-CDA's record in one entry
       When the pod is read as it stood after "M7"
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members                                |
         | KHC-MED-AMLODIPINE, KHF-MED-AMLODIPINE |
 
@@ -102,7 +102,7 @@ Feature: Priya Natarajan's pod
     Potassium on 2025-06-10, KHF-LAB-K-0610, has the same code as the March results and another time and value.
 
     Example: June's potassium, the same test at another time, is an entry of its own
-      Then the lab-results view holds these entries:
+      Then the lab-result entries include these:
         | members        |
         | KHF-LAB-K-0610 |
 
@@ -161,7 +161,7 @@ Feature: Priya Natarajan's pod
 
     Example: the matcher keeps the second Claritin apart from the first, since neither states a start
       When the pod is read as it stood after "M8"
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members                              |
         | APP-MED-LORATADINE, FFC-MED-CLARITIN |
         | FFC-MED-CLARITIN-2                   |
@@ -178,7 +178,7 @@ Feature: Priya Natarajan's pod
     day, and the matcher joins it to FFC-MED-FLUTICASONE-1 by the same product code (M15, M16).
 
     Example: fluticasone, completed in the second download, is a new record joined to the first in one entry, which it leads and shows stopped
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members                                      |
         | FFC-MED-FLUTICASONE-1, FFC-MED-FLUTICASONE-2 |
       And the entry of FFC-MED-FLUTICASONE-2 shows:
@@ -231,7 +231,7 @@ Feature: Priya Natarajan's pod
       Then the matcher has no judgment holding APP-MED-LORATADINE
 
     Example: her two Sames join her loratadine and both of Fernhill's Claritin records in one entry
-      Then the medications view holds these entries:
+      Then the medication entries include these:
         | members                                                  |
         | APP-MED-LORATADINE, FFC-MED-CLARITIN, FFC-MED-CLARITIN-2 |
 

@@ -189,7 +189,7 @@ Feature: Opening a pod
         | CVX vaccine group table version 1 |
         | CDC CVX vaccine groups version 1  |
         | CDC CVX vaccine groups version 1  |
-      And the immunizations view holds these entries:
+      And the immunization entries include these:
         | members                                                                   |
         | immunization CVX 141 "Fluarix", immunization CVX 150 "FluLaval"           |
         | immunization CVX 141 "Fluad", immunization CVX 161 "Fluzone Quadrivalent" |
