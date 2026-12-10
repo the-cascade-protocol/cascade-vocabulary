@@ -1222,7 +1222,7 @@ Feature: The matcher's procedure
     keep them apart; a correction keeps its specimen's time, so it joins. The value is not compared: the review
     leaves out a finding of R16 or R17 of two results R18 joins when the current version of one says it was corrected or
     amended (cascade:workflowStatus), and lists it otherwise, since two channels of one organization disagreeing is for
-    a person to see; it never counts R18 as a kind of sameness of its own. An agent that is no organization record, as
+    a person to see. An agent that is no organization record, as
     the author an Apple Health export names, names no organization, and a record whose documents name no organization,
     as a pull from a server does, is joined by no identifier: which organization a record from a server serving many
     belongs to is open, so neither a server judged the same nor two
