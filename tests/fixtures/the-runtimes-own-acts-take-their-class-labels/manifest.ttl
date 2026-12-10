@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "the runtime's own acts take their class labels" ;
-  rdfs:comment "The matcher rechecks the pod; an app connects to a server, which writes a revision of the server's record; another writer imports, and a sync brings that import, with a matcher run on what the sync brought at the same instant; a rule list version migration writes a release retraction of a matcher judgment's assertion, and another writer's migration on the same release writes it again a day later." ;
+  rdfs:comment "The matcher rechecks the pod; an app connects to a server, which writes a revision of the server's record; another writer imports, and a sync brings that import, with a matcher run on what the sync brought at the same instant; a rule list version migration writes a release retraction of a matcher judgment's assertion, and another writer's migration on the same release writes it again a day later; each migration's file says the retraction was informed by it." ;
   mf:entries (
     <#the-activity>
   ) .
 
 <#the-activity> a mf:QueryEvaluationTest ;
   mf:name "the-activity" ;
-  rdfs:comment "The connect, the import, the sync and the migration are each a row of their kind, said by no one, and each matcher run is said by the Cascade matcher. The recheck names no cause and the run after the sync names the sync; the sync names none. The connect counts the server's record. The release retraction, which has no time and no one associated, is a retraction from when the earlier migration that used its release started, said by the release, caused by that migration and counting the assertion it took back (N15); the matcher's judgment, which has no time, has no row." ;
+  rdfs:comment "The connect, the import, the sync and the migration are each a row of their kind, said by no one, and each matcher run is said by the Cascade matcher. The recheck names no cause and the run after the sync names the sync; the sync names none. The connect counts the server's record. The release retraction, which has no time and no one associated, is a retraction from when the earlier migration it was informed by started, said by the release, named by its series' label and its version, caused by that migration and counting the assertion it took back (N15); the matcher's judgment, which has no time, has no row." ;
   mf:action [ qt:query <../../../queries/reads/activity.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <activity.tsv> .

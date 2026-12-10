@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "withdrawn-by-two-releases-or-lapsed-after-one" ;
+  rdfs:comment "A rule list of four versions, each revising the one before: version 2 declares the same code rule and the same mapped code rule wrong; version 3 runs both with fixed queries; version 4 declares the same mapped code rule wrong again and runs the same code rule with another query. A same code matcher judgment asserted under version 1, retracted by version 2, and asserted again under version 3; a same mapped code matcher judgment asserted under version 1, retracted by version 2, and asserted under version 3, retracted by version 4." ;
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists both pairs as no longer joined (M19, N15). The same code matcher judgment has lapsed: its assertion under version 3, which no retraction invalidates, is of a query version 4 does not run, so a release did not withdraw it and it names no release, though version 2 retracted its other assertion. Version 2 and version 4 each retracted an assertion of the same mapped code matcher judgment, so it names the least of them, version 2." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

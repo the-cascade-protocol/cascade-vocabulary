@@ -542,8 +542,8 @@ Feature: The matcher's procedure
         | same code     | allergy RxNorm 2670 from codeine-1, allergy RxNorm 2670 from codeine-2, allergy RxNorm 2670 "Codeine phosphate" |
 
   Rule: M7. A recheck re-runs the rule of each matcher Same that used a reference version the tables revise and whose current version does not join its members, or whose rule now runs another query, or whose star a Different has split
-    A matcher's Same lapses when its rule, run again, no longer gives it: the tables changed, or the rule list now runs
-    the rule with another query. The rule was not wrong, as it is when a release withdraws a judgment (N15); the review
+    A matcher's Same lapses when the pod's current tables and rules no longer give it: the tables changed, or the rule
+    list now runs the rule with another query, or no longer runs the rule. The rule was not wrong, as it is when a release withdraws a judgment (N15); the review
     lists the pair, now in two entries, for a person to decide (M19).
 
     A Same's rule runs another query when the current rule list's row for it carries a cascade:queryHash

@@ -1,0 +1,5 @@
+?kind	?about	?named	?release
+"no-longer-joined"	<urn:x:lapsedAfterRelease>	<urn:x:c1>	
+"no-longer-joined"	<urn:x:lapsedAfterRelease>	<urn:x:c2>	
+"no-longer-joined"	<urn:x:withdrawnTwice>	<urn:x:c3>	<urn:x:rules2>
+"no-longer-joined"	<urn:x:withdrawnTwice>	<urn:x:c4>	<urn:x:rules2>
