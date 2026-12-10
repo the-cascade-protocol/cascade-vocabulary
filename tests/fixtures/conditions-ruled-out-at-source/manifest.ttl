@@ -1,3 +1,4 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
 @prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
 @prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
 @prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
@@ -8,6 +9,8 @@
   rdfs:comment "Conditions whose source marks them refuted: a pulmonary embolism resolved and refuted on one day, a negated observation that states no clinical status, a thrombosis active and refuted, a chest pain whose later record rules out what the earlier one confirmed, a cough whose later record confirms what the earlier one ruled out; and a confirmed hypertension and an appendicitis entered in error." ;
   mf:entries (
     <#the-entry-list>
+    <#the-refuted-list>
+    <#the-active-list>
   ) .
 
 <#the-entry-list> a mf:QueryEvaluationTest ;
@@ -16,3 +19,20 @@
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry-list.tsv> .
+
+<#the-refuted-list> a mf:QueryEvaluationTest ;
+  mf:name "the-refuted-list" ;
+  rdfs:comment "GET /entries?status=refuted, ?wanted bound to \"refuted\", lists only the entries whose status reads refuted: the embolism, the negated observation, the thrombosis and the chest pain." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:binding [ ctm:variable "wanted" ; ctm:value "refuted" ] ] ;
+  mf:result <the-refuted-list.tsv> .
+
+<#the-active-list> a mf:QueryEvaluationTest ;
+  mf:name "the-active-list" ;
+  rdfs:comment "GET /entries?kind=&status=active, ?kind bound to cascade:ProblemOrDiagnosis and ?wanted to \"active\", lists the hypertension and the cough; the thrombosis, which states active, reads refuted and is left out." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:binding [ ctm:variable "kind" ; ctm:value cascade:ProblemOrDiagnosis ] ,
+                          [ ctm:variable "wanted" ; ctm:value "active" ] ] ;
+  mf:result <the-active-list.tsv> .

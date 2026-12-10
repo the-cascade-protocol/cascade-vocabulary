@@ -11,7 +11,8 @@
 # named "the patient" when it is the subject, else by the text of its label, else by the text of the name its current
 # version gives (a hospital's organization record).
 #
-# How many records it touched: the records an act revised; the records a judgment or note names; the things a
+# How many records it touched: the records an act revised; every member or target a judgment or note names, whatever it
+# is (a ClockDiscounted counts its act, a source-went-back acknowledgement its record and documents); the things a
 # retraction took back. A matcher run's cause is the act whose records it took (prov:wasInformedBy); one at an open or
 # a recheck has none. An import's adapter is its plan's label. A matcher's judgment carries no time and has no row.
 #
