@@ -2,7 +2,7 @@
 # marks refuted: by its verification status, or, for an immunization, a lab result, a procedure, a variant, a variant
 # interpretation, a report, a note or document or a medication dispense, which state entered in error as their status, by
 # its workflow status, and a note or document also by the status of its content. A condition it marks refuted is an
-# entry, ruled out. The table is the one place that lists those statuses, each with the reason it gives.
+# entry that reads refuted. The table is the one place that lists those statuses, each with the reason it gives.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 

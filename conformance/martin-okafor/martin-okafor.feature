@@ -49,7 +49,7 @@ Feature: Martin Okafor's pod
   Rule: M2. One report's classification differs from ClinVar's and another's agrees
     HG-I1, the 2022 report's, says uncertain significance; SC-I2, the 2024 report's, says likely pathogenic. Neither
     overwrites the other: each is an entry of its own, pointing to the one variant entry. Whether each agrees with
-    ClinVar's row is not in a view; the vocabulary's tables/agreement.rq fixture and the runtime's tests hold it.
+    ClinVar's row is in no entry; the vocabulary's tables/agreement.rq fixture and the runtime's tests hold it.
 
     Example: the two reports' differing classifications are each an entry of their own, and both are about the one variant of M1
       Then the variant-interpretation entries include these:
@@ -101,7 +101,7 @@ Feature: Martin Okafor's pod
         | HG-V2, SC-V2 |
 
   Rule: Nothing else is joined
-    His conditions, medications and colonoscopy are entries of their own views, and no judgment joins any of them to a
+    His conditions, medications and colonoscopy are entries of their own, and no judgment joins any of them to a
     variant. The matcher writes the descriptions of the series it used, with the first judgment that used them (M8 of
     the matcher's rules), and none when it judged nothing.
 
@@ -114,5 +114,5 @@ Feature: Martin Okafor's pod
   Rule: He claims two profiles as his
     J1 and J2 each claim the profile one report names for him: HG-PAT and SC-PAT.
 
-    No example: each example above that reads a view reads records in it, which these claims put there, and Alex's P8
+    No example: each example above that reads entries reads records these claims put in them, and Alex's P8
     shows the profiles a person claims joined in one patient entry.

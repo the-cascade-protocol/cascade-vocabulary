@@ -263,7 +263,7 @@ Feature: Priya Natarajan's pod
   Rule: She claims three profiles as hers
     J1 to J3 each claim the profile one source names for her: KHF-PAT, KHC-PAT and FFC-PAT.
 
-    No example: each example above that reads a view reads records these claims put there, and Alex's P8 shows the
+    No example: each example above that reads entries reads records these claims put in them, and Alex's P8 shows the
     profiles a person claims joined in one patient entry.
 
   Rule: The tables an app holds name her potassium and class her lisinopril

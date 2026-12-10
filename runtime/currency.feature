@@ -150,7 +150,7 @@ Feature: Currency
     pod both ways after each step, and opening a pod again: a build read back answers as a build whole does, and a
     change to anything it read builds it again.
 
-  Rule: C9. A condition its source refutes is an entry, ruled out, and an allergy so marked is still left out
+  Rule: C9. A condition its source refutes is an entry that reads refuted, and an allergy so marked is still left out
     cascade-vocabulary#333; a person's ruling on #287, 2026-11-02. A condition whose current version has the verification
     status refuted is not left out (queries/derivations/excluded-at-source.rq): it is joined to the records it is the
     same as and makes an entry. One entered in error is still left out, and so is an allergy refuted. The entry takes its
@@ -158,7 +158,7 @@ Feature: Currency
     taken (queries/derivations/status-sources.rq), and a verification status refuted states a status by
     itself, so a record that states no clinical status can be that member. The entry shows its verification status and
     each member's own beside its clinical status, so the status of a member the entry did not take is still shown, and it
-    reads as "ruled out" whatever its clinical status, never as resolved, and never as active.
+    reads "refuted", its verification status as written, whatever its clinical status: never resolved, never active.
 
     No example here shows this rule: no scripted input holds a refuted condition. The fixtures
     tests/fixtures/conditions-ruled-out-at-source and left-out-at-source show it.

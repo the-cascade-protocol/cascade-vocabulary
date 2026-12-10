@@ -344,7 +344,7 @@ Feature: Naming
         | withdrawn                                       | withdrawnBy | folder                  | stillThere |
         | <urn:uuid:0b664034-d65f-4afe-bfba-06def43af1a6> | Ben         | "judgments/retractions" | true       |
 
-    Example: a person's retraction of a record leaves it in its view, and says who withdrew it
+    Example: a person's retraction of a record leaves it in its entry, and says who withdrew it
       Given a new pod for Ben on 2026-02-01 at 08:00
       And Ben enters "entry" on 2026-02-01 at 08:30
       When Ben files the judgment "withdraw-the-peanut-allergy" on 2026-02-05 at 09:00

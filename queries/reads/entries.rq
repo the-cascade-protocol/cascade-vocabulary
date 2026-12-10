@@ -5,7 +5,8 @@
 # (cascade:displayName, queries/derivations/records.rq). Its status is the one stated by the member status-sources.rq
 # picks: a verification status of refuted rules the record out and reads "refuted"; a medication's or a dispense's
 # status is its entry's cascade:statusLifecycle, the class rules L1 and L2 give (medication-lifecycles.rq,
-# medication-dispense-lifecycles.rq), as a word; any other kind's is its clinical, workflow or content status as written.
+# medication-dispense-lifecycles.rq), as a word; any other kind's is its clinical or workflow status as written. A note's
+# content status (preliminary, final, amended) is a field of its version, never an entry's status.
 # Its date is the cascade:displayDate of the member queries/derivations/date-sources.rq picks among those that state one,
 # ranked as C7 ranks the members an entry takes its dates from; an allergy, which has no display date, takes its onset
 # date from the member picked the same way.
@@ -27,13 +28,12 @@ WHERE {
     OPTIONAL { ?stating cascade:verificationStatus ?verification }
     OPTIONAL { ?stating cascade:clinicalStatus ?clinical }
     OPTIONAL { ?stating cascade:workflowStatus ?workflow }
-    OPTIONAL { ?stating cascade:noteOrDocumentContentStatus ?content }
   }
   OPTIONAL { ?entry cascade:statusLifecycle ?class }
   # cascade:MedicationEnteredInError reads "entered-in-error", cascade:MedicationDispenseInProgress "in-progress".
   BIND (LCASE(REPLACE(REPLACE(STRAFTER(STR(?class), "#Medication"), "^Dispense", ""), "([a-z])([A-Z])", "$1-$2"))
         AS ?classWord)
-  BIND (IF(COALESCE(?verification = "refuted", false), "refuted", COALESCE(?classWord, ?clinical, ?workflow, ?content))
+  BIND (IF(COALESCE(?verification = "refuted", false), "refuted", COALESCE(?classWord, ?clinical, ?workflow))
         AS ?status)
   OPTIONAL { ?entry cascade:topCriticality ?criticality }
   OPTIONAL { ?entry cascade:dateFrom/pav:hasCurrentVersion/cascade:displayDate ?displayed }

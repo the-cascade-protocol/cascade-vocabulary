@@ -1,0 +1,93 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
+
+# x and z: asserted under version 1 alone, whose query version 2 changed, and named by the finding
+
+:sameX a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :x1 , :x2 ;
+    prov:wasDerivedFrom :x1Version , :x2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameXUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameX ; cascade:assertedUnderRuleListVersion :rules1 .
+
+:sameZ a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :z1 , :z2 , :z3 ;
+    prov:wasDerivedFrom :z1Version , :z2Version , :z3Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameZUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameZ ; cascade:assertedUnderRuleListVersion :rules1 .
+
+# k: asserted again under version 2
+
+:sameK a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :k1 , :k2 ;
+    prov:wasDerivedFrom :k1Version , :k2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameKUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameK ; cascade:assertedUnderRuleListVersion :rules1 .
+:sameKUnderrules2 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameK ; cascade:assertedUnderRuleListVersion :rules2 .
+
+# l: asserted under version 1 alone and named by no finding
+
+:sameL a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :l1 , :l2 ;
+    prov:wasDerivedFrom :l1Version , :l2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameLUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameL ; cascade:assertedUnderRuleListVersion :rules1 .
+
+:finding a cascade:FindingForReview ; oa:hasBody cascade:MatcherJudgmentsNoLongerReached ; oa:motivatedBy oa:classifying ; cascade:noLongerReachedUnderRuleListVersion :rules2 ;
+    oa:hasTarget :sameX , :sameZ .
+
+# d: a lapsed pair a person judged different
+
+:sameD a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :d1 , :d2 ;
+    prov:wasDerivedFrom :d1Version , :d2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameDUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameD ; cascade:assertedUnderRuleListVersion :rules1 .
+
+:differentD a cascade:Judgment ; cascade:verdict cascade:Different ; prov:hadMember :d1 , :d2 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+# i: two lapsed Sames of one pair
+
+:sameI1 a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :i1 , :i2 ;
+    prov:wasDerivedFrom :i1Version , :i2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameI1Underrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameI1 ; cascade:assertedUnderRuleListVersion :rules1 .
+
+:sameI2 a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :i1 , :i2 ;
+    prov:wasDerivedFrom :i1Version , :i2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameI2Underrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameI2 ; cascade:assertedUnderRuleListVersion :rules1 .
+
+# p and q: two lapsed pairs one acknowledgement names at once
+
+:sameP a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :p1 , :p2 ;
+    prov:wasDerivedFrom :p1Version , :p2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:samePUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameP ; cascade:assertedUnderRuleListVersion :rules1 .
+
+:sameQ a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :q1 , :q2 ;
+    prov:wasDerivedFrom :q1Version , :q2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameQUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameQ ; cascade:assertedUnderRuleListVersion :rules1 .
+
+:acknowledgedPAndQ a cascade:Judgment ; cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember :p1 , :p2 , :q1 , :q2 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+# m: a lapsed pair of m1 and m3, and two acknowledgements, of m1 with m2 and of m3 with m4
+
+:sameM a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :m1 , :m3 ;
+    prov:wasDerivedFrom :m1Version , :m3Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameMUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameM ; cascade:assertedUnderRuleListVersion :rules1 .
+
+:acknowledgedM1AndM2 a cascade:Judgment ; cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember :m1 , :m2 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:acknowledgedM3AndM4 a cascade:Judgment ; cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember :m3 , :m4 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+# a: a lapsed pair a person acknowledged
+
+:sameA a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :a1 , :a2 ;
+    prov:wasDerivedFrom :a1Version , :a2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameAUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameA ; cascade:assertedUnderRuleListVersion :rules1 .
+
+:acknowledgedA a cascade:Judgment ; cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember :a1 , :a2 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

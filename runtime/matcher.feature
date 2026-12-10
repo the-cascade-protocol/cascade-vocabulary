@@ -145,7 +145,7 @@ Feature: The matcher's procedure
   Rule: M2a. A person's NotAbout over a patient profile hides its records from the subject until an act names it
     While a person's cascade:NotAbout over a profile counts for the subject, no record naming the profile is the
     subject's (queries/derivations/subjects.rq), whatever About counts: the matcher takes none of them (M2), and each is in
-    no view, hidden, never deleted. It outranks a machine's About and its own maker's earlier About, and each record is
+    no entry, left out, never deleted. It outranks a machine's About and its own maker's earlier About, and each record is
     left out because its profile has a counting NotAbout. An About by a person that it does not outrank, filed by its own
     maker after it or by another person at any time, stands against it: the records stay hidden, left out because the
     profile has a counting NotAbout and a person's About that stands against it, and
@@ -1063,7 +1063,7 @@ Feature: The matcher's procedure
         | kind | under | justification | members |
 
   Rule: M19. A person answers a finding of matcher judgments no longer reached over the records of its pairs, never by naming the finding
-    The review lists each pair of records of a matcher judgment that no longer counts and that are now in two entries
+    The review lists each pair of records of a matcher judgment that has lapsed and that are now in two entries
     and not judged different, as a line that needs `no-longer-joined`, with the matcher judgment of least IRI that names
     it, whether or not a finding names it (O1). The finding
     is named by its triples and a matcher judgment by the versions it used, so a field rename or a rebuild works both
