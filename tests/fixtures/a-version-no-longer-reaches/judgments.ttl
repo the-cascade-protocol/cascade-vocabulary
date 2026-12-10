@@ -91,3 +91,13 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 :acknowledgedA a cascade:Judgment ; cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember :a1 , :a2 ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+# j: a lapsed pair a person's Same still joins in one entry
+
+:sameJ a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ; prov:hadMember :j1 , :j2 ;
+    prov:wasDerivedFrom :j1Version , :j2Version ; cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sameJUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameJ ; cascade:assertedUnderRuleListVersion :rules1 .
+
+:personSameJ a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :j1 , :j2 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
