@@ -12,7 +12,7 @@ Feature: Tamsin Vale's pod
   set of steps at which it can fail for its own reason. A record, a
   profile and a person's judgment are named by the handle expected/handles.json gives it: CN is Cascade North's FHIR,
   MED a medication and A1C a result, numbered in the order it was taken. J1 claims the profile both pulls name for
-  her, CN-PAT, so her records are in the views.
+  her, CN-PAT, so her records are in her entries.
 
   Background: Tamsin's story
     Given a new pod for Tamsin on 2024-02-01 at 09:00 (E1)

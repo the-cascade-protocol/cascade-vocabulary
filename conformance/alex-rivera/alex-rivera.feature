@@ -101,7 +101,7 @@ Feature: Alex Rivera's pod
         | criticality-disagrees | H1-ALG-SULFA, H2O-ALG-SULFA |
 
   Rule: P5. A record missing from a later export
-    H1-ALG-LATEX is absent from x-e15: nothing is written, and latex stays in the view with its second version.
+    H1-ALG-LATEX is absent from x-e15: nothing is written, and latex stays an entry of its own with its second version.
 
     Example: latex, missing from the last export, has nothing written for it and is still an entry of its own
       Then no file that "E15" or "M8" wrote names H1-ALG-LATEX
@@ -110,7 +110,7 @@ Feature: Alex Rivera's pod
         | H1-ALG-LATEX |
 
   Rule: P6. Entered in error at the source
-    H1-ALG-CODEINE's second version, E6: left out of every view, and still in the pod.
+    H1-ALG-CODEINE's second version, E6, leaves it in no entry; it is still in the pod.
 
     Example: codeine, which Meridian later marks entered in error, is in no entry, and both its versions are still in the pod
       Then these records are in no entry, for these reasons:
@@ -132,7 +132,7 @@ Feature: Alex Rivera's pod
 
   Rule: P8. Several patient profiles of one person, each made the subject's by an About
     H1-PAT (J1, E2), H2O-PAT (J2, E4) and H2F-PAT (J12, E12): every record naming any of them is Alex's, and the patient
-    view has one entry whose members are the profiles, and no name or birth date, since no profile has content.
+    profiles are the members of one patient entry, with no name or birth date, since no profile has content.
 
     Example: the three patient profiles Alex claims are one patient entry
       When the pod is read as it stood after "J24"
@@ -330,10 +330,10 @@ Feature: Alex Rivera's pod
 
   Rule: P24. The wrong patient: a family member's records imported as Alex's
     Sam's proxy account is in x-e10; J22 (E10) claims his profile, and J23 retracts J22 (E14). From E10 to E13 H1P-PAT
-    is a member of the patient view and Sam's allergy and two conditions are in Alex's views; from E14 none is in any
-    view, under both lenses; nothing is changed or deleted, and no judgment names the import E10 wrote.
+    is a member of the patient entry and Sam's allergy and two conditions are entries of Alex's; from E14 none is in any
+    entry, under both lenses; nothing is changed or deleted, and no judgment names the import E10 wrote.
 
-    Example: Alex's claim of her son's profile puts it in her patient entry and each of his records in her views
+    Example: Alex's claim of her son's profile puts it in her patient entry and each of his records in her entries
       When the pod is read as it stood after "J22"
       Then the patient-profile entries include these:
         | members                  |
@@ -346,7 +346,7 @@ Feature: Alex Rivera's pod
         | H1P-CON-ECZEMA |
         | H1P-CON-OTITIS |
 
-    Example: once Alex takes the claim back, none of her son's records is in any view
+    Example: once Alex takes the claim back, none of her son's records is in any entry
       When the pod is read as it stood after "J24"
       Then H1P-PAT, H1P-ALG-AMOX, H1P-CON-ECZEMA and H1P-CON-OTITIS are in no entry
 
@@ -375,10 +375,10 @@ Feature: Alex Rivera's pod
       Then it answers nothing
 
   Rule: P25. A record the patient says is wrong, which the source never corrects
-    H1-PROC-ECHO (E6) is judged Erroneous by J24 (E14), and x-e15 carries it unchanged (E15): out of every view from
+    H1-PROC-ECHO (E6) is judged Erroneous by J24 (E14), and x-e15 carries it unchanged (E15): in no entry from
     E14, under both lenses; still in the pod; x-e15 writes nothing for it.
 
-    Example: Alex's judgment that the echocardiogram never happened takes it out of every view, and it is still in the pod
+    Example: Alex's judgment that the echocardiogram never happened takes it out of every entry, and it is still in the pod
       When the pod is read as it stood after "J24"
       Then these records are in no entry, for these reasons:
         | record       | reason           | because |
