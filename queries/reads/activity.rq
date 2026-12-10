@@ -2,8 +2,9 @@
 # from when it started, a row for each of those classes it has; each judgment, note and question from when it was
 # generated, if someone said it (prov:wasAttributedTo); and each retraction, an act that took something back
 # (prov:invalidated), from when it started, if someone is associated with it. A release's retraction carries no time
-# and no one (N15): it is listed from when the earliest migration that used its release started, the one of least IRI
-# at one instant, said by the release and caused by that migration.
+# and no one (N15): it is listed from when the earliest migration it was informed by (prov:wasInformedBy, which the
+# migration's own file states) started, the one of least IRI at one instant, said by the release and caused by that
+# migration.
 #
 # Who said it: an import is said by whoever each document it used is attributed to; a matcher run by
 # cascade:CascadeMatcher; a judgment, note or question by whom it is attributed to; a retraction by whom it is
@@ -11,12 +12,14 @@
 # (cascade:EntererRole), of the act itself or of the act that generated the judgment or note; a matcher run, which
 # the matcher writes, has none. An act is a model's proposal when an association of it, or of the act that generated
 # it, is in cascade:ModelProposerRole. Each agent is named "the patient" when it is the subject, else by the text of
-# its label, else by the text of the name its current version gives (a hospital's organization record).
+# its label, else by the text of the name its current version gives (a hospital's organization record), else, a
+# version of a reference series such as a release, by its series' label and its pav:version ("Matcher rules 0b").
 #
 # How many records it touched: the records an act revised; every member or target a judgment or note names, whatever it
 # is (a ClockDiscounted counts its act, a source-went-back acknowledgement its record and documents); the things a
 # retraction took back. A matcher run's cause is the act whose records it took (prov:wasInformedBy); one at an open or
-# a recheck has none; a release's retraction's is its migration. An import's adapter is its plan's label. A matcher's judgment carries no time and has no row.
+# a recheck has none; a release's retraction's is the migration it is listed from. An import's adapter is its plan's
+# label. A matcher's judgment carries no time and has no row.
 #
 # The runtime's call is GET /activity. The rows are oldest first, an act with no cause before one with a cause at the
 # same instant (an unbound ?cause orders first), then by the act.
@@ -75,10 +78,11 @@ WHERE {
   }
   UNION
   {
-    ?act a prov:Activity ; prov:invalidated [] ; prov:used ?saidBy .
-    ?cause a cascade:RuleListVersionMigration ; prov:used ?saidBy ; prov:startedAtTime ?started .
+    ?act a prov:Activity ; prov:invalidated [] ; prov:used ?saidBy ; prov:wasInformedBy ?cause .
+    ?cause a cascade:RuleListVersionMigration ; prov:startedAtTime ?started .
     FILTER NOT EXISTS {
-      ?earlier a cascade:RuleListVersionMigration ; prov:used ?saidBy ; prov:startedAtTime ?earlierStarted .
+      ?act prov:wasInformedBy ?earlier .
+      ?earlier a cascade:RuleListVersionMigration ; prov:startedAtTime ?earlierStarted .
       FILTER (?earlierStarted < ?started || (?earlierStarted = ?started && STR(?earlier) < STR(?cause)))
     }
     BIND ("retraction" AS ?kind)
@@ -92,7 +96,9 @@ WHERE {
   OPTIONAL { ?said a ?saidClass FILTER (?saidClass = cascade:Subject) BIND ("the patient" AS ?saidPatient) }
   OPTIONAL { ?said rdfs:label ?saidLabel }
   OPTIONAL { ?said pav:hasCurrentVersion/foaf:name ?saidNamed }
-  BIND (COALESCE(?saidPatient, STR(?saidLabel), STR(?saidNamed)) AS ?saidByName)
+  OPTIONAL { ?said prov:specializationOf/rdfs:label ?seriesLabel ; pav:version ?saidVersion }
+  BIND (CONCAT(STR(?seriesLabel), " ", STR(?saidVersion)) AS ?saidVersionName)
+  BIND (COALESCE(?saidPatient, STR(?saidLabel), STR(?saidNamed), ?saidVersionName) AS ?saidByName)
   OPTIONAL { ?wrote a ?wroteClass FILTER (?wroteClass = cascade:Subject) BIND ("the patient" AS ?wrotePatient) }
   OPTIONAL { ?wrote rdfs:label ?wroteLabel }
   OPTIONAL { ?wrote pav:hasCurrentVersion/foaf:name ?wroteNamed }

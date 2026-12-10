@@ -1,6 +1,8 @@
 @prefix : <urn:x:> .
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :recheck a prov:Activity , cascade:MatcherRun ; prov:startedAtTime "2026-03-01T08:00:00Z"^^xsd:dateTime .
@@ -24,6 +26,10 @@
 :laterMigration a prov:Activity , cascade:RuleListVersionMigration ; prov:used :ruleListVersion ;
     prov:startedAtTime "2026-03-05T06:00:00Z"^^xsd:dateTime .
 :releaseRetraction a prov:Activity ; prov:invalidated :assertion ; prov:used :ruleListVersion .
+# each migration's own file says the retraction was informed by it
+:releaseRetraction prov:wasInformedBy :migration , :laterMigration .
+:ruleList a cascade:ReferenceSeries ; rdfs:label "Matcher rules" .
+:ruleListVersion prov:specializationOf :ruleList ; pav:version "0b" .
 
 :machineSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :a , :b ;
     prov:wasAttributedTo cascade:CascadeMatcher .

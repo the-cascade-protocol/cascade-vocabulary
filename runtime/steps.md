@@ -383,7 +383,9 @@ filed (M18), or a release's retraction or, in its migration's own file, the migr
 |---|---|---|---|
 
 The retractions the step wrote are exactly these, each of an assertion of the matcher's judgment of that justification and
-those members, as the step before reads them; each holds only what N15 says, and `inputs` are
+those members, as the step before reads them; each holds only what N15 says: in its own file, that it is a prov:Activity
+that prov:invalidated the assertion and prov:used the release, and in the step's migration's file, that it
+prov:wasInformedBy that migration. `inputs` are
 cascade:ReleaseRetractionNamingRule, then the release it prov:used, the assertion it prov:invalidated and the matcher judgment's
 cascade:matcherRule.
 
