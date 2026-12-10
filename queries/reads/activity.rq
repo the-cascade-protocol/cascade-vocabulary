@@ -8,10 +8,10 @@
 # Who said it: an import is said by whoever each document it used is attributed to; a matcher run by
 # cascade:CascadeMatcher; a judgment, note or question by whom it is attributed to; a retraction by whom it is
 # associated with; any other act by its author (cascade:AuthorRole). Who wrote it down is its recorder
-# (cascade:EntererRole), of the act itself or of the act that generated the judgment or note. An act is a model's
-# proposal when an association of it, or of the act that generated it, is in cascade:ModelProposerRole. Each agent is
-# named "the patient" when it is the subject, else by the text of its label, else by the text of the name its current
-# version gives (a hospital's organization record).
+# (cascade:EntererRole), of the act itself or of the act that generated the judgment or note; a matcher run, which
+# the matcher writes, has none. An act is a model's proposal when an association of it, or of the act that generated
+# it, is in cascade:ModelProposerRole. Each agent is named "the patient" when it is the subject, else by the text of
+# its label, else by the text of the name its current version gives (a hospital's organization record).
 #
 # How many records it touched: the records an act revised; every member or target a judgment or note names, whatever it
 # is (a ClockDiscounted counts its act, a source-went-back acknowledgement its record and documents); the things a

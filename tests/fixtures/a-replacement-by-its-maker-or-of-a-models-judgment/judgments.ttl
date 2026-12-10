@@ -1,0 +1,32 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:ana a prov:Person .
+:model a prov:SoftwareAgent .
+
+:anasErroneous a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :r ; prov:wasDerivedFrom :januaryDocument ;
+    prov:wasAttributedTo :ana ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:anaReplacesHerOwn a cascade:Judgment ; cascade:verdict cascade:Different ; prov:hadMember :r , :s ; dct:replaces :anasErroneous ;
+    prov:wasAttributedTo :ana ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+:modelsErroneous a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :s ; prov:wasDerivedFrom :januaryDocument ;
+    prov:wasAttributedTo :model ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:anaReplacesTheModels a cascade:Judgment ; cascade:verdict cascade:Different ; prov:hadMember :r , :s ; dct:replaces :modelsErroneous ;
+    prov:wasAttributedTo :ana ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+:anasSecondErroneous a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :s ; prov:wasDerivedFrom :januaryDocument ;
+    prov:wasAttributedTo :ana ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ana ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:modelReplacesAnas a cascade:Judgment ; cascade:verdict cascade:Different ; prov:hadMember :r , :s ; dct:replaces :anasSecondErroneous ;
+    prov:wasAttributedTo :model ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .

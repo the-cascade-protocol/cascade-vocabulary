@@ -34,3 +34,11 @@
     cascade:basis cascade:OwnerStatement ;
     prov:wasAttributedTo :grandparent ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :grandparent ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-03T00:00:00Z"^^xsd:dateTime .
+
+:aboutUnnamed a cascade:Judgment ; cascade:verdict cascade:About ; prov:hadMember :namedByNoRecord ; cascade:subject :subject ;
+    cascade:basis cascade:OwnerStatement ;
+    prov:wasAttributedTo :parent ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :parent ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+:notAboutUnnamed a cascade:Judgment ; cascade:verdict cascade:NotAbout ; prov:hadMember :namedByNoRecord ; cascade:subject :subject ;
+    prov:wasAttributedTo :otherParent ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :otherParent ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime .

@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-replacement-by-its-maker-or-of-a-models-judgment" ;
+  rdfs:comment "Ana's Erroneous judgment, which she replaces herself; a model's Erroneous judgment, which Ana replaces; and Ana's second Erroneous judgment, which the model replaces." ;
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists Ana's second judgment, which a judgment of another maker replaces, with what it judged (N10); not the one Ana replaced herself, nor the model's, whose maker is no person." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

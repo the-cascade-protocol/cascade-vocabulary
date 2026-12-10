@@ -14,3 +14,5 @@
 <urn:cascade:entry:922f13abe8e05bb6b4c54337f19aea60e3f73f2f720fc710364462312ecde061>	<urn:x:seePharmacy>	"status: see pharmacy"	"unknown"		
 <urn:cascade:entry:e8e1303a59957717c2dca60e279036dd428c420347355b86d4c980cddeb7de28>	<urn:x:enteredInError>	"status: entered-in-error"	"entered-in-error"		
 <urn:cascade:entry:ee591d5675a9af9410e565ffd01f18ab09ddebe6b8b5d0f18e193253d1dc978c>	<urn:x:nullified>	"status: nullified"	"entered-in-error"		
+<urn:cascade:entry:9fbb8fe310e2670d63a9d4e8484c533bc647e5e7fcf5946214dab9c8d0da339d>	<urn:x:dispenseInProgress>	"dispense: in-progress"	"in-progress"		
+<urn:cascade:entry:3c3c207b215dc1f5bad9de904063e4ae3f219c45fa84241cf94456884d655add>	<urn:x:dispenseCompleted>	"dispense: completed"	"completed"		

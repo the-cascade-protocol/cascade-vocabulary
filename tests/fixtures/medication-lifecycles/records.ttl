@@ -95,3 +95,15 @@
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 
+
+:dispenseInProgress a cascade:MedicationDispense .
+:dispenseInProgressVersion prov:specializationOf :dispenseInProgress ; cascade:patient :subject ; cascade:drugName "dispense: in-progress" ;
+    cascade:workflowStatus "in-progress" .
+:dispenseInProgressRevision a cascade:Revision ; cascade:revisionOf :dispenseInProgress ; cascade:version :dispenseInProgressVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:dispenseCompleted a cascade:MedicationDispense .
+:dispenseCompletedVersion prov:specializationOf :dispenseCompleted ; cascade:patient :subject ; cascade:drugName "dispense: completed" ;
+    cascade:workflowStatus "completed" .
+:dispenseCompletedRevision a cascade:Revision ; cascade:revisionOf :dispenseCompleted ; cascade:version :dispenseCompletedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

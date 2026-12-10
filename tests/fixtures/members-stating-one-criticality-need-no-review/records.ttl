@@ -1,0 +1,16 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:hospitals a cascade:AllergyOrIntolerance .
+:hospitalsVersion prov:specializationOf :hospitals ; cascade:patient :subject ; cascade:allergenName "Peanut" ; cascade:allergyCriticality "high" .
+:hospitalsRevision a cascade:Revision ; cascade:revisionOf :hospitals ; cascade:version :hospitalsVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:clinics a cascade:AllergyOrIntolerance .
+:clinicsVersion prov:specializationOf :clinics ; cascade:patient :subject ; cascade:allergenName "Peanut" ; cascade:allergyCriticality "high" .
+:clinicsRevision a cascade:Revision ; cascade:revisionOf :clinics ; cascade:version :clinicsVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

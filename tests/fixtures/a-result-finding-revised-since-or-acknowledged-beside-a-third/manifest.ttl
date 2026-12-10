@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-result-finding-revised-since-or-acknowledged-beside-a-third" ;
+  rdfs:comment "Two sodiums of 139 and 141 at one instant with a finding of their values, which the person acknowledged naming them and a chloride; and two potassiums of 4.1 and 4.4 at one instant with a finding of their values, the second revised to 4.1 since." ;
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the sodiums' finding with both results: an acknowledgement that names a third result is not one naming the two alone (M21). Not the potassiums', the second no longer at the version the finding compared." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .
