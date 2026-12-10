@@ -6,6 +6,7 @@
 @prefix oa: <http://www.w3.org/ns/oa#> .
 @prefix pav: <http://purl.org/pav/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix sht: <http://www.w3.org/ns/shacl-test#> .
@@ -1313,3 +1314,102 @@
   mf:action [ sht:dataGraph <record-observation/text-without-a-kind.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .
+
+<#conversation-message/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#conversation-message/no-words> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/no-words.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ; sh:resultPath rdf:value ] ] .
+
+<#conversation-message/no-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/no-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ; sh:resultPath prov:generatedAtTime ] ] .
+
+<#conversation-message/no-conversation> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/no-conversation.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ; sh:resultPath dct:isPartOf ] ] .
+
+<#conversation-message/no-speaker> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/no-speaker.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ; sh:resultPath prov:wasAttributedTo ] ] .
+
+<#conversation-message/only-a-recorder> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/only-a-recorder.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ;
+                          sh:resultPath ( prov:wasGeneratedBy prov:qualifiedAssociation ) ] ] .
+
+<#conversation-message/two-kinds> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/two-kinds.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ; sh:resultPath cascade:messageKind ] ] .
+
+<#conversation-message/cites-a-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/cites-a-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ; sh:resultPath dct:references ] ] .
+
+<#conversation-message/no-position> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/no-position.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ; sh:resultPath cascade:positionInConversation ] ] .
+
+<#conversation-message/position-zero> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/position-zero.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ; sh:resultPath cascade:positionInConversation ] ] .
+
+<#conversation-message/position-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/position-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ; sh:resultPath cascade:positionInConversation ] ] .
+
+<#conversation-message/a-note-about-it> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/a-note-about-it.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#conversation-message/an-entry-session-made-from-it> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/an-entry-session-made-from-it.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#conversation-message/an-entry-session-that-used-something-else> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/an-entry-session-that-used-something-else.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:HandEntrySessionShape ; sh:resultPath prov:used ] ] .
+
+<#conversation-message/an-import-that-used-it> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/an-import-that-used-it.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentImportShape ; sh:resultPath prov:used ] ] .
+
+<#conversation-message/two-at-one-position> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/two-at-one-position.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConversationMessageShape ] ] .
+
+<#conversation-message/by-the-app> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/by-the-app.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#conversation-message/by-a-model-with-no-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/by-a-model-with-no-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AIModelShape ; sh:resultPath pav:version ] ] .
+
+<#conversation-message/by-a-model-in-a-persons-part> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/by-a-model-in-a-persons-part.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AIModelMessageShape ] ,
+                        [ sh:sourceShape cascade:AIModelShape ;
+                          sh:resultPath ( [ sh:inversePath prov:agent ] prov:hadRole ) ] ] .
+
+<#conversation-message/by-the-app-in-a-persons-part> a sht:Validate ;
+  mf:action [ sht:dataGraph <conversation-message/by-the-app-in-a-persons-part.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AIModelMessageShape ] ] .

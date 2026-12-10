@@ -30,9 +30,10 @@
 [] a cascade:Placement ; cascade:filedWith cascade:revisionOf ; cascade:subfolderPrefixLength 2 .
 
 [] a cascade:Placement ; solid:forClass prov:Activity ; solid:instanceContainer <provenance/activities/> ; cascade:subfolderPrefixLength 2 .
-[] a cascade:Placement ; solid:forClass prov:Activity ; cascade:forSubjectsOf prov:used ; solid:instanceContainer <provenance/imports/> ; cascade:subfolderPrefixLength 2 .
+[] a cascade:Placement ; solid:forClass cascade:DocumentImport ; solid:instanceContainer <provenance/imports/> ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:SyncFromAnotherWriter ; solid:instanceContainer <provenance/syncs/> ; cascade:subfolderPrefixLength 2 .
 cascade:SyncFromAnotherWriter rdfs:subClassOf prov:Activity .
+cascade:DocumentImport rdfs:subClassOf prov:Activity .
 [] a cascade:Placement ; solid:forClass prov:Entity ; solid:instanceContainer <provenance/documents/> ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; cascade:storesBytes true ; solid:instanceContainer <attachments/sha-256/> .
 [] a cascade:Placement ; solid:instanceContainer <archives/> ;
@@ -45,6 +46,8 @@ cascade:SyncFromAnotherWriter rdfs:subClassOf prov:Activity .
 [] a cascade:Placement ; solid:forClass cascade:ReferenceSeries ; solid:instanceContainer <references/> ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:FindingForReview ; solid:instanceContainer <findings/> ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass oa:Annotation ; cascade:forSubjectsOf oa:motivatedBy ; solid:instanceContainer <annotations/> ; cascade:subfolderPrefixLength 2 .
+[] a cascade:Placement ; solid:forClass cascade:ConversationMessage ; solid:instanceContainer <conversations/> ; cascade:subfolderPrefixLength 2 .
+cascade:ConversationMessage rdfs:subClassOf prov:Entity .
 
 [] a cascade:Placement ; solid:forClass foaf:PersonalProfileDocument ; solid:instance <profile/card.ttl> .
 [] a cascade:Placement ; solid:forClass pim:ConfigurationFile ; solid:instance <settings/preferences> .

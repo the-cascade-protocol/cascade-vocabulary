@@ -1325,7 +1325,7 @@ cascade:topCriticality a owl:DatatypeProperty ;
 
 cascade:Placement a owl:Class ;
     rdfs:label "placement"@en ;
-    rdfs:comment "One entry of a pod's layout: where a runtime files things. It names a file (solid:instance), a folder (solid:instanceContainer), or the property whose value's folder the thing goes in (cascade:filedWith). A thing is placed by cascade:filedWith first, then by an entry whose cascade:forSubjectsOf it states, then by its solid:forClass alone; a thing stating the properties of two such entries is placed by the one for prov:invalidated over the one for prov:used, so a retraction that used a release is filed with the retractions."@en .
+    rdfs:comment "One entry of a pod's layout: where a runtime files things. It names a file (solid:instance), a folder (solid:instanceContainer), or the property whose value's folder the thing goes in (cascade:filedWith). A thing is placed by cascade:filedWith first, then by an entry whose cascade:forSubjectsOf it states, then by its solid:forClass alone, so a retraction that used a release is filed with the retractions and an import, a cascade:DocumentImport, with the imports because it is one, never because it states prov:used."@en .
 
 cascade:subfolderPrefixLength a owl:DatatypeProperty ;
     rdfs:label "subfolder prefix length"@en ;
@@ -3448,3 +3448,63 @@ cascade:modelToolActKind a owl:ObjectProperty ;
     rdfs:label "model tool act kind"@en ;
     rdfs:comment "Of a tool a model is offered, the one kind of act in cascade:ModelToolActKinds it takes."@en ;
     rdfs:range skos:Concept .
+
+# A conversation with a model: its messages, what kind of exchange each is part of, and the records a message cited
+
+cascade:ConversationMessage a owl:Class ;
+    rdfs:label "conversation message"@en ;
+    rdfs:comment "One message of a conversation between a person and a model: what one speaker said at one time. One back-and-forth, a question and its answer, is two messages, and two messages in a row from one speaker are two messages. A statement, as a note is: its conversation (dct:isPartOf), who said it (prov:wasAttributedTo) and in what part (an association of the act that generated it), when (prov:generatedAtTime), and its words exactly as said (rdf:value). A person's message names them in cascade:PatientRole or cascade:RelatedPersonRole. A model's message names the model, a cascade:AIModel, in cascade:AuthorRole, by an IRI with its label and pav:version, and holds the words the person saw, never the model's tool calls. Words an app asks on its own, such as the first question of a conversation a button starts, are a message whose author is the app, a prov:SoftwareAgent that is no cascade:AIModel, in cascade:AuthorRole. It keeps the name its input gives it, so entering it again writes nothing new. Its order is each message's position (cascade:positionInConversation), a count from 1 that the app, or the runtime on its behalf, gives each message of the conversation when it keeps it; the time is kept too, and two messages may share one. A removed message leaves its tombstone in its place, so no position ever shifts. What was written because of a message names it: the act that wrote an entry, a judgment or a note states prov:used of each message it came from, which is provenance, not evidence. A note may be about a message. FHIR R5's Communication, the record of information conveyed from one sender at one point in time, whose sender, sent, payload and partOf a message's maker, time, words and conversation answer to."@en ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/communication.html> .
+
+dct:isPartOf a rdf:Property ;
+    rdfs:label "Is Part Of"@en ;
+    rdfs:comment "Of a cascade:ConversationMessage, the conversation it is a message of: an IRI its messages share."@en ;
+    rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
+    rdfs:subPropertyOf dct:relation ;
+    dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> .
+
+dct:references a rdf:Property ;
+    rdfs:label "References"@en ;
+    rdfs:comment "Of a cascade:ConversationMessage, a record or a note its words cite: the thing the speaker pointed at for what they said, named as every statement names what it is about, by its record and never by a revision, a version or an entry, which the pod derives or names again. It is what the words say they rest on, not what the speaker was given or read, and not evidence for a claim, which is a cascade:SupportsLink of its own."@en ;
+    rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
+    rdfs:subPropertyOf dct:relation ;
+    dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> .
+
+cascade:messageKind a owl:ObjectProperty ;
+    rdfs:label "message kind"@en ;
+    rdfs:comment "Of a cascade:ConversationMessage, the kind of exchange it is part of, a concept of cascade:ConversationMessageKinds: a question answered from the records, or a person telling something to be written down. A person's message and the message that answers it carry the same kind. None where the app does not tell them apart."@en ;
+    rdfs:domain cascade:ConversationMessage ;
+    rdfs:range skos:Concept .
+
+cascade:ConversationMessageKinds a skos:ConceptScheme ;
+    rdfs:label "conversation message kinds"@en ;
+    rdfs:comment "The kinds of exchange a cascade:ConversationMessage is part of, as its cascade:messageKind."@en .
+
+cascade:QuestionAboutTheRecords a skos:Concept ;
+    skos:inScheme cascade:ConversationMessageKinds ;
+    skos:prefLabel "question about the records"@en ;
+    skos:definition "A person asks about what the pod holds, and the answer is given from the records, citing each it rests on (dct:references). Web Annotation's motivation questioning, which is an annotation's, not a message's."@en ;
+    rdfs:seeAlso <https://www.w3.org/TR/annotation-vocab/#questioning> .
+
+cascade:TellingToBeWrittenDown a skos:Concept ;
+    skos:inScheme cascade:ConversationMessageKinds ;
+    skos:prefLabel "telling to be written down"@en ;
+    skos:definition "A person tells what happened, a concern or a question for a visit, and the model asks what it needs to write it down; what is written is each entry, judgment or note whose act prov:used the messages. Web Annotation's motivation describing, which is an annotation's, not a message's."@en ;
+    rdfs:seeAlso <https://www.w3.org/TR/annotation-vocab/#describing> .
+
+cascade:positionInConversation a owl:DatatypeProperty ;
+    rdfs:label "position in conversation"@en ;
+    rdfs:comment "Of a cascade:ConversationMessage, its place in its conversation: a count from 1, one more than the message before it, given by the app that keeps it, or by the runtime on its behalf, and never changed; one per message, and no two messages of one conversation share one. It means what schema.org's position means, the position of an item in a series or sequence of items."@en ;
+    rdfs:domain cascade:ConversationMessage ;
+    rdfs:range xsd:integer ;
+    rdfs:seeAlso <https://schema.org/position> .
+
+cascade:AIModel a owl:Class ;
+    rdfs:label "AI model"@en ;
+    rdfs:comment "A software agent that is an AI model, such as a large language model, as the author of what it says: one version of it, named by an IRI with its rdfs:label and its one pav:version, so a new version is a new IRI. What it authors is AI-generated. An app, or any other software that is not an AI model, is a plain prov:SoftwareAgent, so its words, such as a question it asks on its own, are never read as a model's. HL7 AI Transparency on FHIR's AI Device, a FHIR Device whose type is Artificial-Intelligence in AIdeviceTypeCS; an export labels what an AI model authored with that guide's AIAST."@en ;
+    rdfs:subClassOf prov:SoftwareAgent ;
+    rdfs:seeAlso <https://hl7.org/fhir/uv/aitransparency/en/StructureDefinition-AI-Device.html> ,
+                 <https://hl7.org/fhir/uv/aitransparency/en/CodeSystem-AIdeviceTypeCS.html> .

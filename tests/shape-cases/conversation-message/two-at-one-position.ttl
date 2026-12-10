@@ -1,0 +1,31 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:alex a prov:Person .
+:assistant a cascade:AIModel ; rdfs:label "AI assistant" ; pav:version "2026-11" .
+:recordVersion prov:specializationOf :record .
+
+:message a cascade:ConversationMessage ;
+    cascade:positionInConversation 1 ;
+    dct:isPartOf :conversation ;
+    rdf:value "Is that his asthma?" ;
+    cascade:messageKind cascade:QuestionAboutTheRecords ;
+    prov:generatedAtTime "2026-03-22T18:52:00Z"^^xsd:dateTime ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ] .
+
+:answer a cascade:ConversationMessage ;
+    cascade:positionInConversation 1 ;
+    dct:isPartOf :conversation ;
+    rdf:value "It could be. His records show asthma." ;
+    cascade:messageKind cascade:QuestionAboutTheRecords ;
+    dct:references :record ;
+    prov:generatedAtTime "2026-03-22T18:53:00Z"^^xsd:dateTime ;
+    prov:wasAttributedTo :assistant ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :assistant ; prov:hadRole cascade:AuthorRole ] ] .

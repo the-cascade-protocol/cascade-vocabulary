@@ -1,0 +1,35 @@
+# A conversation's messages (dct:isPartOf), in order. Its order is its messages' positions
+# (cascade:positionInConversation), a count from 1 the app, or the runtime on its behalf, gave each
+# message when it kept it,
+# never their times, which two messages may share. Each message gives its position and its time; who said it
+# (prov:wasAttributedTo), named "the patient" when it is the subject, else by the text of its label; the part they said
+# it in, from the association of the act that generated it whose agent they are; a model's or an app's version
+# (pav:version); the kind of exchange it is part of (cascade:messageKind), if the app gave one; its words; and each
+# record or note its words cite (dct:references), a row for each, or one row with none.
+#
+# The runtime's call is GET /conversations/{conversation}/messages. Bind ?conversation to ask of one conversation;
+# unbound, it answers for every conversation. The rows are by conversation, then by position, then by what a message
+# cites.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?conversation ?position ?message ?at ?saidBy ?saidByName ?role ?byAIModel ?version ?kind ?words ?cited
+WHERE {
+  ?message a cascade:ConversationMessage ; dct:isPartOf ?conversation ; cascade:positionInConversation ?position ;
+           prov:generatedAtTime ?at ; prov:wasAttributedTo ?saidBy ; rdf:value ?words .
+  OPTIONAL { ?message prov:wasGeneratedBy/prov:qualifiedAssociation ?association .
+             ?association prov:agent ?agent ; prov:hadRole ?role
+             FILTER (?agent = ?saidBy && ?role != cascade:EntererRole) }
+  OPTIONAL { ?saidBy a ?class FILTER (?class = cascade:Subject) BIND ("the patient" AS ?patient) }
+  OPTIONAL { ?saidBy rdfs:label ?label }
+  BIND (COALESCE(?patient, STR(?label)) AS ?saidByName)
+  BIND (EXISTS { ?saidBy a cascade:AIModel } AS ?byAIModel)
+  OPTIONAL { ?saidBy pav:version ?version }
+  OPTIONAL { ?message cascade:messageKind ?kind }
+  OPTIONAL { ?message dct:references ?cited }
+}
+ORDER BY ?conversation ?position ?cited

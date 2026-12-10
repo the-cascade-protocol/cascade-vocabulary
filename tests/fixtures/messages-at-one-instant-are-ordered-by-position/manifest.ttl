@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "messages at one instant are ordered by position" ;
+  rdfs:comment "The app asks what happened; Alex sends two messages in a row, kept at one second, the second named so that it sorts before the first." ;
+  mf:entries (
+    <#the-messages>
+  ) .
+
+<#the-messages> a mf:QueryEvaluationTest ;
+  mf:name "the-messages" ;
+  rdfs:comment "Alex's two messages are two messages, not one, and come back in the order of their positions, though they share a time and their names sort the other way." ;
+  mf:action [ qt:query <../../../queries/reads/messages.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-messages.tsv> .

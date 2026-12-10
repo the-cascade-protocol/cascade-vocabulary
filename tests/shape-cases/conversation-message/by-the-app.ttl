@@ -1,0 +1,18 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:app a prov:SoftwareAgent ; rdfs:label "the app" ; pav:version "1.4" .
+
+:message a cascade:ConversationMessage ;
+    cascade:positionInConversation 1 ;
+    dct:isPartOf :conversation ;
+    rdf:value "What happened?" ;
+    prov:generatedAtTime "2026-03-22T18:53:00Z"^^xsd:dateTime ;
+    prov:wasAttributedTo :app ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :app ; prov:hadRole cascade:AuthorRole ] ] .

@@ -1,0 +1,5 @@
+?thing	?kind	?message	?conversation	?position	?words
+<urn:x:decline>	"judgment"	<urn:x:m5>	<urn:x:wheezing>	"5"^^<http://www.w3.org/2001/XMLSchema#integer>	"I told Sam and he says it isn't asthma, he's just out of puff. Put that down."
+<urn:x:question>	"note"	<urn:x:m5>	<urn:x:wheezing>	"5"^^<http://www.w3.org/2001/XMLSchema#integer>	"I told Sam and he says it isn't asthma, he's just out of puff. Put that down."
+<urn:x:suggestion>	"record"	<urn:x:m2>	<urn:x:wheezing>	"2"^^<http://www.w3.org/2001/XMLSchema#integer>	"Would you like me to add exercise-induced asthma to Sam's record as my suggestion?"
+<urn:x:suggestion>	"record"	<urn:x:m3>	<urn:x:wheezing>	"3"^^<http://www.w3.org/2001/XMLSchema#integer>	"Yes, add it."

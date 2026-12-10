@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:alex a prov:Person .
+
+:session a prov:Activity , cascade:HandEntrySession ; prov:startedAtTime "2026-03-22T19:00:00Z"^^xsd:dateTime ;
+    prov:used :paperCard ;
+    prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] .

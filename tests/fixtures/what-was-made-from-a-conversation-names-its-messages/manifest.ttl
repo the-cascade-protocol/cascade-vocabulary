@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "what was made from a conversation names its messages" ;
+  rdfs:comment "Sam's conversation of six messages, as #678 tells it: the model's suggestion is entered from messages 2 and 3, and Sam's decline and Alex's question for the visit from message 5. An entry typed in by hand uses no message." ;
+  mf:entries (
+    <#made-from-messages>
+  ) .
+
+<#made-from-messages> a mf:QueryEvaluationTest ;
+  mf:name "made-from-messages" ;
+  rdfs:comment "The suggestion's record gives messages 2 and 3, the decline and the question each give message 5, and the record typed in by hand gives nothing." ;
+  mf:action [ qt:query <../../../queries/reads/made-from-messages.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <made-from-messages.tsv> .
