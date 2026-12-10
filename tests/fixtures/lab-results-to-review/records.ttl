@@ -1,5 +1,6 @@
 @prefix : <urn:x:> .
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -149,3 +150,25 @@
 <urn:x:withdrawnSecondVersion#value> cascade:decimalValue "9.8"^^xsd:decimal ; cascade:writtenValue "9.8" ; cascade:ucumUnit "mg/dL" .
 :withdrawnSecondRevision a cascade:Revision ; cascade:revisionOf :withdrawnSecond ; cascade:version <urn:x:withdrawnSecondVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:changedFirst a cascade:LaboratoryTestResult .
+<urn:x:changedFirstVersion> prov:specializationOf :changedFirst ; cascade:patient :subject ; cascade:testName "Magnesium" ;
+    cascade:testCode <http://loinc.org/rdf/19123-9> ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:changedFirstVersion#value> .
+<urn:x:changedFirstVersion#value> cascade:decimalValue "2.0"^^xsd:decimal ; cascade:writtenValue "2.0" ; cascade:ucumUnit "mg/dL" .
+:changedFirstRevision a cascade:Revision ; cascade:revisionOf :changedFirst ; cascade:version <urn:x:changedFirstVersion> ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:changedSecond a cascade:LaboratoryTestResult .
+<urn:x:changedSecondVersion> prov:specializationOf :changedSecond ; cascade:patient :subject ; cascade:testName "Magnesium" ;
+    cascade:testCode <http://loinc.org/rdf/19123-9> ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:changedSecondVersion#value> .
+<urn:x:changedSecondVersion#value> cascade:decimalValue "2.0"^^xsd:decimal ; cascade:writtenValue "2.0" ; cascade:ucumUnit "mg/dL" .
+:changedSecondRevision a cascade:Revision ; cascade:revisionOf :changedSecond ; cascade:version <urn:x:changedSecondVersion> ; pav:lastUpdateOn "2025-12-31T00:00:00Z"^^xsd:dateTime ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+<urn:x:changedSecondLaterVersion> prov:specializationOf :changedSecond ; cascade:patient :subject ; cascade:testName "Magnesium" ;
+    cascade:testCode <http://loinc.org/rdf/19123-9> ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:changedSecondLaterVersion#value> .
+<urn:x:changedSecondLaterVersion#value> cascade:decimalValue "2.0"^^xsd:decimal ; cascade:writtenValue "2.0" ; cascade:ucumUnit "mg/dL" .
+:changedSecondLaterRevision a cascade:Revision ; cascade:revisionOf :changedSecond ; cascade:version <urn:x:changedSecondLaterVersion> ; pav:lastUpdateOn "2026-01-04T00:00:00Z"^^xsd:dateTime ;
+    prov:generatedAtTime "2026-01-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-05T00:00:00Z"^^xsd:dateTime .

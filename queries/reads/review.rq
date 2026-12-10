@@ -125,18 +125,17 @@ WHERE {
       WHERE {
         ?about cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:hadMember ?member .
         ?member cascade:currentRevision ?revision ; pav:hasCurrentVersion ?version .
-        { ?about prov:wasAttributedTo/a prov:Person .
-          ?revision prov:wasDerivedFrom ?document .
-          FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?document } }
-        UNION
-        { FILTER NOT EXISTS { ?about prov:wasAttributedTo/a prov:Person }
-          FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?version }
-          FILTER NOT EXISTS {
-            ?persons cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:wasAttributedTo/a prov:Person ;
-                     prov:hadMember ?member ; prov:wasDerivedFrom ?shown .
-            ?revision prov:wasDerivedFrom ?shown .
-            FILTER NOT EXISTS { ?about prov:hadMember ?each FILTER NOT EXISTS { ?persons prov:hadMember ?each } }
-          } }
+        BIND (EXISTS { ?about prov:wasAttributedTo/a prov:Person } AS ?byAPerson)
+        FILTER (IF(?byAPerson,
+                   EXISTS { ?revision prov:wasDerivedFrom ?document
+                            FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?document } },
+                   NOT EXISTS { ?about prov:wasDerivedFrom ?version }
+                     && NOT EXISTS {
+                       ?persons cascade:countsUnderLens true ; cascade:verdict cascade:Same ;
+                                prov:wasAttributedTo/a prov:Person ; prov:hadMember ?member ; prov:wasDerivedFrom ?shown .
+                       ?revision prov:wasDerivedFrom ?shown .
+                       FILTER NOT EXISTS { ?about prov:hadMember ?each FILTER NOT EXISTS { ?persons prov:hadMember ?each } }
+                     }))
       } }
     ?about prov:hadMember ?named .
   } UNION {
