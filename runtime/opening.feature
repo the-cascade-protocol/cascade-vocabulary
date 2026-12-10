@@ -176,7 +176,6 @@ Feature: Opening a pod
 
     Example: the vector tables' Same still counts beside the app's
       When the pod is opened with the tables "app-periods" on 2026-07-03 at 09:00
-=======
       And the query is:
         """
         SELECT ?table WHERE {
