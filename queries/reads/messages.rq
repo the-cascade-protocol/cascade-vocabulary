@@ -1,5 +1,6 @@
-# A conversation's messages, in order. A conversation is only the name its messages share (dct:isPartOf), and its order
-# is its messages' positions (cascade:positionInConversation), a count from 1 the app gave each message when it kept it,
+# A conversation's messages (dct:isPartOf), in order. Its order is its messages' positions
+# (cascade:positionInConversation), a count from 1 the app, or the runtime on its behalf, gave each
+# message when it kept it,
 # never their times, which two messages may share. Each message gives its position and its time; who said it
 # (prov:wasAttributedTo), named "the patient" when it is the subject, else by the text of its label; the part they said
 # it in, from the association of the act that generated it whose agent they are; a model's or an app's version

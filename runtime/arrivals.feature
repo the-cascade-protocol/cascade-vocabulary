@@ -1010,15 +1010,17 @@ Feature: Arrivals
 
   Rule: A22. A message is kept under the name its input gives it, in the conversations folder, and kept again writes nothing
     A message of a conversation, a cascade:ConversationMessage, is a statement, as a note is: one message from one
-    speaker at one time. It arrives with its name, which the app minted once, and the runtime files it under that IRI
+    speaker at one time. It arrives with its name, which the app, or the runtime on its behalf,
+    minted once, and the runtime files it under that IRI
     and gives it no other, as N10 says for a note, in the folder pod-layout.ttl gives a cascade:ConversationMessage,
-    with the act that generated it, a blank node, in its file. Kept again under a name the pod holds, it writes nothing:
+    with the act that generated it, a blank node in its file unless the act is kept under a name of its own. Kept
+    again under a name the pod holds, it writes nothing:
     the app may send a message twice and the pod holds it once. It states its conversation (dct:isPartOf), its position
-    in the conversation (cascade:positionInConversation), a count from 1 the app gives it, its words (rdf:value), when
+    in the conversation (cascade:positionInConversation), a count from 1 the app, or the runtime on its behalf,
+    gives it, its words (rdf:value), when
     it was said (prov:generatedAtTime), and who said it (prov:wasAttributedTo), named again on an association of its act
     in the part they said it in: cascade:PatientRole or cascade:RelatedPersonRole for a person, cascade:AuthorRole for a
-    model or an app. A conversation is only the name its messages share: no file holds it. A message is never a yes to a
-    write: the pod asks the person about each write as Y2 says, whatever a conversation said.
+    model or an app. A message is never a yes to a write, whatever a conversation said.
 
     Example: a message is filed under the IRI it arrived with, in the conversations folder, with its position and who said it
       Given a new pod for Ben on 2026-02-01 at 08:00
