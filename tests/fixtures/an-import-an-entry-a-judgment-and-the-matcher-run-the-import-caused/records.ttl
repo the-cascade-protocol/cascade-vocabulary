@@ -1,5 +1,6 @@
 @prefix : <urn:x:> .
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -14,7 +15,8 @@
 :larkspur a prov:Organization ; rdfs:label "Larkspur Valley Health" .
 
 :run a prov:Activity , cascade:MatcherRun ; prov:wasInformedBy :pull ;
-    prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime .
+    prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:EntererRole ] .
 
 :entered a prov:Activity , cascade:HandEntrySession ; rdfs:label "entered in the Cascade app" ;
     prov:startedAtTime "2026-03-02T09:00:00Z"^^xsd:dateTime ;
@@ -35,3 +37,13 @@
 :cV1 prov:specializationOf :c ; cascade:allergenName "Peanuts" .
 :cR1 a cascade:Revision ; cascade:revisionOf :c ; cascade:version :cV1 ; prov:wasGeneratedBy :entered ;
     prov:generatedAtTime "2026-03-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T09:00:00Z"^^xsd:dateTime .
+
+:upload a prov:Activity , cascade:DocumentImport ; rdfs:label "Northgate upload" ; prov:used :unsigned ;
+    prov:startedAtTime "2026-03-04T09:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:AuthorRole ] ,
+                              [ prov:agent :northgate ; prov:hadRole cascade:EntererRole ] .
+:unsigned a prov:Entity .
+:northgate a cascade:Organization .
+:northgateV1 prov:specializationOf :northgate ; foaf:name "Northgate Clinic" .
+:northgateR1 a cascade:Revision ; cascade:revisionOf :northgate ; cascade:version :northgateV1 ;
+    prov:generatedAtTime "2026-02-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T09:00:00Z"^^xsd:dateTime .

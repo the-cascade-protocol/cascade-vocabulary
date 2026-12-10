@@ -1,0 +1,47 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:x a cascade:AllergyOrIntolerance .
+:xFirst prov:specializationOf :x ; cascade:patient :subject ; cascade:allergenName "Oak" .
+:xSecond prov:specializationOf :x ; cascade:patient :subject ; cascade:allergenName "Oak pollen" .
+:xR1 a cascade:Revision ; cascade:revisionOf :x ; cascade:version :xFirst ; pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:xR2 a cascade:Revision ; cascade:revisionOf :x ; cascade:version :xSecond ; prov:wasRevisionOf :xR1 ; pav:lastUpdateOn "2026-03-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :marchDocument ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime .
+:y a cascade:AllergyOrIntolerance .
+:yFirst prov:specializationOf :y ; cascade:patient :subject ; cascade:allergenName "Oak" .
+:yR1 a cascade:Revision ; cascade:revisionOf :y ; cascade:version :yFirst ; prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:p a cascade:AllergyOrIntolerance .
+:pFirst prov:specializationOf :p ; cascade:patient :subject ; cascade:allergenName "Pine" .
+:pSecond prov:specializationOf :p ; cascade:patient :subject ; cascade:allergenName "Pine nut" .
+:pR1 a cascade:Revision ; cascade:revisionOf :p ; cascade:version :pFirst ; pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:pR2 a cascade:Revision ; cascade:revisionOf :p ; cascade:version :pSecond ; prov:wasRevisionOf :pR1 ; pav:lastUpdateOn "2026-03-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :marchDocument ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime .
+:q a cascade:AllergyOrIntolerance .
+:qFirst prov:specializationOf :q ; cascade:patient :subject ; cascade:allergenName "Pine" .
+:qR1 a cascade:Revision ; cascade:revisionOf :q ; cascade:version :qFirst ; prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:s a cascade:AllergyOrIntolerance .
+:sFirst prov:specializationOf :s ; cascade:patient :subject ; cascade:allergenName "Pine" .
+:sR1 a cascade:Revision ; cascade:revisionOf :s ; cascade:version :sFirst ; prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:m a cascade:AllergyOrIntolerance .
+:mFirst prov:specializationOf :m ; cascade:patient :subject ; cascade:allergenName "Maple" .
+:mSecond prov:specializationOf :m ; cascade:patient :subject ; cascade:allergenName "Maple pollen" .
+:mR1 a cascade:Revision ; cascade:revisionOf :m ; cascade:version :mFirst ; pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:mR2 a cascade:Revision ; cascade:revisionOf :m ; cascade:version :mSecond ; prov:wasRevisionOf :mR1 ; pav:lastUpdateOn "2026-03-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :marchDocument ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime .
+:n a cascade:AllergyOrIntolerance .
+:nFirst prov:specializationOf :n ; cascade:patient :subject ; cascade:allergenName "Maple" .
+:nR1 a cascade:Revision ; cascade:revisionOf :n ; cascade:version :nFirst ; prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
