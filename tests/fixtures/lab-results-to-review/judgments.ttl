@@ -104,3 +104,11 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 :withdrawnFirstIsWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :withdrawnFirstRevision ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:changedSince a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameResult ;
+    prov:hadMember :changedFirst , :changedSecond ;
+    prov:wasDerivedFrom <urn:x:changedFirstVersion> , <urn:x:changedSecondVersion> ;
+    cascade:matcherRule cascade:SameResultRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+
+:changedSinceUnderrules11 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :changedSince ;
+    cascade:assertedUnderRuleListVersion :rules11 .
