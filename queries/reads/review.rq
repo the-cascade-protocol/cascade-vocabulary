@@ -17,12 +17,13 @@
 #   profile-unanswered, profile-held-back (M2a): a profile a record's current version names that no counting About or
 #     NotAbout answers; and one a counting NotAbout denies while a person's counting About for the same subject claims
 #     it, unless that person's own NotAbout came after. It names the profile.
-#   no-longer-joined (M19, O1): two records a lapsed matcher Same joined (queries/derivations/lapsed-sames.rq), now in
-#     two entries, not judged different and not acknowledged as no longer reached, with the least such Same; it names
-#     both. A Same a release retracted has not lapsed (N15), so its pair is not offered back.
+#   no-longer-joined (M19, O1, N15): two records a matcher Same joined that has lapsed (queries/derivations/lapsed-sames.rq)
+#     or that a release withdrew, every assertion of it retracted by a release, now in two entries, not judged different
+#     and not acknowledged as no longer reached, with the least such Same; it names both. When a release withdrew that
+#     Same, ?release is the release, the least if more than one retracted its assertions.
 #   possibly-same-medication (M16): two medications in two entries whose current versions share an RxNorm code or an NDC,
-#     not judged different and of no lapsed Same: that pair is no-longer-joined until answered, and an acknowledgement
-#     leaves it apart (M19). It names both, the lesser first as what it is about.
+#     not judged different and of no lapsed or withdrawn Same: that pair is no-longer-joined until answered, and an
+#     acknowledgement leaves it apart (M19). It names both, the lesser first as what it is about.
 #   different-result-values, different-result-units (M21): a finding of two results at one instant, while both are at the
 #     versions it compared (a record with no current version is at none), until a person acknowledges it naming the two alone or judges them; and not while a counting
 #     Same of R18 joins them and the current version of one says it was corrected or amended (M22). It names both.
@@ -45,7 +46,7 @@
 # An entry is named as cascade:inEntry names it (queries/reads/entry.rq).
 # A finding is a cascade:FindingForReview whose oa:hasBody says what was found and whose oa:hasTarget is what it is
 # about. A person's answer counts when the lens counts it (queries/lenses/everyday.rq): it is attributed to a person,
-# and no act invalidated it.
+# and no act invalidated it. ?release is bound on a no-longer-joined pair a release withdrew alone.
 #
 # The runtime's call is GET /review.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -55,7 +56,7 @@ PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-SELECT ?kind ?about ?named
+SELECT ?kind ?about ?named ?release
 WHERE {
   {
     BIND ("clock-behind" AS ?kind)
@@ -174,9 +175,14 @@ WHERE {
     BIND (?about AS ?named)
   } UNION {
     BIND ("no-longer-joined" AS ?kind)
-    { SELECT ?one ?other (IRI(MIN(STR(?lapsed))) AS ?about)
+    { SELECT ?one ?other (IRI(MIN(STR(?stopped))) AS ?about)
       WHERE {
-        ?lapsed cascade:lapsed true ; prov:hadMember ?one , ?other .
+        { ?stopped cascade:lapsed true }
+        UNION
+        { ?stopped cascade:verdict cascade:Same ; prov:wasAttributedTo cascade:CascadeMatcher .
+          FILTER EXISTS { ?assertion cascade:assertedJudgment ?stopped . ?withdrawal prov:invalidated ?assertion ; prov:used [] }
+          FILTER NOT EXISTS { ?kept cascade:assertedJudgment ?stopped FILTER NOT EXISTS { ?taken prov:invalidated ?kept } } }
+        ?stopped prov:hadMember ?one , ?other .
         FILTER (STR(?one) < STR(?other))
         ?one cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
         FILTER (?oneEntry != ?otherEntry)
@@ -189,6 +195,14 @@ WHERE {
       }
       GROUP BY ?one ?other }
     FILTER (BOUND(?one))
+    OPTIONAL {
+      { SELECT ?about (IRI(MIN(STR(?by))) AS ?release)
+        WHERE {
+          ?assertion cascade:assertedJudgment ?about . ?withdrawal prov:invalidated ?assertion ; prov:used ?by .
+          FILTER NOT EXISTS { ?kept cascade:assertedJudgment ?about FILTER NOT EXISTS { ?taken prov:invalidated ?kept } }
+        }
+        GROUP BY ?about }
+    }
     VALUES ?side { 1 2 }
     BIND (IF(?side = 1, ?one, ?other) AS ?named)
   } UNION {
@@ -204,6 +218,11 @@ WHERE {
         FILTER (?oneEntry != ?otherEntry)
         FILTER NOT EXISTS { ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?about , ?other }
         FILTER NOT EXISTS { ?lapsed cascade:lapsed true ; prov:hadMember ?about , ?other }
+        FILTER NOT EXISTS {
+          ?withdrawn cascade:verdict cascade:Same ; prov:wasAttributedTo cascade:CascadeMatcher ; prov:hadMember ?about , ?other .
+          ?assertion cascade:assertedJudgment ?withdrawn . ?withdrawal prov:invalidated ?assertion ; prov:used [] .
+          FILTER NOT EXISTS { ?kept cascade:assertedJudgment ?withdrawn FILTER NOT EXISTS { ?taken prov:invalidated ?kept } }
+        }
       } }
     VALUES ?side { 1 2 }
     BIND (IF(?side = 1, ?about, ?other) AS ?named)

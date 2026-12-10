@@ -542,6 +542,10 @@ Feature: The matcher's procedure
         | same code     | allergy RxNorm 2670 from codeine-1, allergy RxNorm 2670 from codeine-2, allergy RxNorm 2670 "Codeine phosphate" |
 
   Rule: M7. A recheck re-runs the rule of each matcher Same that used a reference version the tables revise and whose current version does not join its members, or whose rule now runs another query, or whose star a Different has split
+    A matcher's Same lapses when its rule, run again, no longer gives it: the tables changed, or the rule list now runs
+    the rule with another query. The rule was not wrong, as it is when a release withdraws a judgment (N15); the review
+    lists the pair, now in two entries, for a person to decide (M19).
+
     A Same's rule runs another query when the current rule list's row for it carries a cascade:queryHash
     that no row for the rule carries in a version the Same is asserted under by an assertion no retraction invalidates
     (M5, N15). A Different has split a Same's
@@ -983,7 +987,7 @@ Feature: The matcher's procedure
     whose first runs under one version find the same matcher judgments file one file; two writers whose pods differ when each
     first runs under it, as when one holds matcher judgments the other has not yet received, may file two findings of one version. A matcher judgment whose every assertion a release
     retracted (N15) is asserted by none, and is named by no finding: a release declared its rule wrong, and the
-    review page does not offer it back. What a matcher judgment's tables did is no part of it: a matcher judgment the version reaches, kept
+    review lists its pair with the release instead (M19). What a matcher judgment's tables did is no part of it: a matcher judgment the version reaches, kept
     or lapsed by a table version (M7), is named by no finding, and lapses pair by pair (O1).
 
     Example: opening a pod matched under version "0" with version 19 files one finding naming the matcher judgments of the rule version 19 changed that it did not file again
@@ -1063,9 +1067,10 @@ Feature: The matcher's procedure
         | kind | under | justification | members |
 
   Rule: M19. A person answers a finding of matcher judgments no longer reached over the records of its pairs, never by naming the finding
-    The review lists each pair of records of a matcher judgment that has lapsed and that are now in two entries
-    and not judged different, as a line that needs `no-longer-joined`, with the matcher judgment of least IRI that names
-    it, whether or not a finding names it (O1). The finding
+    The review lists each pair of records of a matcher judgment that has lapsed, or that a release withdrew (N15), and
+    that are now in two entries and not judged different, as a line that needs `no-longer-joined`, with the matcher
+    judgment of least IRI that names it, and the release when a release withdrew that one, whether or not a finding
+    names it (O1). The finding
     is named by its triples and a matcher judgment by the versions it used, so a field rename or a rebuild works both
     out again under other names: an answer names what the finding is about, the records of each pair, never the finding.
     A person answers a pair with a Same or a Different over its records, which joins or parts it as any Same or

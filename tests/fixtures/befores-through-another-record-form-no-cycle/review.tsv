@@ -1,3 +1,3 @@
-?kind	?about	?named
-"changed-since-judged"	<urn:x:same>	<urn:x:other>
-"changed-since-judged"	<urn:x:same>	<urn:x:record>
+?kind	?about	?named	?release
+"changed-since-judged"	<urn:x:same>	<urn:x:other>	
+"changed-since-judged"	<urn:x:same>	<urn:x:record>	
