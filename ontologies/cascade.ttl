@@ -1316,7 +1316,7 @@ cascade:dateFrom a owl:ObjectProperty ;
 
 cascade:onsetDateFrom a owl:ObjectProperty ;
     rdfs:label "onset date from"@en ;
-    rdfs:comment "Derived: the member whose onset date an allergy entry shows when its lead states none, chosen among the members that state one; derived for every entry whose members state an onset date."@en .
+    rdfs:comment "Derived: the member whose onset date the entry shows, chosen as cascade:dateFrom is among the members that state one, whether or not its lead states one; derived for every entry whose members state an onset date, and shown as the date of an entry with no display date, such as an allergy."@en .
 
 cascade:topCriticality a owl:DatatypeProperty ;
     rdfs:label "top criticality"@en ;

@@ -149,7 +149,7 @@ Feature: The matcher's procedure
     left out because its profile has a counting NotAbout. An About by a person that it does not outrank, filed by its own
     maker after it or by another person at any time, stands against it: the records stay hidden, left out because the
     profile has a counting NotAbout and a person's About that stands against it, and
-    the review lists the profile with the people on both sides. Only an act that names
+    the review lists the profile as held back. Only an act that names
     the NotAbout, its retraction or a judgment replacing it, lifts it, so no later import or About gives the records back.
 
     The examples have one person, the pod's owner; tests/fixtures/a-profile-judged-both-about-and-not-about-is-held-back
@@ -1160,7 +1160,7 @@ Feature: The matcher's procedure
     annotations alone being 1, and the litre's two symbols, l and L, are one with any prefix, so mmol/l is mmol/L;
     every other difference of case is kept, as UCUM is case-sensitive, so Mmol/L is not mmol/L. R15 joins as R6 does
     on one day, when at least one of the two is stamped with the day alone: two draws in a day are common, so the join
-    is likely, and the review lists the entry with its Same. Two instants never join, though they are on one
+    is likely, and the review lists the Same with its members. Two instants never join, though they are on one
     day.
 
     Two results of one code at one instant are joined by neither when their values differ: values of two kinds, or of

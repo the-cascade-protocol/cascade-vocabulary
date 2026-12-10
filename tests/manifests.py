@@ -14,7 +14,7 @@ from rdflib.namespace import RDF, RDFS, XSD
 
 import ordering
 from contract import QUERIES, named
-from engines import literal
+from engines import bound_to, literal
 
 MF = Namespace("http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#")
 QT = Namespace("http://www.w3.org/2001/sw/DataAccess/tests/test-query#")
@@ -30,6 +30,7 @@ class Entry:
     query: Path | None
     result: Path | None
     records: tuple = ()
+    bound: tuple = ()
     comment: str = ""
 
 
@@ -54,6 +55,8 @@ def entries(manifest):
             lens=path(graph.value(action, CTM.lensQueryPath)), query=path(graph.value(action, QT.query)),
             result=path(graph.value(entry, MF.result)),
             records=tuple(sorted(str(record) for record in graph.objects(action, CTM.boundRecord))),
+            bound=tuple(sorted((str(graph.value(binding, CTM.variable)), graph.value(binding, CTM.value))
+                               for binding in graph.objects(action, CTM.binding))),
             comment=str(graph.value(entry, RDFS.comment) or "")))
     return found
 
@@ -133,7 +136,7 @@ def failure(entry, store):
     the query ends in an ORDER BY, in the order the result lists them; rows its keys tie may come either way round."""
     query = Path(entry.query).read_text(encoding="utf-8")
     variables, wanted = listed(entry.result)
-    names, solutions = store.answer(query, entry.records)
+    names, solutions = store.answer(bound_to(query, entry.bound), entry.records)
     if set(variables) != set(names):
         return f"expected the variables {sorted(variables)}, found {sorted(names)}"
 

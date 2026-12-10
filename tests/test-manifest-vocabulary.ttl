@@ -11,3 +11,15 @@ ctm:lensQueryPath a owl:ObjectProperty ;
 ctm:boundRecord a owl:ObjectProperty ;
     rdfs:label "bound record"@en ;
     rdfs:comment "A record a matcher query test binds ?record to, as a matcher run binds it to each record it compares; the test's rows are those of every such binding."@en .
+
+ctm:binding a owl:ObjectProperty ;
+    rdfs:label "binding"@en ;
+    rdfs:comment "A parameter a query test binds, as a runtime binds a read's parameters: its ctm:variable to its ctm:value, given in a VALUES block that opens the query's outermost group."@en .
+
+ctm:variable a owl:DatatypeProperty ;
+    rdfs:label "variable"@en ;
+    rdfs:comment "The name of the variable a binding binds, without its ?."@en .
+
+ctm:value a owl:ObjectProperty ;
+    rdfs:label "value"@en ;
+    rdfs:comment "The IRI or literal a binding binds its variable to."@en .
