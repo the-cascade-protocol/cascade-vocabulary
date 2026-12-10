@@ -2904,6 +2904,27 @@ cascade:ModelProposerAssociationShape a sh:NodeShape ;
     sh:message "The model that proposed an act is its association's one agent, a prov:SoftwareAgent named by its IRI."@en ;
     sh:severity sh:Violation .
 
+cascade:InformantAssociationShape a sh:NodeShape ;
+    sh:targetObjectsOf prov:qualifiedAssociation ;
+    sh:or (
+        [ sh:not [ sh:path prov:hadRole ; sh:hasValue cascade:InformantRole ] ]
+        [ sh:path prov:agent ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cascade:AIModel ]
+    ) ;
+    sh:message "The model that helped a person record an act is its association's one agent, a cascade:AIModel named by its IRI."@en ;
+    sh:severity sh:Violation .
+
+cascade:InformedActShape a sh:NodeShape ;
+    sh:targetSubjectsOf prov:qualifiedAssociation ;
+    sh:or (
+        [ sh:not [ sh:path ( prov:qualifiedAssociation prov:hadRole ) ; sh:hasValue cascade:InformantRole ] ]
+        [ sh:path prov:qualifiedAssociation ;
+          sh:qualifiedValueShape [ sh:property [ sh:path prov:hadRole ; sh:hasValue cascade:AuthorRole ] ,
+                                               [ sh:path prov:agent ; sh:minCount 1 ; sh:class prov:Person ] ] ;
+          sh:qualifiedMinCount 1 ]
+    ) ;
+    sh:message "An act an AI model helped a person record names the person as its author: an association in cascade:AuthorRole whose agent is a prov:Person."@en ;
+    sh:severity sh:Violation .
+
 cascade:OneModelProposerShape a sh:NodeShape ;
     sh:targetSubjectsOf prov:qualifiedAssociation ;
     sh:property [ sh:path prov:qualifiedAssociation ;
@@ -3092,8 +3113,9 @@ cascade:HandEntrySessionShape a sh:NodeShape ;
   $this <http://www.w3.org/ns/prov#qualifiedAssociation> ?association .
   ?association <http://www.w3.org/ns/prov#hadRole> <https://ns.cascadeprotocol.org/cascade#AuthorRole> ;
                 <http://www.w3.org/ns/prov#agent> ?agent .
-  ?agent a <http://www.w3.org/ns/prov#SoftwareAgent> ;
+  ?agent a ?software ;
          <http://purl.org/pav/version> ?version , ?other .
+  FILTER (?software IN (<http://www.w3.org/ns/prov#SoftwareAgent>, <https://ns.cascadeprotocol.org/cascade#AIModel>))
   FILTER (?version != ?other)
 }""" ] .
 

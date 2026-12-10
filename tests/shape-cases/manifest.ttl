@@ -1413,3 +1413,17 @@
   mf:action [ sht:dataGraph <conversation-message/by-the-app-in-a-persons-part.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:AIModelMessageShape ] ] .
+
+<#ai-involvement/informed-with-a-person-as-author> a sht:Validate ;
+  mf:action [ sht:dataGraph <ai-involvement/informed-with-a-person-as-author.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#ai-involvement/informed-by-an-app> a sht:Validate ;
+  mf:action [ sht:dataGraph <ai-involvement/informed-by-an-app.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:InformantAssociationShape ] ] .
+
+<#ai-involvement/informed-with-no-person-as-author> a sht:Validate ;
+  mf:action [ sht:dataGraph <ai-involvement/informed-with-no-person-as-author.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:InformedActShape ] ] .

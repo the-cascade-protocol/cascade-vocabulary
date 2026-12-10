@@ -1,0 +1,7 @@
+?thing	?kind	?involvement	?model
+<urn:x:claimed>	"record"	<https://ns.cascadeprotocol.org/cascade#AIGenerated>	<urn:x:assistant>
+<urn:x:concern>	"record"	<https://ns.cascadeprotocol.org/cascade#AIAssisted>	<urn:x:assistant>
+<urn:x:decline>	"judgment"	<https://ns.cascadeprotocol.org/cascade#AIAssisted>	<urn:x:assistant>
+<urn:x:modelReplies>	"message"	<https://ns.cascadeprotocol.org/cascade#AIGenerated>	<urn:x:assistant>
+<urn:x:suggestion>	"record"	<https://ns.cascadeprotocol.org/cascade#AIGenerated>	<urn:x:assistant>
+<urn:x:writtenDown>	"record"	<https://ns.cascadeprotocol.org/cascade#AIAssisted>	<urn:x:assistant>

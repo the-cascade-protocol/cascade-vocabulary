@@ -7,7 +7,7 @@
 
 :sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
 :alex a prov:Person ; rdfs:label "Alex Rivera" .
-:assistant a prov:SoftwareAgent ; rdfs:label "Family assistant" ; pav:version "2026-11" .
+:assistant a cascade:AIModel , prov:SoftwareAgent ; rdfs:label "Family assistant" ; pav:version "2026-11" .
 
 :proposed a prov:Activity , cascade:HandEntrySession ; rdfs:label "proposed by the family assistant" ;
     prov:startedAtTime "2026-03-22T20:40:00Z"^^xsd:dateTime ;
