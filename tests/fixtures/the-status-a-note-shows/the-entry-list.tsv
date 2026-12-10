@@ -1,0 +1,3 @@
+?entry	?lead	?name	?status	?criticality	?date
+<urn:cascade:entry:620245255de5fa8ece481796d737bc99cdef08b67ec4ebf1134c8a23c0f337cb>	<urn:x:dischargeSummary>	"Discharge summary"			
+<urn:cascade:entry:8803e529f76e57f94e9beb4f568021c6301374acc8595d8c166c89806caec7b5>	<urn:x:progressNote>	"Progress note"	"current"		

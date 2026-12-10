@@ -1,0 +1,21 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:progressNote a cascade:ClinicalNoteOrDocument .
+:progressNoteVersion prov:specializationOf :progressNote ; cascade:patient :subject ;
+    cascade:noteOrDocumentTypeName "Progress note" ; cascade:workflowStatus "current" ;
+    cascade:noteOrDocumentContentStatus "final" .
+:progressNoteRevision a cascade:Revision ; cascade:revisionOf :progressNote ; cascade:version :progressNoteVersion ;
+    prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:dischargeSummary a cascade:ClinicalNoteOrDocument .
+:dischargeSummaryVersion prov:specializationOf :dischargeSummary ; cascade:patient :subject ;
+    cascade:noteOrDocumentTypeName "Discharge summary" ; cascade:noteOrDocumentContentStatus "preliminary" .
+:dischargeSummaryRevision a cascade:Revision ; cascade:revisionOf :dischargeSummary ; cascade:version :dischargeSummaryVersion ;
+    prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
