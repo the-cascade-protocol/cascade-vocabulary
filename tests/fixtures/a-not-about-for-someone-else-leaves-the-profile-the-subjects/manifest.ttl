@@ -12,7 +12,7 @@
 
 <#the-subjects-profiles> a mf:QueryEvaluationTest ;
   mf:name "the-subjects-profiles" ;
-  rdfs:comment "GET /subject counts the profile as the subject's: a NotAbout for someone else does not stand against an About for the subject (M2)." ;
+  rdfs:comment "GET /subjects counts the profile as the subject's: a NotAbout for someone else does not stand against an About for the subject (M2)." ;
   mf:action [ qt:query <../../../queries/reads/subject.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-subjects-profiles.tsv> .
