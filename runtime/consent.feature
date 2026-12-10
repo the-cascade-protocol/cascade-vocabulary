@@ -168,7 +168,8 @@ Feature: Consent tiers
     guided conversation, and the person confirmed the result; cascade:ModelProposerRole when it proposed the write
     through a tool and the person said yes (Y3); cascade:EntererRole when it wrote down what the person said (A12). What
     was written is AI-assisted (cascade:AIAssisted). A model in cascade:AuthorRole makes it AI-generated whatever other
-    part it also played. The app names the model's part as it was, and the pod never works it out later. An app is a
+    part it also played. The app, or the runtime on its behalf, names the model's part as it was, and the pod
+    never works it out later. An app is a
     plain prov:SoftwareAgent and takes none of these parts as a model: a question it asks on its own is no model's.
     queries/reads/ai-involvement.rq names each statement's involvement from these parts; an export labels each with HL7
     AI Transparency on FHIR's AIAST.
