@@ -133,3 +133,19 @@
 <urn:x:unmarkedSecondVersion#value> cascade:decimalValue "101"^^xsd:decimal ; cascade:writtenValue "101" ; cascade:ucumUnit "mmol/L" .
 :unmarkedSecondRevision a cascade:Revision ; cascade:revisionOf :unmarkedSecond ; cascade:version <urn:x:unmarkedSecondVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:withdrawnFirst a cascade:LaboratoryTestResult .
+<urn:x:withdrawnFirstVersion> prov:specializationOf :withdrawnFirst ; cascade:patient :subject ; cascade:testName "Calcium" ;
+    cascade:testCode <http://loinc.org/rdf/17861-6> ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:withdrawnFirstVersion#value> .
+<urn:x:withdrawnFirstVersion#value> cascade:decimalValue "9.1"^^xsd:decimal ; cascade:writtenValue "9.1" ; cascade:ucumUnit "mg/dL" .
+:withdrawnFirstRevision a cascade:Revision ; cascade:revisionOf :withdrawnFirst ; cascade:version <urn:x:withdrawnFirstVersion> ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:withdrawnSecond a cascade:LaboratoryTestResult .
+<urn:x:withdrawnSecondVersion> prov:specializationOf :withdrawnSecond ; cascade:patient :subject ; cascade:testName "Calcium, other channel" ;
+    cascade:testCode <http://loinc.org/rdf/17861-6> ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:withdrawnSecondVersion#value> .
+<urn:x:withdrawnSecondVersion#value> cascade:decimalValue "9.8"^^xsd:decimal ; cascade:writtenValue "9.8" ; cascade:ucumUnit "mg/dL" .
+:withdrawnSecondRevision a cascade:Revision ; cascade:revisionOf :withdrawnSecond ; cascade:version <urn:x:withdrawnSecondVersion> ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

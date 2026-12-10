@@ -21,9 +21,10 @@
 #     two entries, not judged different and not acknowledged as no longer reached, with the least such Same; it names
 #     both. A Same a release retracted has not lapsed (N15), so its pair is not offered back.
 #   possibly-same-medication (M16): two medications in two entries whose current versions share an RxNorm code or an NDC,
-#     not judged different and not listed as no longer joined; it names both, the lesser first as what it is about.
+#     not judged different and of no lapsed Same: that pair is no-longer-joined until answered, and an acknowledgement
+#     leaves it apart (M19). It names both, the lesser first as what it is about.
 #   different-result-values, different-result-units (M21): a finding of two results at one instant, while both are at the
-#     versions it compared, until a person acknowledges it naming the two alone or judges them; and not while a counting
+#     versions it compared (a record with no current version is at none), until a person acknowledges it naming the two alone or judges them; and not while a counting
 #     Same of R18 joins them and the current version of one says it was corrected or amended (M22). It names both.
 #   joined-on-one-day (M21): a counting Same of a result on one day (R15); it names its members.
 #   criticality-disagrees (C6): an entry whose members' current versions state more than one allergy criticality; it
@@ -202,14 +203,7 @@ WHERE {
         ?about cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
         FILTER (?oneEntry != ?otherEntry)
         FILTER NOT EXISTS { ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?about , ?other }
-        FILTER NOT EXISTS {
-          ?lapsed cascade:lapsed true ; prov:hadMember ?about , ?other .
-          FILTER NOT EXISTS {
-            ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
-                          cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember ?about , ?other .
-            FILTER NOT EXISTS { ?acknowledged prov:hadMember ?third FILTER (?third != ?about && ?third != ?other) }
-          }
-        }
+        FILTER NOT EXISTS { ?lapsed cascade:lapsed true ; prov:hadMember ?about , ?other }
       } }
     VALUES ?side { 1 2 }
     BIND (IF(?side = 1, ?about, ?other) AS ?named)
@@ -220,8 +214,8 @@ WHERE {
       (cascade:DifferentResultUnitsAtOneInstant "different-result-units")
     }
     FILTER (STR(?one) < STR(?other))
-    FILTER NOT EXISTS { ?one pav:hasCurrentVersion ?now . FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?now } }
-    FILTER NOT EXISTS { ?other pav:hasCurrentVersion ?now . FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?now } }
+    ?one pav:hasCurrentVersion ?oneNow . ?other pav:hasCurrentVersion ?otherNow .
+    ?about prov:wasDerivedFrom ?oneNow , ?otherNow .
     FILTER NOT EXISTS {
       ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
                     cascade:answersWarningOfKind ?body ; prov:hadMember ?one , ?other .

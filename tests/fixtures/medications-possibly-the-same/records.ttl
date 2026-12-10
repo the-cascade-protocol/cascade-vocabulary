@@ -157,3 +157,17 @@
     cascade:medicationUseStartDate "2026-09-20"^^xsd:date .
 :ndcSecondCourseRevision a cascade:Revision ; cascade:revisionOf :ndcSecondCourse ; cascade:version :ndcSecondCourseVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:acknowledgedA a cascade:PrescribedOrReportedMedication .
+:acknowledgedAVersion prov:specializationOf :acknowledgedA ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
+    cascade:drugName "Ibuprofen" ;
+    cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/5640> .
+:acknowledgedARevision a cascade:Revision ; cascade:revisionOf :acknowledgedA ; cascade:version :acknowledgedAVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:acknowledgedB a cascade:PrescribedOrReportedMedication .
+:acknowledgedBVersion prov:specializationOf :acknowledgedB ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
+    cascade:drugName "Ibuprofen tablets" ;
+    cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/5640> .
+:acknowledgedBRevision a cascade:Revision ; cascade:revisionOf :acknowledgedB ; cascade:version :acknowledgedBVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

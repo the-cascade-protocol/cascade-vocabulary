@@ -96,3 +96,11 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 :unmarkedValue a cascade:FindingForReview ; oa:hasBody cascade:DifferentResultValuesAtOneInstant ;
     oa:motivatedBy oa:classifying ; oa:hasTarget :unmarkedFirst , :unmarkedSecond ;
     prov:wasDerivedFrom <urn:x:unmarkedFirstVersion> , <urn:x:unmarkedSecondVersion> .
+
+:withdrawnValue a cascade:FindingForReview ; oa:hasBody cascade:DifferentResultValuesAtOneInstant ;
+    oa:motivatedBy oa:classifying ; oa:hasTarget :withdrawnFirst , :withdrawnSecond ;
+    prov:wasDerivedFrom <urn:x:withdrawnFirstVersion> , <urn:x:withdrawnSecondVersion> .
+
+:withdrawnFirstIsWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :withdrawnFirstRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

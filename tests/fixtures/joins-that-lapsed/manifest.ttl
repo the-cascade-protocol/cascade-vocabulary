@@ -5,9 +5,10 @@
 
 <> a mf:Manifest ;
   rdfs:label "joins-that-lapsed" ;
-  rdfs:comment "A table series with versions 1 and 2, a rule list series with versions 1 and 4 (each revising version 1), a series with one version, a matcher and a person, and the pairs of allergies the matcher's Sames join: lapsed, filed again, judged by a person, or of a series still current." ;
+  rdfs:comment "A table series with versions 1 and 2, a rule list series with versions 1 and 4 (each revising version 1), a series with one version, a matcher and a person, and the pairs of allergies the matcher's Sames join: lapsed, filed again, judged by a person, or of a series still current; two lapsed pairs one acknowledgement names at once, and a lapsed pair of one record from each of two acknowledged pairs." ;
   mf:entries (
     <#which-have-lapsed>
+    <#review>
   ) .
 
 <#which-have-lapsed> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <which-have-lapsed.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <which-have-lapsed.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists each pair of a lapsed Same's records now in two entries and not judged different as no-longer-joined, with the lapsed Same of least IRI that names it (M19): not the pair filed again, joined by a person's Same, or judged different; the pair of two lapsed Sames with the lesser; the Same of three records once for each pair it leaves apart. An acknowledgement answers one pair, so the two pairs one names at once are both listed, and so is a pair of one record from each of two acknowledged pairs." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .
