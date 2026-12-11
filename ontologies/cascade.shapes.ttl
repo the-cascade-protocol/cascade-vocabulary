@@ -909,7 +909,8 @@ cascade:VariantInterpretationShape a sh:NodeShape ;
 cascade:DiagnosticReportShape a sh:NodeShape ;
     sh:targetClass cascade:DiagnosticReport ;
     sh:targetSubjectsOf cascade:reportCode , cascade:reportCodeInOtherSystem , cascade:reportName , cascade:reportCategory ,
-        cascade:reportEffectiveTime , cascade:reportIssuedTime , cascade:reportConclusion , cascade:reportConclusionCode ;
+        cascade:reportEffectiveTime , cascade:reportIssuedTime , cascade:reportConclusion , cascade:reportConclusionCode ,
+        cascade:reportResult ;
     sh:property [
         sh:path cascade:reportIssuedTime ;
         sh:datatype xsd:dateTime ;
@@ -999,6 +1000,41 @@ cascade:DiagnosticReportShape a sh:NodeShape ;
         sh:nodeKind sh:IRI ;
         sh:pattern "#attachment-[1-9][0-9]*$" ;
         sh:message "A report's attachment is the node <version>#attachment-n of its version, n its 1-based position in the source"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reportResult ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "#result-[1-9][0-9]*$" ;
+        sh:message "A report's result in its place is the node <version>#result-n of its version, n its position"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ReportResultShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:reportResult ;
+    sh:targetSubjectsOf cascade:positionInReport ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A report result's position is the n of its node, <version>#result-n."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?position WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#positionInReport> ?position .
+  FILTER (CONTAINS(STR($this), "#result-") && STRAFTER(STR($this), "#result-") != STR(?position))
+}""" ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "A report result holds a result its report has as a member (obo:RO_0002351): {?result} is not one."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?result WHERE {
+  ?version <https://ns.cascadeprotocol.org/cascade#reportResult> $this .
+  $this <http://www.w3.org/1999/02/22-rdf-syntax-ns#value> ?result .
+  FILTER NOT EXISTS { ?version <http://purl.obolibrary.org/obo/RO_0002351> ?result }
+}""" ] ;
+    sh:property [
+        sh:path cascade:positionInReport ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A report result carries its one position in its report, an integer from 1."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path rdf:value ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A report result holds one result, named by the result record's IRI, never a version."@en ;
         sh:severity sh:Violation
     ] .
 
