@@ -1,0 +1,54 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
+:alex a prov:Person ; rdfs:label "Alex Rivera" .
+
+:entered a cascade:WriteAuditRecord ;
+    cascade:auditAction cascade:EnterWriteCall ;
+    cascade:auditOutcome cascade:WriteCallSucceeded ;
+    cascade:auditCallId :session ;
+    cascade:auditRequestBodyDigest <ni:///sha-256;mlP4M3MU6FDEoeHJF6GRr-LuhBzOMUoqUdvgpoWlI18> ;
+    cascade:auditRequestingPerson :sam ;
+    cascade:auditPatient :sam ;
+    cascade:auditApp <pkg:npm/%40example/health@1.2.0> ;
+    cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
+    cascade:auditEntity :peanut , :asthma ;
+    cascade:auditRecorded "2026-03-15T09:00:00Z"^^xsd:dateTime .
+
+:annotated a cascade:WriteAuditRecord ;
+    cascade:auditAction cascade:AnnotateWriteCall ;
+    cascade:auditOutcome cascade:WriteCallSucceeded ;
+    cascade:auditCallId :question ;
+    cascade:auditRequestBodyDigest <ni:///sha-256;5bRN7a5gkLUdiGjwrfq5qleOj9umIjdQ_y46os3gAg0> ;
+    cascade:auditRequestingPerson :alex ;
+    cascade:auditPatient :sam ;
+    cascade:auditApp <pkg:npm/example-health@0.9.0> ;
+    cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
+    cascade:auditEntity :question ;
+    cascade:auditRecorded "2026-03-16T09:00:00Z"^^xsd:dateTime .
+
+:retried a cascade:WriteAuditRecord ;
+    cascade:auditAction cascade:AnnotateWriteCall ;
+    cascade:auditOutcome cascade:WriteCallSucceeded ;
+    cascade:auditCallId :question ;
+    cascade:auditRequestBodyDigest <ni:///sha-256;5bRN7a5gkLUdiGjwrfq5qleOj9umIjdQ_y46os3gAg0> ;
+    cascade:auditRequestingPerson :alex ;
+    cascade:auditPatient :sam ;
+    cascade:auditApp <pkg:npm/example-health@0.9.0> ;
+    cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
+    cascade:auditEntity :question ;
+    cascade:auditRecorded "2026-03-16T09:05:00Z"^^xsd:dateTime .
+
+:refused a cascade:WriteAuditRecord ;
+    cascade:auditAction cascade:JudgeWriteCall ;
+    cascade:auditOutcome cascade:WriteCallRefused ;
+    cascade:auditRefusedBecause "no requesting person and no saidBy: a judgment needs an author" ;
+    cascade:auditRequestBodyDigest <ni:///sha-256;TChNbOvJbitCZZubusy7vEmX5UKenkBSXNS4PUu2HLA> ;
+    cascade:auditPatient :sam ;
+    cascade:auditApp <pkg:npm/example-health@0.9.0> ;
+    cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
+    cascade:auditRecorded "2026-03-17T10:00:00Z"^^xsd:dateTime .
