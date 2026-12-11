@@ -155,9 +155,9 @@ A record is named by what a person reads in it, never by its IRI, except where a
 
 Each names exactly one thing in the pod, or the step fails.
 
-A judgment a person makes is named by its handle in a kit (`J21`) or by its file's name (`"retract-b"`), and the judgment
-or the note a write step wrote by `the judgment of <step>` or `the annotation of <step>`, as
-`the annotation of "annotate-peanut-question"`. A matcher
+A judgment a person makes is named by its handle in a kit (`J21`) or by its file's name (`"retract-b"`), and in a
+table's cell `the judgment {name}`. A note or question a person files is `the note {name}`, its file's name. A
+judgment or a note a write made is named by its body's file's name, as `the note "annotate-peanut-question"`. A matcher
 judgment is named `the matcher's <justification> of <records>`, the justification in words, as `same code and date`. A
 reference series is named by its `rdfs:label` in `references/` or any of the person's `tables/` folders, one series per label, and a version `<label> version <version>`, as `RxNorm product ingredients version 2`. A version of
 a record is `version N of <record>`, where the record's versions are numbered from 1 in the order its revisions first

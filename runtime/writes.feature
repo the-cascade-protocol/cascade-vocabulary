@@ -82,8 +82,8 @@ Feature: The calls that write
       When Ben writes "annotate-peanut-question" on 2026-02-04 at 09:00 (retry)
       Then "retry" wrote no file
       And it answers:
-        | annotation                                   |
-        | the annotation of "annotate-peanut-question" |
+        | annotation                          |
+        | the note "annotate-peanut-question" |
 
   Rule: D3. enter writes new records in one entry session, matches them, and answers each record, its version and its entry
     The body is { id, records, saidBy }: records is a list of at least one { kind, fields }. kind is the word the
@@ -149,15 +149,15 @@ Feature: The calls that write
         | false   | <refused> | <invalid> |
 
       Examples:
-        | why                                                       | body                              | refused | invalid                    |
-        | of no record                                              | enter-nothing                     | true    |                            |
-        | with a field the vocabulary does not define               | enter-an-unknown-field            | true    |                            |
-        | with a date that is no date                               | enter-a-date-that-is-no-date      | true    |                            |
-        | of a kind the pod files nowhere                           | enter-a-kind-filed-nowhere        | true    |                            |
-        | of a medication that does not say where it came from      | enter-a-medication-from-nowhere   | true    |                            |
-        | with a code in a system the vocabulary gives no IRI form  | enter-a-code-of-an-unknown-system | true    |                            |
-        | with a nested value                                       | enter-a-nested-value              | true    |                            |
-        | naming as its reason a condition the pod does not hold    | enter-a-reason-not-held           |         | "condition@r:000000000000" |
+        | why                                                      | body                              | refused | invalid                    |
+        | of no record                                             | enter-nothing                     | true    |                            |
+        | with a field the vocabulary does not define              | enter-an-unknown-field            | true    |                            |
+        | with a date that is no date                              | enter-a-date-that-is-no-date      | true    |                            |
+        | of a kind the pod files nowhere                          | enter-a-kind-filed-nowhere        | true    |                            |
+        | of a medication that does not say where it came from     | enter-a-medication-from-nowhere   | true    |                            |
+        | with a code in a system the vocabulary gives no IRI form | enter-a-code-of-an-unknown-system | true    |                            |
+        | with a nested value                                      | enter-a-nested-value              | true    |                            |
+        | naming as its reason a condition the pod does not hold   | enter-a-reason-not-held           |         | "condition@r:000000000000" |
 
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
@@ -176,8 +176,8 @@ Feature: The calls that write
       And Ben enters "inhalers" on 2026-02-01 at 08:30
       When Ben writes "judge-same-inhalers" on 2026-02-02 at 09:00
       Then it answers:
-        | judgment                              |
-        | the judgment of "judge-same-inhalers" |
+        | judgment                           |
+        | the judgment "judge-same-inhalers" |
       And the medication entries include these:
         | members                                               |
         | medication "Ventolin", medication "Albuterol inhaler" |
@@ -194,15 +194,15 @@ Feature: The calls that write
         | false   | <refused> | <invalid> |
 
       Examples:
-        | why                                    | body                            | refused | invalid                     |
-        | of one medicine the same               | judge-same-over-one-medicine    | true    |                             |
-        | over a version                         | judge-a-version                 | true    |                             |
-        | over an entry                          | judge-an-entry                  | true    |                             |
-        | of a verdict no call of these gives    | judge-about-the-peanut-allergy  | true    |                             |
-        | that Ben is taking an allergy          | judge-taking-the-peanut-allergy | true    |                             |
-        | said by no one                         | judge-said-by-no-one            | true    |                             |
-        | said by an allergy                     | judge-said-by-an-allergy        | true    |                             |
-        | over a medicine the pod does not hold  | judge-a-medicine-not-held       |         | "medication@r:000000000000" |
+        | why                                   | body                            | refused | invalid                     |
+        | of one medicine the same              | judge-same-over-one-medicine    | true    |                             |
+        | over a version                        | judge-a-version                 | true    |                             |
+        | over an entry                         | judge-an-entry                  | true    |                             |
+        | of a verdict no call of these gives   | judge-about-the-peanut-allergy  | true    |                             |
+        | that Ben is taking an allergy         | judge-taking-the-peanut-allergy | true    |                             |
+        | said by no one                        | judge-said-by-no-one            | true    |                             |
+        | said by an allergy                    | judge-said-by-an-allergy        | true    |                             |
+        | over a medicine the pod does not hold | judge-a-medicine-not-held       |         | "medication@r:000000000000" |
 
   Rule: D5. annotate files a person's note or question about records, and answers it
     The body is { id, text, about, purpose, saidBy }. text is the note, at least one character. about is at least one
@@ -219,8 +219,8 @@ Feature: The calls that write
       And Ben enters "entry" on 2026-02-01 at 08:30
       When Ben writes "<body>" on 2026-02-03 at 09:00
       Then it answers:
-        | annotation                 |
-        | the annotation of "<body>" |
+        | annotation        |
+        | the note "<body>" |
       When the query is:
         """
         SELECT ?motivation ?target ?text ?asserter ?recorder ?folder WHERE {
@@ -298,10 +298,10 @@ Feature: The calls that write
         | <retracted> | Ben         | "judgments/retractions" | true       |
 
       Examples:
-        | thing      | body                        | retracted                                                    |
-        | a question | retract-the-peanut-question | the annotation of "annotate-peanut-question"                 |
-        | a record   | retract-the-peanut-allergy  | allergy "Peanut"                                             |
-        | a judgment | retract-sallys-agreement    | the judgment of "judge-sally-agrees-with-the-peanut-allergy" |
+        | thing      | body                        | retracted                                                 |
+        | a question | retract-the-peanut-question | the note "annotate-peanut-question"                       |
+        | a record   | retract-the-peanut-allergy  | allergy "Peanut"                                          |
+        | a judgment | retract-sallys-agreement    | the judgment "judge-sally-agrees-with-the-peanut-allergy" |
 
     Scenario Outline: a retraction <why> is refused, and writes nothing
       Given a new pod for Ben on 2026-02-01 at 08:00
@@ -315,8 +315,8 @@ Feature: The calls that write
         | false   | <refused> | <invalid> |
 
       Examples:
-        | why                                    | body                        | refused | invalid                   |
-        | of nothing named                       | retract-nothing-named       | true    |                           |
-        | of a version                           | retract-a-version           | true    |                           |
-        | of an entry                            | retract-an-entry            | true    |                           |
-        | of a question the pod does not hold    | retract-a-question-not-held |         | "annotation:000000000000" |
+        | why                                 | body                        | refused | invalid                   |
+        | of nothing named                    | retract-nothing-named       | true    |                           |
+        | of a version                        | retract-a-version           | true    |                           |
+        | of an entry                         | retract-an-entry            | true    |                           |
+        | of a question the pod does not hold | retract-a-question-not-held |         | "annotation:000000000000" |
