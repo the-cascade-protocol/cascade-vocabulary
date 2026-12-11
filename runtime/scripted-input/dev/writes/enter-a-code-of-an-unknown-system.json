@@ -1,0 +1,15 @@
+{
+  "id": "urn:uuid:ca1c0d92-a1c0-4bc2-bfb0-f64b2d3b9f42",
+  "records": [
+    {
+      "kind": "allergy",
+      "fields": {
+        "allergenName": "Codeine",
+        "allergenCode": {
+          "system": "http://www.whocc.no/atc",
+          "code": "R05DA04"
+        }
+      }
+    }
+  ]
+}

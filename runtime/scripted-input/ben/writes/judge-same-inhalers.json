@@ -1,0 +1,8 @@
+{
+  "id": "urn:uuid:f133b0dd-a909-4294-81f3-218710ac7316",
+  "verdict": "same",
+  "members": [
+    "medication@r:3a850ad07e16",
+    "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"
+  ]
+}
