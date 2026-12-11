@@ -681,6 +681,49 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:RelatedPersonShape ; sh:resultPath cascade:relationshipToSubjectSince ] ] .
 
+<#record-related-person/with-contact-points> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/with-contact-points.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-related-person/with-every-code> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/with-every-code.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-related-person/contact-point-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/contact-point-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RelatedPersonShape ; sh:resultPath cascade:contactPoint ] ] .
+
+<#record-related-person/contact-point-not-numbered> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/contact-point-not-numbered.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RelatedPersonShape ; sh:resultPath cascade:contactPoint ] ] .
+
+<#record-related-person/contact-point-system-not-a-code> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/contact-point-system-not-a-code.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ContactPointShape ; sh:resultPath cascade:contactPointSystem ] ] .
+
+<#record-related-person/contact-point-use-not-a-code> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/contact-point-use-not-a-code.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ContactPointShape ; sh:resultPath cascade:contactPointUse ] ] .
+
+<#record-related-person/contact-point-value-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/contact-point-value-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ContactPointShape ; sh:resultPath cascade:contactPointValue ] ] .
+
+<#record-related-person/contact-point-two-values> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/contact-point-two-values.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ContactPointShape ; sh:resultPath cascade:contactPointValue ] ] .
+
+<#record-related-person/contact-point-value-with-no-system> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/contact-point-value-with-no-system.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ContactPointShape ] ] .
+
 <#record-organization/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <record-organization/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .

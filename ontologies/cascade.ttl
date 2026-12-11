@@ -3265,7 +3265,7 @@ cascade:Organization a owl:Class ;
 cascade:RelatedPerson a owl:Class ;
     rdfs:label "related person"@en ;
     rdfs:subClassOf prov:Person , prov:Entity ;
-    rdfs:comment "A person other than the subject, as a record an entry made (cascade:EnteredRecordNamingRule): a parent, a carer, a coach. Their name, their relationship to the subject and since when it has held are on its versions, each stated by an act with its maker, and they act in the pod under the record's IRI."@en ;
+    rdfs:comment "A person other than the subject, as a record an entry made (cascade:EnteredRecordNamingRule): a parent, a carer, a coach. Their name, their relationship to the subject, since when it has held and how to reach them are on its versions, each stated by an act with its maker, and they act in the pod under the record's IRI."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/relatedperson.html> .
 
 cascade:relationshipToSubject a owl:DatatypeProperty ;
@@ -3288,6 +3288,39 @@ cascade:relationshipToSubjectSince a owl:DatatypeProperty ;
     rdfs:domain cascade:RelatedPerson ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/relatedperson-definitions.html#RelatedPerson.period> .
+
+cascade:contactPoint a owl:ObjectProperty ;
+    rdfs:label "contact point"@en ;
+    rdfs:comment "Of a version of a related person, one way to reach them, as FHIR's RelatedPerson.telecom: a cascade:ContactPoint, one node per phone number, email address or other address."@en ;
+    rdfs:domain cascade:RelatedPerson ;
+    rdfs:range cascade:ContactPoint ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/relatedperson-definitions.html#RelatedPerson.telecom> .
+
+cascade:ContactPoint a owl:Class ;
+    rdfs:label "contact point"@en ;
+    rdfs:comment "One way to reach a person, as FHIR's ContactPoint: its system, its value and its use, as whoever stated the version gave them. A node of the version that states it, <version>#contact-point-n, n its 1-based position as stated, hashed with the version. The order is the order it was stated in, not a preference: FHIR's ContactPoint.rank is not carried."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint> .
+
+cascade:contactPointSystem a owl:DatatypeProperty ;
+    rdfs:label "contact point system"@en ;
+    rdfs:comment "Of a contact point, what kind of address it is, as FHIR's ContactPoint.system codes it: phone, fax, email, pager, url, sms or other."@en ;
+    rdfs:domain cascade:ContactPoint ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint.system> , <https://hl7.org/fhir/R4/valueset-contact-point-system.html> .
+
+cascade:contactPointValue a owl:DatatypeProperty ;
+    rdfs:label "contact point value"@en ;
+    rdfs:comment "Of a contact point, the phone number, email address or other address itself, as FHIR's ContactPoint.value, as it was stated: a phone number keeps the spaces and punctuation it was written with."@en ;
+    rdfs:domain cascade:ContactPoint ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint.value> .
+
+cascade:contactPointUse a owl:DatatypeProperty ;
+    rdfs:label "contact point use"@en ;
+    rdfs:comment "Of a contact point, what it is for, as FHIR's ContactPoint.use codes it: home, work, temp, old or mobile."@en ;
+    rdfs:domain cascade:ContactPoint ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint.use> , <https://hl7.org/fhir/R4/valueset-contact-point-use.html> .
 
 cascade:organizationAddress a owl:DatatypeProperty ;
     rdfs:label "organization address"@en ;

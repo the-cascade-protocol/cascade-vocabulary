@@ -1385,7 +1385,8 @@ cascade:OrganizationShape a sh:NodeShape ;
     ] .
 
 cascade:RelatedPersonShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:relationshipToSubject , cascade:relationshipToSubjectText , cascade:relationshipToSubjectSince ;
+    sh:targetSubjectsOf cascade:relationshipToSubject , cascade:relationshipToSubjectText , cascade:relationshipToSubjectSince ,
+        cascade:contactPoint ;
     sh:property [
         sh:path cascade:relationshipToSubject ;
         sh:nodeKind sh:Literal ;
@@ -1408,7 +1409,43 @@ cascade:RelatedPersonShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:message "A related person's version states at most once since when the relationship has held, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision it was stated to."@en ;
         sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPoint ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "#contact-point-[1-9][0-9]*$" ;
+        sh:message "A related person's contact point is the node <version>#contact-point-n of its version, n its 1-based position as stated."@en ;
+        sh:severity sh:Violation
     ] .
+
+cascade:ContactPointShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:contactPoint ;
+    sh:targetSubjectsOf cascade:contactPointSystem , cascade:contactPointValue , cascade:contactPointUse ;
+    sh:property [
+        sh:path cascade:contactPointSystem ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ( "phone" "fax" "email" "pager" "url" "sms" "other" ) ;
+        sh:message "A contact point states at most one system, a code of FHIR R4's ContactPointSystem: phone, fax, email, pager, url, sms or other."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPointValue ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:minLength 1 ;
+        sh:message "A contact point states at most one value, a non-empty string."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPointUse ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ( "home" "work" "temp" "old" "mobile" ) ;
+        sh:message "A contact point states at most one use, a code of FHIR R4's ContactPointUse: home, work, temp, old or mobile."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:or ( [ sh:path cascade:contactPointValue ; sh:maxCount 0 ]
+            [ sh:path cascade:contactPointSystem ; sh:minCount 1 ] ) ;
+    sh:message "A contact point that states a value states its system, as FHIR's invariant cpt-2 requires."@en ;
+    sh:severity sh:Violation .
 
 cascade:ServerBaseUrlShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:serverBaseUrl ;
