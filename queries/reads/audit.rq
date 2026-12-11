@@ -1,0 +1,4 @@
+# A stub, so that the fixture's test fails on its rows: the read is written in the next commit.
+SELECT ?audit ?recorded ?action ?outcome ?refusedBecause ?requestedBy ?requestedByName ?app ?observer ?entity ?callId
+       ?requestBodyDigest
+WHERE { FILTER (false) }

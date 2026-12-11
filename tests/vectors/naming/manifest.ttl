@@ -38,6 +38,10 @@
     <#organization-from-npi>
     <#matcher-judgment-assertion>
     <#release-retraction>
+    <#write-audit-record-succeeded>
+    <#write-audit-record-retried>
+    <#write-audit-record-refused-other-body>
+    <#write-audit-record-refused-no-id-no-person>
     <#table-row-ndc-to-rxnorm>
     <#table-row-rxnorm-to-medrt>
     <#table-row-rxnorm-to-unii>
@@ -351,6 +355,34 @@
   bridge:namingRule cascade:ReleaseRetractionNamingRule ;
   mf:action [ qt:query <ReleaseRetractionNamingRule.rq> ; bridge:nameInputs ( "urn:uuid:9c1f5a73-2e48-4d6b-b8a0-3f7c1e9d5b24" "urn:uuid:5e4af5e8-b816-849e-9185-aed2981a566f" "https://ns.cascadeprotocol.org/cascade#SameCodeRule" ) ] ;
   mf:result [ bridge:expectedName <urn:uuid:5175c2c3-12e4-8305-a981-4bf902985d1c> ] .
+
+<#write-audit-record-succeeded> a bridge:NamingTest ;
+  mf:name "write-audit-record-succeeded" ;
+  rdfs:comment "An annotate call that succeeded: its id, when it was recorded, its action, its outcome, the requesting person, the app and the digest of its body." ;
+  bridge:namingRule cascade:WriteAuditRecordNamingRule ;
+  mf:action [ qt:query <WriteAuditRecordNamingRule.rq> ; bridge:nameInputs ( "urn:uuid:a81f3c09-d6e2-4b7a-9c15-3e8d2f6b0a47" "2026-03-16T09:00:00Z" "https://ns.cascadeprotocol.org/cascade#AnnotateWriteCall" "https://ns.cascadeprotocol.org/cascade#WriteCallSucceeded" "urn:uuid:2b7e4c91-f0a3-4d58-8e6b-7a1c9d3e5f20" "pkg:npm/example-health@0.9.0" "ni:///sha-256;5bRN7a5gkLUdiGjwrfq5qleOj9umIjdQ_y46os3gAg0" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:cf50855c-191b-87cf-b00e-68bb433a9641> ] .
+
+<#write-audit-record-retried> a bridge:NamingTest ;
+  mf:name "write-audit-record-retried" ;
+  rdfs:comment "The same call sent again, the same id and the same body, five minutes later: its record has a name of its own." ;
+  bridge:namingRule cascade:WriteAuditRecordNamingRule ;
+  mf:action [ qt:query <WriteAuditRecordNamingRule.rq> ; bridge:nameInputs ( "urn:uuid:a81f3c09-d6e2-4b7a-9c15-3e8d2f6b0a47" "2026-03-16T09:05:00Z" "https://ns.cascadeprotocol.org/cascade#AnnotateWriteCall" "https://ns.cascadeprotocol.org/cascade#WriteCallSucceeded" "urn:uuid:2b7e4c91-f0a3-4d58-8e6b-7a1c9d3e5f20" "pkg:npm/example-health@0.9.0" "ni:///sha-256;5bRN7a5gkLUdiGjwrfq5qleOj9umIjdQ_y46os3gAg0" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:688f0c0e-a22c-85cd-bc8c-e9a5c5692213> ] .
+
+<#write-audit-record-refused-other-body> a bridge:NamingTest ;
+  mf:name "write-audit-record-refused-other-body" ;
+  rdfs:comment "The same id with another body, refused: its record has a name of its own." ;
+  bridge:namingRule cascade:WriteAuditRecordNamingRule ;
+  mf:action [ qt:query <WriteAuditRecordNamingRule.rq> ; bridge:nameInputs ( "urn:uuid:a81f3c09-d6e2-4b7a-9c15-3e8d2f6b0a47" "2026-03-16T09:10:00Z" "https://ns.cascadeprotocol.org/cascade#AnnotateWriteCall" "https://ns.cascadeprotocol.org/cascade#WriteCallRefused" "urn:uuid:2b7e4c91-f0a3-4d58-8e6b-7a1c9d3e5f20" "pkg:npm/example-health@0.9.0" "ni:///sha-256;k14B4g0qHkptmv9LmhwSd6qTP6yBF_4RhpGDec3KwCc" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:7e044c73-da07-88e0-abb8-60806f81878b> ] .
+
+<#write-audit-record-refused-no-id-no-person> a bridge:NamingTest ;
+  mf:name "write-audit-record-refused-no-id-no-person" ;
+  rdfs:comment "A judge call refused that carried no id, in a session with no requesting person, from a scoped package: each absent input is empty, and the % of the package URL is escaped." ;
+  bridge:namingRule cascade:WriteAuditRecordNamingRule ;
+  mf:action [ qt:query <WriteAuditRecordNamingRule.rq> ; bridge:nameInputs ( "" "2026-03-17T10:00:00.250Z" "https://ns.cascadeprotocol.org/cascade#JudgeWriteCall" "https://ns.cascadeprotocol.org/cascade#WriteCallRefused" "" "pkg:npm/%40example/health@1.2.0" "ni:///sha-256;TChNbOvJbitCZZubusy7vEmX5UKenkBSXNS4PUu2HLA" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:40317b5a-b74b-8820-ba67-bcacfccf84b9> ] .
 
 <#table-row-ndc-to-rxnorm> a bridge:NamingTest ;
   mf:name "table-row-ndc-to-rxnorm" ;

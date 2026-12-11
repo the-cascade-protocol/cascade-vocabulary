@@ -1313,3 +1313,67 @@
   mf:action [ sht:dataGraph <record-observation/text-without-a-kind.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .
+
+<#write-audit-record/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#write-audit-record/refused> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/refused.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#write-audit-record/no-action> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/no-action.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditAction ] ] .
+
+<#write-audit-record/no-app> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/no-app.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditApp ] ] .
+
+<#write-audit-record/app-without-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/app-without-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditApp ] ] .
+
+<#write-audit-record/no-observer> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/no-observer.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditObserver ] ] .
+
+<#write-audit-record/no-patient> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/no-patient.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditPatient ] ] .
+
+<#write-audit-record/no-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/no-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditRecorded ] ] .
+
+<#write-audit-record/no-digest> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/no-digest.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditRequestBodyDigest ] ] .
+
+<#write-audit-record/no-outcome> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/no-outcome.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditOutcome ] ,
+              [ sh:sourceShape cascade:WriteAuditRecordShape ] ] .
+
+<#write-audit-record/succeeded-with-a-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/succeeded-with-a-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ] ] .
+
+<#write-audit-record/refused-without-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/refused-without-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ] ] .
+
+<#write-audit-record/refused-naming-an-entity> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/refused-naming-an-entity.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ] ] .
