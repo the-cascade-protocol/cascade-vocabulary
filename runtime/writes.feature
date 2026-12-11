@@ -17,7 +17,8 @@ Feature: The calls that write
     holds. Left out, it is the session's requesting person. With neither, the write is refused: every entry, judgment,
     note and retraction names who said it. That person is named as A12 and N10 name an author, in cascade:PatientRole
     for the subject and cascade:RelatedPersonRole for a related person, and whoever runs the pod is its recorder, in
-    cascade:EntererRole, as they say: a body never names the recorder.
+    cascade:EntererRole, as they say: a body never names the recorder. A session for no one has no recorder, so a
+    write on it is refused even when its body names who said it.
 
     A thing a body names, a member, a target, what is retracted, a field's record or who said it, is named by its
     short reference (short-references.feature) or by its full name. A call writes the full name.
