@@ -322,7 +322,8 @@ No graph holds a `cascade:Revision`.
 
 ### `no file that {steps} wrote names {record}`
 
-No file those steps wrote has the record as a subject or an object.
+No file those steps wrote has the record as a subject or an object, not counting the audit record a write call makes
+([U1](audit.feature)), which names the records it writes through `cascade:auditEntity`.
 
 ### `the pod neither names nor stores the document {name}`
 

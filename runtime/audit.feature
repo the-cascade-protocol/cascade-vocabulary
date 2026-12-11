@@ -23,6 +23,11 @@ Feature: Audit records
 
     A refused call writes nothing but its record, which names nothing written. A retry, the same call with the same id
     and the same body digest, writes nothing but its record too: it succeeded, and names what its first attempt wrote.
+    Where the id names something in the pod and no record carries it (a crash came between the write and its record),
+    there is no digest to compare: the runtime works out the files the body would write, and where they are all
+    already there the call is a retry, answered from what they hold and writing its record alone; otherwise it is
+    refused. The digest is of the body as cascade:auditRequestBodyDigest says, a call with no body, or one that cannot
+    be written as I-JSON, having the digest of no bytes, and being refused.
     The record is named by N17 and filed where pod-layout.ttl files a cascade:WriteAuditRecord. It is no act, so it
     leaves no snapshot (N14), and it is written after every other file of its step (W1): a runtime that stops between
     the two leaves the write done and no record of it, and writes none later; a retry of that write makes its own.

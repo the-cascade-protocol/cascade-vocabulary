@@ -9,7 +9,8 @@ Feature: Write order
     the line no later than the adopted one, and the next open adopts from there, M9 skipping the judgments written and
     writing the descriptions still lacking. A write call's audit record (U1) is written after every other file of its
     step, the act's file included, done or refused: a step that stops before it leaves the write done and unaudited,
-    and one that stops after it leaves the record of a write that is whole.
+    and a retry of it is decided by the files it would write (U1); one that stops after it leaves the record of a write
+    that is whole.
 
     A host that keeps files in archives (X1) writes a step's new stored documents first, each at its own path, then
     every other new file of the step that an archive may hold, its act's file among them, as one archive, and the files

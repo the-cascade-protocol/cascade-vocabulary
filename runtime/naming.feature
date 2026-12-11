@@ -650,11 +650,12 @@ Feature: Naming
 
   Rule: N17. A write's audit record is named from what it records
     cascade:WriteAuditRecordNamingRule, over the id the call carried, when it was recorded, the call, its outcome, the
-    requesting person, the app and the digest of the call's body, each as the record states it, the time as its
+    requesting person, the app, the observer and the digest of the call's body, each as the record states it, the time as its
     lexical form, and nothing for an id or a person it states none of, as tests/vectors/naming/ shows. A retry and a
     refused call with the same id are recorded after the first call, so each record has a name of its own. Two calls
-    alike in all of these at one instant would share one: a runtime records the later a millisecond after the earlier,
-    so each call has a record of its own (U1).
+    alike in all of these at one instant, recorded by one runtime, would share one: that runtime records the later a
+    millisecond after the earlier, so each call has a record of its own (U1). Two runtimes are not alike: the observer
+    is an input.
 
     No example names an audit record: one of its inputs is the app, in an example the runtime replaying it. The kit's
     check 3 holds each audit record of a replay to this rule.

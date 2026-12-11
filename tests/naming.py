@@ -255,11 +255,11 @@ def release_retraction_name(release, assertion, matcher_rule):
     return v8_name("ReleaseRetractionNamingRule", [release, assertion, matcher_rule])
 
 
-def write_audit_record_name(call_id, recorded, action, outcome, requesting_person, app, request_body_digest):
+def write_audit_record_name(call_id, recorded, action, outcome, requesting_person, app, observer, request_body_digest):
     """Each as the record states it, recorded the lexical form of its time; "" for a call id or a requesting person it
     states none of."""
     return v8_name("WriteAuditRecordNamingRule",
-                   [call_id, recorded, action, outcome, requesting_person, app, request_body_digest])
+                   [call_id, recorded, action, outcome, requesting_person, app, observer, request_body_digest])
 
 
 def table_row_name(source, predicate, target, panel_sequence=None):
