@@ -96,18 +96,21 @@ cascade:dateOfDeath a owl:DatatypeProperty ;
 
 cascade:AllergyOrIntolerance a owl:Class ;
     rdfs:label "allergy or intolerance"@en ;
+    cascade:refKind "allergy" ;
     rdfs:comment "A substance the person is allergic to or cannot tolerate, as FHIR's AllergyIntolerance or a C-CDA Allergy - Intolerance Observation: the substance, the reactions it causes, its type, category, criticality and severity, its clinical and verification status, and its onset."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance> .
 
 cascade:ProblemOrDiagnosis a owl:Class ;
     rdfs:label "problem or diagnosis"@en ;
+    cascade:refKind "condition" ;
     rdfs:comment "A condition the person has or had, an item of a problem list or a diagnosis made at an encounter, as FHIR's Condition or a C-CDA Problem Observation inside a Problem Concern Act: its name and codes, its category, its clinical and verification status, and when it began and ended."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition> .
 
 cascade:Vaccination a owl:Class ;
     rdfs:label "vaccination"@en ;
+    cascade:refKind "immunization" ;
     rdfs:comment "A vaccine given to the person, or recorded as not given, as FHIR's Immunization or a C-CDA Immunization Activity: the vaccine's name and CVX code, when it was given, its lot, dose, route and site, and its status."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization> .
@@ -252,12 +255,14 @@ cascade:vaccinationBodySiteText a owl:DatatypeProperty ;
 
 cascade:LaboratoryTestResult a owl:Class ;
     rdfs:label "laboratory test result"@en ;
+    cascade:refKind "lab-result" ;
     rdfs:comment "One result of a laboratory test, as a FHIR Observation in the laboratory category, or with no category and a LOINC code that is not a vital sign's, or a C-CDA Result Observation inside a Result Organizer: the test's name and codes, its value and unit, its reference range, the time it is about and its status. A vital sign is not one."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> .
 
 cascade:Observation a owl:Class ;
     rdfs:label "observation"@en ;
+    cascade:refKind "observation" ;
     rdfs:comment "Something someone measured or noticed that is not a laboratory test result, whoever made it: a temperature a parent took at home, a limp noticed after practice, a hospital's vital sign, a watch's heart rate, as a FHIR Observation whose category is not laboratory, or a C-CDA Vital Sign Observation. What was observed is named by cascade:testName and its codes, and its value is a number with a unit (cascade:QuantityResultValue) or words (cascade:TextResultValue), as a lab result's is."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> .
@@ -314,6 +319,7 @@ cascade:resultClinicallyRelevantTime a owl:DatatypeProperty ;
 
 cascade:MedicalProcedure a owl:Class ;
     rdfs:label "medical procedure"@en ;
+    cascade:refKind "procedure" ;
     rdfs:comment "A procedure performed on the person, or recorded as not done, as FHIR's Procedure or a C-CDA Procedure Activity Procedure: its name and codes, when it was performed, and its status."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure> .
@@ -377,6 +383,7 @@ cascade:abatementDate a owl:DatatypeProperty ;
 
 cascade:PrescribedOrReportedMedication a owl:Class ;
     rdfs:label "prescribed or reported medication"@en ;
+    cascade:refKind "medication" ;
     rdfs:comment "A medication the person was prescribed or reports taking, as FHIR's MedicationRequest or MedicationStatement, or a C-CDA Medication Activity: the drug, its dosage, when its use started and ended, its status, and on every version whether it came from a prescription or from a list of what the person takes. A pharmacy's dispense is a cascade:MedicationDispense instead."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement> .
@@ -445,6 +452,7 @@ cascade:reasonCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:GeneticVariantFinding a owl:Class ;
     rdfs:label "genetic variant finding"@en ;
+    cascade:refKind "variant" ;
     rdfs:comment "A genetic variant found in the person, as a FHIR Observation coded LOINC 69548-6: its HGVS coding DNA expression, its ClinVar Variation ID and its gene. What the variant means is a cascade:VariantInterpretation of it."@en ;
     rdfs:subClassOf prov:Entity .
 
@@ -468,6 +476,7 @@ cascade:geneSymbol a owl:DatatypeProperty ;
 
 cascade:VariantInterpretation a owl:Class ;
     rdfs:label "variant interpretation"@en ;
+    cascade:refKind "variant-interpretation" ;
     rdfs:comment "A classification of what a genetic variant means for the person's health, by a lab's report, as a FHIR Observation coded diagnostic-implication: its ACMG/AMP class, the variant it interprets, the condition it is for, its evidence codes and when it was made. Two calls on one variant are two records; neither replaces the other."@en ;
     rdfs:subClassOf prov:Entity .
 
@@ -495,6 +504,7 @@ cascade:variantInterpretationDate a owl:DatatypeProperty ;
 
 cascade:DiagnosticReport a owl:Class ;
     rdfs:label "diagnostic report"@en ;
+    cascade:refKind "report" ;
     rdfs:comment "A report a source issued on a set of results, images or a study, as FHIR's DiagnosticReport, or a C-CDA Result Organizer as C-CDA on FHIR maps it to one: its code, its results as the result records' IRIs, its conclusion and its presented form. A report sent only as a document, such as a PDF, is a report all the same."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport> .
@@ -555,6 +565,7 @@ cascade:reportConclusionCode a owl:ObjectProperty ;
 
 cascade:ClinicalNoteOrDocument a owl:Class ;
     rdfs:label "clinical note or document"@en ;
+    cascade:refKind "note" ;
     rdfs:comment "A note or document a source wrote about the person, as FHIR's DocumentReference, a C-CDA Note Activity, or a narrative-only C-CDA section whose code is a note type: its type, date and text. Not the kept source file, which is a prov:Entity under provenance/documents/."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference> .
@@ -659,6 +670,7 @@ cascade:attachmentUrl a owl:DatatypeProperty ;
 
 cascade:MedicationDispense a owl:Class ;
     rdfs:label "medication dispense"@en ;
+    cascade:refKind "dispense" ;
     rdfs:comment "A supply of a medication a pharmacy prepared for the person or handed over to them, as FHIR's MedicationDispense: its drug, by the drug terms a medication's version uses, its status, the prescription it fills, when it was prepared and handed over, how much was dispensed and for how many days. A record of its own kind, never a medication record: a fill is evidence of use, not a course, and it reaches its course through cascade:authorizingPrescription."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense> .
@@ -888,6 +900,11 @@ cascade:recordKind a owl:DatatypeProperty ;
     rdfs:domain cascade:Record ;
     rdfs:range xsd:string .
 
+cascade:refKind a owl:AnnotationProperty ;
+    rdfs:label "reference kind"@en ;
+    rdfs:comment "Of a class, the kind word a short reference to one of its instances begins with: lower-case words joined by hyphens, one for each class. The subject and a related person share person. A class with none is not cited (R2 of runtime/short-references.feature)."@en ;
+    rdfs:range xsd:string .
+
 cascade:statusOnlyFromDocuments a owl:DatatypeProperty ;
     rdfs:label "status only from documents"@en ;
     rdfs:comment "Derived: whether the record's kind takes a status only from a member translated from a document, never from one the person entered."@en ;
@@ -939,6 +956,7 @@ cascade:judgedBeforeRevisionOfSameRecord a owl:ObjectProperty ;
 
 cascade:Subject a owl:Class ;
     rdfs:label "subject"@en ;
+    cascade:refKind "person" ;
     rdfs:comment "The person a pod is about: only a name, never versioned, holding no data, and the agent of each act that person takes in the pod."@en .
 
 cascade:AuthorRole a prov:Role ;
@@ -2159,6 +2177,7 @@ void:Dataset a owl:Class ;
 
 oa:Annotation a rdfs:Class ;
     rdfs:label "Annotation"@en ;
+    cascade:refKind "annotation" ;
     rdfs:isDefinedBy <http://www.w3.org/ns/oa#> ;
     dct:source <https://www.w3.org/TR/2017/REC-annotation-vocab-20170223/> ;
     dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
@@ -2604,6 +2623,7 @@ cascade:MedicationDispenseEnteredInError a skos:Concept ;
 
 cascade:Judgment a owl:Class ;
     rdfs:label "judgment"@en ;
+    cascade:refKind "judgment" ;
     rdfs:comment "A conclusion about records, made by a person at a time or by a matcher, which gives no time; its members are prov:hadMember."@en ;
     rdfs:subClassOf prov:Collection .
 
@@ -3264,6 +3284,7 @@ cascade:Organization a owl:Class ;
 
 cascade:RelatedPerson a owl:Class ;
     rdfs:label "related person"@en ;
+    cascade:refKind "person" ;
     rdfs:subClassOf prov:Person , prov:Entity ;
     rdfs:comment "A person other than the subject, as a record an entry made (cascade:EnteredRecordNamingRule): a parent, a carer, a coach. Their name, their relationship to the subject and since when it has held are on its versions, each stated by an act with its maker, and they act in the pod under the record's IRI."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/relatedperson.html> .
