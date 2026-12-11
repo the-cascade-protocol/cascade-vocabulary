@@ -553,6 +553,25 @@ cascade:reportConclusionCode a owl:ObjectProperty ;
     rdfs:domain cascade:DiagnosticReport ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.conclusionCode> .
 
+cascade:reportResult a owl:ObjectProperty ;
+    rdfs:label "report result"@en ;
+    rdfs:comment "Of a version of a report, one of its results in the place the source listed it, as an item of FHIR's DiagnosticReport.result, which is a list, or a component of a C-CDA Result Organizer, which are in document order: a cascade:ReportResult, one node per result listed. The report names the same result with obo:RO_0002351, which says it is a member and not where."@en ;
+    rdfs:domain cascade:DiagnosticReport ;
+    rdfs:range cascade:ReportResult ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.result> .
+
+cascade:ReportResult a owl:Class ;
+    rdfs:label "report result"@en ;
+    rdfs:comment "One result of a report in its place in the report's list, as an item of a repeating element is in FHIR's RDF form, which keeps the item's place on it (fhir:index): the result record's IRI as its rdf:value and its place as cascade:positionInReport. A node of the version that states it, <version>#result-n, n its position, hashed with the version, as an attachment and a structured dosage are."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/rdf.html#index> .
+
+cascade:positionInReport a owl:DatatypeProperty ;
+    rdfs:label "position in report"@en ;
+    rdfs:comment "Of a report result, its place among the report's results as the source listed them: a count from 1, the first result 1, one more than the result before it, as FHIR's fhir:index counts from 0. It means what schema.org's position means, the position of an item in a series or sequence of items."@en ;
+    rdfs:domain cascade:ReportResult ;
+    rdfs:range xsd:integer ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/rdf.html#index> , <https://schema.org/position> .
+
 cascade:ClinicalNoteOrDocument a owl:Class ;
     rdfs:label "clinical note or document"@en ;
     rdfs:comment "A note or document a source wrote about the person, as FHIR's DocumentReference, a C-CDA Note Activity, or a narrative-only C-CDA section whose code is a note type: its type, date and text. Not the kept source file, which is a prov:Entity under provenance/documents/."@en ;

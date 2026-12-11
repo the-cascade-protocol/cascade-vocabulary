@@ -7,6 +7,7 @@
 @prefix pav: <http://purl.org/pav/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix sht: <http://www.w3.org/ns/shacl-test#> .
 
@@ -934,6 +935,35 @@
 <#record-report/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <record-report/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-report/results-in-order> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/results-in-order.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-report/result-place-not-numbered> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/result-place-not-numbered.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DiagnosticReportShape ; sh:resultPath cascade:reportResult ] ] .
+
+<#record-report/result-position-missing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/result-position-missing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReportResultShape ; sh:resultPath cascade:positionInReport ] ] .
+
+<#record-report/result-position-not-its-number> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/result-position-not-its-number.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReportResultShape ] ] .
+
+<#record-report/result-not-a-member> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/result-not-a-member.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReportResultShape ] ] .
+
+<#record-report/result-holds-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/result-holds-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReportResultShape ; sh:resultPath rdf:value ] ] .
 
 <#record-report/two-names> a sht:Validate ;
   mf:action [ sht:dataGraph <record-report/two-names.ttl> ] ;
