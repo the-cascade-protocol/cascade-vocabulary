@@ -12,8 +12,9 @@ SCRIPTED = ROOT / "runtime" / "scripted-input"
 WRITE_STEP = re.compile(r'^(?:[A-Z][a-z]+ writes|an app writes) "([^"]*)" ')
 NEW_POD = re.compile(r"^a new pod for ([A-Z][a-z]+) ")
 UUID = re.compile(r"^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-REFERENCE = re.compile(r"^[a-z][a-z-]*(?:@([rve]))?:[0-9a-f]{12}$")
-FULL_NAME = re.compile(r"^[a-z][a-z0-9+.-]*:[^\s<>\"{}|\\^`]+$")
+REFERENCE = re.compile(r"^([a-z][a-z-]*)(?:@([rve]))?:[0-9a-f]{12}$")
+FULL_NAME = re.compile(r"^(?:urn|ni|https?):[^\s<>\"{}|\\^`]+$")
+UNMARKED = {"doc", "judgment", "annotation", "person"}
 CALLS = {
     "enter": {"id", "records"},
     "judge": {"id", "verdict", "members"},
@@ -33,14 +34,29 @@ def properties():
 
 
 def is_name(value):
-    """A thing named by its short reference or its full name."""
-    return isinstance(value, str) and bool(REFERENCE.match(value) or FULL_NAME.match(value))
+    """A thing named by its short reference, a clinical kind's with its @r, @v or @e marker and the others' with none,
+    or by its full name."""
+    if not isinstance(value, str):
+        return False
+    found = REFERENCE.match(value)
+    if found:
+        return (found.group(2) is None) == (found.group(1) in UNMARKED)
+    return bool(FULL_NAME.match(value))
+
+
+def marker(value):
+    found = REFERENCE.match(value) if isinstance(value, str) else None
+    return found.group(2) if found else None
 
 
 def names_no_version_or_entry(value):
     """A name that is no version's or entry's reference; a full name's thing only the pod shows."""
-    found = REFERENCE.match(value) if isinstance(value, str) else None
-    return is_name(value) and not (found and found.group(1) in ("v", "e"))
+    return is_name(value) and marker(value) not in ("v", "e")
+
+
+def names_no_entry(value):
+    """A name that is no entry's reference: a version's is taken as its record's."""
+    return is_name(value) and marker(value) != "e"
 
 
 def is_field_value(value):
@@ -86,7 +102,7 @@ def call_faults(call, body):
         about = body["about"]
         if not isinstance(about, list) or not about:
             return faults + ["about names nothing"]
-        return faults + [f"{target!r} names no record or note" for target in about if not names_no_version_or_entry(target)]
+        return faults + [f"{target!r} names no record, document or note" for target in about if not names_no_entry(target)]
     return [] if names_no_version_or_entry(body["what"]) else [f"{body['what']!r} names nothing a retraction takes"]
 
 
@@ -223,6 +239,10 @@ BROKEN = {
     "said by no one": ("annotate", {**ANNOTATE, "saidBy": ""}),
     "a Same of one member": ("judge", {**JUDGE, "members": JUDGE["members"][:1]}),
     "a Same of one member twice": ("judge", {**JUDGE, "members": JUDGE["members"][:1] * 2}),
+    "a clinical kind with no marker": ("judge", {**JUDGE, "members": ["condition:58858af9286c", JUDGE["members"][0]]}),
+    "a person that is no twelve hex digits": ("annotate", {**ANNOTATE, "saidBy": "person:Sally"}),
+    "a person with a marker": ("annotate", {**ANNOTATE, "saidBy": "person@r:7c2d9e415a8b"}),
+    "an entry as a thing a note is about": ("annotate", {**ANNOTATE, "about": ["allergy@e:41376997974d"]}),
     "a version as a member": ("judge", {**JUDGE, "members": [JUDGE["members"][0], "medication@v:9a53f8337314"]}),
     "a verdict no judge takes": ("judge", {**JUDGE, "verdict": "about"}),
     "a retraction of an entry": ("retract", {**RETRACT, "what": "allergy@e:41376997974d"}),
@@ -244,6 +264,10 @@ class TestChecksOfTheBodyCheck:
         def test_finds_nothing_in_a_body_of_its_calls_shape(self, call, body):
             """finds nothing in a body of its call's shape"""
             assert faults(call, body) == []
+
+        def test_finds_nothing_in_a_note_about_a_document_or_a_version(self):
+            """finds nothing in a note about a document or a version"""
+            assert faults("annotate", {**ANNOTATE, "about": ["doc:2bde9d43b34c", "allergy@v:9a53f8337314"]}) == []
 
         @pytest.mark.parametrize("call, body", list(BROKEN.values()), ids=list(BROKEN))
         def test_finds_a_body_breaking_its_calls_shape(self, call, body):

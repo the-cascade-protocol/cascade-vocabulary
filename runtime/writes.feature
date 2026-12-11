@@ -28,10 +28,12 @@ Feature: The calls that write
       written, naming nothing the pod holds, or naming a thing of another kind than their kind word. It is the list
       a check of those references answers.
     - { "written": false, "refused": "<why>" }, when the rules refuse it, why in the runtime's own words.
-    A body that is not a JSON object, holds a key its call does not take, or lacks one it needs, is refused. A body of
-    its call's shape with any invalid reference answers invalid. Otherwise the rules may refuse it: a valid reference
-    to a thing the call does not take, as a version where a call takes records, is refused, not invalid. A call that
-    wrote nothing is a refused step, and writes nothing but its audit record.
+    A body that is not a JSON object, holds a key its call does not take, lacks one it needs, or holds a value of no
+    shape its call takes is refused: an id that is no lower-case urn:uuid:, a list with nothing in it, a text with no
+    character, a purpose that is none of its two, and an empty name, saidBy's too (an empty name is no reference
+    written badly, it is none). A body of its call's shape with any invalid reference answers invalid. Otherwise the
+    rules may refuse it: a valid reference to a thing the call does not take, as an entry where a call takes records,
+    is refused, not invalid. A call that wrote nothing is a refused step, and writes nothing but its audit record.
 
     Example: what Sally said is attributed to her, in her role, and written down by whoever runs the pod
       Given a new pod for Ben on 2026-02-01 at 08:00
@@ -84,6 +86,18 @@ Feature: The calls that write
       And it answers:
         | annotation                          |
         | the note "annotate-peanut-question" |
+
+    Example: a write that wrote nothing leaves its id free, so the same body after the pod holds what it named is a new write
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      When Ben writes "judge-same-inhalers" on 2026-02-01 at 08:35
+      Then that step is refused
+      And that step wrote no file
+      When Ben enters "inhalers" on 2026-02-01 at 08:40
+      And Ben writes "judge-same-inhalers" on 2026-02-02 at 09:00 (again)
+      Then it answers:
+        | judgment                           |
+        | the judgment "judge-same-inhalers" |
 
   Rule: D3. enter writes new records in one entry session, matches them, and answers each record, its version and its entry
     The body is { id, records, saidBy }: records is a list of at least one { kind, fields }. kind is the word the
@@ -171,6 +185,11 @@ Feature: The calls that write
     who said it and generated at the call's time by an act naming their role and the recorder, with the documents its
     members were shown from (N16), in the judgments folder (N10). It answers { "judgment": "judgment:<id>" }.
 
+    A body has no replaces key. An answer of a family (taking, stoppedTaking and notSureIfTaking are one, agreed and
+    declined another) over the same members as the standing answer of that family by the same author replaces it: the
+    judgment the runtime files then holds dct:replaces to it, and both are kept. The standing answer is the one no
+    later answer of that author, family and members replaces.
+
     Example: a Same of two medicines Ben takes joins them in one entry
       Given a new pod for Ben on 2026-02-01 at 08:00
       And Ben enters "inhalers" on 2026-02-01 at 08:30
@@ -181,6 +200,23 @@ Feature: The calls that write
       And the medication entries include these:
         | members                                               |
         | medication "Ventolin", medication "Albuterol inhaler" |
+
+    Example: a second answer about a medicine replaces the first, and both are kept
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      And Ben writes "judge-taking-ventolin" on 2026-02-02 at 09:00
+      When Ben writes "judge-stopped-taking-ventolin" on 2026-03-02 at 09:00
+      And the query is:
+        """
+        SELECT ?verdict ?replaced ?replacedStillThere WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:judge-stopped-taking-ventolin> prov:generated ?file }
+          GRAPH ?file { ?judgment cascade:verdict ?verdict ; dct:replaces ?replaced }
+          BIND (EXISTS { ?replaced a cascade:Judgment } AS ?replacedStillThere)
+        }
+        """
+      Then it answers:
+        | verdict                | replaced                              | replacedStillThere |
+        | cascade:StoppedTaking  | the judgment "judge-taking-ventolin"  | true               |
 
     Scenario Outline: a judgment <why> is refused, and writes nothing
       Given a new pod for Ben on 2026-02-01 at 08:00
@@ -206,8 +242,9 @@ Feature: The calls that write
 
   Rule: D5. annotate files a person's note or question about records, and answers it
     The body is { id, text, about, purpose, saidBy }. text is the note, at least one character. about is at least one
-    record or note, each named by its reference or full name; a version, an entry, a judgment or any other thing is
-    refused. purpose is "question", written oa:questioning, or "comment", written oa:commenting; any other is refused.
+    thing the pod keeps, a record, a document or a note, each named by its reference or full name (cascade:KeptThingShape).
+    A version, as an @v names one, is accepted and the note is about its record, as N16 stores a cited version; an
+    entry, which can go stale, a judgment or any other thing is refused. purpose is "question", written oa:questioning, or "comment", written oa:commenting; any other is refused.
 
     The pod then holds the note, an oa:Annotation named id, oa:motivatedBy its purpose, with oa:hasTarget each thing
     it is about and one oa:TextualBody whose rdf:value is the text, attributed to who said it and generated at the
@@ -243,6 +280,22 @@ Feature: The calls that write
         | question | annotate-peanut-question | oa:questioning | allergy "Peanut"   | "Should I carry an epinephrine pen?" |
         | comment  | annotate-asthma-comment  | oa:commenting  | condition "Asthma" | "It comes back every spring."        |
 
+    Example: a question about a document is about the document, in the annotations folder
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      And the export "first-export" is imported on 2026-01-02 at 10:00
+      When Ada writes "annotate-about-a-document" on 2026-01-03 at 09:00
+      And the query is:
+        """
+        SELECT ?motivation ?target ?folder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:annotate-about-a-document> prov:generated ?file }
+          GRAPH ?file { ?note a oa:Annotation ; oa:motivatedBy ?motivation ; oa:hasTarget ?target }
+          BIND (STRBEFORE(STRAFTER(STR(?file), "https://pod.example/"), "/") AS ?folder)
+        }
+        """
+      Then it answers:
+        | motivation     | target                           | folder        |
+        | oa:questioning | the document of allergy "Peanut" | "annotations" |
+
     Scenario Outline: a note <why> is refused, and writes nothing
       Given a new pod for Ben on 2026-02-01 at 08:00
       And Ben enters "entry" on 2026-02-01 at 08:30
@@ -261,7 +314,7 @@ Feature: The calls that write
         | about nothing                                | annotate-about-nothing            | true    |                          |
         | with no text                                 | annotate-with-no-text             | true    |                          |
         | for a purpose that is no question or comment | annotate-for-a-reminder           | true    |                          |
-        | about a version                              | annotate-about-a-version          | true    |                          |
+        | about an entry                               | annotate-about-an-entry           | true    |                          |
         | about a record the pod does not hold         | annotate-about-a-record-not-held  |         | "allergy@r:000000000000" |
 
   Rule: D6. retract takes back a judgment, a note or a record, leaving it where it is, and answers what it took back
@@ -320,3 +373,15 @@ Feature: The calls that write
         | of a version                        | retract-a-version           | true    |                           |
         | of an entry                         | retract-an-entry            | true    |                           |
         | of a question the pod does not hold | retract-a-question-not-held |         | "annotation:000000000000" |
+
+    Example: a retraction of the matcher's judgment is refused, and writes nothing
+      Given a new pod for Gus on 2026-09-01 at 09:00
+      And the pod is opened with the tables "app-drugs" on 2026-09-01 at 09:01
+      And Gus enters "earlier-sames" on 2026-09-02 at 09:00
+      And the matcher runs on the records of that entry on 2026-09-02 at 09:05
+      When Gus writes "retract-a-matcher-judgment" on 2026-09-02 at 12:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused |
+        | false   | true    |
