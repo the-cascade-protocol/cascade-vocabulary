@@ -1,0 +1,134 @@
+{
+  "comment": "The vectors of runtime/short-references.feature, worked from its rules by hand: the kind words, the references the grammar (R1) accepts and refuses, the id each name gives (R3) and the names with none, and the pairs of names a clash (R6) makes unresolvable. Every name and reference is made up.",
+  "markers": ["r", "v", "e"],
+  "kinds": {
+    "marked": [
+      "allergy", "condition", "immunization", "procedure", "medication", "lab-result", "observation", "variant",
+      "variant-interpretation", "report", "note", "dispense"
+    ],
+    "unmarked": ["doc", "judgment", "annotation", "person"],
+    "held": ["msg", "conv"],
+    "classesWithNoKind": ["cascade:PatientProfile", "cascade:Organization", "cascade:Server"]
+  },
+  "valid": [
+    {"reference": "allergy@r:25a4876c740b", "kind": "allergy", "marker": "r", "id": "25a4876c740b"},
+    {"reference": "allergy@v:9a53f8337314", "kind": "allergy", "marker": "v", "id": "9a53f8337314"},
+    {"reference": "allergy@e:41376997974d", "kind": "allergy", "marker": "e", "id": "41376997974d"},
+    {"reference": "condition@r:58858af9286c", "kind": "condition", "marker": "r", "id": "58858af9286c"},
+    {"reference": "immunization@r:7e0b2d94c1a5", "kind": "immunization", "marker": "r", "id": "7e0b2d94c1a5"},
+    {"reference": "procedure@v:30d6f1a8e2b7", "kind": "procedure", "marker": "v", "id": "30d6f1a8e2b7"},
+    {"reference": "medication@e:c5a19e07b3d2", "kind": "medication", "marker": "e", "id": "c5a19e07b3d2"},
+    {"reference": "lab-result@r:4ce8a2d917c3", "kind": "lab-result", "marker": "r", "id": "4ce8a2d917c3"},
+    {"reference": "lab-result@v:9b21e07c4d5a", "kind": "lab-result", "marker": "v", "id": "9b21e07c4d5a"},
+    {"reference": "lab-result@e:71c0d3ab95e2", "kind": "lab-result", "marker": "e", "id": "71c0d3ab95e2"},
+    {"reference": "observation@r:0123456789ab", "kind": "observation", "marker": "r", "id": "0123456789ab"},
+    {"reference": "variant@r:b8f2a6d03e41", "kind": "variant", "marker": "r", "id": "b8f2a6d03e41"},
+    {"reference": "variant-interpretation@v:e19c4a70d5b8", "kind": "variant-interpretation", "marker": "v", "id": "e19c4a70d5b8"},
+    {"reference": "report@r:2f7d93b0a6c4", "kind": "report", "marker": "r", "id": "2f7d93b0a6c4"},
+    {"reference": "note@r:d4b08e51c7a3", "kind": "note", "marker": "r", "id": "d4b08e51c7a3"},
+    {"reference": "dispense@e:ffffffffffff", "kind": "dispense", "marker": "e", "id": "ffffffffffff"},
+    {"reference": "doc:abb2e1d19738", "kind": "doc", "marker": null, "id": "abb2e1d19738"},
+    {"reference": "judgment:0f3c88e1a7b4", "kind": "judgment", "marker": null, "id": "0f3c88e1a7b4"},
+    {"reference": "annotation:a81f3c09d6e2", "kind": "annotation", "marker": null, "id": "a81f3c09d6e2"},
+    {"reference": "person:2b7e4c91f0a3", "kind": "person", "marker": null, "id": "2b7e4c91f0a3"},
+    {"reference": "person:000000000000", "kind": "person", "marker": null, "id": "000000000000"}
+  ],
+  "invalid": [
+    {"text": "", "why": "empty"},
+    {"text": "allergy:25a4876c740b", "why": "a clinical record kind needs a marker"},
+    {"text": "lab-result:4ce8a2d917c3", "why": "a clinical record kind needs a marker"},
+    {"text": "allergy@:25a4876c740b", "why": "an empty marker"},
+    {"text": "allergy@x:25a4876c740b", "why": "a marker other than r, v and e"},
+    {"text": "allergy@R:25a4876c740b", "why": "a marker in capitals"},
+    {"text": "allergy@rv:25a4876c740b", "why": "two markers"},
+    {"text": "allergy@r@v:25a4876c740b", "why": "two markers"},
+    {"text": "judgment@r:0f3c88e1a7b4", "why": "a kind with no marker takes none"},
+    {"text": "annotation@v:a81f3c09d6e2", "why": "a kind with no marker takes none"},
+    {"text": "doc@v:abb2e1d19738", "why": "a kind with no marker takes none"},
+    {"text": "person@e:2b7e4c91f0a3", "why": "a kind with no marker takes none"},
+    {"text": "allergy@r:25a4876c740", "why": "11 characters"},
+    {"text": "allergy@r:25a4876c740b1", "why": "13 characters"},
+    {"text": "allergy@r:", "why": "no id"},
+    {"text": "allergy@r:25a4876c-740b", "why": "a hyphen is no hex digit"},
+    {"text": "allergy@r:25A4876C740B", "why": "the id is lower case"},
+    {"text": "allergy@r:25a4876c740g", "why": "g is no hex digit"},
+    {"text": "allergy@r: 25a4876c740b", "why": "a space inside"},
+    {"text": " allergy@r:25a4876c740b", "why": "a space before"},
+    {"text": "allergy@r:25a4876c740b ", "why": "a space after"},
+    {"text": "allergy@r:25a4876c740b\n", "why": "a line break after: the reference is the whole text"},
+    {"text": "[allergy@r:25a4876c740b]", "why": "brackets are no part of a reference"},
+    {"text": "Allergy@r:25a4876c740b", "why": "the kind is lower case"},
+    {"text": "allergen@r:25a4876c740b", "why": "no such kind"},
+    {"text": "lab_result@r:4ce8a2d917c3", "why": "a hyphen joins a kind's words, never an underscore"},
+    {"text": "lab result@r:4ce8a2d917c3", "why": "a space inside the kind"},
+    {"text": "related-person:2b7e4c91f0a3", "why": "a person is person"},
+    {"text": "patient-profile@r:2b7e4c91f0a3", "why": "a patient profile has no kind"},
+    {"text": "organization@r:2b7e4c91f0a3", "why": "an organization has no kind"},
+    {"text": "server@r:2b7e4c91f0a3", "why": "a server has no kind"},
+    {"text": "msg:9c1e0a7b2d44", "why": "msg waits for vocabulary #699"},
+    {"text": "conv:5d3a9e07c1b2", "why": "conv waits for vocabulary #699"},
+    {"text": "@r:25a4876c740b", "why": "no kind"},
+    {"text": "25a4876c740b", "why": "an id alone"},
+    {"text": "urn:uuid:25a4876c-740b-8654-81ef-adf78e45f6d2", "why": "a full name is no reference"},
+    {"text": "allergy@r:25a4876c740b:25a4876c740b", "why": "two ids"}
+  ],
+  "ids": [
+    {"name": "urn:uuid:25a4876c-740b-8654-81ef-adf78e45f6d2", "id": "25a4876c740b", "why": "a UUID's hex without hyphens, its first 12 digits"},
+    {"name": "urn:uuid:0b664034-d65f-4afe-bfba-06def43af1a6", "id": "0b664034d65f", "why": "a leading zero is kept"},
+    {"name": "urn:uuid:beaefb13-def8-8f7f-882d-eff4a1ee11d9", "id": "beaefb13def8", "why": "the 12 digits run past the first hyphen"},
+    {"name": "urn:uuid:25A4876C-740B-8654-81EF-ADF78E45F6D2", "id": "25a4876c740b", "why": "upper-case digits are written lower case"},
+    {"name": "ni:///sha-256;mlP4M3MU6FDEoeHJF6GRr-LuhBzOMUoqUdvgpoWlI18", "id": "9a53f8337314", "why": "the hash's bytes as hex: not the first 12 characters of the base64url text, mlP4M3MU6FDE"},
+    {"name": "ni:///sha-256;K96dQ7NMCx_qaokgjdYAocBi7_dSJVtKQmYSfWR4rRc", "id": "2bde9d43b34c", "why": "the hash's bytes as hex: not K96dQ7NMCx_q"},
+    {"name": "ni:///sha-256;BMVJZrtTlT-XS2y6CvRWFW3r9Pi9GmNMlC-jzs1doZs", "id": "04c54966bb53", "why": "base64url's - and _ decode like any other character"},
+    {"name": "urn:cascade:entry:41376997974dcb3777b31b01497c40fec8733df5237ad4ea7bf48473c007f06d", "id": "41376997974d", "why": "already hex: its first 12 digits"}
+  ],
+  "noReference": [
+    {"name": "", "why": "empty"},
+    {"name": "https://pod.example/records/allergies/25/25a4876c-740b-8654-81ef-adf78e45f6d2.ttl", "why": "an address of a file, not a name in a form above"},
+    {"name": "https://ns.cascadeprotocol.org/cascade#Judgment", "why": "an IRI of another form"},
+    {"name": "urn:cascade:output-0", "why": "a draft's name is no name a pod keeps"},
+    {"name": "urn:cascade:step:first-export", "why": "a step's name is the example's"},
+    {"name": "urn:uuid:25a4876c740b865481efadf78e45f6d2", "why": "a UUID without hyphens is no urn:uuid: name"},
+    {"name": "urn:uuid:25a4876c-740b-8654-81ef-adf78e45f6d", "why": "a UUID of 31 digits"},
+    {"name": "urn:uuid:25a4876c-740b-8654-81ef-adf78e45f6dg", "why": "g is no hex digit"},
+    {"name": "urn:uuid:", "why": "no UUID"},
+    {"name": "ni:///sha-256;mlP4M3MU6FDEoeHJF6GRr-LuhBzOMUoqUdvgpoWlI1", "why": "a hash of 42 characters"},
+    {"name": "ni:///sha-256;mlP4M3MU6FDEoeHJF6GRr-LuhBzOMUoqUdvgpoWlI18=", "why": "a padded hash: N5 writes it unpadded"},
+    {"name": "ni:///sha-256;mlP4M3MU6FDEoeHJF6GRr+LuhBzOMUoqUdvgpoWlI18", "why": "+ is base64's, not base64url's"},
+    {"name": "ni:///sha-512;mlP4M3MU6FDEoeHJF6GRr-LuhBzOMUoqUdvgpoWlI18", "why": "a hash other than SHA-256"},
+    {"name": "urn:cascade:entry:41376997974dcb3777b31b01497c40fec8733df5237ad4ea7bf48473c007f06", "why": "an entry's hash of 63 digits"},
+    {"name": "urn:cascade:entry:41376997974DCB3777B31B01497C40FEC8733DF5237AD4EA7BF48473C007F06D", "why": "N13 writes an entry's hash in lower case"},
+    {"name": "urn:cascade:entry:", "why": "no hash"}
+  ],
+  "clashes": [
+    {
+      "kind": "judgment",
+      "names": ["urn:uuid:5c1f0a93-7d2e-4b68-9a14-e03b6d8f2c71", "urn:uuid:5c1f0a93-7d2e-8f05-b3c6-1a9d4e7b2058"],
+      "reference": "judgment:5c1f0a937d2e",
+      "why": "two judgments share the 12 digits: neither reference resolves"
+    },
+    {
+      "kind": "person",
+      "names": ["urn:uuid:91e4b7c0-2a5d-4f38-8b16-d7c3a09e5f42", "urn:uuid:91e4b7c0-2a5d-8e61-a4f9-0b2c6d8e1a37"],
+      "reference": "person:91e4b7c02a5d",
+      "why": "the subject and a related person are of one kind"
+    },
+    {
+      "kind": "allergy",
+      "marker": "r",
+      "names": ["urn:uuid:c07a3e5d-91b4-4268-af03-5e7d1b9c4a86", "urn:uuid:c07a3e5d-91b4-8d17-9c52-3a6e0f8b2d49"],
+      "reference": "allergy@r:c07a3e5d91b4",
+      "why": "two records of one kind share the 12 digits"
+    }
+  ],
+  "noClash": [
+    {
+      "why": "one id under two kinds, or under two markers of one kind, is no clash: the references differ",
+      "references": [
+        {"reference": "allergy@r:25a4876c740b", "name": "urn:uuid:25a4876c-740b-8654-81ef-adf78e45f6d2"},
+        {"reference": "condition@r:25a4876c740b", "name": "urn:uuid:25a4876c-740b-4a1d-93e7-6c0b2f8d5e14"},
+        {"reference": "allergy@e:25a4876c740b", "name": "urn:cascade:entry:25a4876c740b0000000000000000000000000000000000000000000000000000"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "urn:uuid:01a848ae-59c8-4b7e-adc5-ac090ae1bd03",
+  "records": [
+    {
+      "kind": "condition",
+      "fields": {
+        "conditionName": {
+          "text": "Asthma"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "urn:uuid:7445d86a-57d7-4194-b552-ec5688cdd2f9",
+  "records": [
+    {
+      "kind": "condition",
+      "fields": {
+        "conditionName": "Asthma",
+        "clinicalStatus": "resolved",
+        "onsetDate": "2019"
+      }
+    },
+    {
+      "kind": "allergy",
+      "fields": {
+        "allergenName": "Codeine phosphate",
+        "allergenCode": {
+          "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+          "code": "2670"
+        },
+        "onsetDate": "2019-04"
+      }
+    }
+  ]
+}

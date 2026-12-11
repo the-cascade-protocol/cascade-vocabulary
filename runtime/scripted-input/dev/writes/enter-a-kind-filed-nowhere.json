@@ -1,0 +1,11 @@
+{
+  "id": "urn:uuid:97d19240-8da6-4fa4-9452-5934e86eae66",
+  "records": [
+    {
+      "kind": "symptom",
+      "fields": {
+        "conditionName": "Wheeze"
+      }
+    }
+  ]
+}
