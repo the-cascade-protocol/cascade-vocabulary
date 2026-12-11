@@ -1,0 +1,13 @@
+{
+  "id": "urn:uuid:8a10c8ae-dc70-4995-aa57-376dd8d86c08",
+  "records": [
+    {
+      "kind": "medication",
+      "fields": {
+        "drugName": "Albuterol inhaler",
+        "prescribedOrReported": "reportedUse",
+        "reasonCondition": "condition@r:000000000000"
+      }
+    }
+  ]
+}
