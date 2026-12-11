@@ -3237,3 +3237,95 @@ cascade:DocumentRoleAttributionShape a sh:NodeShape ;
     FILTER (?role IN (<https://ns.cascadeprotocol.org/cascade#AuthorRole>, <https://ns.cascadeprotocol.org/cascade#CustodianRole>))
   }
 }""" ] .
+
+# The audit record of a write
+
+cascade:WriteAuditRecordShape a sh:NodeShape ;
+    sh:targetClass cascade:WriteAuditRecord ;
+    sh:property [
+        sh:path cascade:auditAction ;
+        sh:in ( cascade:EnterWriteCall cascade:JudgeWriteCall cascade:AnnotateWriteCall cascade:RetractWriteCall ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names the one write call it records: enter, judge, annotate or retract."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditOutcome ;
+        sh:in ( cascade:WriteCallSucceeded cascade:WriteCallRefused ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record says whether its call succeeded or was refused, once."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditRefusedBecause ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "An audit record says why its call was refused at most once, in words."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditRequestingPerson ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names at most one requesting person, by IRI."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditApp ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^pkg:[a-z][a-z0-9.+-]*/[^?#@]+@[^?#@/]+$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names the one app that made its call, by its package URL with its version, as pkg:npm/<name>@<version>."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditObserver ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names the one runtime that recorded its call, as N7 names it."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditPatient ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names whose pod its call was made on, its subject."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditEntity ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An audit record names each thing its call wrote by its IRI."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditRecorded ;
+        sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record says once when its call was recorded, an xsd:dateTime with a time zone."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditCallId ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:flags "i" ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names at most one id its call carried, a urn:uuid:."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditRequestBodyDigest ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^ni:///sha-256;[A-Za-z0-9_-]{43}$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names the one digest of its call's body, an ni:///sha-256; name."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:or (
+        [ sh:property [ sh:path cascade:auditOutcome ; sh:hasValue cascade:WriteCallSucceeded ] ,
+                      [ sh:path cascade:auditRefusedBecause ; sh:maxCount 0 ] ]
+        [ sh:property [ sh:path cascade:auditOutcome ; sh:hasValue cascade:WriteCallRefused ] ,
+                      [ sh:path cascade:auditRefusedBecause ; sh:minCount 1 ] ,
+                      [ sh:path cascade:auditEntity ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "An audit record whose call succeeded gives no reason; one whose call was refused says why and names nothing written."@en ;
+    sh:severity sh:Violation .

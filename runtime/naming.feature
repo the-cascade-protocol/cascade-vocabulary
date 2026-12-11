@@ -415,7 +415,8 @@ Feature: Naming
     are named by the snapshots of the acts that wrote them (S3). The set and the hash are cascade:Snapshot's and
     cascade:setHash's. A step that is no act, a new pod's creation, a reference
     version's arrival or a person's judgment, leaves no snapshot, and the files it writes are in the next snapshot's set
-    but named by none. An act that writes nothing leaves no snapshot. tests/vectors/snapshot/ holds the vectors every
+    but named by none; so does an audit record (U1), which is no act, though the step it records may be one, whose
+    snapshot it is written after (W1). An act that writes nothing leaves no snapshot. tests/vectors/snapshot/ holds the vectors every
     implementation reproduces.
 
     No example computes a set hash or a snapshot's name: SPARQL cannot multiply 3072-bit numbers or canonicalise blank
@@ -646,3 +647,14 @@ Feature: Naming
       And Cleo files the judgment "model-about-r" on 2026-03-04 at 07:00
       When Cleo files the judgment "retract-model-about-r" on 2026-03-04 at 12:00
       Then the review lists no "withdrawn-by-another"
+
+  Rule: N17. A write's audit record is named from what it records
+    cascade:WriteAuditRecordNamingRule, over the id the call carried, when it was recorded, the call, its outcome, the
+    requesting person, the app and the digest of the call's body, each as the record states it, the time as its
+    lexical form, and nothing for an id or a person it states none of, as tests/vectors/naming/ shows. A retry and a
+    refused call with the same id are recorded after the first call, so each record has a name of its own. Two calls
+    alike in all of these at one instant would share one: a runtime records the later a millisecond after the earlier,
+    so each call has a record of its own (U1).
+
+    No example names an audit record: one of its inputs is the app, in an example the runtime replaying it. The kit's
+    check 3 holds each audit record of a replay to this rule.
