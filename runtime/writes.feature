@@ -1,0 +1,322 @@
+Feature: The calls that write
+  An app writes to a pod with four calls, enter, judge, annotate and retract. Each is the POST of one JSON object, the
+  body, to /api/<call> (POST /api/annotate), on a session the host binds: the request carries no requesting person,
+  which the host's session for the caller supplies, and the body names no pod, which a host serving several says as it
+  does for its reads. Each call answers, in JSON, the references of what it wrote, or writes nothing and answers why.
+  What the pod holds after each is what the rules already say of an entry (A12), a judgment, a note and a retraction
+  (N10, N16); these rules say what each call takes, answers and refuses. Every call, written or refused, also makes
+  one audit record, as V2's every-write rule says; no example here reads it.
+
+  Ben's entry holds his peanut allergy and his asthma, his family entry his mother Sally, and his inhalers entry two
+  medicines he takes. Dev's pairs hold allergies, procedures and shots, and his references/ the matcher's tables.
+  Each body is scripted-input/<person>/writes/<name>.json, and the name's first word is its call.
+
+  Rule: D1. A write is one JSON body on a session, and answers the references of what it wrote, or writes nothing and says why
+    The body holds only the keys its call takes, each rule below naming them, and always id (D2). Every call takes
+    saidBy, who said it: the person:<id> reference, or the full name, of the pod's subject or a related person the pod
+    holds. Left out, it is the session's requesting person. With neither, the write is refused: every entry, judgment,
+    note and retraction names who said it. That person is named as A12 and N10 name an author, in cascade:PatientRole
+    for the subject and cascade:RelatedPersonRole for a related person, and whoever runs the pod is its recorder, in
+    cascade:EntererRole, as they say: a body never names the recorder.
+
+    A thing a body names, a member, a target, what is retracted, a field's record or who said it, is named by its
+    short reference (short-references.feature) or by its full name. A call writes the full name.
+
+    A call that wrote answers 200 and an object of references, each rule below naming its keys. A call that wrote
+    nothing answers 400, as every refusal of a pod's API does, and one of two objects:
+    - { "written": false, "invalid": [...] }, listing as the body wrote them its references that are not valid: badly
+      written, naming nothing the pod holds, or naming a thing of another kind than their kind word. It is the list
+      a check of those references answers.
+    - { "written": false, "refused": "<why>" }, when the rules refuse it, why in the runtime's own words.
+    A body that is not a JSON object, holds a key its call does not take, or lacks one it needs, is refused. A body of
+    its call's shape with any invalid reference answers invalid. Otherwise the rules may refuse it: a valid reference
+    to a thing the call does not take, as a version where a call takes records, is refused, not invalid. A call that
+    wrote nothing is a refused step, and writes nothing but its audit record.
+
+    Example: what Sally said is attributed to her, in her role, and written down by whoever runs the pod
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben enters "family" on 2026-02-01 at 08:40
+      When Ben writes "judge-sally-agrees-with-the-peanut-allergy" on 2026-02-02 at 18:00
+      And the query is:
+        """
+        SELECT ?verdict ?member ?asserter ?asserterRole ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:judge-sally-agrees-with-the-peanut-allergy> prov:generated ?file }
+          GRAPH ?file {
+            ?judgment a cascade:Judgment ; cascade:verdict ?verdict ; prov:hadMember ?member ;
+              prov:wasAttributedTo ?asserter ; prov:wasGeneratedBy ?act .
+            ?act prov:qualifiedAssociation [ prov:hadRole ?asserterRole ; prov:agent ?asserter ] ,
+                                           [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+            FILTER (?asserterRole != cascade:EntererRole)
+          }
+        }
+        """
+      Then it answers:
+        | verdict        | member           | asserter | asserterRole              | recorder |
+        | cascade:Agreed | allergy "Peanut" | Sally    | cascade:RelatedPersonRole | Ben      |
+
+    Example: a write on a session for no one, whose body names no one who said it, is refused
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      When an app writes "annotate-asthma-comment" with no requesting person on 2026-02-03 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused |
+        | false   | true    |
+
+  Rule: D2. A write keeps the id its app minted, and the same id again answers the first write and writes nothing new
+    A body's id is a urn:uuid: in lower case that the app mints once: the name of the entry session for enter (N7),
+    from which its records are named (N2), and the name of the judgment, the note or the retraction for the others
+    (N10). The reference a call answers is worked out from it. A body whose id names what a write of the same call
+    and the same body wrote is a retry: it writes nothing new and answers what the first wrote, as it stands now.
+    The first write's time, requesting person and app stand, whoever sends it again. Two bodies are the same when
+    they are the same JSON value, whatever the order of their keys and their spacing. An id the pod already names
+    otherwise, by another body, another call, or a thing no write made, is refused. A write that wrote nothing leaves
+    its id free: the same body again is a new write.
+
+    Example: the same body again answers what the first wrote, and writes nothing new
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben writes "annotate-peanut-question" on 2026-02-03 at 09:00
+      When Ben writes "annotate-peanut-question" on 2026-02-04 at 09:00 (retry)
+      Then "retry" wrote no file
+      And it answers:
+        | annotation                                   |
+        | the annotation of "annotate-peanut-question" |
+
+  Rule: D3. enter writes new records in one entry session, matches them, and answers each record, its version and its entry
+    The body is { id, records, saidBy }: records is a list of at least one { kind, fields }. kind is the word the
+    runtime's API names a kind of record by (allergy, condition, medication, lab-result) or its class's IRI; a kind
+    the pod files nowhere is refused (A14). fields holds the version's content, each key the name of a property the
+    vocabulary defines in its namespace (conditionName, onsetDate), and each value:
+    - for a property whose values are literals, a JSON string, number or boolean, typed by the property's declared
+      range: a string for xsd:string, rdfs:Literal or no range, a whole number for xsd:integer, a number for
+      xsd:decimal, true or false for xsd:boolean. A date or a time takes, of the range's types, the one its form shows:
+      2019 xsd:gYear, 2019-04 xsd:gYearMonth, 2019-04-12 xsd:date, and 2019-04-12T10:00:00Z xsd:dateTime;
+    - for a property whose values are IRIs, a code's IRI or a record's full name, a reference, or
+      { "system", "code" }: the code in the cascade:CodeSystem whose cascade:codingSystemUri is system, its IRI that
+      system's void:uriSpace followed by the code encoded as cascade:CodeSystem says;
+    - a list of these for several values.
+    A key the vocabulary does not define as a property, a value its range cannot hold, a system no cascade:CodeSystem
+    names, and any other object, as a nested dosage or reference range, are refused. A medication's fields say whether
+    it came from a prescription or a list (cascade:prescribedOrReported), the one content every version needs. Each
+    version names the pod's subject as its cascade:patient unless its fields name one.
+
+    The pod then holds the entry A12 writes whose session is id, a cascade:HandEntrySession started at the call's
+    time, its author and recorder as D1 says, and whose drafts are the records in the body's order: each record is
+    named by N2 from id and its position, from 0, with its version (N3) and a first revision. The call then runs the
+    matcher on the session's records (M1), and answers { "records": [{ "ref", "version", "entry" }] }, one item for
+    each record in the body's order: the record (@r), its version (@v) and the entry that holds it after the match
+    (@e).
+
+    Example: an allergy and a condition entered in one call are an entry's records, typed by their ranges, and the allergy joins the one of its code
+      Given a new pod for Dev on 2026-04-01 at 09:00
+      And Dev enters "pairs" on 2026-04-02 at 09:00
+      When Dev writes "enter-asthma-and-codeine" on 2026-04-03 at 09:00
+      Then it answers:
+        | ref                                     | version                                              | entry                                      |
+        | condition "Asthma"                      | version 1 of condition "Asthma"                      | the entry of condition "Asthma"            |
+        | allergy RxNorm 2670 "Codeine phosphate" | version 1 of allergy RxNorm 2670 "Codeine phosphate" | the entry of allergy RxNorm 2670 "Codeine" |
+      When the query is:
+        """
+        SELECT ?record ?onset ?code ?patient ?asserter ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:enter-asthma-and-codeine> prov:generated ?sessionFile , ?versionFile }
+          GRAPH ?sessionFile {
+            ?session a cascade:HandEntrySession ;
+              prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole , cascade:PatientRole ; prov:agent ?asserter ] ,
+                                        [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+          }
+          GRAPH ?versionFile {
+            ?version prov:specializationOf ?record ; cascade:onsetDate ?onset ; cascade:patient ?patient .
+            OPTIONAL { ?version cascade:allergenCode ?code }
+          }
+        }
+        """
+      Then it answers:
+        | record                                  | onset                     | code                                               | patient | asserter | recorder |
+        | condition "Asthma"                      | "2019"^^xsd:gYear         |                                                    | Dev     | Dev      | Dev      |
+        | allergy RxNorm 2670 "Codeine phosphate" | "2019-04"^^xsd:gYearMonth | <https://ns.cascadeprotocol.org/codes/rxnorm/2670> | Dev     | Dev      | Dev      |
+
+    Scenario Outline: an entry <why> is refused, and writes nothing
+      Given a new pod for Dev on 2026-04-01 at 09:00
+      And Dev enters "pairs" on 2026-04-02 at 09:00
+      When Dev writes "<body>" on 2026-04-03 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused   | invalid   |
+        | false   | <refused> | <invalid> |
+
+      Examples:
+        | why                                                       | body                              | refused | invalid                    |
+        | of no record                                              | enter-nothing                     | true    |                            |
+        | with a field the vocabulary does not define               | enter-an-unknown-field            | true    |                            |
+        | with a date that is no date                               | enter-a-date-that-is-no-date      | true    |                            |
+        | of a kind the pod files nowhere                           | enter-a-kind-filed-nowhere        | true    |                            |
+        | of a medication that does not say where it came from      | enter-a-medication-from-nowhere   | true    |                            |
+        | with a code in a system the vocabulary gives no IRI form  | enter-a-code-of-an-unknown-system | true    |                            |
+        | with a nested value                                       | enter-a-nested-value              | true    |                            |
+        | naming as its reason a condition the pod does not hold    | enter-a-reason-not-held           |         | "condition@r:000000000000" |
+
+  Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
+    The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
+    one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
+    notSureIfTaking. Any other, as about, notAbout, acknowledged, before or a verdict over an import, is refused: those
+    are written another way. members are records, each named by its @r reference or full name: a Same or a Different
+    takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
+    only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
+
+    The pod then holds the judgment, a cascade:Judgment named id, of that verdict over those members, attributed to
+    who said it and generated at the call's time by an act naming their role and the recorder, with the documents its
+    members were shown from (N16), in the judgments folder (N10). It answers { "judgment": "judgment:<id>" }.
+
+    Example: a Same of two medicines Ben takes joins them in one entry
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "judge-same-inhalers" on 2026-02-02 at 09:00
+      Then it answers:
+        | judgment                              |
+        | the judgment of "judge-same-inhalers" |
+      And the medication entries include these:
+        | members                                               |
+        | medication "Ventolin", medication "Albuterol inhaler" |
+
+    Scenario Outline: a judgment <why> is refused, and writes nothing
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben enters "inhalers" on 2026-02-01 at 08:40
+      When Ben writes "<body>" on 2026-02-02 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused   | invalid   |
+        | false   | <refused> | <invalid> |
+
+      Examples:
+        | why                                    | body                            | refused | invalid                     |
+        | of one medicine the same               | judge-same-over-one-medicine    | true    |                             |
+        | over a version                         | judge-a-version                 | true    |                             |
+        | over an entry                          | judge-an-entry                  | true    |                             |
+        | of a verdict no call of these gives    | judge-about-the-peanut-allergy  | true    |                             |
+        | that Ben is taking an allergy          | judge-taking-the-peanut-allergy | true    |                             |
+        | said by no one                         | judge-said-by-no-one            | true    |                             |
+        | said by an allergy                     | judge-said-by-an-allergy        | true    |                             |
+        | over a medicine the pod does not hold  | judge-a-medicine-not-held       |         | "medication@r:000000000000" |
+
+  Rule: D5. annotate files a person's note or question about records, and answers it
+    The body is { id, text, about, purpose, saidBy }. text is the note, at least one character. about is at least one
+    record or note, each named by its reference or full name; a version, an entry, a judgment or any other thing is
+    refused. purpose is "question", written oa:questioning, or "comment", written oa:commenting; any other is refused.
+
+    The pod then holds the note, an oa:Annotation named id, oa:motivatedBy its purpose, with oa:hasTarget each thing
+    it is about and one oa:TextualBody whose rdf:value is the text, attributed to who said it and generated at the
+    call's time by an act naming their role and the recorder, in the folder pod-layout.ttl gives it (N10). It answers
+    { "annotation": "annotation:<id>" }.
+
+    Scenario Outline: a <purpose> is a Web Annotation motivated by <motivation>, about what it names, in the annotations folder
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      When Ben writes "<body>" on 2026-02-03 at 09:00
+      Then it answers:
+        | annotation                 |
+        | the annotation of "<body>" |
+      When the query is:
+        """
+        SELECT ?motivation ?target ?text ?asserter ?recorder ?folder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:<body>> prov:generated ?file }
+          GRAPH ?file {
+            ?note a oa:Annotation ; oa:motivatedBy ?motivation ; oa:hasTarget ?target ; oa:hasBody [ rdf:value ?text ] ;
+              prov:wasGeneratedBy ?act .
+            ?act prov:qualifiedAssociation [ prov:hadRole cascade:PatientRole ; prov:agent ?asserter ] ,
+                                           [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+          }
+          BIND (STRBEFORE(STRAFTER(STR(?file), "https://pod.example/"), "/") AS ?folder)
+        }
+        """
+      Then it answers:
+        | motivation   | target   | text   | asserter | recorder | folder        |
+        | <motivation> | <target> | <text> | Ben      | Ben      | "annotations" |
+
+      Examples:
+        | purpose  | body                     | motivation     | target             | text                                 |
+        | question | annotate-peanut-question | oa:questioning | allergy "Peanut"   | "Should I carry an epinephrine pen?" |
+        | comment  | annotate-asthma-comment  | oa:commenting  | condition "Asthma" | "It comes back every spring."        |
+
+    Scenario Outline: a note <why> is refused, and writes nothing
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben writes "annotate-peanut-question" on 2026-02-03 at 09:00
+      When Ben writes "<body>" on 2026-02-04 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused   | invalid   |
+        | false   | <refused> | <invalid> |
+
+      Examples:
+        | why                                          | body                              | refused | invalid                  |
+        | under the id of another body                 | annotate-peanut-question-reworded | true    |                          |
+        | with an id in upper case                     | annotate-with-an-uppercase-id     | true    |                          |
+        | about nothing                                | annotate-about-nothing            | true    |                          |
+        | with no text                                 | annotate-with-no-text             | true    |                          |
+        | for a purpose that is no question or comment | annotate-for-a-reminder           | true    |                          |
+        | about a version                              | annotate-about-a-version          | true    |                          |
+        | about a record the pod does not hold         | annotate-about-a-record-not-held  |         | "allergy@r:000000000000" |
+
+  Rule: D6. retract takes back a judgment, a note or a record, leaving it where it is, and answers what it took back
+    The body is { id, what, saidBy }. what is a person's judgment, a note or a record, named by its reference or full
+    name. A record's retraction withdraws it, and it stays shown in its entry; a judgment of it as erroneous (D4) takes
+    it out of what the pod shows. A version, an entry, a matcher's judgment (N16), or any other thing is refused.
+
+    The pod then holds the retraction, a prov:Activity named id that prov:invalidated what, prov:wasAssociatedWith who
+    said it, started at the call's time, naming their role and the recorder on its associations, in the folder
+    pod-layout.ttl gives what states prov:invalidated (N10). What it took back stays in every file. It answers
+    { "retracted": "<what>" }, the reference of what it took back.
+
+    Scenario Outline: a retraction of <thing> is filed apart from it, and leaves it where it is
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben enters "family" on 2026-02-01 at 08:40
+      And Ben writes "annotate-peanut-question" on 2026-02-03 at 09:00
+      And Ben writes "judge-sally-agrees-with-the-peanut-allergy" on 2026-02-03 at 18:00
+      When Ben writes "<body>" on 2026-02-04 at 09:00
+      Then it answers:
+        | retracted   |
+        | <retracted> |
+      When the query is:
+        """
+        SELECT ?retracted ?retractedBy ?folder ?stillThere WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:<body>> prov:generated ?file }
+          GRAPH ?file { ?retraction prov:invalidated ?retracted ; prov:wasAssociatedWith ?retractedBy }
+          BIND (REPLACE(STRAFTER(STR(?file), "https://pod.example/"), "^([^/]+/[^/]+)/.*$", "$1") AS ?folder)
+          BIND (EXISTS { ?retracted a ?type } AS ?stillThere)
+        }
+        """
+      Then it answers:
+        | retracted   | retractedBy | folder                  | stillThere |
+        | <retracted> | Ben         | "judgments/retractions" | true       |
+
+      Examples:
+        | thing      | body                        | retracted                                                    |
+        | a question | retract-the-peanut-question | the annotation of "annotate-peanut-question"                 |
+        | a record   | retract-the-peanut-allergy  | allergy "Peanut"                                             |
+        | a judgment | retract-sallys-agreement    | the judgment of "judge-sally-agrees-with-the-peanut-allergy" |
+
+    Scenario Outline: a retraction <why> is refused, and writes nothing
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben writes "annotate-peanut-question" on 2026-02-03 at 09:00
+      When Ben writes "<body>" on 2026-02-04 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused   | invalid   |
+        | false   | <refused> | <invalid> |
+
+      Examples:
+        | why                                    | body                        | refused | invalid                   |
+        | of nothing named                       | retract-nothing-named       | true    |                           |
+        | of a version                           | retract-a-version           | true    |                           |
+        | of an entry                            | retract-an-entry            | true    |                           |
+        | of a question the pod does not hold    | retract-a-question-not-held |         | "annotation:000000000000" |
