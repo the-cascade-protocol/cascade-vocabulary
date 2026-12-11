@@ -310,7 +310,8 @@ left out; a cell left empty means there is no value, and a table of its first ro
 
 ### `{steps} wrote {count}`
 
-Those steps each wrote that many files new to the pod.
+Those steps each wrote that many files new to the pod, not counting the audit record a write call makes
+([U1](audit.feature)): a refused write, which writes its audit record alone, wrote no file.
 
 ### `that step is refused`
 
@@ -322,7 +323,8 @@ No graph holds a `cascade:Revision`.
 
 ### `no file that {steps} wrote names {record}`
 
-No file those steps wrote has the record as a subject or an object.
+No file those steps wrote has the record as a subject or an object, not counting the audit record a write call makes
+([U1](audit.feature)), which names the records it writes through `cascade:auditEntity`.
 
 ### `the pod neither names nor stores the document {name}`
 

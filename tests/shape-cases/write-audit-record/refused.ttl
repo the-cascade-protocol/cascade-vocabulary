@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:audit a cascade:WriteAuditRecord ;
+    cascade:auditAction cascade:JudgeWriteCall ;
+    cascade:auditOutcome cascade:WriteCallRefused ;
+    cascade:auditRequestBodyDigest <ni:///sha-256;mlP4M3MU6FDEoeHJF6GRr-LuhBzOMUoqUdvgpoWlI18> ;
+    cascade:auditPatient :ben ;
+    cascade:auditApp <pkg:npm/%40example/health@1.2.0> ;
+    cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
+    cascade:auditRefusedBecause "no requesting person and no saidBy: a judgment needs an author" ;
+    cascade:auditRecorded "2026-02-01T08:30:00Z"^^xsd:dateTime .

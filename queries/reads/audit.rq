@@ -1,0 +1,39 @@
+# Each write call made on the pod, from its audit record (cascade:WriteAuditRecord; runtime/audit.feature, U1): when the
+# runtime recorded it, by its own clock; which call it was, "enter", "judge", "annotate" or "retract"; whether it
+# "succeeded" or was "refused", and why it was refused; the person it was made for, if anyone, and their name ("the
+# patient" for the subject, else their label, else the name their record's current version gives); the app that made
+# it, by its package URL; the runtime that recorded it; the id the call carried and the digest of its body, which tell
+# a retry (the same id and the same digest) from another call with the same id; and each thing it wrote, a row each,
+# or one row naming nothing where it wrote nothing, as a refused call does. Nothing in it is authenticated: the person
+# and the app are as the app declared them.
+#
+# The runtime's call is GET /audit. The rows are newest first, then by record and by what it wrote; recent records are
+# the first rows.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?audit ?recorded ?action ?outcome ?refusedBecause ?requestedBy ?requestedByName ?app ?observer ?entity ?callId
+       ?requestBodyDigest
+WHERE {
+  VALUES (?actionTerm ?action) {
+    (cascade:EnterWriteCall "enter") (cascade:JudgeWriteCall "judge")
+    (cascade:AnnotateWriteCall "annotate") (cascade:RetractWriteCall "retract")
+  }
+  VALUES (?outcomeTerm ?outcome) { (cascade:WriteCallSucceeded "succeeded") (cascade:WriteCallRefused "refused") }
+  ?audit a cascade:WriteAuditRecord ; cascade:auditAction ?actionTerm ; cascade:auditOutcome ?outcomeTerm ;
+         cascade:auditRecorded ?recorded ; cascade:auditApp ?app ; cascade:auditObserver ?observer ;
+         cascade:auditRequestBodyDigest ?requestBodyDigest .
+  OPTIONAL { ?audit cascade:auditRefusedBecause ?refusedBecause }
+  OPTIONAL { ?audit cascade:auditRequestingPerson ?requestedBy }
+  OPTIONAL { ?audit cascade:auditCallId ?callId }
+  OPTIONAL { ?audit cascade:auditEntity ?entity }
+  # Named through a stand-in, so that a call made for no one looks up no one.
+  BIND (COALESCE(?requestedBy, <urn:cascade:nobody>) AS ?person)
+  OPTIONAL { ?person a ?class FILTER (?class = cascade:Subject) BIND ("the patient" AS ?patient) }
+  OPTIONAL { ?person rdfs:label ?label }
+  OPTIONAL { ?person pav:hasCurrentVersion/foaf:name ?named }
+  BIND (COALESCE(?patient, STR(?label), STR(?named)) AS ?requestedByName)
+}
+ORDER BY DESC(?recorded) ?audit ?entity

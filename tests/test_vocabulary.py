@@ -552,12 +552,13 @@ class TestProv:
                           if PROV.Entity not in set(vocabulary().transitive_objects(c, RDFS.subClassOf))) == []
 
     class TestGivenAClassTheVocabularyDeclares:
-        @pytest.mark.parametrize("name", ["Judgment", "ReferenceSeries"])
+        @pytest.mark.parametrize("name", ["Judgment", "ReferenceSeries", "WriteAuditRecord"])
         def test_is_a_prov_entity_through_its_own_subclass_statements(self, name):
             """is a `prov:Entity` through the vocabulary's own subclass statements
 
             From the class, `rdfs:subClassOf` statements in the ontology files alone lead to `prov:Entity`; this holds for a
-            judgment and for a reference series, which a pod's records of them rely on.
+            judgment and for a reference series, which a pod's records of them rely on, and for a write's audit record,
+            which is no act (N14), so no read of acts lists it.
             """
             assert PROV.Entity in set(vocabulary().transitive_objects(CASCADE_NS[name], RDFS.subClassOf))
 

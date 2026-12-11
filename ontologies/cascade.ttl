@@ -3071,6 +3071,11 @@ cascade:ReleaseRetractionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:comment "A release's retraction of a matcher judgment's assertion. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, in order: the release; the assertion; the matcher rule the release declares wrong."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9562#section-5.8> .
 
+cascade:WriteAuditRecordNamingRule a owl:NamedIndividual , cascade:NamingRule ;
+    rdfs:label "write audit record naming rule"@en ;
+    rdfs:comment "The audit record of a write call, named from what it records. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, in order, each as the record states it: its cascade:auditCallId, or nothing where it states none; the lexical form of its cascade:auditRecorded; its cascade:auditAction; its cascade:auditOutcome; its cascade:auditRequestingPerson, or nothing where it states none; its cascade:auditApp; its cascade:auditObserver; its cascade:auditRequestBodyDigest. A retry and a refused call with the same id are recorded at later times, so each record has a name of its own, and two runtimes that record alike calls at one instant name their records apart by the observer."@en ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9562#section-5.8> .
+
 # Snapshots
 
 cascade:Snapshot a owl:Class ;
@@ -3469,3 +3474,127 @@ cascade:modelToolActKind a owl:ObjectProperty ;
     rdfs:label "model tool act kind"@en ;
     rdfs:comment "Of a tool a model is offered, the one kind of act in cascade:ModelToolActKinds it takes."@en ;
     rdfs:range skos:Concept .
+
+# The audit record of a write: what happened, apart from attribution
+
+cascade:WriteAuditRecord a owl:Class ;
+    rdfs:label "write audit record"@en ;
+    rdfs:comment "What a runtime records of one write call, enter, judge, annotate or retract, as FHIR's AuditEvent records an event: the call, the person it was made for, the app that made it, the runtime that observed it, whose pod, what it wrote, whether it succeeded or was refused and why, and when. A runtime writes one for every call, a refused call and a retry included, filling it in itself and taking none of it from the call's body. It says what happened, never who said a thing or who wrote it down: attribution (prov:wasAttributedTo, cascade:EntererRole) is the statements' own and this changes none of it. The requesting person and the app are as the app declared them; nothing in it is authenticated. It is no act (N14), so no read of acts lists it and no snapshot names it, and it is named by cascade:WriteAuditRecordNamingRule (runtime/audit.feature, U1)."@en ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent.html> .
+
+cascade:auditAction a owl:ObjectProperty ;
+    rdfs:label "audit action"@en ;
+    rdfs:comment "Of an audit record, the write call it records, a concept of cascade:WriteCallKinds. A runtime's own path that files statements of more than one kind records the kind it filed, or, refusing them, the call it was given."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:range skos:Concept ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent-definitions.html#AuditEvent.action> .
+
+cascade:auditOutcome a owl:ObjectProperty ;
+    rdfs:label "audit outcome"@en ;
+    rdfs:comment "Of an audit record, whether the call succeeded or was refused, a concept of cascade:WriteCallOutcomes."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:range skos:Concept ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent-definitions.html#AuditEvent.outcome.code> .
+
+cascade:auditRefusedBecause a owl:DatatypeProperty ;
+    rdfs:label "audit refused because"@en ;
+    rdfs:comment "Of the audit record of a refused call, why, in words, as the call answered it: what the vocabulary's rules refuse, or the references it could not resolve. A call that succeeded states none."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent-definitions.html#AuditEvent.outcome.detail> .
+
+cascade:auditRequestingPerson a owl:ObjectProperty ;
+    rdfs:label "audit requesting person"@en ;
+    rdfs:comment "Of an audit record, the person the call was made for, the requesting person of the session it was made on: the pod's subject or a related person the pod holds, as FHIR's agent whose requestor is true. A session opened for no one states none. Not who said a thing, nor who wrote it down, which the statements written say for themselves."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent-definitions.html#AuditEvent.agent.requestor> .
+
+cascade:auditApp a owl:ObjectProperty ;
+    rdfs:label "audit app"@en ;
+    rdfs:comment "Of an audit record, the app that made the call, as its package URL from its package's name and version: pkg:npm/<name>@<version> for an npm package, a scope's @ written %40, as in pkg:npm/%40example/health@1.2.0. An agent of the event in FHIR's terms, as the app declared itself."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent-definitions.html#AuditEvent.agent> ,
+        <https://github.com/package-url/purl-spec/blob/main/types/npm-definition.json> .
+
+cascade:auditObserver a owl:ObjectProperty ;
+    rdfs:label "audit observer"@en ;
+    rdfs:comment "Of an audit record, the runtime that took the call and recorded it, named as N7 names the runtime an act is prov:wasAssociatedWith: its checkout, which gives its name and its version."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent-definitions.html#AuditEvent.source.observer> .
+
+cascade:auditPatient a owl:ObjectProperty ;
+    rdfs:label "audit patient"@en ;
+    rdfs:comment "Of an audit record, whose pod the call was made on: its subject."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent-definitions.html#AuditEvent.patient> .
+
+cascade:auditEntity a owl:ObjectProperty ;
+    rdfs:label "audit entity"@en ;
+    rdfs:comment "Of an audit record, each thing the call wrote, by its IRI: each record an entry revised, the judgment, the annotation or the retraction; of a retry, what its first attempt wrote. A refused call names none."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent-definitions.html#AuditEvent.entity.what> .
+
+cascade:auditRecorded a owl:DatatypeProperty ;
+    rdfs:label "audit recorded"@en ;
+    rdfs:comment "Of an audit record, when the runtime recorded the call, by its own clock, with a time zone."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:range xsd:dateTime ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/auditevent-definitions.html#AuditEvent.recorded> .
+
+cascade:auditCallId a owl:ObjectProperty ;
+    rdfs:label "audit call id"@en ;
+    rdfs:comment "Of an audit record, the id the call carried, the urn:uuid: its app minted: the entry session's for enter, the thing's own for judge, annotate and retract. Recorded as the call gave it, even where its case is refused; a call that carried none, or one no urn:uuid:, states none."@en ;
+    rdfs:domain cascade:WriteAuditRecord .
+
+cascade:auditRequestBodyDigest a owl:ObjectProperty ;
+    rdfs:label "audit request body digest"@en ;
+    rdfs:comment "Of an audit record, the ni:///sha-256; name (RFC 6920) of the body the call was given: the SHA-256, in unpadded base64url, of: the bytes RFC 8785's JSON Canonicalization Scheme writes, in UTF-8, where the body is an I-JSON value; the UTF-8 bytes of the string where the body is a string, as the Turtle path gives it; and no bytes at all, the empty byte string, where the call has no body or its body cannot be written as I-JSON (a BigInt, a cycle, NaN, an object with a duplicate key), a call that is refused. Every record has exactly one digest. The body is the call's alone: the session, its requesting person and its app are not in it, so the same body sent by another person or app has the same digest. Two calls with the same id carry the same body when their digests are the same. Where a call's id names something in the pod and no record carries that id, a crash having come between the write and its record, there is no digest to compare: a runtime works out the files the body would write, and where they are all already there the call is a retry, answered from what they hold and writing its record alone; otherwise it is refused."@en ;
+    rdfs:domain cascade:WriteAuditRecord ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc8785> , <https://www.rfc-editor.org/rfc/rfc6920> .
+
+cascade:WriteCallKinds a skos:ConceptScheme ;
+    rdfs:label "write call kinds"@en ;
+    rdfs:comment "The write calls an app makes on a session, as an audit record's cascade:auditAction names them. FHIR's AuditEvent.action calls each of them a create."@en ;
+    skos:hasTopConcept cascade:EnterWriteCall , cascade:JudgeWriteCall , cascade:AnnotateWriteCall , cascade:RetractWriteCall .
+
+cascade:EnterWriteCall a skos:Concept ;
+    skos:inScheme cascade:WriteCallKinds ;
+    skos:prefLabel "enter write call"@en ;
+    skos:notation "enter" ;
+    skos:definition "Enters records by hand, in one entry session."@en .
+
+cascade:JudgeWriteCall a skos:Concept ;
+    skos:inScheme cascade:WriteCallKinds ;
+    skos:prefLabel "judge write call"@en ;
+    skos:notation "judge" ;
+    skos:definition "Files a person's judgment."@en .
+
+cascade:AnnotateWriteCall a skos:Concept ;
+    skos:inScheme cascade:WriteCallKinds ;
+    skos:prefLabel "annotate write call"@en ;
+    skos:notation "annotate" ;
+    skos:definition "Files a note or a question about things in the pod, a Web Annotation."@en .
+
+cascade:RetractWriteCall a skos:Concept ;
+    skos:inScheme cascade:WriteCallKinds ;
+    skos:prefLabel "retract write call"@en ;
+    skos:notation "retract" ;
+    skos:definition "Takes back a judgment, an annotation or a record; nothing is deleted."@en .
+
+cascade:WriteCallOutcomes a skos:ConceptScheme ;
+    rdfs:label "write call outcomes"@en ;
+    rdfs:comment "Whether a write call succeeded or was refused, as an audit record's cascade:auditOutcome names it."@en ;
+    skos:hasTopConcept cascade:WriteCallSucceeded , cascade:WriteCallRefused .
+
+cascade:WriteCallSucceeded a skos:Concept ;
+    skos:inScheme cascade:WriteCallOutcomes ;
+    skos:prefLabel "write call succeeded"@en ;
+    skos:notation "succeeded" ;
+    skos:definition "The call did what it asked, a retry included, which writes nothing new and answers what its first attempt wrote."@en .
+
+cascade:WriteCallRefused a skos:Concept ;
+    skos:inScheme cascade:WriteCallOutcomes ;
+    skos:prefLabel "write call refused"@en ;
+    skos:notation "refused" ;
+    skos:definition "The call wrote nothing but its audit record, a reference it named being unresolvable or the vocabulary's rules refusing it; the record says why."@en .
