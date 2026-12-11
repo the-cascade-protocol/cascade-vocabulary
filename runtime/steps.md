@@ -154,7 +154,8 @@ A record is named by what a person reads in it, never by its IRI, except where a
 
 Each names exactly one thing in the pod, or the step fails.
 
-A judgment a person makes is named by its handle in a kit (`J21`) or by its file's name (`"retract-b"`). A matcher
+A judgment a person makes is named by its handle in a kit (`J21`) or by its file's name (`"retract-b"`). A note or
+question a person files is `the note {name}`, its file's name, as `the note "question-for-the-visit"`. A matcher
 judgment is named `the matcher's <justification> of <records>`, the justification in words, as `same code and date`. A
 reference series is named by its `rdfs:label` in `references/` or any of the person's `tables/` folders, one series per label, and a version `<label> version <version>`, as `RxNorm product ingredients version 2`. A version of
 a record is `version N of <record>`, where the record's versions are numbered from 1 in the order its revisions first
@@ -485,6 +486,17 @@ list in parentheses and `cascade:` standing for the namespace: for a record from
 `cascade:RecordFromServerNamingRule`, the base URL, the resource type and the id; for a record an entry made
 `cascade:EnteredRecordNamingRule`, the entry's session IRI, which the record's first revision must hold, and the draft's
 position, which reaches the pod only through the name.
+
+### `these are referred to:`
+
+| thing | name | reference |
+|---|---|---|
+
+Each thing, in words, has exactly that short reference, written as R1 of [`short-references.feature`](short-references.feature)
+writes one: the kind (`cascade:refKind` of its class, or `doc` for a document), the marker its kind takes (`r` for a
+record, `v` for a version, `e` for an entry) and the id R3 works out of its name. `name` (optional) is its IRI, as
+`these are named:` reads one; it is checked first, so a name the pod does not hold and a reference the name does not
+give fail apart. A cell of `reference` left empty means the thing has none.
 
 ### `that step's import is named by a new random UUID`
 
