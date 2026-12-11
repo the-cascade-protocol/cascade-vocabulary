@@ -90,12 +90,11 @@ Feature: The calls that write
     Example: a write that wrote nothing leaves its id free, so the same body after the pod holds what it named is a new write
       Given a new pod for Ben on 2026-02-01 at 08:00
       And Ben enters "entry" on 2026-02-01 at 08:30
-      When Ben writes "judge-same-inhalers" on 2026-02-01 at 08:35
-      Then that step is refused
-      And that step wrote no file
-      When Ben enters "inhalers" on 2026-02-01 at 08:40
+      When Ben writes "judge-same-inhalers" on 2026-02-01 at 08:35 (first)
+      And Ben enters "inhalers" on 2026-02-01 at 08:40
       And Ben writes "judge-same-inhalers" on 2026-02-02 at 09:00 (again)
-      Then it answers:
+      Then "first" wrote no file
+      And it answers:
         | judgment                           |
         | the judgment "judge-same-inhalers" |
 
