@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/judge.schema.json",
   "title": "judge",
-  "description": "POST /api/judge: a person's judgment of a verdict, answered by its reference (runtime/writes.feature, D4 and D4a). The request is $defs/request, one arm per verdict, each naming its verdict's term in x-cascade-value and its members' kind in their x-cascade-named-by; the answer is $defs/answer. A verdict's x-cascade-replaces is its family: a judgment of it replaces the standing answer of that family by the same author over the same members, and both are kept. An arm's x-cascade-filled lists what the runtime fills for its verdict alone, besides what the request's lists for every verdict.",
+  "description": "POST /api/judge: a person's judgment of a verdict, answered by its reference (runtime/writes.feature, D4, D4a and D4b). The request is $defs/request, one arm per verdict, each naming its verdict's term in x-cascade-value and its members' kind in their x-cascade-named-by; the answer is $defs/answer. A verdict's x-cascade-replaces is its family: a judgment of it replaces the standing answer of that family by the same author over the same members, and both are kept. An arm's x-cascade-filled lists what the runtime fills for its verdict alone, besides what the request's lists for every verdict.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -17,7 +17,8 @@
         { "$ref": "#/$defs/stoppedTaking" },
         { "$ref": "#/$defs/notSureIfTaking" },
         { "$ref": "#/$defs/about" },
-        { "$ref": "#/$defs/notAbout" }
+        { "$ref": "#/$defs/notAbout" },
+        { "$ref": "#/$defs/before" }
       ],
       "x-cascade-filled": ["@type", "prov:wasGeneratedBy", "prov:qualifiedAssociation", "prov:hadRole", "prov:wasAttributedTo", "prov:generatedAtTime", "prov:wasDerivedFrom", "dct:replaces"]
     },
@@ -165,6 +166,26 @@
       "required": ["subject", "members"],
       "unevaluatedProperties": false
     },
+    "before": {
+      "description": "The person says the earlier revision is a state before the later one: of revisions of one record, or of two records a Same joins, a counting Before outranks every clock.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "before", "x-cascade-value": "cascade:Before" },
+        "earlier": {
+          "$ref": "#/$defs/revision",
+          "description": "The revision that is the earlier state.",
+          "x-cascade-property": ["cascade:earlierMember", "prov:hadMember"]
+        },
+        "later": {
+          "$ref": "#/$defs/revision",
+          "description": "The revision that is the later state, another revision than the earlier.",
+          "x-cascade-property": "prov:hadMember"
+        }
+      },
+      "required": ["earlier", "later"],
+      "unevaluatedProperties": false
+    },
     "subject": {
       "description": "The pod's subject, the person the judgment is made for, by their person: reference or full name; a related person, or any other thing, is refused.",
       "$ref": "common.schema.json#/$defs/name",
@@ -174,6 +195,11 @@
       "description": "A source's patient profile, by its patient-profile: reference or its full name; a record, or any other thing, is refused.",
       "$ref": "common.schema.json#/$defs/name",
       "x-cascade-named-by": ["patientProfileReference", "fullName"]
+    },
+    "revision": {
+      "description": "A revision, an arrival of a record, by its revision: reference or its full name; a record, a profile or any other thing is refused.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-cascade-named-by": ["revisionReference", "fullName"]
     },
     "record": {
       "description": "A record, by its @r reference or its full name; a version, an entry or any other thing is refused (N16).",
