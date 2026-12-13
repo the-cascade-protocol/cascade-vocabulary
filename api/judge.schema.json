@@ -17,7 +17,7 @@
         { "$ref": "#/$defs/stoppedTaking" },
         { "$ref": "#/$defs/notSureIfTaking" }
       ],
-      "x-cascade-filled": ["@type", "prov:wasGeneratedBy", "prov:qualifiedAssociation", "prov:hadRole", "prov:generatedAtTime", "prov:wasDerivedFrom", "dct:replaces"]
+      "x-cascade-filled": ["@type", "prov:wasGeneratedBy", "prov:qualifiedAssociation", "prov:hadRole", "prov:wasAttributedTo", "prov:generatedAtTime", "prov:wasDerivedFrom", "dct:replaces"]
     },
     "judgment": {
       "description": "The keys every arm takes.",

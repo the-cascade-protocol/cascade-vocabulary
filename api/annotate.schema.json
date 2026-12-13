@@ -17,7 +17,7 @@
           "description": "The note: the rdf:value of its one oa:TextualBody.",
           "type": "string",
           "minLength": 1,
-          "x-cascade-property": ["oa:hasBody", "rdf:value"]
+          "x-cascade-path": ["oa:hasBody", "rdf:value"]
         },
         "about": {
           "type": "array",
@@ -37,7 +37,7 @@
       },
       "required": ["id", "text", "about", "purpose"],
       "additionalProperties": false,
-      "x-cascade-filled": ["@type", "prov:wasGeneratedBy", "prov:qualifiedAssociation", "prov:hadRole", "prov:generatedAtTime"]
+      "x-cascade-filled": ["@type", "prov:wasGeneratedBy", "prov:qualifiedAssociation", "prov:hadRole", "prov:wasAttributedTo", "prov:generatedAtTime"]
     },
     "kept": {
       "description": "A record, a document or a note, by its reference or its full name; a version is taken as its record, and an entry, a judgment or any other thing is refused.",

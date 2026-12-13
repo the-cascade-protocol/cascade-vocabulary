@@ -24,7 +24,7 @@
       },
       "required": ["id", "what"],
       "additionalProperties": false,
-      "x-cascade-filled": ["@type", "prov:startedAtTime", "prov:qualifiedAssociation", "prov:hadRole"]
+      "x-cascade-filled": ["@type", "prov:startedAtTime", "prov:qualifiedAssociation", "prov:hadRole", "prov:wasAssociatedWith"]
     },
     "stated": {
       "description": "A person's judgment, a note or a record, by its reference or its full name; a version, an entry, a matcher's judgment or any other thing is refused.",

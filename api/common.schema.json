@@ -75,7 +75,15 @@
       "description": "A thing's full name, the IRI the pod holds it by, which is no short reference.",
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>\"{}|\\\\^`]+$",
-      "not": { "$ref": "#/$defs/reference" }
+      "not": {
+        "anyOf": [
+          { "$ref": "#/$defs/reference" },
+          {
+            "description": "A kind word as its scheme, however the rest is written: a short reference badly made, not a full name.",
+            "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)(@[rve])?:|^(doc|judgment|annotation|person):"
+          }
+        ]
+      }
     },
     "notWritten": {
       "description": "What a call that wrote nothing answers, with 400 (D1): its references that are not valid, as the body wrote them, or why the rules refuse it, in the runtime's own words.",
