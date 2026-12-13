@@ -1,0 +1,5 @@
+?conversation	?messages	?firstAt	?lastAt	?tookPart
+<urn:x:afterTheRun>	"2"^^<http://www.w3.org/2001/XMLSchema#integer>	"2026-03-29T17:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"2026-03-29T17:31:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:alex>
+<urn:x:afterTheRun>	"2"^^<http://www.w3.org/2001/XMLSchema#integer>	"2026-03-29T17:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"2026-03-29T17:31:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:app>
+<urn:x:askingAboutWheezing>	"2"^^<http://www.w3.org/2001/XMLSchema#integer>	"2026-03-22T18:52:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"2026-03-22T18:53:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:alex>
+<urn:x:askingAboutWheezing>	"2"^^<http://www.w3.org/2001/XMLSchema#integer>	"2026-03-22T18:52:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"2026-03-22T18:53:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:assistant>

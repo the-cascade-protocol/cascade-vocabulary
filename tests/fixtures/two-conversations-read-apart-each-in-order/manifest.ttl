@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "two conversations read apart, each in order" ;
+  rdfs:comment "Alex asks about Sam's wheezing and the AI assistant answers from his records; on another day the app asks what happened and Alex tells it, to be written down. The second conversation's messages were kept first." ;
+  mf:entries (
+    <#the-messages>
+    <#the-conversations>
+  ) .
+
+<#the-messages> a mf:QueryEvaluationTest ;
+  mf:name "the-messages" ;
+  rdfs:comment "Each conversation's messages come back together and oldest first, each with who said it and in what part, a model's or an app's version, its kind and its words; the answer gives a row for each record it cites, and a message that cites none gives one row." ;
+  mf:action [ qt:query <../../../queries/reads/messages.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-messages.tsv> .
+
+<#the-conversations> a mf:QueryEvaluationTest ;
+  mf:name "the-conversations" ;
+  rdfs:comment "Each conversation is listed with its two messages, the times of its first and last by position, and a row for each who took part, the one whose last message is newer first; no words." ;
+  mf:action [ qt:query <../../../queries/reads/conversations.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-conversations.tsv> .

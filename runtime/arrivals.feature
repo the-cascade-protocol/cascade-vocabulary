@@ -132,7 +132,7 @@ Feature: Arrivals
         SELECT ?predicate ?value WHERE {
           { SELECT DISTINCT ?import WHERE {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:first-export> prov:generated ?importFile }
-            GRAPH ?importFile { ?import prov:used ?document }
+            GRAPH ?importFile { ?import a cascade:DocumentImport ; prov:used ?document }
           } }
           GRAPH <urn:cascade:steps> { <urn:cascade:step:first-export> prov:generated ?file }
           GRAPH ?file { ?revision cascade:revisionOf <urn:uuid:beaefb13-def8-8f7f-882d-eff4a1ee11d9> ; ?predicate ?object }
@@ -178,7 +178,7 @@ Feature: Arrivals
           }
           BIND(EXISTS {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:no-source-version-again> prov:generated ?importFile }
-            GRAPH ?importFile { ?import a prov:Activity ; prov:used ?document }
+            GRAPH ?importFile { ?import a cascade:DocumentImport ; prov:used ?document }
           } AS ?usedByTheImport)
         }
         GROUP BY ?document ?usedByTheImport
@@ -202,7 +202,7 @@ Feature: Arrivals
         SELECT ?predicate ?value WHERE {
           { SELECT DISTINCT ?import ?file WHERE {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:first-export> prov:generated ?file }
-            GRAPH ?file { ?import prov:used ?document }
+            GRAPH ?file { ?import a cascade:DocumentImport ; prov:used ?document }
           } }
           GRAPH ?file {
             { ?import ?predicate ?value FILTER (!isBlank(?value)) }
@@ -232,7 +232,7 @@ Feature: Arrivals
         SELECT ?predicate ?value WHERE {
           { SELECT DISTINCT ?import ?file WHERE {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:allergy-summary.xml> prov:generated ?file }
-            GRAPH ?file { ?import prov:used ?document }
+            GRAPH ?file { ?import a cascade:DocumentImport ; prov:used ?document }
           } }
           GRAPH ?file {
             { ?import ?predicate ?value FILTER (!isBlank(?value)) }
@@ -259,7 +259,7 @@ Feature: Arrivals
         SELECT ?predicate ?value WHERE {
           { SELECT DISTINCT ?import ?file WHERE {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:allergy-pull> prov:generated ?file }
-            GRAPH ?file { ?import prov:used ?document }
+            GRAPH ?file { ?import a cascade:DocumentImport ; prov:used ?document }
           } }
           GRAPH ?file {
             { ?import ?predicate ?value FILTER (!isBlank(?value)) }
@@ -469,7 +469,7 @@ Feature: Arrivals
     adapter of its media type accepts, as a CDA that is not a C-CDA, or one its adapter fails on; a graph holding a statement about no record, version, arrival, document or import; a
     record or draft of a type the pod files nowhere; one import's documents disagreeing on the import's description; an
     entry holding other than one activity; an entry whose activity states a property by which the layout files an
-    activity elsewhere than an entry's; and an entry whose draft names a record the pod holds as another kind than it
+    activity elsewhere than an entry's, or states prov:used of anything but a message the pod holds (A23); and an entry whose draft names a record the pod holds as another kind than it
     is, or names a record the pod does not hold (A12).
 
     Example: a Bridge graph holding a statement about nothing the pod files
@@ -528,9 +528,16 @@ Feature: Arrivals
       And that step wrote no file
       And the pod holds no revision
 
-    Example: an entry whose session states prov:used, by which the layout files an import
+    Example: an entry whose session states prov:used of something that is not a message
       Given a new pod for Finn on 2026-06-01 at 09:00
       When Finn enters "entry-session-filed-elsewhere" on 2026-06-06 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And the pod holds no revision
+
+    Example: an entry whose session states prov:used of a message the pod does not hold
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben enters "wheezing-from-a-message-not-kept" on 2026-02-04 at 18:01
       Then that step is refused
       And that step wrote no file
       And the pod holds no revision
@@ -1001,3 +1008,103 @@ Feature: Arrivals
         | document                         | role                    | party              | attributed |
         | the document of allergy "Peanut" | cascade:AuthorRole      | "Example Hospital" | true       |
         | the document of allergy "Peanut" | cascade:TransmitterRole | "Apple Health"     | false      |
+
+  Rule: A22. A message is kept under the name its input gives it, in the conversations folder, and kept again writes nothing
+    A message of a conversation, a cascade:ConversationMessage, is a statement, as a note is: one message from one
+    speaker at one time. It arrives with its name, which the app, or the runtime on its behalf,
+    minted once, and the runtime files it under that IRI
+    and gives it no other, as N10 says for a note, in the folder pod-layout.ttl gives a cascade:ConversationMessage,
+    with the act that generated it, a blank node in its file unless the act is kept under a name of its own. Kept
+    again under a name the pod holds, it writes nothing:
+    the app may send a message twice and the pod holds it once. It states its conversation (dct:isPartOf), its position
+    in the conversation (cascade:positionInConversation), a count from 1 the app, or the runtime on its behalf,
+    gives it, its words (rdf:value), when
+    it was said (prov:generatedAtTime), and who said it (prov:wasAttributedTo), named again on an association of its act
+    in the part they said it in: cascade:PatientRole or cascade:RelatedPersonRole for a person, cascade:AuthorRole for a
+    model or an app. A message is never a yes to a write, whatever a conversation said.
+
+    Example: a message is filed under the IRI it arrived with, in the conversations folder, with its position and who said it
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      And the query is:
+        """
+                SELECT ?message ?conversation ?position ?said ?role ?folder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:i-wheezed-after-football> prov:generated ?file }
+          GRAPH ?file {
+            ?message a cascade:ConversationMessage ; dct:isPartOf ?conversation ; cascade:positionInConversation ?position ;
+                     prov:wasAttributedTo ?said ;
+                     prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?said ; prov:hadRole ?role ] .
+          }
+          BIND (STRBEFORE(STRAFTER(STR(?file), "https://pod.example/"), "/") AS ?folder)
+        }
+        """
+      Then it answers:
+        | message                                         | conversation                                    | position | said | role                | folder          |
+        | <urn:uuid:6a1f0d84-2c3b-4e97-8b5a-d4c2f9e1a736> | <urn:uuid:3e9a7c15-58d2-4b6f-a0c4-91d2e6b8f357> | 1        | Ben  | cascade:PatientRole | "conversations" |
+
+    Example: a message kept again writes nothing
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      When Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:02 (again)
+      Then that step wrote no file
+
+  Rule: A23. What is written because of a conversation names each message it came from: its act states prov:used of each
+    The act that writes an entry, a judgment or a note states prov:used of each message it came from: an entry's
+    session, a prov:Activity in the entry's file, or the act that generated a judgment or a note, a blank node in its
+    file. This is how the thing came to be, and no argument for it: a record that supports a claim is a
+    cascade:SupportsLink, a statement of its own. An entry's session may state prov:used of messages the pod holds and
+    of nothing else (A14), and it is filed where every entry's session is, since the layout files an import because it
+    is a cascade:DocumentImport, never because it states prov:used. A reader that finds an import by what it used reads
+    its class too. A note may be about a message, as it may be about a record or another note.
+
+    Example: an entry made from two messages names both, and its session is filed with the sessions
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      And Ben keeps the message "shall-i-add-wheezing" on 2026-02-04 at 18:00
+      When Ben enters "wheezing-from-the-conversation" on 2026-02-04 at 18:01
+      And the query is:
+        """
+        SELECT ?message ?folder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:wheezing-from-the-conversation> prov:generated ?file }
+          GRAPH ?file { ?session a cascade:HandEntrySession ; prov:used ?message }
+          BIND (REPLACE(STRAFTER(STR(?file), "https://pod.example/"), "^([^/]+/[^/]+)/.*$", "$1") AS ?folder)
+        }
+        """
+      Then it answers:
+        | message                                         | folder                  |
+        | <urn:uuid:6a1f0d84-2c3b-4e97-8b5a-d4c2f9e1a736> | "provenance/activities" |
+        | <urn:uuid:d07b52e9-91a6-4f3c-b8e2-5c7a3f10d6e4> | "provenance/activities" |
+      And these records have:
+        | record                              | field   | value |
+        | condition "Wheezing after football" | version | 1     |
+
+    Example: a note about a message names it as what its act used
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      And Ben keeps the message "shall-i-add-wheezing" on 2026-02-04 at 18:00
+      When Ben files the note "about-the-offer" on 2026-02-04 at 18:05
+      And the query is:
+        """
+        SELECT ?note ?about ?used WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:about-the-offer> prov:generated ?file }
+          GRAPH ?file { ?note oa:hasTarget ?about ; prov:wasGeneratedBy/prov:used ?used }
+        }
+        """
+      Then it answers:
+        | note                                            | about                                           | used                                            |
+        | <urn:uuid:8e1a4c7d-3b92-4f05-a6d8-c2f9b0e7153a> | <urn:uuid:d07b52e9-91a6-4f3c-b8e2-5c7a3f10d6e4> | <urn:uuid:d07b52e9-91a6-4f3c-b8e2-5c7a3f10d6e4> |
+
+    Example: an import is filed with the imports because it is one
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      When the export "first-export" is imported on 2026-01-02 at 10:00
+      And the query is:
+        """
+        SELECT DISTINCT ?folder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:first-export> prov:generated ?file }
+          GRAPH ?file { ?import a cascade:DocumentImport }
+          BIND (REPLACE(STRAFTER(STR(?file), "https://pod.example/"), "^([^/]+/[^/]+)/.*$", "$1") AS ?folder)
+        }
+        """
+      Then it answers:
+        | folder               |
+        | "provenance/imports" |

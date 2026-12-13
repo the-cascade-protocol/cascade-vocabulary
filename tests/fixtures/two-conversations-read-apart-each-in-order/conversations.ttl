@@ -1,0 +1,47 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
+:alex a prov:Person ; rdfs:label "Alex Rivera" .
+:assistant a cascade:AIModel ; rdfs:label "AI assistant" ; pav:version "2026-11" .
+:app a prov:SoftwareAgent ; rdfs:label "the app" ; pav:version "1.4" .
+
+:asthmaVersion prov:specializationOf :asthma ; cascade:displayName "Asthma" .
+:wheezingVersion prov:specializationOf :wheezing ; cascade:displayName "Wheezing" .
+:albuterolVersion prov:specializationOf :albuterol ; cascade:displayName "albuterol 90 MCG/ACTUAT Metered Dose Inhaler" .
+
+# Kept before the first conversation's messages, so that order of keeping is not order of time.
+:telling2 a cascade:ConversationMessage ; dct:isPartOf :afterTheRun ; cascade:positionInConversation 2 ;
+    rdf:value "Sam was out of puff after the cross-country run and used his inhaler." ;
+    cascade:messageKind cascade:TellingToBeWrittenDown ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:generatedAtTime "2026-03-29T17:31:00Z"^^xsd:dateTime .
+
+:telling1 a cascade:ConversationMessage ; dct:isPartOf :afterTheRun ; cascade:positionInConversation 1 ;
+    rdf:value "What happened?" ;
+    cascade:messageKind cascade:TellingToBeWrittenDown ;
+    prov:wasAttributedTo :app ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :app ; prov:hadRole cascade:AuthorRole ] ] ;
+    prov:generatedAtTime "2026-03-29T17:30:00Z"^^xsd:dateTime .
+
+:asking1 a cascade:ConversationMessage ; dct:isPartOf :askingAboutWheezing ; cascade:positionInConversation 1 ;
+    rdf:value "Is that his asthma?" ;
+    cascade:messageKind cascade:QuestionAboutTheRecords ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:generatedAtTime "2026-03-22T18:52:00Z"^^xsd:dateTime .
+
+:asking2 a cascade:ConversationMessage ; dct:isPartOf :askingAboutWheezing ; cascade:positionInConversation 2 ;
+    rdf:value "It could be. Sam's records show asthma, and an albuterol inhaler to use as needed for wheezing." ;
+    cascade:messageKind cascade:QuestionAboutTheRecords ;
+    dct:references :asthma , :albuterol ;
+    prov:wasAttributedTo :assistant ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :assistant ; prov:hadRole cascade:AuthorRole ] ] ;
+    prov:generatedAtTime "2026-03-22T18:53:00Z"^^xsd:dateTime .

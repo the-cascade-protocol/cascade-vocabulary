@@ -1,0 +1,25 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:alex a prov:Person .
+
+:message a cascade:ConversationMessage ;
+    cascade:positionInConversation 1 ;
+    dct:isPartOf :conversation ;
+    rdf:value "Is that his asthma?" ;
+    prov:generatedAtTime "2026-03-22T18:52:00Z"^^xsd:dateTime ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ] .
+
+:note a oa:Annotation ;
+    oa:motivatedBy oa:commenting ;
+    oa:hasTarget :message ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "He had only run the warm-up lap." ] ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:generatedAtTime "2026-03-22T19:10:00Z"^^xsd:dateTime .

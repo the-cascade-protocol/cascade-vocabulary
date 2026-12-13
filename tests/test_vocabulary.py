@@ -457,9 +457,9 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             listed proper nouns and acronyms fails, so a label in Title Case is named.
             """
             graph = vocabulary()
-            proper = {"ACMG", "ACMG/AMP", "Bridge", "C-CDA", "Cascade", "ClinVar", "CPT", "CVX", "DNA", "FHIR", "HGNC",
-                      "HGVS", "HL7", "ICD-10-CM", "ICD-9-CM", "ID", "IRI", "LOINC", "MED-RT", "MeSH", "NDC", "RxNorm",
-                      "UCUM", "UNII", "URI", "URL"}
+            proper = {"ACMG", "ACMG/AMP", "AI", "Bridge", "C-CDA", "Cascade", "ClinVar", "CPT", "CVX", "DNA", "FHIR",
+                      "HGNC", "HGVS", "HL7", "ICD-10-CM", "ICD-9-CM", "ID", "IRI", "LOINC", "MED-RT", "MeSH", "NDC",
+                      "RxNorm", "UCUM", "UNII", "URI", "URL"}
             names = ("SNOMED CT", "HL7 v3 NullFlavor", "HL7 v3 ObservationInterpretation")
             def capitalised(label):
                 for name in names:

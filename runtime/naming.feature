@@ -219,7 +219,7 @@ Feature: Naming
         SELECT ?thing ?fileName WHERE {
           GRAPH <urn:cascade:steps> { <urn:cascade:step:first-export> prov:generated ?file }
           FILTER NOT EXISTS { GRAPH ?file { ?revision a cascade:Revision } }
-          FILTER NOT EXISTS { GRAPH ?file { ?import prov:used ?document } }
+          FILTER NOT EXISTS { GRAPH ?file { ?import a cascade:DocumentImport ; prov:used ?document } }
           FILTER NOT EXISTS { GRAPH ?file { ?audit a cascade:WriteAuditRecord } }
           OPTIONAL { GRAPH ?file { ?thing a ?type FILTER (?type IN (cascade:AllergyOrIntolerance, cascade:Server, prov:Entity)) } }
           OPTIONAL { GRAPH ?file { ?thing prov:specializationOf ?record } }
