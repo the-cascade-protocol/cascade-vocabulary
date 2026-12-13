@@ -45,7 +45,7 @@
       ],
       "x-cascade-runtime-adds": [
         "kind", "started", "label", "adapter", "documents[]", "documentRefs[]", "added", "changed",
-        "records[].ref", "records[].kind", "findings[]"
+        "records[].ref", "records[].kind", "records[].revisionRef", "findings[]"
       ]
     },
     "read": {
@@ -60,12 +60,19 @@
             "type": "object",
             "properties": {
               "record": { "$ref": "common.schema.json#/$defs/fullName" },
-              "ref": { "$ref": "common.schema.json#/$defs/recordReference" },
+              "ref": {
+                "description": "The record's reference: a clinical record's, or a patient profile's.",
+                "anyOf": [
+                  { "$ref": "common.schema.json#/$defs/recordReference" },
+                  { "$ref": "common.schema.json#/$defs/patientProfileReference" }
+                ]
+              },
               "kind": {
                 "description": "Its kind's word, or its class's IRI for a class that has no word.",
                 "type": "string"
               },
               "revision": { "$ref": "common.schema.json#/$defs/fullName" },
+              "revisionRef": { "$ref": "common.schema.json#/$defs/revisionReference" },
               "arrived": {
                 "description": "`added` for a record's first revision, `changed` for one that follows another.",
                 "enum": ["added", "changed"]

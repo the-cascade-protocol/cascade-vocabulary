@@ -39,8 +39,8 @@
         }
       ],
       "x-cascade-runtime-adds": [
-        "ref", "kind", "sourceRecordId", "heads[]", "current.version", "current.versionRef", "entry", "entryRef",
-        "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf",
+        "ref", "kind", "sourceRecordId", "heads[]", "current.revisionRef", "current.version", "current.versionRef", "entry", "entryRef",
+        "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf",
         "revisions[].documentRefs[]", "revisions[].acts[]", "revisions[].follows[]",
         "judgments[].id", "judgments[].ref", "judgments[].verdict", "judgments[].by", "judgments[].at", "judgments[].stands"
       ]
@@ -68,6 +68,7 @@
           "type": ["object", "null"],
           "properties": {
             "revision": { "$ref": "common.schema.json#/$defs/fullName" },
+            "revisionRef": { "$ref": "common.schema.json#/$defs/revisionReference" },
             "version": { "$ref": "common.schema.json#/$defs/fullName" },
             "versionRef": { "$ref": "common.schema.json#/$defs/versionReference" }
           },
@@ -97,6 +98,7 @@
       "type": "object",
       "properties": {
         "id": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": { "$ref": "common.schema.json#/$defs/revisionReference" },
         "version": { "$ref": "reads.schema.json#/$defs/fullNameOrNull" },
         "versionRef": { "$ref": "common.schema.json#/$defs/versionReference" },
         "written": {
