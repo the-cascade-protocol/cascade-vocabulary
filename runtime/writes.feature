@@ -436,6 +436,10 @@ Feature: The calls that write
     person's associations and the attribution are the same with the key as without it, and a body without it names no
     model. The audit record (U1) holds the digest of the body and names no model.
 
+    An iri names a model and nothing else: one the pod holds as anything but a prov:SoftwareAgent, a record or a person,
+    is refused, and so is the iri of a model the pod holds under another label or version, since the pod keeps one label
+    and one version for an iri: a model that changes either is named by another iri. Nothing is written.
+
     Example: an entry a model drafted names the model on its session, and the person still said it
       Given a new pod for Dev on 2026-04-01 at 09:00
       When Dev writes "enter-a-condition-drafted-by-a-model" on 2026-04-03 at 09:00
@@ -519,3 +523,20 @@ Feature: The calls that write
       Then it answers:
         | model                                  | label     | version   | asserter | recorder |
         | <https://app.example/models/drafter>   | "Drafter" | "2026-11" | Ben      | Ben      |
+
+    Scenario Outline: a write <why> is refused, and writes nothing
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      And Ben writes "judge-same-inhalers-drafted-by-a-model" on 2026-02-02 at 09:00
+      When Ben writes "<body>" on 2026-02-03 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused |
+        | false   | true    |
+
+      Examples:
+        | why                                                    | body                                          |
+        | drafted by a model named like a record                 | judge-drafted-by-a-model-named-like-a-record  |
+        | drafted by a model the pod holds under another version | judge-drafted-by-a-model-with-another-version |
+
