@@ -405,10 +405,10 @@ Feature: The calls that write
         | whose earlier is a record     | judge-before-a-record-as-earlier    | true    |         |
 
   Rule: D4c. judge files a person's GivenForLink or IsAboutLink from one record or note to the records it is for or about, and answers it
-    The body is { id, verdict, from, to, saidBy }, verdict givenForLink or isAboutLink. from is one record, named by its
-    @r reference or full name; an IsAboutLink's from may also be a note, named by its annotation: reference or full name.
-    to is one or more records, named the same way, none of them the from. A version, an entry, a patient profile, a
-    revision or any other thing is refused, in either, and so is a note among the to, and a note as a GivenForLink's from.
+    The body is { id, verdict, from, to, saidBy }, verdict givenForLink or isAboutLink. from is one record, named by
+    its @r reference or full name; an IsAboutLink's from may also be a note, named by its annotation: reference or full
+    name. to is one or more records, named the same way, none of them the from. A version, an entry, a patient profile,
+    a revision or any other thing is refused, in either, and so is a note among the to, and a note as a GivenForLink's from.
 
     The pod then holds the judgment as D4 says, of that verdict: its from is its cascade:fromMember and one of its
     members, and each of its to is a member and nothing more. It stands beside the records it names and changes none of
