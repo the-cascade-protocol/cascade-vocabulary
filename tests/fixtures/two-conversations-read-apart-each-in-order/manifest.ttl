@@ -13,7 +13,7 @@
 
 <#the-messages> a mf:QueryEvaluationTest ;
   mf:name "the-messages" ;
-  rdfs:comment "Each conversation's messages come back together and oldest first, each with who said it and in what part, a model's or an app's version, its kind and its words; the answer gives a row for each record it cites, and a message that cites none gives one row." ;
+  rdfs:comment "Each conversation's messages come back together and oldest first, each with who said it and in what part, a model's or an app's version, its kind and its words; the answer gives a row for each record it cites, and a message that cites none gives one row. A speaker holding two roles, labels or versions gives the one that sorts first, one row for the message." ;
   mf:action [ qt:query <../../../queries/reads/messages.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-messages.tsv> .

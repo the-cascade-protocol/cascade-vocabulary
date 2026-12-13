@@ -1023,11 +1023,11 @@ Feature: Arrivals
     minted once, and the runtime files it under that IRI
     and gives it no other, as N10 says for a note, in the folder pod-layout.ttl gives a cascade:ConversationMessage,
     with the act that generated it, a blank node in its file unless the act is kept under a name of its own. Kept
-    again under a name the pod holds, it writes nothing:
-    the app may send a message twice and the pod holds it once: the same input (D2 says when two bodies are the same), and the
-    runtime fills in no position on a message already kept. Kept under a name the pod holds as anything else, or as a message
-    stating something else than the input does, or the reverse (a position, for one), it is refused (A14), as D2 refuses an
-    id the pod names otherwise; so is a name that is no lower-case urn:uuid: (D2). It states its conversation (dct:isPartOf), its position
+    again with the same input (D2 says when two bodies are the same), it writes nothing: the app may send a message twice
+    and the pod holds it once, and the runtime fills in no position on a message already kept. Kept under a name the pod
+    holds as anything else, or as a message whose statements differ from the input's, in either direction (a position,
+    for one), it is refused (A14), as D2 refuses an id the pod names otherwise; so is a name that is no lower-case
+    urn:uuid: (D2). It states its conversation (dct:isPartOf), its position
     in the conversation (cascade:positionInConversation), a count from 1 the app, or the runtime on its behalf,
     gives it, its words (rdf:value), when
     it was said (prov:generatedAtTime), and who said it (prov:wasAttributedTo), named again on an association of its act
