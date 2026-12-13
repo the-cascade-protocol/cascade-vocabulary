@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/retract.schema.json",
+  "title": "retract",
+  "description": "POST /api/retract: a person takes back a judgment, a note or a record, which stays where it is, answered by the reference of what was taken back (runtime/writes.feature, D6). The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The retraction's name.",
+          "x-cascade-property": "@id"
+        },
+        "what": {
+          "$ref": "#/$defs/stated",
+          "x-cascade-property": "prov:invalidated"
+        },
+        "saidBy": {
+          "$ref": "common.schema.json#/$defs/saidBy",
+          "x-cascade-property": "prov:wasAssociatedWith"
+        }
+      },
+      "required": ["id", "what"],
+      "additionalProperties": false,
+      "x-cascade-filled": ["@type", "prov:startedAtTime", "prov:qualifiedAssociation", "prov:hadRole"]
+    },
+    "stated": {
+      "description": "A person's judgment, a note or a record, by its reference or its full name; a version, an entry, a matcher's judgment or any other thing is refused.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-cascade-named-by": ["judgmentReference", "annotationReference", "recordReference", "fullName"]
+    },
+    "answer": {
+      "oneOf": [
+        { "$ref": "#/$defs/written" },
+        { "$ref": "common.schema.json#/$defs/notWritten" }
+      ]
+    },
+    "written": {
+      "type": "object",
+      "properties": {
+        "retracted": {
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/judgmentReference" },
+            { "$ref": "common.schema.json#/$defs/annotationReference" },
+            { "$ref": "common.schema.json#/$defs/recordReference" }
+          ]
+        }
+      },
+      "required": ["retracted"],
+      "additionalProperties": false
+    }
+  }
+}

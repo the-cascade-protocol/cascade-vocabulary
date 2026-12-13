@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/common.schema.json",
+  "title": "What the calls that write share",
+  "description": "The forms the four calls that write (runtime/writes.feature) share: an id, a name, who said it, the forms of a short reference (runtime/short-references.feature) and what a call that wrote nothing answers. A request's key names in x-cascade-property the property it fills, by a prefix ontologies/cascade.ttl binds, @id for the name of what the call writes and @type for its class; x-cascade-filled lists once per call what the runtime fills itself. A name's x-cascade-named-by lists the forms, $defs of this file, that name a thing of the kind its key takes; whether a name is written well, names a thing the pod holds and names one of that kind is the pod's to answer, invalid or refused, not a request schema's.",
+  "$defs": {
+    "id": {
+      "description": "The name the app mints once for what the call writes, a urn:uuid: in lower case (D2).",
+      "type": "string",
+      "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "name": {
+      "description": "A thing the body names, by its short reference or its full name: at least one character.",
+      "type": "string",
+      "minLength": 1
+    },
+    "saidBy": {
+      "description": "Who said it: the pod's subject or a related person the pod holds. Left out, it is the session's requesting person (D1).",
+      "$ref": "#/$defs/name",
+      "x-cascade-named-by": ["personReference", "fullName"]
+    },
+    "recordReference": {
+      "description": "A clinical record, its kind word and @r.",
+      "type": "string",
+      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)@r:[0-9a-f]{12}$"
+    },
+    "versionReference": {
+      "description": "One version of a clinical record, its kind word and @v.",
+      "type": "string",
+      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)@v:[0-9a-f]{12}$"
+    },
+    "entryReference": {
+      "description": "The entry that holds a clinical record, its kind word and @e.",
+      "type": "string",
+      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)@e:[0-9a-f]{12}$"
+    },
+    "medicationReference": {
+      "description": "A medication record.",
+      "type": "string",
+      "pattern": "^medication@r:[0-9a-f]{12}$"
+    },
+    "personReference": {
+      "description": "The pod's subject or a related person.",
+      "type": "string",
+      "pattern": "^person:[0-9a-f]{12}$"
+    },
+    "judgmentReference": {
+      "description": "A judgment.",
+      "type": "string",
+      "pattern": "^judgment:[0-9a-f]{12}$"
+    },
+    "annotationReference": {
+      "description": "A note or a question a person filed.",
+      "type": "string",
+      "pattern": "^annotation:[0-9a-f]{12}$"
+    },
+    "docReference": {
+      "description": "A source document.",
+      "type": "string",
+      "pattern": "^doc:[0-9a-f]{12}$"
+    },
+    "reference": {
+      "description": "A short reference of any kind.",
+      "anyOf": [
+        { "$ref": "#/$defs/recordReference" },
+        { "$ref": "#/$defs/versionReference" },
+        { "$ref": "#/$defs/entryReference" },
+        { "$ref": "#/$defs/personReference" },
+        { "$ref": "#/$defs/judgmentReference" },
+        { "$ref": "#/$defs/annotationReference" },
+        { "$ref": "#/$defs/docReference" }
+      ]
+    },
+    "fullName": {
+      "description": "A thing's full name, the IRI the pod holds it by, which is no short reference.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>\"{}|\\\\^`]+$",
+      "not": { "$ref": "#/$defs/reference" }
+    },
+    "notWritten": {
+      "description": "What a call that wrote nothing answers, with 400 (D1): its references that are not valid, as the body wrote them, or why the rules refuse it, in the runtime's own words.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "written": { "const": false },
+            "invalid": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          },
+          "required": ["written", "invalid"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "written": { "const": false },
+            "refused": { "type": "string", "minLength": 1 }
+          },
+          "required": ["written", "refused"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

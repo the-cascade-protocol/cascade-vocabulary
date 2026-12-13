@@ -2,15 +2,27 @@
 resolves the `$ref`s between them."""
 
 import json
+import re
 from functools import cache
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
+from jsonschema.validators import extend
 from referencing import Registry, Resource
 
 from contract import ROOT
 
 API = ROOT / "api"
 CALLS = ("enter", "judge", "annotate", "retract")
+
+
+def ecma_pattern(validator, pattern, instance, schema):
+    """`pattern` read as ECMA-262 reads it, as JSON Schema says: its closing `$` ends the text, where Python's `re`
+    would let a line break follow."""
+    if validator.is_type(instance, "string") and not re.search(re.sub(r"(?<!\\)\$$", r"\\Z", pattern), instance):
+        yield ValidationError(f"{instance!r} does not match {pattern!r}")
+
+
+Validator = extend(Draft202012Validator, {"pattern": ecma_pattern})
 
 
 @cache
@@ -46,8 +58,7 @@ def followed(schema, resolver):
 
 def errors(call, value, part="request"):
     """What `call`'s schema finds wrong with `value`, read as its `part`: `request` or `answer`."""
-    return [error.message for error in Draft202012Validator({"$ref": uri(call, part)}, registry=registry())
-            .iter_errors(value)]
+    return [error.message for error in Validator({"$ref": uri(call, part)}, registry=registry()).iter_errors(value)]
 
 
 def named_by(forms, name):

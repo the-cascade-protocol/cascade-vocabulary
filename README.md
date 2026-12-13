@@ -11,6 +11,9 @@ listed. The package a runtime loads:
   says. Each term in the namespace says what it is in its `rdfs:comment`; a term copied from another vocabulary
   carries its `dct:source` and `dct:license`. An adapter is the converter that turns a source's files, such as FHIR or
   C-CDA, into a pod's records, and the adapters read these two files by their paths.
+- [`api/`](api): one JSON Schema (draft 2020-12) for each call that writes, `enter`, `judge`, `annotate` and
+  `retract`, what its body takes and what it answers, each key naming the property it fills; `judge` has one arm per
+  verdict. [`version.json`](api/version.json) holds the API's one version number.
 - [`queries/`](queries): readable SPARQL over a pod's files. [`reads/`](queries/reads) asks what a runtime's calls
   answer (the entries, one entry, a record, counts, what waits on review, an import and what it did not carry, whom
   the pod is about, every act in order), each tested on fixtures; a runtime's answers are checked against them.

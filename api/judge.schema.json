@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/judge.schema.json",
+  "title": "judge",
+  "description": "POST /api/judge: a person's judgment of a verdict, answered by its reference (runtime/writes.feature, D4). The request is $defs/request, one arm per verdict, each naming its verdict's term in x-cascade-value and its members' kind in their x-cascade-named-by; the answer is $defs/answer. A verdict's x-cascade-replaces is its family: a judgment of it replaces the standing answer of that family by the same author over the same members, and both are kept.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "description": "The arm of the body's verdict. A verdict no arm takes is refused: it is written another way.",
+      "oneOf": [
+        { "$ref": "#/$defs/same" },
+        { "$ref": "#/$defs/different" },
+        { "$ref": "#/$defs/erroneous" },
+        { "$ref": "#/$defs/agreed" },
+        { "$ref": "#/$defs/declined" },
+        { "$ref": "#/$defs/taking" },
+        { "$ref": "#/$defs/stoppedTaking" },
+        { "$ref": "#/$defs/notSureIfTaking" }
+      ],
+      "x-cascade-filled": ["@type", "prov:wasGeneratedBy", "prov:qualifiedAssociation", "prov:hadRole", "prov:generatedAtTime", "prov:wasDerivedFrom", "dct:replaces"]
+    },
+    "judgment": {
+      "description": "The keys every arm takes.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The judgment's name.",
+          "x-cascade-property": "@id"
+        },
+        "verdict": {
+          "description": "The verdict's local name, its first letter in lower case.",
+          "type": "string",
+          "x-cascade-property": "cascade:verdict"
+        },
+        "saidBy": {
+          "$ref": "common.schema.json#/$defs/saidBy",
+          "x-cascade-property": "prov:wasAttributedTo"
+        }
+      },
+      "required": ["id", "verdict"]
+    },
+    "same": {
+      "description": "The members are one thing.",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "same", "x-cascade-value": "cascade:Same" },
+        "members": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/record" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false
+    },
+    "different": {
+      "description": "The members are kept apart.",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "different", "x-cascade-value": "cascade:Different" },
+        "members": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/record" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false
+    },
+    "erroneous": {
+      "description": "The members are left out of every entry.",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "erroneous", "x-cascade-value": "cascade:Erroneous" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/record" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false
+    },
+    "agreed": {
+      "description": "The person says each member is right.",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "agreed", "x-cascade-value": "cascade:Agreed" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/record" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false,
+      "x-cascade-replaces": ["agreed", "declined"]
+    },
+    "declined": {
+      "description": "The person says each member is not right.",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "declined", "x-cascade-value": "cascade:Declined" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/record" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false,
+      "x-cascade-replaces": ["agreed", "declined"]
+    },
+    "taking": {
+      "description": "The person takes the medicine each member records.",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "taking", "x-cascade-value": "cascade:Taking" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/medication" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false,
+      "x-cascade-replaces": ["taking", "stoppedTaking", "notSureIfTaking"]
+    },
+    "stoppedTaking": {
+      "description": "The person no longer takes the medicine each member records.",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "stoppedTaking", "x-cascade-value": "cascade:StoppedTaking" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/medication" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false,
+      "x-cascade-replaces": ["taking", "stoppedTaking", "notSureIfTaking"]
+    },
+    "notSureIfTaking": {
+      "description": "The person does not know whether they take the medicine each member records.",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "notSureIfTaking", "x-cascade-value": "cascade:NotSureIfTaking" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/medication" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false,
+      "x-cascade-replaces": ["taking", "stoppedTaking", "notSureIfTaking"]
+    },
+    "record": {
+      "description": "A record, by its @r reference or its full name; a version, an entry or any other thing is refused (N16).",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-cascade-named-by": ["recordReference", "fullName"]
+    },
+    "medication": {
+      "description": "A medication record, by its @r reference or its full name; a record of another kind is refused.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-cascade-named-by": ["medicationReference", "fullName"]
+    },
+    "answer": {
+      "oneOf": [
+        { "$ref": "#/$defs/written" },
+        { "$ref": "common.schema.json#/$defs/notWritten" }
+      ]
+    },
+    "written": {
+      "type": "object",
+      "properties": {
+        "judgment": { "$ref": "common.schema.json#/$defs/judgmentReference" }
+      },
+      "required": ["judgment"],
+      "additionalProperties": false
+    }
+  }
+}

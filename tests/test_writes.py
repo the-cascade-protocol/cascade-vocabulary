@@ -202,13 +202,12 @@ class TestWrites:
         def test_names_each_thing_as_its_key_is_named_unless_listed(self, person, name):
             """names each thing as its key is named, unless listed
 
-            Each name the body gives is written in a form its key's `x-cascade-named-by` lists, and each field's key
-            is a property `ontologies/cascade.ttl` defines; only the bodies this file lists as naming a thing amiss
-            break this, each one an example refuses.
+            In a body of its call's schema each name is written in a form its key's `x-cascade-named-by` lists, and
+            each field's key is a property `ontologies/cascade.ttl` defines; only the bodies this file lists as naming
+            a thing amiss break this, each one an example refuses.
             """
             call, body = call_of(name), read(person, name)
-            arm = arm_of(call, body)
-            assert bool(arm and amiss(*arm, body)) == (name in NAMED_AMISS)
+            assert bool(not errors(call, body) and amiss(*arm_of(call, body), body)) == (name in NAMED_AMISS)
 
     class TestGivenEveryAnswerAFeatureStates:
         @pytest.mark.parametrize("where, name, rows", ANSWERS, ids=[f"{name}-{at}" for at, (_, name, _) in

@@ -8,7 +8,7 @@ from rdflib.collection import Collection
 from rdflib.namespace import OWL, RDF, SH
 
 from api import API, CALLS, arms, documents, errors, followed, keys, lookup, registry, uri
-from contract import CASCADE, PROV, crate_entities
+from contract import CASCADE, PROV, ROOT, crate_entities
 from ontologies import shapes, terms
 
 JSON_LD = {"@id", "@type"}
@@ -45,6 +45,15 @@ RETRACT = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "what": "annot
            "saidBy": "person:7c2d9e415a8b"}
 TAKEN = {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT}
 CODE = {"system": "http://www.nlm.nih.gov/research/umls/rxnorm", "code": "2670"}
+
+
+VECTORS = json.loads((ROOT / "tests" / "vectors" / "references" / "vectors.json").read_text(encoding="utf-8"))
+MARKED_FORMS = {"r": "recordReference", "v": "versionReference", "e": "entryReference"}
+
+
+def form_of(vector):
+    """The `$defs` of `api/common.schema.json` a valid reference's kind and marker name."""
+    return MARKED_FORMS.get(vector.get("marker"), f"{vector['kind']}Reference")
 
 
 def with_fields(fields):
@@ -211,9 +220,14 @@ def member_counts(schema, resolver):
     return least, most
 
 
-def pinned_keys(schema, resolver):
+def key_sets(schema, resolver):
+    """The keys an object schema needs and the others it takes."""
     taken, needed = keys(schema, resolver)
-    return f"{' '.join(sorted(needed))} | {' '.join(sorted(set(taken) - needed))}".strip()
+    return needed, set(taken) - needed
+
+
+def pinned(row):
+    return {label: tuple(set(part.split()) for part in written.split("|")) for label, written in row.items()}
 
 
 def version():
@@ -265,6 +279,20 @@ class TestApiSchemas:
                           if "x-cascade-properties" in node]
             assert [each for each in written if not is_declared(each)] == []
             assert [each for each in namespaces if each.removesuffix(":") not in dict(terms().namespaces())] == []
+
+    class TestGivenTheReferenceVectors:
+        """tests/vectors/references/vectors.json"""
+
+        def test_names_each_valid_reference_in_the_form_of_its_kind_and_marker_and_no_full_name(self):
+            """names each valid reference in the form of its kind and marker, and no full name"""
+            assert [vector["reference"] for vector in VECTORS["valid"]
+                    if errors("common", vector["reference"], form_of(vector))
+                    or not errors("common", vector["reference"], "fullName")] == []
+
+        def test_names_no_invalid_text_a_reference(self):
+            """names no invalid text a reference"""
+            assert [vector["text"] for vector in VECTORS["invalid"]
+                    if not errors("common", vector["text"], "reference")] == []
 
     class TestGivenEveryArmOfARequest:
         @pytest.mark.parametrize("label, schema, resolver", ARMS, ids=[label for label, _, _ in ARMS])
@@ -348,9 +376,9 @@ class TestApiSchemas:
             call's answer that wrote, takes the keys and needs the ones pinned at it. A key renamed, added, taken away
             or made needed without a new version fails.
             """
-            current = {label: pinned_keys(schema, resolver) for label, schema, resolver in ARMS}
-            current |= {f"{call} answer": pinned_keys(*lookup(uri(call, "written"))) for call in CALLS}
-            assert (version(), current) == (max(PINNED, key=semantic), PINNED[version()])
+            current = {label: key_sets(schema, resolver) for label, schema, resolver in ARMS}
+            current |= {f"{call} answer": key_sets(*lookup(uri(call, "written"))) for call in CALLS}
+            assert (version(), current) == (max(PINNED, key=semantic), pinned(PINNED[version()]))
 
     class TestGivenABodyOfItsCallsShapeWithOneThingBroken:
         @pytest.mark.parametrize("call", sorted(TAKEN))
