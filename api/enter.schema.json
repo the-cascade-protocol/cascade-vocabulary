@@ -45,9 +45,9 @@
           "x-cascade-property": "@type"
         },
         "fields": {
-          "description": "The version's content: each key the local name of a property the vocabulary defines in its namespace, or in FOAF's (name, for a person's name, which is foaf:name), each value typed by the property's range; for a property that holds any literal, as a related person's relationshipToSubject, { system, code } is the code typed by the system's URI. The schema leaves the keys and the values to the terms: a key it does not define, or a value its range cannot hold, as a nested value, is a rule the pod refuses.",
+          "description": "The version's content: each key the local name of a property the vocabulary defines in its namespace, or, of a related person only, `name`, which is foaf:name (no other FOAF key, and no other kind's name, is taken), each value typed by the property's range; for a property that holds any literal, as a related person's relationshipToSubject, { system, code } is the code typed by the system's URI. The schema leaves the keys and the values to the terms: a key it does not define, or a value its range cannot hold, as a nested value, is a rule the pod refuses.",
           "type": "object",
-          "x-cascade-properties": ["cascade:", "foaf:"]
+          "x-cascade-properties": ["cascade:", "foaf:name"]
         }
       },
       "required": ["kind", "fields"],

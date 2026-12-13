@@ -342,14 +342,14 @@ class TestApiSchemas:
             """names as a property only one the vocabulary declares
 
             Each `x-cascade-property` and `x-cascade-filled` is `@id`, `@type` or a property `ontologies/cascade.ttl`
-            declares, written by a prefix it binds; an `x-cascade-properties` is a prefix it binds.
+            declares, written by a prefix it binds; an `x-cascade-properties` is a prefix it binds, or a property of one.
             """
             written = [found for node in walk(documents()[name])
                        for found in [*fills(node), *node.get("x-cascade-filled", [])]]
             namespaces = [each for node in walk(documents()[name]) if "x-cascade-properties" in node
                           for each in as_list(node["x-cascade-properties"])]
             assert [each for each in written if not is_declared(each)] == []
-            assert [each for each in namespaces if each.removesuffix(":") not in dict(terms().namespaces())] == []
+            assert [each for each in namespaces if each.split(":")[0] not in dict(terms().namespaces())] == []
 
     class TestGivenTheReferenceVectors:
         """tests/vectors/references/vectors.json"""

@@ -103,8 +103,8 @@ Feature: The calls that write
     The body is { id, records, saidBy }: records is a list of at least one { kind, fields }. kind is the word the
     runtime's API names a kind of record by (allergy, condition, medication, lab-result, related-person) or its class's
     IRI; a kind the pod files nowhere is refused (A14). fields holds the version's content, each key the name of a
-    property the vocabulary defines in its namespace (conditionName, onsetDate), or in FOAF's (name, for foaf:name), and
-    each value:
+    property the vocabulary defines in its namespace (conditionName, onsetDate), or, of a related person only, name for
+    foaf:name (no other FOAF key, and no other kind's name, is taken), and each value:
     - for a property whose values are literals, a JSON string, number or boolean, typed by the property's declared
       range: a string for xsd:string, rdfs:Literal or no range, a whole number for xsd:integer, a number for
       xsd:decimal, true or false for xsd:boolean. A date or a time takes, of the range's types, the one its form shows:
@@ -120,9 +120,9 @@ Feature: The calls that write
     it came from a prescription or a list (cascade:prescribedOrReported), the one content every version needs. Each
     version of a clinical record names the pod's subject as its cascade:patient unless its fields name one.
 
-    A related person is a record of kind related-person, or of the full name of cascade:RelatedPerson, whose fields are
-    name, relationshipToSubject, relationshipToSubjectText and relationshipToSubjectSince, none of them needed. It is
-    filed as every other record is, in the entry the session writes (A12); its version names no cascade:patient. The
+    A related person is a record of kind related-person, or of the full name of cascade:RelatedPerson, whose own fields are
+    name, relationshipToSubject, relationshipToSubjectText and relationshipToSubjectSince, none of them needed; as for
+    every kind, any other cascade: property is taken and left to the shapes. It is filed as every other record is, in the entry the session writes (A12); its version names no cascade:patient. The
     shape of a related person takes the relationship as a code of HL7 v3 RoleCode or of HL7 v2 table 0131 and no
     other, and refuses the entry when it is in another system. The person is answered by its person: reference alone,
     { "ref" }: a person has no version or entry reference. That reference then names who said a write (D1) and whose
