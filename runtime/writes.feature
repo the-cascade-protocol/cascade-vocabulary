@@ -425,10 +425,10 @@ Feature: The calls that write
 
   Rule: D7. A write a model drafted names the model on the act that filed it, as Y3 does for a write a model proposed
     Every call takes draftedByModel, the model that drafted what the person said yes to: { iri, label, version }. iri is
-    the model's full name, which the app chooses and the runtime never mints; label is what it is called, at least one
-    character; version, which may be left out, is how the app states its version. No other key is taken: a draftedByModel
-    with no iri or label, an iri that is no IRI, an empty label or version, or another key is a value of no shape its
-    call takes, which D1 refuses. The pod then
+    the model's full name, which the app chooses and the runtime never mints, and which is written in full, never as a
+    short reference (R1); label is what it is called, at least one character that is not a space; version, which may
+    be left out, is how the app states its version. No other key is taken: a draftedByModel with no iri or label, an iri that is no IRI or is a short reference, a label of no character but spaces, an empty
+    version, or another key is a value of no shape its call takes, which D1 refuses. The pod then
     names the model in the file of the act the call writes, as Y3 states it for a write a model proposed: a
     prov:SoftwareAgent named iri, with its rdfs:label and, when given, its pav:version, the agent of one
     prov:qualifiedAssociation in cascade:ModelProposerRole of that act. The act is an entry's session, the act that
@@ -438,7 +438,9 @@ Feature: The calls that write
 
     An iri names a model and nothing else: one the pod holds as anything but a prov:SoftwareAgent, a record or a person,
     is refused, and so is the iri of a model the pod holds under another label or version, since the pod keeps one label
-    and one version for an iri: a model that changes either is named by another iri. Nothing is written.
+    and one version for an iri: a model that changes either is named by another iri. An iri that is the call's own id,
+    or on enter a name the call's records get, names what the call writes and no model, and is refused. Nothing is
+    written.
 
     Example: an entry a model drafted names the model on its session, and the person still said it
       Given a new pod for Dev on 2026-04-01 at 09:00
@@ -536,7 +538,11 @@ Feature: The calls that write
         | false   | true    |
 
       Examples:
-        | why                                                    | body                                          |
-        | drafted by a model named like a record                 | judge-drafted-by-a-model-named-like-a-record  |
-        | drafted by a model the pod holds under another version | judge-drafted-by-a-model-with-another-version |
+        | why                                                    | body                                                       |
+        | drafted by a model named like a record                 | judge-drafted-by-a-model-named-like-a-record               |
+        | drafted by a model the pod holds under another version | judge-drafted-by-a-model-with-another-version              |
+        | drafted by a model named like the call itself          | judge-drafted-by-a-model-named-like-the-call-itself        |
+        | drafted by a model named by a short reference          | judge-drafted-by-a-model-named-by-a-short-reference        |
+        | drafted by a model with a label of spaces              | judge-drafted-by-a-model-with-a-label-of-spaces            |
+        | of an entry drafted by a model named like its record   | enter-a-condition-drafted-by-a-model-named-like-the-record |
 
