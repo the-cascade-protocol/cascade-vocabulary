@@ -1,0 +1,61 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:ben a prov:Person .
+:sally a prov:Person .
+
+# Albuterol and Ventolin are one entry, and two people have answered over its members: Sally's, said later, is the entry's.
+:benSamesTheInhalers a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :albuterol , :ventolin ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-01-15T00:00:00Z"^^xsd:dateTime .
+
+:benTakesVentolin a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :ventolin ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:sallyIsNotSureOfAlbuterol a cascade:Judgment ; cascade:verdict cascade:NotSureIfTaking ; prov:hadMember :albuterol ;
+    prov:wasAttributedTo :sally ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+# Lisinopril: the second answer replaces the first, so the first no longer stands.
+:benTakesLisinopril a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :lisinopril ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:benStopsLisinopril a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :lisinopril ; dct:replaces :benTakesLisinopril ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+# Metformin: the only answer was taken back, so none stands.
+:benTakesMetformin a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :metformin ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:benTakesBackMetformin a prov:Activity ; prov:invalidated :benTakesMetformin ;
+    prov:wasAssociatedWith :ben ; prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ;
+    prov:startedAtTime "2026-02-10T00:00:00Z"^^xsd:dateTime .
+
+# Warfarin: the answer that replaced the first was taken back, and a retracted judgment replaces nothing, so the first stands again.
+:benTakesWarfarin a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :warfarin ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:benStopsWarfarin a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :warfarin ; dct:replaces :benTakesWarfarin ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+:benTakesBackStoppingWarfarin a prov:Activity ; prov:invalidated :benStopsWarfarin ;
+    prov:wasAssociatedWith :ben ; prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ;
+    prov:startedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime .
+
+# Amlodipine: two people answered at the same moment; the later judgment name decides, the same in every store.
+:aBenStopsAmlodipine a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :amlodipine ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+:bSallyTakesAmlodipine a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :amlodipine ;
+    prov:wasAttributedTo :sally ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .

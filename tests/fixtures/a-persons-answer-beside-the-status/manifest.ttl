@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-persons-answer-beside-the-status" ;
+  rdfs:comment "Seven medications, each stating the status active: Albuterol and Ventolin are one entry that two people answered over, Lisinopril's second answer replaces its first, Metformin's only answer was taken back, Warfarin's second answer was taken back and so its first stands again, Atorvastatin has no answer, and two people answered over Amlodipine at the same moment." ;
+  mf:entries (
+    <#the-entry-list>
+    <#the-entries>
+  ) .
+
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "Every entry still reads active, whatever was answered. An entry shows the newest standing answer over any of its members, with who said it, when and the judgment: Sally's not sure over Albuterol and Ventolin, not Ben's earlier taking of Ventolin; Ben's stopped taking of Lisinopril, which replaced his taking; none for Metformin and Atorvastatin; Ben's taking of Warfarin; and for Amlodipine, of two answers said at the same moment, the judgment whose name sorts last." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-list.tsv> .
+
+<#the-entries> a mf:QueryEvaluationTest ;
+  mf:name "the-entries" ;
+  rdfs:comment "Each member by its one revision, and each answer that stands, one row each, with no record: Ben's taking of Ventolin and Sally's not sure over Albuterol both in their entry, and Amlodipine's two; no row for an answer that was replaced or taken back." ;
+  mf:action [ qt:query <../../../queries/reads/entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entries.tsv> .
