@@ -15,8 +15,9 @@
 #     one it was made from, unless a person's counting Same over all its members names a document of that revision. It
 #     names every member.
 #   profile-unanswered, profile-held-back (M2a): a profile a record's current version names that no counting About or
-#     NotAbout answers; and one a counting NotAbout denies while a person's counting About for the same subject claims
-#     it, unless that person's own NotAbout came after. It names the profile.
+#     NotAbout answers, never the subject nor a related person (D4a: no About or NotAbout answers a person); and one a
+#     counting NotAbout denies while a person's counting About for the same subject claims it, unless that person's own
+#     NotAbout came after. It names the profile.
 #   no-longer-joined (M19, O1, N15): two records a matcher Same joined that has lapsed (queries/derivations/lapsed-sames.rq)
 #     or that a release withdrew, every assertion of it retracted by a release, now in two entries, not judged different
 #     and not acknowledged as no longer reached, with the least such Same; it names both. When a release withdrew that
@@ -145,6 +146,7 @@ WHERE {
       WHERE {
         ?record pav:hasCurrentVersion/cascade:patient ?about .
         FILTER NOT EXISTS { ?about a cascade:Subject }
+        FILTER NOT EXISTS { ?about a cascade:RelatedPerson }
         FILTER NOT EXISTS {
           ?answer cascade:countsUnderLens true ; prov:hadMember ?about ; cascade:verdict ?verdict .
           FILTER (?verdict IN (cascade:About, cascade:NotAbout))
