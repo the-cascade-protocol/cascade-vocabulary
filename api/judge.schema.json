@@ -47,6 +47,7 @@
     },
     "same": {
       "description": "The members are one thing.",
+      "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "same", "x-cascade-value": "cascade:Same" },
@@ -57,6 +58,7 @@
     },
     "different": {
       "description": "The members are kept apart.",
+      "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "different", "x-cascade-value": "cascade:Different" },
@@ -67,6 +69,7 @@
     },
     "erroneous": {
       "description": "The members are left out of every entry.",
+      "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "erroneous", "x-cascade-value": "cascade:Erroneous" },
@@ -77,6 +80,7 @@
     },
     "agreed": {
       "description": "The person says each member is right.",
+      "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "agreed", "x-cascade-value": "cascade:Agreed" },
@@ -88,6 +92,7 @@
     },
     "declined": {
       "description": "The person says each member is not right.",
+      "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "declined", "x-cascade-value": "cascade:Declined" },
@@ -99,6 +104,7 @@
     },
     "taking": {
       "description": "The person takes the medicine each member records.",
+      "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "taking", "x-cascade-value": "cascade:Taking" },
@@ -110,6 +116,7 @@
     },
     "stoppedTaking": {
       "description": "The person no longer takes the medicine each member records.",
+      "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "stoppedTaking", "x-cascade-value": "cascade:StoppedTaking" },
@@ -121,6 +128,7 @@
     },
     "notSureIfTaking": {
       "description": "The person does not know whether they take the medicine each member records.",
+      "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "notSureIfTaking", "x-cascade-value": "cascade:NotSureIfTaking" },
