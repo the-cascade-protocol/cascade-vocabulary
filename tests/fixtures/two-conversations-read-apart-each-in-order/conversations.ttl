@@ -8,9 +8,9 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
-:alex a prov:Person ; rdfs:label "Alex Rivera" .
+:alex a prov:Person ; rdfs:label "Alex Rivera" , "Alexander Rivera" .
 :assistant a cascade:AIModel , prov:SoftwareAgent ; rdfs:label "AI assistant" ; pav:version "2026-11" .
-:app a prov:SoftwareAgent ; rdfs:label "the app" ; pav:version "1.4" .
+:app a prov:SoftwareAgent ; rdfs:label "the app" ; pav:version "1.4" , "1.5" .
 
 :asthmaVersion prov:specializationOf :asthma ; cascade:displayName "Asthma" .
 :wheezingVersion prov:specializationOf :wheezing ; cascade:displayName "Wheezing" .
@@ -21,7 +21,8 @@
     rdf:value "Sam was out of puff after the cross-country run and used his inhaler." ;
     cascade:messageKind cascade:TellingToBeWrittenDown ;
     prov:wasAttributedTo :alex ;
-    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ,
+                                                     [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-29T17:31:00Z"^^xsd:dateTime .
 
 :telling1 a cascade:ConversationMessage ; dct:isPartOf :afterTheRun ; cascade:positionInConversation 1 ;
