@@ -39,6 +39,28 @@ PINNED = {
         "notWritten<0>": "written invalid |",
         "notWritten<1>": "written refused |",
     },
+    "0.2.0": {
+        "enter": "id records | saidBy",
+        "judge same": "id verdict members | saidBy",
+        "judge different": "id verdict members | saidBy",
+        "judge erroneous": "id verdict members | saidBy",
+        "judge agreed": "id verdict members | saidBy",
+        "judge declined": "id verdict members | saidBy",
+        "judge taking": "id verdict members | saidBy",
+        "judge stoppedTaking": "id verdict members | saidBy",
+        "judge notSureIfTaking": "id verdict members | saidBy",
+        "annotate": "id text about purpose | saidBy",
+        "retract": "id what | saidBy",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "notWritten<0>": "written invalid |",
+        "notWritten<1>": "written refused |",
+    },
 }
 ANNOTATE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
@@ -87,6 +109,8 @@ BROKEN = {
     "an answer of an empty invalid list": ("annotate", "answer", {"written": False, "invalid": []}),
     "a judgment answered by its full name": ("judge", "answer",
                                              {"judgment": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20"}),
+    "a person answered with a version": ("enter", "answer", {"records": [{"ref": "person:7c2d9e415a8b",
+                                                                          "version": "allergy@v:9a53f8337314"}]}),
     "an entry answered as a record's": ("enter", "answer", {"records": [{"ref": "allergy@r:25a4876c740b",
                                                                          "version": "allergy@v:9a53f8337314",
                                                                          "entry": "allergy@r:41376997974d"}]}),
@@ -289,14 +313,14 @@ class TestApiSchemas:
             """names as a property only one the vocabulary declares
 
             Each `x-cascade-property` and `x-cascade-filled` is `@id`, `@type` or a property `ontologies/cascade.ttl`
-            declares, written by a prefix it binds; an `x-cascade-properties` is a prefix it binds.
+            declares, written by a prefix it binds; an `x-cascade-properties` is a prefix it binds, or a property of one.
             """
             written = [found for node in walk(documents()[name])
                        for found in [*fills(node), *node.get("x-cascade-filled", [])]]
-            namespaces = [node["x-cascade-properties"] for node in walk(documents()[name])
-                          if "x-cascade-properties" in node]
+            namespaces = [each for node in walk(documents()[name]) if "x-cascade-properties" in node
+                          for each in as_list(node["x-cascade-properties"])]
             assert [each for each in written if not is_declared(each)] == []
-            assert [each for each in namespaces if each.removesuffix(":") not in dict(terms().namespaces())] == []
+            assert [each for each in namespaces if each.split(":")[0] not in dict(terms().namespaces())] == []
 
     class TestGivenTheReferenceVectors:
         """tests/vectors/references/vectors.json"""

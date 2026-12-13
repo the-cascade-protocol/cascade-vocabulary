@@ -1,0 +1,16 @@
+{
+  "id": "urn:uuid:0709a5fe-8987-445a-b35b-ff45fa94bdb4",
+  "records": [
+    {
+      "kind": "related-person",
+      "fields": {
+        "name": "Anita",
+        "relationshipToSubject": {
+          "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+          "code": "MTH"
+        },
+        "relationshipToSubjectSince": "2015"
+      }
+    }
+  ]
+}
