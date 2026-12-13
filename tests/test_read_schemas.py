@@ -1,0 +1,370 @@
+import json
+import re
+from functools import cache
+
+import pytest
+from rdflib import Literal
+from rdflib.namespace import OWL, RDF
+from rdflib.plugins.sparql import prepareQuery
+
+from api import documents, errors, followed, lookup, uri
+from contract import CASCADE, QUERIES, ROOT
+from manifests import entries as manifest_entries, listed
+from ontologies import terms
+from pods import FIXTURES
+
+READS = ("entries", "entry", "record", "counts", "review", "leftOut", "imports", "activity", "audit", "people",
+         "subjects", "importRead", "refOf", "refResolve", "refFind", "refCheck")
+SCALARS = {"string", "integer", "number", "boolean"}
+VECTORS = json.loads((ROOT / "tests" / "vectors" / "references" / "vectors.json").read_text(encoding="utf-8"))
+
+ID = "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20"
+OTHER = "urn:uuid:5a1f3c52-9a7e-4e0b-8f5d-2c4b6d7e8f90"
+DOCUMENT = "ni:///sha-256;f4OxZX_x_FO5LcGBSKHWXfwtSx-j1ncoSt3SABJtkGk"
+CURSOR = "eyJxdWVyeSI6e30sImtleSI6WyJhIl19"
+ASKED = {"kind": "medication", "status": "active", "q": "met", "sort": "date", "order": "desc", "limit": 20,
+         "cursor": CURSOR, "fields": ["date", "onsetDate"]}
+JUDGMENT = {"id": ID, "ref": "judgment:a09473d7c660", "verdict": "https://ns.cascadeprotocol.org/cascade#About",
+            "by": OTHER, "at": "2025-03-04T10:00:00Z", "stands": True}
+AGENT = {"id": OTHER, "name": "the patient"}
+MEMBER = {"record": ID, "ref": "medication@r:25a4876c740b", "revision": OTHER, "version": OTHER,
+          "versionRef": "medication@v:25a4876c740b", "documents": [DOCUMENT], "documentRefs": ["doc:2bde9d43b34c"],
+          "lead": True, "name": "Metformin", "status": "active"}
+FACT = {"entry": ID, "field": "https://ns.cascadeprotocol.org/cascade#onsetDate", "value": "2020-01-01", "record": ID,
+        "version": OTHER, "lead": True}
+SHOWN = {"id": ID, "ref": "medication@e:25a4876c740b", "kind": "medication", "name": "Metformin", "status": None,
+         "criticality": None, "date": None, "sources": 2, "codes": [], "statusFrom": None, "abatement": None,
+         "members": [MEMBER, {**MEMBER, "revision": None, "version": None, "documents": [], "lead": False}],
+         "fields": [FACT, {**FACT, "part": "dosage", "valueLabel": "Daily"}]}
+REVISION = {"id": ID, "version": OTHER, "written": "2025-03-04T10:00:00Z", "sourceChanged": None, "observedAsOf": None,
+            "documents": [DOCUMENT], "acts": [OTHER], "follows": []}
+RECORD = {"id": ID, "kind": "medication", "sourceRecordId": None, "heads": [ID], "entry": None, "judgments": [JUDGMENT],
+          "current": {"revision": ID, "version": OTHER}}
+IMPORT_ROW = {"id": ID, "kind": "import", "started": "2025-03-04T10:00:00Z", "label": None, "adapter": "FHIR",
+              "documents": [DOCUMENT], "documentRefs": ["doc:2bde9d43b34c"], "added": 2, "changed": 0}
+REFERRED = {"iri": ID, "kind": "medication", "is": "version", "record": OTHER}
+VALID = {
+    "entries request": [{}, ASKED],
+    "entries answer": [{"items": []},
+                       {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "status": "active",
+                                   "dose": ["a", "b"], "sources": 2},
+                                  {"name": None},
+                                  {"ref": "variant@e:25a4876c740b", "name": "BRCA2", "codes": ["https://identifiers.org/clinvar:1"]},
+                                  {"ref": "lab-result@e:25a4876c740b", "name": "HbA1c", "date": "2025-03", "flag": ["H", "HH"]}],
+                        "next": CURSOR}],
+    "entry request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID}],
+    "entry answer": [None, SHOWN],
+    "record request": [{"record": "medication@r:25a4876c740b", "history": True}],
+    "record answer": [None, RECORD,
+                      {**RECORD, "ref": "medication@r:25a4876c740b", "entryRef": "medication@e:25a4876c740b", "entry": ID,
+                       "current": None, "revisions": [REVISION, {**REVISION, "version": None}]}],
+    "counts request": [{}],
+    "counts answer": [[], [{"kind": "medication", "records": 3, "current": 2, "entries": 0}]],
+    "review request": [{}],
+    "review answer": [[{"kind": "profile-unanswered", "about": ID, "names": [{"iri": OTHER, "is": "profile"}], "records": 2},
+                       {"kind": "no-longer-joined", "about": ID, "aboutRef": "judgment:a09473d7c660", "release": OTHER,
+                        "names": [{"iri": ID, "ref": "medication@r:25a4876c740b", "is": "record"}]},
+                       {"kind": "reference-clash", "about": "medication@r:25a4876c740b", "names": []}]],
+    "leftOut request": [{}],
+    "leftOut answer": [[{"record": ID, "reason": "https://ns.cascadeprotocol.org/cascade#Erroneous"},
+                        {"record": ID, "ref": "medication@r:25a4876c740b", "reason": OTHER, "because": ID,
+                         "becauseRef": "judgment:a09473d7c660"}]],
+    "imports request": [{}, {"since": "2025-01-01", "order": "asc", "limit": 5, "cursor": CURSOR}],
+    "imports answer": [{"items": [IMPORT_ROW, {**IMPORT_ROW, "kind": "entry", "adapter": None}], "next": CURSOR}],
+    "activity request": [{}, {"limit": 500, "cursor": CURSOR}],
+    "activity answer": [{"items": [{"id": ID, "kind": "judgment", "started": "2025-03-04T10:00:00Z", "label": None,
+                                    "adapter": None, "proposedByModel": False, "saidBy": [AGENT, {"id": ID, "name": None}],
+                                    "writtenDownBy": [], "records": 1, "cause": None}]}],
+    "audit request": [{}, {"limit": 1, "cursor": CURSOR, "callId": ID}],
+    "audit answer": [{"items": [{"id": ID, "recorded": "2025-03-04T10:00:00Z", "action": "enter", "outcome": "refused",
+                                 "refusedBecause": "no", "requestedBy": None, "app": "https://app.example/", "observer": "x",
+                                 "entities": [], "callId": None, "requestBodyDigest": DOCUMENT},
+                                {"id": ID, "recorded": "", "action": "judge", "outcome": "succeeded", "refusedBecause": None,
+                                 "requestedBy": AGENT, "app": "", "observer": "", "entities": [ID], "callId": OTHER,
+                                 "requestBodyDigest": ""}],
+                     "next": CURSOR}],
+    "people request": [{}],
+    "people answer": [[], [ID, OTHER]],
+    "subjects request": [{}],
+    "subjects answer": [[], [{"id": ID, "ref": "person:7c2d9e415a8b", "name": None,
+                              "profiles": [{"id": OTHER, "counted": True, "judgments": [JUDGMENT]}]}]],
+    "importRead request": [{"import": ID}],
+    "importRead answer": [None, {**IMPORT_ROW, "records": [], "notCarried": [], "findings": []},
+                          {**IMPORT_ROW, "findings": [ID],
+                           "records": [{"record": ID, "ref": "medication@r:25a4876c740b", "kind": "medication",
+                                        "revision": OTHER, "arrived": "changed"}],
+                           "notCarried": [{"document": DOCUMENT, "place": "Patient.x", "count": 3, "first": None}]}],
+    "refOf request": [{"iri": "urn:x:none"}],
+    "refOf answer": [None, "medication@r:25a4876c740b", "doc:2bde9d43b34c"],
+    "refResolve request": [{"refs": "x"}, {"refs": []}, {"refs": ["a", "b"]}],
+    "refResolve answer": [None, REFERRED, [None, {k: v for k, v in REFERRED.items() if k != "record"}], []],
+    "refFind request": [{"text": ""}],
+    "refFind answer": [[], [{"reference": "medication@r:25a4876c740b", "start": 3, "end": 30}]],
+    "refCheck request": [{"refs": []}, {"refs": ["x"]}],
+    "refCheck answer": [{"invalid": []}, {"invalid": ["x"]}],
+}
+SAMPLES = [pytest.param(*key.split(" "), value, id=f"{key}[{at}]") for key, values in VALID.items()
+           for at, value in enumerate(values)]
+BROKEN = {
+    "an entries request of a kind that has no entries": ("entries", "request", {"kind": "organization"}),
+    "an entries request of no page": ("entries", "request", {"limit": 0}),
+    "an entries request sorted by a word that is none": ("entries", "request", {"sort": "size"}),
+    "an entries request that asks for a field named in no short word": ("entries", "request", {"fields": ["Value"]}),
+    "an entries request of a key it does not take": ("entries", "request", {"pod": "x"}),
+    "an entries row with no name": ("entries", "answer", {"items": [{"ref": "medication@e:25a4876c740b"}]}),
+    "an entries row named by a record's reference": ("entries", "answer", {"items": [{"ref": "medication@r:25a4876c740b",
+                                                                                    "name": "x"}]}),
+    "an entries row of a count that is text": ("entries", "answer", {"items": [{"name": "x", "sources": "2"}]}),
+    "an entries row with an empty list of codes": ("entries", "answer", {"items": [{"name": "x", "codes": []}]}),
+    "an entries answer with no items": ("entries", "answer", {}),
+    "an entry request that names nothing": ("entry", "request", {"entry": ""}),
+    "an entry answer of the short fields a row leaves out": ("entry", "answer", {"id": ID, "name": "x"}),
+    "an entry member with no lead": ("entry", "answer", {**SHOWN, "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}),
+    "a record request of a history that is no boolean": ("record", "request", {"record": ID, "history": "yes"}),
+    "a record with a current version that has no revision": ("record", "answer", {**RECORD, "current": {"version": ID}}),
+    "a record whose reference is a version's": ("record", "answer", {**RECORD, "ref": "medication@v:25a4876c740b"}),
+    "a count that is negative": ("counts", "answer", [{"kind": "x", "records": -1, "current": 0, "entries": 0}]),
+    "a count under the word the query uses": ("counts", "answer", [{"kind": "x", "records": 1, "withCurrent": 0,
+                                                                   "entries": 0}]),
+    "a review item of a kind it has none of": ("review", "answer", [{"kind": "gone", "about": ID, "names": []}]),
+    "a review name of no sort": ("review", "answer", [{"kind": "clock-behind", "about": ID,
+                                                       "names": [{"iri": ID, "is": "act"}]}]),
+    "a left out record named by short reference": ("leftOut", "answer", [{"record": "medication@r:25a4876c740b",
+                                                                          "reason": ID}]),
+    "an import that began no records but said so in text": ("imports", "answer", {"items": [{**IMPORT_ROW, "added": "2"}]}),
+    "an import of a kind that is none": ("imports", "answer", {"items": [{**IMPORT_ROW, "kind": "sync"}]}),
+    "an activity of a kind that is none": ("activity", "answer", {"items": [{"id": ID, "kind": "question"}]}),
+    "an audit of an action that is none": ("audit", "answer", {"items": [{**VALID["audit answer"][0]["items"][0],
+                                                                         "action": "import"}]}),
+    "an audit request of a limit above a whole number": ("audit", "request", {"limit": 1.5}),
+    "a person that is a short reference": ("people", "answer", ["person:7c2d9e415a8b"]),
+    "a subject's profile that is counted in text": ("subjects", "answer", [{"id": ID, "name": None, "profiles": [
+        {"id": OTHER, "counted": "yes", "judgments": []}]}]),
+    "an import read with no findings": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": []}),
+    "an import read of a key it does not take": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": [],
+                                                                         "findings": [], "pod": "x"}),
+    "an import read of a short reference": ("importRead", "request", {"import": "doc:2bde9d43b34c"}),
+    "a reference of no kind": ("refOf", "answer", "thing:25a4876c740b"),
+    "a resolved thing of no sort": ("refResolve", "answer", {**REFERRED, "is": "act"}),
+    "a found reference with no place": ("refFind", "answer", [{"reference": "x"}]),
+    "a check of references that is no list": ("refCheck", "request", {"refs": "x"}),
+    "a check that says nothing of what is invalid": ("refCheck", "answer", {}),
+}
+# What these do not have: a query of queries/reads/ whose columns could be compared with their rows.
+BY_NO_QUERY = {"imports", "people", "refOf", "refResolve", "refFind", "refCheck"}
+
+
+def schema_of(call, part):
+    return lookup(uri(call, part))
+
+
+@cache
+def reads_of():
+    """The reads whose answer says which queries give its rows: each with the answer's `x-cascade-reads` and its
+    `x-cascade-runtime-adds`."""
+    found = {}
+    for call in READS:
+        if f"{call}.schema.json" not in documents():
+            continue
+        answer, _ = schema_of(call, "answer")
+        if "x-cascade-reads" in answer:
+            found[call] = (answer["x-cascade-reads"], answer.get("x-cascade-runtime-adds", []))
+    return found
+
+
+def parts(schema, resolver):
+    """The schemas `schema` is made of, through its `$ref`, `allOf`, `anyOf` and `oneOf`: those of an alternative too."""
+    schema, resolver = followed(schema, resolver)
+    found = [(schema, resolver)]
+    for key in ("allOf", "anyOf", "oneOf"):
+        for part in schema.get(key, []):
+            found += parts(part, resolver)
+    return found
+
+
+def is_scalar(schema):
+    types = schema.get("type", [])
+    return bool(SCALARS & set([types] if isinstance(types, str) else types)) or bool({"enum", "const", "pattern"} & set(schema))
+
+
+def leaves(schema, resolver, path=""):
+    """Each path of keys under `schema` that holds no keys of its own, with its schema, as the paths of
+    `x-cascade-reads` say them: a key by its name, each item of a list by `[]`. Where a thing can be a scalar or an object
+    or a list, it is a leaf."""
+    found = parts(schema, resolver)
+    objects = [part for part in found if "properties" in part[0]]
+    lists = [part for part in found if "items" in part[0]]
+    under = []
+    if objects and not lists and not any(is_scalar(part) for part, _ in found):
+        under = [(f"{path}.{key}" if path else key, value, inner)
+                 for part, inner in objects for key, value in part["properties"].items()]
+    elif lists and not objects and not any(is_scalar(part) for part, _ in found):
+        under = [(f"{path}[]", part["items"], inner) for part, inner in lists]
+    if not under:
+        return {path: found}
+    found = {}
+    for where, value, inner in under:
+        for leaf, schemas in leaves(value, inner, where).items():
+            found.setdefault(leaf, []).extend(schemas)
+    return found
+
+
+def selected(query):
+    return {str(variable) for variable in prepareQuery((ROOT / query).read_text(encoding="utf-8")).algebra.PV}
+
+
+def mapped(call):
+    """What the answer says each column of each of its queries fills: the paths, `None` for a column it leaves out."""
+    return {query["query"]: query["columns"] for query in reads_of()[call][0]}
+
+
+def leaves_of(call):
+    return leaves(*schema_of(call, "answer"))
+
+
+def relative(path):
+    return path.resolve().relative_to(ROOT.resolve()).as_posix()
+
+
+QUERY_FILES = sorted(relative(path) for path in (QUERIES / "reads").glob("*.rq"))
+FIXTURE_RESULTS = [(fixture.name, relative(entry.query), entry.result)
+                   for fixture in FIXTURES for entry in manifest_entries(fixture.manifest)
+                   if entry.query is not None and relative(entry.query) in QUERY_FILES]
+
+
+class TestReadSchemas:
+    """The schemas of the calls that read · api/*.schema.json
+
+    Each call of `pod.store` an app makes and each of `pod.refs` has one JSON Schema (draft 2020-12),
+    `api/<call>.schema.json`, its request and its answer in its `$defs`, the answer as the JavaScript call gives it.
+    What the calls share is in `api/reads.schema.json`. A read a query of `queries/reads/` gives the rows of names the
+    query and, for each column the query selects, the key it fills (`x-cascade-reads`), and lists the keys the
+    runtime adds (`x-cascade-runtime-adds`). An entry's row is one arm of `entries.schema.json` for each kind.
+    """
+
+    class TestGivenEveryRead:
+        @pytest.mark.parametrize("call", READS)
+        def test_has_a_request_and_an_answer_in_its_defs(self, call):
+            """has a request and an answer in its defs
+
+            The request is an object, and the call's schema is its request, as a write's is.
+            """
+            document = documents()[f"{call}.schema.json"]
+            assert (sorted({"request", "answer"} - set(document["$defs"])), document["$ref"],
+                    schema_of(call, "request")[0].get("type")) == ([], "#/$defs/request", "object")
+
+        @pytest.mark.parametrize("call, part, value", SAMPLES)
+        def test_takes_a_request_and_an_answer_made_of_its_call(self, call, part, value):
+            """takes a request and an answer made of its call
+
+            An answer that holds no row, a thing the pod does not hold (null), a key a row leaves out and a key it has
+            as null are each of the schema.
+            """
+            assert errors(call, value, part) == []
+
+        @pytest.mark.parametrize("call, part, value", list(BROKEN.values()), ids=list(BROKEN))
+        def test_fails_a_request_or_an_answer_with_one_thing_broken(self, call, part, value):
+            """fails a request or an answer with one thing broken"""
+            assert errors(call, value, part) != []
+
+    class TestGivenAQueryOfReads:
+        @pytest.mark.parametrize("query", QUERY_FILES)
+        def test_has_a_read_schema_whose_row_keys_fill_the_columns_it_selects(self, query):
+            """has a read schema whose row keys fill the columns it selects
+
+            Every column the query selects is filled by a key of an answer of the schemas that name the query, or
+            is listed as left out (`null`), and each column a schema lists is one the query selects.
+            """
+            named = {call: mapped(call)[query] for call in reads_of() if query in mapped(call)}
+            assert sorted(named) != []
+            assert {call: sorted(set(columns) ^ selected(query)) for call, columns in named.items()} == {
+                call: [] for call in named}
+            assert [(call, path) for call, columns in named.items() for path in columns.values()
+                    if path is not None and path not in leaves_of(call)] == []
+
+        @pytest.mark.parametrize("call", sorted(reads_of()))
+        def test_names_every_key_of_the_answer_a_column_or_a_key_the_runtime_adds(self, call):
+            """names every key of the answer a column or a key the runtime adds
+
+            Each key of the answer that holds no keys of its own is filled by a column of one of the call's queries or
+            is listed as one the runtime adds, and no key is both. A column that is left out fills none.
+            """
+            filled = {path for columns in mapped(call).values() for path in columns.values() if path is not None}
+            adds = set(reads_of()[call][1])
+            assert (sorted(set(leaves_of(call)) ^ (filled | adds)), sorted(filled & adds)) == ([], [])
+
+        def test_names_a_query_for_each_read_that_has_one(self):
+            """names a query for each read that has one
+
+            A read with no query of `queries/reads/` to give its rows is one of `BY_NO_QUERY`, and no other is.
+            """
+            assert sorted(set(READS) ^ (set(reads_of()) | BY_NO_QUERY)) == []
+            assert sorted(set(reads_of()) & BY_NO_QUERY) == []
+
+        @pytest.mark.parametrize("fixture, query, result", FIXTURE_RESULTS,
+                                 ids=[f"{name} {query.rsplit('/', 1)[1]}" for name, query, _ in FIXTURE_RESULTS])
+        def test_states_a_saved_answer_in_the_terms_of_the_schema(self, fixture, query, result):
+            """states a saved answer in the terms of the schema
+
+            A fixture's saved answer to the query has the query's columns, and each value of a column whose key the
+            schema limits to some words is one of them.
+            """
+            names, rows = listed(result)
+            assert sorted(names) == sorted(selected(query))
+            [(call, columns)] = [(call, found[query]) for call, found in ((call, mapped(call)) for call in reads_of())
+                                 if query in found]
+            limits = {column: {word for part, _ in leaves_of(call)[path] for word in part.get("enum", [])}
+                      for column, path in columns.items() if path is not None}
+            assert [(column, str(row[column])) for row in rows for column, words in limits.items()
+                    if words and column in row and str(row[column]) not in words] == []
+
+    class TestGivenTheEntriesOfEveryKind:
+        ARMS = sorted(VECTORS["kinds"]["marked"])
+
+        def test_has_a_row_for_each_kind_that_has_entries_and_no_other(self):
+            """has a row for each kind that has entries, and no other
+
+            The kinds the request takes, the arms of a row and the kind words of the reference vectors are the same
+            words, and the arms of `row` are those.
+            """
+            defs = documents()["entries.schema.json"]["$defs"]
+            row = [part["$ref"].rsplit("/", 1)[1] for part in defs["row"]["anyOf"]]
+            assert (sorted(defs["kind"]["enum"]), sorted(row)) == (self.ARMS,) * 2
+
+        @pytest.mark.parametrize("word", ARMS)
+        def test_names_each_kind_by_the_class_whose_reference_is_its_word(self, word):
+            """names each kind by the class whose reference is its word
+
+            An arm's `x-cascade-class` is a class `ontologies/cascade.ttl` declares whose `cascade:refKind` is the
+            arm's word, and the arm's reference is of that word and the entry's marker.
+            """
+            arm = documents()["entries.schema.json"]["$defs"][word]
+            kind = terms().namespace_manager.expand_curie(arm["x-cascade-class"])
+            assert ((kind, RDF.type, OWL.Class) in terms(), terms().value(kind, CASCADE.refKind),
+                    arm["properties"]["ref"]["pattern"]) == (True, Literal(word), f"^{word}@e:[0-9a-f]{{12}}$")
+
+        @pytest.mark.parametrize("word", ARMS)
+        def test_holds_the_default_fields_of_its_kind_and_no_other_key_than_its_reference(self, word):
+            """holds the default fields of its kind, and no other key than its reference
+
+            An arm's `x-cascade-default-fields` are the keys it holds besides its reference, each a key a row of any
+            kind can hold, and the arm lists them once.
+            """
+            defs = documents()["entries.schema.json"]["$defs"]
+            arm = defs[word]
+            fields = arm["x-cascade-default-fields"]
+            assert (len(fields), set(fields) == set(arm["properties"]) - {"ref"}, set(fields) <= set(defs["summary"]["properties"])) == (
+                len(set(fields)), True, True)
+
+    class TestGivenTheReviewKinds:
+        def test_has_the_kinds_the_query_binds_and_the_reference_clash_the_runtime_finds(self):
+            """has the kinds the query binds, and the reference clash the runtime finds
+
+            Every word the query binds to `?kind` is a kind of an item, and a kind the query does not bind is the one
+            the runtime finds beside it.
+            """
+            source = "\n".join(line for line in (ROOT / "queries" / "reads" / "review.rq").read_text(encoding="utf-8").splitlines()
+                               if not line.lstrip().startswith("#"))
+            bound = set(re.findall(r'"([a-z]+(?:-[a-z]+)+)"', source))
+            kinds = set(documents()["review.schema.json"]["$defs"]["kind"]["enum"])
+            assert (sorted(bound - kinds), sorted(kinds - bound)) == ([], ["reference-clash"])
