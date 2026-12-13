@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/review.schema.json",
+  "title": "review",
+  "description": "pod.store.review(): what waits on the person, one list with a kind on each item, read as queries/reads/review.rq reads it, except the items of kind `reference-clash`, which the runtime finds beside the query (two things share a short reference, R6). The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "description": "Takes nothing.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "kind": {
+      "enum": [
+        "clock-behind",
+        "source-went-back",
+        "withdrawn-by-another",
+        "replaced-by-another",
+        "changed-since-judged",
+        "profile-unanswered",
+        "profile-held-back",
+        "no-longer-joined",
+        "possibly-same-medication",
+        "different-result-values",
+        "different-result-units",
+        "criticality-disagrees",
+        "judged-different-still-joined",
+        "dates-cannot-tell",
+        "joined-on-one-day",
+        "befores-form-a-cycle",
+        "observed-later",
+        "no-basis",
+        "reference-clash"
+      ]
+    },
+    "answer": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" },
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/review.rq",
+          "columns": {
+            "kind": "[].kind",
+            "about": "[].about",
+            "named": "[].names[].iri",
+            "release": "[].release"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": [
+        "[].aboutRef",
+        "[].names[].ref",
+        "[].names[].is",
+        "[].records",
+        "[].answers.isMe.verdict",
+        "[].answers.isMe.subject",
+        "[].answers.isMe.members[]",
+        "[].answers.notMe.verdict",
+        "[].answers.notMe.subject",
+        "[].answers.notMe.members[]"
+      ]
+    },
+    "item": {
+      "description": "One thing that waits on the person.",
+      "type": "object",
+      "properties": {
+        "kind": { "$ref": "#/$defs/kind" },
+        "about": {
+          "description": "The finding or judgment it is about; for a `reference-clash`, the reference two things share.",
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/fullName" },
+            { "$ref": "common.schema.json#/$defs/reference" }
+          ]
+        },
+        "aboutRef": {
+          "description": "The reference of what it is about, where that has one.",
+          "$ref": "common.schema.json#/$defs/reference"
+        },
+        "names": {
+          "description": "What it names, each with what it is.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "iri": { "$ref": "common.schema.json#/$defs/fullName" },
+              "ref": {
+                "description": "The reference of what it names, where that has one.",
+                "$ref": "common.schema.json#/$defs/reference"
+              },
+              "is": {
+                "description": "A `profile` of a `profile-*` item and `other` of a `reference-clash`; else a `revision` or a `record`.",
+                "enum": ["record", "revision", "profile", "other"]
+              }
+            },
+            "required": ["iri", "is"],
+            "additionalProperties": false
+          }
+        },
+        "records": {
+          "description": "Of a `profile-*` item, how many records' current versions name the profile.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "release": {
+          "description": "Of a `no-longer-joined` pair whose Same a release withdrew, the release: the rule list version that declared the Same's rule wrong (N15). Left out for a pair whose Same lapsed.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        },
+        "answers": {
+          "description": "Of a `profile-unanswered` item whose profile is a patient profile, the two ways to answer it: each a body of `judge`, ready but for its `id`, which the screen adds (a fresh lower-case urn:uuid:) before it sends one. `isMe` is the person's About, the profile is the pod's subject's; `notMe` their NotAbout, it is not. Left out where the item has no patient profile to answer for: a related person that a record names as its patient is listed as an unanswered profile, and `judge` refuses an About over a `person:` reference. Left out too where the pod has no one subject to say it for.",
+          "type": "object",
+          "properties": {
+            "isMe": { "$ref": "#/$defs/aboutBody" },
+            "notMe": { "$ref": "#/$defs/notAboutBody" }
+          },
+          "required": ["isMe", "notMe"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["kind", "about", "names"],
+      "if": {
+        "properties": { "kind": { "not": { "const": "profile-unanswered" } } },
+        "required": ["kind"]
+      },
+      "then": { "properties": { "answers": false } },
+      "additionalProperties": false
+    },
+    "aboutBody": {
+      "description": "The body of `judge` for an About, as its arm `about` in judge.schema.json says it, without the `id` the screen adds: its verdict, the pod's subject by their person: reference and the profile by its patient-profile: reference.",
+      "type": "object",
+      "properties": {
+        "verdict": { "$ref": "judge.schema.json#/$defs/about/properties/verdict" },
+        "subject": { "$ref": "judge.schema.json#/$defs/about/properties/subject" },
+        "members": { "$ref": "judge.schema.json#/$defs/about/properties/members" }
+      },
+      "required": ["verdict", "subject", "members"],
+      "additionalProperties": false
+    },
+    "notAboutBody": {
+      "description": "The body of `judge` for a NotAbout, as its arm `notAbout` in judge.schema.json says it, without the `id` the screen adds: its verdict, the pod's subject by their person: reference and the profile by its patient-profile: reference.",
+      "type": "object",
+      "properties": {
+        "verdict": { "$ref": "judge.schema.json#/$defs/notAbout/properties/verdict" },
+        "subject": { "$ref": "judge.schema.json#/$defs/notAbout/properties/subject" },
+        "members": { "$ref": "judge.schema.json#/$defs/notAbout/properties/members" }
+      },
+      "required": ["verdict", "subject", "members"],
+      "additionalProperties": false
+    }
+  }
+}

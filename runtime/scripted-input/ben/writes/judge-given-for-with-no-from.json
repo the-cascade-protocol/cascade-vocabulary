@@ -1,0 +1,7 @@
+{
+  "id": "urn:uuid:2f84b6d0-7c19-4a3e-b5d2-91e0c8a47f13",
+  "verdict": "givenForLink",
+  "to": [
+    "condition@r:58858af9286c"
+  ]
+}

@@ -1,0 +1,36 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
+:alex a prov:Person .
+:sam a prov:Person .
+
+:eczemaJanuaryFirst a cascade:Judgment ; cascade:verdict cascade:Before ;
+    prov:hadMember :eczemaJanuary , :eczemaFebruary ; cascade:earlierMember :eczemaJanuary ;
+    prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+:eczemaFebruaryFirst a cascade:Judgment ; cascade:verdict cascade:Before ;
+    prov:hadMember :eczemaFebruary , :eczemaJanuary ; cascade:earlierMember :eczemaFebruary ;
+    prov:wasAttributedTo :sam ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :sam ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+:eczemaJanuaryWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :eczemaJanuary ;
+    prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime .
+
+:rules a cascade:ReferenceSeries ; rdfs:label "Rules" .
+:rules1 prov:specializationOf :rules ; pav:version "1" .
+:rules1BeforeRule cascade:rowOfRuleListVersion :rules1 ; cascade:matcherRule :beforeRule ; cascade:queryHash :beforeQuery .
+
+:goutJanuaryFirst a cascade:Judgment ; cascade:verdict cascade:Before ;
+    prov:hadMember :goutJanuary , :goutFebruary ; cascade:earlierMember :goutJanuary ;
+    cascade:matcherRule :beforeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:goutJanuaryFirstUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :goutJanuaryFirst ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+:goutFebruaryFirst a cascade:Judgment ; cascade:verdict cascade:Before ;
+    prov:hadMember :goutFebruary , :goutJanuary ; cascade:earlierMember :goutFebruary ;
+    prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .

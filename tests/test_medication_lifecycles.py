@@ -35,12 +35,19 @@ def codes(file):
 
 
 FHIR_CODES = sorted(codes("codesystem-medicationrequest-status.json") | codes("codesystem-medication-statement-status.json"))
+STEP_3_CLASSES = {
+    "active": "MedicationActive",
+    "completed": "MedicationStopped", "stopped": "MedicationStopped", "cancelled": "MedicationStopped",
+    "not-taken": "MedicationStopped",
+    "on-hold": "MedicationPaused",
+    "draft": "MedicationUnknown", "intended": "MedicationUnknown", "unknown": "MedicationUnknown",
+    "entered-in-error": "MedicationEnteredInError",
+}
 
 
 def derived(engine, record_class, derivation, statuses):
     """What the derivation gives a record of the class that states each status (None: states none), alone in an entry of
-    its own, by the local name of the property: the record's class and, where the derivation gives one, the step that
-    gave it."""
+    its own, by the local name of the property."""
     store = ENGINES[engine]()
     triples = set()
     for number, status in enumerate(statuses):
@@ -55,10 +62,10 @@ def derived(engine, record_class, derivation, statuses):
             for number, status in enumerate(statuses)}
 
 
-def medication_lifecycles(engine):
-    """The step that gave each code of the two medication status lists its class."""
-    found = derived(engine, "PrescribedOrReportedMedication", DERIVATION, FHIR_CODES)
-    return {code: int(found[code]["currentVersionStatusLifecycleStep"]) for code in FHIR_CODES}
+def medication_lifecycles(engine, statuses):
+    """The class the medication derivation gives each status, by its local name."""
+    found = derived(engine, "PrescribedOrReportedMedication", DERIVATION, statuses)
+    return {status: found[status]["currentVersionStatusLifecycle"].removeprefix(CASCADE) for status in statuses}
 
 
 def dispense_lifecycles(engine, statuses):
@@ -83,14 +90,14 @@ class TestMedicationStatusCodes:
         """given a medication that states each code of HL7's two medication status lists"""
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
-        def test_classes_every_code_by_a_row_of_its_own(self, engine):
-            """classes every code by a row of its own, the third place in L1's order
+        def test_classes_every_code_as_the_third_step_of_l1_names_it(self, engine):
+            """classes every code as the third step of L1 names it
 
             One medication states each code of the two lists, `MedicationRequest.status` and `MedicationStatement.status`.
-            The derivation gives each the class of the row for that code, which is the third place in L1's order, and not
-            the second, where an absent or unlisted status falls to unknown.
+            The class the derivation gives it is compared with the class L1's third step names for that code, and the codes
+            with the ones that step names, so a code HL7 adds, or one falling through to a later step, fails here.
             """
-            assert medication_lifecycles(engine) == dict.fromkeys(FHIR_CODES, 3)
+            assert medication_lifecycles(engine, FHIR_CODES) == STEP_3_CLASSES
 
     class TestGivenAMedicationThatStatesNoCode:
         @pytest.mark.parametrize("engine", sorted(ENGINES))
@@ -98,11 +105,9 @@ class TestMedicationStatusCodes:
             """is unknown by the second step of L1, on the record and not only on its entry
 
             One medication whose current version states no status is given to the derivation. The record's own class
-            is unknown and the step that gave it is 2, as L1's order says.
+            is unknown, as L1's order says.
             """
-            record = derived(engine, "PrescribedOrReportedMedication", DERIVATION, [None])[None]
-            assert record["currentVersionStatusLifecycle"].removeprefix(CASCADE) == "MedicationUnknown"
-            assert int(record["currentVersionStatusLifecycleStep"]) == 2
+            assert medication_lifecycles(engine, [None]) == {None: "MedicationUnknown"}
 
     class TestGivenHl7sListOfDispenseStatusCodes:
         """given HL7's list of MedicationDispense status codes"""

@@ -1,0 +1,8 @@
+{
+  "id": "urn:uuid:3f6a9d1e-7b24-4c58-9e03-5a1d8c2f6b47",
+  "verdict": "about",
+  "subject": "person:e3b7a9c24d16",
+  "members": [
+    "patient-profile:428ff61055f5"
+  ]
+}

@@ -8,6 +8,7 @@
   rdfs:comment "Two conditions whose source stamps no change time, each pulled twice, the second pull's snapshot descending from the first's on a clock that ran behind: one pulled directly, then through a transmitter; one through two transmitters that share a label but are two agents." ;
   mf:entries (
     <#the-current-revisions>
+    <#review>
   ) .
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <the-current-revisions.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revisions.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists both conditions as observed later, naming the revision shown and the other (C5): a direct pull and a relayed one, and two transmitters, are two paths that ancestry never orders." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

@@ -1,4 +1,4 @@
-# Every record whose current revision an import brought is left out of every view when a counting Erroneous judgment
+# Every record whose current revision an import brought is left out of every entry when a counting Erroneous judgment
 # names that import, because of that judgment.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>

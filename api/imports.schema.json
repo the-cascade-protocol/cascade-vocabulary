@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/imports.schema.json",
+  "title": "imports",
+  "description": "pod.store.imports(options): each import and entry session, `limit` at a time, with how many records it began and how many it gave a new revision of. No query of queries/reads/ gives these rows. The request is $defs/request, the answer $defs/answer. An import has no short reference.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "description": "Only the acts that started at or after this instant, as the pod states one.",
+          "type": "string"
+        },
+        "order": {
+          "description": "Oldest first when left out.",
+          "enum": ["asc", "desc"]
+        },
+        "limit": { "$ref": "reads.schema.json#/$defs/limit" },
+        "cursor": { "$ref": "reads.schema.json#/$defs/cursor" }
+      },
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "next": {
+          "$ref": "reads.schema.json#/$defs/cursor",
+          "description": "The cursor of the page after; left out on the last."
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false
+    },
+    "row": {
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/rowKeys" }],
+      "unevaluatedProperties": false
+    },
+    "rowKeys": {
+      "description": "What a row holds, for a read that holds more to say it holds these.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/fullName" },
+        "kind": { "enum": ["import", "entry"] },
+        "started": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "label": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "adapter": {
+          "description": "The adapter that converted it, by its plan's label; null for an entry session.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "documents": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        },
+        "documentRefs": {
+          "description": "The documents' references, in the same order; left out unless every document has one.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "common.schema.json#/$defs/docReference" }
+        },
+        "added": { "description": "Records it began.", "type": "integer", "minimum": 0 },
+        "changed": { "description": "Records it gave a new revision of one they already had.", "type": "integer", "minimum": 0 }
+      },
+      "required": ["id", "kind", "started", "label", "adapter", "documents", "added", "changed"]
+    }
+  }
+}

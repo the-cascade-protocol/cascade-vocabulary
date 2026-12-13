@@ -1,0 +1,4 @@
+?import	?record	?revision	?arrived
+<urn:x:pull>	<urn:x:a>	<urn:x:aR1>	"added"
+<urn:x:pull>	<urn:x:b>	<urn:x:bR1>	"added"
+<urn:x:entered>	<urn:x:c>	<urn:x:cR1>	"added"

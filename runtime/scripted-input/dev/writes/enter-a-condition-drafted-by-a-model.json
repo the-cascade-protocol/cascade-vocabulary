@@ -1,0 +1,17 @@
+{
+  "id": "urn:uuid:fc137ffa-6476-45d6-bfc7-d3058b565008",
+  "records": [
+    {
+      "kind": "condition",
+      "fields": {
+        "conditionName": "Eczema",
+        "onsetDate": "2021"
+      }
+    }
+  ],
+  "draftedByModel": {
+    "iri": "https://app.example/models/drafter",
+    "label": "Drafter",
+    "version": "2026-11"
+  }
+}

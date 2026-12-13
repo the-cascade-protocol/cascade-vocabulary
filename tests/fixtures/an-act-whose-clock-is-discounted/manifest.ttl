@@ -13,6 +13,7 @@
     <#the-lead-candidates>
     <#the-records>
     <#the-entries>
+    <#review>
   ) .
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
@@ -56,3 +57,10 @@
   mf:action [ qt:query <../../../queries/reads/entry.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entries.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists gout and eczema with no basis (C7): the discounted pull's revision stands beside the other writer's, so the least IRI picked. Not the clock finding, which the discount answers (A19). The person's Same of the migraines is listed as changed since judged, since it names neither document their current revisions came from (N16)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

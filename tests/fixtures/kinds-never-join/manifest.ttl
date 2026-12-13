@@ -1,3 +1,4 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
 @prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
 @prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
 @prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
@@ -10,6 +11,7 @@
     <#an-entry-each>
     <#the-entries>
     <#the-entry-list>
+    <#the-allergy-list>
     <#the-counts>
   ) .
 
@@ -33,6 +35,14 @@
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry-list.tsv> .
+
+<#the-allergy-list> a mf:QueryEvaluationTest ;
+  mf:name "the-allergy-list" ;
+  rdfs:comment "GET /entries?kind= with ?kind bound to cascade:AllergyOrIntolerance lists only the entry whose lead is an allergy; the condition's is left out." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:binding [ ctm:variable "kind" ; ctm:value cascade:AllergyOrIntolerance ] ] ;
+  mf:result <the-allergy-list.tsv> .
 
 <#the-counts> a mf:QueryEvaluationTest ;
   mf:name "the-counts" ;

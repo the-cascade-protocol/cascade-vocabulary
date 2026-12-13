@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/record.schema.json",
+  "title": "record",
+  "description": "pod.store.record(record, options): one record with its heads, its current version, the entry that holds it and the judgments that name it, and with `history`, every revision, read as queries/reads/record.rq reads them. The request is $defs/request, the answer $defs/answer; for a record the pod does not hold the JavaScript call gives undefined, which this schema writes as null (the HTTP route refuses it). The call's second argument is the request's `history`.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "record": {
+          "$ref": "common.schema.json#/$defs/name",
+          "description": "The record, by its short reference or its full name.",
+          "x-cascade-named-by": ["recordReference", "fullName"]
+        },
+        "history": {
+          "description": "Give every revision of the record, in the order the pod wrote them; false when left out.",
+          "type": "boolean"
+        }
+      },
+      "required": ["record"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "anyOf": [
+        { "$ref": "#/$defs/read" },
+        { "type": "null" }
+      ],
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/record.rq",
+          "columns": {
+            "record": "id",
+            "revision": "revisions[].id",
+            "version": "revisions[].version",
+            "document": "revisions[].documents[]",
+            "current": "current.revision"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": [
+        "ref", "kind", "sourceRecordId", "heads[]", "current.revisionRef", "current.version", "current.versionRef", "entry", "entryRef",
+        "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf",
+        "revisions[].documentRefs[]", "revisions[].acts[]", "revisions[].follows[]",
+        "judgments[].id", "judgments[].ref", "judgments[].verdict", "judgments[].by", "judgments[].at", "judgments[].stands",
+        "judgments[].from", "judgments[].fromRef"
+      ]
+    },
+    "read": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": {
+          "description": "The record's reference: a clinical record's, a patient profile's, or a related person's.",
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/recordReference" },
+            { "$ref": "common.schema.json#/$defs/patientProfileReference" },
+            { "$ref": "common.schema.json#/$defs/personReference" }
+          ]
+        },
+        "kind": {
+          "description": "Its kind's word, or its class's IRI for a class that has no word.",
+          "type": "string"
+        },
+        "sourceRecordId": {
+          "description": "The id its source gave it.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "heads": {
+          "description": "Its revisions no other revision of it follows: one, unless two writers revised it apart.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        },
+        "current": {
+          "description": "Its current revision and that revision's version; null when none of its revisions is left. In queries/reads/record.rq this is a flag on each revision's row, `?current`, which is true of the revision named here.",
+          "type": ["object", "null"],
+          "properties": {
+            "revision": { "$ref": "common.schema.json#/$defs/fullName" },
+            "revisionRef": { "$ref": "common.schema.json#/$defs/revisionReference" },
+            "version": { "$ref": "common.schema.json#/$defs/fullName" },
+            "versionRef": { "$ref": "common.schema.json#/$defs/versionReference" }
+          },
+          "required": ["revision", "version"],
+          "additionalProperties": false
+        },
+        "entry": {
+          "description": "The entry that holds it; null for a kind that has no entries.",
+          "$ref": "reads.schema.json#/$defs/fullNameOrNull"
+        },
+        "entryRef": { "$ref": "common.schema.json#/$defs/entryReference" },
+        "revisions": {
+          "description": "Every revision, in the order the pod wrote them; left out unless the request asked for `history`. The current one is `current.revision`.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/revision" }
+        },
+        "judgments": {
+          "description": "The judgments naming it as a member, oldest first.",
+          "type": "array",
+          "items": { "$ref": "reads.schema.json#/$defs/judgment" }
+        }
+      },
+      "required": ["id", "kind", "sourceRecordId", "heads", "current", "entry", "judgments"],
+      "additionalProperties": false
+    },
+    "revision": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": { "$ref": "common.schema.json#/$defs/revisionReference" },
+        "version": { "$ref": "reads.schema.json#/$defs/fullNameOrNull" },
+        "versionRef": { "$ref": "common.schema.json#/$defs/versionReference" },
+        "written": {
+          "description": "When the pod wrote it (prov:generatedAtTime).",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "sourceChanged": {
+          "description": "When its source says the record last changed (pav:lastUpdateOn).",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "observedAsOf": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "documents": {
+          "description": "The documents it was read from.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        },
+        "documentRefs": {
+          "description": "The documents' references, in the same order; left out unless every document has one.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "common.schema.json#/$defs/docReference" }
+        },
+        "acts": {
+          "description": "The acts that wrote it: an import, an entry session, a connect.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        },
+        "follows": {
+          "description": "The heads of its record it saw when it was written.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        }
+      },
+      "required": ["id", "version", "written", "sourceChanged", "observedAsOf", "documents", "acts", "follows"],
+      "additionalProperties": false
+    }
+  }
+}

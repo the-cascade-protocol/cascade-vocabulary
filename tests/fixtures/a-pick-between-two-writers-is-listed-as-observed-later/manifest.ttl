@@ -8,6 +8,7 @@
   rdfs:comment "A condition whose source stamps no change time, pulled by two writers, neither snapshot an ancestor of the other, the other writer's pull observed two days later; and a second condition the same two writers pulled, both observed at one instant." ;
   mf:entries (
     <#the-current-revisions>
+    <#review>
   ) .
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <the-current-revisions.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revisions.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the rash as observed later, naming the revision shown and the earlier pull's (C5), and the cough, observed by both at one instant, with no basis." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

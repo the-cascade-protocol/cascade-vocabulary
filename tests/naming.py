@@ -19,7 +19,7 @@ RULES = {local: CASCADE + local for local in (
     "RecordFromCcdaWithoutIdNamingRule", "ContainedRecordNamingRule", "EnteredRecordNamingRule", "VersionNamingRule", "RevisionNamingRule",
     "DocumentNamingRule", "FindingNamingRule", "TableRowNamingRule", "TableVersionNamingRule",
     "SnapshotNamingRule", "ServerNamingRule", "OrganizationNamingRule", "MatcherJudgmentNamingRule",
-    "MatcherJudgmentAssertionNamingRule", "ReleaseRetractionNamingRule")}
+    "MatcherJudgmentAssertionNamingRule", "ReleaseRetractionNamingRule", "WriteAuditRecordNamingRule")}
 
 THIS_VERSION = NamedNode("urn:cascade:this-version")
 
@@ -255,6 +255,13 @@ def release_retraction_name(release, assertion, matcher_rule):
     return v8_name("ReleaseRetractionNamingRule", [release, assertion, matcher_rule])
 
 
+def write_audit_record_name(call_id, recorded, action, outcome, requesting_person, app, observer, request_body_digest):
+    """Each as the record states it, recorded the lexical form of its time; "" for a call id or a requesting person it
+    states none of."""
+    return v8_name("WriteAuditRecordNamingRule",
+                   [call_id, recorded, action, outcome, requesting_person, app, observer, request_body_digest])
+
+
 def table_row_name(source, predicate, target, panel_sequence=None):
     extra = [] if panel_sequence is None else [str(int(panel_sequence))]
     return v8_name("TableRowNamingRule", [source, predicate, target, *extra])
@@ -336,6 +343,7 @@ def named(rule, inputs):
         "MatcherJudgmentNamingRule": lambda: matcher_judgment_name(*inputs),
         "MatcherJudgmentAssertionNamingRule": lambda: matcher_judgment_assertion_name(*inputs),
         "ReleaseRetractionNamingRule": lambda: release_retraction_name(*inputs),
+        "WriteAuditRecordNamingRule": lambda: write_audit_record_name(*inputs),
         "TableRowNamingRule": lambda: table_row_name(*inputs),
         "SnapshotNamingRule": lambda: snapshot_name(inputs[0], inputs[1], *(inputs[2] or [None]), inputs[3], inputs[4]),
     }

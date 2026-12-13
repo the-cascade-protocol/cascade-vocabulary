@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "joined-through-a-third-record" ;
-  rdfs:comment "Three of the subject's conditions: A is the same as B, B as C, and A is different from C." ;
+  rdfs:comment "Three of the subject's conditions: A is the same as B, B as C, and A is different from C, which the person said twice." ;
   mf:entries (
     <#one-entry-named-from-its-smallest-member>
     <#the-entry>
@@ -28,7 +28,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists A and C, judged different and still joined through B, with the Different." ;
+  rdfs:comment "GET /review lists A and C, judged different and still joined through B, with the least of the two Differents." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

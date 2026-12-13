@@ -1,4 +1,4 @@
-# The records no view holds, each with the reason the derivations left it out (cascade:leftOutFor, a
+# The records no entry holds, each with the reason the derivations left it out (cascade:leftOutFor, a
 # cascade:LeftOutReasons concept) and the thing that reason rests on, when it has one: the judgment that named it or its
 # import erroneous, or the patient profile it names. A record left out for two reasons is listed once for each. The
 # derivations are queries/derivations/excluded-at-source.rq, excluded-by-judgment.rq, excluded-with-their-activity.rq

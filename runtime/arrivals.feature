@@ -11,7 +11,7 @@ Feature: Arrivals
   a backup, and pulls on a clock that ran behind.
 
   Rule: A1. A document whose bytes the pod already keeps brings nothing new
-    It is not converted, and nothing is written.
+    It is not converted, and nothing is written but the audit record of the import (U1).
 
     Example: an export bringing a document the pod already keeps writes nothing
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -191,8 +191,8 @@ Feature: Arrivals
     That description is that it is a cascade:DocumentImport and a prov:Activity; the label, the start and the
     association the adapter gave; the runtime that performed the import (N7); and prov:used for each kept document. The
     import's snapshot (N14) is in its file.
-    An import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing, not
-    even itself.
+    An import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing but its audit
+    record (U1), not even its own description.
 
     Example: an import writes its label, its start, its association and each document it kept
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -436,7 +436,7 @@ Feature: Arrivals
     Example: an observation of a number with a unit and one of words are each filed, each an entry of its own
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "observations" on 2026-02-01 at 08:30
-      Then the observations view holds these entries:
+      Then the observation entries include these:
         | members                         |
         | observation "Body temperature"  |
         | observation "Limp"              |
@@ -563,14 +563,15 @@ Feature: Arrivals
     What a runtime works out from the pod's files, a record's current version, its entry and every other derivation, is
     worked out when it is read, and no step writes it into the pod; the type index registers none of it.
 
-    Example: an entry of an allergy and a condition writes no worked-out file
+    Example: an entry of an allergy and a condition writes no worked-out triple
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "entry" on 2026-02-01 at 08:30
       And the query is:
         """
         SELECT ?file WHERE {
           GRAPH <urn:cascade:steps> { ?step prov:generated ?file }
-          FILTER (STRSTARTS(STR(?file), "https://pod.example/clinical/"))
+          GRAPH ?file { ?thing ?derived ?value }
+          FILTER (?derived IN (cascade:inEntry, cascade:currentRevision, cascade:countsUnderLens))
         }
         """
       Then it answers nothing
@@ -587,7 +588,7 @@ Feature: Arrivals
     names none, the authorize valueUri of the oauth-uris extension on the security of capability.json's first rest
     whose mode is server; each only where it is a string that is not empty. It holds connect.json's clientId as
     cascade:connectClientId. A connect whose version is the one the server's record is
-    at writes nothing, not even itself, as an import that kept nothing; a connect with no pull is complete.
+    at writes nothing but its audit record (U1), not even its own description, as an import that kept nothing; a connect with no pull is complete.
 
     Example: a connect's version holds what the server reported and the client id it was reported to
       Given a new pod for Finn on 2026-06-01 at 09:00

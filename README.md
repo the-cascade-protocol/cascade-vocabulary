@@ -11,9 +11,18 @@ listed. The package a runtime loads:
   says. Each term in the namespace says what it is in its `rdfs:comment`; a term copied from another vocabulary
   carries its `dct:source` and `dct:license`. An adapter is the converter that turns a source's files, such as FHIR or
   C-CDA, into a pod's records, and the adapters read these two files by their paths.
+- [`api/`](api): one JSON Schema (draft 2020-12) for each call that writes, `enter`, `judge`, `annotate` and
+  `retract`, what its body takes and what it answers, each key naming the property it fills; `judge` has one arm per
+  verdict. Each call that reads has one too, its request and its answer, with four keywords that
+  [`reads.schema.json`](api/reads.schema.json) explains: `x-cascade-reads` (a query's columns against the keys they
+  fill), `x-cascade-runtime-adds` (the keys the runtime adds), `x-cascade-default-fields` (what an entry of a kind
+  holds unasked) and `x-cascade-class` (the class whose `cascade:refKind` is the arm's word). [`version.json`](api/version.json) holds the API's one version number.
 - [`queries/`](queries): readable SPARQL over a pod's files. [`reads/`](queries/reads) asks what a runtime's calls
   answer (the entries, one entry, a record, counts, what waits on review, an import and what it did not carry, whom
   the pod is about, every act in order), each tested on fixtures; a runtime's answers are checked against them.
+  The calls that write, what each takes, answers and refuses, are rules in
+  [`runtime/writes.feature`](runtime/writes.feature), each body an example gives under its person's
+  `scripted-input/<person>/writes/`.
   [`derivations/`](queries/derivations) works out what the reads rest on, such as each record's current version and
   which records make one entry; [`lenses/`](queries/lenses) says which judgments count, [`matcher/`](queries/matcher) holds the matcher's comparisons and [`tables/`](queries/tables) reads the
   reference tables. A runtime serves an app from its own store, not by running these: they explain how the records,

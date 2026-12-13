@@ -35,7 +35,7 @@ Feature: Currency
     the greatest cascade:observedAsOf, but between two imports from documents reached by one path, the one whose act's
     snapshot descends from the other's; then the least IRI. queries/derivations/current-revisions.rq and the
     derivations before it derive it, and a record's current version is its current revision's. A record with nothing
-    left has no current state and is in no view.
+    left has no current state and is in no entry.
 
     Example: a copy of an older state, observed later, does not undo the newer one
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -117,11 +117,10 @@ Feature: Currency
     content is sound, only its clock is not. The review page lists a finding that a writer's clock was behind with each
     revision it names until the person acknowledges it, with an acknowledgement of that kind naming the act that
     generated the revision, or discounts the act, and a finding that a source reported
-    older states as one line, "this source reports N records at states older than it reported on" the last date of the
-    revisions it contradicts, expanding to each record, until the person acknowledges it, with an acknowledgement of that
+    older states with each record that went back, until the person acknowledges it, with an acknowledgement of that
     kind naming the record, the document of its older state and the document of every state of it the finding says the
     source contradicted, or files a Before between a
-    record's older revision and one the finding names it contradicts (A18); N counts the records neither answers. One
+    record's older revision and one the finding names it contradicts (A18). One
     person's acknowledgement naming some of those documents and another's naming the rest do not add up: the record
     stays listed, since neither saw the whole.
 
@@ -150,15 +149,16 @@ Feature: Currency
     pod both ways after each step, and opening a pod again: a build read back answers as a build whole does, and a
     change to anything it read builds it again.
 
-  Rule: C9. A condition its source refutes is an entry, ruled out, and an allergy so marked is still left out
+  Rule: C9. A condition its source refutes is an entry that reads refuted, and an allergy so marked is still left out
     cascade-vocabulary#333; a person's ruling on #287, 2026-11-02. A condition whose current version has the verification
     status refuted is not left out (queries/derivations/excluded-at-source.rq): it is joined to the records it is the
     same as and makes an entry. One entered in error is still left out, and so is an allergy refuted. The entry takes its
     clinical status, verification status and abatement date from the member it takes its status from, as every status is
     taken (queries/derivations/status-sources.rq), and a verification status refuted states a status by
-    itself, so a record that states no clinical status can be that member. The entry shows its verification status and
-    each member's own beside its clinical status, so the status of a member the entry did not take is still shown, and it
-    reads as "ruled out" whatever its clinical status, never as resolved, and never as active.
+    itself, so a record that states no clinical status can be that member. The entry's status reads "refuted" when that
+    member's verification status is refuted, whatever its clinical status: never resolved, never active
+    (queries/reads/entries.rq). Each member keeps its own verification and clinical status on its current version, so
+    the status of a member the entry did not take is still there to show.
 
     No example here shows this rule: no scripted input holds a refuted condition. The fixtures
     tests/fixtures/conditions-ruled-out-at-source and left-out-at-source show it.

@@ -1,0 +1,14 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:audit a cascade:WriteAuditRecord ;
+    cascade:auditAction cascade:EnterWriteCall ;
+    cascade:auditCallId <urn:uuid:ee6c4455-4446-4a5a-b28b-dedf744f4c01> ;
+    cascade:auditRequestBodyDigest <ni:///sha-256;mlP4M3MU6FDEoeHJF6GRr-LuhBzOMUoqUdvgpoWlI18> ;
+    cascade:auditRequestingPerson :ben ;
+    cascade:auditPatient :ben ;
+    cascade:auditApp <pkg:npm/example-health@0.9.0> ;
+    cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
+    cascade:auditEntity :peanut , :asthma ;
+    cascade:auditRecorded "2026-02-01T08:30:00Z"^^xsd:dateTime .

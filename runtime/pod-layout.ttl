@@ -48,6 +48,7 @@ cascade:DocumentImport rdfs:subClassOf prov:Activity .
 [] a cascade:Placement ; solid:forClass oa:Annotation ; cascade:forSubjectsOf oa:motivatedBy ; solid:instanceContainer <annotations/> ; cascade:subfolderPrefixLength 2 .
 [] a cascade:Placement ; solid:forClass cascade:ConversationMessage ; solid:instanceContainer <conversations/> ; cascade:subfolderPrefixLength 2 .
 cascade:ConversationMessage rdfs:subClassOf prov:Entity .
+[] a cascade:Placement ; solid:forClass cascade:WriteAuditRecord ; solid:instanceContainer <audit/writes/> ; cascade:subfolderPrefixLength 2 .
 
 [] a cascade:Placement ; solid:forClass foaf:PersonalProfileDocument ; solid:instance <profile/card.ttl> .
 [] a cascade:Placement ; solid:forClass pim:ConfigurationFile ; solid:instance <settings/preferences> .
