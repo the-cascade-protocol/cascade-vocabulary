@@ -46,6 +46,10 @@ RECORD = {"id": ID, "kind": "medication", "sourceRecordId": None, "heads": [ID],
 IMPORT_ROW = {"id": ID, "kind": "import", "started": "2025-03-04T10:00:00Z", "label": None, "adapter": "FHIR",
               "documents": [DOCUMENT], "documentRefs": ["doc:2bde9d43b34c"], "added": 2, "changed": 0}
 REFERRED = {"iri": ID, "kind": "medication", "is": "version", "record": OTHER}
+PROFILE_REF = "patient-profile:25a4876c740b"
+ANSWERS = {"isMe": {"verdict": "about", "subject": "person:7c2d9e415a8b", "members": [PROFILE_REF]},
+           "notMe": {"verdict": "notAbout", "subject": "person:7c2d9e415a8b", "members": [PROFILE_REF]}}
+UNANSWERED = {"kind": "profile-unanswered", "about": ID, "names": [], "answers": ANSWERS}
 VALID = {
     "entries request": [{}, ASKED],
     "entries answer": [{"items": []},
@@ -71,7 +75,11 @@ VALID = {
     "review answer": [[{"kind": "profile-unanswered", "about": ID, "names": [{"iri": OTHER, "is": "profile"}], "records": 2},
                        {"kind": "no-longer-joined", "about": ID, "aboutRef": "judgment:a09473d7c660", "release": OTHER,
                         "names": [{"iri": ID, "ref": "medication@r:25a4876c740b", "is": "record"}]},
-                       {"kind": "reference-clash", "about": "medication@r:25a4876c740b", "names": []}]],
+                       {"kind": "reference-clash", "about": "medication@r:25a4876c740b", "names": []},
+                       {"kind": "profile-unanswered", "about": ID, "aboutRef": PROFILE_REF, "records": 2, "answers": ANSWERS,
+                        "names": [{"iri": ID, "ref": PROFILE_REF, "is": "profile"}]},
+                       {"kind": "profile-unanswered", "about": ID, "aboutRef": "person:9a53f8337314", "records": 1,
+                        "names": [{"iri": ID, "ref": "person:9a53f8337314", "is": "profile"}]}]],
     "leftOut request": [{}],
     "leftOut answer": [[{"record": ID, "reason": "https://ns.cascadeprotocol.org/cascade#Erroneous"},
                         {"record": ID, "ref": "medication@r:25a4876c740b", "reason": OTHER, "because": ID,
@@ -165,6 +173,12 @@ BROKEN = {
     "a review item of a kind it has none of": ("review", "answer", [{"kind": "gone", "about": ID, "names": []}]),
     "a review name of no sort": ("review", "answer", [{"kind": "clock-behind", "about": ID,
                                                        "names": [{"iri": ID, "is": "act"}]}]),
+    "a review answer body that carries an id": ("review", "answer", [{**UNANSWERED, "answers": {
+        **ANSWERS, "isMe": {**ANSWERS["isMe"], "id": ID}}}]),
+    "a review answer for being the person's that says notAbout": ("review", "answer", [{**UNANSWERED, "answers": {
+        **ANSWERS, "isMe": ANSWERS["notMe"]}}]),
+    "a review answers with no body for not being the person's": ("review", "answer", [{**UNANSWERED, "answers": {
+        "isMe": ANSWERS["isMe"]}}]),
     "a left out record named by short reference": ("leftOut", "answer", [{"record": "medication@r:25a4876c740b",
                                                                           "reason": ID}]),
     "an import that began no records but said so in text": ("imports", "answer", {"items": [{**IMPORT_ROW, "added": "2"}]}),
