@@ -96,3 +96,43 @@ Feature: Medication lifecycle
         | dispense "dispense: stopped"     | not-completed |
         | dispense "dispense: none"        | unknown       |
         | dispense "dispense: picked up"   | unknown       |
+
+  Rule: L3. A person's standing answer to "are you taking this?" shows beside the medication entry's status, and never changes it
+    A medication's entry shows the answer a person's judgment of the verdict Taking, StoppedTaking or NotSureIfTaking
+    gives over any of its members (D4), when one stands: the answer as a word (taking, stoppedTaking, notSureIfTaking),
+    who said it, when, and the judgment. queries/reads/entries.rq gives the entry's own answer, and queries/reads/entry.rq
+    every answer that stands. An answer stands while its judgment counts under the lens: one taken back, or replaced by
+    a judgment that counts, does not stand, and a judgment taken back replaces nothing, so an answer taken back brings
+    back the one it replaced. The entry's own answer is the newest by when it was said; of two said at the same moment,
+    the one whose judgment's name is the greater as text. The entry's status is what its sources say, as L1 reads it: an
+    answer never changes it, nor the entry's lifecycle class.
+
+    Background:
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      And Ben writes "judge-taking-ventolin" on 2026-02-02 at 09:00
+      And Ben writes "judge-stopped-taking-ventolin" on 2026-03-02 at 09:00
+
+    Example: the entry shows the newest answer, with who said it and when, and its status is still what its source says
+      Ben's answer that he is taking Ventolin was replaced by the one that he stopped, so only the second stands.
+
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                        |
+        | status                 | unknown                                      |
+        | taking answer          | stoppedTaking                                |
+        | taking answer said by  | Ben                                          |
+        | taking answer at       | 2026-03-02 at 09:00                          |
+        | taking answer judgment | the judgment "judge-stopped-taking-ventolin" |
+
+    Example: an answer taken back is gone, and the answer it replaced stands again until that is taken back too
+      When Ben writes "retract-the-stopped-taking-answer" on 2026-03-03 at 09:00
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                |
+        | status                 | unknown                              |
+        | taking answer          | taking                               |
+        | taking answer judgment | the judgment "judge-taking-ventolin" |
+      When Ben writes "retract-the-taking-answer" on 2026-03-04 at 09:00
+      Then the entry of medication "Ventolin" shows:
+        | field         | value   |
+        | status        | unknown |
+        | taking answer | none    |

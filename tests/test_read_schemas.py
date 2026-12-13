@@ -27,6 +27,8 @@ ASKED = {"kind": "medication", "status": "active", "q": "met", "sort": "date", "
 JUDGMENT = {"id": ID, "ref": "judgment:a09473d7c660", "verdict": "https://ns.cascadeprotocol.org/cascade#About",
             "by": OTHER, "at": "2025-03-04T10:00:00Z", "stands": True}
 AGENT = {"id": OTHER, "name": "the patient"}
+TAKING = {"answer": "stoppedTaking", "saidBy": "person:7c2d9e415a8b", "at": "2025-03-04T10:00:00Z",
+          "judgment": "judgment:a09473d7c660"}
 MEMBER = {"record": ID, "ref": "medication@r:25a4876c740b", "revision": OTHER, "version": OTHER,
           "versionRef": "medication@v:25a4876c740b", "documents": [DOCUMENT], "documentRefs": ["doc:2bde9d43b34c"],
           "lead": True, "name": "Metformin", "status": "active"}
@@ -35,6 +37,7 @@ FACT = {"entry": ID, "field": "https://ns.cascadeprotocol.org/cascade#onsetDate"
 SHOWN = {"id": ID, "ref": "medication@e:25a4876c740b", "kind": "medication", "name": "Metformin", "status": None,
          "criticality": None, "date": None, "sources": 2, "codes": [], "statusFrom": None, "abatement": None,
          "members": [MEMBER, {**MEMBER, "revision": None, "version": None, "documents": [], "lead": False}],
+         "takingAnswer": TAKING, "takingAnswers": [TAKING, {**TAKING, "answer": "taking"}],
          "fields": [FACT, {**FACT, "part": "dosage", "valueLabel": "Daily"}]}
 REVISION = {"id": ID, "version": OTHER, "written": "2025-03-04T10:00:00Z", "sourceChanged": None, "observedAsOf": None,
             "documents": [DOCUMENT], "acts": [OTHER], "follows": []}
@@ -47,7 +50,7 @@ VALID = {
     "entries request": [{}, ASKED],
     "entries answer": [{"items": []},
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "status": "active",
-                                   "dose": ["a", "b"], "sources": 2},
+                                   "dose": ["a", "b"], "sources": 2, "takingAnswer": TAKING},
                                   {"name": None},
                                   {"ref": "variant@e:25a4876c740b", "name": "BRCA2", "codes": ["https://identifiers.org/clinvar:1"]},
                                   {"ref": "lab-result@e:25a4876c740b", "name": "HbA1c", "date": "2025-03", "flag": ["H", "HH"]}],
@@ -115,10 +118,14 @@ BROKEN = {
     "an entries row named by a record's reference": ("entries", "answer", {"items": [{"ref": "medication@r:25a4876c740b",
                                                                                     "name": "x"}]}),
     "an entries row of a count that is text": ("entries", "answer", {"items": [{"name": "x", "sources": "2"}]}),
+    "an entries row whose taking answer is a word that is none": ("entries", "answer", {"items": [{
+        "name": "x", "takingAnswer": {**TAKING, "answer": "agreed"}}]}),
     "an entries row with an empty list of codes": ("entries", "answer", {"items": [{"name": "x", "codes": []}]}),
     "an entries answer with no items": ("entries", "answer", {}),
     "an entry request that names nothing": ("entry", "request", {"entry": ""}),
     "an entry answer of the short fields a row leaves out": ("entry", "answer", {"id": ID, "name": "x"}),
+    "an entry whose taking answer says nobody said it": ("entry", "answer", {
+        **SHOWN, "takingAnswer": {k: v for k, v in TAKING.items() if k != "saidBy"}}),
     "an entry member with no lead": ("entry", "answer", {**SHOWN, "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}),
     "a record request of a history that is no boolean": ("record", "request", {"record": ID, "history": "yes"}),
     "a record with a current version that has no revision": ("record", "answer", {**RECORD, "current": {"version": ID}}),
@@ -321,7 +328,7 @@ class TestReadSchemas:
             A fixture's saved answer to the query has the query's columns, and each value of a column whose key the
             schema limits to some words is one of them. It can fail only on that: a query's columns are also checked
             against the schema by the test above, so the cases are those of a query that has such a column (today
-            `kind` of `review.rq` and of `activity.rq`); a column whose key has no enum, and a value that is
+            `kind` of `activity.rq`, `audit.rq`, `import.rq` and `review.rq`); a column whose key has no enum, and a value that is
             a wrong word of a kind the schema does not limit, it does not see.
             """
             names, rows = listed(result)
