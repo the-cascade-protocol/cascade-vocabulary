@@ -470,7 +470,8 @@ Feature: Arrivals
     record or draft of a type the pod files nowhere; one import's documents disagreeing on the import's description; an
     entry holding other than one activity; an entry whose activity states a property by which the layout files an
     activity elsewhere than an entry's, or states prov:used of anything but a message the pod holds (A23); and an entry whose draft names a record the pod holds as another kind than it
-    is, or names a record the pod does not hold (A12).
+    is, or names a record the pod does not hold (A12); and a message kept under a name the pod holds as anything else
+    or as a message stating something else, or under a name that is no lower-case urn:uuid: (A22).
 
     Example: a Bridge graph holding a statement about nothing the pod files
       Given a new pod for Finn on 2026-06-01 at 09:00
@@ -1016,7 +1017,9 @@ Feature: Arrivals
     and gives it no other, as N10 says for a note, in the folder pod-layout.ttl gives a cascade:ConversationMessage,
     with the act that generated it, a blank node in its file unless the act is kept under a name of its own. Kept
     again under a name the pod holds, it writes nothing:
-    the app may send a message twice and the pod holds it once. It states its conversation (dct:isPartOf), its position
+    the app may send a message twice and the pod holds it once. Kept under a name the pod holds as anything else, or as
+    a message stating something else, it is refused (A14), as D2 refuses an id the pod names otherwise; a name N9 gives no
+    file, anything but a lower-case urn:uuid:, is refused too. It states its conversation (dct:isPartOf), its position
     in the conversation (cascade:positionInConversation), a count from 1 the app, or the runtime on its behalf,
     gives it, its words (rdf:value), when
     it was said (prov:generatedAtTime), and who said it (prov:wasAttributedTo), named again on an association of its act
@@ -1047,6 +1050,19 @@ Feature: Arrivals
       And Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
       When Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:02 (again)
       Then that step wrote no file
+
+    Example: a message kept under the name of one the pod holds, with other words, is refused
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      When Ben keeps the message "i-wheezed-after-football-in-other-words" on 2026-02-04 at 18:02
+      Then that step is refused
+      And that step wrote no file
+
+    Example: a message kept under a name that is no lower-case urn:uuid: is refused
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben keeps the message "i-wheezed-after-football-under-a-web-address" on 2026-02-04 at 18:00
+      Then that step is refused
+      And that step wrote no file
 
   Rule: A23. What is written because of a conversation names each message it came from: its act states prov:used of each
     The act that writes an entry, a judgment or a note states prov:used of each message it came from: an entry's

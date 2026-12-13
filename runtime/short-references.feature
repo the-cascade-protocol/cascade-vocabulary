@@ -6,7 +6,7 @@ Feature: Short references
   holds the vectors every implementation reproduces: the kind words, the references the grammar accepts and refuses,
   the id each name gives and the names with none, and the pairs of names that clash.
 
-  The kinds of the conversation, msg and conv, are in vocabulary #699, which is not merged. Until it is, they are no
+  The kinds of the conversation, msg and conv, which vocabulary #699 brought, have no short reference yet: they are no
   kinds here (R2), and a reference that begins with either is not valid.
 
   Each pod starts empty, at https://pod.example/, with one person as its subject (scripted-input/people.ttl). Ada
