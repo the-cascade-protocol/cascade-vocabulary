@@ -11,8 +11,8 @@
 # associated with; any other act by its author (cascade:AuthorRole). Who wrote it down is its recorder
 # (cascade:EntererRole), of the act itself or of the act that generated the judgment or note; a matcher run, which
 # the matcher writes, has none. An act is a model's proposal when an association of it, or of the act that generated
-# it, is in cascade:ModelProposerRole. Each agent is named "the patient" when it is the subject, else by the text of
-# its label, else by the text of the name its current version gives (a hospital's organization record), else, a
+# it, is in cascade:ModelProposerRole; that association's agent is the model, ?proposedBy, with the text of its label and
+# of its pav:version. Each agent is named "the patient" when it is the subject, else by the text of its label, else by the text of the name its current version gives (a hospital's organization record), else, a
 # version of a reference series such as a release, by its series' label and its pav:version ("Matcher rules 0b").
 #
 # How many records it touched: the records an act revised; every member or target a judgment or note names, whatever it
@@ -30,7 +30,7 @@ PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT DISTINCT ?act ?kind ?started ?label ?adapter ?proposed ?saidBy ?saidByName ?writtenDownBy ?writtenDownByName
+SELECT DISTINCT ?act ?kind ?started ?label ?adapter ?proposed ?proposedBy ?proposedByLabel ?proposedByVersion ?saidBy ?saidByName ?writtenDownBy ?writtenDownByName
        ?records ?cause
 WHERE {
   {
@@ -43,6 +43,7 @@ WHERE {
     OPTIONAL { ?act rdfs:label ?label }
     OPTIONAL { ?act prov:qualifiedAssociation/prov:hadPlan/rdfs:label ?adapter FILTER (?kind = "import") }
     BIND (EXISTS { ?act prov:qualifiedAssociation/prov:hadRole cascade:ModelProposerRole } AS ?proposed)
+    OPTIONAL { ?act prov:qualifiedAssociation [ prov:hadRole cascade:ModelProposerRole ; prov:agent ?proposedBy ] }
     OPTIONAL { ?act prov:used/prov:wasAttributedTo ?saidBy FILTER (?kind = "import") }
     OPTIONAL { BIND (cascade:CascadeMatcher AS ?saidBy) FILTER (?kind = "matcher") }
     OPTIONAL { ?act prov:qualifiedAssociation [ prov:hadRole ?author ; prov:agent ?saidBy ]
@@ -60,6 +61,8 @@ WHERE {
     OPTIONAL { ?act rdfs:label ?label }
     BIND (EXISTS { ?act prov:wasGeneratedBy/prov:qualifiedAssociation/prov:hadRole cascade:ModelProposerRole }
           AS ?proposed)
+    OPTIONAL { ?act prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:hadRole cascade:ModelProposerRole ;
+                                                                    prov:agent ?proposedBy ] }
     OPTIONAL { ?act prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:hadRole ?recorder ; prov:agent ?writtenDownBy ]
                FILTER (?recorder = cascade:EntererRole) }
     OPTIONAL { { SELECT ?act (COUNT(DISTINCT ?member) AS ?counted)
@@ -71,6 +74,7 @@ WHERE {
     BIND ("retraction" AS ?kind)
     OPTIONAL { ?act rdfs:label ?label }
     BIND (EXISTS { ?act prov:qualifiedAssociation/prov:hadRole cascade:ModelProposerRole } AS ?proposed)
+    OPTIONAL { ?act prov:qualifiedAssociation [ prov:hadRole cascade:ModelProposerRole ; prov:agent ?proposedBy ] }
     OPTIONAL { ?act prov:qualifiedAssociation [ prov:hadRole ?recorder ; prov:agent ?writtenDownBy ]
                FILTER (?recorder = cascade:EntererRole) }
     OPTIONAL { { SELECT ?act (COUNT(DISTINCT ?taken) AS ?counted)
@@ -93,6 +97,11 @@ WHERE {
   # Named through a stand-in, so that an act no one said or wrote down looks up no one.
   BIND (COALESCE(?saidBy, <urn:cascade:nobody>) AS ?said)
   BIND (COALESCE(?writtenDownBy, <urn:cascade:nobody>) AS ?wrote)
+  BIND (COALESCE(?proposedBy, <urn:cascade:nobody>) AS ?proposer)
+  OPTIONAL { ?proposer rdfs:label ?proposerLabel }
+  OPTIONAL { ?proposer pav:version ?proposerVersion }
+  BIND (STR(?proposerLabel) AS ?proposedByLabel)
+  BIND (STR(?proposerVersion) AS ?proposedByVersion)
   OPTIONAL { ?said a ?saidClass FILTER (?saidClass = cascade:Subject) BIND ("the patient" AS ?saidPatient) }
   OPTIONAL { ?said rdfs:label ?saidLabel }
   OPTIONAL { ?said pav:hasCurrentVersion/foaf:name ?saidNamed }

@@ -33,6 +33,11 @@
         "saidBy": {
           "$ref": "common.schema.json#/$defs/saidBy",
           "x-cascade-property": "prov:wasAttributedTo"
+        },
+        "draftedByModel": {
+          "$ref": "common.schema.json#/$defs/model",
+          "description": "The model that drafted this, which the person said yes to (D7).",
+          "x-cascade-path": ["prov:wasGeneratedBy", "prov:qualifiedAssociation"]
         }
       },
       "required": ["id", "text", "about", "purpose"],

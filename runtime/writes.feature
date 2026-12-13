@@ -13,7 +13,7 @@ Feature: The calls that write
 
   Rule: D1. A write is one JSON body on a session, and answers the references of what it wrote, or writes nothing and says why
     The body holds only the keys its call takes, each rule below naming them, and always id (D2). Every call takes
-    saidBy, who said it: the person:<id> reference, or the full name, of the pod's subject or a related person the pod
+    draftedByModel, the model that drafted what is said (D7), and saidBy, who said it: the person:<id> reference, or the full name, of the pod's subject or a related person the pod
     holds. Left out, it is the session's requesting person. With neither, the write is refused: every entry, judgment,
     note and retraction names who said it. That person is named as A12 and N10 name an author, in cascade:PatientRole
     for the subject and cascade:RelatedPersonRole for a related person, and whoever runs the pod is its recorder, in
@@ -264,15 +264,18 @@ Feature: The calls that write
         | false   | <refused> | <invalid> |
 
       Examples:
-        | why                                   | body                            | refused | invalid                     |
-        | of one medicine the same              | judge-same-over-one-medicine    | true    |                             |
-        | over a version                        | judge-a-version                 | true    |                             |
-        | over an entry                         | judge-an-entry                  | true    |                             |
-        | of a verdict no call of these gives   | judge-about-the-peanut-allergy  | true    |                             |
-        | that Ben is taking an allergy         | judge-taking-the-peanut-allergy | true    |                             |
-        | said by no one                        | judge-said-by-no-one            | true    |                             |
-        | said by an allergy                    | judge-said-by-an-allergy        | true    |                             |
-        | over a medicine the pod does not hold | judge-a-medicine-not-held       |         | "medication@r:000000000000" |
+        | why                                   | body                                                 | refused | invalid                     |
+        | of one medicine the same              | judge-same-over-one-medicine                         | true    |                             |
+        | over a version                        | judge-a-version                                      | true    |                             |
+        | over an entry                         | judge-an-entry                                       | true    |                             |
+        | of a verdict no call of these gives   | judge-about-the-peanut-allergy                       | true    |                             |
+        | that Ben is taking an allergy         | judge-taking-the-peanut-allergy                      | true    |                             |
+        | said by no one                        | judge-said-by-no-one                                 | true    |                             |
+        | said by an allergy                    | judge-said-by-an-allergy                             | true    |                             |
+        | over a medicine the pod does not hold | judge-a-medicine-not-held                            |         | "medication@r:000000000000" |
+        | drafted by a model with no label      | judge-drafted-by-a-model-with-no-label               | true    |                             |
+        | drafted by a model named by no IRI    | judge-drafted-by-a-model-with-an-iri-that-is-no-iri  | true    |                             |
+        | drafted by a model with a key more    | judge-drafted-by-a-model-with-a-key-it-does-not-take | true    |                             |
 
   Rule: D5. annotate files a person's note or question about records, and answers it
     The body is { id, text, about, purpose, saidBy }. text is the note, at least one character. about is at least one
@@ -419,3 +422,100 @@ Feature: The calls that write
       And it answers:
         | written | refused |
         | false   | true    |
+
+  Rule: D7. A write a model drafted names the model on the act that filed it, as Y3 does for a write a model proposed
+    Every call takes draftedByModel, the model that drafted what the person said yes to: { iri, label, version }. iri is
+    the model's full name, which the app chooses and the runtime never mints; label is what it is called, at least one
+    character; version, which may be left out, is how the app states its version. No other key is taken: a draftedByModel
+    with no iri or label, an iri that is no IRI, an empty label or version, or another key is a value of no shape its
+    call takes, which D1 refuses. The pod then
+    names the model in the file of the act the call writes, as Y3 states it for a write a model proposed: a
+    prov:SoftwareAgent named iri, with its rdfs:label and, when given, its pav:version, the agent of one
+    prov:qualifiedAssociation in cascade:ModelProposerRole of that act. The act is an entry's session, the act that
+    generated a judgment or a note, or a retraction itself. Who said it and who wrote it down are as D1 says: the
+    person's associations and the attribution are the same with the key as without it, and a body without it names no
+    model. The audit record (U1) holds the digest of the body and names no model.
+
+    Example: an entry a model drafted names the model on its session, and the person still said it
+      Given a new pod for Dev on 2026-04-01 at 09:00
+      When Dev writes "enter-a-condition-drafted-by-a-model" on 2026-04-03 at 09:00
+      And the query is:
+        """
+        SELECT ?model ?label ?version ?asserter ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:enter-a-condition-drafted-by-a-model> prov:generated ?file }
+          GRAPH ?file {
+            ?session a cascade:HandEntrySession ;
+              prov:qualifiedAssociation [ prov:hadRole cascade:ModelProposerRole ; prov:agent ?model ] ,
+                                        [ prov:hadRole cascade:AuthorRole , cascade:PatientRole ; prov:agent ?asserter ] ,
+                                        [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+            ?model a prov:SoftwareAgent ; rdfs:label ?label ; pav:version ?version .
+          }
+        }
+        """
+      Then it answers:
+        | model                                  | label     | version   | asserter | recorder |
+        | <https://app.example/models/drafter>   | "Drafter" | "2026-11" | Dev      | Dev      |
+
+    Example: a judgment a model drafted is the person's and names the model on the act that generated it
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "judge-same-inhalers-drafted-by-a-model" on 2026-02-02 at 09:00
+      And the query is:
+        """
+        SELECT ?model ?label ?version ?asserter ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:judge-same-inhalers-drafted-by-a-model> prov:generated ?file }
+          GRAPH ?file {
+            ?judgment a cascade:Judgment ; prov:wasAttributedTo ?asserter ; prov:wasGeneratedBy ?act .
+            ?act prov:qualifiedAssociation [ prov:hadRole cascade:ModelProposerRole ; prov:agent ?model ] ,
+                                           [ prov:hadRole cascade:PatientRole ; prov:agent ?asserter ] ,
+                                           [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+            ?model a prov:SoftwareAgent ; rdfs:label ?label ; pav:version ?version .
+          }
+        }
+        """
+      Then it answers:
+        | model                                  | label     | version   | asserter | recorder |
+        | <https://app.example/models/drafter>   | "Drafter" | "2026-11" | Ben      | Ben      |
+
+    Example: a note a model drafted is the person's and names the model on the act that generated it
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      When Ben writes "annotate-asthma-comment-drafted-by-a-model" on 2026-02-03 at 09:00
+      And the query is:
+        """
+        SELECT ?model ?label ?version ?asserter ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:annotate-asthma-comment-drafted-by-a-model> prov:generated ?file }
+          GRAPH ?file {
+            ?note a oa:Annotation ; prov:wasAttributedTo ?asserter ; prov:wasGeneratedBy ?act .
+            ?act prov:qualifiedAssociation [ prov:hadRole cascade:ModelProposerRole ; prov:agent ?model ] ,
+                                           [ prov:hadRole cascade:PatientRole ; prov:agent ?asserter ] ,
+                                           [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+            ?model a prov:SoftwareAgent ; rdfs:label ?label ; pav:version ?version .
+          }
+        }
+        """
+      Then it answers:
+        | model                                  | label     | version   | asserter | recorder |
+        | <https://app.example/models/drafter>   | "Drafter" | "2026-11" | Ben      | Ben      |
+
+    Example: a retraction a model drafted is associated with the person and names the model on itself
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben writes "annotate-peanut-question" on 2026-02-03 at 09:00
+      When Ben writes "retract-the-peanut-question-drafted-by-a-model" on 2026-02-04 at 09:00
+      And the query is:
+        """
+        SELECT ?model ?label ?version ?asserter ?recorder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:retract-the-peanut-question-drafted-by-a-model> prov:generated ?file }
+          GRAPH ?file {
+            ?retraction prov:invalidated [] ; prov:wasAssociatedWith ?asserter ;
+              prov:qualifiedAssociation [ prov:hadRole cascade:ModelProposerRole ; prov:agent ?model ] ,
+                                        [ prov:hadRole cascade:PatientRole ; prov:agent ?asserter ] ,
+                                        [ prov:hadRole cascade:EntererRole ; prov:agent ?recorder ] .
+            ?model a prov:SoftwareAgent ; rdfs:label ?label ; pav:version ?version .
+          }
+        }
+        """
+      Then it answers:
+        | model                                  | label     | version   | asserter | recorder |
+        | <https://app.example/models/drafter>   | "Drafter" | "2026-11" | Ben      | Ben      |

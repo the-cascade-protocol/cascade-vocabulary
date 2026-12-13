@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/common.schema.json",
   "title": "What the calls that write share",
-  "description": "The forms the four calls that write (runtime/writes.feature) share: an id, a name, who said it, the forms of a short reference (runtime/short-references.feature) and what a call that wrote nothing answers. A request's key names in x-cascade-property the property it fills, by a prefix ontologies/cascade.ttl binds, @id for the name of what the call writes and @type for its class; x-cascade-filled lists once per call what the runtime fills itself. A name's x-cascade-named-by lists the forms, $defs of this file, that name a thing of the kind its key takes; whether a name is written well, names a thing the pod holds and names one of that kind is the pod's to answer, invalid or refused, not a request schema's.",
+  "description": "The forms the four calls that write (runtime/writes.feature) share: an id, a name, who said it, the forms of a short reference (runtime/short-references.feature) and what a call that wrote nothing answers. A request's key names the property it fills, by a prefix ontologies/cascade.ttl binds, @id for the name of what the call writes and @type for its class, in x-cascade-property or in x-cascade-path: x-cascade-property is a property of what the call writes (a list in it means the key fills each of those properties), and x-cascade-path is a path from it, the properties to follow in order to what the key states (annotate's text, oa:hasBody then rdf:value; judge's and annotate's draftedByModel, prov:wasGeneratedBy then prov:qualifiedAssociation, the association whose agent is the model; enter's and retract's, the association of the act itself); x-cascade-filled lists once per call what the runtime fills itself. A name's x-cascade-named-by lists the forms, $defs of this file, that name a thing of the kind its key takes; whether a name is written well, names a thing the pod holds and names one of that kind is the pod's to answer, invalid or refused, not a request schema's.",
   "$defs": {
     "id": {
       "description": "The name the app mints once for what the call writes, a urn:uuid: in lower case (D2).",
@@ -18,6 +18,32 @@
       "description": "Who said it: the pod's subject or a related person the pod holds. Left out, it is the session's requesting person (D1).",
       "$ref": "#/$defs/name",
       "x-cascade-named-by": ["personReference", "fullName"]
+    },
+    "model": {
+      "description": "The model that drafted what the person said yes to (D7): the app names it, as the propose tools' Model does, and the runtime mints nothing. It is written as a prov:SoftwareAgent named iri, with its label and, when given, its version, the agent of an association of the act the call writes in cascade:ModelProposerRole.",
+      "type": "object",
+      "properties": {
+        "iri": {
+          "description": "The model's full name, an IRI of the app's choosing.",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>\"{}|\\\\^`]+$",
+          "x-cascade-property": "@id"
+        },
+        "label": {
+          "description": "What the model is called.",
+          "type": "string",
+          "minLength": 1,
+          "x-cascade-property": "rdfs:label"
+        },
+        "version": {
+          "description": "The model's version, as the app states it.",
+          "type": "string",
+          "minLength": 1,
+          "x-cascade-property": "pav:version"
+        }
+      },
+      "required": ["iri", "label"],
+      "additionalProperties": false
     },
     "recordReference": {
       "description": "A clinical record, its kind word and @r.",

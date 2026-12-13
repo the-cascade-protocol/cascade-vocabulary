@@ -1,0 +1,11 @@
+{
+  "id": "urn:uuid:af1737ca-7e0a-4507-98d0-57a23128d48b",
+  "verdict": "same",
+  "members": [
+    "medication@r:3a850ad07e16",
+    "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"
+  ],
+  "draftedByModel": {
+    "iri": "https://app.example/models/drafter"
+  }
+}
