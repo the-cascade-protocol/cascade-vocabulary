@@ -239,7 +239,7 @@ class TestWrites:
         def test_is_of_its_calls_answer_schema(self, where, name, rows):
             """is of its call's answer schema
 
-            The table's columns are the keys of the call's answer, or `written` with `refused` or `invalid`, and each
+            The table's columns are the keys of the call's answer, or `written` with `refused` or with `invalid`, whose rows are `key` and `ref`, and each
             thing it describes is a reference of the kind its key takes.
             """
             assert errors(call_of(name), answer_of(call_of(name), rows), "answer") == []

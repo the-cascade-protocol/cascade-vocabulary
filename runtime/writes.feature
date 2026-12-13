@@ -29,7 +29,7 @@ Feature: The calls that write
     - { "written": false, "invalid": [...] }, listing its references that are not valid: badly written, naming nothing
       the pod holds, or naming a thing of another kind than their kind word. Each is { "key", "ref" }: the key the body
       wrote it under (the name of the field, for a reference in an entered record) and the reference as the body wrote
-      it, once for each key it was in, in the order the body gave them. The call's audit record says why in the same
+      it, once for each key it was in, in the order the body gave them within each key. The call's audit record says why in the same
       words, each as its key and reference, then "is no valid reference" or "are no valid reference". A check of
       references on their own answers them with no key.
     - { "written": false, "refused": "<why>" }, when the rules refuse it, why in the runtime's own words.
