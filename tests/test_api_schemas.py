@@ -117,6 +117,41 @@ PINNED = {
         "notWritten<0>": "written invalid |",
         "notWritten<1>": "written refused |",
     },
+    "0.5.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "judge about": "id verdict subject members | saidBy draftedByModel",
+        "judge notAbout": "id verdict subject members | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "import": "files | id sourceSchema match claimProfiles",
+        "connect": "files | id match",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "import answer": "wrote claimedProfiles unclaimedProfiles disclaimedProfiles heldBackProfiles profiles unchanged"
+                         " | activity matched changeTimesDropped notCarried schemaRulesBroken",
+        "import answer changeTimesDropped[]": "record changeTime |",
+        "import answer notCarried[]": "document path place count first |",
+        "import answer schemaRulesBroken[]": "document path at message |",
+        "import answer claimedProfiles[]": "profile judgment |",
+        "import answer profiles[]": "ref claimed |",
+        "connect answer": "wrote | activity matched",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<1>": "written refused |",
+    },
 }
 ANNOTATE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
@@ -516,12 +551,14 @@ class TestApiSchemas:
             """fills, or has filled, every property its verdict's shape requires
 
             A property a shape of the verdict gives an `sh:minCount` of one or more is filled by a key the arm needs or
-            listed in `judge`'s `x-cascade-filled`: a key it does not need is not always there to fill it.
+            listed in `judge`'s `x-cascade-filled` or the arm's own: a key it does not need is not always there to fill
+            it.
             """
             taken, needed = keys(schema, resolver)
             written = {term(each) for key, (value, _) in taken.items() if key in needed for each in fills(value)
                        if each not in JSON_LD}
-            runtime = {term(each) for each in filled("judge") if each not in JSON_LD}
+            runtime = {term(each) for each in [*filled("judge"), *schema.get("x-cascade-filled", [])]
+                       if each not in JSON_LD}
             assert sorted(required(verdict_of(schema, resolver)) - written - runtime) == []
 
         @pytest.mark.parametrize("label, schema, resolver", VERDICT_ARMS, ids=[label for label, _, _ in VERDICT_ARMS])

@@ -211,8 +211,8 @@ Feature: The calls that write
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
     one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
-    notSureIfTaking. Any other, as about, notAbout, acknowledged, before or a verdict over an import, is refused: those
-    are written another way. members are records, each named by its @r reference or full name: a Same or a Different
+    notSureIfTaking. about and notAbout, whose member is a patient profile, are D4a's. Any other, as acknowledged,
+    before or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
     takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
     only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
 
@@ -269,7 +269,8 @@ Feature: The calls that write
         | of one medicine the same              | judge-same-over-one-medicine                         | true    |                             |
         | over a version                        | judge-a-version                                      | true    |                             |
         | over an entry                         | judge-an-entry                                       | true    |                             |
-        | of a verdict no call of these gives   | judge-about-the-peanut-allergy                       | true    |                             |
+        | of About that names no subject        | judge-about-the-peanut-allergy                       | true    |                             |
+        | of a verdict no arm takes             | judge-acknowledged-the-peanut-allergy                | true    |                             |
         | that Ben is taking an allergy         | judge-taking-the-peanut-allergy                      | true    |                             |
         | said by no one                        | judge-said-by-no-one                                 | true    |                             |
         | said by an allergy                    | judge-said-by-an-allergy                             | true    |                             |
@@ -277,6 +278,66 @@ Feature: The calls that write
         | drafted by a model with no label      | judge-drafted-by-a-model-with-no-label               | true    |                             |
         | drafted by a model named by no IRI    | judge-drafted-by-a-model-with-an-iri-that-is-no-iri  | true    |                             |
         | drafted by a model with a key more    | judge-drafted-by-a-model-with-a-key-it-does-not-take | true    |                             |
+
+  Rule: D4a. judge files a person's About or NotAbout of a patient profile for the pod's subject, and answers it
+    The body is { id, verdict, subject, members, saidBy }, verdict about or notAbout. subject is the pod's subject, named
+    by its person: reference or full name: a related person, or any other thing, is refused. members is one patient
+    profile, named by its patient-profile: reference or full name: a record, or a second member, is refused.
+
+    The pod then holds the judgment as D4 says, of that verdict, its cascade:subject the subject and its one member the
+    profile. An About also holds cascade:basis cascade:OwnerStatement, the person's own statement, as an import's claim
+    of a profile holds it; a NotAbout holds no basis. What each does to the records naming the profile is M2 and M2a's:
+    an About makes them the subject's, and a NotAbout leaves them out. It answers { "judgment": "judgment:<id>" }.
+
+    Example: Cleo's About over the profile her Latex gloves allergy names is her own statement, and makes the allergy hers
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      When Cleo writes "judge-about-the-latex-gloves-profile" on 2026-03-04 at 09:00
+      And the query is:
+        """
+        SELECT ?verdict ?subject ?basis ?member ?asserter WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:judge-about-the-latex-gloves-profile> prov:generated ?file }
+          GRAPH ?file {
+            ?judgment cascade:verdict ?verdict ; cascade:subject ?subject ; cascade:basis ?basis ;
+              prov:hadMember ?member ; prov:wasAttributedTo ?asserter .
+          }
+        }
+        """
+      Then it answers:
+        | verdict       | subject | basis                  | member                                          | asserter |
+        | cascade:About | Cleo    | cascade:OwnerStatement | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> | Cleo     |
+      And the allergy entries include these:
+        | members                            |
+        | allergy RxNorm 8591 "Latex gloves" |
+
+    Example: Cleo's NotAbout over that profile leaves the allergy out, because of the NotAbout
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      When Cleo writes "judge-not-about-the-latex-gloves-profile" on 2026-03-04 at 09:00
+      Then it answers:
+        | judgment                                                |
+        | the judgment "judge-not-about-the-latex-gloves-profile" |
+      And these records are in no entry, for these reasons:
+        | record                             | reason                                      | because                                         |
+        | allergy RxNorm 8591 "Latex gloves" | its patient profile has a counting NotAbout | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> |
+
+    Scenario Outline: an About <why> is refused, and writes nothing
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      And Cleo enters "family" on 2026-03-04 at 08:30
+      When Cleo writes "<body>" on 2026-03-04 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused   | invalid   |
+        | false   | <refused> | <invalid> |
+
+      Examples:
+        | why                                     | body                                          | refused | invalid               |
+        | for her brother, a related person       | judge-about-the-latex-gloves-profile-for-theo | true    |                       |
+        | over her Latex gloves allergy, a record | judge-about-the-latex-gloves-allergy          | true    |                       |
+        | of two members                          | judge-about-two-members                       | true    |                       |
+        | for a person the pod does not hold      | judge-about-someone-not-held                  |         | "person:000000000000" |
 
   Rule: D5. annotate files a person's note or question about records, and answers it
     The body is { id, text, about, purpose, saidBy }. text is the note, at least one character. about is at least one

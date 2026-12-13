@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/judge.schema.json",
   "title": "judge",
-  "description": "POST /api/judge: a person's judgment of a verdict, answered by its reference (runtime/writes.feature, D4). The request is $defs/request, one arm per verdict, each naming its verdict's term in x-cascade-value and its members' kind in their x-cascade-named-by; the answer is $defs/answer. A verdict's x-cascade-replaces is its family: a judgment of it replaces the standing answer of that family by the same author over the same members, and both are kept.",
+  "description": "POST /api/judge: a person's judgment of a verdict, answered by its reference (runtime/writes.feature, D4 and D4a). The request is $defs/request, one arm per verdict, each naming its verdict's term in x-cascade-value and its members' kind in their x-cascade-named-by; the answer is $defs/answer. A verdict's x-cascade-replaces is its family: a judgment of it replaces the standing answer of that family by the same author over the same members, and both are kept. An arm's x-cascade-filled lists what the runtime fills for its verdict alone, besides what the request's lists for every verdict.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -15,7 +15,9 @@
         { "$ref": "#/$defs/declined" },
         { "$ref": "#/$defs/taking" },
         { "$ref": "#/$defs/stoppedTaking" },
-        { "$ref": "#/$defs/notSureIfTaking" }
+        { "$ref": "#/$defs/notSureIfTaking" },
+        { "$ref": "#/$defs/about" },
+        { "$ref": "#/$defs/notAbout" }
       ],
       "x-cascade-filled": ["@type", "prov:wasGeneratedBy", "prov:qualifiedAssociation", "prov:hadRole", "prov:wasAttributedTo", "prov:generatedAtTime", "prov:wasDerivedFrom", "dct:replaces"]
     },
@@ -137,6 +139,41 @@
       "required": ["members"],
       "unevaluatedProperties": false,
       "x-cascade-replaces": ["taking", "stoppedTaking", "notSureIfTaking"]
+    },
+    "about": {
+      "description": "The person says the member, a source's patient profile, is the subject's: every record naming it is the subject's.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "about", "x-cascade-value": "cascade:About" },
+        "subject": { "$ref": "#/$defs/subject", "x-cascade-property": "cascade:subject" },
+        "members": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/patientProfile" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["subject", "members"],
+      "unevaluatedProperties": false,
+      "x-cascade-filled": ["cascade:basis"]
+    },
+    "notAbout": {
+      "description": "The person says the member, a source's patient profile, is not the subject's: no record naming it is the subject's.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "notAbout", "x-cascade-value": "cascade:NotAbout" },
+        "subject": { "$ref": "#/$defs/subject", "x-cascade-property": "cascade:subject" },
+        "members": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/patientProfile" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["subject", "members"],
+      "unevaluatedProperties": false
+    },
+    "subject": {
+      "description": "The pod's subject, the person the judgment is made for, by their person: reference or full name; a related person, or any other thing, is refused.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-cascade-named-by": ["personReference", "fullName"]
+    },
+    "patientProfile": {
+      "description": "A source's patient profile, by its patient-profile: reference or its full name; a record, or any other thing, is refused.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-cascade-named-by": ["patientProfileReference", "fullName"]
     },
     "record": {
       "description": "A record, by its @r reference or its full name; a version, an entry or any other thing is refused (N16).",
