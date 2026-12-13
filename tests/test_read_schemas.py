@@ -403,7 +403,7 @@ class TestReadSchemas:
             A fixture's saved answer to the query has the query's columns, and each value of a column whose key the
             schema limits to some words is one of them. It can fail only on that: a query's columns are also checked
             against the schema by the test above, so the cases are those of a query that has such a column (today
-            `kind` of `activity.rq`, `audit.rq`, `import.rq` and `review.rq`); a column whose key has no enum, and a value that is
+            `kind` of `activity.rq`, `audit.rq`, `import.rq`, `review.rq` and `made-from-messages.rq`, and `kind` and `involvement` of `ai-involvement.rq`); a column whose key has no enum, and a value that is
             a wrong word of a kind the schema does not limit, it does not see.
             """
             names, rows = listed(result)

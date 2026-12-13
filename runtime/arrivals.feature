@@ -536,6 +536,13 @@ Feature: Arrivals
       And that step wrote no file
       And the pod holds no revision
 
+    Example: an entry whose session states prov:invalidated, which the layout files elsewhere than an entry's
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When Finn enters "entry-session-retracting-a-judgment" on 2026-06-06 at 10:00
+      Then that step is refused
+      And that step wrote no file
+      And the pod holds no revision
+
     Example: an entry whose session states prov:used of a message the pod does not hold
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "wheezing-from-a-message-not-kept" on 2026-02-04 at 18:01
@@ -1017,9 +1024,10 @@ Feature: Arrivals
     and gives it no other, as N10 says for a note, in the folder pod-layout.ttl gives a cascade:ConversationMessage,
     with the act that generated it, a blank node in its file unless the act is kept under a name of its own. Kept
     again under a name the pod holds, it writes nothing:
-    the app may send a message twice and the pod holds it once. Kept under a name the pod holds as anything else, or as
-    a message stating something else, it is refused (A14), as D2 refuses an id the pod names otherwise; a name N9 gives no
-    file, anything but a lower-case urn:uuid:, is refused too. It states its conversation (dct:isPartOf), its position
+    the app may send a message twice and the pod holds it once: the same input (D2 says when two bodies are the same), and the
+    runtime fills in no position on a message already kept. Kept under a name the pod holds as anything else, or as a message
+    stating something else than the input does, or the reverse (a position, for one), it is refused (A14), as D2 refuses an
+    id the pod names otherwise; so is a name that is no lower-case urn:uuid: (D2). It states its conversation (dct:isPartOf), its position
     in the conversation (cascade:positionInConversation), a count from 1 the app, or the runtime on its behalf,
     gives it, its words (rdf:value), when
     it was said (prov:generatedAtTime), and who said it (prov:wasAttributedTo), named again on an association of its act
