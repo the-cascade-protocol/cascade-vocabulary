@@ -269,6 +269,7 @@ Feature: The calls that write
         | over a version                        | judge-a-version                                      | true    |                             |
         | over an entry                         | judge-an-entry                                       | true    |                             |
         | of About that names no subject        | judge-about-the-peanut-allergy                       | true    |                             |
+        | of a verdict no arm takes             | judge-acknowledged-the-peanut-allergy                | true    |                             |
         | that Ben is taking an allergy         | judge-taking-the-peanut-allergy                      | true    |                             |
         | said by no one                        | judge-said-by-no-one                                 | true    |                             |
         | said by an allergy                    | judge-said-by-an-allergy                             | true    |                             |

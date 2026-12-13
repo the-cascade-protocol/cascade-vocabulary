@@ -19,6 +19,7 @@ REFUSED_FOR_ITS_SHAPE = {
     "annotate-with-no-text": "a text with no character",
     "annotate-for-a-reminder": "a purpose that is neither of its two",
     "judge-about-the-peanut-allergy": "an About that names no subject",
+    "judge-acknowledged-the-peanut-allergy": "a verdict no arm takes",
     "judge-about-two-members": "more members than its verdict's arm takes",
     "judge-said-by-no-one": "an empty name",
     "judge-same-over-one-medicine": "fewer members than its verdict's arm takes",
