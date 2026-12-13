@@ -1,5 +1,6 @@
 import json
 import math
+import re
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -33,6 +34,10 @@ PINNED = {
         "judge answer": "judgment |",
         "annotate answer": "annotation |",
         "retract answer": "retracted |",
+        "enter records[]": "kind fields |",
+        "enter answer records[]": "ref version entry |",
+        "notWritten<0>": "written invalid |",
+        "notWritten<1>": "written refused |",
     },
     "0.2.0": {
         "enter": "id records | saidBy",
@@ -61,7 +66,16 @@ JUDGE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "same
 RETRACT = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "what": "annotation:a09473d7c660",
            "saidBy": "person:7c2d9e415a8b"}
 TAKEN = {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT}
-CODE = {"system": "http://www.nlm.nih.gov/research/umls/rxnorm", "code": "2670"}
+# Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
+RULE_REFUSED = {
+    "an enter whose field holds a nested value": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
+        "allergenName": "Peanut", "reaction": {"text": "hives"}}}]}),
+    "an enter whose field holds an empty list": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
+        "allergenName": []}}]}),
+    "a Same of one member twice": ("judge", {**JUDGE, "members": [JUDGE["members"][0]] * 2}),
+}
+BROKEN_REFERENCES = ["person:Sally", "condition:58858af9286c", "judgment:xyz", "annotation:A09473D7C660",
+                     "medication@r:xyz", "allergy@v:", "doc:25a4876c740b0"]
 
 
 VECTORS = json.loads((ROOT / "tests" / "vectors" / "references" / "vectors.json").read_text(encoding="utf-8"))
@@ -71,10 +85,6 @@ MARKED_FORMS = {"r": "recordReference", "v": "versionReference", "e": "entryRefe
 def form_of(vector):
     """The `$defs` of `api/common.schema.json` a valid reference's kind and marker name."""
     return MARKED_FORMS.get(vector.get("marker"), f"{vector['kind']}Reference")
-
-
-def with_fields(fields):
-    return {**ENTER, "records": [{"kind": "allergy", "fields": fields}]}
 
 
 BROKEN = {
@@ -88,11 +98,7 @@ BROKEN = {
     "a verdict written as its term": ("judge", "request", {**JUDGE, "verdict": "Same"}),
     "a record with no kind": ("enter", "request", {**ENTER, "records": [{"fields": {"conditionName": "Asthma"}}]}),
     "a record of a key more": ("enter", "request", {**ENTER, "records": [{**ENTER["records"][0], "id": "a"}]}),
-    "a field holding an empty list": ("enter", "request", with_fields({"allergenName": []})),
-    "a field holding a list of lists": ("enter", "request", with_fields({"allergenName": [["Codeine"]]})),
-    "a code with no system": ("enter", "request", with_fields({"allergenCode": {"code": "2670"}})),
-    "a code of no character": ("enter", "request", with_fields({"allergenCode": {**CODE, "code": ""}})),
-    "a code of a key more": ("enter", "request", with_fields({"allergenCode": {**CODE, "display": "Codeine"}})),
+    "fields that are no object": ("enter", "request", {**ENTER, "records": [{"kind": "allergy", "fields": ["Codeine"]}]}),
     "an answer neither written nor refused": ("judge", "answer", {"written": False}),
     "an answer both refused and invalid": ("judge", "answer", {"written": False, "refused": "no", "invalid": ["a"]}),
     "an answer of an empty invalid list": ("annotate", "answer", {"written": False, "invalid": []}),
@@ -123,7 +129,7 @@ def as_list(value):
 
 def fills(value):
     """The properties a key's schema says it fills, as written."""
-    return as_list(value.get("x-cascade-property", []))
+    return [*as_list(value.get("x-cascade-property", [])), *as_list(value.get("x-cascade-path", []))]
 
 
 def is_declared(written):
@@ -239,10 +245,22 @@ def member_counts(schema, resolver):
     return least, most
 
 
-def key_sets(schema, resolver):
-    """The keys an object schema needs and the others it takes."""
+def key_sets(schema, resolver, label):
+    """The keys an object schema needs and the others it takes, by `label`; and likewise each object a key's list holds
+    (`<label> <key>[]`) and each arm of a `oneOf` (`<label><n>`)."""
+    schema, resolver = followed(schema, resolver)
+    if "oneOf" in schema:
+        return {found: sets for at, arm in enumerate(schema["oneOf"])
+                for found, sets in key_sets(arm, resolver, f"{label}<{at}>").items()}
     taken, needed = keys(schema, resolver)
-    return needed, set(taken) - needed
+    found = {label: (needed, set(taken) - needed)}
+    for key, (value, inner) in taken.items():
+        value, inner = followed(value, inner)
+        if "items" in value:
+            items, deeper = followed(value["items"], inner)
+            if {"properties", "allOf", "oneOf"} & set(items):
+                found |= key_sets(items, deeper, f"{label} {key}[]")
+    return found
 
 
 def pinned(row):
@@ -308,6 +326,28 @@ class TestApiSchemas:
                     if errors("common", vector["reference"], form_of(vector))
                     or not errors("common", vector["reference"], "fullName")] == []
 
+        def test_names_no_broken_short_reference_a_full_name(self):
+            """names no broken short reference a full name
+
+            A text whose scheme is a kind word is a short reference badly made, which the pod answers `invalid`, never
+            a full name.
+            """
+            assert [text for text in BROKEN_REFERENCES if not errors("common", text, "fullName")] == []
+
+        def test_lists_the_kind_words_of_the_vectors_each_time_it_lists_them(self):
+            """lists the kind words of the vectors each time it lists them
+
+            The words of the three marked forms and of the full name's `not` are `kinds.marked` of the vectors, and the
+            full name's the unmarked ones too.
+            """
+            common, kinds = documents()["common.schema.json"]["$defs"], VECTORS["kinds"]
+            listed_words = {name: re.findall(r"\^\(([^)]*)\)", common[name]["pattern"])
+                            for name in ("recordReference", "versionReference", "entryReference")}
+            listed_words["fullName"] = re.findall(r"\^\(([^)]*)\)", common["fullName"]["not"]["anyOf"][1]["pattern"])
+            marked, unmarked = "|".join(kinds["marked"]), "|".join(kinds["unmarked"])
+            assert listed_words == {"recordReference": [marked], "versionReference": [marked], "entryReference": [marked],
+                                    "fullName": [marked, unmarked]}
+
         def test_names_no_invalid_text_a_reference(self):
             """names no invalid text a reference"""
             assert [vector["text"] for vector in VECTORS["invalid"]
@@ -340,10 +380,11 @@ class TestApiSchemas:
         def test_fills_or_has_filled_every_property_its_verdicts_shape_requires(self, label, schema, resolver):
             """fills, or has filled, every property its verdict's shape requires
 
-            A property a shape of the verdict gives an `sh:minCount` of one or more is filled by a key of the arm or
-            listed in `judge`'s `x-cascade-filled`.
+            A property a shape of the verdict gives an `sh:minCount` of one or more is filled by a key the arm needs or
+            listed in `judge`'s `x-cascade-filled`: a key it does not need is not always there to fill it.
             """
-            written = {term(each) for value, _ in keys(schema, resolver)[0].values() for each in fills(value)
+            taken, needed = keys(schema, resolver)
+            written = {term(each) for key, (value, _) in taken.items() if key in needed for each in fills(value)
                        if each not in JSON_LD}
             runtime = {term(each) for each in filled("judge") if each not in JSON_LD}
             assert sorted(required(verdict_of(schema, resolver)) - written - runtime) == []
@@ -391,12 +432,18 @@ class TestApiSchemas:
         def test_is_the_latest_pinned_and_pins_the_keys_of_every_call(self):
             """is the latest pinned, and pins the keys of every call
 
-            `api/version.json`'s number is the latest this file pins, and each arm of each call's request, and each
-            call's answer that wrote, takes the keys and needs the ones pinned at it. A key renamed, added, taken away
+            `api/version.json`'s number is the latest this file pins, and each arm of each call's request, each object
+            a key's list holds, each call's answer that wrote and each arm of the answers that wrote nothing, takes the
+            keys and needs the ones pinned at it. A key renamed, added, taken away
             or made needed without a new version fails.
             """
-            current = {label: key_sets(schema, resolver) for label, schema, resolver in ARMS}
-            current |= {f"{call} answer": key_sets(*lookup(uri(call, "written"))) for call in CALLS}
+            current = {}
+            for label, schema, resolver in ARMS:
+                current |= key_sets(schema, resolver, label)
+            for call in CALLS:
+                current |= key_sets(*lookup(uri(call, "written")), f"{call} answer")
+            current |= key_sets(*lookup("https://ns.cascadeprotocol.org/api/common.schema.json#/$defs/notWritten"),
+                                "notWritten")
             assert (version(), current) == (max(PINNED, key=semantic), pinned(PINNED[version()]))
 
     class TestGivenABodyOfItsCallsShapeWithOneThingBroken:
@@ -407,6 +454,15 @@ class TestApiSchemas:
             Each body the broken ones below are made from is of its call's schema.
             """
             assert errors(call, TAKEN[call]) == []
+
+        @pytest.mark.parametrize("call, value", list(RULE_REFUSED.values()), ids=list(RULE_REFUSED))
+        def test_takes_what_only_a_rule_refuses(self, call, value):
+            """takes what only a rule refuses
+
+            The pod's `invalid` check comes before its rules, so a body only a rule refuses is of its call's schema: the
+            schema leaves a value's form, and a member named twice, to the pod.
+            """
+            assert errors(call, value) == []
 
         @pytest.mark.parametrize("call, part, value", list(BROKEN.values()), ids=list(BROKEN))
         def test_fails_its_calls_schema(self, call, part, value):

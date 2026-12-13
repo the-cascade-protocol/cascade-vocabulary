@@ -23,7 +23,6 @@ REFUSED_FOR_ITS_SHAPE = {
     "judge-same-over-one-medicine": "fewer members than its verdict's arm takes",
     "retract-nothing-named": "a key its call needs, left out",
     "enter-nothing": "a list with nothing in it",
-    "enter-a-nested-value": "a field's value of no form a field takes",
 }
 NAMED_AMISS = {
     "judge-a-version": "a version as a member, where its arm takes records",
@@ -201,7 +200,8 @@ class TestWrites:
             The body validates against `api/<call>.schema.json`, as every body an example writes, answers `invalid`
             for, or refuses by a rule the pod holds does. A body D1 refuses for its shape fails it, and only those this
             file lists so: no key its call does not take, none left out that it needs, and each value of a form its
-            key takes. A judgment of fewer members than its verdict's arm takes fails it too.
+            key takes. A judgment of fewer members than its verdict's arm takes fails it too. A rule the pod refuses after its
+            `invalid` check, as a nested value in a field, does not.
             """
             assert bool(errors(call_of(name), read(person, name))) == (name in REFUSED_FOR_ITS_SHAPE)
 
