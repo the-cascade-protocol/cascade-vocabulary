@@ -61,10 +61,11 @@
             "properties": {
               "record": { "$ref": "common.schema.json#/$defs/fullName" },
               "ref": {
-                "description": "The record's reference: a clinical record's, or a patient profile's.",
+                "description": "The record's reference: a clinical record's, a patient profile's, or a related person's.",
                 "anyOf": [
                   { "$ref": "common.schema.json#/$defs/recordReference" },
-                  { "$ref": "common.schema.json#/$defs/patientProfileReference" }
+                  { "$ref": "common.schema.json#/$defs/patientProfileReference" },
+                  { "$ref": "common.schema.json#/$defs/personReference" }
                 ]
               },
               "kind": {

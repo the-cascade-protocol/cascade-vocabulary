@@ -49,7 +49,14 @@
       "type": "object",
       "properties": {
         "id": { "$ref": "common.schema.json#/$defs/fullName" },
-        "ref": { "$ref": "common.schema.json#/$defs/recordReference" },
+        "ref": {
+          "description": "The record's reference: a clinical record's, a patient profile's, or a related person's.",
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/recordReference" },
+            { "$ref": "common.schema.json#/$defs/patientProfileReference" },
+            { "$ref": "common.schema.json#/$defs/personReference" }
+          ]
+        },
         "kind": {
           "description": "Its kind's word, or its class's IRI for a class that has no word.",
           "type": "string"
