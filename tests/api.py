@@ -13,6 +13,8 @@ from contract import ROOT
 
 API = ROOT / "api"
 CALLS = ("enter", "judge", "annotate", "retract")
+# The calls that bring files in, whose request a feature's import and connect steps make: no example writes their body.
+BRINGING = ("import", "connect")
 
 
 def ecma_pattern(validator, pattern, instance, schema):

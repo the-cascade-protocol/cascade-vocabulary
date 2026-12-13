@@ -52,3 +52,37 @@
     cascade:auditApp <pkg:npm/example-health@0.9.0> ;
     cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
     cascade:auditRecorded "2026-03-17T10:00:00Z"^^xsd:dateTime .
+
+:imported a cascade:WriteAuditRecord ;
+    cascade:auditAction cascade:ImportWriteCall ;
+    cascade:auditOutcome cascade:WriteCallSucceeded ;
+    cascade:auditRequestBodyDigest <ni:///sha-256;jfd3KijoitpO3qX5JUTDtNWWfgJxV7ISYuvaRs_DkDk> ;
+    cascade:auditRequestingPerson :sam ;
+    cascade:auditPatient :sam ;
+    cascade:auditApp <pkg:npm/%40example/health@1.2.0> ;
+    cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
+    cascade:auditEntity :import , :document ;
+    cascade:auditRecorded "2026-03-14T09:00:00Z"^^xsd:dateTime .
+
+:connected a cascade:WriteAuditRecord ;
+    cascade:auditAction cascade:ConnectWriteCall ;
+    cascade:auditOutcome cascade:WriteCallSucceeded ;
+    cascade:auditCallId :connectCall ;
+    cascade:auditRequestBodyDigest <ni:///sha-256;dbSqzvWD6jQ2o1Wl6vald2V3TAxxeFW7yTARFEhCAXY> ;
+    cascade:auditRequestingPerson :alex ;
+    cascade:auditPatient :sam ;
+    cascade:auditApp <pkg:npm/example-health@0.9.0> ;
+    cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
+    cascade:auditEntity :connect ;
+    cascade:auditRecorded "2026-03-18T08:55:00Z"^^xsd:dateTime .
+
+:keptNothing a cascade:WriteAuditRecord ;
+    cascade:auditAction cascade:ImportWriteCall ;
+    cascade:auditOutcome cascade:WriteCallSucceeded ;
+    cascade:auditCallId :importAgain ;
+    cascade:auditRequestBodyDigest <ni:///sha-256;jfd3KijoitpO3qX5JUTDtNWWfgJxV7ISYuvaRs_DkDk> ;
+    cascade:auditRequestingPerson :sam ;
+    cascade:auditPatient :sam ;
+    cascade:auditApp <pkg:npm/%40example/health@1.2.0> ;
+    cascade:auditObserver <https://github.com/the-cascade-protocol/cascade-runtime-js/tree/aaf78bee/> ;
+    cascade:auditRecorded "2026-03-19T09:00:00Z"^^xsd:dateTime .

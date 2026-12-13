@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/import.schema.json",
+  "title": "import",
+  "description": "session.import(files, options): brings in an export, a download or a pull on a session, as one cascade:DocumentImport (runtime/arrivals.feature, A1 to A11, A14, A17), and leaves one audit record, done or refused (runtime/audit.feature, U1). The JavaScript call takes the files themselves as its first argument and the other keys as its options, which also take onProgress, a function told as each part of the import begins, and claimProfiles as a function too; neither function has a JSON form. Over HTTP the body is this request, the files written in base64. The request is $defs/request, the answer $defs/answer; one import is read with importRead. It lists no x-cascade-filled: this call takes files, and the runtime fills nothing an app could have written.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "$ref": "common.schema.json#/$defs/files",
+          "description": "The export, the download or the pull: each document the import keeps is one it prov:used, and the call's body digest is over each file's digest, in the order of their paths.",
+          "x-cascade-property": ["prov:used", "cascade:auditRequestBodyDigest"]
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The call's own id, which its audit record carries; it names nothing the import writes, for an import is named by a new random UUID (N7). Left out, the record carries none.",
+          "x-cascade-property": "cascade:auditCallId"
+        },
+        "sourceSchema": {
+          "description": "Has each document checked against the schema its format publishes, what it breaks answered in schemaRulesBroken; the import goes on. Left out, no check is made.",
+          "type": "boolean",
+          "x-cascade-property": []
+        },
+        "match": {
+          "description": "Runs the matcher on what the import brought, the pod's own act, which leaves no audit record; on unless false.",
+          "type": "boolean",
+          "x-cascade-property": []
+        },
+        "claimProfiles": {
+          "description": "The profiles the person confirmed are theirs: for each that a version the import wrote names, and that no counting About or NotAbout answers, the import files an About for the subject, answered in claimedProfiles. A profile the import does not name is ignored. Kept in this version of the API until a claim is a judge About call of its own.",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/name",
+            "x-cascade-named-by": ["patientProfileReference", "fullName"]
+          },
+          "x-cascade-property": "prov:hadMember"
+        }
+      },
+      "required": ["files"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "oneOf": [
+        { "$ref": "#/$defs/written" },
+        { "$ref": "common.schema.json#/$defs/notWritten" }
+      ]
+    },
+    "written": {
+      "description": "What the import did. An import of documents the pod already keeps (A1, A11) wrote nothing, made no import and names no profile; it succeeded, and its audit record names nothing.",
+      "type": "object",
+      "properties": {
+        "wrote": {
+          "description": "The path of each file new to the pod, in the order written; its audit record is not among them.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "activity": {
+          "$ref": "common.schema.json#/$defs/fullName",
+          "description": "The import, by its full name: it has no short reference. Left out where it kept nothing."
+        },
+        "matched": {
+          "$ref": "#/$defs/matcherRun",
+          "description": "The matcher run taking the import, with match on; left out where it kept nothing."
+        },
+        "changeTimesDropped": {
+          "description": "Each source change time an arrival stated that its revision does not carry, being no xsd:dateTime with a time zone in range: the record and the value as N-Triples writes it. Left out where there is none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "record": { "$ref": "common.schema.json#/$defs/fullName" },
+              "changeTime": { "type": "string" }
+            },
+            "required": ["record", "changeTime"],
+            "additionalProperties": false
+          }
+        },
+        "notCarried": {
+          "description": "What each document the import brought held that its adapter does not carry (A10): the document, its file, the place in its source's schema, how many nodes stand there and the address of the first. Left out where there is none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "document": { "$ref": "common.schema.json#/$defs/fullName" },
+              "path": { "type": "string" },
+              "place": { "type": "string" },
+              "count": { "type": "integer", "minimum": 1 },
+              "first": { "type": "string" }
+            },
+            "required": ["document", "path", "place", "count", "first"],
+            "additionalProperties": false
+          }
+        },
+        "schemaRulesBroken": {
+          "description": "With sourceSchema, what each document breaks of its format's schema: the document, its file, the place in it and what the schema's checker says. Left out where there is none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "document": { "$ref": "common.schema.json#/$defs/fullName" },
+              "path": { "type": "string" },
+              "at": { "type": "string" },
+              "message": { "type": "string" }
+            },
+            "required": ["document", "path", "at", "message"],
+            "additionalProperties": false
+          }
+        },
+        "claimedProfiles": {
+          "description": "Each profile claimProfiles had the import claim, and the About it filed, by their full names.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "profile": { "$ref": "common.schema.json#/$defs/fullName" },
+              "judgment": { "$ref": "common.schema.json#/$defs/fullName" }
+            },
+            "required": ["profile", "judgment"],
+            "additionalProperties": false
+          }
+        },
+        "unclaimedProfiles": {
+          "description": "The profiles of the versions the import wrote that no counting About or NotAbout answers, by their full names.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        },
+        "disclaimedProfiles": {
+          "description": "The profiles of the versions the import wrote that a counting NotAbout answers and no person's About stands against.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        },
+        "heldBackProfiles": {
+          "description": "The profiles of the versions the import wrote that a person's About stands against a counting NotAbout.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        },
+        "profiles": {
+          "description": "Each profile the versions the import wrote name, once, by its reference, and whether it is claimed: whether, once the import and its claims are filed, a counting About says it is the subject's. A profile claimed before the import is in none of the four lists above, and here.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": { "$ref": "common.schema.json#/$defs/patientProfileReference" },
+              "claimed": { "type": "boolean" }
+            },
+            "required": ["ref", "claimed"],
+            "additionalProperties": false
+          }
+        },
+        "unchanged": {
+          "description": "How many records arrived unchanged, repeating a state the pod holds, so that no revision was written for them (A3, A4). A record in a document the pod already keeps (A1) is not counted, as that document is not read: a re-import of the same file answers 0.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["wrote", "claimedProfiles", "unclaimedProfiles", "disclaimedProfiles", "heldBackProfiles", "profiles", "unchanged"],
+      "additionalProperties": false
+    },
+    "matcherRun": {
+      "description": "A matcher run an import or a connect made: the path of each file it wrote, in order, the run by its full name, or why the rules refused it.",
+      "type": "object",
+      "properties": {
+        "wrote": { "type": "array", "items": { "type": "string" } },
+        "activity": { "$ref": "common.schema.json#/$defs/fullName" },
+        "refused": { "type": "string", "minLength": 1 }
+      },
+      "required": ["wrote"],
+      "additionalProperties": false
+    }
+  }
+}
