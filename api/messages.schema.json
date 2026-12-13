@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/messages.schema.json",
+  "title": "messages",
+  "description": "pod.store.messages(conversation): a conversation's messages in the order of their positions, GET /conversations/{conversation}/messages, read as queries/reads/messages.rq reads them. The request is $defs/request, the answer $defs/answer. A row has the keys the query's columns have, in the shape the query returns, one row for each message: the records and notes its words cite, which the query gives a row each, are the list `cited`. A message has no short reference.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "conversation": {
+          "$ref": "common.schema.json#/$defs/name",
+          "description": "The conversation, by its full name: it has no short reference.",
+          "x-cascade-named-by": ["fullName"]
+        }
+      },
+      "required": ["conversation"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "description": "Every message of the conversation, by position. An answer that holds none is a conversation the pod holds no message of.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/row" },
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/messages.rq",
+          "columns": {
+            "conversation": "[].conversation",
+            "position": "[].position",
+            "message": "[].message",
+            "at": "[].at",
+            "saidBy": "[].saidBy",
+            "saidByName": "[].saidByName",
+            "role": "[].role",
+            "byAIModel": "[].byAIModel",
+            "version": "[].version",
+            "kind": "[].kind",
+            "words": "[].words",
+            "cited": "[].cited[]"
+          }
+        }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "conversation": { "$ref": "common.schema.json#/$defs/fullName" },
+        "position": {
+          "description": "The count from 1 the app, or the runtime on its behalf, gave the message when it kept it (cascade:positionInConversation).",
+          "type": "integer",
+          "minimum": 1
+        },
+        "message": { "$ref": "common.schema.json#/$defs/fullName" },
+        "at": {
+          "description": "When it was generated, as the message states it (prov:generatedAtTime); two messages may share it.",
+          "type": "string"
+        },
+        "saidBy": {
+          "description": "Who said it, by full name (prov:wasAttributedTo).",
+          "$ref": "common.schema.json#/$defs/fullName"
+        },
+        "saidByName": {
+          "description": "\"the patient\" when the pod's subject said it, else the text of the speaker's label; null where the speaker has none.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "role": {
+          "description": "The part the speaker said it in, a cascade role concept, by its IRI, from the association of the act that generated the message whose agent the speaker is, never cascade:EntererRole; null where the act has none.",
+          "$ref": "reads.schema.json#/$defs/fullNameOrNull"
+        },
+        "byAIModel": {
+          "description": "Whether the speaker is a cascade:AIModel.",
+          "type": "boolean"
+        },
+        "version": {
+          "description": "The speaker's version (pav:version), a model's or an app's; null where it has none.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "kind": {
+          "description": "The kind of exchange the message is part of, a cascade:ConversationMessageKinds concept, by its IRI (cascade:messageKind); null where the app gave none.",
+          "$ref": "reads.schema.json#/$defs/fullNameOrNull"
+        },
+        "words": {
+          "description": "What was said (rdf:value).",
+          "type": "string"
+        },
+        "cited": {
+          "description": "Each record or note its words cite (dct:references), by full name; none for a message that cites none.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        }
+      },
+      "required": ["conversation", "position", "message", "at", "saidBy", "saidByName", "role", "byAIModel", "version", "kind", "words", "cited"],
+      "additionalProperties": false
+    }
+  }
+}
