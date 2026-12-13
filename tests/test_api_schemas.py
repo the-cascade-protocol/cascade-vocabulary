@@ -226,8 +226,45 @@ PINNED = {
         "notWritten<0>": "written invalid |",
         "notWritten<1>": "written refused |",
     },
+    "0.8.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "judge about": "id verdict subject members | saidBy draftedByModel",
+        "judge notAbout": "id verdict subject members | saidBy draftedByModel",
+        "judge before": "id verdict earlier later | saidBy draftedByModel",
+        "judge givenForLink": "id verdict from to | saidBy draftedByModel",
+        "judge isAboutLink": "id verdict from to | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "import": "files | id sourceSchema match",
+        "connect": "files | id match",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "import answer": "wrote unclaimedProfiles disclaimedProfiles heldBackProfiles profiles unchanged"
+                         " | activity matched changeTimesDropped notCarried schemaRulesBroken",
+        "import answer changeTimesDropped[]": "record changeTime |",
+        "import answer notCarried[]": "document path place count first |",
+        "import answer schemaRulesBroken[]": "document path at message |",
+        "import answer profiles[]": "ref claimed |",
+        "connect answer": "wrote | activity matched",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<1>": "written refused |",
+    },
 }
-ANNOTATE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
+ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 ENTER = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
          "records": [{"kind": "condition", "fields": {"conditionName": "Asthma", "onsetDate": "2019"}}]}
@@ -236,11 +273,10 @@ JUDGE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "same
 RETRACT = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "what": "annotation:a09473d7c660",
            "saidBy": "person:7c2d9e415a8b"}
 MODEL = {"iri": "https://app.example/models/drafter", "label": "Drafter", "version": "2026-11"}
-IMPORT = {"files": {"summary.xml": "PENsaW5pY2FsRG9jdW1lbnQvPg=="}, "id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
-          "claimProfiles": ["patient-profile:3e1c0b2a9d84"]}
+IMPORT = {"files": {"summary.xml": "PENsaW5pY2FsRG9jdW1lbnQvPg=="}, "id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20"}
 CONNECT = {"files": {"hospital/connect.json": "e30=", "hospital/capability.json": ""}}
 IMPORTED = {"wrote": ["provenance/import.ttl"], "activity": "urn:uuid:9b2f6d1e-7c4a-4e3b-8f5d-2a6c1e0b9d47",
-            "claimedProfiles": [], "unclaimedProfiles": ["urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"],
+            "unclaimedProfiles": ["urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"],
             "disclaimedProfiles": [], "heldBackProfiles": [],
             "profiles": [{"ref": "patient-profile:3e1c0b2a9d84", "claimed": False}], "unchanged": 0}
 TAKEN = {**{call: {**body, "draftedByModel": MODEL} for call, body in
@@ -321,7 +357,7 @@ BROKEN = {
     "a file's bytes not in base64": ("import", "request", {**IMPORT, "files": {"summary.xml": "<ClinicalDocument/>"}}),
     "a file's bytes in base64url": ("connect", "request", {"files": {"hospital/connect.json": "e30_"}}),
     "files given as a list": ("connect", "request", {"files": [CONNECT["files"]]}),
-    "a claim the JSON form cannot take": ("import", "request", {**IMPORT, "claimProfiles": True}),
+    "a claim an import no longer takes (0.8.0)": ("import", "request", {**IMPORT, "claimProfiles": ["patient-profile:3e1c0b2a9d84"]}),
     "an import answering no profiles": ("import", "answer", {k: v for k, v in IMPORTED.items() if k != "profiles"}),
     "a profile answered by its full name": ("import", "answer", {**IMPORTED, "profiles": [
         {"ref": "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781", "claimed": False}]}),

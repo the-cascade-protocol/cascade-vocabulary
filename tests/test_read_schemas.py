@@ -179,6 +179,7 @@ BROKEN = {
         **ANSWERS, "isMe": ANSWERS["notMe"]}}]),
     "a review answers with no body for not being the person's": ("review", "answer", [{**UNANSWERED, "answers": {
         "isMe": ANSWERS["isMe"]}}]),
+    "a review item of another kind carrying answers": ("review", "answer", [{**UNANSWERED, "kind": "profile-held-back"}]),
     "a left out record named by short reference": ("leftOut", "answer", [{"record": "medication@r:25a4876c740b",
                                                                           "reason": ID}]),
     "an import that began no records but said so in text": ("imports", "answer", {"items": [{**IMPORT_ROW, "added": "2"}]}),
