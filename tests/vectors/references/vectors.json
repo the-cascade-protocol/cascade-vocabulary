@@ -6,9 +6,9 @@
       "allergy", "condition", "immunization", "procedure", "medication", "lab-result", "observation", "variant",
       "variant-interpretation", "report", "note", "dispense"
     ],
-    "unmarked": ["doc", "judgment", "annotation", "person"],
+    "unmarked": ["doc", "judgment", "annotation", "person", "patient-profile", "revision"],
     "held": ["msg", "conv"],
-    "classesWithNoKind": ["cascade:PatientProfile", "cascade:Organization", "cascade:Server"]
+    "classesWithNoKind": ["cascade:Organization", "cascade:Server"]
   },
   "valid": [
     {"reference": "allergy@r:25a4876c740b", "kind": "allergy", "marker": "r", "id": "25a4876c740b"},
@@ -31,7 +31,9 @@
     {"reference": "judgment:0f3c88e1a7b4", "kind": "judgment", "marker": null, "id": "0f3c88e1a7b4"},
     {"reference": "annotation:a81f3c09d6e2", "kind": "annotation", "marker": null, "id": "a81f3c09d6e2"},
     {"reference": "person:2b7e4c91f0a3", "kind": "person", "marker": null, "id": "2b7e4c91f0a3"},
-    {"reference": "person:000000000000", "kind": "person", "marker": null, "id": "000000000000"}
+    {"reference": "person:000000000000", "kind": "person", "marker": null, "id": "000000000000"},
+    {"reference": "patient-profile:6e0b93d4a2f7", "kind": "patient-profile", "marker": null, "id": "6e0b93d4a2f7"},
+    {"reference": "revision:d5a7f01c8b36", "kind": "revision", "marker": null, "id": "d5a7f01c8b36"}
   ],
   "invalid": [
     {"text": "", "why": "empty"},
@@ -62,7 +64,10 @@
     {"text": "lab_result@r:4ce8a2d917c3", "why": "a hyphen joins a kind's words, never an underscore"},
     {"text": "lab result@r:4ce8a2d917c3", "why": "a space inside the kind"},
     {"text": "related-person:2b7e4c91f0a3", "why": "a person is person"},
-    {"text": "patient-profile@r:2b7e4c91f0a3", "why": "a patient profile has no kind"},
+    {"text": "patient-profile@r:2b7e4c91f0a3", "why": "a kind with no marker takes none: a patient profile is never revised"},
+    {"text": "revision@v:d5a7f01c8b36", "why": "a kind with no marker takes none: a revision is never itself revised"},
+    {"text": "profile:6e0b93d4a2f7", "why": "a patient profile's word is patient-profile"},
+    {"text": "patient-profile:6E0B93D4A2F7", "why": "the id is lower case"},
     {"text": "organization@r:2b7e4c91f0a3", "why": "an organization has no kind"},
     {"text": "server@r:2b7e4c91f0a3", "why": "a server has no kind"},
     {"text": "msg:9c1e0a7b2d44", "why": "msg waits for vocabulary #699"},
@@ -127,7 +132,9 @@
       "references": [
         {"reference": "allergy@r:25a4876c740b", "name": "urn:uuid:25a4876c-740b-8654-81ef-adf78e45f6d2"},
         {"reference": "condition@r:25a4876c740b", "name": "urn:uuid:25a4876c-740b-4a1d-93e7-6c0b2f8d5e14"},
-        {"reference": "allergy@e:25a4876c740b", "name": "urn:cascade:entry:25a4876c740b0000000000000000000000000000000000000000000000000000"}
+        {"reference": "allergy@e:25a4876c740b", "name": "urn:cascade:entry:25a4876c740b0000000000000000000000000000000000000000000000000000"},
+        {"reference": "patient-profile:25a4876c740b", "name": "urn:uuid:25a4876c-740b-4c3e-8d15-7a2f9b6e0c48"},
+        {"reference": "revision:25a4876c740b", "name": "ni:///sha-256;JaSHbHQLAQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRo"}
       ]
     }
   ]

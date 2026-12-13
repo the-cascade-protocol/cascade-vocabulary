@@ -249,20 +249,20 @@ class TestShortReferences:
         def test_names_the_other_classes_a_pod_cites(self):
             """names the other classes a pod cites
 
-            The judgment, the web annotation, the subject and a related person.
+            The judgment, the web annotation, the subject and a related person, a patient profile and a revision.
             """
             words = {cls: word for cls, [word] in kind_words().items()}
             assert {cls: word for cls, word in words.items() if word in vectors()["kinds"]["unmarked"]} == {
                 CASCADE.Judgment: "judgment", OA.Annotation: "annotation", CASCADE.Subject: "person",
-                CASCADE.RelatedPerson: "person"}
+                CASCADE.RelatedPerson: "person", CASCADE.PatientProfile: "patient-profile", CASCADE.Revision: "revision"}
 
-        def test_is_none_of_a_patient_profile_an_organization_or_a_server(self):
-            """is none of a patient profile, an organization and a server
+        def test_is_none_of_an_organization_or_a_server(self):
+            """is none of an organization and a server
 
             The classes the vectors list as having no kind have no `cascade:refKind`.
             """
             classes = [URIRef(CASCADE[name.removeprefix("cascade:")]) for name in vectors()["kinds"]["classesWithNoKind"]]
-            assert len(classes) == 3
+            assert len(classes) == 2
             assert [cls for cls in classes if (cls, RDF.type, None) not in ontology()] == []
             assert [cls for cls in classes if (cls, CASCADE.refKind, None) in ontology()] == []
 
