@@ -19,3 +19,5 @@
 <urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
   cascade:conditionName "Wheezing after football" ;
   cascade:patient <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> .
+
+<urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> a prov:Person .
