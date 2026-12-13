@@ -519,7 +519,9 @@ give fail apart. A cell of `reference` left empty means the thing has none.
 
 Each thing, in words, has the short reference of the kind named and the id R3 works out of its name, and a kind that
 takes a marker is not named here. It is for a thing whose name depends on the run, which an example never writes out,
-as a revision's (N4).
+as a revision's (N4). For a revision the example shows only the kind and that the id follows the name: the id comes from
+the runtime's own R3, so the example proves it consistent, not right. The id rule itself is checked by the vectors,
+[`tests/vectors/references/vectors.json`](../tests/vectors/references/vectors.json), which hold a revision's name and id.
 
 ### `that step's import is named by a new random UUID`
 
