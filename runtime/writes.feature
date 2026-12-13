@@ -101,13 +101,16 @@ Feature: The calls that write
 
   Rule: D3. enter writes new records in one entry session, matches them, and answers each record, its version and its entry
     The body is { id, records, saidBy }: records is a list of at least one { kind, fields }. kind is the word the
-    runtime's API names a kind of record by (allergy, condition, medication, lab-result) or its class's IRI; a kind
-    the pod files nowhere is refused (A14). fields holds the version's content, each key the name of a property the
-    vocabulary defines in its namespace (conditionName, onsetDate), and each value:
+    runtime's API names a kind of record by (allergy, condition, medication, lab-result, related-person) or its class's
+    IRI; a kind the pod files nowhere is refused (A14). fields holds the version's content, each key the name of a
+    property the vocabulary defines in its namespace (conditionName, onsetDate), or, of a related person only, name for
+    foaf:name (no other FOAF key, and no other kind's name, is taken), and each value:
     - for a property whose values are literals, a JSON string, number or boolean, typed by the property's declared
       range: a string for xsd:string, rdfs:Literal or no range, a whole number for xsd:integer, a number for
       xsd:decimal, true or false for xsd:boolean. A date or a time takes, of the range's types, the one its form shows:
-      2019 xsd:gYear, 2019-04 xsd:gYearMonth, 2019-04-12 xsd:date, and 2019-04-12T10:00:00Z xsd:dateTime;
+      2019 xsd:gYear, 2019-04 xsd:gYearMonth, 2019-04-12 xsd:date, and 2019-04-12T10:00:00Z xsd:dateTime. A code is
+      { "system", "code" }, the literal of the code typed by the system's URI, as cascade:relationshipToSubject holds
+      it: "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode>;
     - for a property whose values are IRIs, a code's IRI or a record's full name, a reference, or
       { "system", "code" }: the code in the cascade:CodeSystem whose cascade:codingSystemUri is system, its IRI that
       system's void:uriSpace followed by the code encoded as cascade:CodeSystem says;
@@ -115,14 +118,22 @@ Feature: The calls that write
     A key the vocabulary does not define as a property, a value its range cannot hold, a system no cascade:CodeSystem
     names, and any other object, as a nested dosage or reference range, are refused. A medication's fields say whether
     it came from a prescription or a list (cascade:prescribedOrReported), the one content every version needs. Each
-    version names the pod's subject as its cascade:patient unless its fields name one.
+    version of a clinical record names the pod's subject as its cascade:patient unless its fields name one.
+
+    A related person is a record of kind related-person, or of the full name of cascade:RelatedPerson, whose own fields are
+    name, relationshipToSubject, relationshipToSubjectText and relationshipToSubjectSince, none of them needed; as for
+    every kind, any other cascade: property is taken and left to the shapes. It is filed as every other record is, in the entry the session writes (A12); its version names no cascade:patient. The
+    shape of a related person takes the relationship as a code of HL7 v3 RoleCode or of HL7 v2 table 0131 and no
+    other, and refuses the entry when it is in another system. The person is answered by its person: reference alone,
+    { "ref" }: a person has no version or entry reference. That reference then names who said a write (D1) and whose
+    session it is, and the pod's people hold the person.
 
     The pod then holds the entry A12 writes whose session is id, a cascade:HandEntrySession started at the call's
     time, its author and recorder as D1 says, and whose drafts are the records in the body's order: each record is
     named by N2 from id and its position, from 0, with its version (N3) and a first revision. The call then runs the
     matcher on the session's records (M1), and answers { "records": [{ "ref", "version", "entry" }] }, one item for
     each record in the body's order: the record (@r), its version (@v) and the entry that holds it after the match
-    (@e).
+    (@e), or, for a related person, { "ref" } with its person: reference.
 
     Example: an allergy and a condition entered in one call are an entry's records, typed by their ranges, and the allergy joins the one of its code
       Given a new pod for Dev on 2026-04-01 at 09:00
@@ -152,6 +163,28 @@ Feature: The calls that write
         | condition "Asthma"                      | "2019"^^xsd:gYear         |                                                    | Dev     | Dev      | Dev      |
         | allergy RxNorm 2670 "Codeine phosphate" | "2019-04"^^xsd:gYearMonth | <https://ns.cascadeprotocol.org/codes/rxnorm/2670> | Dev     | Dev      | Dev      |
 
+    Example: a parent entered with a name, a relationship and since when is a related person, answered by a person reference alone
+      Given a new pod for Dev on 2026-04-01 at 09:00
+      When Dev writes "enter-a-parent" on 2026-04-03 at 09:00
+      Then it answers:
+        | ref   |
+        | Anita |
+      When the query is:
+        """
+        SELECT ?person ?name ?relationship ?since ?patient WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:enter-a-parent> prov:generated ?recordFile , ?versionFile }
+          GRAPH ?recordFile { ?person a cascade:RelatedPerson }
+          GRAPH ?versionFile {
+            ?version prov:specializationOf ?person ; foaf:name ?name ;
+              cascade:relationshipToSubject ?relationship ; cascade:relationshipToSubjectSince ?since .
+            OPTIONAL { ?version cascade:patient ?patient }
+          }
+        }
+        """
+      Then it answers:
+        | person | name    | relationship                                               | since             | patient |
+        | Anita  | "Anita" | "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> | "2015"^^xsd:gYear |         |
+
     Scenario Outline: an entry <why> is refused, and writes nothing
       Given a new pod for Dev on 2026-04-01 at 09:00
       And Dev enters "pairs" on 2026-04-02 at 09:00
@@ -172,6 +205,7 @@ Feature: The calls that write
         | with a code in a system the vocabulary gives no IRI form | enter-a-code-of-an-unknown-system | true    |                            |
         | with a nested value                                      | enter-a-nested-value              | true    |                            |
         | naming as its reason a condition the pod does not hold   | enter-a-reason-not-held           |         | "condition@r:000000000000" |
+        | with a relationship in a system the shape does not take  | enter-a-relationship-in-snomed    | true    |                            |
 
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
