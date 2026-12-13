@@ -188,6 +188,44 @@ PINNED = {
         "notWritten<0>": "written invalid |",
         "notWritten<1>": "written refused |",
     },
+    "0.7.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "judge about": "id verdict subject members | saidBy draftedByModel",
+        "judge notAbout": "id verdict subject members | saidBy draftedByModel",
+        "judge before": "id verdict earlier later | saidBy draftedByModel",
+        "judge givenForLink": "id verdict from to | saidBy draftedByModel",
+        "judge isAboutLink": "id verdict from to | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "import": "files | id sourceSchema match claimProfiles",
+        "connect": "files | id match",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "import answer": "wrote claimedProfiles unclaimedProfiles disclaimedProfiles heldBackProfiles profiles unchanged"
+                         " | activity matched changeTimesDropped notCarried schemaRulesBroken",
+        "import answer changeTimesDropped[]": "record changeTime |",
+        "import answer notCarried[]": "document path place count first |",
+        "import answer schemaRulesBroken[]": "document path at message |",
+        "import answer claimedProfiles[]": "profile judgment |",
+        "import answer profiles[]": "ref claimed |",
+        "connect answer": "wrote | activity matched",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<1>": "written refused |",
+    },
 }
 ANNOTATE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
@@ -210,8 +248,11 @@ TAKEN = {**{call: {**body, "draftedByModel": MODEL} for call, body in
          "import": IMPORT, "connect": CONNECT}
 BEFORE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "before", "earlier": "revision:3a850ad07e16",
           "later": "urn:cascade:revision-setting:ni:///sha-256;pZwniqxsmezwxoW4B9sX2hU-Y68o-dbvN49d85yHgVQ"}
+GIVEN_FOR = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "givenForLink",
+             "from": "medication@r:3a850ad07e16", "to": ["condition@r:58858af9286c"]}
+IS_ABOUT = {**GIVEN_FOR, "verdict": "isAboutLink", "from": "annotation:359dcd3d3e76"}
 WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("judge", "request", BEFORE),
-         ("import", "answer", IMPORTED)]
+         ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED)]
 # Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
 RULE_REFUSED = {
     "an enter whose field holds a nested value": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
@@ -220,6 +261,7 @@ RULE_REFUSED = {
         "allergenName": []}}]}),
     "a Same of one member twice": ("judge", {**JUDGE, "members": [JUDGE["members"][0]] * 2}),
     "a Before of one revision as both": ("judge", {**BEFORE, "later": BEFORE["earlier"]}),
+    "a link from one of its to": ("judge", {**GIVEN_FOR, "to": [GIVEN_FOR["from"], *GIVEN_FOR["to"]]}),
 }
 BROKEN_REFERENCES = ["person:Sally", "condition:58858af9286c", "judgment:xyz", "annotation:A09473D7C660",
                      "medication@r:xyz", "allergy@v:", "doc:25a4876c740b0", "patient-profile:xyz", "revision@v:25a4876c740b"]
@@ -243,6 +285,11 @@ BROKEN = {
     "a name that is no string": ("retract", "request", {**RETRACT, "what": 42}),
     "members that are no list": ("judge", "request", {**JUDGE, "members": JUDGE["members"][0]}),
     "a Before that names no later": ("judge", "request", {k: v for k, v in BEFORE.items() if k != "later"}),
+    "a link that names no from": ("judge", "request", {k: v for k, v in GIVEN_FOR.items() if k != "from"}),
+    "a link that names no to": ("judge", "request", {k: v for k, v in IS_ABOUT.items() if k != "to"}),
+    "a link of an empty to": ("judge", "request", {**GIVEN_FOR, "to": []}),
+    "a link of a to that is no list": ("judge", "request", {**GIVEN_FOR, "to": GIVEN_FOR["to"][0]}),
+    "a link of a from that is a list": ("judge", "request", {**GIVEN_FOR, "from": GIVEN_FOR["to"]}),
     "a Before of a key more": ("judge", "request", {**BEFORE, "members": [BEFORE["earlier"], BEFORE["later"]]}),
     "a Different of one member": ("judge", "request", {**JUDGE, "verdict": "different", "members": JUDGE["members"][:1]}),
     "a verdict written as its term": ("judge", "request", {**JUDGE, "verdict": "Same"}),

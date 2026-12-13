@@ -1,0 +1,9 @@
+{
+  "id": "urn:uuid:47d9f2a6-0b8e-4c51-93d4-a1f7e6c20b85",
+  "verdict": "givenForLink",
+  "from": "medication@r:3a850ad07e16",
+  "to": [
+    "condition@r:58858af9286c",
+    "medication@r:3a850ad07e16"
+  ]
+}

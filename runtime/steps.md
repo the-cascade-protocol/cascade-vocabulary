@@ -219,7 +219,8 @@ otherwise, the subject runs the pod. It writes nothing.
 The person who runs the pod, whom `{someone}` names, makes the judgment `judgments/<name>.ttl`, in the subject's folder,
 a retraction included; the step fails if another runs it. Its act names as its recorder whoever runs the pod, unless the
 file names one (N10). A revision's name depends on its run, so the file names one as
-`<urn:cascade:revision-setting:{version}>`, `{version}` a version's IRI: the one revision that sets that version. An
+`<urn:cascade:revision-setting:{version}>`, `{version}` a version's IRI: the one revision that sets that version. A version
+no revision sets, or that several do, is the story's mistake: the step fails, saying the judgment's Turtle names it. An
 act's name is random, so the file names one as `<urn:cascade:act-of-step:{step}>`, `{step}` an earlier step's name: the
 act that step performed.
 
@@ -237,7 +238,8 @@ person who runs the pod, whom `{someone}` names, or, in the second form, on a se
 the first form fails if another runs the pod. The runtime's clock reads the step's time. A call that answers
 `written: false` is a refused step. `it answers:` reads what the call answered. A revision's name depends on its run,
 so a body names one as the string `urn:cascade:revision-setting:{version}`, `{version}` a version's IRI: the step
-sends the full name of the one revision that sets that version, as a judgment's file does.
+sends the full name of the one revision that sets that version, as a judgment's file does. A version no revision sets, or
+that several do, is the story's mistake: the step fails, saying the write body names it.
 
 ### `version {name} of {name} arrives on {time}`
 

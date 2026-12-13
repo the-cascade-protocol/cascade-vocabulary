@@ -2706,7 +2706,7 @@ cascade:fromMember a owl:ObjectProperty ;
 
 cascade:IsAboutLink a owl:NamedIndividual ;
     rdfs:label "is about link"@en ;
-    rdfs:comment "A link: its cascade:fromMember, a concern or a question, is about the other members, what it asks after: a possible condition, a medicine or a result. A person's statement, kept beside the records it names, which it changes in no way."@en .
+    rdfs:comment "A link: its cascade:fromMember, a concern or a question, is about the other members, what it asks after: a possible condition, a medicine or a result. A person's statement, kept beside the records it names, which it changes in no way. When its from member is a note, it means the same to a reader as that note's own oa:hasTarget of those records."@en .
 
 cascade:SupportsLink a owl:NamedIndividual ;
     rdfs:label "supports link"@en ;
