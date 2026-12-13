@@ -263,6 +263,44 @@ PINNED = {
         "notWritten<0>": "written invalid |",
         "notWritten<1>": "written refused |",
     },
+    "0.9.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "judge about": "id verdict subject members | saidBy draftedByModel",
+        "judge notAbout": "id verdict subject members | saidBy draftedByModel",
+        "judge before": "id verdict earlier later | saidBy draftedByModel",
+        "judge givenForLink": "id verdict from to | saidBy draftedByModel",
+        "judge isAboutLink": "id verdict from to | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "import": "files | id sourceSchema match",
+        "connect": "files | id match",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "import answer": "wrote unclaimedProfiles disclaimedProfiles heldBackProfiles profiles unchanged"
+                         " | activity matched changeTimesDropped notCarried schemaRulesBroken",
+        "import answer changeTimesDropped[]": "record changeTime |",
+        "import answer notCarried[]": "document path place count first |",
+        "import answer schemaRulesBroken[]": "document path at message |",
+        "import answer profiles[]": "ref claimed |",
+        "connect answer": "wrote | activity matched",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<0> invalid[]": "key ref |",
+        "notWritten<1>": "written refused |",
+    },
 }
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
@@ -288,7 +326,9 @@ GIVEN_FOR = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "
              "from": "medication@r:3a850ad07e16", "to": ["condition@r:58858af9286c"]}
 IS_ABOUT = {**GIVEN_FOR, "verdict": "isAboutLink", "from": "annotation:359dcd3d3e76"}
 WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("judge", "request", BEFORE),
-         ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED)]
+         ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED),
+         ("judge", "answer", {"written": False, "invalid": [{"key": "subject", "ref": "person:ffffffffffff"},
+                                                             {"key": "members", "ref": "person:ffffffffffff"}]})]
 # Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
 RULE_REFUSED = {
     "an enter whose field holds a nested value": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
@@ -346,6 +386,9 @@ BROKEN = {
     "an answer neither written nor refused": ("judge", "answer", {"written": False}),
     "an answer both refused and invalid": ("judge", "answer", {"written": False, "refused": "no", "invalid": ["a"]}),
     "an answer of an empty invalid list": ("annotate", "answer", {"written": False, "invalid": []}),
+    "an invalid reference named by no key (0.9.0)": ("judge", "answer", {"written": False, "invalid": ["person:ffffffffffff"]}),
+    "an invalid entry of a key and no reference": ("judge", "answer", {"written": False, "invalid": [{"key": "subject"}]}),
+    "an invalid entry of no key": ("judge", "answer", {"written": False, "invalid": [{"ref": "person:ffffffffffff"}]}),
     "a judgment answered by its full name": ("judge", "answer",
                                              {"judgment": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20"}),
     "a person answered with a version": ("enter", "answer", {"records": [{"ref": "person:7c2d9e415a8b",

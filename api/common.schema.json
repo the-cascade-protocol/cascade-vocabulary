@@ -133,13 +133,26 @@
       }
     },
     "notWritten": {
-      "description": "What a call that wrote nothing answers, with 400 (D1): its references that are not valid, as the body wrote them, or why the rules refuse it, in the runtime's own words.",
+      "description": "What a call that wrote nothing answers, with 400 (D1): its references that are not valid, each as the body wrote it with the key it was in, or why the rules refuse it, in the runtime's own words.",
       "oneOf": [
         {
           "type": "object",
           "properties": {
             "written": { "const": false },
-            "invalid": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+            "invalid": {
+              "description": "The references that are not valid, within each key, in the order the body gave them, each once for each key it was in. Each is the key of the body it was written under (judge's subject, members, earlier, later, from or to; annotate's about; retract's what; the name of the field of an enter's record; any call's saidBy) and the reference as written.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": { "type": "string", "minLength": 1 },
+                  "ref": { "type": "string" }
+                },
+                "required": ["key", "ref"],
+                "additionalProperties": false
+              }
+            }
           },
           "required": ["written", "invalid"],
           "additionalProperties": false
