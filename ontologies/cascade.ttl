@@ -3546,7 +3546,7 @@ cascade:auditRecorded a owl:DatatypeProperty ;
 
 cascade:auditCallId a owl:ObjectProperty ;
     rdfs:label "audit call id"@en ;
-    rdfs:comment "Of an audit record, the id the call carried, the urn:uuid: its app minted: the entry session's for enter, the thing's own for judge, annotate and retract; for import and connect, the call's own, which may be left out and names nothing in the pod, for an import and a connect are each named by a new random UUID (N7). Recorded as the call gave it, even where its case is refused; a call that carried none, or one no urn:uuid:, states none. An import or a connect whose id no record carries is made as a new call, and one that brings what the pod already holds writes nothing but its record (A1, A11, A16)."@en ;
+    rdfs:comment "Of an audit record, the id the call carried, the urn:uuid: its app minted: the entry session's for enter, the thing's own for judge, annotate and retract; for import and connect, the call's own, which may be left out and names nothing in the pod, for an import and a connect are each named by a new random UUID (N7). Recorded as the call gave it, even where its case is refused; a call that carried none, or one no urn:uuid:, states none. It is recorded and never compared: each import or connect is a new call, and a repeat of the same files keeps nothing (A1, A11, A16) and its record names nothing."@en ;
     rdfs:domain cascade:WriteAuditRecord .
 
 cascade:auditRequestBodyDigest a owl:ObjectProperty ;

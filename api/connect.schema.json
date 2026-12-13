@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/connect.schema.json",
   "title": "connect",
-  "description": "session.connect(files, options): records an app's sign-in to a FHIR server on a session, from the files it saved, as one cascade:ConnectToServer and a version of the server's record (runtime/arrivals.feature, A14, A16), and leaves one audit record, done or refused (runtime/audit.feature, U1). The JavaScript call takes the files themselves as its first argument and the other keys as its options. Over HTTP the body is this request, the files written in base64. The request is $defs/request, the answer $defs/answer.",
+  "description": "session.connect(files, options): records an app's sign-in to a FHIR server on a session, from the files it saved, as one cascade:ConnectToServer and a version of the server's record (runtime/arrivals.feature, A14, A16), and leaves one audit record, done or refused (runtime/audit.feature, U1). The JavaScript call takes the files themselves as its first argument and the other keys as its options. Over HTTP the body is this request, the files written in base64. The request is $defs/request, the answer $defs/answer. It lists no x-cascade-filled: this call takes files, and the runtime fills nothing an app could have written.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {

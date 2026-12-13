@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/import.schema.json",
   "title": "import",
-  "description": "session.import(files, options): brings in an export, a download or a pull on a session, as one cascade:DocumentImport (runtime/arrivals.feature, A1 to A11, A14, A17), and leaves one audit record, done or refused (runtime/audit.feature, U1). The JavaScript call takes the files themselves as its first argument and the other keys as its options, which also take onProgress, a function told as each part of the import begins, and claimProfiles as a function too; neither function has a JSON form. Over HTTP the body is this request, the files written in base64. The request is $defs/request, the answer $defs/answer; one import is read with importRead.",
+  "description": "session.import(files, options): brings in an export, a download or a pull on a session, as one cascade:DocumentImport (runtime/arrivals.feature, A1 to A11, A14, A17), and leaves one audit record, done or refused (runtime/audit.feature, U1). The JavaScript call takes the files themselves as its first argument and the other keys as its options, which also take onProgress, a function told as each part of the import begins, and claimProfiles as a function too; neither function has a JSON form. Over HTTP the body is this request, the files written in base64. The request is $defs/request, the answer $defs/answer; one import is read with importRead. It lists no x-cascade-filled: this call takes files, and the runtime fills nothing an app could have written.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -153,7 +153,7 @@
           }
         },
         "unchanged": {
-          "description": "How many records arrived unchanged, repeating a state the pod holds, so that no revision was written for them (A3, A4).",
+          "description": "How many records arrived unchanged, repeating a state the pod holds, so that no revision was written for them (A3, A4). A record in a document the pod already keeps (A1) is not counted, as that document is not read: a re-import of the same file answers 0.",
           "type": "integer",
           "minimum": 0
         }

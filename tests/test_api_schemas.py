@@ -374,8 +374,9 @@ class TestApiSchemas:
     its `$defs`; `judge`'s request is one arm per verdict, and `import` and `connect`, which bring files in, take them
     in base64. The forms of a reference, the answers of a call that wrote
     nothing and `saidBy` are in `api/common.schema.json`. A request's key names in `x-cascade-property` the property it
-    fills, and what the runtime fills is listed once per call in `x-cascade-filled`. `api/version.json` holds the one
-    API version number.
+    fills, and what the runtime fills is listed once per call in `x-cascade-filled`, except for `import` and `connect`:
+    they take files, and the runtime fills nothing an app could have written, so they list none. `api/version.json`
+    holds the one API version number.
     """
 
     class TestGivenEverySchema:

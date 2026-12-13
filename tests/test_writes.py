@@ -160,7 +160,7 @@ ANSWERS = list(answers())
 class TestWrites:
     """The calls that write · runtime/writes.feature, runtime/scripted-input/*/writes/, api/
 
-    An app writes with four calls, enter, judge, annotate and retract, each one JSON body. A feature's write step names
+    An app writes with six calls, four of them, enter, judge, annotate and retract, each one JSON body. A feature's write step names
     a body in its person's writes folder, whose first word names its call, and states what the call answers. Without a
     second runtime the vocabulary holds each body and each answer to its call's schema in `api/`, and each name a body
     gives to the forms its key is named by.

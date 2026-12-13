@@ -24,13 +24,14 @@ Feature: Audit records
     down are what the statements written say.
 
     A refused call writes nothing but its record, which names nothing written, and so does an import that kept nothing
-    or a connect that wrote nothing (A11, A16), which succeeded. A retry, the same call with the same id
-    and the same body digest, writes nothing but its record too: it succeeded, and names what its first attempt wrote.
+    or a connect that wrote nothing (A11, A16), which succeeded. A retry of an enter, a judge, an annotate or a
+    retract, the same call with the same id and the same body digest, writes nothing but its record too: it succeeded, and
+    names what its first attempt wrote.
     Where the id names something in the pod and no record carries it (a crash came between the write and its record),
     there is no digest to compare: the runtime works out the files the body would write, and where they are all
     already there the call is a retry, answered from what they hold and writing its record alone; otherwise it is
-    refused. An import's or a connect's id names nothing in the pod (N7), so one whose id no record carries is made
-    again, and writes nothing but its record where the pod holds what it brings. The digest is of the body as
+    refused. An import's or a connect's id names nothing in the pod (N7) and is recorded, never compared: each such
+    call is a new call, and a repeat of the same files keeps nothing (A1, A11) and its record names nothing. The digest is of the body as
     cascade:auditRequestBodyDigest says, a call with no body, or one that cannot be written as I-JSON, having the
     digest of no bytes, and being refused; an import's and a connect's body is its files, each as its digest.
     The record is named by N17 and filed where pod-layout.ttl files a cascade:WriteAuditRecord. It is no act, so it
@@ -135,10 +136,10 @@ Feature: Audit records
       When the connect "hospital" is made on 2026-06-08 at 08:55
       And the query is:
         """
-        SELECT ?action ?outcome ?requestedBy ?namesTheConnect ?namesNothingElse WHERE {
+        SELECT ?action ?outcome ?requestedBy ?namesTheConnect ?namesNothingElse ?digest WHERE {
           GRAPH <urn:cascade:steps> { <urn:cascade:step:hospital> prov:generated ?file , ?actFile }
           GRAPH ?file { ?audit a cascade:WriteAuditRecord ; cascade:auditAction ?action ; cascade:auditOutcome ?outcome ;
-                          cascade:auditRequestingPerson ?requestedBy }
+                          cascade:auditRequestingPerson ?requestedBy ; cascade:auditRequestBodyDigest ?digest }
           GRAPH ?actFile { ?connect a cascade:ConnectToServer }
           BIND (EXISTS { GRAPH ?file { ?audit cascade:auditEntity ?connect } } AS ?namesTheConnect)
           BIND (NOT EXISTS {
@@ -148,8 +149,8 @@ Feature: Audit records
         }
         """
       Then it answers:
-        | action                   | outcome                    | requestedBy | namesTheConnect | namesNothingElse |
-        | cascade:ConnectWriteCall | cascade:WriteCallSucceeded | Finn        | true            | true             |
+        | action                   | outcome                    | requestedBy | namesTheConnect | namesNothingElse | digest                                                      |
+        | cascade:ConnectWriteCall | cascade:WriteCallSucceeded | Finn        | true            | true             | <ni:///sha-256;dbSqzvWD6jQ2o1Wl6vald2V3TAxxeFW7yTARFEhCAXY> |
 
     Example: a refused import writes nothing but its audit record, which says why and names nothing written
       Given a new pod for Finn on 2026-06-01 at 09:00
