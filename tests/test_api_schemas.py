@@ -55,6 +55,11 @@ PINNED = {
         "judge answer": "judgment |",
         "annotate answer": "annotation |",
         "retract answer": "retracted |",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "notWritten<0>": "written invalid |",
+        "notWritten<1>": "written refused |",
     },
 }
 ANNOTATE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
