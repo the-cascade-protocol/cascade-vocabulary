@@ -30,11 +30,16 @@
             "record": "members[].record",
             "revision": "members[].revision",
             "version": "members[].version",
-            "document": "members[].documents[]"
+            "document": "members[].documents[]",
+            "takingAnswer": "takingAnswers[].answer",
+            "takingSaidBy": null,
+            "takingAt": "takingAnswers[].at",
+            "takingJudgment": null
           }
         }
       ],
       "x-cascade-runtime-adds": [
+        "takingAnswer.answer", "takingAnswer.saidBy", "takingAnswer.at", "takingAnswer.judgment", "takingAnswers[].saidBy", "takingAnswers[].judgment",
         "ref", "kind", "name", "status", "criticality", "date", "sources", "codes[]", "statusFrom", "abatement",
         "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].lead", "members[].name", "members[].status",
         "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].part", "fields[].valueLabel"
@@ -68,6 +73,16 @@
         "abatement": {
           "description": "A condition's abatement date, from the member its status comes from.",
           "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "takingAnswer": {
+          "description": "The person's standing answer to \"are you taking this?\" over any of the entry's members that is the newest by when it was said (of two said at the same moment, the greater judgment's name); beside `status`, which stays what the sources say. Left out when no answer stands.",
+          "$ref": "reads.schema.json#/$defs/takingAnswer"
+        },
+        "takingAnswers": {
+          "description": "Every answer that stands over any of the entry's members, the newest first, which `takingAnswer` is the first of; left out when none stands.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "reads.schema.json#/$defs/takingAnswer" }
         },
         "members": {
           "description": "Each member, its lead first.",
