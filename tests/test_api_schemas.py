@@ -34,6 +34,23 @@ PINNED = {
         "annotate answer": "annotation |",
         "retract answer": "retracted |",
     },
+    "0.2.0": {
+        "enter": "id records | saidBy",
+        "judge same": "id verdict members | saidBy",
+        "judge different": "id verdict members | saidBy",
+        "judge erroneous": "id verdict members | saidBy",
+        "judge agreed": "id verdict members | saidBy",
+        "judge declined": "id verdict members | saidBy",
+        "judge taking": "id verdict members | saidBy",
+        "judge stoppedTaking": "id verdict members | saidBy",
+        "judge notSureIfTaking": "id verdict members | saidBy",
+        "annotate": "id text about purpose | saidBy",
+        "retract": "id what | saidBy",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+    },
 }
 ANNOTATE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
@@ -81,6 +98,8 @@ BROKEN = {
     "an answer of an empty invalid list": ("annotate", "answer", {"written": False, "invalid": []}),
     "a judgment answered by its full name": ("judge", "answer",
                                              {"judgment": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20"}),
+    "a person answered with a version": ("enter", "answer", {"records": [{"ref": "person:7c2d9e415a8b",
+                                                                          "version": "allergy@v:9a53f8337314"}]}),
     "an entry answered as a record's": ("enter", "answer", {"records": [{"ref": "allergy@r:25a4876c740b",
                                                                          "version": "allergy@v:9a53f8337314",
                                                                          "entry": "allergy@r:41376997974d"}]}),
@@ -275,8 +294,8 @@ class TestApiSchemas:
             """
             written = [found for node in walk(documents()[name])
                        for found in [*fills(node), *node.get("x-cascade-filled", [])]]
-            namespaces = [node["x-cascade-properties"] for node in walk(documents()[name])
-                          if "x-cascade-properties" in node]
+            namespaces = [each for node in walk(documents()[name]) if "x-cascade-properties" in node
+                          for each in as_list(node["x-cascade-properties"])]
             assert [each for each in written if not is_declared(each)] == []
             assert [each for each in namespaces if each.removesuffix(":") not in dict(terms().namespaces())] == []
 
