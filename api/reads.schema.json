@@ -42,7 +42,7 @@
       "additionalProperties": false
     },
     "takingAnswer": {
-      "description": "A person's standing answer to \"are you taking this?\", over a medication or any member of a medication's entry, beside its status and never in it. It stands while no act has withdrawn it and no judgment that stands has replaced it.",
+      "description": "A person's standing answer to \"are you taking this?\", over a medication or any member of a medication's entry, beside its status and never in it. It stands while no act has withdrawn it and no judgment that no act has withdrawn has replaced it.",
       "type": "object",
       "properties": {
         "answer": { "enum": ["taking", "stoppedTaking", "notSureIfTaking"] },

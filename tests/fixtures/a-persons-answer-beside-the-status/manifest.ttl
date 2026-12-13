@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-persons-answer-beside-the-status" ;
-  rdfs:comment "Seven medications, each stating the status active: Albuterol and Ventolin are one entry that two people answered over, Lisinopril's second answer replaces its first, Metformin's only answer was taken back, Warfarin's second answer was taken back and so its first stands again, Atorvastatin has no answer, and two people answered over Amlodipine at the same moment." ;
+  rdfs:comment "Seven medications, each stating the status active: Albuterol and Ventolin are one entry that two people answered over, Lisinopril's second answer replaces its first and its third the second, Metformin's only answer was taken back, Warfarin's second answer was taken back and so its first stands again, Atorvastatin has no answer, and two people answered over Amlodipine at the same moment." ;
   mf:entries (
     <#the-entry-list>
     <#the-entries>
@@ -13,7 +13,7 @@
 
 <#the-entry-list> a mf:QueryEvaluationTest ;
   mf:name "the-entry-list" ;
-  rdfs:comment "Every entry still reads active, whatever was answered. An entry shows the newest standing answer over any of its members, with who said it, when and the judgment: Sally's not sure over Albuterol and Ventolin, not Ben's earlier taking of Ventolin; Ben's stopped taking of Lisinopril, which replaced his taking; none for Metformin and Atorvastatin; Ben's taking of Warfarin; and for Amlodipine, of two answers said at the same moment, the judgment whose name sorts last." ;
+  rdfs:comment "Every entry still reads active, whatever was answered. An entry shows the newest standing answer over any of its members, with who said it, when and the judgment: Sally's not sure over Albuterol and Ventolin, not Ben's earlier taking of Ventolin; Ben's not sure of Lisinopril, which replaced his stopped taking, which had replaced his taking, and the taking does not come back; none for Metformin and Atorvastatin; Ben's taking of Warfarin; and for Amlodipine, of two answers said at the same moment, the judgment whose name sorts last." ;
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry-list.tsv> .

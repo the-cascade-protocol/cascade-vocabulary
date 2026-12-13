@@ -457,7 +457,7 @@ else but its members. The fields are `type`, `status`, `criticality`, `abatement
 status is its lifecycle class (L1), a dispense's its class by L2. The `taking answer` fields are the entry's own answer to
 "are you taking this?" (L3): `taking answer` its word (`taking`, `stoppedTaking` or `notSureIfTaking`) or `none` when no
 answer stands, `said by` the person's name as `{person}` reads it, `at` the time it was said as a step's `{time}` is
-written, and `judgment` as the judgment is named in a table's cell. With `only`, an entry with no answer states none.
+written, and `judgment` as the judgment is named in a table's cell. With `only`, an entry with no answer states no `taking answer` field.
 
 ### `these entries have these statuses:`
 

@@ -1,0 +1,8 @@
+{
+  "id": "urn:uuid:6b0f3c52-2d4e-4a7b-9c61-8e5d1f0a7b34",
+  "verdict": "notSureIfTaking",
+  "members": [
+    "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"
+  ],
+  "saidBy": "person:143730b3312d"
+}

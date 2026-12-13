@@ -102,7 +102,7 @@ Feature: Medication lifecycle
     gives over any of its members (D4), when one stands: the answer as a word (taking, stoppedTaking, notSureIfTaking),
     who said it, when, and the judgment. queries/reads/entries.rq gives the entry's own answer, and queries/reads/entry.rq
     every answer that stands. An answer stands while its judgment counts under the lens: one taken back, or replaced by
-    a judgment that counts, does not stand, and a judgment taken back replaces nothing, so an answer taken back brings
+    a judgment that no act has taken back, does not stand, and a judgment taken back replaces nothing, so an answer taken back brings
     back the one it replaced. The entry's own answer is the newest by when it was said; of two said at the same moment,
     the one whose judgment's name is the greater as text. The entry's status is what its sources say, as L1 reads it: an
     answer never changes it, nor the entry's lifecycle class.
@@ -136,3 +136,17 @@ Feature: Medication lifecycle
         | field         | value   |
         | status        | unknown |
         | taking answer | none    |
+
+    Example: an answer that Sally, a related person, gave over another member of the entry is the entry's when it is the newest
+      Ben's stopped taking of Ventolin stands. Once Ben says the two inhalers are one, Sally's later answer over Albuterol inhaler is the newest answer over any member, whoever said either.
+
+      When Ben enters "family" on 2026-03-03 at 08:00
+      And Ben writes "judge-same-inhalers" on 2026-03-03 at 08:30
+      And Ben writes "judge-sally-not-sure-of-albuterol" on 2026-03-05 at 09:00
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                            |
+        | status                 | unknown                                          |
+        | taking answer          | notSureIfTaking                                  |
+        | taking answer said by  | Sally                                            |
+        | taking answer at       | 2026-03-05 at 09:00                              |
+        | taking answer judgment | the judgment "judge-sally-not-sure-of-albuterol" |

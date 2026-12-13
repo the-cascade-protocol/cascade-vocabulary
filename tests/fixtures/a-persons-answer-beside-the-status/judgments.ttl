@@ -20,7 +20,7 @@
     prov:wasAttributedTo :sally ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :sally ; prov:hadRole cascade:RelatedPersonRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
 
-# Lisinopril: the second answer replaces the first, so the first no longer stands.
+# Lisinopril: each answer replaces the one before, so only the third stands and the first does not come back when the second is replaced.
 :benTakesLisinopril a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :lisinopril ;
     prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
@@ -28,6 +28,10 @@
 :benStopsLisinopril a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :lisinopril ; dct:replaces :benTakesLisinopril ;
     prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+:benIsNotSureOfLisinopril a cascade:Judgment ; cascade:verdict cascade:NotSureIfTaking ; prov:hadMember :lisinopril ; dct:replaces :benStopsLisinopril ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-15T00:00:00Z"^^xsd:dateTime .
 
 # Metformin: the only answer was taken back, so none stands.
 :benTakesMetformin a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :metformin ;
