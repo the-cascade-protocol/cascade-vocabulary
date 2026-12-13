@@ -23,6 +23,9 @@ REFUSED_FOR_ITS_SHAPE = {
     "judge-same-over-one-medicine": "fewer members than its verdict's arm takes",
     "retract-nothing-named": "a key its call needs, left out",
     "enter-nothing": "a list with nothing in it",
+    "judge-drafted-by-a-model-with-no-label": "a drafting model with no label",
+    "judge-drafted-by-a-model-with-an-iri-that-is-no-iri": "a drafting model named by no IRI",
+    "judge-drafted-by-a-model-with-a-key-it-does-not-take": "a drafting model with a key more",
 }
 NAMED_AMISS = {
     "judge-a-version": "a version as a member, where its arm takes records",

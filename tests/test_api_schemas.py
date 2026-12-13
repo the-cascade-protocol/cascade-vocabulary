@@ -61,6 +61,29 @@ PINNED = {
         "notWritten<0>": "written invalid |",
         "notWritten<1>": "written refused |",
     },
+    "0.3.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<1>": "written refused |",
+    },
 }
 ANNOTATE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
@@ -70,7 +93,9 @@ JUDGE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "same
          "members": ["medication@r:3a850ad07e16", "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"]}
 RETRACT = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "what": "annotation:a09473d7c660",
            "saidBy": "person:7c2d9e415a8b"}
-TAKEN = {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT}
+MODEL = {"iri": "https://app.example/models/drafter", "label": "Drafter", "version": "2026-11"}
+TAKEN = {call: {**body, "draftedByModel": MODEL} for call, body in
+         {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT}.items()}
 # Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
 RULE_REFUSED = {
     "an enter whose field holds a nested value": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
@@ -105,6 +130,10 @@ BROKEN = {
     "a record with no kind": ("enter", "request", {**ENTER, "records": [{"fields": {"conditionName": "Asthma"}}]}),
     "a record of a key more": ("enter", "request", {**ENTER, "records": [{**ENTER["records"][0], "id": "a"}]}),
     "fields that are no object": ("enter", "request", {**ENTER, "records": [{"kind": "allergy", "fields": ["Codeine"]}]}),
+    "a drafting model with no label": ("judge", "request", {**JUDGE, "draftedByModel": {"iri": MODEL["iri"]}}),
+    "a drafting model with no iri": ("enter", "request", {**ENTER, "draftedByModel": {"label": MODEL["label"]}}),
+    "a drafting model of a key more": ("retract", "request", {**RETRACT, "draftedByModel": {**MODEL, "name": "x"}}),
+    "a drafting model whose iri is no iri": ("annotate", "request", {**ANNOTATE, "draftedByModel": {**MODEL, "iri": "a model"}}),
     "an answer neither written nor refused": ("judge", "answer", {"written": False}),
     "an answer both refused and invalid": ("judge", "answer", {"written": False, "refused": "no", "invalid": ["a"]}),
     "an answer of an empty invalid list": ("annotate", "answer", {"written": False, "invalid": []}),
@@ -370,6 +399,18 @@ class TestApiSchemas:
             assert [where for where, value in request_keys(schema, resolver)
                     if not fills(value) and "x-cascade-properties" not in value] == []
 
+        @pytest.mark.parametrize("label, schema, resolver", ARMS, ids=[label for label, _, _ in ARMS])
+        def test_names_a_path_in_x_cascade_path_and_never_in_x_cascade_property(self, label, schema, resolver):
+            """names a path in `x-cascade-path`, and never in `x-cascade-property`
+
+            `draftedByModel`, and `annotate`'s `text`, are each a path, the properties to follow in order, and a key
+            names its properties in one of the two keywords, not both.
+            """
+            taken, _ = keys(schema, resolver)
+            paths = {key for key, (value, _) in taken.items() if "x-cascade-path" in value}
+            assert {"draftedByModel", *(["text"] if label == "annotate" else [])} <= paths
+            assert [key for key in paths if "x-cascade-property" in taken[key][0]] == []
+
     class TestGivenEveryVerdictArmOfJudge:
         @pytest.mark.parametrize("label, schema, resolver", VERDICT_ARMS, ids=[label for label, _, _ in VERDICT_ARMS])
         def test_fills_only_properties_its_verdicts_shape_constrains(self, label, schema, resolver):
@@ -439,8 +480,8 @@ class TestApiSchemas:
             """is the latest pinned, and pins the keys of every call
 
             `api/version.json`'s number is the latest this file pins, and each arm of each call's request, each object
-            a key's list holds, each call's answer that wrote and each arm of the answers that wrote nothing, takes the
-            keys and needs the ones pinned at it. A key renamed, added, taken away
+            a key's list holds, the model `draftedByModel` names, each call's answer that wrote and each arm of the
+            answers that wrote nothing, takes the keys and needs the ones pinned at it. A key renamed, added, taken away
             or made needed without a new version fails.
             """
             current = {}
@@ -450,6 +491,7 @@ class TestApiSchemas:
                 current |= key_sets(*lookup(uri(call, "written")), f"{call} answer")
             current |= key_sets(*lookup("https://ns.cascadeprotocol.org/api/common.schema.json#/$defs/notWritten"),
                                 "notWritten")
+            current |= key_sets(*lookup("https://ns.cascadeprotocol.org/api/common.schema.json#/$defs/model"), "model")
             assert (version(), current) == (max(PINNED, key=semantic), pinned(PINNED[version()]))
 
     class TestGivenABodyOfItsCallsShapeWithOneThingBroken:

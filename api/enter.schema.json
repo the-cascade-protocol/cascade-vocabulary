@@ -24,6 +24,11 @@
           "$ref": "common.schema.json#/$defs/saidBy",
           "description": "Who said it: the agent of the session's association in cascade:AuthorRole.",
           "x-cascade-property": "prov:agent"
+        },
+        "draftedByModel": {
+          "$ref": "common.schema.json#/$defs/model",
+          "description": "The model that drafted this, which the person said yes to (D7).",
+          "x-cascade-path": ["prov:qualifiedAssociation"]
         }
       },
       "required": ["id", "records"],
