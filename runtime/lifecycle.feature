@@ -131,7 +131,10 @@ Feature: Medication lifecycle
         | status                 | unknown                              |
         | taking answer          | taking                               |
         | taking answer judgment | the judgment "judge-taking-ventolin" |
-      When Ben writes "retract-the-taking-answer" on 2026-03-04 at 09:00
+
+    Example: when the answer it replaced is taken back too, no answer stands
+      When Ben writes "retract-the-stopped-taking-answer" on 2026-03-03 at 09:00
+      And Ben writes "retract-the-taking-answer" on 2026-03-04 at 09:00
       Then the entry of medication "Ventolin" shows:
         | field         | value   |
         | status        | unknown |
