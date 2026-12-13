@@ -81,12 +81,17 @@
           ]
         },
         "earlier": {
-          "description": "The revision a Before puts earlier, its full name, for a Before; left out for any other judgment. A Before names two revisions of one record, or of two records a Same joins, and lists with the record of each; the other one is the later.",
+          "description": "The revision a Before puts earlier, its full name, for a Before; left out for any other judgment. A Before names two revisions, of one record, of two records a Same joins or of two no Same joins, and lists with the record of each; the member that is not the earlier is the later.",
           "$ref": "common.schema.json#/$defs/fullName"
         },
         "earlierRef": {
           "description": "The earlier revision's reference, where the pod gives it one.",
           "$ref": "common.schema.json#/$defs/revisionReference"
+        },
+        "members": {
+          "description": "Every member the judgment names, each as its short reference (a record, a revision, a profile), in the order of their full names; left out unless each member has one. It reads a Before's later revision, and an Erroneous over a revision apart from one over the record.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/reference" }
         }
       },
       "required": ["id", "verdict", "by", "at", "stands"],

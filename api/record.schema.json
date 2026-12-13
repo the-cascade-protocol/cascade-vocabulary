@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/record.schema.json",
   "title": "record",
-  "description": "pod.store.record(record, options): one record with its heads, its current version, the entry that holds it and the judgments that name it, and with `history`, every revision, read as queries/reads/record.rq reads them. The request is $defs/request, the answer $defs/answer; for a record the pod does not hold the JavaScript call gives undefined, which this schema writes as null (the HTTP route refuses it). The call's second argument is the request's `history`.",
+  "description": "pod.store.record(record, options): one record with its heads, its current version, the entry that holds it and the judgments that name it or a revision of it, and with `history`, every revision; the rest read as queries/reads/record.rq reads it. The request is $defs/request, the answer $defs/answer; for a record the pod does not hold the JavaScript call gives undefined, which this schema writes as null (the HTTP route refuses it). The call's second argument is the request's `history`.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -43,7 +43,7 @@
         "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf",
         "revisions[].documentRefs[]", "revisions[].acts[]", "revisions[].follows[]",
         "judgments[].id", "judgments[].ref", "judgments[].verdict", "judgments[].by", "judgments[].at", "judgments[].stands",
-        "judgments[].from", "judgments[].fromRef", "judgments[].earlier", "judgments[].earlierRef"
+        "judgments[].from", "judgments[].fromRef", "judgments[].earlier", "judgments[].earlierRef", "judgments[].members[]"
       ]
     },
     "read": {
