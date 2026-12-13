@@ -48,9 +48,12 @@ Feature: Short references
 
     A thing that is never revised takes no marker: judgment (cascade:Judgment), annotation (oa:Annotation, the free text
     a person or a model adds, never `note`, which is the clinical kind), person (cascade:Subject and cascade:RelatedPerson,
-    one word for both) and doc. A doc is a source document: a prov:Entity named by cascade:DocumentNamingRule (N5) and
-    filed in provenance/documents/ (pod-layout.ttl). It has no class of its own, so it has no cascade:refKind, and no
-    other thing is cited as one. A patient profile, an organization and a server have no kind, and no reference.
+    one word for both), patient-profile (cascade:PatientProfile, a source's description of the person, which About and
+    NotAbout take as their member), revision (cascade:Revision, an arrival of a record, which Before takes) and doc. A
+    patient profile is cited whole, never by one of its versions, and a revision is never itself revised. A doc is a source
+    document: a prov:Entity named by cascade:DocumentNamingRule (N5) and filed in provenance/documents/ (pod-layout.ttl).
+    It has no class of its own, so it has no cascade:refKind, and no other thing is cited as one. An organization and a
+    server have no kind, and no reference.
 
     Example: a note a person filed, a judgment and the people carry a kind and an id, and no marker
       Given a new pod for Ben on 2026-02-01 at 08:00
@@ -66,12 +69,26 @@ Feature: Short references
         | Ben                                    | urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53 | person:7c2d9e415a8b     |
         | Sally                                  | urn:uuid:143730b3-312d-8238-842b-750e73ed9da6 | person:143730b3312d     |
 
+    Example: a patient profile and a revision carry a kind and an id, and no marker
+      Cleo's export names a patient profile as the patient of each allergy it holds. The profile is named as its source
+      names it, by a `urn:uuid:`. A revision is named from its own triples (N4), by a hash that depends on the run through
+      the import's ID, so its row gives its kind and no name: its id is the one R3 works out of whatever name it has.
+
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      When the export "first-export" is imported on 2026-03-02 at 10:00
+      Then these are referred to:
+        | thing                                                     | name                                          | reference                    |
+        | the patient profile of allergy RxNorm 2670 from codeine-1 | urn:uuid:dccb6776-d640-88e5-a7b3-7e2e1b860abe | patient-profile:dccb6776d640 |
+      And these are referred to by the id of their names:
+        | thing                                            | kind     |
+        | revision 1 of allergy RxNorm 2670 from codeine-1 | revision |
+
   Rule: R3. An id is the first 12 characters of the hex of the thing's own name
     The name is read in one of three forms, and a thing named otherwise has no reference:
-    - `urn:uuid:` and a UUID, as a record, a judgment, a note and a person are named: the UUID's 32 hex digits, without
-      its hyphens.
-    - `ni:///sha-256;` and 43 characters of base64url, as a version (N3) and a document (N5) are named: the 32 bytes the
-      characters decode to, as hex. The id is not the first characters of the text.
+    - `urn:uuid:` and a UUID, as a record, a patient profile (named as a record is: its source's adapter names it, N1), a
+      judgment, a note and a person are named: the UUID's 32 hex digits, without its hyphens.
+    - `ni:///sha-256;` and 43 characters of base64url, as a version (N3), a revision (N4) and a document (N5) are named:
+      the 32 bytes the characters decode to, as hex. The id is not the first characters of the text.
     - `urn:cascade:entry:` and 64 hex digits (N13): the digits, as they are.
     Hex is written in lower case, so a UUID written in capitals gives the id of the same UUID in lower case. A name of
     one of these forms that is not written exactly so (a UUID of 31 digits, a padded or a 42-character hash, an entry's
