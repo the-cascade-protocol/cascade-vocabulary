@@ -9,7 +9,7 @@
                               prov:hadRole cascade:AuthorRole ;
                               cascade:basis cascade:WorkedItOutFromOtherRecords ] .
 
-<urn:uuid:8a1506aa-e35d-4e10-990d-42fb7c5c158b> a prov:SoftwareAgent ;
+<urn:uuid:8a1506aa-e35d-4e10-990d-42fb7c5c158b> a cascade:AIModel , prov:SoftwareAgent ;
   rdfs:label "AI assistant" ;
   pav:version "2026-11" .
 

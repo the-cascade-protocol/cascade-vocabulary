@@ -10,7 +10,7 @@
 
 :sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
 :alex a prov:Person ; rdfs:label "Alex Rivera" .
-:assistant a cascade:AIModel ; rdfs:label "AI assistant" ; pav:version "2026-11" .
+:assistant a cascade:AIModel , prov:SoftwareAgent ; rdfs:label "AI assistant" ; pav:version "2026-11" .
 
 :m2 a cascade:ConversationMessage ; dct:isPartOf :wheezing ; cascade:positionInConversation 2 ;
     rdf:value "Would you like me to add exercise-induced asthma to Sam's record as my suggestion?" ;

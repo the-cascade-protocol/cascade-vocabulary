@@ -1,0 +1,56 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
+:alex a prov:Person ; rdfs:label "Alex Rivera" .
+:assistant a cascade:AIModel , prov:SoftwareAgent ; rdfs:label "AI assistant" ; pav:version "2026-11" .
+:app a prov:SoftwareAgent ; rdfs:label "the app" ; pav:version "1.4" .
+
+# The model's suggestion, in its own name, written with Alex's leave.
+:suggestionRevision cascade:revisionOf :suggestion ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :assistant ; prov:hadRole cascade:AuthorRole ] ,
+                                                    [ prov:agent :alex ; prov:hadRole cascade:EntererRole ] ] .
+
+# A concern Alex put into words in a guided conversation, and confirmed.
+:concernRevision cascade:revisionOf :concern ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] ,
+                                                    [ prov:agent :assistant ; prov:hadRole cascade:InformantRole ] ] .
+
+# What the model wrote down for Alex.
+:writtenDownRevision cascade:revisionOf :writtenDown ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] ,
+                                                    [ prov:agent :assistant ; prov:hadRole cascade:EntererRole ] ] .
+
+# What the model claimed and also wrote down itself.
+:claimedRevision cascade:revisionOf :claimed ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :assistant ; prov:hadRole cascade:AuthorRole ] ,
+                                                    [ prov:agent :assistant ; prov:hadRole cascade:EntererRole ] ] .
+
+# Sam declines the suggestion; the model proposed the decline and Alex said yes.
+:decline a cascade:Judgment ; cascade:verdict cascade:Declined ; prov:hadMember :suggestion ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ,
+                                                    [ prov:agent :assistant ; prov:hadRole cascade:ModelProposerRole ] ] .
+
+# Alex's own note.
+:note a oa:Annotation ; oa:motivatedBy oa:commenting ; oa:hasTarget :suggestion ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "Ask about the inhaler before football." ] ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ] .
+
+:appAsks a cascade:ConversationMessage ; dct:isPartOf :afterTheRun ; cascade:positionInConversation 1 ;
+    rdf:value "What happened?" ; prov:wasAttributedTo :app ;
+    prov:generatedAtTime "2026-03-29T17:30:00Z"^^xsd:dateTime .
+:alexSays a cascade:ConversationMessage ; dct:isPartOf :afterTheRun ; cascade:positionInConversation 2 ;
+    rdf:value "He was out of puff after the run." ; prov:wasAttributedTo :alex ;
+    prov:generatedAtTime "2026-03-29T17:31:00Z"^^xsd:dateTime .
+:modelReplies a cascade:ConversationMessage ; dct:isPartOf :afterTheRun ; cascade:positionInConversation 3 ;
+    rdf:value "Shall I write that down?" ; prov:wasAttributedTo :assistant ;
+    prov:generatedAtTime "2026-03-29T17:31:10Z"^^xsd:dateTime .

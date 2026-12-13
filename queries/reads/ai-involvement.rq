@@ -1,0 +1,50 @@
+# Each statement an AI model took part in, and how: a record, by an act that generated a revision of it; a judgment or a
+# note, by the act that generated it; and a message, by who said it. It is AI-generated (cascade:AIGenerated) when an
+# AI model (cascade:AIModel) is the author: in cascade:AuthorRole on the act, or the one a message is attributed to. It
+# is AI-assisted (cascade:AIAssisted) when a person is the author and an AI model is on the act in
+# cascade:InformantRole, cascade:ModelProposerRole or cascade:EntererRole (Y4). A model that is the act's author makes it
+# AI-generated only. A statement no AI model took part in, as an app's own question, gives no row. Each row is one that
+# an export labels with HL7 AI Transparency on FHIR's AIAST, the model being the AI agent of its AI Provenance: its
+# author when generated, its informant when assisted.
+#
+# The runtime's call is GET /ai-involvement. Bind ?thing to ask of one statement. The rows are by thing, then by model.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT DISTINCT ?thing ?kind ?involvement ?model
+WHERE {
+  {
+    ?thing a cascade:ConversationMessage ; prov:wasAttributedTo ?model .
+    ?model a cascade:AIModel .
+    BIND ("message" AS ?kind)
+    BIND (cascade:AIGenerated AS ?involvement)
+  }
+  UNION
+  {
+    {
+      ?revision cascade:revisionOf ?thing ; prov:wasGeneratedBy ?act .
+      BIND ("record" AS ?kind)
+    }
+    UNION
+    {
+      ?thing a cascade:Judgment ; prov:wasGeneratedBy ?act .
+      BIND ("judgment" AS ?kind)
+    }
+    UNION
+    {
+      ?thing a oa:Annotation ; oa:motivatedBy [] ; prov:wasGeneratedBy ?act .
+      BIND ("note" AS ?kind)
+    }
+    ?act prov:qualifiedAssociation ?association .
+    ?association prov:agent ?model ; prov:hadRole ?role .
+    ?model a cascade:AIModel .
+    FILTER (?role IN (cascade:AuthorRole, cascade:InformantRole, cascade:ModelProposerRole, cascade:EntererRole))
+    BIND (EXISTS { ?act prov:qualifiedAssociation ?authorship .
+                   ?authorship prov:hadRole cascade:AuthorRole ; prov:agent ?author .
+                   ?author a cascade:AIModel } AS ?modelAuthored)
+    FILTER (?modelAuthored = (?role = cascade:AuthorRole))
+    BIND (IF(?modelAuthored, cascade:AIGenerated, cascade:AIAssisted) AS ?involvement)
+  }
+}
+ORDER BY ?thing ?model

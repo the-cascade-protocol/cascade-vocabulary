@@ -7,7 +7,7 @@
 
 :sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
 :alex a prov:Person ; rdfs:label "Alex Rivera" .
-:assistant a prov:SoftwareAgent ; rdfs:label "Family assistant" ; pav:version "2026-11" .
+:assistant a cascade:AIModel , prov:SoftwareAgent ; rdfs:label "Family assistant" ; pav:version "2026-11" .
 :helper a prov:SoftwareAgent ; rdfs:label "Drafting helper" .
 :alpha a prov:SoftwareAgent ; rdfs:label "Zed" , "Alpha" ; pav:version "2" , "1" .
 :beta a prov:SoftwareAgent ; rdfs:label "Beta" ; pav:version "0" .

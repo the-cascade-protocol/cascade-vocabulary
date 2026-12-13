@@ -9,7 +9,7 @@
 
 :sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
 :alex a prov:Person ; rdfs:label "Alex Rivera" .
-:assistant a cascade:AIModel ; rdfs:label "AI assistant" ; pav:version "2026-11" .
+:assistant a cascade:AIModel , prov:SoftwareAgent ; rdfs:label "AI assistant" ; pav:version "2026-11" .
 :app a prov:SoftwareAgent ; rdfs:label "the app" ; pav:version "1.4" .
 
 :asthmaVersion prov:specializationOf :asthma ; cascade:displayName "Asthma" .
