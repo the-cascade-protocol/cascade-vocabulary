@@ -38,12 +38,13 @@ NAMED_AMISS = {
 
 @cache
 def properties(prefixes):
-    """The local name of each property the vocabulary defines in the namespace of each of `prefixes`: what a field's
-    key may be."""
-    namespaces = [str(namespace) for prefix, namespace in terms().namespaces() if f"{prefix}:" in prefixes]
-    return {str(subject).removeprefix(namespace) for namespace in namespaces
-            for kind in (OWL.DatatypeProperty, OWL.ObjectProperty)
-            for subject in terms().subjects(RDF.type, kind) if str(subject).startswith(namespace)}
+    """The local name of each property the vocabulary defines in the namespace of each of `prefixes` ending in a colon,
+    and the one a `prefix:local` names: what a field's key may be."""
+    namespaces = {f"{prefix}:": str(namespace) for prefix, namespace in terms().namespaces()}
+    return {str(subject).removeprefix(namespace) for each in prefixes
+            for namespace in [namespaces[each.split(":")[0] + ":"]] for kind in (OWL.DatatypeProperty, OWL.ObjectProperty)
+            for subject in terms().subjects(RDF.type, kind)
+            if str(subject).startswith(namespace) and (each.endswith(":") or str(subject) == namespace + each.split(":")[1])}
 
 
 def amiss(schema, resolver, value):
