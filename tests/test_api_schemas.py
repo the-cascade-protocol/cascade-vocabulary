@@ -134,6 +134,9 @@ BROKEN = {
     "a drafting model with no iri": ("enter", "request", {**ENTER, "draftedByModel": {"label": MODEL["label"]}}),
     "a drafting model of a key more": ("retract", "request", {**RETRACT, "draftedByModel": {**MODEL, "name": "x"}}),
     "a drafting model whose iri is no iri": ("annotate", "request", {**ANNOTATE, "draftedByModel": {**MODEL, "iri": "a model"}}),
+    "a drafting model whose iri is a short reference": ("judge", "request", {**JUDGE, "draftedByModel": {
+        **MODEL, "iri": "person:abcdefabcdef"}}),
+    "a drafting model whose label is spaces": ("enter", "request", {**ENTER, "draftedByModel": {**MODEL, "label": " \t "}}),
     "an answer neither written nor refused": ("judge", "answer", {"written": False}),
     "an answer both refused and invalid": ("judge", "answer", {"written": False, "refused": "no", "invalid": ["a"]}),
     "an answer of an empty invalid list": ("annotate", "answer", {"written": False, "invalid": []}),
@@ -398,6 +401,14 @@ class TestApiSchemas:
             """
             assert [where for where, value in request_keys(schema, resolver)
                     if not fills(value) and "x-cascade-properties" not in value] == []
+
+        @pytest.mark.parametrize("label, schema, resolver", ARMS, ids=[label for label, _, _ in ARMS])
+        def test_is_an_object(self, label, schema, resolver):
+            """is an object
+
+            Each arm states `"type": "object"`, so a validator that checks types strictly compiles it.
+            """
+            assert schema.get("type") == "object"
 
         @pytest.mark.parametrize("label, schema, resolver", ARMS, ids=[label for label, _, _ in ARMS])
         def test_names_a_path_in_x_cascade_path_and_never_in_x_cascade_property(self, label, schema, resolver):
