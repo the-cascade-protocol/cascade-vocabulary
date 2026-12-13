@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/leftOut.schema.json",
+  "title": "leftOut",
+  "description": "pod.store.leftOut(): the records no entry holds, each with the reason it is left out and what that reason rests on, read as queries/reads/left-out.rq reads them. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "description": "Takes nothing.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "answer": {
+      "description": "A record left out for two reasons is listed once for each.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "record": { "$ref": "common.schema.json#/$defs/fullName" },
+          "ref": { "$ref": "common.schema.json#/$defs/recordReference" },
+          "reason": {
+            "description": "A cascade:LeftOutReasons concept, by its IRI.",
+            "$ref": "common.schema.json#/$defs/fullName"
+          },
+          "because": {
+            "description": "The judgment that named the record or its import erroneous, or the patient profile it names; left out for a reason that rests on neither.",
+            "$ref": "common.schema.json#/$defs/fullName"
+          },
+          "becauseRef": {
+            "description": "The reference of what it rests on, where that has one.",
+            "$ref": "common.schema.json#/$defs/reference"
+          }
+        },
+        "required": ["record", "reason"],
+        "additionalProperties": false
+      },
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/left-out.rq",
+          "columns": {
+            "record": "[].record",
+            "reason": "[].reason",
+            "because": "[].because"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": ["[].ref", "[].becauseRef"]
+    }
+  }
+}

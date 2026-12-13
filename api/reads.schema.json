@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/reads.schema.json",
+  "title": "What the calls that read share",
+  "description": "The forms the calls that read (pod.store's and pod.refs') share: a page's cursor and limit, who did or said something, and a judgment as a record or a subject lists it. A read's schema, api/<call>.schema.json, has its request and its answer in $defs, the answer as the JavaScript call gives it (the HTTP route of the same name wraps some answers in an object: counts in `kinds`, review and leftOut in `items`, subjects in `subjects`, refOf in `ref`, refResolve in `resolved`, refFind in `found`); where a call has no answer, the JavaScript call gives undefined, which these schemas write as null. A read that a query of queries/reads/ gives the rows of says so in its answer's x-cascade-reads, each selected column against the key it fills, or null for a column the answer leaves out; x-cascade-runtime-adds lists every key the runtime adds that no column gives. A path names a key from the answer's root: a name for an object's key, [] for each item of a list, so items[].ref.",
+  "$defs": {
+    "cursor": {
+      "description": "The `next` of the page before: opaque to the caller, the query it pages and the last item's sort key as unpadded base64url. It holds only for the same filters and sort.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "limit": {
+      "description": "At most this many items; 50 when left out. A call reads a number above 500 as 500 and refuses one that is no whole number from 1.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "fullNameOrNull": {
+      "description": "A thing's full name, or null where the pod holds none.",
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/fullName" },
+        { "type": "null" }
+      ]
+    },
+    "textOrNull": {
+      "description": "Text as the pod states it, or null where it states none.",
+      "type": ["string", "null"]
+    },
+    "agent": {
+      "description": "Who did or said something, by name: \"the patient\" for the pod's subject, null where the pod names no one.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The agent's full name. An agent a document is attributed to without a name of its own (an organization an export writes out inline) has a blank node's label, `_:` and text, which names it for no longer than the store that gave it, and two such agents of one organization are two.",
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/fullName" },
+            { "type": "string", "pattern": "^_:[^\\s]+$" }
+          ]
+        },
+        "name": { "$ref": "#/$defs/textOrNull" }
+      },
+      "required": ["id", "name"],
+      "additionalProperties": false
+    },
+    "judgment": {
+      "description": "A judgment that names a record or a profile as a member: its verdict, who made it and when, and whether it stands (it does not once an act withdrew it or a judgment replaced it).",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": { "$ref": "common.schema.json#/$defs/judgmentReference" },
+        "verdict": { "$ref": "#/$defs/fullNameOrNull" },
+        "by": { "$ref": "#/$defs/fullNameOrNull" },
+        "at": { "$ref": "#/$defs/textOrNull" },
+        "stands": { "type": "boolean" }
+      },
+      "required": ["id", "verdict", "by", "at", "stands"],
+      "additionalProperties": false
+    }
+  }
+}
