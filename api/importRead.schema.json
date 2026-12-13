@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/importRead.schema.json",
+  "title": "import (a read)",
+  "description": "pod.store.import(import): one import or entry session with every record it wrote, what its adapter did not carry and the findings filed on what it wrote, read as queries/reads/import.rq and queries/reads/not-carried.rq read them. Its file is importRead so that the call a session makes to bring records in keeps the name import. The request is $defs/request, the answer $defs/answer; for an act the pod does not hold the JavaScript call gives undefined, which this schema writes as null (the HTTP route refuses it).",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "import": {
+          "$ref": "common.schema.json#/$defs/name",
+          "description": "The import or entry session, by its full name: it has no short reference.",
+          "x-cascade-named-by": ["fullName"]
+        }
+      },
+      "required": ["import"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "anyOf": [
+        { "$ref": "#/$defs/read" },
+        { "type": "null" }
+      ],
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/import.rq",
+          "columns": {
+            "import": "id",
+            "record": "records[].record",
+            "revision": "records[].revision",
+            "arrived": "records[].arrived"
+          }
+        },
+        {
+          "query": "queries/reads/not-carried.rq",
+          "columns": {
+            "import": "id",
+            "document": "notCarried[].document",
+            "place": "notCarried[].place",
+            "count": "notCarried[].count",
+            "first": "notCarried[].first"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": [
+        "kind", "started", "label", "adapter", "documents[]", "documentRefs[]", "added", "changed",
+        "records[].ref", "records[].kind", "findings[]"
+      ]
+    },
+    "read": {
+      "description": "An act's row of `imports`, and what follows.",
+      "type": "object",
+      "allOf": [{ "$ref": "imports.schema.json#/$defs/rowKeys" }],
+      "properties": {
+        "records": {
+          "description": "Every record it wrote, by the revision it wrote.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "record": { "$ref": "common.schema.json#/$defs/fullName" },
+              "ref": { "$ref": "common.schema.json#/$defs/recordReference" },
+              "kind": {
+                "description": "Its kind's word, or its class's IRI for a class that has no word.",
+                "type": "string"
+              },
+              "revision": { "$ref": "common.schema.json#/$defs/fullName" },
+              "arrived": {
+                "description": "`added` for a record's first revision, `changed` for one that follows another.",
+                "enum": ["added", "changed"]
+              }
+            },
+            "required": ["record", "kind", "revision", "arrived"],
+            "additionalProperties": false
+          }
+        },
+        "notCarried": {
+          "description": "The places in the documents' schema the adapter did not carry.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "document": { "$ref": "common.schema.json#/$defs/fullName" },
+              "place": { "description": "The place in the source's schema, as the adapter counted it.", "type": "string" },
+              "count": { "type": "integer", "minimum": 0 },
+              "first": {
+                "description": "Where the first of them stands in the document, or null.",
+                "$ref": "reads.schema.json#/$defs/textOrNull"
+              }
+            },
+            "required": ["document", "place", "count", "first"],
+            "additionalProperties": false
+          }
+        },
+        "findings": {
+          "description": "Findings filed on what it wrote.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        }
+      },
+      "required": ["records", "notCarried", "findings"],
+      "unevaluatedProperties": false
+    }
+  }
+}

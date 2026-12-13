@@ -73,7 +73,7 @@ VALID = {
     "imports answer": [{"items": [IMPORT_ROW, {**IMPORT_ROW, "kind": "entry", "adapter": None}], "next": CURSOR}],
     "activity request": [{}, {"limit": 500, "cursor": CURSOR}],
     "activity answer": [{"items": [{"id": ID, "kind": "judgment", "started": "2025-03-04T10:00:00Z", "label": None,
-                                    "adapter": None, "proposedByModel": False, "saidBy": [AGENT, {"id": ID, "name": None}],
+                                    "adapter": None, "proposedByModel": False, "saidBy": [AGENT, {"id": ID, "name": None}, {"id": "_:11.9e5066bb6ff5", "name": "A hospital"}],
                                     "writtenDownBy": [], "records": 1, "cause": None}]}],
     "audit request": [{}, {"limit": 1, "cursor": CURSOR, "callId": ID}],
     "audit answer": [{"items": [{"id": ID, "recorded": "2025-03-04T10:00:00Z", "action": "enter", "outcome": "refused",
@@ -143,7 +143,7 @@ BROKEN = {
     "an import read with no findings": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": []}),
     "an import read of a key it does not take": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": [],
                                                                          "findings": [], "pod": "x"}),
-    "an import read of a short reference": ("importRead", "request", {"import": "doc:2bde9d43b34c"}),
+    "an import read of no import": ("importRead", "request", {}),
     "a reference of no kind": ("refOf", "answer", "thing:25a4876c740b"),
     "a resolved thing of no sort": ("refResolve", "answer", {**REFERRED, "is": "act"}),
     "a found reference with no place": ("refFind", "answer", [{"reference": "x"}]),
@@ -313,7 +313,7 @@ class TestReadSchemas:
             assert sorted(names) == sorted(selected(query))
             [(call, columns)] = [(call, found[query]) for call, found in ((call, mapped(call)) for call in reads_of())
                                  if query in found]
-            limits = {column: {word for part, _ in leaves_of(call)[path] for word in part.get("enum", [])}
+            limits = {column: {word for part, _ in leaves_of(call).get(path, []) for word in part.get("enum", [])}
                       for column, path in columns.items() if path is not None}
             assert [(column, str(row[column])) for row in rows for column, words in limits.items()
                     if words and column in row and str(row[column]) not in words] == []

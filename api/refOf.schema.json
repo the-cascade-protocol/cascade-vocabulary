@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/refOf.schema.json",
+  "title": "refOf",
+  "description": "pod.refs.of(iri): the short reference of a thing, named by its full name (runtime/short-references.feature). The request is $defs/request, the answer $defs/answer; for a name the pod holds nothing under, and for a thing whose reference two things of its kind share (R6), which points at neither, the JavaScript call gives undefined, which this schema writes as null (the HTTP route answers `{ ref }`).",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "iri": {
+          "description": "The thing's full name. A name no pod holds is not refused: it has no reference.",
+          "type": "string"
+        }
+      },
+      "required": ["iri"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "anyOf": [
+        { "$ref": "common.schema.json#/$defs/reference" },
+        { "type": "null" }
+      ]
+    }
+  }
+}

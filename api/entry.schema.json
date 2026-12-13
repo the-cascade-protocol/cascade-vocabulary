@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/entry.schema.json",
+  "title": "entry",
+  "description": "pod.store.entry(entry): one entry as a list shows it, with each member and every value it shows, read as queries/reads/entry.rq reads its members. The request is $defs/request, the answer $defs/answer; for an entry the pod does not hold the JavaScript call gives undefined, which this schema writes as null (the HTTP route refuses it).",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "$ref": "common.schema.json#/$defs/name",
+          "description": "The entry, by its short reference or its full name.",
+          "x-cascade-named-by": ["entryReference", "fullName"]
+        }
+      },
+      "required": ["entry"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "anyOf": [
+        { "$ref": "#/$defs/shown" },
+        { "type": "null" }
+      ],
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/entry.rq",
+          "columns": {
+            "entry": "id",
+            "record": "members[].record",
+            "revision": "members[].revision",
+            "version": "members[].version",
+            "document": "members[].documents[]"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": [
+        "ref", "kind", "name", "status", "criticality", "date", "sources", "codes[]", "statusFrom", "abatement",
+        "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].lead", "members[].name", "members[].status",
+        "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].part", "fields[].valueLabel"
+      ]
+    },
+    "shown": {
+      "description": "The entry with all of its fields, unlike a row of `entries`, which leaves out a field it has no value for: a field the entry has no value for is null here.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": { "$ref": "common.schema.json#/$defs/entryReference" },
+        "kind": { "$ref": "entries.schema.json#/$defs/kind" },
+        "name": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "status": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "criticality": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "date": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "sources": {
+          "description": "How many records, one per source's copy, the entry joins.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "codes": {
+          "description": "The codes its members' current versions state, the lead's first, each once; none for a kind with no code.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "statusFrom": {
+          "description": "The member the status comes from, or null when no member states one.",
+          "$ref": "reads.schema.json#/$defs/fullNameOrNull"
+        },
+        "abatement": {
+          "description": "A condition's abatement date, from the member its status comes from.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "members": {
+          "description": "Each member, its lead first.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/member" }
+        },
+        "fields": {
+          "description": "Every value the entry shows, its lead's first.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/fact" }
+        }
+      },
+      "required": ["id", "kind", "name", "status", "criticality", "date", "sources", "codes", "statusFrom", "abatement", "members", "fields"],
+      "additionalProperties": false
+    },
+    "member": {
+      "description": "A record the entry holds, by its current revision, that revision's version and the documents it was read from. A record with no revision left has null for both.",
+      "type": "object",
+      "properties": {
+        "record": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": { "$ref": "common.schema.json#/$defs/recordReference" },
+        "revision": { "$ref": "reads.schema.json#/$defs/fullNameOrNull" },
+        "version": { "$ref": "reads.schema.json#/$defs/fullNameOrNull" },
+        "versionRef": { "$ref": "common.schema.json#/$defs/versionReference" },
+        "documents": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/fullName" } },
+        "documentRefs": {
+          "description": "The documents' references, in the same order; left out unless every document has one.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "common.schema.json#/$defs/docReference" }
+        },
+        "lead": { "type": "boolean" },
+        "name": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "status": { "$ref": "reads.schema.json#/$defs/textOrNull" }
+      },
+      "required": ["record", "revision", "version", "documents", "lead", "name", "status"],
+      "additionalProperties": false
+    },
+    "fact": {
+      "description": "One value an entry shows: a statement of one member's current version, with the record and version that state it and whether that record is the entry's lead. A value on a node the version links to (a dosage, a reference bound) carries `part`, the local name of the link that reaches it.",
+      "type": "object",
+      "properties": {
+        "entry": { "$ref": "common.schema.json#/$defs/fullName" },
+        "field": {
+          "description": "The property, its full IRI.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        },
+        "value": { "type": "string" },
+        "record": { "$ref": "common.schema.json#/$defs/fullName" },
+        "version": { "$ref": "common.schema.json#/$defs/fullName" },
+        "lead": { "type": "boolean" },
+        "part": { "type": "string" },
+        "valueLabel": {
+          "description": "The value's `rdfs:label`, as the pod states it, when the value is a thing the pod labels.",
+          "type": "string"
+        }
+      },
+      "required": ["entry", "field", "value", "record", "version", "lead"],
+      "additionalProperties": false
+    }
+  }
+}

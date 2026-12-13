@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/people.schema.json",
+  "title": "people",
+  "description": "pod.store.people(): each person the pod holds, by full name: its subject and each related person, in code unit order. No query of queries/reads/ gives these rows, and the HTTP routes have no route for it. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "description": "Takes nothing.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/fullName" }
+    }
+  }
+}
