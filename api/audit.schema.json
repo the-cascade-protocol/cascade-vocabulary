@@ -57,7 +57,7 @@
           "description": "When the runtime recorded the call, by its own clock, as the record states it.",
           "type": "string"
         },
-        "action": { "enum": ["enter", "judge", "annotate", "retract"] },
+        "action": { "enum": ["enter", "judge", "annotate", "retract", "import", "connect"] },
         "outcome": { "enum": ["succeeded", "refused"] },
         "refusedBecause": {
           "description": "Why the call was refused; null for one that succeeded.",

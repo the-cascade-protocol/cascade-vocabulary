@@ -340,7 +340,8 @@ class TestApiSchemas:
     """The schemas of the calls that write · api/*.schema.json, api/version.json
 
     Each call that writes has one JSON Schema (draft 2020-12), `api/<call>.schema.json`, its request and its answer in
-    its `$defs`; `judge`'s request is one arm per verdict. The forms of a reference, the answers of a call that wrote
+    its `$defs`; `judge`'s request is one arm per verdict, and `import` and `connect`, which bring files in, take them
+    in base64. The forms of a reference, the answers of a call that wrote
     nothing and `saidBy` are in `api/common.schema.json`. A request's key names in `x-cascade-property` the property it
     fills, and what the runtime fills is listed once per call in `x-cascade-filled`. `api/version.json` holds the one
     API version number.

@@ -3244,10 +3244,11 @@ cascade:WriteAuditRecordShape a sh:NodeShape ;
     sh:targetClass cascade:WriteAuditRecord ;
     sh:property [
         sh:path cascade:auditAction ;
-        sh:in ( cascade:EnterWriteCall cascade:JudgeWriteCall cascade:AnnotateWriteCall cascade:RetractWriteCall ) ;
+        sh:in ( cascade:EnterWriteCall cascade:JudgeWriteCall cascade:AnnotateWriteCall cascade:RetractWriteCall
+                cascade:ImportWriteCall cascade:ConnectWriteCall ) ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "An audit record names the one write call it records: enter, judge, annotate or retract."@en ;
+        sh:message "An audit record names the one write call it records: enter, judge, annotate, retract, import or connect."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:auditOutcome ;

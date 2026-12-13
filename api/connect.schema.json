@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/connect.schema.json",
+  "title": "connect",
+  "description": "session.connect(files, options): records an app's sign-in to a FHIR server on a session, from the files it saved, as one cascade:ConnectToServer and a version of the server's record (runtime/arrivals.feature, A14, A16), and leaves one audit record, done or refused (runtime/audit.feature, U1). The JavaScript call takes the files themselves as its first argument and the other keys as its options. Over HTTP the body is this request, the files written in base64. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "$ref": "common.schema.json#/$defs/files",
+          "description": "The one folder the connect was saved as: connect.json, capability.json and, where the server served one, smart-configuration.json. The version of the server's record holds what they report, and the call's body digest is over each file's digest, in the order of their paths.",
+          "x-cascade-property": ["cascade:serverBaseUrl", "cascade:selfAssertedBaseUrl", "cascade:serverSoftwareName", "cascade:serverSoftwareVersion", "cascade:authorizationEndpoint", "cascade:connectClientId", "cascade:auditRequestBodyDigest"]
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The call's own id, which its audit record carries; it names nothing the connect writes, for a connect is named by a new random UUID (N7). Left out, the record carries none.",
+          "x-cascade-property": "cascade:auditCallId"
+        },
+        "match": {
+          "description": "Runs the matcher taking the server (M20), the pod's own act, which leaves no audit record; on unless false.",
+          "type": "boolean",
+          "x-cascade-property": []
+        }
+      },
+      "required": ["files"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "oneOf": [
+        { "$ref": "#/$defs/written" },
+        { "$ref": "common.schema.json#/$defs/notWritten" }
+      ]
+    },
+    "written": {
+      "description": "What the connect did. A connect reporting what the server's record already says (A16) wrote nothing and made no connect; it succeeded, and its audit record names nothing.",
+      "type": "object",
+      "properties": {
+        "wrote": {
+          "description": "The path of each file new to the pod, in the order written; its audit record is not among them.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "activity": {
+          "$ref": "common.schema.json#/$defs/fullName",
+          "description": "The connect, by its full name: it has no short reference. Left out where it wrote nothing."
+        },
+        "matched": {
+          "$ref": "import.schema.json#/$defs/matcherRun",
+          "description": "The matcher run taking the server, with match on; left out where the connect wrote nothing."
+        }
+      },
+      "required": ["wrote"],
+      "additionalProperties": false
+    }
+  }
+}
