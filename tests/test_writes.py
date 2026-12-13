@@ -5,25 +5,35 @@ from functools import cache
 import pytest
 from rdflib.namespace import OWL, RDF
 
+from api import CALLS, arm_of, errors, followed, keys, named_by
 from contract import CASCADE, ROOT, feature_documents
 from ontologies import terms
 
 SCRIPTED = ROOT / "runtime" / "scripted-input"
 WRITE_STEP = re.compile(r'^(?:[A-Z][a-z]+ writes|an app writes) "([^"]*)" ')
 NEW_POD = re.compile(r"^a new pod for ([A-Z][a-z]+) ")
-UUID = re.compile(r"^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
-REFERENCE = re.compile(r"^([a-z][a-z-]*)(?:@([rve]))?:[0-9a-f]{12}$")
-FULL_NAME = re.compile(r"^(?:urn|ni|https?):[^\s<>\"{}|\\^`]+$")
-UNMARKED = {"doc", "judgment", "annotation", "person"}
-CALLS = {
-    "enter": {"id", "records"},
-    "judge": {"id", "verdict", "members"},
-    "annotate": {"id", "text", "about", "purpose"},
-    "retract": {"id", "what"},
+DESCRIBED = re.compile(r"^(?:(version \d+ of )|(the entry of ))?([a-z][a-z-]*) ")
+REFUSED_FOR_ITS_SHAPE = {
+    "annotate-with-an-uppercase-id": "an id that is no lower-case urn:uuid:",
+    "annotate-about-nothing": "a list with nothing in it",
+    "annotate-with-no-text": "a text with no character",
+    "annotate-for-a-reminder": "a purpose that is neither of its two",
+    "judge-about-the-peanut-allergy": "a verdict no arm of judge takes",
+    "judge-said-by-no-one": "an empty name",
+    "judge-same-over-one-medicine": "fewer members than its verdict's arm takes",
+    "retract-nothing-named": "a key its call needs, left out",
+    "enter-nothing": "a list with nothing in it",
 }
-LEAST_MEMBERS = {"same": 2, "different": 2, "erroneous": 1, "agreed": 1, "declined": 1, "taking": 1,
-                 "stoppedTaking": 1, "notSureIfTaking": 1}
-PURPOSES = {"question", "comment"}
+NAMED_AMISS = {
+    "judge-a-version": "a version as a member, where its arm takes records",
+    "judge-an-entry": "an entry as a member, where its arm takes records",
+    "judge-taking-the-peanut-allergy": "an allergy as a member, where its arm takes medications",
+    "judge-said-by-an-allergy": "an allergy as who said it",
+    "annotate-about-an-entry": "an entry as what a note is about",
+    "retract-a-version": "a version as what is taken back",
+    "retract-an-entry": "an entry as what is taken back",
+    "enter-an-unknown-field": "a field the vocabulary defines no property of",
+}
 
 
 @cache
@@ -33,91 +43,20 @@ def properties():
             for subject in terms().subjects(RDF.type, kind) if str(subject).startswith(str(CASCADE))}
 
 
-def is_name(value):
-    """A thing named by its short reference, a clinical kind's with its @r, @v or @e marker and the others' with none,
-    or by its full name."""
-    if not isinstance(value, str):
-        return False
-    found = REFERENCE.match(value)
-    if found:
-        return (found.group(2) is None) == (found.group(1) in UNMARKED)
-    return bool(FULL_NAME.match(value))
-
-
-def marker(value):
-    found = REFERENCE.match(value) if isinstance(value, str) else None
-    return found.group(2) if found else None
-
-
-def names_no_version_or_entry(value):
-    """A name that is no version's or entry's reference; a full name's thing only the pod shows."""
-    return is_name(value) and marker(value) not in ("v", "e")
-
-
-def names_no_entry(value):
-    """A name that is no entry's reference: a version's is taken as its record's."""
-    return is_name(value) and marker(value) != "e"
-
-
-def is_field_value(value):
-    if isinstance(value, list):
-        return bool(value) and all(is_field_value(item) and not isinstance(item, list) for item in value)
+def amiss(schema, resolver, value):
+    """What `value`, of `schema`, names in a form its key's `x-cascade-named-by` does not list, and each field whose
+    key the vocabulary defines no property of."""
+    schema, resolver = followed(schema, resolver)
+    if "x-cascade-named-by" in schema:
+        return [] if named_by(schema["x-cascade-named-by"], value) else [value]
+    if schema.get("x-cascade-properties") == "cascade:" and isinstance(value, dict):
+        return [key for key in value if key not in properties()]
+    if "items" in schema and isinstance(value, list):
+        return [found for item in value for found in amiss(schema["items"], resolver, item)]
     if isinstance(value, dict):
-        return set(value) == {"system", "code"} and all(isinstance(part, str) and part for part in value.values())
-    return isinstance(value, (str, int, float, bool))
-
-
-def call_faults(call, body):
-    """What breaks the call's body shape, as far as the body alone shows it."""
-    if call == "enter":
-        records = body["records"]
-        if not isinstance(records, list) or not records:
-            return ["records is no list of at least one record"]
-        faults = []
-        for record in records:
-            if not isinstance(record, dict) or set(record) != {"kind", "fields"}:
-                faults.append("a record is not { kind, fields }")
-                continue
-            if not isinstance(record["kind"], str) or not record["kind"]:
-                faults.append("a record's kind is no word or IRI")
-            if not isinstance(record["fields"], dict) or not record["fields"]:
-                faults.append("a record's fields are no object of at least one field")
-                continue
-            faults += [f"{key} is no property the vocabulary defines" for key in record["fields"] if key not in properties()]
-            faults += [f"{key} has a value of no form a field takes" for key, value in record["fields"].items()
-                       if not is_field_value(value)]
-        return faults
-    if call == "judge":
-        members = body["members"]
-        least = LEAST_MEMBERS.get(body["verdict"]) if isinstance(body["verdict"], str) else None
-        if least is None:
-            return [f"{body['verdict']!r} is no verdict a judge takes"]
-        if not isinstance(members, list) or len({json.dumps(member) for member in members}) < least:
-            return [f"a {body['verdict']} takes at least {least} members"]
-        return [f"{member!r} names no record" for member in members if not names_no_version_or_entry(member)]
-    if call == "annotate":
-        faults = [] if isinstance(body["text"], str) and body["text"] else ["text is empty"]
-        if not isinstance(body["purpose"], str) or body["purpose"] not in PURPOSES:
-            faults.append(f"{body['purpose']!r} is no purpose")
-        about = body["about"]
-        if not isinstance(about, list) or not about:
-            return faults + ["about names nothing"]
-        return faults + [f"{target!r} names no record, document or note" for target in about if not names_no_entry(target)]
-    return [] if names_no_version_or_entry(body["what"]) else [f"{body['what']!r} names nothing a retraction takes"]
-
-
-def faults(call, body):
-    """What breaks the specification of a write in its body alone, or nothing: its JSON, its keys, its id, saidBy and
-    the names in it. What only the pod shows, a reference to nothing held or a kind it files nowhere, is not seen."""
-    if not isinstance(body, dict):
-        return ["the body is no JSON object"]
-    missing, unknown = CALLS[call] - set(body), set(body) - CALLS[call] - {"saidBy"}
-    if missing or unknown:
-        return [f"{call} lacks {sorted(missing)} or holds {sorted(unknown)}"]
-    found = [] if isinstance(body["id"], str) and UUID.match(body["id"]) else ["id is no lower-case urn:uuid:"]
-    if "saidBy" in body and not is_name(body["saidBy"]):
-        found.append("saidBy names no one")
-    return found + call_faults(call, body)
+        taken, _ = keys(schema, resolver)
+        return [found for key, item in value.items() if key in taken for found in amiss(*taken[key], item)]
+    return []
 
 
 def write_steps():
@@ -136,6 +75,49 @@ def write_steps():
                         break
                     after.append(later["text"])
                 yield path.name, pickle["name"], person, found.group(1), "that step is refused" in after
+
+
+def answers():
+    """Each answer of a write an example states: an `it answers` table after a write step, with no query between."""
+    for path, _, pickles in feature_documents():
+        for pickle in pickles:
+            written = None
+            for step in pickle["steps"]:
+                if found := WRITE_STEP.match(step["text"]):
+                    written = found.group(1)
+                elif step["text"].startswith("the query is"):
+                    written = None
+                elif step["text"] == "it answers:" and written is not None:
+                    rows = [[cell["value"] for cell in row["cells"]] for row in step["argument"]["dataTable"]["rows"]]
+                    yield f"{path.name}: {pickle['name']}", written, rows
+
+
+def reference(cell):
+    """The reference of the form a table's cell describes: `the judgment "…"`, `the note "…"`, a record by its kind
+    word, `version 1 of` one or `the entry of` one. Its id is the runtime's to work out, so twelve zeros stand in."""
+    if cell.startswith("the judgment "):
+        return "judgment:000000000000"
+    if cell.startswith("the note "):
+        return "annotation:000000000000"
+    found = DESCRIBED.match(cell)
+    if found is None:
+        return cell
+    marker = "v" if found.group(1) else "e" if found.group(2) else "r"
+    return f"{found.group(3)}@{marker}:000000000000"
+
+
+def answer_of(call, rows):
+    """The JSON answer a table states: one that wrote nothing from `written`, `refused` and `invalid`, else the
+    references it describes, `enter`'s each row one of its records."""
+    header, *values = rows
+    if "written" in header:
+        (cells,) = [dict(zip(header, row)) for row in values]
+        stated = {"written": json.loads(cells["written"])}
+        if cells.get("refused") == "true":
+            return {**stated, "refused": "why, in the runtime's own words"}
+        return {**stated, "invalid": [json.loads(each) for each in re.findall(r'"[^"]*"', cells.get("invalid", ""))]}
+    items = [{key: reference(cell) for key, cell in zip(header, row)} for row in values]
+    return {"records": items} if call == "enter" else items[0] if len(items) == 1 else items
 
 
 def body_path(person, name):
@@ -161,16 +143,16 @@ def read(person, name):
 
 
 EVERY_BODY = sorted(bodies())
-WRITTEN = [key for key in EVERY_BODY if bodies()[key][0]]
+ANSWERS = list(answers())
 
 
 class TestWrites:
-    """The calls that write · runtime/writes.feature, runtime/scripted-input/*/writes/
+    """The calls that write · runtime/writes.feature, runtime/scripted-input/*/writes/, api/
 
     An app writes with four calls, enter, judge, annotate and retract, each one JSON body. A feature's write step names
-    a body in its person's writes folder, whose first word names its call. Without a second runtime the vocabulary
-    checks what the body alone shows: that it parses, holds its call's keys, is named by a lower-case urn:uuid:,
-    names things by reference or full name, and keys its fields by the vocabulary's own property names.
+    a body in its person's writes folder, whose first word names its call, and states what the call answers. Without a
+    second runtime the vocabulary holds each body and each answer to its call's schema in `api/`, and each name a body
+    gives to the forms its key is named by.
     """
 
     class TestGivenTheFeatures:
@@ -194,85 +176,46 @@ class TestWrites:
             held = {(path.parent.parent.name, path.stem) for path in SCRIPTED.glob("*/writes/*.json")}
             assert sorted(held - set(EVERY_BODY)) == []
 
-    class TestGivenEveryBodyAFeatureShowsWritten:
-        @pytest.mark.parametrize("person, name", WRITTEN, ids=[f"{person}/{name}" for person, name in WRITTEN])
-        def test_is_of_its_calls_shape(self, person, name):
-            """is of its call's shape
+        def test_show_refused_every_body_listed_here_as_refused(self):
+            """show refused every body listed here as refused
 
-            It parses as a JSON object of its call's keys, its id a lower-case urn:uuid:, every thing it names a short
-            reference or a full name, and every field's key a property `ontologies/cascade.ttl` defines.
+            The bodies this file lists as refused for their shape, and as naming a thing amiss, are each one an
+            example writes and shows refused.
             """
-            assert faults(call_of(name), read(person, name)) == []
+            refused = {name for (_, name), (_, shown) in bodies().items() if shown}
+            assert sorted({*REFUSED_FOR_ITS_SHAPE, *NAMED_AMISS} - refused) == []
 
     class TestGivenEveryBodyAFeatureWrites:
         @pytest.mark.parametrize("person, name", EVERY_BODY, ids=[f"{person}/{name}" for person, name in EVERY_BODY])
-        def test_breaks_its_calls_shape_only_where_an_example_shows_it_refused(self, person, name):
-            """breaks its call's shape only where an example shows it refused
+        def test_is_of_its_calls_schema_unless_refused_for_its_shape(self, person, name):
+            """is of its call's schema, unless refused for its shape
 
-            A body that breaks its call's shape in a way the body alone shows is one an example shows refused, so no
-            example writes a body the specification refuses.
+            The body validates against `api/<call>.schema.json`, as every body an example writes, answers `invalid`
+            for, or refuses by a rule the pod holds does. A body D1 refuses for its shape fails it, and only those this
+            file lists so: no key its call does not take, none left out that it needs, and each value of a form its
+            key takes. A judgment of fewer members than its verdict's arm takes fails it too. A rule the pod refuses after its
+            `invalid` check, as a nested value in a field, does not.
             """
-            assert not faults(call_of(name), read(person, name)) or bodies()[(person, name)][1]
+            assert bool(errors(call_of(name), read(person, name))) == (name in REFUSED_FOR_ITS_SHAPE)
 
+        @pytest.mark.parametrize("person, name", EVERY_BODY, ids=[f"{person}/{name}" for person, name in EVERY_BODY])
+        def test_names_each_thing_as_its_key_is_named_unless_listed(self, person, name):
+            """names each thing as its key is named, unless listed
 
-ANNOTATE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
-            "purpose": "question"}
-ENTER = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
-         "records": [{"kind": "condition", "fields": {"conditionName": "Asthma", "onsetDate": "2019"}}]}
-JUDGE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "same",
-         "members": ["medication@r:3a850ad07e16", "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"]}
-RETRACT = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "what": "annotation:a09473d7c660",
-           "saidBy": "person:7c2d9e415a8b"}
-BROKEN = {
-    "a field the vocabulary does not define": ("enter", {**ENTER, "records": [{"kind": "condition",
-                                                                              "fields": {"diagnosisName": "Asthma"}}]}),
-    "a nested field value": ("enter", {**ENTER, "records": [{"kind": "condition",
-                                                             "fields": {"conditionName": {"text": "Asthma"}}}]}),
-    "no record": ("enter", {**ENTER, "records": []}),
-    "an id that is no urn:uuid:": ("annotate", {**ANNOTATE, "id": "question-1"}),
-    "an id in upper case": ("annotate", {**ANNOTATE, "id": ANNOTATE["id"].upper().replace("URN:UUID:", "urn:uuid:")}),
-    "a key its call does not take": ("annotate", {**ANNOTATE, "pod": "ben"}),
-    "a key its call needs left out": ("annotate", {key: value for key, value in ANNOTATE.items() if key != "purpose"}),
-    "about nothing": ("annotate", {**ANNOTATE, "about": []}),
-    "no text": ("annotate", {**ANNOTATE, "text": ""}),
-    "a purpose of no form": ("annotate", {**ANNOTATE, "purpose": "reminder"}),
-    "said by no one": ("annotate", {**ANNOTATE, "saidBy": ""}),
-    "a Same of one member": ("judge", {**JUDGE, "members": JUDGE["members"][:1]}),
-    "a Same of one member twice": ("judge", {**JUDGE, "members": JUDGE["members"][:1] * 2}),
-    "a clinical kind with no marker": ("judge", {**JUDGE, "members": ["condition:58858af9286c", JUDGE["members"][0]]}),
-    "a person that is no twelve hex digits": ("annotate", {**ANNOTATE, "saidBy": "person:Sally"}),
-    "a person with a marker": ("annotate", {**ANNOTATE, "saidBy": "person@r:7c2d9e415a8b"}),
-    "an entry as a thing a note is about": ("annotate", {**ANNOTATE, "about": ["allergy@e:41376997974d"]}),
-    "a version as a member": ("judge", {**JUDGE, "members": [JUDGE["members"][0], "medication@v:9a53f8337314"]}),
-    "a verdict no judge takes": ("judge", {**JUDGE, "verdict": "about"}),
-    "a retraction of an entry": ("retract", {**RETRACT, "what": "allergy@e:41376997974d"}),
-    "a body that is no object": ("retract", [RETRACT]),
-}
-
-
-class TestChecksOfTheBodyCheck:
-    """Checks of the check on a write's body · tests/test_writes.py
-
-    `faults()` is what the body tests above rest on, so it is held to bodies whose answer is known.
-    """
-
-    class TestFaults:
-        """`faults()`"""
-
-        @pytest.mark.parametrize("call, body", [("annotate", ANNOTATE), ("enter", ENTER), ("judge", JUDGE),
-                                                ("retract", RETRACT)], ids=["annotate", "enter", "judge", "retract"])
-        def test_finds_nothing_in_a_body_of_its_calls_shape(self, call, body):
-            """finds nothing in a body of its call's shape"""
-            assert faults(call, body) == []
-
-        def test_finds_nothing_in_a_note_about_a_document_or_a_version(self):
-            """finds nothing in a note about a document or a version"""
-            assert faults("annotate", {**ANNOTATE, "about": ["doc:2bde9d43b34c", "allergy@v:9a53f8337314"]}) == []
-
-        @pytest.mark.parametrize("call, body", list(BROKEN.values()), ids=list(BROKEN))
-        def test_finds_a_body_breaking_its_calls_shape(self, call, body):
-            """finds a body breaking its call's shape
-
-            Each body is one of its call's shape with one thing broken, so the check must find a fault in it.
+            In a body of its call's schema each name is written in a form its key's `x-cascade-named-by` lists, and
+            each field's key is a property `ontologies/cascade.ttl` defines; only the bodies this file lists as naming
+            a thing amiss break this, each one an example refuses.
             """
-            assert faults(call, body) != []
+            call, body = call_of(name), read(person, name)
+            assert bool(not errors(call, body) and amiss(*arm_of(call, body), body)) == (name in NAMED_AMISS)
+
+    class TestGivenEveryAnswerAFeatureStates:
+        @pytest.mark.parametrize("where, name, rows", ANSWERS, ids=[f"{name}-{at}" for at, (_, name, _) in
+                                                                    enumerate(ANSWERS)])
+        def test_is_of_its_calls_answer_schema(self, where, name, rows):
+            """is of its call's answer schema
+
+            The table's columns are the keys of the call's answer, or `written` with `refused` or `invalid`, and each
+            thing it describes is a reference of the kind its key takes.
+            """
+            assert errors(call_of(name), answer_of(call_of(name), rows), "answer") == []

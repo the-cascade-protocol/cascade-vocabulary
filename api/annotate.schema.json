@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/annotate.schema.json",
+  "title": "annotate",
+  "description": "POST /api/annotate: a person's note or question about things the pod keeps, a Web Annotation, answered by its reference (runtime/writes.feature, D5). The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id",
+          "description": "The note's name.",
+          "x-cascade-property": "@id"
+        },
+        "text": {
+          "description": "The note: the rdf:value of its one oa:TextualBody.",
+          "type": "string",
+          "minLength": 1,
+          "x-cascade-path": ["oa:hasBody", "rdf:value"]
+        },
+        "about": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/kept" },
+          "x-cascade-property": "oa:hasTarget"
+        },
+        "purpose": {
+          "description": "question, written oa:questioning, or comment, written oa:commenting.",
+          "enum": ["question", "comment"],
+          "x-cascade-property": "oa:motivatedBy"
+        },
+        "saidBy": {
+          "$ref": "common.schema.json#/$defs/saidBy",
+          "x-cascade-property": "prov:wasAttributedTo"
+        }
+      },
+      "required": ["id", "text", "about", "purpose"],
+      "additionalProperties": false,
+      "x-cascade-filled": ["@type", "prov:wasGeneratedBy", "prov:qualifiedAssociation", "prov:hadRole", "prov:wasAttributedTo", "prov:generatedAtTime"]
+    },
+    "kept": {
+      "description": "A record, a document or a note, by its reference or its full name; a version is taken as its record, and an entry, a judgment or any other thing is refused.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-cascade-named-by": ["recordReference", "versionReference", "docReference", "annotationReference", "fullName"]
+    },
+    "answer": {
+      "oneOf": [
+        { "$ref": "#/$defs/written" },
+        { "$ref": "common.schema.json#/$defs/notWritten" }
+      ]
+    },
+    "written": {
+      "type": "object",
+      "properties": {
+        "annotation": { "$ref": "common.schema.json#/$defs/annotationReference" }
+      },
+      "required": ["annotation"],
+      "additionalProperties": false
+    }
+  }
+}
