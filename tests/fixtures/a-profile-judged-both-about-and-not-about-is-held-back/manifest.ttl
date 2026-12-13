@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-profile-judged-both-about-and-not-about-is-held-back" ;
-  rdfs:comment "A parent's NotAbout over a profile and an About they file after it, as an import files one; one parent's About over another profile and the other parent's NotAbout; and over a third, one parent's About, the other's NotAbout and a grandparent's About after both, Northgate's record naming the second." ;
+  rdfs:comment "A parent's NotAbout over a profile and an About they file after it, as an import files one; one parent's About over another profile and the other parent's NotAbout; and over a third, one parent's About, the other's NotAbout and a grandparent's About after both, Northgate's record naming the second; and a fourth that no record names, with one parent's About and the other's NotAbout." ;
   mf:entries (
     <#review>
   ) .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review holds back each of the three profiles, a parent's About standing against a NotAbout no later NotAbout of that parent outranks (M2a)." ;
+  rdfs:comment "GET /review holds back each of the first three profiles, a parent's About standing against a NotAbout no later NotAbout of that parent outranks (M2a); not the fourth, which no record's current version names." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

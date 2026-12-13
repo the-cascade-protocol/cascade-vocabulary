@@ -1,0 +1,48 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:albuterol a cascade:PrescribedOrReportedMedication .
+:albuterolVersion prov:specializationOf :albuterol ; cascade:patient :subject ; cascade:drugName "albuterol" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" .
+:albuterolRevision a cascade:Revision ; cascade:revisionOf :albuterol ; cascade:version :albuterolVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:ventolin a cascade:PrescribedOrReportedMedication .
+:ventolinVersion prov:specializationOf :ventolin ; cascade:patient :subject ; cascade:drugName "ventolin" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" .
+:ventolinRevision a cascade:Revision ; cascade:revisionOf :ventolin ; cascade:version :ventolinVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:lisinopril a cascade:PrescribedOrReportedMedication .
+:lisinoprilVersion prov:specializationOf :lisinopril ; cascade:patient :subject ; cascade:drugName "lisinopril" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" .
+:lisinoprilRevision a cascade:Revision ; cascade:revisionOf :lisinopril ; cascade:version :lisinoprilVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:metformin a cascade:PrescribedOrReportedMedication .
+:metforminVersion prov:specializationOf :metformin ; cascade:patient :subject ; cascade:drugName "metformin" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" .
+:metforminRevision a cascade:Revision ; cascade:revisionOf :metformin ; cascade:version :metforminVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:warfarin a cascade:PrescribedOrReportedMedication .
+:warfarinVersion prov:specializationOf :warfarin ; cascade:patient :subject ; cascade:drugName "warfarin" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" .
+:warfarinRevision a cascade:Revision ; cascade:revisionOf :warfarin ; cascade:version :warfarinVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:atorvastatin a cascade:PrescribedOrReportedMedication .
+:atorvastatinVersion prov:specializationOf :atorvastatin ; cascade:patient :subject ; cascade:drugName "atorvastatin" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" .
+:atorvastatinRevision a cascade:Revision ; cascade:revisionOf :atorvastatin ; cascade:version :atorvastatinVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:amlodipine a cascade:PrescribedOrReportedMedication .
+:amlodipineVersion prov:specializationOf :amlodipine ; cascade:patient :subject ; cascade:drugName "amlodipine" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" .
+:amlodipineRevision a cascade:Revision ; cascade:revisionOf :amlodipine ; cascade:version :amlodipineVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

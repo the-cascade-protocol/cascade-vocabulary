@@ -5,7 +5,7 @@
 # decides which judgments count, so a retracted or replaced judgment does not, and a person's NotAbout outranks an
 # About.
 #
-# The runtime's call is GET /subject.
+# The runtime's call is GET /subjects.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 

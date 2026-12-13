@@ -7,10 +7,10 @@ Feature: Medication lifecycle
 
   Rule: L1. A medication record's status, and so its entry's, is classed active, stopped, paused, unknown or entered-in-error by the first step of this order that holds
     Each record in an entry is classed by the status of its own current version, derived as
-    cascade:currentVersionStatusLifecycle and cascade:currentVersionStatusLifecycleStep, which a rule reads. The entry
-    has the class and step of the member it takes its status from, and is unknown at step 2 when no member gives one.
-    The class is the concept of cascade:MedicationLifecycle the entry shows, derived as cascade:statusLifecycle, and the step that gave it as cascade:statusLifecycleStep. The rows each step reads, and the
-    precedence of step 5, are in queries/derivations/medication-lifecycles.rq.
+    cascade:currentVersionStatusLifecycle, which a rule reads. The entry has the class of the member it takes its status
+    from, and is unknown when no member gives one. The class is the concept of cascade:MedicationLifecycle the entry
+    shows, derived as cascade:statusLifecycle. The rows each step reads, and the precedence of step 5, are in
+    queries/derivations/medication-lifecycles.rq.
 
     1. The key is the status lower-cased, each run of other characters than a-z and 0-9 made one space, and trimmed. A
        key also equals a row's text when both agree with their spaces removed.
@@ -27,7 +27,7 @@ Feature: Medication lifecycle
        wrote it.
     5. A key that contains fragments has the most conservative class among them, in the order entered-in-error, stopped,
        paused, unknown, active.
-    6. Any other status is unknown, and its step is 6: it is reported as unmatched.
+    6. Any other status is unknown.
 
     A negated hold, as "no longer on hold", is not read: no order of fragments reads it right, and it is classed stopped.
 
@@ -68,7 +68,7 @@ Feature: Medication lifecycle
         | medication "status: NotActive"        | stopped |
         | medication "status: currently taking" | active  |
 
-    Example: step 6, text nothing matches is unknown and unmatched, as is a C-CDA status the ConceptMap leaves unmapped
+    Example: step 6, text nothing matches is unknown, as is a C-CDA status the ConceptMap leaves unmapped
       Then these entries have these statuses:
         | record                            | status  |
         | medication "status: see pharmacy" | unknown |
@@ -96,3 +96,60 @@ Feature: Medication lifecycle
         | dispense "dispense: stopped"     | not-completed |
         | dispense "dispense: none"        | unknown       |
         | dispense "dispense: picked up"   | unknown       |
+
+  Rule: L3. A person's standing answer to "are you taking this?" shows beside the medication entry's status, and never changes it
+    A medication's entry shows the answer a person's judgment of the verdict Taking, StoppedTaking or NotSureIfTaking
+    gives over any of its members (D4), when one stands: the answer as a word (taking, stoppedTaking, notSureIfTaking),
+    who said it, when, and the judgment. queries/reads/entries.rq gives the entry's own answer, and queries/reads/entry.rq
+    every answer that stands. An answer stands while its judgment counts under the lens: one taken back, or replaced by
+    a judgment that no act has taken back, does not stand, and a judgment taken back replaces nothing, so an answer taken back brings
+    back the one it replaced. The entry's own answer is the newest by when it was said; of two said at the same moment,
+    the one whose judgment's name is the greater as text. The entry's status is what its sources say, as L1 reads it: an
+    answer never changes it, nor the entry's lifecycle class.
+
+    Background:
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      And Ben writes "judge-taking-ventolin" on 2026-02-02 at 09:00
+      And Ben writes "judge-stopped-taking-ventolin" on 2026-03-02 at 09:00
+
+    Example: the entry shows the newest answer, with who said it and when, and its status is still what its source says
+      Ben's answer that he is taking Ventolin was replaced by the one that he stopped, so only the second stands.
+
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                        |
+        | status                 | unknown                                      |
+        | taking answer          | stoppedTaking                                |
+        | taking answer said by  | Ben                                          |
+        | taking answer at       | 2026-03-02 at 09:00                          |
+        | taking answer judgment | the judgment "judge-stopped-taking-ventolin" |
+
+    Example: an answer taken back is gone, and the answer it replaced stands again until that is taken back too
+      When Ben writes "retract-the-stopped-taking-answer" on 2026-03-03 at 09:00
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                |
+        | status                 | unknown                              |
+        | taking answer          | taking                               |
+        | taking answer judgment | the judgment "judge-taking-ventolin" |
+
+    Example: when the answer it replaced is taken back too, no answer stands
+      When Ben writes "retract-the-stopped-taking-answer" on 2026-03-03 at 09:00
+      And Ben writes "retract-the-taking-answer" on 2026-03-04 at 09:00
+      Then the entry of medication "Ventolin" shows:
+        | field         | value   |
+        | status        | unknown |
+        | taking answer | none    |
+
+    Example: an answer that Sally, a related person, gave over another member of the entry is the entry's when it is the newest
+      Ben's stopped taking of Ventolin stands. Once Ben says the two inhalers are one, Sally's later answer over Albuterol inhaler is the newest answer over any member, whoever said either.
+
+      When Ben enters "family" on 2026-03-03 at 08:00
+      And Ben writes "judge-same-inhalers" on 2026-03-03 at 08:30
+      And Ben writes "judge-sally-not-sure-of-albuterol" on 2026-03-05 at 09:00
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                            |
+        | status                 | unknown                                          |
+        | taking answer          | notSureIfTaking                                  |
+        | taking answer said by  | Sally                                            |
+        | taking answer at       | 2026-03-05 at 09:00                              |
+        | taking answer judgment | the judgment "judge-sally-not-sure-of-albuterol" |

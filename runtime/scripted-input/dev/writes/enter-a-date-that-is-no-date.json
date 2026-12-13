@@ -1,0 +1,12 @@
+{
+  "id": "urn:uuid:fca3210c-7676-4ce9-ad36-211672840259",
+  "records": [
+    {
+      "kind": "condition",
+      "fields": {
+        "conditionName": "Asthma",
+        "onsetDate": "spring 2019"
+      }
+    }
+  ]
+}

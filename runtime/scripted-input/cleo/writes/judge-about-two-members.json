@@ -1,0 +1,9 @@
+{
+  "id": "urn:uuid:e4b8d2a6-9f13-4c75-a6e1-0d7c3b9f5a28",
+  "verdict": "about",
+  "subject": "person:e3b7a9c24d16",
+  "members": [
+    "patient-profile:428ff61055f5",
+    "allergy@r:91fc8ed70ead"
+  ]
+}

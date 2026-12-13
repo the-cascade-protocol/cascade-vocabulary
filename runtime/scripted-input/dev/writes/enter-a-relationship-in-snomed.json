@@ -1,0 +1,15 @@
+{
+  "id": "urn:uuid:6dc8270d-abf3-4720-b180-2fc139a22156",
+  "records": [
+    {
+      "kind": "related-person",
+      "fields": {
+        "name": "Anita",
+        "relationshipToSubject": {
+          "system": "http://snomed.info/sct",
+          "code": "72705000"
+        }
+      }
+    }
+  ]
+}

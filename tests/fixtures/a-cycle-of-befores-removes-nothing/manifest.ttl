@@ -9,6 +9,7 @@
   mf:entries (
     <#the-current-revision>
     <#the-record>
+    <#review>
   ) .
 
 <#the-current-revision> a mf:QueryEvaluationTest ;
@@ -24,3 +25,10 @@
   mf:action [ qt:query <../../../queries/reads/record.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-record.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists each of the two Befores with the record, since the other orders its revisions the other way (C4); the clocks' pick needs no review, the source's change time having decided it." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

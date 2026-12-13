@@ -1,0 +1,8 @@
+{
+  "id": "urn:uuid:4286e8ef-6564-4976-b40f-0eeb774f7f80",
+  "text": "Refill before the trip.",
+  "about": [
+    "condition@r:58858af9286c"
+  ],
+  "purpose": "reminder"
+}
