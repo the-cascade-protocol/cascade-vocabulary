@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/audit.schema.json",
+  "title": "audit",
+  "description": "pod.store.audit(options): each write made on a session, newest first, `limit` at a time, from its audit record (runtime/audit.feature, U1), read as queries/reads/audit.rq reads them. The person and the app are as the app declared them: nothing in it is authenticated. The request is $defs/request, the answer $defs/answer. A call has no short reference.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "limit": { "$ref": "reads.schema.json#/$defs/limit" },
+        "cursor": { "$ref": "reads.schema.json#/$defs/cursor" },
+        "callId": {
+          "description": "Only the records of the call that carried this id. The JavaScript call takes it; the HTTP route does not.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "next": {
+          "$ref": "reads.schema.json#/$defs/cursor",
+          "description": "The cursor of the page after; left out on the last."
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false,
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/audit.rq",
+          "columns": {
+            "audit": "items[].id",
+            "recorded": "items[].recorded",
+            "action": "items[].action",
+            "outcome": "items[].outcome",
+            "refusedBecause": "items[].refusedBecause",
+            "requestedBy": "items[].requestedBy.id",
+            "requestedByName": "items[].requestedBy.name",
+            "app": "items[].app",
+            "observer": "items[].observer",
+            "entity": "items[].entities[]",
+            "callId": "items[].callId",
+            "requestBodyDigest": "items[].requestBodyDigest"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": ["next"]
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/fullName" },
+        "recorded": {
+          "description": "When the runtime recorded the call, by its own clock, as the record states it.",
+          "type": "string"
+        },
+        "action": { "enum": ["enter", "judge", "annotate", "retract"] },
+        "outcome": { "enum": ["succeeded", "refused"] },
+        "refusedBecause": {
+          "description": "Why the call was refused; null for one that succeeded.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "requestedBy": {
+          "description": "The person the call was made for; null for a call made for no one.",
+          "anyOf": [
+            { "$ref": "reads.schema.json#/$defs/agent" },
+            { "type": "null" }
+          ]
+        },
+        "app": { "description": "The app that made the call, by its package URL.", "type": "string" },
+        "observer": { "description": "The runtime that recorded it.", "type": "string" },
+        "entities": {
+          "description": "What it wrote, each once; none for a refused call.",
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        },
+        "callId": {
+          "description": "The id the call carried, if it carried one.",
+          "$ref": "reads.schema.json#/$defs/fullNameOrNull"
+        },
+        "requestBodyDigest": { "type": "string" }
+      },
+      "required": ["id", "recorded", "action", "outcome", "refusedBecause", "requestedBy", "app", "observer", "entities", "callId", "requestBodyDigest"],
+      "additionalProperties": false
+    }
+  }
+}

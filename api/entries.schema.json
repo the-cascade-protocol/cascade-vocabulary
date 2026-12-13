@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/entries.schema.json",
+  "title": "entries",
+  "description": "pod.store.entries(options): one page of the pod's entries, each by its reference and name, the default fields of its kind and any field the request asks for, read as queries/reads/entries.rq reads them. The request is $defs/request, the answer $defs/answer; a row is one arm of $defs/row, one per kind of record that has entries.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "kind": {
+      "description": "The word a call names a kind of record by, as the reference of a record of the kind does.",
+      "enum": ["allergy", "condition", "immunization", "procedure", "medication", "lab-result", "observation", "variant", "variant-interpretation", "report", "note", "dispense"]
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/kind",
+          "description": "Only entries of this kind; every clinical kind when left out."
+        },
+        "status": {
+          "description": "Only entries with this status, any case; `all` or left out for every entry.",
+          "type": "string"
+        },
+        "q": {
+          "description": "Only entries whose name contains this, any case and any script.",
+          "type": "string"
+        },
+        "sort": {
+          "description": "By name when left out.",
+          "enum": ["name", "date"]
+        },
+        "order": {
+          "description": "Ascending when left out.",
+          "enum": ["asc", "desc"]
+        },
+        "limit": { "$ref": "reads.schema.json#/$defs/limit" },
+        "cursor": { "$ref": "reads.schema.json#/$defs/cursor" },
+        "fields": {
+          "description": "More fields on each row, each a short word the answer's row names or the name of a term the entry's current version states (`onsetDate`): a word the row has no value for is left out of it, and one of a term no version of the entry states is too.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "next": {
+          "$ref": "reads.schema.json#/$defs/cursor",
+          "description": "The cursor of the page after; left out on the last."
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false,
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/entries.rq",
+          "columns": {
+            "entry": "items[].id",
+            "lead": null,
+            "name": "items[].name",
+            "status": "items[].status",
+            "criticality": "items[].criticality",
+            "date": "items[].date"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": ["items[].ref", "items[].kind", "items[].abatement", "items[].sources", "items[].codes[]", "items[].value", "items[].unit", "items[].flag", "next"]
+    },
+    "row": {
+      "description": "One entry. Its kind's default fields (x-cascade-default-fields of the arm of its kind) are there when the entry has a value for them, then each field the request asked for under the word it was asked by. An entry whose reference two entries share has no `ref`. A kind's fields are optional, so an arm is not a check that an entry holds them: the arm's `ref` pattern is all that tells the arms apart.",
+      "anyOf": [
+        { "$ref": "#/$defs/allergy" },
+        { "$ref": "#/$defs/condition" },
+        { "$ref": "#/$defs/immunization" },
+        { "$ref": "#/$defs/procedure" },
+        { "$ref": "#/$defs/medication" },
+        { "$ref": "#/$defs/lab-result" },
+        { "$ref": "#/$defs/observation" },
+        { "$ref": "#/$defs/variant" },
+        { "$ref": "#/$defs/variant-interpretation" },
+        { "$ref": "#/$defs/report" },
+        { "$ref": "#/$defs/note" },
+        { "$ref": "#/$defs/dispense" }
+      ]
+    },
+    "summary": {
+      "description": "What every kind's row can hold. A field is left out of a row that has no value for it. A key of no word here is the name of a term the request asked for: its value, or its values when the version states more than one.",
+      "type": "object",
+      "properties": {
+        "ref": { "$ref": "common.schema.json#/$defs/entryReference" },
+        "name": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "id": {
+          "description": "The entry's full name; a field to ask for.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        },
+        "kind": { "$ref": "#/$defs/kind" },
+        "status": { "type": "string" },
+        "criticality": { "type": "string" },
+        "date": { "type": "string" },
+        "abatement": { "description": "A condition's abatement date.", "type": "string" },
+        "sources": {
+          "description": "How many records, one per source's copy, the entry joins.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "codes": {
+          "description": "The codes its members' current versions state, the lead's first, each once; a variant's literal codes are the IRIs a table finds them by.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "value": { "description": "A result's value, as the lab results view gives it.", "type": "string" },
+        "unit": { "description": "A result's unit.", "type": "string" },
+        "flag": {
+          "description": "A result's interpretation code, or its codes when it states more than one.",
+          "anyOf": [
+            { "type": "string" },
+            { "type": "array", "minItems": 2, "items": { "type": "string" } }
+          ]
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": {
+        "anyOf": [
+          { "type": "string" },
+          { "type": "number" },
+          { "type": "array", "minItems": 2, "items": { "type": "string" } }
+        ]
+      }
+    },
+    "allergy": {
+      "description": "An allergy or intolerance's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:AllergyOrIntolerance",
+      "x-cascade-default-fields": ["status", "criticality"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^allergy@e:[0-9a-f]{12}$" },
+        "status": { "type": "string" },
+        "criticality": { "type": "string" }
+      }
+    },
+    "condition": {
+      "description": "A problem or diagnosis's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:ProblemOrDiagnosis",
+      "x-cascade-default-fields": ["status"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^condition@e:[0-9a-f]{12}$" },
+        "status": { "type": "string" }
+      }
+    },
+    "immunization": {
+      "description": "A vaccination's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:Vaccination",
+      "x-cascade-default-fields": ["date"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^immunization@e:[0-9a-f]{12}$" },
+        "date": { "type": "string" }
+      }
+    },
+    "procedure": {
+      "description": "A medical procedure's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:MedicalProcedure",
+      "x-cascade-default-fields": ["date"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^procedure@e:[0-9a-f]{12}$" },
+        "date": { "type": "string" }
+      }
+    },
+    "medication": {
+      "description": "A prescribed or reported medication's row: its status is the word its lifecycle class gives.",
+      "type": "object",
+      "x-cascade-class": "cascade:PrescribedOrReportedMedication",
+      "x-cascade-default-fields": ["status"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^medication@e:[0-9a-f]{12}$" },
+        "status": { "type": "string" }
+      }
+    },
+    "lab-result": {
+      "description": "A laboratory test result's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:LaboratoryTestResult",
+      "x-cascade-default-fields": ["date"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^lab-result@e:[0-9a-f]{12}$" },
+        "date": { "type": "string" }
+      }
+    },
+    "observation": {
+      "description": "An observation's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:Observation",
+      "x-cascade-default-fields": ["date"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^observation@e:[0-9a-f]{12}$" },
+        "date": { "type": "string" }
+      }
+    },
+    "variant": {
+      "description": "A genetic variant finding's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:GeneticVariantFinding",
+      "x-cascade-default-fields": ["codes"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^variant@e:[0-9a-f]{12}$" },
+        "codes": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "variant-interpretation": {
+      "description": "A variant interpretation's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:VariantInterpretation",
+      "x-cascade-default-fields": ["date"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^variant-interpretation@e:[0-9a-f]{12}$" },
+        "date": { "type": "string" }
+      }
+    },
+    "report": {
+      "description": "A diagnostic report's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:DiagnosticReport",
+      "x-cascade-default-fields": ["date"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^report@e:[0-9a-f]{12}$" },
+        "date": { "type": "string" }
+      }
+    },
+    "note": {
+      "description": "A clinical note or document's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:ClinicalNoteOrDocument",
+      "x-cascade-default-fields": ["date"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^note@e:[0-9a-f]{12}$" },
+        "date": { "type": "string" }
+      }
+    },
+    "dispense": {
+      "description": "A medication dispense's row.",
+      "type": "object",
+      "x-cascade-class": "cascade:MedicationDispense",
+      "x-cascade-default-fields": ["status", "date"],
+      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^dispense@e:[0-9a-f]{12}$" },
+        "status": { "type": "string" },
+        "date": { "type": "string" }
+      }
+    }
+  }
+}
