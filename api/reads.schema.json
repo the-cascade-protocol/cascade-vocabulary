@@ -68,7 +68,18 @@
         "verdict": { "$ref": "#/$defs/fullNameOrNull" },
         "by": { "$ref": "#/$defs/fullNameOrNull" },
         "at": { "$ref": "#/$defs/textOrNull" },
-        "stands": { "type": "boolean" }
+        "stands": { "type": "boolean" },
+        "from": {
+          "description": "The member the judgment is from, its full name, for a judgment that has one (a link says which record or note is given for, or is about, the others); left out for a judgment that has none.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        },
+        "fromRef": {
+          "description": "The from member's reference, where the pod gives it one.",
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/recordReference" },
+            { "$ref": "common.schema.json#/$defs/annotationReference" }
+          ]
+        }
       },
       "required": ["id", "verdict", "by", "at", "stands"],
       "additionalProperties": false

@@ -211,7 +211,7 @@ Feature: The calls that write
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
     one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
-    notSureIfTaking. about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is from, are D4c's. Any other, as acknowledged,
+    notSureIfTaking. about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. Any other, as acknowledged,
     or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
     takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
     only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
@@ -408,7 +408,7 @@ Feature: The calls that write
     The body is { id, verdict, from, to, saidBy }, verdict givenForLink or isAboutLink. from is one record, named by
     its @r reference or full name; an IsAboutLink's from may also be a note, named by its annotation: reference or full
     name. to is one or more records, named the same way, none of them the from. A version, an entry, a patient profile,
-    a revision or any other thing is refused, in either, and so is a note among the to, and a note as a GivenForLink's from.
+    a revision or any other thing is refused, in either verdict. A note among the to is refused in either, and a note as the from is refused for a GivenForLink only: an IsAboutLink takes it.
 
     The pod then holds the judgment as D4 says, of that verdict: its from is its cascade:fromMember and one of its
     members, and each of its to is a member and nothing more. It stands beside the records it names and changes none of

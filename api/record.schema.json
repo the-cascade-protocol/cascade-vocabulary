@@ -42,7 +42,8 @@
         "ref", "kind", "sourceRecordId", "heads[]", "current.revisionRef", "current.version", "current.versionRef", "entry", "entryRef",
         "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf",
         "revisions[].documentRefs[]", "revisions[].acts[]", "revisions[].follows[]",
-        "judgments[].id", "judgments[].ref", "judgments[].verdict", "judgments[].by", "judgments[].at", "judgments[].stands"
+        "judgments[].id", "judgments[].ref", "judgments[].verdict", "judgments[].by", "judgments[].at", "judgments[].stands",
+        "judgments[].from", "judgments[].fromRef"
       ]
     },
     "read": {
