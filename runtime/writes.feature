@@ -285,8 +285,8 @@ Feature: The calls that write
     profile, named by its patient-profile: reference or full name: a record, or a second member, is refused.
 
     The pod then holds the judgment as D4 says, of that verdict, its cascade:subject the subject and its one member the
-    profile. An About also holds cascade:basis cascade:OwnerStatement, the person's own statement, as an import's claim
-    of a profile holds it; a NotAbout holds no basis. What each does to the records naming the profile is M2 and M2a's:
+    profile. An About also holds cascade:basis cascade:OwnerStatement, the person's own statement; a NotAbout holds
+    no basis. What each does to the records naming the profile is M2 and M2a's:
     an About makes them the subject's, and a NotAbout leaves them out. It answers { "judgment": "judgment:<id>" }.
 
     The review (api/review.schema.json) lists a profile no About or NotAbout answers as an item of kind
@@ -332,6 +332,12 @@ Feature: The calls that write
       And these records are in no entry, for these reasons:
         | record                             | reason                                      | because                                         |
         | allergy RxNorm 8591 "Latex gloves" | its patient profile has a counting NotAbout | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> |
+
+    Example: the review item of her brother, a related person his allergy names as its patient, carries no answers
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "family" on 2026-03-04 at 08:30
+      And Cleo enters "theos-allergy" on 2026-03-04 at 08:40
+      Then the review's profile-unanswered item of "Theo" carries no answers
 
     Scenario Outline: an About <why> is refused, and writes nothing
       Given a new pod for Cleo on 2026-03-01 at 09:00
