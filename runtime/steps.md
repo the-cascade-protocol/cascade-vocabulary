@@ -162,7 +162,8 @@ table's cell `the judgment {name}`. A note or question a person files is `the no
 judgment is named `the matcher's <justification> of <records>`, the justification in words, as `same code and date`. A
 reference series is named by its `rdfs:label` in `references/` or any of the person's `tables/` folders, one series per label, and a version `<label> version <version>`, as `RxNorm product ingredients version 2`. A version of
 a record is `version N of <record>`, where the record's versions are numbered from 1 in the order its revisions first
-name them, and a document `the document of <record>`, the one its first revision is derived from, or `the document "<path>"`, the file at that path under the person's `downloads/`, named by N5. An entry is
+name them, a revision of it `revision N of <record>`, numbered from 1 in the order the pod wrote them (`prov:generatedAtTime`,
+then name), the patient profile its versions name `the patient profile of <record>` (exactly one, never the subject), and a document `the document of <record>`, the one its first revision is derived from, or `the document "<path>"`, the file at that path under the person's `downloads/`, named by N5. An entry is
 `the entry of <record>`: the entry that holds the record under the lens read at (`cascade:inEntry`).
 Exactly one entry must hold it, or the example is in error.
 
@@ -507,9 +508,20 @@ position, which reaches the pod only through the name.
 
 Each thing, in words, has exactly that short reference, written as R1 of [`short-references.feature`](short-references.feature)
 writes one: the kind (`cascade:refKind` of its class, or `doc` for a document), the marker its kind takes (`r` for a
-record, `v` for a version, `e` for an entry) and the id R3 works out of its name. `name` (optional) is its IRI, as
+record, `v` for a version, `e` for an entry; a patient profile and a revision take none) and the id R3 works out of its name. `name` (optional) is its IRI, as
 `these are named:` reads one; it is checked first, so a name the pod does not hold and a reference the name does not
 give fail apart. A cell of `reference` left empty means the thing has none.
+
+### `these are referred to by the id of their names:`
+
+| thing | kind |
+|---|---|
+
+Each thing, in words, has the short reference of the kind named and the id R3 works out of its name, and a kind that
+takes a marker is not named here. It is for a thing whose name depends on the run, which an example never writes out,
+as a revision's (N4). For a revision the example shows only the kind and that the id follows the name: the id comes from
+the runtime's own R3, so the example proves it consistent, not right. The id rule itself is checked by the vectors,
+[`tests/vectors/references/vectors.json`](../tests/vectors/references/vectors.json), which hold a revision's name and id.
 
 ### `that step's import is named by a new random UUID`
 

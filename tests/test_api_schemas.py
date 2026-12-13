@@ -105,7 +105,7 @@ RULE_REFUSED = {
     "a Same of one member twice": ("judge", {**JUDGE, "members": [JUDGE["members"][0]] * 2}),
 }
 BROKEN_REFERENCES = ["person:Sally", "condition:58858af9286c", "judgment:xyz", "annotation:A09473D7C660",
-                     "medication@r:xyz", "allergy@v:", "doc:25a4876c740b0"]
+                     "medication@r:xyz", "allergy@v:", "doc:25a4876c740b0", "patient-profile:xyz", "revision@v:25a4876c740b"]
 
 
 VECTORS = json.loads((ROOT / "tests" / "vectors" / "references" / "vectors.json").read_text(encoding="utf-8"))
@@ -114,7 +114,8 @@ MARKED_FORMS = {"r": "recordReference", "v": "versionReference", "e": "entryRefe
 
 def form_of(vector):
     """The `$defs` of `api/common.schema.json` a valid reference's kind and marker name."""
-    return MARKED_FORMS.get(vector.get("marker"), f"{vector['kind']}Reference")
+    words = vector["kind"].split("-")
+    return MARKED_FORMS.get(vector.get("marker"), "".join([words[0], *(word.capitalize() for word in words[1:])]) + "Reference")
 
 
 BROKEN = {

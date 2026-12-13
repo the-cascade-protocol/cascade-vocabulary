@@ -85,6 +85,16 @@
       "type": "string",
       "pattern": "^doc:[0-9a-f]{12}$"
     },
+    "patientProfileReference": {
+      "description": "A source's description of the person, which About and NotAbout take as their member.",
+      "type": "string",
+      "pattern": "^patient-profile:[0-9a-f]{12}$"
+    },
+    "revisionReference": {
+      "description": "A revision: an arrival of a record, which Before takes.",
+      "type": "string",
+      "pattern": "^revision:[0-9a-f]{12}$"
+    },
     "reference": {
       "description": "A short reference of any kind.",
       "anyOf": [
@@ -94,7 +104,9 @@
         { "$ref": "#/$defs/personReference" },
         { "$ref": "#/$defs/judgmentReference" },
         { "$ref": "#/$defs/annotationReference" },
-        { "$ref": "#/$defs/docReference" }
+        { "$ref": "#/$defs/docReference" },
+        { "$ref": "#/$defs/patientProfileReference" },
+        { "$ref": "#/$defs/revisionReference" }
       ]
     },
     "fullName": {
@@ -106,7 +118,7 @@
           { "$ref": "#/$defs/reference" },
           {
             "description": "A kind word as its scheme, however the rest is written: a short reference badly made, not a full name.",
-            "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)(@[rve])?:|^(doc|judgment|annotation|person):"
+            "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)(@[rve])?:|^(doc|judgment|annotation|person|patient-profile|revision):"
           }
         ]
       }
