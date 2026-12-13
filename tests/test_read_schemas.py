@@ -62,7 +62,9 @@ VALID = {
                       {**RECORD, "ref": "medication@r:25a4876c740b", "entryRef": "medication@e:25a4876c740b", "entry": ID,
                        "current": None, "revisions": [REVISION, {**REVISION, "version": None}]},
                       {**RECORD, "current": {**RECORD["current"], "revisionRef": "revision:25a4876c740b"},
-                       "revisions": [{**REVISION, "ref": "revision:25a4876c740b"}]}],
+                       "revisions": [{**REVISION, "ref": "revision:25a4876c740b"}]},
+                      {**RECORD, "ref": "patient-profile:25a4876c740b", "kind": "patient-profile"},
+                      {**RECORD, "ref": "person:7c2d9e415a8b", "kind": "related-person"}],
     "counts request": [{}],
     "counts answer": [[], [{"kind": "medication", "records": 3, "current": 2, "entries": 0}]],
     "review request": [{}],
@@ -106,7 +108,9 @@ VALID = {
                            "records": [{"record": ID, "ref": "medication@r:25a4876c740b", "kind": "medication",
                                         "revision": OTHER, "revisionRef": "revision:9a53f8337314", "arrived": "changed"},
                                        {"record": OTHER, "ref": "patient-profile:25a4876c740b", "kind": "patient-profile",
-                                        "revision": ID, "revisionRef": "revision:3a850ad07e16", "arrived": "added"}],
+                                        "revision": ID, "revisionRef": "revision:3a850ad07e16", "arrived": "added"},
+                                       {"record": ID, "ref": "person:7c2d9e415a8b", "kind": "related-person",
+                                        "revision": OTHER, "revisionRef": "revision:9a53f8337314", "arrived": "added"}],
                            "notCarried": [{"document": DOCUMENT, "place": "Patient.x", "count": 3, "first": None}]}],
     "refOf request": [{"iri": "urn:x:none"}],
     "refOf answer": [None, "medication@r:25a4876c740b", "doc:2bde9d43b34c"],
@@ -145,6 +149,9 @@ BROKEN = {
     "a record whose reference is a version's": ("record", "answer", {**RECORD, "ref": "medication@v:25a4876c740b"}),
     "a record's current revision named by a version's reference": (
         "record", "answer", {**RECORD, "current": {**RECORD["current"], "revisionRef": "medication@v:25a4876c740b"}}),
+    "an import's record named by a revision's reference": (
+        "importRead", "answer", {**IMPORT_ROW, "findings": [], "notCarried": [], "records": [
+            {"record": ID, "ref": "revision:25a4876c740b", "kind": "medication", "revision": OTHER, "arrived": "added"}]}),
     "a subject's profile named by a record's reference": (
         "subjects", "answer", [{"id": ID, "name": None, "profiles": [
             {"id": OTHER, "ref": "medication@r:25a4876c740b", "counted": True, "judgments": []}]}]),

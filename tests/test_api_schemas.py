@@ -136,6 +136,10 @@ BROKEN = {
     "a drafting model whose iri is no iri": ("annotate", "request", {**ANNOTATE, "draftedByModel": {**MODEL, "iri": "a model"}}),
     "a drafting model whose iri is a short reference": ("judge", "request", {**JUDGE, "draftedByModel": {
         **MODEL, "iri": "person:abcdefabcdef"}}),
+    "a drafting model whose iri is a marked short reference": ("judge", "request", {**JUDGE, "draftedByModel": {
+        **MODEL, "iri": "allergy@r:abcdefabcdef"}}),
+    "a drafting model whose iri is a revision's reference": ("judge", "request", {**JUDGE, "draftedByModel": {
+        **MODEL, "iri": "revision:abcdefabcdef"}}),
     "a drafting model whose label is spaces": ("enter", "request", {**ENTER, "draftedByModel": {**MODEL, "label": " \t "}}),
     "an answer neither written nor refused": ("judge", "answer", {"written": False}),
     "an answer both refused and invalid": ("judge", "answer", {"written": False, "refused": "no", "invalid": ["a"]}),
@@ -385,6 +389,21 @@ class TestApiSchemas:
             marked, unmarked = "|".join(kinds["marked"]), "|".join(kinds["unmarked"])
             assert listed_words == {"recordReference": [marked], "versionReference": [marked], "entryReference": [marked],
                                     "fullName": [marked, unmarked]}
+
+        def test_holds_a_models_iri_off_exactly_the_kinds_its_defs_name(self):
+            """holds a model's iri off exactly the kinds its `$defs` name
+
+            The lookahead of `model`'s `iri` lists the marked kind words and the unmarked ones: the words of
+            `recordReference` and the kinds the `*Reference` definitions of no marker are named for, no more and no fewer.
+            """
+            common = documents()["common.schema.json"]["$defs"]
+            marked, unmarked = re.search(r"\^\(\?!\(\?:([^)]*)\)@\[rve\]:\[0-9a-f\]\{12\}\$\|\(\?:([^)]*)\):",
+                                         common["model"]["properties"]["iri"]["pattern"]).groups()
+            kebab = lambda name: re.sub(r"(?<!^)([A-Z])", lambda each: "-" + each.group(1).lower(), name).lower()
+            defined = {kebab(name.removesuffix("Reference")) for name in common
+                       if name.endswith("Reference") and "pattern" in common[name] and "@" not in common[name]["pattern"]}
+            assert (marked.split("|"), sorted(unmarked.split("|"))) == (
+                re.findall(r"\^\(([^)]*)\)", common["recordReference"]["pattern"])[0].split("|"), sorted(defined))
 
         def test_names_no_invalid_text_a_reference(self):
             """names no invalid text a reference"""
