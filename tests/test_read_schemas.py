@@ -14,7 +14,8 @@ from ontologies import terms
 from pods import FIXTURES
 
 READS = ("entries", "entry", "record", "counts", "review", "leftOut", "imports", "activity", "audit", "people",
-         "subjects", "importRead", "refOf", "refResolve", "refFind", "refCheck")
+         "subjects", "importRead", "messages", "conversations", "madeFromMessages", "aiInvolvement", "refOf", "refResolve",
+         "refFind", "refCheck")
 SCALARS = {"string", "integer", "number", "boolean"}
 VECTORS = json.loads((ROOT / "tests" / "vectors" / "references" / "vectors.json").read_text(encoding="utf-8"))
 
@@ -49,6 +50,12 @@ REFERRED = {"iri": ID, "kind": "medication", "is": "version", "record": OTHER}
 PROFILE_REF = "patient-profile:25a4876c740b"
 ANSWERS = {"isMe": {"verdict": "about", "subject": "person:7c2d9e415a8b", "members": [PROFILE_REF]},
            "notMe": {"verdict": "notAbout", "subject": "person:7c2d9e415a8b", "members": [PROFILE_REF]}}
+MESSAGE = {"conversation": ID, "position": 1, "message": OTHER, "at": "2026-04-02T16:10:00Z", "saidBy": OTHER,
+           "saidByName": "the patient", "role": "https://ns.cascadeprotocol.org/cascade#RelatedPersonRole",
+           "byAIModel": False, "version": None, "kind": None, "words": "He was wheezing after practice.", "cited": []}
+MADE_FROM = {"thing": ID, "kind": "record", "message": OTHER, "conversation": ID, "position": 2, "words": "Yes, add it."}
+INVOLVEMENT = {"thing": ID, "kind": "message", "involvement": "https://ns.cascadeprotocol.org/cascade#AIGenerated",
+               "model": OTHER}
 UNANSWERED = {"kind": "profile-unanswered", "about": ID, "names": [], "answers": ANSWERS}
 VALID = {
     "entries request": [{}, ASKED],
@@ -120,6 +127,18 @@ VALID = {
                                        {"record": ID, "ref": "person:7c2d9e415a8b", "kind": "related-person",
                                         "revision": OTHER, "revisionRef": "revision:9a53f8337314", "arrived": "added"}],
                            "notCarried": [{"document": DOCUMENT, "place": "Patient.x", "count": 3, "first": None}]}],
+    "messages request": [{"conversation": ID}],
+    "messages answer": [[], [MESSAGE, {**MESSAGE, "saidByName": None, "role": None, "byAIModel": True, "version": "2026-11",
+                                       "kind": "https://ns.cascadeprotocol.org/cascade#QuestionAboutTheRecords",
+                                       "cited": [ID, OTHER]}]],
+    "conversations request": [{}],
+    "conversations answer": [[], [{"conversation": ID, "messages": 2, "firstAt": "2026-03-22T18:52:00Z",
+                                   "lastAt": "2026-03-22T18:53:00Z", "tookPart": [ID, OTHER]}]],
+    "madeFromMessages request": [{}, {"thing": ID}, {"thing": "medication@r:25a4876c740b"}, {"message": OTHER}],
+    "madeFromMessages answer": [[], [MADE_FROM, {**MADE_FROM, "kind": "judgment"}, {**MADE_FROM, "kind": "note"}]],
+    "aiInvolvement request": [{}, {"thing": ID}, {"thing": "judgment:a09473d7c660"}],
+    "aiInvolvement answer": [[], [INVOLVEMENT, {**INVOLVEMENT, "kind": "record",
+                                                "involvement": "https://ns.cascadeprotocol.org/cascade#AIAssisted"}]],
     "refOf request": [{"iri": "urn:x:none"}],
     "refOf answer": [None, "medication@r:25a4876c740b", "doc:2bde9d43b34c"],
     "refResolve request": [{"refs": "x"}, {"refs": []}, {"refs": ["a", "b"]}],
@@ -195,6 +214,18 @@ BROKEN = {
     "an import read of a key it does not take": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": [],
                                                                          "findings": [], "pod": "x"}),
     "an import read of no import": ("importRead", "request", {}),
+    "a messages request of no conversation": ("messages", "request", {}),
+    "a message at position zero": ("messages", "answer", [{**MESSAGE, "position": 0}]),
+    "a message whose citations are one name, not a list": ("messages", "answer", [{**MESSAGE, "cited": ID}]),
+    "a message with a reference of its own the query does not give": ("messages", "answer", [{**MESSAGE, "ref": "msg:25a4876c740b"}]),
+    "a message with no words": ("messages", "answer", [{k: v for k, v in MESSAGE.items() if k != "words"}]),
+    "a conversation no one took part in": ("conversations", "answer", [{
+        "conversation": ID, "messages": 1, "firstAt": "x", "lastAt": "x", "tookPart": []}]),
+    "a made-from request that names a thing and a message": ("madeFromMessages", "request", {"thing": ID, "message": OTHER}),
+    "a made-from row of a kind that is none": ("madeFromMessages", "answer", [{**MADE_FROM, "kind": "message"}]),
+    "an AI involvement in a way that is none": ("aiInvolvement", "answer", [{
+        **INVOLVEMENT, "involvement": "https://ns.cascadeprotocol.org/cascade#AIAuthored"}]),
+    "an AI involvement of a statement of a kind that is none": ("aiInvolvement", "answer", [{**INVOLVEMENT, "kind": "import"}]),
     "a reference of no kind": ("refOf", "answer", "thing:25a4876c740b"),
     "a resolved thing of no sort": ("refResolve", "answer", {**REFERRED, "is": "act"}),
     "a found reference with no place": ("refFind", "answer", [{"reference": "x"}]),
