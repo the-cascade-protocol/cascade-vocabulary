@@ -490,6 +490,12 @@ it, are `clock-behind` (A19), `source-went-back` (A18), `withdrawn-by-another` a
 `dates-cannot-tell` (M14), `criticality-disagrees` and `judged-different-still-joined` (C6), `befores-form-a-cycle`
 (C4), and `observed-later` and `no-basis` (C5, C7). The vocabulary's `queries/reads/review.rq` gives them all.
 
+### `the review's one profile-unanswered item answers with the bodies of {name} and {name}, each but for its id`
+
+The review lists exactly one item of kind `profile-unanswered`, and its `answers.isMe` is the body of the first
+`writes/<write>.json` the step names and its `answers.notMe` that of the second, each as that file says it apart from
+its `id`: the same `verdict`, `subject` and `members`, by their references (D4a). An item with no `answers` is not one.
+
 ### `{records} is/are in no entry`
 
 No entry holds the record, or any of the records.

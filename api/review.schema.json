@@ -47,7 +47,18 @@
           }
         }
       ],
-      "x-cascade-runtime-adds": ["[].aboutRef", "[].names[].ref", "[].names[].is", "[].records"]
+      "x-cascade-runtime-adds": [
+        "[].aboutRef",
+        "[].names[].ref",
+        "[].names[].is",
+        "[].records",
+        "[].answers.isMe.verdict",
+        "[].answers.isMe.subject",
+        "[].answers.isMe.members[]",
+        "[].answers.notMe.verdict",
+        "[].answers.notMe.subject",
+        "[].answers.notMe.members[]"
+      ]
     },
     "item": {
       "description": "One thing that waits on the person.",
@@ -93,9 +104,41 @@
         "release": {
           "description": "Of a `no-longer-joined` pair whose Same a release withdrew, the release: the rule list version that declared the Same's rule wrong (N15). Left out for a pair whose Same lapsed.",
           "$ref": "common.schema.json#/$defs/fullName"
+        },
+        "answers": {
+          "description": "Of a `profile-unanswered` item whose profile is a patient profile, the two ways to answer it: each a body of `judge`, ready but for its `id`, which the screen adds (a fresh lower-case urn:uuid:) before it sends one. `isMe` is the person's About, the profile is the pod's subject's; `notMe` their NotAbout, it is not. Left out where the item has no patient profile to answer for: a related person that a record names as its patient is listed as an unanswered profile, and `judge` refuses an About over a `person:` reference. Left out too where the pod has no one subject to say it for.",
+          "type": "object",
+          "properties": {
+            "isMe": { "$ref": "#/$defs/aboutBody" },
+            "notMe": { "$ref": "#/$defs/notAboutBody" }
+          },
+          "required": ["isMe", "notMe"],
+          "additionalProperties": false
         }
       },
       "required": ["kind", "about", "names"],
+      "additionalProperties": false
+    },
+    "aboutBody": {
+      "description": "The body of `judge` for an About, as its arm `about` in judge.schema.json says it, without the `id` the screen adds: its verdict, the pod's subject by their person: reference and the profile by its patient-profile: reference.",
+      "type": "object",
+      "properties": {
+        "verdict": { "$ref": "judge.schema.json#/$defs/about/properties/verdict" },
+        "subject": { "$ref": "judge.schema.json#/$defs/about/properties/subject" },
+        "members": { "$ref": "judge.schema.json#/$defs/about/properties/members" }
+      },
+      "required": ["verdict", "subject", "members"],
+      "additionalProperties": false
+    },
+    "notAboutBody": {
+      "description": "The body of `judge` for a NotAbout, as its arm `notAbout` in judge.schema.json says it, without the `id` the screen adds: its verdict, the pod's subject by their person: reference and the profile by its patient-profile: reference.",
+      "type": "object",
+      "properties": {
+        "verdict": { "$ref": "judge.schema.json#/$defs/notAbout/properties/verdict" },
+        "subject": { "$ref": "judge.schema.json#/$defs/notAbout/properties/subject" },
+        "members": { "$ref": "judge.schema.json#/$defs/notAbout/properties/members" }
+      },
+      "required": ["verdict", "subject", "members"],
       "additionalProperties": false
     }
   }

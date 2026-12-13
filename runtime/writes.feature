@@ -289,6 +289,18 @@ Feature: The calls that write
     of a profile holds it; a NotAbout holds no basis. What each does to the records naming the profile is M2 and M2a's:
     an About makes them the subject's, and a NotAbout leaves them out. It answers { "judgment": "judgment:<id>" }.
 
+    The review (api/review.schema.json) lists a profile no About or NotAbout answers as an item of kind
+    profile-unanswered, and carries on it the two bodies that answer it, answers.isMe and answers.notMe: the body of
+    this rule's About and of its NotAbout, over the pod's subject and that profile, by their references, with no id. A
+    screen adds a fresh id to one and sends it, so the review page and a bring-in's claim are the same write. An item
+    has no answers where there is no patient profile to answer for: a related person a record names as its patient is
+    listed as an unanswered profile, and a body of this rule over a person: reference is refused.
+
+    Example: the review item of the profile her Latex gloves allergy names carries her About and her NotAbout, each of which she sends with an id
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      Then the review's one profile-unanswered item answers with the bodies of "judge-about-the-latex-gloves-profile" and "judge-not-about-the-latex-gloves-profile", each but for its id
+
     Example: Cleo's About over the profile her Latex gloves allergy names is her own statement, and makes the allergy hers
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo enters "second-entry" on 2026-03-04 at 08:00
