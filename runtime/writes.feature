@@ -211,7 +211,7 @@ Feature: The calls that write
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
     one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
-    notSureIfTaking. about and notAbout, whose member is a patient profile, are D4a's, and before, whose members are revisions, is D4b's. Any other, as acknowledged,
+    notSureIfTaking. about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is from, are D4c's. Any other, as acknowledged,
     or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
     takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
     only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
@@ -403,6 +403,79 @@ Feature: The calls that write
         | that names no later           | judge-before-with-no-later          | true    |         |
         | of one revision as both       | judge-before-one-revision-as-both   | true    |         |
         | whose earlier is a record     | judge-before-a-record-as-earlier    | true    |         |
+
+  Rule: D4c. judge files a person's GivenForLink or IsAboutLink from one record or note to the records it is for or about, and answers it
+    The body is { id, verdict, from, to, saidBy }, verdict givenForLink or isAboutLink. from is one record, named by its
+    @r reference or full name; an IsAboutLink's from may also be a note, named by its annotation: reference or full name.
+    to is one or more records, named the same way, none of them the from. A version, an entry, a patient profile, a
+    revision or any other thing is refused, in either, and so is a note among the to, and a note as a GivenForLink's from.
+
+    The pod then holds the judgment as D4 says, of that verdict: its from is its cascade:fromMember and one of its
+    members, and each of its to is a member and nothing more. It stands beside the records it names and changes none of
+    them. It answers { "judgment": "judgment:<id>" }. A note's about (D5) and an IsAboutLink from that note mean the same
+    to a reader: the note is about those records.
+
+    Background:
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben enters "inhalers" on 2026-02-01 at 08:40
+      And Ben writes "annotate-asthma-comment" on 2026-02-03 at 09:00
+
+    Example: a GivenForLink is filed
+      When Ben writes "judge-given-for-ventolin-for-asthma" on 2026-02-04 at 09:00
+      Then it answers:
+        | judgment                                           |
+        | the judgment "judge-given-for-ventolin-for-asthma" |
+
+    Example: a GivenForLink from Ventolin to Asthma has the medicine as its from member and the condition as a member that is not
+      When Ben writes "judge-given-for-ventolin-for-asthma" on 2026-02-04 at 09:00
+      And the query is:
+        """
+        SELECT ?verdict ?from ?to WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:judge-given-for-ventolin-for-asthma> prov:generated ?file }
+          GRAPH ?file {
+            ?judgment cascade:verdict ?verdict ; cascade:fromMember ?from ; prov:hadMember ?from , ?to .
+            FILTER (?to != ?from)
+          }
+        }
+        """
+      Then it answers:
+        | verdict              | from                  | to                 |
+        | cascade:GivenForLink | medication "Ventolin" | condition "Asthma" |
+
+    Example: an IsAboutLink from Ben's comment is from the note, and each of its to, a medicine and a condition, is a member that is not
+      When Ben writes "judge-is-about-the-asthma-comment-for-ventolin-and-asthma" on 2026-02-04 at 09:00
+      And the query is:
+        """
+        SELECT ?verdict ?from ?to WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:judge-is-about-the-asthma-comment-for-ventolin-and-asthma> prov:generated ?file }
+          GRAPH ?file {
+            ?judgment cascade:verdict ?verdict ; cascade:fromMember ?from ; prov:hadMember ?from , ?to .
+            FILTER (?to != ?from)
+          }
+        }
+        """
+      Then it answers:
+        | verdict             | from                               | to                    |
+        | cascade:IsAboutLink | the note "annotate-asthma-comment" | medication "Ventolin" |
+        | cascade:IsAboutLink | the note "annotate-asthma-comment" | condition "Asthma"    |
+
+    Scenario Outline: a link <why> is refused, and writes nothing
+      When Ben writes "<body>" on 2026-02-04 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused   | invalid   |
+        | false   | <refused> | <invalid> |
+
+      Examples:
+        | why                                   | body                                | refused | invalid |
+        | that names no from                    | judge-given-for-with-no-from        | true    |         |
+        | that names no to                      | judge-given-for-with-no-to          | true    |         |
+        | to nothing                            | judge-given-for-to-nothing          | true    |         |
+        | from one of the records it is to      | judge-given-for-from-one-of-its-to  | true    |         |
+        | that is a GivenForLink from a note    | judge-given-for-from-a-note         | true    |         |
+        | that is an IsAboutLink to a note      | judge-is-about-to-a-note            | true    |         |
 
   Rule: D5. annotate files a person's note or question about records, and answers it
     The body is { id, text, about, purpose, saidBy }. text is the note, at least one character. about is at least one
