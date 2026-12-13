@@ -172,9 +172,9 @@ Feature: The calls that write
       When the query is:
         """
         SELECT ?person ?name ?relationship ?since ?patient WHERE {
-          GRAPH <urn:cascade:steps> { <urn:cascade:step:enter-a-parent> prov:generated ?versionFile }
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:enter-a-parent> prov:generated ?recordFile , ?versionFile }
+          GRAPH ?recordFile { ?person a cascade:RelatedPerson }
           GRAPH ?versionFile {
-            ?person a cascade:RelatedPerson .
             ?version prov:specializationOf ?person ; foaf:name ?name ;
               cascade:relationshipToSubject ?relationship ; cascade:relationshipToSubjectSince ?since .
             OPTIONAL { ?version cascade:patient ?patient }
