@@ -69,7 +69,7 @@
       "x-cascade-runtime-adds": ["items[].ref", "items[].kind", "items[].abatement", "items[].sources", "items[].codes[]", "items[].value", "items[].unit", "items[].flag", "next"]
     },
     "row": {
-      "description": "One entry. Its kind's default fields (x-cascade-default-fields of the arm of its kind) are there when the entry has a value for them, then each field the request asked for under the word it was asked by. An entry whose reference two entries share has no `ref`.",
+      "description": "One entry. Its kind's default fields (x-cascade-default-fields of the arm of its kind) are there when the entry has a value for them, then each field the request asked for under the word it was asked by. An entry whose reference two entries share has no `ref`. A kind's fields are optional, so an arm is not a check that an entry holds them: the arm's `ref` pattern is all that tells the arms apart.",
       "anyOf": [
         { "$ref": "#/$defs/allergy" },
         { "$ref": "#/$defs/condition" },

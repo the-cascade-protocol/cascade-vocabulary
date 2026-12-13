@@ -227,9 +227,16 @@ def relative(path):
 
 
 QUERY_FILES = sorted(relative(path) for path in (QUERIES / "reads").glob("*.rq"))
+def limits_a_column(query):
+    """Whether a call that reads `query` limits the key of some column to words (`enum`)."""
+    return any(path is not None and any("enum" in part for part, _ in leaves_of(call).get(path, []))
+               for call in reads_of() if query in mapped(call) for path in mapped(call)[query].values())
+
+
 FIXTURE_RESULTS = [(fixture.name, relative(entry.query), entry.result)
                    for fixture in FIXTURES for entry in manifest_entries(fixture.manifest)
-                   if entry.query is not None and relative(entry.query) in QUERY_FILES]
+                   if entry.query is not None and relative(entry.query) in QUERY_FILES
+                   and limits_a_column(relative(entry.query))]
 
 
 class TestReadSchemas:
@@ -288,6 +295,11 @@ class TestReadSchemas:
 
             Each key of the answer that holds no keys of its own is filled by a column of one of the call's queries or
             is listed as one the runtime adds, and no key is both. A column that is left out fills none.
+
+            It compares sets of paths, so it does not see two columns' paths swapped, nor a key's type, nullability
+            or `required` (the samples `VALID` and `BROKEN` are the check of those), and it checks the runtime-added
+            keys only against the leaves of the schema, not against what the runtime produces: the runtime's own check
+            of its answers against these schemas (step S0c) is the check of the types and of the keys it adds.
             """
             filled = {path for columns in mapped(call).values() for path in columns.values() if path is not None}
             adds = set(reads_of()[call][1])
@@ -307,7 +319,10 @@ class TestReadSchemas:
             """states a saved answer in the terms of the schema
 
             A fixture's saved answer to the query has the query's columns, and each value of a column whose key the
-            schema limits to some words is one of them.
+            schema limits to some words is one of them. It can fail only on that: a query's columns are also checked
+            against the schema by the test above, so the cases are those of a query that has such a column (today
+            `kind` of `review.rq` and of `activity.rq`); a column whose key has no enum, and a value that is
+            a wrong word of a kind the schema does not limit, it does not see.
             """
             names, rows = listed(result)
             assert sorted(names) == sorted(selected(query))

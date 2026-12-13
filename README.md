@@ -13,7 +13,10 @@ listed. The package a runtime loads:
   C-CDA, into a pod's records, and the adapters read these two files by their paths.
 - [`api/`](api): one JSON Schema (draft 2020-12) for each call that writes, `enter`, `judge`, `annotate` and
   `retract`, what its body takes and what it answers, each key naming the property it fills; `judge` has one arm per
-  verdict. [`version.json`](api/version.json) holds the API's one version number.
+  verdict. Each call that reads has one too, its request and its answer, with four keywords that
+  [`reads.schema.json`](api/reads.schema.json) explains: `x-cascade-reads` (a query's columns against the keys they
+  fill), `x-cascade-runtime-adds` (the keys the runtime adds), `x-cascade-default-fields` (what an entry of a kind
+  holds unasked) and `x-cascade-class` (the class whose `cascade:refKind` is the arm's word). [`version.json`](api/version.json) holds the API's one version number.
 - [`queries/`](queries): readable SPARQL over a pod's files. [`reads/`](queries/reads) asks what a runtime's calls
   answer (the entries, one entry, a record, counts, what waits on review, an import and what it did not carry, whom
   the pod is about, every act in order), each tested on fixtures; a runtime's answers are checked against them.
