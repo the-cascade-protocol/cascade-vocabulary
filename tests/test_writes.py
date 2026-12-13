@@ -6,7 +6,7 @@ import pytest
 from rdflib.namespace import OWL, RDF
 
 from api import CALLS, arm_of, errors, followed, keys, named_by
-from contract import CASCADE, ROOT, feature_documents
+from contract import ROOT, feature_documents
 from ontologies import terms
 
 SCRIPTED = ROOT / "runtime" / "scripted-input"
@@ -37,10 +37,14 @@ NAMED_AMISS = {
 
 
 @cache
-def properties():
-    """The local name of each property the vocabulary defines in its namespace: what a field's key may be."""
-    return {str(subject).removeprefix(str(CASCADE)) for kind in (OWL.DatatypeProperty, OWL.ObjectProperty)
-            for subject in terms().subjects(RDF.type, kind) if str(subject).startswith(str(CASCADE))}
+def properties(prefixes):
+    """The local name of each property the vocabulary defines in the namespace of each of `prefixes` ending in a colon,
+    and the one a `prefix:local` names: what a field's key may be."""
+    namespaces = {f"{prefix}:": str(namespace) for prefix, namespace in terms().namespaces()}
+    return {str(subject).removeprefix(namespace) for each in prefixes
+            for namespace in [namespaces[each.split(":")[0] + ":"]] for kind in (OWL.DatatypeProperty, OWL.ObjectProperty)
+            for subject in terms().subjects(RDF.type, kind)
+            if str(subject).startswith(namespace) and (each.endswith(":") or str(subject) == namespace + each.split(":")[1])}
 
 
 def amiss(schema, resolver, value):
@@ -49,8 +53,9 @@ def amiss(schema, resolver, value):
     schema, resolver = followed(schema, resolver)
     if "x-cascade-named-by" in schema:
         return [] if named_by(schema["x-cascade-named-by"], value) else [value]
-    if schema.get("x-cascade-properties") == "cascade:" and isinstance(value, dict):
-        return [key for key in value if key not in properties()]
+    if "x-cascade-properties" in schema and isinstance(value, dict):
+        defined = properties(tuple(schema["x-cascade-properties"]))
+        return [key for key in value if key not in defined]
     if "items" in schema and isinstance(value, list):
         return [found for item in value for found in amiss(schema["items"], resolver, item)]
     if isinstance(value, dict):
@@ -94,11 +99,14 @@ def answers():
 
 def reference(cell):
     """The reference of the form a table's cell describes: `the judgment "…"`, `the note "…"`, a record by its kind
-    word, `version 1 of` one or `the entry of` one. Its id is the runtime's to work out, so twelve zeros stand in."""
+    word, `version 1 of` one, `the entry of` one or a person by their name. Its id is the runtime's to work out, so
+    twelve zeros stand in."""
     if cell.startswith("the judgment "):
         return "judgment:000000000000"
     if cell.startswith("the note "):
         return "annotation:000000000000"
+    if re.fullmatch(r"[A-Z][a-z]+", cell):
+        return "person:000000000000"
     found = DESCRIBED.match(cell)
     if found is None:
         return cell

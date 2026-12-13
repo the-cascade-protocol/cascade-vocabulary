@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/enter.schema.json",
   "title": "enter",
-  "description": "POST /api/enter: new records in one entry session, matched, answered each with its version and its entry (runtime/writes.feature, D3). The request is $defs/request, the answer $defs/answer.",
+  "description": "POST /api/enter: new records in one entry session, matched, answered each with its version and its entry, or, for a related person, its person: reference alone (runtime/writes.feature, D3). The request is $defs/request, the answer $defs/answer.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -34,15 +34,15 @@
       "type": "object",
       "properties": {
         "kind": {
-          "description": "The word the API names a kind of record by (allergy, condition, medication, lab-result), or its class's IRI. A kind the pod files nowhere is refused.",
+          "description": "The word the API names a kind of record by (allergy, condition, medication, lab-result, and related-person for a person other than the subject), or its class's IRI. A kind the pod files nowhere is refused.",
           "type": "string",
           "minLength": 1,
           "x-cascade-property": "@type"
         },
         "fields": {
-          "description": "The version's content: each key the local name of a property the vocabulary defines in its namespace, each value typed by the property's range. The schema leaves the keys and the values to the terms: a key it does not define, or a value its range cannot hold, as a nested value, is a rule the pod refuses.",
+          "description": "The version's content: each key the local name of a property the vocabulary defines in its namespace, or, of a related person only, `name`, which is foaf:name (no other FOAF key, and no other kind's name, is taken), each value typed by the property's range; for a property that holds any literal, as a related person's relationshipToSubject, { system, code } is the code typed by the system's URI. The schema leaves the keys and the values to the terms: a key it does not define, or a value its range cannot hold, as a nested value, is a rule the pod refuses.",
           "type": "object",
-          "x-cascade-properties": "cascade:"
+          "x-cascade-properties": ["cascade:", "foaf:name"]
         }
       },
       "required": ["kind", "fields"],
@@ -55,21 +55,33 @@
       ]
     },
     "written": {
-      "description": "Each record, in the body's order: the record, its version and the entry that holds it after the match.",
+      "description": "Each record, in the body's order: a clinical record, its version and the entry that holds it after the match; a related person, its person: reference alone, for a person has no version or entry reference.",
       "type": "object",
       "properties": {
         "records": {
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "object",
-            "properties": {
-              "ref": { "$ref": "common.schema.json#/$defs/recordReference" },
-              "version": { "$ref": "common.schema.json#/$defs/versionReference" },
-              "entry": { "$ref": "common.schema.json#/$defs/entryReference" }
-            },
-            "required": ["ref", "version", "entry"],
-            "additionalProperties": false
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "ref": { "$ref": "common.schema.json#/$defs/recordReference" },
+                  "version": { "$ref": "common.schema.json#/$defs/versionReference" },
+                  "entry": { "$ref": "common.schema.json#/$defs/entryReference" }
+                },
+                "required": ["ref", "version", "entry"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "ref": { "$ref": "common.schema.json#/$defs/personReference" }
+                },
+                "required": ["ref"],
+                "additionalProperties": false
+              }
+            ]
           }
         }
       },
