@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a retry and a refused write each leave an audit record" ;
-  rdfs:comment "Sam enters an allergy and an asthma; Alex, his father, sends a question for the visit and sends it again five minutes later; a judgment sent with no requesting person and no saidBy is refused." ;
+  rdfs:comment "Sam imports an export and enters an allergy and an asthma; Alex, his father, sends a question for the visit and sends it again five minutes later; a judgment sent with no requesting person and no saidBy is refused; Alex connects to a hospital, and Sam imports the same export again, which keeps nothing." ;
   mf:entries (
     <#the-audit>
   ) .
 
 <#the-audit> a mf:QueryEvaluationTest ;
   mf:name "the-audit" ;
-  rdfs:comment "Each audit record is a row for each thing it names, newest first, and one row naming nothing when it names nothing: the retry is a row of its own, the same id and body digest as the first call; the refused judgment says why and names no one; the subject is named the patient, Alex by his label." ;
+  rdfs:comment "Each audit record is a row for each thing it names, newest first, and one row naming nothing when it names nothing: the retry is a row of its own, the same id and body digest as the first call; the refused judgment says why and names no one; the subject is named the patient, Alex by his label; the import names its act and its document, the connect its act, and the import that kept nothing is one row naming nothing." ;
   mf:action [ qt:query <../../../queries/reads/audit.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <audit.tsv> .

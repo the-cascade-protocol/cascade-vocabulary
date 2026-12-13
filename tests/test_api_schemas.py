@@ -8,7 +8,7 @@ from rdflib import BNode
 from rdflib.collection import Collection
 from rdflib.namespace import OWL, RDF, SH
 
-from api import API, CALLS, arms, documents, errors, followed, keys, lookup, registry, uri
+from api import API, BRINGING, CALLS, arms, documents, errors, followed, keys, lookup, registry, uri
 from contract import CASCADE, PROV, ROOT, crate_entities
 from ontologies import shapes, terms
 
@@ -84,6 +84,39 @@ PINNED = {
         "notWritten<0>": "written invalid |",
         "notWritten<1>": "written refused |",
     },
+    "0.4.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "import": "files | id sourceSchema match claimProfiles",
+        "connect": "files | id match",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "import answer": "wrote claimedProfiles unclaimedProfiles disclaimedProfiles heldBackProfiles profiles unchanged"
+                         " | activity matched changeTimesDropped notCarried schemaRulesBroken",
+        "import answer changeTimesDropped[]": "record changeTime |",
+        "import answer notCarried[]": "document path place count first |",
+        "import answer schemaRulesBroken[]": "document path at message |",
+        "import answer claimedProfiles[]": "profile judgment |",
+        "import answer profiles[]": "ref claimed |",
+        "connect answer": "wrote | activity matched",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<1>": "written refused |",
+    },
     "0.5.0": {
         "enter": "id records | saidBy draftedByModel",
         "judge same": "id verdict members | saidBy draftedByModel",
@@ -98,10 +131,20 @@ PINNED = {
         "judge notAbout": "id verdict subject members | saidBy draftedByModel",
         "annotate": "id text about purpose | saidBy draftedByModel",
         "retract": "id what | saidBy draftedByModel",
+        "import": "files | id sourceSchema match claimProfiles",
+        "connect": "files | id match",
         "enter answer": "records |",
         "judge answer": "judgment |",
         "annotate answer": "annotation |",
         "retract answer": "retracted |",
+        "import answer": "wrote claimedProfiles unclaimedProfiles disclaimedProfiles heldBackProfiles profiles unchanged"
+                         " | activity matched changeTimesDropped notCarried schemaRulesBroken",
+        "import answer changeTimesDropped[]": "record changeTime |",
+        "import answer notCarried[]": "document path place count first |",
+        "import answer schemaRulesBroken[]": "document path at message |",
+        "import answer claimedProfiles[]": "profile judgment |",
+        "import answer profiles[]": "ref claimed |",
+        "connect answer": "wrote | activity matched",
         "enter records[]": "kind fields |",
         "enter answer records[]<0>": "ref version entry |",
         "enter answer records[]<1>": "ref |",
@@ -119,8 +162,17 @@ JUDGE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "same
 RETRACT = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "what": "annotation:a09473d7c660",
            "saidBy": "person:7c2d9e415a8b"}
 MODEL = {"iri": "https://app.example/models/drafter", "label": "Drafter", "version": "2026-11"}
-TAKEN = {call: {**body, "draftedByModel": MODEL} for call, body in
-         {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT}.items()}
+IMPORT = {"files": {"summary.xml": "PENsaW5pY2FsRG9jdW1lbnQvPg=="}, "id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
+          "claimProfiles": ["patient-profile:3e1c0b2a9d84"]}
+CONNECT = {"files": {"hospital/connect.json": "e30=", "hospital/capability.json": ""}}
+IMPORTED = {"wrote": ["provenance/import.ttl"], "activity": "urn:uuid:9b2f6d1e-7c4a-4e3b-8f5d-2a6c1e0b9d47",
+            "claimedProfiles": [], "unclaimedProfiles": ["urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"],
+            "disclaimedProfiles": [], "heldBackProfiles": [],
+            "profiles": [{"ref": "patient-profile:3e1c0b2a9d84", "claimed": False}], "unchanged": 0}
+TAKEN = {**{call: {**body, "draftedByModel": MODEL} for call, body in
+          {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT}.items()},
+         "import": IMPORT, "connect": CONNECT}
+WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("import", "answer", IMPORTED)]
 # Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
 RULE_REFUSED = {
     "an enter whose field holds a nested value": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
@@ -176,6 +228,16 @@ BROKEN = {
     "an entry answered as a record's": ("enter", "answer", {"records": [{"ref": "allergy@r:25a4876c740b",
                                                                          "version": "allergy@v:9a53f8337314",
                                                                          "entry": "allergy@r:41376997974d"}]}),
+    "an import of no files": ("import", "request", {k: v for k, v in IMPORT.items() if k != "files"}),
+    "a file's bytes not in base64": ("import", "request", {**IMPORT, "files": {"summary.xml": "<ClinicalDocument/>"}}),
+    "a file's bytes in base64url": ("connect", "request", {"files": {"hospital/connect.json": "e30_"}}),
+    "files given as a list": ("connect", "request", {"files": [CONNECT["files"]]}),
+    "a claim the JSON form cannot take": ("import", "request", {**IMPORT, "claimProfiles": True}),
+    "an import answering no profiles": ("import", "answer", {k: v for k, v in IMPORTED.items() if k != "profiles"}),
+    "a profile answered by its full name": ("import", "answer", {**IMPORTED, "profiles": [
+        {"ref": "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781", "claimed": False}]}),
+    "a count of unchanged records below none": ("import", "answer", {**IMPORTED, "unchanged": -1}),
+    "a connect answering profiles": ("connect", "answer", {"wrote": [], "profiles": []}),
 }
 
 
@@ -342,7 +404,8 @@ def semantic(number):
     return tuple(int(part) for part in number.split("."))
 
 
-ARMS = [(label, schema, resolver) for call in CALLS for label, schema, resolver in arms(call)]
+ARMS = [(label, schema, resolver) for call in CALLS + BRINGING for label, schema, resolver in arms(call)]
+JSON_ARMS = [(label, schema, resolver) for call in CALLS for label, schema, resolver in arms(call)]
 VERDICT_ARMS = [(label, schema, resolver) for label, schema, resolver in ARMS if label.startswith("judge ")]
 
 
@@ -350,10 +413,12 @@ class TestApiSchemas:
     """The schemas of the calls that write · api/*.schema.json, api/version.json
 
     Each call that writes has one JSON Schema (draft 2020-12), `api/<call>.schema.json`, its request and its answer in
-    its `$defs`; `judge`'s request is one arm per verdict. The forms of a reference, the answers of a call that wrote
+    its `$defs`; `judge`'s request is one arm per verdict, and `import` and `connect`, which bring files in, take them
+    in base64. The forms of a reference, the answers of a call that wrote
     nothing and `saidBy` are in `api/common.schema.json`. A request's key names in `x-cascade-property` the property it
-    fills, and what the runtime fills is listed once per call in `x-cascade-filled`. `api/version.json` holds the one
-    API version number.
+    fills, and what the runtime fills is listed once per call in `x-cascade-filled`, except for `import` and `connect`:
+    they take files, and the runtime fills nothing an app could have written, so they list none. `api/version.json`
+    holds the one API version number.
     """
 
     class TestGivenEverySchema:
@@ -441,10 +506,13 @@ class TestApiSchemas:
             """says what each key fills
 
             Each key, and each key of an object a key's list holds, carries `x-cascade-property` or, for a key whose
-            keys are themselves properties, `x-cascade-properties`.
+            keys are themselves properties, `x-cascade-properties`. On `import` and `connect` alone, an empty
+            `x-cascade-property` says the key fills none: it changes how the call runs, as `import`'s `match`.
             """
+            bringing = label.split()[0] in BRINGING
             assert [where for where, value in request_keys(schema, resolver)
-                    if not fills(value) and "x-cascade-properties" not in value] == []
+                    if not fills(value) and "x-cascade-properties" not in value
+                    and not (bringing and value.get("x-cascade-property") == [])] == []
 
         @pytest.mark.parametrize("label, schema, resolver", ARMS, ids=[label for label, _, _ in ARMS])
         def test_is_an_object(self, label, schema, resolver):
@@ -454,7 +522,7 @@ class TestApiSchemas:
             """
             assert schema.get("type") == "object"
 
-        @pytest.mark.parametrize("label, schema, resolver", ARMS, ids=[label for label, _, _ in ARMS])
+        @pytest.mark.parametrize("label, schema, resolver", JSON_ARMS, ids=[label for label, _, _ in JSON_ARMS])
         def test_names_a_path_in_x_cascade_path_and_never_in_x_cascade_property(self, label, schema, resolver):
             """names a path in `x-cascade-path`, and never in `x-cascade-property`
 
@@ -544,7 +612,7 @@ class TestApiSchemas:
             current = {}
             for label, schema, resolver in ARMS:
                 current |= key_sets(schema, resolver, label)
-            for call in CALLS:
+            for call in CALLS + BRINGING:
                 current |= key_sets(*lookup(uri(call, "written")), f"{call} answer")
             current |= key_sets(*lookup("https://ns.cascadeprotocol.org/api/common.schema.json#/$defs/notWritten"),
                                 "notWritten")
@@ -552,13 +620,13 @@ class TestApiSchemas:
             assert (version(), current) == (max(PINNED, key=semantic), pinned(PINNED[version()]))
 
     class TestGivenABodyOfItsCallsShapeWithOneThingBroken:
-        @pytest.mark.parametrize("call", sorted(TAKEN))
-        def test_takes_it_whole(self, call):
+        @pytest.mark.parametrize("call, part, value", WHOLE, ids=[f"{call} {part}" for call, part, _ in WHOLE])
+        def test_takes_it_whole(self, call, part, value):
             """takes it whole
 
-            Each body the broken ones below are made from is of its call's schema.
+            Each body and answer the broken ones below are made from is of its call's schema.
             """
-            assert errors(call, TAKEN[call]) == []
+            assert errors(call, value, part) == []
 
         @pytest.mark.parametrize("call, value", list(RULE_REFUSED.values()), ids=list(RULE_REFUSED))
         def test_takes_what_only_a_rule_refuses(self, call, value):

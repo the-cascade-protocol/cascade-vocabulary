@@ -62,7 +62,8 @@ and `scripted-input/people.ttl` gives each person's subject (`foaf:name`) and po
 | `tables/<name>/` | the tables an open step gives the pod, laid out as `references/` |
 
 The runtime gives each import and each connect a new random UUID on every run, keeps each entry session's IRI, and
-gives the session the step's time. A step that is refused writes nothing, and the example goes on. A document of such a step that its folder holds no output for is the example's error,
+gives the session the step's time. A step that is refused writes nothing but the audit record of a write call
+([U1](audit.feature)), and the example goes on. A document of such a step that its folder holds no output for is the example's error,
 not a refusal.
 
 **The matcher's reference tables** are `references/` until an open step names other tables, in Turtle:
@@ -180,7 +181,10 @@ with this step, or a background that does.
 
 ### `the export {name} is imported on {time}`
 
-The person imports the Apple Health export `downloads/<name>/apple_health_export/`.
+The person imports the Apple Health export `downloads/<name>/apple_health_export/`. Like every import and connect step
+below, it is the `import` call (`connect` for a connect), made on a session whose requesting person is whoever runs the
+pod, with no id; its files are named from the folder or file the person picked, its own name first, as
+`apple_health_export/export.xml`, `not-a-ccda.xml` or `hospital/connect.json` ([U1](audit.feature)).
 
 ### `the download {name} is imported on {time}`
 
@@ -323,7 +327,8 @@ left out; a cell left empty means there is no value, and a table of its first ro
 ### `{steps} wrote {count}`
 
 Those steps each wrote that many files new to the pod, not counting the audit record a write call makes
-([U1](audit.feature)): a refused write, which writes its audit record alone, wrote no file.
+([U1](audit.feature)): a refused write, an import that kept nothing and a connect that wrote nothing, each of which
+writes its audit record alone, wrote no file.
 
 ### `that step is refused`
 

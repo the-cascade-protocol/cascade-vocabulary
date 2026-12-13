@@ -171,7 +171,7 @@ BROKEN = {
     "an import of a kind that is none": ("imports", "answer", {"items": [{**IMPORT_ROW, "kind": "sync"}]}),
     "an activity of a kind that is none": ("activity", "answer", {"items": [{"id": ID, "kind": "question"}]}),
     "an audit of an action that is none": ("audit", "answer", {"items": [{**VALID["audit answer"][0]["items"][0],
-                                                                         "action": "import"}]}),
+                                                                         "action": "match"}]}),
     "an audit request of a limit above a whole number": ("audit", "request", {"limit": 1.5}),
     "a person that is a short reference": ("people", "answer", ["person:7c2d9e415a8b"]),
     "a subject's profile that is counted in text": ("subjects", "answer", [{"id": ID, "name": None, "profiles": [

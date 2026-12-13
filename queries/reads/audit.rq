@@ -1,5 +1,6 @@
 # Each write call made on the pod, from its audit record (cascade:WriteAuditRecord; runtime/audit.feature, U1): when the
-# runtime recorded it, by its own clock; which call it was, "enter", "judge", "annotate" or "retract"; whether it
+# runtime recorded it, by its own clock; which call it was, "enter", "judge", "annotate", "retract", "import" or
+# "connect"; whether it
 # "succeeded" or was "refused", and why it was refused; the person it was made for, if anyone, and their name ("the
 # patient" for the subject, else their label, else the name their record's current version gives); the app that made
 # it, by its package URL; the runtime that recorded it; the id the call carried and the digest of its body, which tell
@@ -20,6 +21,7 @@ WHERE {
   VALUES (?actionTerm ?action) {
     (cascade:EnterWriteCall "enter") (cascade:JudgeWriteCall "judge")
     (cascade:AnnotateWriteCall "annotate") (cascade:RetractWriteCall "retract")
+    (cascade:ImportWriteCall "import") (cascade:ConnectWriteCall "connect")
   }
   VALUES (?outcomeTerm ?outcome) { (cascade:WriteCallSucceeded "succeeded") (cascade:WriteCallRefused "refused") }
   ?audit a cascade:WriteAuditRecord ; cascade:auditAction ?actionTerm ; cascade:auditOutcome ?outcomeTerm ;

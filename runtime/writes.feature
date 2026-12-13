@@ -1,5 +1,6 @@
 Feature: The calls that write
-  An app writes to a pod with four calls, enter, judge, annotate and retract. Each is the POST of one JSON object, the
+  An app writes to a pod with six calls, four of which take a JSON body: enter, judge, annotate and retract (import and
+  connect take files, U1). Each of the four is the POST of one JSON object, the
   body, to /api/<call> (POST /api/annotate), on a session the host binds: the request carries no requesting person,
   which the host's session for the caller supplies, and the body names no pod, which a host serving several says as it
   does for its reads. Each call answers, in JSON, the references of what it wrote, or writes nothing and answers why.

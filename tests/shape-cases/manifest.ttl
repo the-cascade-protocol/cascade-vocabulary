@@ -1377,3 +1377,16 @@
   mf:action [ sht:dataGraph <write-audit-record/refused-naming-an-entity.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ] ] .
+
+<#write-audit-record/import> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/import.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#write-audit-record/connect> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/connect.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#write-audit-record/action-an-act-not-a-call> a sht:Validate ;
+  mf:action [ sht:dataGraph <write-audit-record/action-an-act-not-a-call.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditAction ] ] .
