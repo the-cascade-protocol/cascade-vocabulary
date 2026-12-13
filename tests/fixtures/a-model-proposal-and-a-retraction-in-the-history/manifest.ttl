@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a model proposal and a retraction in the history" ;
-  rdfs:comment "Alex says yes to a diagnosis a family assistant proposes, in an entry session Alex writes down; Sam judges it erroneous on the assistant's proposal, Alex writing it down; Alex takes that back, Sam writing it down; and Sam takes it back again on the assistant's proposal, writing down no one." ;
+  rdfs:comment "Alex says yes to a diagnosis a family assistant proposes, in an entry session Alex writes down; Sam judges it erroneous on the assistant's proposal, Alex writing it down; Alex takes that back, Sam writing it down; and Sam takes it back again on the proposal of another model, which states no version, writing down no one; and Alex says yes to an entry two models drafted, the one of them stating two labels and two versions." ;
   mf:entries (
     <#the-activity>
   ) .
 
 <#the-activity> a mf:QueryEvaluationTest ;
   mf:name "the-activity" ;
-  rdfs:comment "Each act an association of it, or of the act that generated it, names in cascade:ModelProposerRole is a model's proposal. The session is said by its author, the judgment by whom it is attributed to, and each retraction by whom it is associated with, by label, the subject as the patient; who wrote each down is its recorder. The judgment counts the record it names and each retraction the judgment it took back." ;
+  rdfs:comment "Each act an association of it, or of the act that generated it, names in cascade:ModelProposerRole is a model's proposal, and the agent of that association is the model, with its label and, when it states one, its version. The session is said by its author, the judgment by whom it is attributed to, and each retraction by whom it is associated with, by label, the subject as the patient; who wrote each down is its recorder. An act two models are associated with in that role is one row, the model whose IRI sorts first, and a model with two labels or versions gives the one that sorts first. The judgment counts the record it names and each retraction the judgment it took back." ;
   mf:action [ qt:query <../../../queries/reads/activity.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <activity.tsv> .
