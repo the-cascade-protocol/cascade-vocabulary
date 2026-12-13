@@ -211,8 +211,8 @@ Feature: The calls that write
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
     one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
-    notSureIfTaking. about and notAbout, whose member is a patient profile, are D4a's. Any other, as acknowledged,
-    before or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
+    notSureIfTaking. about and notAbout, whose member is a patient profile, are D4a's, and before, whose members are revisions, is D4b's. Any other, as acknowledged,
+    or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
     takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
     only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
 
@@ -338,6 +338,71 @@ Feature: The calls that write
         | over her Latex gloves allergy, a record | judge-about-the-latex-gloves-allergy          | true    |                       |
         | of two members                          | judge-about-two-members                       | true    |                       |
         | for a person the pod does not hold      | judge-about-someone-not-held                  |         | "person:000000000000" |
+
+  Rule: D4b. judge files a person's Before of two revisions, the one it names first the earlier state, and answers it
+    The body is { id, verdict, earlier, later, saidBy }, verdict before. earlier and later are each one revision, named by
+    its revision: reference or full name: a record, a profile or any other thing is refused, and so is one revision
+    named as both. Both are the judgment's members, and earlier is also its cascade:earlierMember; later is not. It
+    answers { "judgment": "judgment:<id>" }.
+
+    The pod files a Before of revisions of two records no Same joins as it files one of a record's: neither the
+    shapes nor the derivations refuse it, so this rule does not. What a Before does to the records is C3 and C6's.
+
+    Background:
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      And the export "first-export" is imported on 2026-01-02 at 10:00
+      And the export "new-content" is imported on 2026-01-06 at 10:00
+
+    Example: Ada's Before of the peanut allergy's two states makes the older current, though the clocks pick the newer
+      When Ada writes "judge-before-new-content-and-first-export" on 2026-01-10 at 09:00
+      Then these records have:
+        | record           | field   | value |
+        | allergy "Peanut" | version | 1     |
+
+    Example: a Before holds both revisions as members and only the earlier as its earlier member
+      When Ada writes "judge-before-new-content-and-first-export" on 2026-01-10 at 09:00
+      And the query is:
+        """
+        SELECT ?earlier ?later WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:judge-before-new-content-and-first-export> prov:generated ?file }
+          GRAPH ?file {
+            ?judgment cascade:verdict cascade:Before ; cascade:earlierMember ?earlier ; prov:hadMember ?earlier , ?later .
+            FILTER (?later != ?earlier)
+          }
+        }
+        """
+      Then it answers:
+        | earlier                            | later                              |
+        | revision 2 of allergy "Peanut"     | revision 1 of allergy "Peanut"     |
+
+    Example: a Before of two records a Same joins puts the earlier one's current state before the other's, and the other leads their entry
+      Given Ada writes "judge-about-the-allergies-profile" on 2026-01-07 at 09:00
+      And Ada writes "judge-same-peanut-and-shellfish" on 2026-01-08 at 09:00
+      When Ada writes "judge-before-peanut-and-shellfish" on 2026-01-10 at 09:00
+      Then the entry of allergy "Peanut" shows:
+        | field       | value              |
+        | lead member | allergy "Shellfish" |
+
+    Example: a Before of revisions of two records no Same joins is filed
+      When Ada writes "judge-before-peanut-and-shellfish" on 2026-01-10 at 09:00
+      Then it answers:
+        | judgment                                       |
+        | the judgment "judge-before-peanut-and-shellfish" |
+
+    Scenario Outline: a Before <why> is refused, and writes nothing
+      When Ada writes "<body>" on 2026-01-10 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused   | invalid   |
+        | false   | <refused> | <invalid> |
+
+      Examples:
+        | why                           | body                                | refused | invalid |
+        | that names no earlier         | judge-before-with-no-earlier        | true    |         |
+        | that names no later           | judge-before-with-no-later          | true    |         |
+        | of one revision as both       | judge-before-one-revision-as-both   | true    |         |
+        | whose earlier is a record     | judge-before-a-record-as-earlier    | true    |         |
 
   Rule: D5. annotate files a person's note or question about records, and answers it
     The body is { id, text, about, purpose, saidBy }. text is the note, at least one character. about is at least one

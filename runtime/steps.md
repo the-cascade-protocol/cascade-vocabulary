@@ -235,7 +235,9 @@ An app makes the call whose body is `writes/<name>.json`, in the subject's folde
 names, so `annotate-peanut-question` is an `annotate` (D1). It makes it on a session whose requesting person is the
 person who runs the pod, whom `{someone}` names, or, in the second form, on a session for no one, given so on purpose;
 the first form fails if another runs the pod. The runtime's clock reads the step's time. A call that answers
-`written: false` is a refused step. `it answers:` reads what the call answered.
+`written: false` is a refused step. `it answers:` reads what the call answered. A revision's name depends on its run,
+so a body names one as the string `urn:cascade:revision-setting:{version}`, `{version}` a version's IRI: the step
+sends the full name of the one revision that sets that version, as a judgment's file does.
 
 ### `version {name} of {name} arrives on {time}`
 
