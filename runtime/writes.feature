@@ -337,7 +337,10 @@ Feature: The calls that write
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo enters "family" on 2026-03-04 at 08:30
       And Cleo enters "theos-allergy" on 2026-03-04 at 08:40
-      Then the review's profile-unanswered items leave out "Theo"
+      Then these records have:
+        | record                                | field   | value |
+        | allergy RxNorm 7980 "Penicillin"      | patient | Theo  |
+      And the review's profile-unanswered items leave out "Theo"
 
     Scenario Outline: an About <why> is refused, and writes nothing
       Given a new pod for Cleo on 2026-03-01 at 09:00
