@@ -29,7 +29,7 @@
           "type": "string",
           "pattern": "^[a-z]+(-[a-z]+)*$"
         },
-        "is": { "enum": ["record", "version", "entry", "document", "judgment", "annotation", "person"] },
+        "is": { "enum": ["record", "version", "entry", "document", "judgment", "annotation", "person", "profile", "revision"] },
         "record": {
           "description": "Of a version, the record it is a version of.",
           "$ref": "common.schema.json#/$defs/fullName"

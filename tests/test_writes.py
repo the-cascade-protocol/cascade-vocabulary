@@ -26,6 +26,8 @@ REFUSED_FOR_ITS_SHAPE = {
     "judge-drafted-by-a-model-with-no-label": "a drafting model with no label",
     "judge-drafted-by-a-model-with-an-iri-that-is-no-iri": "a drafting model named by no IRI",
     "judge-drafted-by-a-model-with-a-key-it-does-not-take": "a drafting model with a key more",
+    "judge-drafted-by-a-model-named-by-a-short-reference": "a drafting model named by a short reference",
+    "judge-drafted-by-a-model-with-a-label-of-spaces": "a drafting model with a label of no character but spaces",
 }
 NAMED_AMISS = {
     "judge-a-version": "a version as a member, where its arm takes records",

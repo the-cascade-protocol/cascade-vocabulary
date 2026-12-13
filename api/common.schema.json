@@ -24,15 +24,15 @@
       "type": "object",
       "properties": {
         "iri": {
-          "description": "The model's full name, an IRI of the app's choosing.",
+          "description": "The model's full name, an IRI of the app's choosing, which is no short reference.",
           "type": "string",
-          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>\"{}|\\\\^`]+$",
+          "pattern": "^(?!(?:allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)@[rve]:[0-9a-f]{12}$|(?:doc|judgment|annotation|person|patient-profile|revision):[0-9a-f]{12}$)[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>\"{}|\\\\^`]+$",
           "x-cascade-property": "@id"
         },
         "label": {
-          "description": "What the model is called.",
+          "description": "What the model is called: at least one character that is not a space.",
           "type": "string",
-          "minLength": 1,
+          "pattern": "\\S",
           "x-cascade-property": "rdfs:label"
         },
         "version": {
