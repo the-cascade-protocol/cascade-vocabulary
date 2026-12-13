@@ -19,5 +19,5 @@
 :proposedWithdrawal a prov:Activity ; prov:invalidated :erroneous ;
     prov:wasAssociatedWith :sam ;
     prov:qualifiedAssociation [ prov:agent :sam ; prov:hadRole cascade:PatientRole ] ,
-                              [ prov:agent :assistant ; prov:hadRole cascade:ModelProposerRole ] ;
+                              [ prov:agent :helper ; prov:hadRole cascade:ModelProposerRole ] ;
     prov:startedAtTime "2026-03-26T18:45:00Z"^^xsd:dateTime .

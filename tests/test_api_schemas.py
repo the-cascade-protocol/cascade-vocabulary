@@ -61,18 +61,41 @@ PINNED = {
         "notWritten<0>": "written invalid |",
         "notWritten<1>": "written refused |",
     },
+    "0.3.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<1>": "written refused |",
+    },
     "0.4.0": {
-        "enter": "id records | saidBy",
-        "judge same": "id verdict members | saidBy",
-        "judge different": "id verdict members | saidBy",
-        "judge erroneous": "id verdict members | saidBy",
-        "judge agreed": "id verdict members | saidBy",
-        "judge declined": "id verdict members | saidBy",
-        "judge taking": "id verdict members | saidBy",
-        "judge stoppedTaking": "id verdict members | saidBy",
-        "judge notSureIfTaking": "id verdict members | saidBy",
-        "annotate": "id text about purpose | saidBy",
-        "retract": "id what | saidBy",
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
         "import": "files | id sourceSchema match claimProfiles",
         "connect": "files | id match",
         "enter answer": "records |",
@@ -90,6 +113,7 @@ PINNED = {
         "enter records[]": "kind fields |",
         "enter answer records[]<0>": "ref version entry |",
         "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
         "notWritten<0>": "written invalid |",
         "notWritten<1>": "written refused |",
     },
@@ -102,6 +126,7 @@ JUDGE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "same
          "members": ["medication@r:3a850ad07e16", "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"]}
 RETRACT = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "what": "annotation:a09473d7c660",
            "saidBy": "person:7c2d9e415a8b"}
+MODEL = {"iri": "https://app.example/models/drafter", "label": "Drafter", "version": "2026-11"}
 IMPORT = {"files": {"summary.xml": "PENsaW5pY2FsRG9jdW1lbnQvPg=="}, "id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
           "claimProfiles": ["patient-profile:3e1c0b2a9d84"]}
 CONNECT = {"files": {"hospital/connect.json": "e30=", "hospital/capability.json": ""}}
@@ -109,8 +134,9 @@ IMPORTED = {"wrote": ["provenance/import.ttl"], "activity": "urn:uuid:9b2f6d1e-7
             "claimedProfiles": [], "unclaimedProfiles": ["urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"],
             "disclaimedProfiles": [], "heldBackProfiles": [],
             "profiles": [{"ref": "patient-profile:3e1c0b2a9d84", "claimed": False}], "unchanged": 0}
-TAKEN = {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT, "import": IMPORT,
-         "connect": CONNECT}
+TAKEN = {**{call: {**body, "draftedByModel": MODEL} for call, body in
+          {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT}.items()},
+         "import": IMPORT, "connect": CONNECT}
 WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("import", "answer", IMPORTED)]
 # Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
 RULE_REFUSED = {
@@ -146,6 +172,10 @@ BROKEN = {
     "a record with no kind": ("enter", "request", {**ENTER, "records": [{"fields": {"conditionName": "Asthma"}}]}),
     "a record of a key more": ("enter", "request", {**ENTER, "records": [{**ENTER["records"][0], "id": "a"}]}),
     "fields that are no object": ("enter", "request", {**ENTER, "records": [{"kind": "allergy", "fields": ["Codeine"]}]}),
+    "a drafting model with no label": ("judge", "request", {**JUDGE, "draftedByModel": {"iri": MODEL["iri"]}}),
+    "a drafting model with no iri": ("enter", "request", {**ENTER, "draftedByModel": {"label": MODEL["label"]}}),
+    "a drafting model of a key more": ("retract", "request", {**RETRACT, "draftedByModel": {**MODEL, "name": "x"}}),
+    "a drafting model whose iri is no iri": ("annotate", "request", {**ANNOTATE, "draftedByModel": {**MODEL, "iri": "a model"}}),
     "an answer neither written nor refused": ("judge", "answer", {"written": False}),
     "an answer both refused and invalid": ("judge", "answer", {"written": False, "refused": "no", "invalid": ["a"]}),
     "an answer of an empty invalid list": ("annotate", "answer", {"written": False, "invalid": []}),
@@ -333,6 +363,7 @@ def semantic(number):
 
 
 ARMS = [(label, schema, resolver) for call in CALLS + BRINGING for label, schema, resolver in arms(call)]
+JSON_ARMS = [(label, schema, resolver) for call in CALLS for label, schema, resolver in arms(call)]
 VERDICT_ARMS = [(label, schema, resolver) for label, schema, resolver in ARMS if label.startswith("judge ")]
 
 
@@ -417,12 +448,25 @@ class TestApiSchemas:
             """says what each key fills
 
             Each key, and each key of an object a key's list holds, carries `x-cascade-property` or, for a key whose
-            keys are themselves properties, `x-cascade-properties`. An empty `x-cascade-property` says the key fills
-            none: it changes how the call runs, as `import`'s `match`.
+            keys are themselves properties, `x-cascade-properties`. On `import` and `connect` alone, an empty
+            `x-cascade-property` says the key fills none: it changes how the call runs, as `import`'s `match`.
             """
+            bringing = label.split()[0] in BRINGING
             assert [where for where, value in request_keys(schema, resolver)
-                    if "x-cascade-property" not in value and not fills(value)
-                    and "x-cascade-properties" not in value] == []
+                    if not fills(value) and "x-cascade-properties" not in value
+                    and not (bringing and value.get("x-cascade-property") == [])] == []
+
+        @pytest.mark.parametrize("label, schema, resolver", JSON_ARMS, ids=[label for label, _, _ in JSON_ARMS])
+        def test_names_a_path_in_x_cascade_path_and_never_in_x_cascade_property(self, label, schema, resolver):
+            """names a path in `x-cascade-path`, and never in `x-cascade-property`
+
+            `draftedByModel`, and `annotate`'s `text`, are each a path, the properties to follow in order, and a key
+            names its properties in one of the two keywords, not both.
+            """
+            taken, _ = keys(schema, resolver)
+            paths = {key for key, (value, _) in taken.items() if "x-cascade-path" in value}
+            assert {"draftedByModel", *(["text"] if label == "annotate" else [])} <= paths
+            assert [key for key in paths if "x-cascade-property" in taken[key][0]] == []
 
     class TestGivenEveryVerdictArmOfJudge:
         @pytest.mark.parametrize("label, schema, resolver", VERDICT_ARMS, ids=[label for label, _, _ in VERDICT_ARMS])
@@ -493,8 +537,8 @@ class TestApiSchemas:
             """is the latest pinned, and pins the keys of every call
 
             `api/version.json`'s number is the latest this file pins, and each arm of each call's request, each object
-            a key's list holds, each call's answer that wrote and each arm of the answers that wrote nothing, takes the
-            keys and needs the ones pinned at it. A key renamed, added, taken away
+            a key's list holds, the model `draftedByModel` names, each call's answer that wrote and each arm of the
+            answers that wrote nothing, takes the keys and needs the ones pinned at it. A key renamed, added, taken away
             or made needed without a new version fails.
             """
             current = {}
@@ -504,6 +548,7 @@ class TestApiSchemas:
                 current |= key_sets(*lookup(uri(call, "written")), f"{call} answer")
             current |= key_sets(*lookup("https://ns.cascadeprotocol.org/api/common.schema.json#/$defs/notWritten"),
                                 "notWritten")
+            current |= key_sets(*lookup("https://ns.cascadeprotocol.org/api/common.schema.json#/$defs/model"), "model")
             assert (version(), current) == (max(PINNED, key=semantic), pinned(PINNED[version()]))
 
     class TestGivenABodyOfItsCallsShapeWithOneThingBroken:
