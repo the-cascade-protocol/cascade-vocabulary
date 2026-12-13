@@ -8,7 +8,8 @@
 # record or note its words cite (dct:references), a row for each, or one row with none.
 #
 # The runtime's call is GET /conversations/{conversation}/messages. Bind ?conversation to ask of one conversation;
-# unbound, it answers for every conversation. The rows are by conversation, then by position, then by what a message
+# unbound, it answers for every conversation. A speaker with more than one role in the messages' acts, label or version
+# gives the one whose text sorts first, so a message is one row whatever a file holds. The rows are by conversation, then by position, then by what a message
 # cites.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
@@ -17,18 +18,22 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?conversation ?position ?message ?at ?saidBy ?saidByName ?role ?byAIModel ?version ?kind ?words ?cited
+SELECT DISTINCT ?conversation ?position ?message ?at ?saidBy ?saidByName ?role ?byAIModel ?version ?kind ?words ?cited
 WHERE {
   ?message a cascade:ConversationMessage ; dct:isPartOf ?conversation ; cascade:positionInConversation ?position ;
            prov:generatedAtTime ?at ; prov:wasAttributedTo ?saidBy ; rdf:value ?words .
   OPTIONAL { ?message prov:wasGeneratedBy/prov:qualifiedAssociation ?association .
              ?association prov:agent ?agent ; prov:hadRole ?role
-             FILTER (?agent = ?saidBy && ?role != cascade:EntererRole) }
+             FILTER (?agent = ?saidBy && ?role != cascade:EntererRole)
+             FILTER NOT EXISTS { ?message prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?saidBy ; prov:hadRole ?other ]
+                                 FILTER (?other != cascade:EntererRole && STR(?other) < STR(?role)) } }
   OPTIONAL { ?saidBy a ?class FILTER (?class = cascade:Subject) BIND ("the patient" AS ?patient) }
-  OPTIONAL { ?saidBy rdfs:label ?label }
+  OPTIONAL { ?saidBy rdfs:label ?label
+             FILTER NOT EXISTS { ?saidBy rdfs:label ?otherLabel FILTER (STR(?otherLabel) < STR(?label)) } }
   BIND (COALESCE(?patient, STR(?label)) AS ?saidByName)
   BIND (EXISTS { ?saidBy a cascade:AIModel } AS ?byAIModel)
-  OPTIONAL { ?saidBy pav:version ?version }
+  OPTIONAL { ?saidBy pav:version ?version
+             FILTER NOT EXISTS { ?saidBy pav:version ?otherVersion FILTER (STR(?otherVersion) < STR(?version)) } }
   OPTIONAL { ?message cascade:messageKind ?kind }
   OPTIONAL { ?message dct:references ?cited }
 }
