@@ -264,6 +264,7 @@ PINNED = {
         "notWritten<1>": "written refused |",
     },
 }
+PINNED["0.9.0"] = {**PINNED["0.8.0"], "notWritten<0> invalid[]": "key ref |"}
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 ENTER = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
@@ -288,7 +289,9 @@ GIVEN_FOR = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "
              "from": "medication@r:3a850ad07e16", "to": ["condition@r:58858af9286c"]}
 IS_ABOUT = {**GIVEN_FOR, "verdict": "isAboutLink", "from": "annotation:359dcd3d3e76"}
 WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("judge", "request", BEFORE),
-         ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED)]
+         ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED),
+         ("judge", "answer", {"written": False, "invalid": [{"key": "subject", "ref": "person:ffffffffffff"},
+                                                             {"key": "members", "ref": "person:ffffffffffff"}]})]
 # Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
 RULE_REFUSED = {
     "an enter whose field holds a nested value": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
@@ -346,6 +349,9 @@ BROKEN = {
     "an answer neither written nor refused": ("judge", "answer", {"written": False}),
     "an answer both refused and invalid": ("judge", "answer", {"written": False, "refused": "no", "invalid": ["a"]}),
     "an answer of an empty invalid list": ("annotate", "answer", {"written": False, "invalid": []}),
+    "an invalid reference named by no key (0.9.0)": ("judge", "answer", {"written": False, "invalid": ["person:ffffffffffff"]}),
+    "an invalid entry of a key and no reference": ("judge", "answer", {"written": False, "invalid": [{"key": "subject"}]}),
+    "an invalid entry of no key": ("judge", "answer", {"written": False, "invalid": [{"ref": "person:ffffffffffff"}]}),
     "a judgment answered by its full name": ("judge", "answer",
                                              {"judgment": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20"}),
     "a person answered with a version": ("enter", "answer", {"records": [{"ref": "person:7c2d9e415a8b",

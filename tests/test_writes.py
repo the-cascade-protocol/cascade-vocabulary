@@ -131,15 +131,15 @@ def reference(cell):
 
 
 def answer_of(call, rows):
-    """The JSON answer a table states: one that wrote nothing from `written`, `refused` and `invalid`, else the
+    """The JSON answer a table states: one that wrote nothing from `written`, `refused` and `key` and `ref`, else the
     references it describes, `enter`'s each row one of its records."""
     header, *values = rows
     if "written" in header:
-        (cells,) = [dict(zip(header, row)) for row in values]
-        stated = {"written": json.loads(cells["written"])}
-        if cells.get("refused") == "true":
+        cells = [dict(zip(header, row)) for row in values]
+        stated = {"written": json.loads(cells[0]["written"])}
+        if cells[0].get("refused") == "true":
             return {**stated, "refused": "why, in the runtime's own words"}
-        return {**stated, "invalid": [json.loads(each) for each in re.findall(r'"[^"]*"', cells.get("invalid", ""))]}
+        return {**stated, "invalid": [{"key": json.loads(each["key"]), "ref": json.loads(each["ref"])} for each in cells]}
     items = [{key: reference(cell) for key, cell in zip(header, row)} for row in values]
     return {"records": items} if call == "enter" else items[0] if len(items) == 1 else items
 
