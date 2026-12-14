@@ -301,6 +301,44 @@ PINNED = {
         "notWritten<0> invalid[]": "key ref |",
         "notWritten<1>": "written refused |",
     },
+    "0.10.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "judge about": "id verdict subject members | saidBy draftedByModel",
+        "judge notAbout": "id verdict subject members | saidBy draftedByModel",
+        "judge before": "id verdict earlier later | saidBy draftedByModel",
+        "judge givenForLink": "id verdict from to | saidBy draftedByModel",
+        "judge isAboutLink": "id verdict from to | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "import": "files | id sourceSchema match",
+        "connect": "files | id match",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "import answer": "wrote unclaimedProfiles disclaimedProfiles heldBackProfiles profiles"
+                         " | activity matched changeTimesDropped notCarried schemaRulesBroken",
+        "import answer changeTimesDropped[]": "record changeTime |",
+        "import answer notCarried[]": "document path place count first |",
+        "import answer schemaRulesBroken[]": "document path at message |",
+        "import answer profiles[]": "ref claimed |",
+        "connect answer": "wrote | activity matched",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<0> invalid[]": "key ref |",
+        "notWritten<1>": "written refused |",
+    },
 }
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
@@ -316,7 +354,7 @@ CONNECT = {"files": {"hospital/connect.json": "e30=", "hospital/capability.json"
 IMPORTED = {"wrote": ["provenance/import.ttl"], "activity": "urn:uuid:9b2f6d1e-7c4a-4e3b-8f5d-2a6c1e0b9d47",
             "unclaimedProfiles": ["urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781"],
             "disclaimedProfiles": [], "heldBackProfiles": [],
-            "profiles": [{"ref": "patient-profile:3e1c0b2a9d84", "claimed": False}], "unchanged": 0}
+            "profiles": [{"ref": "patient-profile:3e1c0b2a9d84", "claimed": False}]}
 TAKEN = {**{call: {**body, "draftedByModel": MODEL} for call, body in
           {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT}.items()},
          "import": IMPORT, "connect": CONNECT}
@@ -404,7 +442,7 @@ BROKEN = {
     "an import answering no profiles": ("import", "answer", {k: v for k, v in IMPORTED.items() if k != "profiles"}),
     "a profile answered by its full name": ("import", "answer", {**IMPORTED, "profiles": [
         {"ref": "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781", "claimed": False}]}),
-    "a count of unchanged records below none": ("import", "answer", {**IMPORTED, "unchanged": -1}),
+    "a count an import answer no longer gives (0.10.0)": ("import", "answer", {**IMPORTED, "unchanged": 0}),
     "a connect answering profiles": ("connect", "answer", {"wrote": [], "profiles": []}),
 }
 
