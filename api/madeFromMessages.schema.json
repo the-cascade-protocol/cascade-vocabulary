@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/madeFromMessages.schema.json",
   "title": "madeFromMessages",
-  "description": "pod.store.madeFromMessages(options): what was written because of a conversation and the messages each was made from, GET /made-from-messages?thing={thing} or ?message={message}, read as queries/reads/made-from-messages.rq reads them. The request is $defs/request, the answer $defs/answer.",
+  "description": "What was written because of a conversation and the messages each was made from. Available today only as the store layer's `madeFromMessages(options)` read, not yet `pod.store` or a route; read as queries/reads/made-from-messages.rq reads them. The request is $defs/request, the answer $defs/answer.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -20,7 +20,10 @@
           "x-cascade-named-by": ["fullName"]
         }
       },
-      "not": { "required": ["thing", "message"] },
+      "not": {
+        "properties": { "thing": true, "message": true },
+        "required": ["thing", "message"]
+      },
       "additionalProperties": false
     },
     "answer": {

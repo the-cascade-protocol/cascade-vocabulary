@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/aiInvolvement.schema.json",
   "title": "aiInvolvement",
-  "description": "pod.store.aiInvolvement(options): each statement an AI model took part in and how, GET /ai-involvement, read as queries/reads/ai-involvement.rq reads them (runtime/consent.feature, Y4). A statement no AI model took part in gives no row. The request is $defs/request, the answer $defs/answer.",
+  "description": "Each statement an AI model took part in, and how. Available today only as the store layer's `aiInvolvement(options)` read, not yet `pod.store` or a route; read as queries/reads/ai-involvement.rq reads them (runtime/consent.feature, Y4). A statement no AI model took part in gives no row. The request is $defs/request, the answer $defs/answer.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/conversations.schema.json",
   "title": "conversations",
-  "description": "pod.store.conversations(): the conversations the pod holds, GET /conversations, read as queries/reads/conversations.rq reads them. A conversation is found through its messages, so one with no message is not listed. The request is $defs/request, the answer $defs/answer. A conversation has no short reference.",
+  "description": "The conversations the pod holds. Available today only as the store layer's `conversations()` read, not yet `pod.store` or a route; read as queries/reads/conversations.rq reads them. A conversation is found through its messages, so one with no message is not listed. The request is $defs/request, the answer $defs/answer. A conversation has no short reference.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
