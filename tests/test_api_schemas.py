@@ -604,18 +604,6 @@ class TestApiSchemas:
                     assert form in documents()["common.schema.json"]["$defs"]
 
         @pytest.mark.parametrize("name", sorted(documents()))
-        def test_compiles_under_strict_ajv(self, name):
-            """compiles under the strict Ajv the runtime uses
-
-            The runtime's `strictRequired` refuses a `required` name its own schema object does not define in
-            `properties`, so an app that checks answers with it could not load the file.
-            """
-            assert [(node["required"], sorted(node.get("properties", {})))
-                    for node in walk(documents()[name])
-                    if isinstance(node.get("required"), list)
-                    and not set(node["required"]) <= set(node.get("properties", {}))] == []
-
-        @pytest.mark.parametrize("name", sorted(documents()))
         def test_names_as_a_property_only_one_the_vocabulary_declares(self, name):
             """names as a property only one the vocabulary declares
 

@@ -7,7 +7,8 @@
 # an export labels with HL7 AI Transparency on FHIR's AIAST, the model being the AI agent of its AI Provenance: its
 # author when generated, its informant when assisted.
 #
-# The runtime's call is GET /ai-involvement. Bind ?thing to ask of one statement. The rows are by thing, then by model.
+# Available today only as the store layer's `aiInvolvement(options)` read, not yet `pod.store` or a route. Bind ?thing
+# to ask of one statement. The rows are by thing, then by model.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
