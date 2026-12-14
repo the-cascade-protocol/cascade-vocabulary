@@ -26,9 +26,12 @@ Feature: The calls that write
 
     A call that wrote answers 200 and an object of references, each rule below naming its keys. A call that wrote
     nothing answers 400, as every refusal of a pod's API does, and one of two objects:
-    - { "written": false, "invalid": [...] }, listing as the body wrote them its references that are not valid: badly
-      written, naming nothing the pod holds, or naming a thing of another kind than their kind word. It is the list
-      a check of those references answers.
+    - { "written": false, "invalid": [...] }, listing its references that are not valid: badly written, naming nothing
+      the pod holds, or naming a thing of another kind than their kind word. Each is { "key", "ref" }: the key the body
+      wrote it under (the name of the field, for a reference in an entered record) and the reference as the body wrote
+      it, once for each key it was in, in the order the body gave them within each key. The call's audit record says why in the same
+      words, each as its key and reference, then "is no valid reference" or "are no valid reference". A check of
+      references on their own answers them with no key.
     - { "written": false, "refused": "<why>" }, when the rules refuse it, why in the runtime's own words.
     A body that is not a JSON object, holds a key its call does not take, lacks one it needs, or holds a value of no
     shape its call takes is refused: an id that is no lower-case urn:uuid:, a list with nothing in it, a text with no
@@ -193,20 +196,20 @@ Feature: The calls that write
       Then that step is refused
       And that step wrote no file
       And it answers:
-        | written | refused   | invalid   |
-        | false   | <refused> | <invalid> |
+        | written | refused   | key   | ref   |
+        | false   | <refused> | <key> | <ref> |
 
       Examples:
-        | why                                                      | body                              | refused | invalid                    |
-        | of no record                                             | enter-nothing                     | true    |                            |
-        | with a field the vocabulary does not define              | enter-an-unknown-field            | true    |                            |
-        | with a date that is no date                              | enter-a-date-that-is-no-date      | true    |                            |
-        | of a kind the pod files nowhere                          | enter-a-kind-filed-nowhere        | true    |                            |
-        | of a medication that does not say where it came from     | enter-a-medication-from-nowhere   | true    |                            |
-        | with a code in a system the vocabulary gives no IRI form | enter-a-code-of-an-unknown-system | true    |                            |
-        | with a nested value                                      | enter-a-nested-value              | true    |                            |
-        | naming as its reason a condition the pod does not hold   | enter-a-reason-not-held           |         | "condition@r:000000000000" |
-        | with a relationship in a system the shape does not take  | enter-a-relationship-in-snomed    | true    |                            |
+        | why                                                      | body                              | refused | key               | ref                        |
+        | of no record                                             | enter-nothing                     | true    |                   |                            |
+        | with a field the vocabulary does not define              | enter-an-unknown-field            | true    |                   |                            |
+        | with a date that is no date                              | enter-a-date-that-is-no-date      | true    |                   |                            |
+        | of a kind the pod files nowhere                          | enter-a-kind-filed-nowhere        | true    |                   |                            |
+        | of a medication that does not say where it came from     | enter-a-medication-from-nowhere   | true    |                   |                            |
+        | with a code in a system the vocabulary gives no IRI form | enter-a-code-of-an-unknown-system | true    |                   |                            |
+        | with a nested value                                      | enter-a-nested-value              | true    |                   |                            |
+        | naming as its reason a condition the pod does not hold   | enter-a-reason-not-held           |         | "reasonCondition" | "condition@r:000000000000" |
+        | with a relationship in a system the shape does not take  | enter-a-relationship-in-snomed    | true    |                   |                            |
 
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
@@ -261,23 +264,23 @@ Feature: The calls that write
       Then that step is refused
       And that step wrote no file
       And it answers:
-        | written | refused   | invalid   |
-        | false   | <refused> | <invalid> |
+        | written | refused   | key   | ref   |
+        | false   | <refused> | <key> | <ref> |
 
       Examples:
-        | why                                   | body                                                 | refused | invalid                     |
-        | of one medicine the same              | judge-same-over-one-medicine                         | true    |                             |
-        | over a version                        | judge-a-version                                      | true    |                             |
-        | over an entry                         | judge-an-entry                                       | true    |                             |
-        | of About that names no subject        | judge-about-the-peanut-allergy                       | true    |                             |
-        | of a verdict no arm takes             | judge-acknowledged-the-peanut-allergy                | true    |                             |
-        | that Ben is taking an allergy         | judge-taking-the-peanut-allergy                      | true    |                             |
-        | said by no one                        | judge-said-by-no-one                                 | true    |                             |
-        | said by an allergy                    | judge-said-by-an-allergy                             | true    |                             |
-        | over a medicine the pod does not hold | judge-a-medicine-not-held                            |         | "medication@r:000000000000" |
-        | drafted by a model with no label      | judge-drafted-by-a-model-with-no-label               | true    |                             |
-        | drafted by a model named by no IRI    | judge-drafted-by-a-model-with-an-iri-that-is-no-iri  | true    |                             |
-        | drafted by a model with a key more    | judge-drafted-by-a-model-with-a-key-it-does-not-take | true    |                             |
+        | why                                   | body                                                 | refused | key       | ref                         |
+        | of one medicine the same              | judge-same-over-one-medicine                         | true    |           |                             |
+        | over a version                        | judge-a-version                                      | true    |           |                             |
+        | over an entry                         | judge-an-entry                                       | true    |           |                             |
+        | of About that names no subject        | judge-about-the-peanut-allergy                       | true    |           |                             |
+        | of a verdict no arm takes             | judge-acknowledged-the-peanut-allergy                | true    |           |                             |
+        | that Ben is taking an allergy         | judge-taking-the-peanut-allergy                      | true    |           |                             |
+        | said by no one                        | judge-said-by-no-one                                 | true    |           |                             |
+        | said by an allergy                    | judge-said-by-an-allergy                             | true    |           |                             |
+        | over a medicine the pod does not hold | judge-a-medicine-not-held                            |         | "members" | "medication@r:000000000000" |
+        | drafted by a model with no label      | judge-drafted-by-a-model-with-no-label               | true    |           |                             |
+        | drafted by a model named by no IRI    | judge-drafted-by-a-model-with-an-iri-that-is-no-iri  | true    |           |                             |
+        | drafted by a model with a key more    | judge-drafted-by-a-model-with-a-key-it-does-not-take | true    |           |                             |
 
   Rule: D4a. judge files a person's About or NotAbout of a patient profile for the pod's subject, and answers it
     The body is { id, verdict, subject, members, saidBy }, verdict about or notAbout. subject is the pod's subject, named
@@ -350,15 +353,26 @@ Feature: The calls that write
       Then that step is refused
       And that step wrote no file
       And it answers:
-        | written | refused   | invalid   |
-        | false   | <refused> | <invalid> |
+        | written | refused   | key   | ref   |
+        | false   | <refused> | <key> | <ref> |
 
       Examples:
-        | why                                     | body                                          | refused | invalid               |
-        | for her brother, a related person       | judge-about-the-latex-gloves-profile-for-theo | true    |                       |
-        | over her Latex gloves allergy, a record | judge-about-the-latex-gloves-allergy          | true    |                       |
-        | of two members                          | judge-about-two-members                       | true    |                       |
-        | for a person the pod does not hold      | judge-about-someone-not-held                  |         | "person:000000000000" |
+        | why                                     | body                                          | refused | key       | ref                   |
+        | for her brother, a related person       | judge-about-the-latex-gloves-profile-for-theo | true    |           |                       |
+        | over her Latex gloves allergy, a record | judge-about-the-latex-gloves-allergy          | true    |           |                       |
+        | of two members                          | judge-about-two-members                       | true    |           |                       |
+        | for a person the pod does not hold      | judge-about-someone-not-held                  |         | "subject" | "person:000000000000" |
+
+    Example: an About for a person and over a profile the pod does not hold says which key each was in, and writes nothing
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      When Cleo writes "judge-about-nothing-held" on 2026-03-04 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | key       | ref                            |
+        | false   | "subject" | "person:000000000000"          |
+        | false   | "members" | "patient-profile:000000000000" |
 
   Rule: D4b. judge files a person's Before of two revisions, the one it names first the earlier state, and answers it
     The body is { id, verdict, earlier, later, saidBy }, verdict before. earlier and later are each one revision, named by
@@ -415,15 +429,15 @@ Feature: The calls that write
       Then that step is refused
       And that step wrote no file
       And it answers:
-        | written | refused   | invalid   |
-        | false   | <refused> | <invalid> |
+        | written | refused   | key   | ref   |
+        | false   | <refused> | <key> | <ref> |
 
       Examples:
-        | why                           | body                                | refused | invalid |
-        | that names no earlier         | judge-before-with-no-earlier        | true    |         |
-        | that names no later           | judge-before-with-no-later          | true    |         |
-        | of one revision as both       | judge-before-one-revision-as-both   | true    |         |
-        | whose earlier is a record     | judge-before-a-record-as-earlier    | true    |         |
+        | why                       | body                              | refused | key | ref |
+        | that names no earlier     | judge-before-with-no-earlier      | true    |     |     |
+        | that names no later       | judge-before-with-no-later        | true    |     |     |
+        | of one revision as both   | judge-before-one-revision-as-both | true    |     |     |
+        | whose earlier is a record | judge-before-a-record-as-earlier  | true    |     |     |
 
   Rule: D4c. judge files a person's GivenForLink or IsAboutLink from one record or note to the records it is for or about, and answers it
     The body is { id, verdict, from, to, saidBy }, verdict givenForLink or isAboutLink. from is one record, named by
@@ -486,17 +500,17 @@ Feature: The calls that write
       Then that step is refused
       And that step wrote no file
       And it answers:
-        | written | refused   | invalid   |
-        | false   | <refused> | <invalid> |
+        | written | refused   | key   | ref   |
+        | false   | <refused> | <key> | <ref> |
 
       Examples:
-        | why                                   | body                                | refused | invalid |
-        | that names no from                    | judge-given-for-with-no-from        | true    |         |
-        | that names no to                      | judge-given-for-with-no-to          | true    |         |
-        | to nothing                            | judge-given-for-to-nothing          | true    |         |
-        | from one of the records it is to      | judge-given-for-from-one-of-its-to  | true    |         |
-        | that is a GivenForLink from a note    | judge-given-for-from-a-note         | true    |         |
-        | that is an IsAboutLink to a note      | judge-is-about-to-a-note            | true    |         |
+        | why                                | body                               | refused | key | ref |
+        | that names no from                 | judge-given-for-with-no-from       | true    |     |     |
+        | that names no to                   | judge-given-for-with-no-to         | true    |     |     |
+        | to nothing                         | judge-given-for-to-nothing         | true    |     |     |
+        | from one of the records it is to   | judge-given-for-from-one-of-its-to | true    |     |     |
+        | that is a GivenForLink from a note | judge-given-for-from-a-note        | true    |     |     |
+        | that is an IsAboutLink to a note   | judge-is-about-to-a-note           | true    |     |     |
 
   Rule: D5. annotate files a person's note or question about records, and answers it
     The body is { id, text, about, purpose, saidBy }. text is the note, at least one character. about is at least one
@@ -562,18 +576,18 @@ Feature: The calls that write
       Then that step is refused
       And that step wrote no file
       And it answers:
-        | written | refused   | invalid   |
-        | false   | <refused> | <invalid> |
+        | written | refused   | key   | ref   |
+        | false   | <refused> | <key> | <ref> |
 
       Examples:
-        | why                                          | body                              | refused | invalid                  |
-        | under the id of another body                 | annotate-peanut-question-reworded | true    |                          |
-        | with an id in upper case                     | annotate-with-an-uppercase-id     | true    |                          |
-        | about nothing                                | annotate-about-nothing            | true    |                          |
-        | with no text                                 | annotate-with-no-text             | true    |                          |
-        | for a purpose that is no question or comment | annotate-for-a-reminder           | true    |                          |
-        | about an entry                               | annotate-about-an-entry           | true    |                          |
-        | about a record the pod does not hold         | annotate-about-a-record-not-held  |         | "allergy@r:000000000000" |
+        | why                                          | body                              | refused | key     | ref                      |
+        | under the id of another body                 | annotate-peanut-question-reworded | true    |         |                          |
+        | with an id in upper case                     | annotate-with-an-uppercase-id     | true    |         |                          |
+        | about nothing                                | annotate-about-nothing            | true    |         |                          |
+        | with no text                                 | annotate-with-no-text             | true    |         |                          |
+        | for a purpose that is no question or comment | annotate-for-a-reminder           | true    |         |                          |
+        | about an entry                               | annotate-about-an-entry           | true    |         |                          |
+        | about a record the pod does not hold         | annotate-about-a-record-not-held  |         | "about" | "allergy@r:000000000000" |
 
   Rule: D6. retract takes back a judgment, a note or a record, leaving it where it is, and answers what it took back
     The body is { id, what, saidBy }. what is a person's judgment, a note or a record, named by its reference or full
@@ -622,15 +636,15 @@ Feature: The calls that write
       Then that step is refused
       And that step wrote no file
       And it answers:
-        | written | refused   | invalid   |
-        | false   | <refused> | <invalid> |
+        | written | refused   | key   | ref   |
+        | false   | <refused> | <key> | <ref> |
 
       Examples:
-        | why                                 | body                        | refused | invalid                   |
-        | of nothing named                    | retract-nothing-named       | true    |                           |
-        | of a version                        | retract-a-version           | true    |                           |
-        | of an entry                         | retract-an-entry            | true    |                           |
-        | of a question the pod does not hold | retract-a-question-not-held |         | "annotation:000000000000" |
+        | why                                 | body                        | refused | key    | ref                       |
+        | of nothing named                    | retract-nothing-named       | true    |        |                           |
+        | of a version                        | retract-a-version           | true    |        |                           |
+        | of an entry                         | retract-an-entry            | true    |        |                           |
+        | of a question the pod does not hold | retract-a-question-not-held |         | "what" | "annotation:000000000000" |
 
     Example: a retraction of the matcher's judgment is refused, and writes nothing
       Given a new pod for Gus on 2026-09-01 at 09:00
