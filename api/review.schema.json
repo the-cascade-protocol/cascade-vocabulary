@@ -106,7 +106,7 @@
           "$ref": "common.schema.json#/$defs/fullName"
         },
         "answers": {
-          "description": "Of a `profile-unanswered` item whose profile is a patient profile, the two ways to answer it: each a body of `judge`, ready but for its `id`, which the screen adds (a fresh lower-case urn:uuid:) before it sends one. `isMe` is the person's About, the profile is the pod's subject's; `notMe` their NotAbout, it is not. Left out where the item has no patient profile to answer for: a related person that a record names as its patient is listed as an unanswered profile, and `judge` refuses an About over a `person:` reference. Left out too where the pod has no one subject to say it for.",
+          "description": "Of a `profile-unanswered` item, the two ways to answer it: each a body of `judge`, ready but for its `id`, which the screen adds (a fresh lower-case urn:uuid:) before it sends one. `isMe` is the person's About, the profile is the pod's subject's; `notMe` their NotAbout, it is not. Left out where the pod has no one subject to say it for, and where the item's reference is not a `patient-profile:` one, for `judge` takes no About over any other. A related person that a record names as its patient is no patient profile, so the review lists no item for them.",
           "type": "object",
           "properties": {
             "isMe": { "$ref": "#/$defs/aboutBody" },

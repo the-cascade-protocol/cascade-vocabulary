@@ -295,9 +295,9 @@ Feature: The calls that write
     The review (api/review.schema.json) lists a profile no About or NotAbout answers as an item of kind
     profile-unanswered, and carries on it the two bodies that answer it, answers.isMe and answers.notMe: the body of
     this rule's About and of its NotAbout, over the pod's subject and that profile, by their references, with no id. A
-    screen adds a fresh id to one and sends it, so the review page and a bring-in's claim are the same write. An item
-    has no answers where there is no patient profile to answer for: a related person a record names as its patient is
-    listed as an unanswered profile, and a body of this rule over a person: reference is refused.
+    screen adds a fresh id to one and sends it, so the review page and a bring-in's claim are the same write. A related
+    person a record names as its patient is no patient profile to answer for: a body of this rule over a person:
+    reference is refused, so the review lists no item for them.
 
     Example: the review item of the profile her Latex gloves allergy names carries her About and her NotAbout, each of which she sends with an id
       Given a new pod for Cleo on 2026-03-01 at 09:00
@@ -336,11 +336,14 @@ Feature: The calls that write
         | record                             | reason                                      | because                                         |
         | allergy RxNorm 8591 "Latex gloves" | its patient profile has a counting NotAbout | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> |
 
-    Example: the review item of her brother, a related person his allergy names as its patient, carries no answers
+    Example: her brother, a related person his allergy names as its patient, is no unanswered profile in the review
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo enters "family" on 2026-03-04 at 08:30
       And Cleo enters "theos-allergy" on 2026-03-04 at 08:40
-      Then the review's profile-unanswered item of "Theo" carries no answers
+      Then these records have:
+        | record                                | field   | value |
+        | allergy RxNorm 7980 "Penicillin"      | patient | Theo  |
+      And the review's profile-unanswered items leave out "Theo"
 
     Scenario Outline: an About <why> is refused, and writes nothing
       Given a new pod for Cleo on 2026-03-01 at 09:00

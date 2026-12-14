@@ -504,10 +504,10 @@ The review lists exactly one item of kind `profile-unanswered`, and its `answers
 `writes/<write>.json` the step names and its `answers.notMe` that of the second, each as that file says it apart from
 its `id`: the same `verdict`, `subject` and `members`, by their references (D4a). An item with no `answers` is not one.
 
-### `the review's profile-unanswered item of {name} carries no answers`
+### `the review's profile-unanswered items leave out {name}`
 
-The review lists exactly one item of kind `profile-unanswered` that names the thing, in words (a related person a record
-names as its patient is named by the person's name), and that item has no `answers` (D4a).
+The review lists no item of kind `profile-unanswered` that names the thing, in words (a related person a record names
+as its patient is named by the person's name) (D4a).
 
 ### `{records} is/are in no entry`
 
