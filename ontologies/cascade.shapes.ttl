@@ -1834,12 +1834,12 @@ cascade:RevisionShape a sh:NodeShape ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "A revision's record is the record its version is a version of: {?record} is not."@en ;
+        sh:message "A revision's record is the record its version is a version of: its version is a version of {?other}, not {?record}."@en ;
         sh:severity sh:Violation ;
-        sh:select """SELECT $this ?record WHERE {
+        sh:select """SELECT $this ?record ?other WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#revisionOf> ?record ;
         <https://ns.cascadeprotocol.org/cascade#version> ?version .
-  FILTER EXISTS { ?version <http://www.w3.org/ns/prov#specializationOf> ?any }
+  ?version <http://www.w3.org/ns/prov#specializationOf> ?other .
   FILTER NOT EXISTS { ?version <http://www.w3.org/ns/prov#specializationOf> ?record }
 }""" ] .
 

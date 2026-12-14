@@ -138,6 +138,10 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:RevisionShape ] ] .
 
+<#revision/version-in-another-file> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/version-in-another-file.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#revision/arrival-time-a-date> a sht:Validate ;
   mf:action [ sht:dataGraph <revision/arrival-time-a-date.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
