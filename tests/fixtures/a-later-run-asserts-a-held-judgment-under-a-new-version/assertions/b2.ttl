@@ -1,5 +1,0 @@
-@prefix : <urn:x:> .
-@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
-
-:samePenicillinUnderRules2 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :samePenicillin ;
-    cascade:assertedUnderRuleListVersion :rules2 .

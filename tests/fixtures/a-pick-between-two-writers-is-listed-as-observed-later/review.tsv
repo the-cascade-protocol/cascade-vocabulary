@@ -1,0 +1,5 @@
+?kind	?about	?named	?release
+"observed-later"	<urn:x:twoWriters>	<urn:x:twoWritersMine>	
+"observed-later"	<urn:x:twoWriters>	<urn:x:twoWritersTheirs>	
+"no-basis"	<urn:x:tie>	<urn:x:tieA>	
+"no-basis"	<urn:x:tie>	<urn:x:tieB>	

@@ -1,7 +1,0 @@
-@prefix : <urn:x:> .
-@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
-@prefix solid: <http://www.w3.org/ns/solid/terms#> .
-
-:note a :Note .
-<#records> a solid:TypeRegistration ; solid:forClass cascade:AllergyOrIntolerance ;
-    solid:instanceContainer <https://pod.example/elsewhere/> .

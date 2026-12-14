@@ -816,7 +816,7 @@ cascade:GeneticVariantFindingShape a sh:NodeShape ;
                 sh:maxCount 1
             ]
         ] ;
-        sh:message "Every version of a variant states at most one HGVS coding expression: only an entry of the variants view takes every member's"@en
+        sh:message "Every version of a variant states at most one HGVS coding expression."@en
     ] ;
 
     sh:property [
@@ -827,7 +827,7 @@ cascade:GeneticVariantFindingShape a sh:NodeShape ;
                 sh:maxCount 1
             ]
         ] ;
-        sh:message "Every version of a variant states at most one ClinVar VariationID: only an entry of the variants view takes every member's"@en
+        sh:message "Every version of a variant states at most one ClinVar VariationID."@en
     ] ;
 
     sh:property [
@@ -838,7 +838,7 @@ cascade:GeneticVariantFindingShape a sh:NodeShape ;
                 sh:maxCount 1
             ]
         ] ;
-        sh:message "Every version of a variant states at most one gene symbol: only an entry of the variants view takes every member's"@en
+        sh:message "Every version of a variant states at most one gene symbol."@en
     ] ;
 
     sh:property [
@@ -1576,8 +1576,6 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
                         <https://ns.cascadeprotocol.org/cascade#resultValueRangeHigh>, <https://ns.cascadeprotocol.org/cascade#resultValueCode>,
                         <https://ns.cascadeprotocol.org/cascade#resultValueText>))
   FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#resultValueKind> ?kind }
-  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#entryMember> ?member }
-  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#valuesOfMember> ?valued }
 }"""
     ] .
 
@@ -1678,13 +1676,13 @@ cascade:VersionWithPaddedDateTimeShape a sh:NodeShape ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "A padded time is the node <version>#padded- and its property's local name, or, of a view's entry or a member's values in a view, whose IRIs have a fragment already, <entry>-padded- and the local name; and its subject holds one xsd:dateTime under that property: {?node} is not."@en ;
+        sh:message "A padded time is the node <version>#padded- and its property's local name, and its subject holds one xsd:dateTime under that property: {?node} is not."@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?node WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#paddedDateTime> ?node .
   OPTIONAL { ?node <https://ns.cascadeprotocol.org/cascade#paddedDateTimeProperty> ?property }
   FILTER (!BOUND(?property)
-          || STR(?node) != CONCAT(STR($this), IF(CONTAINS(STR($this), "#"), "-padded-", "#padded-"), REPLACE(STR(?property), "^.*[#/]", ""))
+          || STR(?node) != CONCAT(STR($this), "#padded-", REPLACE(STR(?property), "^.*[#/]", ""))
           || NOT EXISTS { $this ?property ?time .
                           FILTER (isLiteral(?time) && DATATYPE(?time) = <http://www.w3.org/2001/XMLSchema#dateTime>) })
 }"""
@@ -2465,14 +2463,6 @@ cascade:PlacementShape a sh:NodeShape ;
         sh:minInclusive 1 ;
         sh:maxCount 1
     ] , [
-        sh:path cascade:writtenByQueryPath ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1
-    ] , [
-        sh:path cascade:writtenAlways ;
-        sh:datatype xsd:boolean ;
-        sh:maxCount 1
-    ] , [
         sh:path cascade:holdsRecords ;
         sh:datatype xsd:boolean ;
         sh:maxCount 1
@@ -2626,7 +2616,7 @@ cascade:RetractionShape a sh:NodeShape ;
     sh:property [
         sh:path prov:invalidated ;
         sh:node cascade:StatedThingShape ;
-        sh:message "A retraction invalidates anything stated, named by its IRI; only a row of a view, a revision or a version, which the pod works out, is refused."@en ;
+        sh:message "A retraction invalidates anything stated, named by its IRI; only a revision or a version, which the pod works out, is refused."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path prov:startedAtTime ;
@@ -2713,24 +2703,22 @@ cascade:AcknowledgedShape a sh:NodeShape ;
     sh:message "An Acknowledged names the kind of warning it answers and, as its members, what that warning is about: records, documents or acts, never a version, a revision, a judgment or a matcher judgment assertion; one of a pair kind names exactly the pair's two records. No other judgment names a kind of warning."@en ;
     sh:severity sh:Violation .
 
-# What a person or a release states, a judgment, an assertion, a note or a record, is named by its own IRI, never by a row
-# of a view, a revision or a version, which a rebuild or a later run names again. These shapes' sh:not shapes hold over the
+# What a person or a release states, a judgment, an assertion, a note or a record, is named by its own IRI, never by a
+# revision or a version, which a rebuild or a later run names again. These shapes' sh:not shapes hold over the
 # pod's union of files.
 cascade:StatedThingShape a sh:NodeShape ;
     sh:nodeKind sh:IRI ;
-    sh:not [ sh:path cascade:entryMember ; sh:minCount 1 ] ,
-           [ sh:path [ sh:inversePath cascade:inEntry ] ; sh:minCount 1 ] ,
-           [ sh:class cascade:Revision ] ,
+    sh:not [ sh:class cascade:Revision ] ,
            [ sh:path prov:specializationOf ; sh:minCount 1 ] ;
-    sh:message "A statement or a retraction names what was stated, never a row of a view, a revision or a version, which the pod derives or names again."@en ;
+    sh:message "A statement or a retraction names what was stated, never a revision or a version, which the pod derives or names again."@en ;
     sh:severity sh:Violation .
 
-# What a statement is about is a record or a note, never another statement.
+# What a statement is about is a record, a note or a message, never another statement.
 cascade:KeptThingShape a sh:NodeShape ;
     sh:node cascade:StatedThingShape ;
     sh:not [ sh:class cascade:Judgment ] ,
            [ sh:class cascade:MatcherJudgmentAssertion ] ;
-    sh:message "A statement names a record or a note, never a row of a view, a revision, a version, a judgment or an assertion, which the pod derives or names again."@en ;
+    sh:message "A statement names a record, a note or a message, never a revision, a version, a judgment or an assertion, which the pod derives or names again."@en ;
     sh:severity sh:Violation .
 
 cascade:ResponseVerdictShape a sh:NodeShape ;
@@ -2739,7 +2727,7 @@ cascade:ResponseVerdictShape a sh:NodeShape ;
         [ sh:not [ sh:path cascade:verdict ; sh:minCount 1 ; sh:in ( cascade:Agreed cascade:Declined ) ] ]
         [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:node cascade:StatedThingShape ] ]
     ) ;
-    sh:message "An Agreed or a Declined names the claims it answers, any claim, never a row of a view, a revision or a version, which the pod derives or names again."@en ;
+    sh:message "An Agreed or a Declined names the claims it answers, any claim, never a revision or a version, which the pod derives or names again."@en ;
     sh:severity sh:Violation .
 
 cascade:NoteShape a sh:NodeShape ;
@@ -2756,7 +2744,7 @@ cascade:NoteShape a sh:NodeShape ;
                       [ sh:path prov:wasAttributedTo ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ;
                         sh:or ( [ sh:class prov:Person ] [ sh:class prov:SoftwareAgent ] ) ] ]
     ) ;
-    sh:message "A note or a question is a Web Annotation: motivated by oa:commenting or oa:questioning, about at least one record, with one textual body of one string, and attributed to its one author."@en ;
+    sh:message "A note or a question is a Web Annotation: motivated by oa:commenting or oa:questioning, about at least one record, note or message, with one textual body of one string, and attributed to its one author."@en ;
     sh:severity sh:Violation .
 
 cascade:AdherenceVerdictShape a sh:NodeShape ;
@@ -2765,7 +2753,7 @@ cascade:AdherenceVerdictShape a sh:NodeShape ;
         [ sh:not [ sh:path cascade:verdict ; sh:minCount 1 ; sh:in ( cascade:Taking cascade:StoppedTaking cascade:NotSureIfTaking ) ] ]
         [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:class cascade:PrescribedOrReportedMedication ; sh:node cascade:KeptThingShape ] ]
     ) ;
-    sh:message "A Taking, a StoppedTaking or a NotSureIfTaking is about medication records, each named by its record, never a row of a view."@en ;
+    sh:message "A Taking, a StoppedTaking or a NotSureIfTaking is about medication records, each named by its record."@en ;
     sh:severity sh:Violation .
 
 cascade:LinkVerdictShape a sh:NodeShape ;
@@ -2776,7 +2764,7 @@ cascade:LinkVerdictShape a sh:NodeShape ;
         [ sh:property [ sh:path prov:hadMember ; sh:minCount 2 ; sh:node cascade:KeptThingShape ] ,
                       [ sh:path cascade:fromMember ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ]
     ) ;
-    sh:message "A link names at least two records, never a row of a view, a revision, a version, a judgment or an assertion, and the one it is from."@en ;
+    sh:message "A link names at least two records, never a revision, a version, a judgment or an assertion, and the one it is from."@en ;
     sh:severity sh:Violation .
 
 cascade:FromMemberShape a sh:NodeShape ;
@@ -2924,6 +2912,27 @@ cascade:ModelProposerAssociationShape a sh:NodeShape ;
         [ sh:path prov:agent ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ; sh:class prov:SoftwareAgent ]
     ) ;
     sh:message "The model that proposed an act is its association's one agent, a prov:SoftwareAgent named by its IRI."@en ;
+    sh:severity sh:Violation .
+
+cascade:InformantAssociationShape a sh:NodeShape ;
+    sh:targetObjectsOf prov:qualifiedAssociation ;
+    sh:or (
+        [ sh:not [ sh:path prov:hadRole ; sh:hasValue cascade:InformantRole ] ]
+        [ sh:path prov:agent ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cascade:AIModel ]
+    ) ;
+    sh:message "The model that helped a person record an act is its association's one agent, a cascade:AIModel named by its IRI."@en ;
+    sh:severity sh:Violation .
+
+cascade:InformedActShape a sh:NodeShape ;
+    sh:targetSubjectsOf prov:qualifiedAssociation ;
+    sh:or (
+        [ sh:not [ sh:path ( prov:qualifiedAssociation prov:hadRole ) ; sh:hasValue cascade:InformantRole ] ]
+        [ sh:path prov:qualifiedAssociation ;
+          sh:qualifiedValueShape [ sh:property [ sh:path prov:hadRole ; sh:hasValue cascade:AuthorRole ] ,
+                                               [ sh:path prov:agent ; sh:minCount 1 ; sh:class prov:Person ] ] ;
+          sh:qualifiedMinCount 1 ]
+    ) ;
+    sh:message "An act an AI model helped a person record names the person as its author: an association in cascade:AuthorRole whose agent is a prov:Person."@en ;
     sh:severity sh:Violation .
 
 cascade:OneModelProposerShape a sh:NodeShape ;
@@ -3084,6 +3093,11 @@ cascade:DocumentImportShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:message "An import that is written kept a document, and names each it kept with prov:used."@en ;
         sh:severity sh:Violation
+    ] , [
+        sh:path prov:used ;
+        sh:not [ sh:class cascade:ConversationMessage ] ;
+        sh:message "An import uses the documents it kept, never a message."@en ;
+        sh:severity sh:Violation
     ] .
 
 cascade:HandEntrySessionShape a sh:NodeShape ;
@@ -3095,6 +3109,11 @@ cascade:HandEntrySessionShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:message "An entry session states the one time it started, an xsd:dateTime."@en ;
         sh:severity sh:Violation
+    ] , [
+        sh:path prov:used ;
+        sh:class cascade:ConversationMessage ;
+        sh:message "An entry session uses only the messages it was made from."@en ;
+        sh:severity sh:Violation
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -3104,8 +3123,9 @@ cascade:HandEntrySessionShape a sh:NodeShape ;
   $this <http://www.w3.org/ns/prov#qualifiedAssociation> ?association .
   ?association <http://www.w3.org/ns/prov#hadRole> <https://ns.cascadeprotocol.org/cascade#AuthorRole> ;
                 <http://www.w3.org/ns/prov#agent> ?agent .
-  ?agent a <http://www.w3.org/ns/prov#SoftwareAgent> ;
+  ?agent a ?software ;
          <http://purl.org/pav/version> ?version , ?other .
+  FILTER (?software IN (<http://www.w3.org/ns/prov#SoftwareAgent>, <https://ns.cascadeprotocol.org/cascade#AIModel>))
   FILTER (?version != ?other)
 }""" ] .
 
@@ -3259,3 +3279,182 @@ cascade:DocumentRoleAttributionShape a sh:NodeShape ;
     FILTER (?role IN (<https://ns.cascadeprotocol.org/cascade#AuthorRole>, <https://ns.cascadeprotocol.org/cascade#CustodianRole>))
   }
 }""" ] .
+
+# A conversation message
+
+cascade:ConversationMessageShape a sh:NodeShape ;
+    sh:targetClass cascade:ConversationMessage ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "No two messages of one conversation share a position: {?other} has this one's too."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?other WHERE {
+  $this <http://purl.org/dc/terms/isPartOf> ?conversation ;
+        <https://ns.cascadeprotocol.org/cascade#positionInConversation> ?position .
+  ?other <http://purl.org/dc/terms/isPartOf> ?conversation ;
+         <https://ns.cascadeprotocol.org/cascade#positionInConversation> ?position .
+  FILTER (?other != $this)
+}""" ] ;
+    sh:property [
+        sh:path dct:isPartOf ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A message is part of one conversation, named by its IRI."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path rdf:value ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A message holds its words as said, one string."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:positionInConversation ; sh:datatype xsd:integer ; sh:minInclusive 1 ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A message carries its one position in its conversation, an integer from 1."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path prov:generatedAtTime ; sh:datatype xsd:dateTime ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A message carries the one time it was said, an xsd:dateTime."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path prov:wasAttributedTo ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:or ( [ sh:class prov:Person ] [ sh:class cascade:AIModel ] [ sh:class prov:SoftwareAgent ] ) ;
+        sh:message "A message is attributed to the one who said it, a person, an AI model or an app."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path ( prov:wasGeneratedBy prov:qualifiedAssociation ) ;
+        sh:qualifiedValueShape [ sh:property [ sh:path prov:hadRole ;
+                                               sh:in ( cascade:PatientRole cascade:RelatedPersonRole cascade:AuthorRole ) ] ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "A message names the part its speaker said it in: cascade:PatientRole, cascade:RelatedPersonRole or cascade:AuthorRole."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:messageKind ; sh:maxCount 1 ;
+        sh:in ( cascade:QuestionAboutTheRecords cascade:TellingToBeWrittenDown ) ;
+        sh:message "A message gives at most one kind: cascade:QuestionAboutTheRecords or cascade:TellingToBeWrittenDown."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path dct:references ; sh:node cascade:KeptThingShape ;
+        sh:message "A message cites a record or a note by its IRI, never a revision, a version, a judgment or an assertion."@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:AIModelMessageShape a sh:NodeShape ;
+    sh:targetClass cascade:ConversationMessage ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A message by software names it in cascade:AuthorRole: {?speaker} says it in another part."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?speaker WHERE {
+  $this <http://www.w3.org/ns/prov#wasAttributedTo> ?speaker ;
+        <http://www.w3.org/ns/prov#wasGeneratedBy>/<http://www.w3.org/ns/prov#qualifiedAssociation> ?association .
+  ?association <http://www.w3.org/ns/prov#agent> ?speaker ; <http://www.w3.org/ns/prov#hadRole> ?role .
+  ?speaker a ?class .
+  FILTER (?class IN (<https://ns.cascadeprotocol.org/cascade#AIModel>, <http://www.w3.org/ns/prov#SoftwareAgent>))
+  FILTER (?role != <https://ns.cascadeprotocol.org/cascade#AuthorRole>)
+}""" ] .
+
+cascade:AIModelShape a sh:NodeShape ;
+    sh:targetClass cascade:AIModel ;
+    sh:nodeKind sh:IRI ;
+    sh:property [
+        sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "An AI model has one label."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path pav:version ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "An AI model's IRI names one version of it, its one pav:version."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path ( [ sh:inversePath prov:agent ] prov:hadRole ) ;
+        sh:not [ sh:in ( cascade:PatientRole cascade:RelatedPersonRole ) ] ;
+        sh:message "An AI model is never in a person's part."@en ;
+        sh:severity sh:Violation
+    ] .
+# The audit record of a write
+
+cascade:WriteAuditRecordShape a sh:NodeShape ;
+    sh:targetClass cascade:WriteAuditRecord ;
+    sh:property [
+        sh:path cascade:auditAction ;
+        sh:in ( cascade:EnterWriteCall cascade:JudgeWriteCall cascade:AnnotateWriteCall cascade:RetractWriteCall
+                cascade:ImportWriteCall cascade:ConnectWriteCall ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names the one write call it records: enter, judge, annotate, retract, import or connect."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditOutcome ;
+        sh:in ( cascade:WriteCallSucceeded cascade:WriteCallRefused ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record says whether its call succeeded or was refused, once."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditRefusedBecause ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "An audit record says why its call was refused at most once, in words."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditRequestingPerson ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names at most one requesting person, by IRI."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditApp ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^pkg:[a-z][a-z0-9.+-]*/[^?#@]+@[^?#@/]+$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names the one app that made its call, by its package URL with its version, as pkg:npm/<name>@<version>."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditObserver ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names the one runtime that recorded its call, as N7 names it."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditPatient ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names whose pod its call was made on, its subject."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditEntity ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An audit record names each thing its call wrote by its IRI."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditRecorded ;
+        sh:datatype xsd:dateTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record says once when its call was recorded, an xsd:dateTime with a time zone."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditCallId ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:flags "i" ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names at most one id its call carried, a urn:uuid:."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:auditRequestBodyDigest ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^ni:///sha-256;[A-Za-z0-9_-]{43}$" ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An audit record names the one digest of its call's body, an ni:///sha-256; name."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:or (
+        [ sh:property [ sh:path cascade:auditOutcome ; sh:hasValue cascade:WriteCallSucceeded ] ,
+                      [ sh:path cascade:auditRefusedBecause ; sh:maxCount 0 ] ]
+        [ sh:property [ sh:path cascade:auditOutcome ; sh:hasValue cascade:WriteCallRefused ] ,
+                      [ sh:path cascade:auditRefusedBecause ; sh:minCount 1 ] ,
+                      [ sh:path cascade:auditEntity ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "An audit record whose call succeeded gives no reason; one whose call was refused says why and names nothing written."@en ;
+    sh:severity sh:Violation .

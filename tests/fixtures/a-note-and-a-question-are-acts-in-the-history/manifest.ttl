@@ -7,20 +7,12 @@
   rdfs:label "a note and a question are acts in the history" ;
   rdfs:comment "Sam's note is written down by Alex, and Sam's question names no act that generated it." ;
   mf:entries (
-    <#what-happened-in-order>
-    <#who-judged-what>
+    <#the-activity>
   ) .
 
-<#what-happened-in-order> a mf:QueryEvaluationTest ;
-  mf:name "what-happened-in-order" ;
-  rdfs:comment "A note or a question is a row dated when it was generated, said by whom it is attributed to, and entered in an app; it is written down by its generating act's recorder, if it has one, and counts the record it targets; each is named for its kind, who said it, when and what it targets." ;
-  mf:action [ qt:query <../../../queries/questions/pod/What%20happened,%20in%20order.rq> ;
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "A note and a question are each a row from when they were generated, said by whom they are attributed to; the note is written down by its generating act's recorder, and the question, with no generating act, by no one; each counts the record it targets." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <what-happened-in-order.tsv> .
-
-<#who-judged-what> a mf:QueryEvaluationTest ;
-  mf:name "who-judged-what" ;
-  rdfs:comment "A note and a question each read back as their author's, with what they target as their about; the note names its recorder, and the question, with no generating act, names none; each gives its motivation and its text." ;
-  mf:action [ qt:query <../../../queries/questions/judgment/Who%20judged%20what.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <who-judged-what.tsv> .
+  mf:result <activity.tsv> .

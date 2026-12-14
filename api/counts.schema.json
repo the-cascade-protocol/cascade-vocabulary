@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/counts.schema.json",
+  "title": "counts",
+  "description": "pod.store.counts(): how much the pod holds of each kind, read as queries/reads/counts.rq reads it. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "description": "Takes nothing.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "answer": {
+      "description": "One row for each kind the pod holds a record of, in order of kind.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "The kind's word, or its class's IRI for a class that has no word. The query gives the class's IRI.",
+            "type": "string"
+          },
+          "records": { "description": "Records of the kind.", "type": "integer", "minimum": 0 },
+          "current": {
+            "description": "Of them, those with a current version: a record with nothing left has none. The query's column is `?withCurrent`.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "entries": { "description": "Entries of the kind, 0 for a kind that has no entries.", "type": "integer", "minimum": 0 }
+        },
+        "required": ["kind", "records", "current", "entries"],
+        "additionalProperties": false
+      },
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/counts.rq",
+          "columns": {
+            "kind": "[].kind",
+            "records": "[].records",
+            "withCurrent": "[].current",
+            "entries": "[].entries"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": []
+    }
+  }
+}

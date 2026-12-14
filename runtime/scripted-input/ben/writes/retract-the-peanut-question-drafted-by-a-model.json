@@ -1,0 +1,9 @@
+{
+  "id": "urn:uuid:bdeaf9e9-eeec-4616-bf12-3e378f2db5fc",
+  "what": "annotation:a09473d7c660",
+  "draftedByModel": {
+    "iri": "https://app.example/models/drafter",
+    "label": "Drafter",
+    "version": "2026-11"
+  }
+}

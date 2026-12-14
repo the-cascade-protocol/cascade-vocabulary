@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/madeFromMessages.schema.json",
+  "title": "madeFromMessages",
+  "description": "What was written because of a conversation and the messages each was made from. Available today only as the store layer's `madeFromMessages(options)` read, not yet `pod.store` or a route; read as queries/reads/made-from-messages.rq reads them. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "description": "Takes the thing, for the messages a record, a judgment or a note was made from, or the message, for what was made from it; left out, it answers for the whole pod.",
+      "type": "object",
+      "properties": {
+        "thing": {
+          "$ref": "common.schema.json#/$defs/name",
+          "description": "The record, judgment or note, by its short reference or its full name.",
+          "x-cascade-named-by": ["recordReference", "judgmentReference", "annotationReference", "fullName"]
+        },
+        "message": {
+          "$ref": "common.schema.json#/$defs/name",
+          "description": "The message, by its full name: it has no short reference.",
+          "x-cascade-named-by": ["fullName"]
+        }
+      },
+      "not": {
+        "properties": { "thing": true, "message": true },
+        "required": ["thing", "message"]
+      },
+      "additionalProperties": false
+    },
+    "answer": {
+      "description": "A row for each thing and each message the act that wrote it states it used; by thing, then by conversation and position.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/row" },
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/made-from-messages.rq",
+          "columns": {
+            "thing": "[].thing",
+            "kind": "[].kind",
+            "message": "[].message",
+            "conversation": "[].conversation",
+            "position": "[].position",
+            "words": "[].words"
+          }
+        }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "thing": {
+          "description": "A record, by its full name (the revision the act generated is of it), a judgment, or a note.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        },
+        "kind": { "enum": ["record", "judgment", "note"] },
+        "message": { "$ref": "common.schema.json#/$defs/fullName" },
+        "conversation": { "$ref": "common.schema.json#/$defs/fullName" },
+        "position": {
+          "description": "The message's position in its conversation.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "words": {
+          "description": "What the message said.",
+          "type": "string"
+        }
+      },
+      "required": ["thing", "kind", "message", "conversation", "position", "words"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -10,6 +10,7 @@
     <#the-current-revision>
     <#the-current-revision-candidates>
     <#the-revisions-placed-before>
+    <#the-record>
   ) .
 
 <#the-current-revision> a mf:QueryEvaluationTest ;
@@ -32,3 +33,10 @@
   mf:action [ qt:query <the-revisions-placed-before.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-revisions-placed-before.tsv> .
+
+<#the-record> a mf:QueryEvaluationTest ;
+  mf:name "the-record" ;
+  rdfs:comment "The record's three revisions, each with its version and document; the Before removes B and C, observed later, is current." ;
+  mf:action [ qt:query <../../../queries/reads/record.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-record.tsv> .

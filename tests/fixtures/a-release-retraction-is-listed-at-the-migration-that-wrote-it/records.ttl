@@ -1,0 +1,42 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:ruleList a cascade:ReferenceSeries ; rdfs:label "Matcher rules" .
+:ruleListVersion0 prov:specializationOf :ruleList ; pav:version "0" .
+:release prov:specializationOf :ruleList ; pav:version "0b" ; prov:wasRevisionOf :ruleListVersion0 ;
+    cascade:matcherRuleDeclaredWrong cascade:SameMappedCodeRule .
+
+:firstSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :a , :b ;
+    cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:firstAssertion cascade:assertedJudgment :firstSame ; cascade:assertedUnderRuleListVersion :ruleListVersion0 .
+:secondSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :c , :d ;
+    cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:secondAssertion cascade:assertedJudgment :secondSame ; cascade:assertedUnderRuleListVersion :ruleListVersion0 .
+:thirdSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :e , :f ;
+    cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:thirdAssertion cascade:assertedJudgment :thirdSame ; cascade:assertedUnderRuleListVersion :ruleListVersion0 .
+
+# writer A adopts the release on May 1 and retracts the first assertion
+:firstMigration a prov:Activity , cascade:RuleListVersionMigration ; prov:used :release ;
+    prov:startedAtTime "2026-05-01T09:00:00Z"^^xsd:dateTime .
+:firstRetraction a prov:Activity ; prov:invalidated :firstAssertion ; prov:used :release .
+:firstRetraction prov:wasInformedBy :firstMigration .
+
+# writer B asserted the second on May 5, under the version before the release; a sync brings it to writer A on May 6
+:sync a prov:Activity , cascade:SyncFromAnotherWriter ; prov:startedAtTime "2026-05-06T10:00:00Z"^^xsd:dateTime .
+:syncMigration a prov:Activity , cascade:RuleListVersionMigration ; prov:used :release ;
+    prov:startedAtTime "2026-05-06T10:00:00Z"^^xsd:dateTime .
+:secondRetraction a prov:Activity ; prov:invalidated :secondAssertion ; prov:used :release .
+:secondRetraction prov:wasInformedBy :syncMigration .
+
+# two writers' migrations at one instant each wrote the one retraction of the third assertion
+:migrationB a prov:Activity , cascade:RuleListVersionMigration ; prov:used :release ;
+    prov:startedAtTime "2026-05-07T09:00:00Z"^^xsd:dateTime .
+:migrationA a prov:Activity , cascade:RuleListVersionMigration ; prov:used :release ;
+    prov:startedAtTime "2026-05-07T09:00:00Z"^^xsd:dateTime .
+:thirdRetraction a prov:Activity ; prov:invalidated :thirdAssertion ; prov:used :release .
+:thirdRetraction prov:wasInformedBy :migrationB , :migrationA .

@@ -1,0 +1,3 @@
+?record	?revision	?version	?document	?current
+<urn:x:tie>	<urn:x:tieB>	<urn:x:tieFirst>	<urn:x:pulledByMe>	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:tie>	<urn:x:tieA>	<urn:x:tieSecond>	<urn:x:pulledByThem>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>

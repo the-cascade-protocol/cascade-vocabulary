@@ -39,9 +39,8 @@ Feature: The matcher's procedure
 
     A run given an activity writes its act, prov:wasInformedBy that activity, whether or not it files anything else, unless
     a run informed by that activity is already in the pod and finds nothing new (M9): the pod then says that arrival was
-    taken, and queries/questions/pod/Which arrivals has the matcher not taken.rq lists each import, entry session, connect
-    and sync that brought a record the matcher takes (M2) and that no run is informed by, as one is after a stop between
-    the arrival and its run. A recheck and an open's run are informed by no activity and take none, so one that finds
+    taken. Each import, entry session, connect and sync that brought a record the matcher takes (M2) and that no run is
+    informed by is an arrival not taken, as one is after a stop between the arrival and its run. A recheck and an open's run are informed by no activity and take none, so one that finds
     nothing new writes nothing, and clears nothing.
 
     No example can tell this from taking the records whose first revision's file the step wrote, since in a pod that
@@ -146,18 +145,18 @@ Feature: The matcher's procedure
   Rule: M2a. A person's NotAbout over a patient profile hides its records from the subject until an act names it
     While a person's cascade:NotAbout over a profile counts for the subject, no record naming the profile is the
     subject's (queries/derivations/subjects.rq), whatever About counts: the matcher takes none of them (M2), and each is in
-    no view, hidden, never deleted. It outranks a machine's About and its own maker's earlier About, and each record is
+    no entry, left out, never deleted. It outranks a machine's About and its own maker's earlier About, and each record is
     left out because its profile has a counting NotAbout. An About by a person that it does not outrank, filed by its own
     maker after it or by another person at any time, stands against it: the records stay hidden, left out because the
     profile has a counting NotAbout and a person's About that stands against it, and
-    queries/questions/profile/What needs review.rq lists the profile with the people on both sides. Only an act that names
+    the review lists the profile as held back. Only an act that names
     the NotAbout, its retraction or a judgment replacing it, lifts it, so no later import or About gives the records back.
 
     The examples have one person, the pod's owner; tests/fixtures/a-profile-judged-both-about-and-not-about-is-held-back
     shows two people and three, and tests/fixtures/a-not-about-outranks-its-makers-earlier-about-and-a-machines a
     machine's About.
 
-    Example: Cleo's NotAbout after her own About leaves the profile's record in no view, and the matcher takes it no more
+    Example: Cleo's NotAbout after her own About leaves the profile's record in no entry, and the matcher takes it no more
       Of the entry's two latex allergies, only "Latex gloves" names the profile; "Latex" names Cleo herself.
 
       Given a new pod for Cleo on 2026-03-01 at 09:00
@@ -166,21 +165,17 @@ Feature: The matcher's procedure
       And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
       When the matcher runs on the records of that entry on 2026-03-04 at 09:01
       Then the matcher has no judgment holding allergy RxNorm 8591 "Latex gloves" and allergy RxNorm 8591 "Latex"
-      And these records are in no view, for these reasons:
+      And these records are in no entry, for these reasons:
         | record                             | reason                                      | because                                         |
         | allergy RxNorm 8591 "Latex gloves" | its patient profile has a counting NotAbout | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> |
 
-    Example: an About Cleo files after her NotAbout, as an import claiming the profile would, holds the profile back and lists it
+    Example: an About Cleo files after her NotAbout, as an import claiming the profile would, holds the profile back
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo files the judgment "about-r" on 2026-03-04 at 07:00
       And Cleo enters "second-entry" on 2026-03-04 at 08:00
       And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
       When Cleo files the judgment "about-r-after-not-about-r" on 2026-03-04 at 10:00
-      And the query "questions/profile/What needs review.rq" is asked
-      Then it answers:
-        | profile                                         | profileLabel                                                   | needs                                         | hospital | records | saidAbout                                       | saidNotAbout                                    |
-        | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> | "Patient profile · unknown source · first received 2026-03-04" | "judged both about and not about the subject" |          | 1       | "urn:uuid:e3b7a9c2-4d16-4f85-9a3e-7c1b5d9f2e48" | "urn:uuid:e3b7a9c2-4d16-4f85-9a3e-7c1b5d9f2e48" |
-      And these records are in no view, for these reasons:
+      Then these records are in no entry, for these reasons:
         | record                             | reason                                                                                  | because                                         |
         | allergy RxNorm 8591 "Latex gloves" | its patient profile has a counting NotAbout and a person's About that stands against it | <urn:uuid:428ff610-55f5-8b55-8661-4540e8cb2517> |
 
@@ -190,7 +185,7 @@ Feature: The matcher's procedure
       And Cleo enters "second-entry" on 2026-03-04 at 08:00
       And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
       When Cleo files the judgment "retract-not-about-r" on 2026-03-04 at 11:00
-      Then the allergies view holds these entries:
+      Then the allergy entries include these:
         | members                            |
         | allergy RxNorm 8591 "Latex gloves" |
         | allergy RxNorm 8591 "Latex"        |
@@ -455,7 +450,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                        |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex gloves" |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -478,7 +473,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                                                     |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex" |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -502,7 +497,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                                                     |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex" |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -526,7 +521,7 @@ Feature: The matcher's procedure
       Then that step wrote these matcher judgments:
         | justification | members                                                                 |
         | same code     | allergy RxNorm 8591 "Natural rubber latex", allergy RxNorm 8591 "Latex" |
-      And the allergies view holds these entries:
+      And the allergy entries include these:
         | members                                                                                                     |
         | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex", allergy RxNorm 8591 "Natural rubber latex" |
 
@@ -547,6 +542,10 @@ Feature: The matcher's procedure
         | same code     | allergy RxNorm 2670 from codeine-1, allergy RxNorm 2670 from codeine-2, allergy RxNorm 2670 "Codeine phosphate" |
 
   Rule: M7. A recheck re-runs the rule of each matcher Same that used a reference version the tables revise and whose current version does not join its members, or whose rule now runs another query, or whose star a Different has split
+    A matcher's Same lapses when the pod's current tables and rules no longer give it: the tables changed, or the rule
+    list now runs the rule with another query, or no longer runs the rule. The rule was not wrong, as it is when a release withdraws a judgment (N15); the review
+    lists the pair, now in two entries, for a person to decide (M19).
+
     A Same's rule runs another query when the current rule list's row for it carries a cascade:queryHash
     that no row for the rule carries in a version the Same is asserted under by an assertion no retraction invalidates
     (M5, N15). A Different has split a Same's
@@ -750,6 +749,11 @@ Feature: The matcher's procedure
     episodes that are each over, and apart, do not.
     M23 says how R8 reads a date that is a year or a month.
 
+    Where R8's dates cannot tell whether two conditions of one code in two entries are one, the review lists the pair
+    (dates-cannot-tell): either has no onset, or one has no end it can read and began on or before the other's end,
+    each date read as the days its precision covers, unless the two are currently different. A person answers it with
+    a Same or a Different. tests/fixtures/conditions-whose-dates-cannot-tell shows it.
+
     A concern, a condition of the category `health-concern`, joins only another concern. A diagnosis, or a condition
     that states no category, joins only one of its own kind. Nobody has said that a worry and a diagnosis are one
     condition, so only a person's judgment joins them.
@@ -822,7 +826,7 @@ Feature: The matcher's procedure
 
     With no drug products version held, no RxNorm code joins. A pair that shares a code and is left apart, such as two
     records of one ingredient, one dose form, one brand name or a product the table does not list, is "possibly the same
-    medication" on "What needs review", for a person to confirm. No step asks a question, so the vocabulary's fixtures
+    medication" on the review, for a person to confirm. No step asks a question, so the vocabulary's fixtures
     show it. R10 joins only records that share no code, so a brand and its generic that also share a code that is not a
     product are left to a person too. So are a pair of one product or one NDC that the period test (M15) keeps apart,
     as two courses or one course with a gap.
@@ -983,7 +987,7 @@ Feature: The matcher's procedure
     whose first runs under one version find the same matcher judgments file one file; two writers whose pods differ when each
     first runs under it, as when one holds matcher judgments the other has not yet received, may file two findings of one version. A matcher judgment whose every assertion a release
     retracted (N15) is asserted by none, and is named by no finding: a release declared its rule wrong, and the
-    review page does not offer it back. What a matcher judgment's tables did is no part of it: a matcher judgment the version reaches, kept
+    review lists its pair with the release instead (M19). What a matcher judgment's tables did is no part of it: a matcher judgment the version reaches, kept
     or lapsed by a table version (M7), is named by no finding, and lapses pair by pair (O1).
 
     Example: opening a pod matched under version "0" with version 19 files one finding naming the matcher judgments of the rule version 19 changed that it did not file again
@@ -1063,9 +1067,10 @@ Feature: The matcher's procedure
         | kind | under | justification | members |
 
   Rule: M19. A person answers a finding of matcher judgments no longer reached over the records of its pairs, never by naming the finding
-    "What needs review" lists the finding as one line, its pairs: each pair of records of a matcher judgment it names
-    that are now in two entries and not judged different, with the matcher judgment of least IRI that names it; a lapsed
-    Same the finding names is listed with it and never alone, and one no finding names is listed alone (O1). The finding
+    The review lists each pair of records of a matcher judgment that has lapsed, or that a release withdrew (N15), and
+    that are now in two entries and not judged different, as a line that needs `no-longer-joined`, with the matcher
+    judgment of least IRI that names it, and the release when a release withdrew that one, whether or not a finding
+    names it (O1). The finding
     is named by its triples and a matcher judgment by the versions it used, so a field rename or a rebuild works both
     out again under other names: an answer names what the finding is about, the records of each pair, never the finding.
     A person answers a pair with a Same or a Different over its records, which joins or parts it as any Same or
@@ -1084,27 +1089,24 @@ Feature: The matcher's procedure
       And the matcher runs on the records of that entry on 2026-09-02 at 09:05
       And the pod is opened with the tables "app-drug-products" on 2026-09-03 at 09:00
 
-    Example: the review page lists the finding as one line of the pairs it names that are now apart
+    Example: the review lists each pair the finding names that is now apart
       The product pair, which R11 joins again, is in one entry and not listed.
 
-      When the query "questions/entry/What needs review.rq" is asked
-      Then it answers:
-        | entry                                                     | entryLabel                                           | needs                                              | finding                                                     | judgment                                                                                                                    | judgmentLabel                                    | record                                       | recordLabel                                   | otherRecord                          | otherRecordLabel                      |
-        | the entry of medication RxNorm 29046 "Lisinopril tablets" | "Medication entry · Lisinopril tablets · 2024-06-01" | "no longer joined under a newer rule list version" | <ni:///sha-256;XD97L8aa6qyALK1msjIjSSZ9tfgEQiDvuC7WLeiPYrE> | the matcher's same medication code of medication RxNorm 29046 "Lisinopril" and medication RxNorm 29046 "Lisinopril tablets" | "Same · Cascade matcher · 02a10a91 · Lisinopril" | medication RxNorm 29046 "Lisinopril tablets" | "Medication · Lisinopril tablets · own entry" | medication RxNorm 29046 "Lisinopril" | "Medication · Lisinopril · own entry" |
+      Then the review lists:
+        | needs            | records                                                                            |
+        | no-longer-joined | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets" |
 
     Example: a person's Same over a pair's records joins it and takes it off the review page
       When Gus files the judgment "same-over-the-lisinopril-records-after-the-tables" on 2026-09-04 at 09:00
-      And the query "questions/entry/What needs review.rq" is asked
-      Then it answers nothing
-      And the medications view holds these entries:
+      Then the review lists no "no-longer-joined"
+      And the medication entries include these:
         | members                                                                            |
         | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets" |
 
     Example: an acknowledgement of the kind naming a pair's records takes it off the review page and leaves it apart
       When Gus files the judgment "acknowledge-the-finding" on 2026-09-04 at 09:00
-      And the query "questions/entry/What needs review.rq" is asked
-      Then it answers nothing
-      And the medications view holds these entries:
+      Then the review lists no "no-longer-joined"
+      And the medication entries include these:
         | members                                      |
         | medication RxNorm 29046 "Lisinopril"         |
         | medication RxNorm 29046 "Lisinopril tablets" |
@@ -1163,7 +1165,7 @@ Feature: The matcher's procedure
     annotations alone being 1, and the litre's two symbols, l and L, are one with any prefix, so mmol/l is mmol/L;
     every other difference of case is kept, as UCUM is case-sensitive, so Mmol/L is not mmol/L. R15 joins as R6 does
     on one day, when at least one of the two is stamped with the day alone: two draws in a day are common, so the join
-    is likely, and "What needs review" lists the entry with its Same. Two instants never join, though they are on one
+    is likely, and the review lists the Same with its members. Two instants never join, though they are on one
     day.
 
     Two results of one code at one instant are joined by neither when their values differ: values of two kinds, or of
@@ -1175,7 +1177,7 @@ Feature: The matcher's procedure
     (cascade:DifferentResultUnitsAtOneInstant). Each finding is named by its triples (cascade:FindingNamingRule) as
     M18's is: its type, its kind, its oa:motivatedBy oa:classifying, the two records as its oa:hasTarget and their
     current versions as its prov:wasDerivedFrom. A run files it for each pair the query gives that the pod holds no
-    finding of, so a second run files none. "What needs review" lists it while both records are still at those versions, until a
+    finding of, so a second run files none. The review lists it while both records are still at those versions, until a
     person acknowledges it, with an acknowledgement of its kind naming the two results and no other record, or judges the two the same or different, or while R18 joins them and one says it was
     corrected or amended (M22). The review page's
     lines for R15's joins and for the findings are shown by the vocabulary's fixtures.
@@ -1217,10 +1219,10 @@ Feature: The matcher's procedure
     since an organization runs many systems and nothing says which issued it. Times are compared as M21 compares them:
     two with a time zone when they name one moment, two with none when written alike, one of each never, a day alone
     only with that day. A source that files serial draws under one accession gives them one identifier, and their times
-    keep them apart; a correction keeps its specimen's time, so it joins. The value is not compared: "What needs review"
+    keep them apart; a correction keeps its specimen's time, so it joins. The value is not compared: the review
     leaves out a finding of R16 or R17 of two results R18 joins when the current version of one says it was corrected or
     amended (cascade:workflowStatus), and lists it otherwise, since two channels of one organization disagreeing is for
-    a person to see; it never counts R18 as a kind of sameness of its own. An agent that is no organization record, as
+    a person to see. An agent that is no organization record, as
     the author an Apple Health export names, names no organization, and a record whose documents name no organization,
     as a pull from a server does, is joined by no identifier: which organization a record from a server serving many
     belongs to is open, so neither a server judged the same nor two

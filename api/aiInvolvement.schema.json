@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/aiInvolvement.schema.json",
+  "title": "aiInvolvement",
+  "description": "Each statement an AI model took part in, and how. Available today only as the store layer's `aiInvolvement(options)` read, not yet `pod.store` or a route; read as queries/reads/ai-involvement.rq reads them (runtime/consent.feature, Y4). A statement no AI model took part in gives no row. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "thing": {
+          "$ref": "common.schema.json#/$defs/name",
+          "description": "Only this statement: a record, judgment or note, by its short reference or its full name, or a message, by its full name.",
+          "x-cascade-named-by": ["recordReference", "judgmentReference", "annotationReference", "fullName"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "answer": {
+      "description": "A row for each statement and each model; by statement, then by model.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/row" },
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/ai-involvement.rq",
+          "columns": {
+            "thing": "[].thing",
+            "kind": "[].kind",
+            "involvement": "[].involvement",
+            "model": "[].model"
+          }
+        }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "thing": {
+          "description": "The statement, by full name: a record, a judgment, a note or a message.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        },
+        "kind": { "enum": ["message", "record", "judgment", "note"] },
+        "involvement": {
+          "description": "cascade:AIGenerated where the model is the author of the statement, cascade:AIAssisted where a person is and the model took part in another role.",
+          "enum": [
+            "https://ns.cascadeprotocol.org/cascade#AIGenerated",
+            "https://ns.cascadeprotocol.org/cascade#AIAssisted"
+          ]
+        },
+        "model": {
+          "description": "The cascade:AIModel, by full name.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        }
+      },
+      "required": ["thing", "kind", "involvement", "model"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -42,7 +42,7 @@ RE_MINTED = {
     "resultRangeHigh": "resultValueRangeHigh", "lotNumber": "vaccineLotNumber",
 }
 PIPELINE_PHASES = [
-    "Reading what arrived", "Which judgments count", "Which records are the same", "What no view shows",
+    "Reading what arrived", "Which judgments count", "Which records are the same", "What no entry holds",
     "Joining records into entries", "Medications and notes",
 ]
 HELD_AS_CODE_IRIS = {
@@ -457,9 +457,9 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             listed proper nouns and acronyms fails, so a label in Title Case is named.
             """
             graph = vocabulary()
-            proper = {"ACMG", "ACMG/AMP", "Bridge", "C-CDA", "Cascade", "ClinVar", "CPT", "CVX", "DNA", "FHIR", "HGNC",
-                      "HGVS", "HL7", "ICD-10-CM", "ICD-9-CM", "ID", "IRI", "LOINC", "MED-RT", "MeSH", "NDC", "RxNorm",
-                      "UCUM", "UNII", "URI", "URL"}
+            proper = {"ACMG", "ACMG/AMP", "AI", "Bridge", "C-CDA", "Cascade", "ClinVar", "CPT", "CVX", "DNA", "FHIR",
+                      "HGNC", "HGVS", "HL7", "ICD-10-CM", "ICD-9-CM", "ID", "IRI", "LOINC", "MED-RT", "MeSH", "NDC",
+                      "RxNorm", "UCUM", "UNII", "URI", "URL"}
             names = ("SNOMED CT", "HL7 v3 NullFlavor", "HL7 v3 ObservationInterpretation")
             def capitalised(label):
                 for name in names:
@@ -552,12 +552,13 @@ class TestProv:
                           if PROV.Entity not in set(vocabulary().transitive_objects(c, RDFS.subClassOf))) == []
 
     class TestGivenAClassTheVocabularyDeclares:
-        @pytest.mark.parametrize("name", ["Judgment", "ReferenceSeries"])
+        @pytest.mark.parametrize("name", ["Judgment", "ReferenceSeries", "WriteAuditRecord"])
         def test_is_a_prov_entity_through_its_own_subclass_statements(self, name):
             """is a `prov:Entity` through the vocabulary's own subclass statements
 
             From the class, `rdfs:subClassOf` statements in the ontology files alone lead to `prov:Entity`; this holds for a
-            judgment and for a reference series, which a pod's records of them rely on.
+            judgment and for a reference series, which a pod's records of them rely on, and for a write's audit record,
+            which is no act (N14), so no read of acts lists it.
             """
             assert PROV.Entity in set(vocabulary().transitive_objects(CASCADE_NS[name], RDFS.subClassOf))
 
@@ -567,7 +568,6 @@ class TestProv:
             pytest.param(PROV.Association, PROV.agent, id="an association's agent"),
             pytest.param(PROV.Association, CASCADE_NS.basis, id="how an association's agent knows what it asserted"),
             pytest.param(CASCADE_NS.FindingForReview, PROV.wasDerivedFrom, id="what a finding for review is derived from"),
-            pytest.param(CASCADE_NS.View, PROV.wasDerivedFrom, id="what a view is derived from"),
         ])
         def test_reaches_every_domain_of_that_property(self, subject_class, predicate):
             """reaches every domain of that property
@@ -605,35 +605,22 @@ class TestProv:
 class TestRootCrate:
     """The root crate · ro-crate-metadata.json
 
-    The root crate has an entry for a file a tool finds by its role, such as a derivation's position or a question's
-    columns, and for a file copied from elsewhere, with its source and licence. No other file is listed.
+    The root crate has an entry for a file a tool finds by its role, such as a derivation's position, and for a file
+    copied from elsewhere, with its source and licence. No other file is listed.
     """
 
     class TestGivenTheRootCrate:
-        def test_names_every_file_by_an_id_a_json_ld_reader_keeps_with_its_table_schema(self):
-            """names every file by an id a JSON-LD reader keeps, and gives each question its table schema there
+        def test_names_every_file_by_an_id_a_json_ld_reader_keeps(self):
+            """names every file by an id a JSON-LD reader keeps
 
             The crate is read as JSON-LD, each `@id` as written and none re-encoded. The files the crate describes are
-            exactly the files that have an `encodingFormat` in what the reader gives, and each file whose entry has a
-            `csvw:tableSchema` has one there. An `@id` that is not an IRI, such as a path with a space, is dropped by the
-            reader and fails.
+            exactly the files that have an `encodingFormat` in what the reader gives. An `@id` that is not an IRI, such
+            as a path with a space, is dropped by the reader and fails.
             """
             graph = contract.crate_graph()
             read = {contract.crate_path(file) for file in graph.subjects(URIRef("https://schema.org/encodingFormat"))}
             described = {path for path, entity in crate().items() if "encodingFormat" in entity}
-            declared = {path for path, entity in crate().items() if "csvw:tableSchema" in entity}
-            schemas = {contract.crate_path(file) for file in graph.subjects(URIRef("http://www.w3.org/ns/csvw#tableSchema"))}
             assert read == described
-            assert declared and schemas == declared
-
-        def test_decodes_only_the_ids_that_are_paths(self):
-            """decodes the `@id` of a path and keeps an absolute URL and a `#fragment` as written
-
-            `contract.decoded_ids` is given an `@id` with a percent escape that is a path, an absolute URL and a fragment;
-            only the path is decoded.
-            """
-            read = contract.decoded_ids([{"@id": "queries/a%20b.rq"}, {"@id": "https://x.org/a%2Fb"}, {"@id": "#frag%20x"}])
-            assert [item["@id"] for item in read] == ["queries/a b.rq", "https://x.org/a%2Fb", "#frag%20x"]
 
         def test_describes_with_is_based_on_or_citation_only_files_that_exist(self):
             """describes with `isBasedOn` or `citation` only files that exist

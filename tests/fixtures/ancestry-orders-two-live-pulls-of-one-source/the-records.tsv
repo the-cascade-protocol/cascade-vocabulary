@@ -1,0 +1,5 @@
+?record	?revision	?version	?document	?current
+<urn:x:direct>	<urn:x:directEarlier>	<urn:x:directFirst>	<urn:x:pulledFirst>	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:direct>	<urn:x:directLater>	<urn:x:directSecond>	<urn:x:pulledAgain>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:relayed>	<urn:x:relayedEarlier>	<urn:x:relayedFirstVersion>	<urn:x:relayedFirst>	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:relayed>	<urn:x:relayedLater>	<urn:x:relayedSecondVersion>	<urn:x:relayedAgain>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>

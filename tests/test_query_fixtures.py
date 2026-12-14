@@ -4,7 +4,7 @@ from collections import Counter
 import pytest
 from rdflib import RDF, URIRef
 
-from contract import CASCADE, PROV, named, query, questions
+from contract import CASCADE, PROV, named, query
 from engines import ENGINES, bound_to_records, marked_groups
 from manifests import entries, failure, lens_name, row
 from pods import ADDRESS, FIXTURES, built_once, on_its_worker
@@ -47,6 +47,14 @@ ENTRIES = [on_its_worker(fixture, entry, id=entry_id(fixture, entry), says=f"{fi
 
 MARKED = {name: relative for name, relative in named("matcher").items() if marked_groups(query(relative))}
 CURRENT_VERSIONS = "SELECT DISTINCT ?record WHERE { ?record <http://purl.org/pav/hasCurrentVersion> [] }"
+
+
+IN_ENTRY = "SELECT ?entry WHERE { ?record <https://ns.cascadeprotocol.org/cascade#inEntry> ?entry }"
+LEFT_OUT = "SELECT ?reason WHERE { ?record <https://ns.cascadeprotocol.org/cascade#leftOutFor> ?reason }"
+LINK_MEMBERS = """
+    PREFIX prov: <http://www.w3.org/ns/prov#>
+    PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+    SELECT ?member ?fromMember WHERE { ?judgment prov:hadMember ?member OPTIONAL { ?judgment cascade:fromMember ?fromMember } }"""
 
 
 PERSONS_JUDGMENTS = """
@@ -97,14 +105,14 @@ class TestWhatEachQueryGives:
 
         @staticmethod
         def entry_named_from(member):
-            return URIRef(f"{ADDRESS}clinical/immunizations.ttl#{hashlib.sha256(str(member).encode()).hexdigest()}")
+            return URIRef(f"urn:cascade:entry:{hashlib.sha256(str(member).encode()).hexdigest()}")
 
-        def asked(self, question, record, without):
+        def asked(self, text, record, without):
             store = built_once(self.JOINS, "oxigraph", LENSES[0], frozenset(without))
-            return store.select(bound_to_records(query(questions()[question]), [str(record)]))
+            return store.select(text.replace("?record", f"<{record}>"))
 
         def shows(self, record, *without):
-            return {(row["record"], row["entry"]) for row in self.asked("record/Which entry shows it", record, without)}
+            return {(record, row["entry"]) for row in self.asked(IN_ENTRY, record, without)}
 
         @pytest.mark.xdist_group(JOINS.name)
         def test_shows_the_first_record_in_the_entry_renamed_for_both_records_once_the_second_joins(self):
@@ -119,11 +127,11 @@ class TestWhatEachQueryGives:
         def test_shows_a_record_whose_original_was_removed_in_no_entry_and_gives_no_reason(self):
             """shows a record whose original was removed in no entry once the pod is rebuilt, and gives no reason it is in none
 
-            So the pod no longer holds it, which a record hidden from every view, with its reason, is not.
+            So the pod no longer holds it, which a record left out of every entry, with its reason, is not.
             """
             removed = ("portal.ttl",)
             assert self.shows(self.PORTAL, *removed) == set()
-            assert self.asked("record/Why it is in no view", self.PORTAL, removed) == []
+            assert self.asked(LEFT_OUT, self.PORTAL, removed) == []
             assert self.shows(self.DOWNLOAD, *removed) == {(self.DOWNLOAD, self.entry_named_from(self.DOWNLOAD))}
 
     class TestGivenAConcernLinkedToARecordASecondSourceJoins:
@@ -134,13 +142,11 @@ class TestWhatEachQueryGives:
 
         def link_rows(self, without):
             store = built_once(self.LINKS, "oxigraph", LENSES[0], frozenset(without))
-            return {(row["member"], row["fromMember"]) for row in store.select(query(questions()["judgment/Who judged what"]))
-                    if row["judgment"] == self.LINK}
+            return {(row["member"], row["fromMember"]) for row in store.select(LINK_MEMBERS.replace("?judgment", f"<{self.LINK}>"))}
 
         def entries_showing_the_anemia(self, without):
             store = built_once(self.LINKS, "oxigraph", LENSES[0], frozenset(without))
-            found = store.select(bound_to_records(query(questions()["record/Which entry shows it"]), [str(self.ANEMIA)]))
-            return {row["entry"] for row in found}
+            return {row["entry"] for row in store.select(IN_ENTRY.replace("?record", f"<{self.ANEMIA}>"))}
 
         @pytest.mark.xdist_group(LINKS.name)
         def test_names_the_same_records_once_a_rebuild_has_renamed_the_entry_that_shows_one(self):

@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "counts-tell-records-current-and-entries-apart" ;
+  rdfs:comment "Three allergies: two Penicillin records a person judged the same, and a Latex record whose one revision the same person judged erroneous." ;
+  mf:entries (
+    <#the-counts>
+  ) .
+
+<#the-counts> a mf:QueryEvaluationTest ;
+  mf:name "the-counts" ;
+  rdfs:comment "Three allergy records; two with a current version, as the Latex record has nothing left (C2); and one entry, as the two Penicillin records are currently the same and the Latex record, every revision of which an Erroneous names, is left out." ;
+  mf:action [ qt:query <../../../queries/reads/counts.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-counts.tsv> .

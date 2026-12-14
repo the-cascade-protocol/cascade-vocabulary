@@ -1,0 +1,11 @@
+?kind	?about	?named	?release
+"changed-since-judged"	<urn:x:changedSince>	<urn:x:changedFirst>	
+"changed-since-judged"	<urn:x:changedSince>	<urn:x:changedSecond>	
+"different-result-units"	<urn:x:differentUnits>	<urn:x:unitsOther>	
+"different-result-units"	<urn:x:differentUnits>	<urn:x:unitsUpper>	
+"different-result-values"	<urn:x:differentValues>	<urn:x:unitsUpper>	
+"different-result-values"	<urn:x:differentValues>	<urn:x:valueOther>	
+"different-result-values"	<urn:x:unmarkedValue>	<urn:x:unmarkedFirst>	
+"different-result-values"	<urn:x:unmarkedValue>	<urn:x:unmarkedSecond>	
+"joined-on-one-day"	<urn:x:onOneDay>	<urn:x:dayInstant>	
+"joined-on-one-day"	<urn:x:onOneDay>	<urn:x:dayOnly>	

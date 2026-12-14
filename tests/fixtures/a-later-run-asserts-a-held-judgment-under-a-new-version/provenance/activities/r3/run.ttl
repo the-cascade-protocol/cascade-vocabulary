@@ -1,9 +1,0 @@
-@prefix : <urn:x:> .
-@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
-@prefix prov: <http://www.w3.org/ns/prov#> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-
-:runThree a prov:Activity , cascade:MatcherRun ; prov:startedAtTime "2026-04-06T09:05:00Z"^^xsd:dateTime .
-:snapshotThree a cascade:Snapshot ; prov:wasGeneratedBy :runThree ;
-    cascade:setHash "0000000000000000000000000000000000000000000000000000000000000003" ;
-    cascade:fileAddedToSet "provenance/activities/r3/run.ttl" .

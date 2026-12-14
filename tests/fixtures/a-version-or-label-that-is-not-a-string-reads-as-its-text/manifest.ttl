@@ -7,12 +7,12 @@
   rdfs:label "a-version-or-label-that-is-not-a-string-reads-as-its-text" ;
   rdfs:comment "A model whose version is a token, and an agent whose label is an integer, each enter a diagnosis in their own name." ;
   mf:entries (
-    <#my-condition-history>
+    <#the-activity>
   ) .
 
-<#my-condition-history> a mf:QueryEvaluationTest ;
-  mf:name "my-condition-history" ;
-  rdfs:comment "The fever's sources line gives the model's version as 2026-11, and the cough's names its agent 5: a version or a label reads as its text whatever its datatype." ;
-  mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "Each entry session is said and written down by its agent, named by the text of its label: the model by its label, the agent whose label is the integer 5 as \"5\"." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <my-condition-history.tsv> .
+  mf:result <activity.tsv> .

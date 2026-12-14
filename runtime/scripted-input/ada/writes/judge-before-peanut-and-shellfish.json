@@ -1,0 +1,6 @@
+{
+  "id": "urn:uuid:e92d7b05-3c68-41fa-9d14-6a0c8b5e3f72",
+  "verdict": "before",
+  "earlier": "urn:cascade:revision-setting:ni:///sha-256;pZwniqxsmezwxoW4B9sX2hU-Y68o-dbvN49d85yHgVQ",
+  "later": "urn:cascade:revision-setting:ni:///sha-256;uSaNqwnnbOWt-cYNz9VaJQk-8Hko5AkNuw8epnb2pNk"
+}

@@ -1,3 +1,0 @@
-?document	?retrievedFrom	?import	?importLabel	?imported	?adapter	?adapterVersion	?place	?count	?first
-<urn:x:first>	<https://fhir.example/r4/AllergyIntolerance/peanut>	<urn:x:import>	"Apple Health export"	"2026-01-02T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"fhir-r4"	"0.1.0"	"Annotation/authorString"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	"/note/0/authorString"
-<urn:x:second>	<https://fhir.example/r4/AllergyIntolerance/latex>	<urn:x:import>	"Apple Health export"	"2026-01-02T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	"fhir-r4"	"0.1.0"	"Annotation/authorString"	"3"^^<http://www.w3.org/2001/XMLSchema#integer>	"/reaction/0/note/0/authorString"

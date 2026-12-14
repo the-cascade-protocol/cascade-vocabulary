@@ -53,3 +53,10 @@
 :heldBackVersion prov:specializationOf :heldBackRecord ; cascade:allergenName "Corn" ; cascade:patient :heldBack .
 :heldBackRevision a cascade:Revision ; cascade:revisionOf :heldBackRecord ; cascade:version :heldBackVersion ;
     prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .
+
+:theo a cascade:RelatedPerson .
+
+:theoAllergyRecord a cascade:AllergyOrIntolerance .
+:theoAllergyVersion prov:specializationOf :theoAllergyRecord ; cascade:allergenName "Mustard" ; cascade:patient :theo .
+:theoAllergyRevision a cascade:Revision ; cascade:revisionOf :theoAllergyRecord ; cascade:version :theoAllergyVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .

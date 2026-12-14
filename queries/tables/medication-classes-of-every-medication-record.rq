@@ -3,7 +3,7 @@
 # stopped, paused or entered in error is classed as an active one is, and an entry joining two records gives each its own
 # rows. ?record is the record, ?entry the entry it is in, and the rest are as in that query: ?class, ?relation, ?origin,
 # ?through and ?stated. The codes are the RxNorm codes the version states, the one the source selected and each it
-# carries, a literal read as the IRI of that code. A record in no entry (one excluded) is not asked, as no question reads
+# carries, a literal read as the IRI of that code. A record in no entry (one excluded) is not asked, as no entry shows
 # it. An entry's record entered in error stays in its entry and is classed: a rule filters it with the record's own lifecycle
 # (cascade:currentVersionStatusLifecycle).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -17,7 +17,7 @@ WHERE {
   {
     { SELECT ?record ?entry ?code
       WHERE {
-        ?record a cascade:PrescribedOrReportedMedication ; ^cascade:entryMember ?entry ; pav:hasCurrentVersion ?version .
+        ?record a cascade:PrescribedOrReportedMedication ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
         ?version (cascade:userSelectedCode | cascade:rxNormCode) ?written .
         BIND (COALESCE(IF(isIRI(?written), ?written, IRI(CONCAT("https://ns.cascadeprotocol.org/codes/rxnorm/", ENCODE_FOR_URI(STR(?written))))), "") AS ?code)
         FILTER (STRSTARTS(STR(?code), "https://ns.cascadeprotocol.org/codes/rxnorm/"))
@@ -41,7 +41,7 @@ WHERE {
       GROUP BY ?product ?ingredient ?origin ?relation ?code }
     { SELECT ?record ?entry ?code
       WHERE {
-        ?record a cascade:PrescribedOrReportedMedication ; ^cascade:entryMember ?entry ; pav:hasCurrentVersion ?version .
+        ?record a cascade:PrescribedOrReportedMedication ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
         ?version (cascade:userSelectedCode | cascade:rxNormCode) ?written .
         BIND (COALESCE(IF(isIRI(?written), ?written, IRI(CONCAT("https://ns.cascadeprotocol.org/codes/rxnorm/", ENCODE_FOR_URI(STR(?written))))), "") AS ?code)
         FILTER (STRSTARTS(STR(?code), "https://ns.cascadeprotocol.org/codes/rxnorm/"))
@@ -73,7 +73,7 @@ WHERE {
       GROUP BY ?product }
     { SELECT ?record ?entry ?code
       WHERE {
-        ?record a cascade:PrescribedOrReportedMedication ; ^cascade:entryMember ?entry ; pav:hasCurrentVersion ?version .
+        ?record a cascade:PrescribedOrReportedMedication ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
         ?version (cascade:userSelectedCode | cascade:rxNormCode) ?written .
         BIND (COALESCE(IF(isIRI(?written), ?written, IRI(CONCAT("https://ns.cascadeprotocol.org/codes/rxnorm/", ENCODE_FOR_URI(STR(?written))))), "") AS ?code)
         FILTER (STRSTARTS(STR(?code), "https://ns.cascadeprotocol.org/codes/rxnorm/"))

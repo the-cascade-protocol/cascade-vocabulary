@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/refCheck.schema.json",
+  "title": "refCheck",
+  "description": "pod.refs.check(refs): which of the references are not valid (runtime/short-references.feature): badly written, of which the pod holds nothing, of the wrong kind (`@v` for a record, a lab result's kind for a condition), shared by two things, or a full name. A list with another item than text is refused. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "refs": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["refs"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "invalid": {
+          "description": "Those that are not valid, in the order given and each once. Empty when every one is valid.",
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["invalid"],
+      "additionalProperties": false
+    }
+  }
+}

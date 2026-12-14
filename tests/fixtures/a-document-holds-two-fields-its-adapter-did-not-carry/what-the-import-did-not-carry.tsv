@@ -1,0 +1,3 @@
+?import	?document	?place	?count	?first
+<urn:x:import>	<urn:x:allergy>	"AllergyIntolerance/onsetString"	"1"^^<http://www.w3.org/2001/XMLSchema#integer>	"/onsetString"
+<urn:x:import>	<urn:x:allergy>	"Annotation/authorString"	"2"^^<http://www.w3.org/2001/XMLSchema#integer>	"/reaction/0/note/0/authorString"

@@ -11,7 +11,7 @@ Feature: Syncs
 
   Rule: S1. A sync is written whenever the writer holds an act, other than a sync, whose snapshot is no ancestor of its last snapshot
     A writer receiving another writer's files writes each it lacks, in a folder the
-    layout gives by solid:instanceContainer but the views', the archives' and the requirements', in W1's order: the stored documents first, then the other
+    layout gives by solid:instanceContainer but the archives' and the requirements', in W1's order: the stored documents first, then the other
     files of the set, then the act files, each after those holding its snapshot's parents, and its sync last. Whether
     it writes a sync, and which acts the sync names (S2), depends on what the writer holds, never on what this
     receiving wrote: it writes one whenever it holds an act, other than a sync, whose snapshot is no ancestor of its

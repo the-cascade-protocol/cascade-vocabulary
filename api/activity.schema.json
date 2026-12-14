@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/activity.schema.json",
+  "title": "activity",
+  "description": "pod.store.activity(options): every act that changed the pod, oldest first, `limit` at a time, read as queries/reads/activity.rq reads them. The request is $defs/request, the answer $defs/answer. An act has no short reference.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "limit": { "$ref": "reads.schema.json#/$defs/limit" },
+        "cursor": { "$ref": "reads.schema.json#/$defs/cursor" }
+      },
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "object",
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/row" } },
+        "next": {
+          "$ref": "reads.schema.json#/$defs/cursor",
+          "description": "The cursor of the page after; left out on the last."
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false,
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/activity.rq",
+          "columns": {
+            "act": "items[].id",
+            "kind": "items[].kind",
+            "started": "items[].started",
+            "label": "items[].label",
+            "adapter": "items[].adapter",
+            "proposed": "items[].proposedByModel",
+            "proposedBy": "items[].proposedBy.id",
+            "proposedByLabel": "items[].proposedBy.label",
+            "proposedByVersion": "items[].proposedBy.version",
+            "saidBy": "items[].saidBy[].id",
+            "saidByName": "items[].saidBy[].name",
+            "writtenDownBy": "items[].writtenDownBy[].id",
+            "writtenDownByName": "items[].writtenDownBy[].name",
+            "records": "items[].records",
+            "cause": "items[].cause"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": ["next"]
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.schema.json#/$defs/fullName" },
+        "kind": {
+          "enum": ["import", "entry", "connect", "sync", "matcher", "migration", "judgment", "note", "retraction"]
+        },
+        "started": {
+          "description": "When it started, or for a judgment or a note when it was generated, as the pod states it.",
+          "type": "string"
+        },
+        "label": {
+          "description": "Its own label in the pod.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "adapter": {
+          "description": "For an import, the adapter that converted it, by its plan's label.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "proposedByModel": {
+          "description": "Whether a model proposed it (an association in cascade:ModelProposerRole).",
+          "type": "boolean"
+        },
+        "proposedBy": {
+          "description": "The model that proposed it, where one did; null where none did. An act with more than one model in that role gives the one whose IRI sorts first, and a model with more than one label or version the one that sorts first.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": { "$ref": "common.schema.json#/$defs/fullName" },
+                "label": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+                "version": { "$ref": "reads.schema.json#/$defs/textOrNull" }
+              },
+              "required": ["id", "label", "version"],
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        },
+        "saidBy": {
+          "type": "array",
+          "items": { "$ref": "reads.schema.json#/$defs/agent" }
+        },
+        "writtenDownBy": {
+          "type": "array",
+          "items": { "$ref": "reads.schema.json#/$defs/agent" }
+        },
+        "records": {
+          "description": "The records it revised; for a judgment or a note, the records it names; for a retraction, what it took back.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "cause": {
+          "description": "For a matcher run, the act whose records it took, null at an open or a recheck; for a release's retraction, the migration that adopted the release.",
+          "$ref": "reads.schema.json#/$defs/fullNameOrNull"
+        }
+      },
+      "required": ["id", "kind", "started", "label", "adapter", "proposedByModel", "proposedBy", "saidBy", "writtenDownBy", "records", "cause"],
+      "additionalProperties": false
+    }
+  }
+}

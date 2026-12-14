@@ -1,0 +1,4 @@
+?record	?revision	?version	?document	?current
+<urn:x:revised>	<urn:x:revisedFirst>	<urn:x:revisedRight>		"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:revised>	<urn:x:revisedSecond>	<urn:x:revisedWrong>		"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:alone>	<urn:x:aloneRevision>	<urn:x:aloneVersion>		"false"^^<http://www.w3.org/2001/XMLSchema#boolean>

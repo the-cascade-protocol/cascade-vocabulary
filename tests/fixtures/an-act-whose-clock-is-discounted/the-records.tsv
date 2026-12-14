@@ -1,0 +1,8 @@
+?record	?revision	?version	?document	?current
+<urn:x:gout>	<urn:x:goutPulledByThem>	<urn:x:goutActive>	<urn:x:pulledByThem>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:gout>	<urn:x:goutPulledOnTheSkewedClock>	<urn:x:goutResolved>	<urn:x:pulledOnASkewedClock>	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:eczema>	<urn:x:eczemaPulledByThem>	<urn:x:eczemaActive>	<urn:x:pulledByThem>	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:eczema>	<urn:x:eczemaOnTheSkewedClock>	<urn:x:eczemaResolved>	<urn:x:pulledOnASkewedClock>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:migraineNotedOnTheSkewedClock>	<urn:x:migraineNotedOnTheSkewedClockRevision>	<urn:x:migraineSinceMarch>	<urn:x:pulledOnASkewedClock>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:migrainePulledByThemLater>	<urn:x:migrainePulledByThemLaterRevision>	<urn:x:migraineSinceMay>	<urn:x:pulledByThemLater>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:asthma>	<urn:x:asthmaOnTheSkewedClock>	<urn:x:asthmaActive>	<urn:x:pulledOnASkewedClock>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>

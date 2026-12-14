@@ -1,7 +1,8 @@
 # Runtime rules
 
 What a runtime does when it fills a pod: how it names what it writes, which arrivals it writes, how the matcher judges,
-the order it writes in, what a model it offers pods to may do, and what passing a kit means. Each section is a [Gherkin](https://cucumber.io/docs/gherkin/)
+the order it writes in, what an app's calls that write take and answer, what it records of each write, what a model it offers pods to may do,
+and what passing a kit means. Each section is a [Gherkin](https://cucumber.io/docs/gherkin/)
 feature file beside this one. Each numbered rule is a `Rule:` whose title is the rule and whose description holds the
 rest of its prose, with the examples that show it beneath it; a rule no example can show says why.
 
@@ -15,7 +16,7 @@ first) is replayed into a new pod and its `Then` steps read the result; examples
 share the replay of them, since a step's writes depend only on the steps before it and its input.
 
 It reports in EARL as
-[`engine/executing.md`](https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/engine/executing.md) describes, with
+[`compatibility.md`](https://github.com/the-cascade-protocol/cascade-bridge-spec/blob/main/compatibility.md#the-report) describes, with
 the runtime as `earl:subject`: one assertion per example, and one per check 2 to 5 of each kit as
 [`the-kit.feature`](the-kit.feature) names them. An example's test is the feature file's IRI followed by `#` and the
 example's name in lower case, each run of other characters than letters and digits made one hyphen; two examples

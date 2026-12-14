@@ -37,3 +37,13 @@
     cascade:queryHash :sameCodeQueryFixed .
 :rules3SameMappedCodeRule cascade:rowOfRuleListVersion :rules3 ; cascade:matcherRule cascade:SameMappedCodeRule ;
     cascade:queryHash :sameMappedCodeQueryFixed .
+
+:c4 a cascade:AllergyOrIntolerance .
+:c4Version prov:specializationOf :c4 ; cascade:patient :subject ; cascade:allergenName "Gantrisin" .
+:c4Revision a cascade:Revision ; cascade:revisionOf :c4 ; cascade:version :c4Version ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:c5 a cascade:AllergyOrIntolerance .
+:c5Version prov:specializationOf :c5 ; cascade:patient :subject ; cascade:allergenName "Gantanol" .
+:c5Revision a cascade:Revision ; cascade:revisionOf :c5 ; cascade:version :c5Version ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

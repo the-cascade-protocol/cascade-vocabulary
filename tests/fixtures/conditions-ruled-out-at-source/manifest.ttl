@@ -1,3 +1,4 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
 @prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
 @prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
 @prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
@@ -7,36 +8,31 @@
   rdfs:label "conditions-ruled-out-at-source" ;
   rdfs:comment "Conditions whose source marks them refuted: a pulmonary embolism resolved and refuted on one day, a negated observation that states no clinical status, a thrombosis active and refuted, a chest pain whose later record rules out what the earlier one confirmed, a cough whose later record confirms what the earlier one ruled out; and a confirmed hypertension and an appendicitis entered in error." ;
   mf:entries (
-    <#the-conditions-view>
-    <#the-members-values>
-    <#my-condition-history>
-    <#my-active-conditions>
+    <#the-entry-list>
+    <#the-refuted-list>
+    <#the-active-list>
   ) .
 
-<#the-conditions-view> a mf:QueryEvaluationTest ;
-  mf:name "the-conditions-view" ;
-  rdfs:comment "An entry takes its verification status from the member its status comes from, as it takes its clinical status; a member that states only a verification status is the one the status comes from when no other states a status; the appendicitis is no entry." ;
-  mf:action [ qt:query <the-conditions-view.rq> ;
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "GET /entries lists each condition but the appendicitis entered in error (C9): the embolism, the negated observation and the thrombosis read refuted whatever clinical status they state; the chest pain, led by its later record that rules it out, reads refuted; the cough, led by its later record that confirms it, reads active; the hypertension active and the ankle resolved." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <the-conditions-view.tsv> .
+  mf:result <the-entry-list.tsv> .
 
-<#the-members-values> a mf:QueryEvaluationTest ;
-  mf:name "the-members-values" ;
-  rdfs:comment "Each member's own clinical and verification status, so the entry that took the later member's still shows what the earlier one said." ;
-  mf:action [ qt:query <the-members-values.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <the-members-values.tsv> .
+<#the-refuted-list> a mf:QueryEvaluationTest ;
+  mf:name "the-refuted-list" ;
+  rdfs:comment "GET /entries?status=refuted, ?wanted bound to \"refuted\", lists only the entries whose status reads refuted: the embolism, the negated observation, the thrombosis and the chest pain." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:binding [ ctm:variable "wanted" ; ctm:value "refuted" ] ] ;
+  mf:result <the-refuted-list.tsv> .
 
-<#my-condition-history> a mf:QueryEvaluationTest ;
-  mf:name "my-condition-history" ;
-  rdfs:comment "Every entry, once: ruled out whatever its clinical status when the member its status comes from is refuted, otherwise its clinical status, the embolism with its onset and no abatement day, each record's own status beside it." ;
-  mf:action [ qt:query <../../../queries/questions/pod/My%20condition%20history.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <my-condition-history.tsv> .
-
-<#my-active-conditions> a mf:QueryEvaluationTest ;
-  mf:name "my-active-conditions" ;
-  rdfs:comment "Only the hypertension and the cough: an entry whose status comes from a refuted record is not active, even when that record's clinical status says active." ;
-  mf:action [ qt:query <../../../queries/questions/pod/My%20active%20conditions.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <my-active-conditions.tsv> .
+<#the-active-list> a mf:QueryEvaluationTest ;
+  mf:name "the-active-list" ;
+  rdfs:comment "GET /entries?kind=&status=active, ?kind bound to cascade:ProblemOrDiagnosis and ?wanted to \"active\", lists the hypertension and the cough; the thrombosis, which states active, reads refuted and is left out." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:binding [ ctm:variable "kind" ; ctm:value cascade:ProblemOrDiagnosis ] ,
+                          [ ctm:variable "wanted" ; ctm:value "active" ] ] ;
+  mf:result <the-active-list.tsv> .

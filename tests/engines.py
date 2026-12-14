@@ -273,6 +273,17 @@ def bound_to_records(query, records):
     return opened(query, [outermost, *marked_groups(query)], records)
 
 
+def bound_to(query, bound):
+    """The query with each (variable, term) of `bound` given in a VALUES block opening its outermost group, as a
+    runtime binds a read's parameters."""
+    if not bound:
+        return query
+    outermost = next(token.end() for token in TOKEN.finditer(query) if token.group() == "{")
+    names = " ".join(f"?{name}" for name, _ in bound)
+    terms = " ".join(term.n3() for _, term in bound)
+    return f"{query[:outermost]} VALUES ({names}) {{ ({terms}) }}{query[outermost:]}"
+
+
 class Store:
     def answer(self, query, records=()):
         """The query's columns, and its rows with each bound column's term: given records, the rows of the query

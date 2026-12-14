@@ -1,3 +1,0 @@
-?retrieved	?document	?hospital	?recordClass	?answer
-"2026-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:firstDocument>	"Fernhill Family Clinic"	<https://ns.cascadeprotocol.org/cascade#AllergyOrIntolerance>	"refused"
-"2026-01-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:firstDocument>	"Fernhill Family Clinic"	<https://ns.cascadeprotocol.org/cascade#ProblemOrDiagnosis>	"answered"

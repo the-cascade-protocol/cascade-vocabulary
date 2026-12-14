@@ -9,6 +9,7 @@
   mf:entries (
     <#pairs>
     <#entries>
+    <#the-entry>
   ) .
 
 <#pairs> a mf:QueryEvaluationTest ;
@@ -24,3 +25,10 @@
   mf:action [ qt:query <entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <entries.tsv> .
+
+<#the-entry> a mf:QueryEvaluationTest ;
+  mf:name "the-entry" ;
+  rdfs:comment "The three allergies in one entry named from a1, the pair judged different joined through a3." ;
+  mf:action [ qt:query <../../../queries/reads/entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry.tsv> .

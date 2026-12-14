@@ -1,0 +1,16 @@
+# A record, what one source said of one thing, and every time it arrived. Each arrival is a revision
+# (cascade:revisionOf the record), and what the record said that time is the revision's version (prov:specializationOf
+# the record): two revisions carry one version when the source said the same again. A revision names the documents it
+# was read from (prov:wasDerivedFrom). The record's current revision is the ladder's pick (C2), worked out by
+# queries/derivations/current-revisions.rq, and its version is the record's current version (pav:hasCurrentVersion).
+#
+# The runtime's call is GET /records/{record}. Bind ?record to ask of one record; unbound, it answers for every record.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?record ?revision ?version ?document ?current
+WHERE {
+  ?revision cascade:revisionOf ?record ; cascade:version ?version .
+  OPTIONAL { ?revision prov:wasDerivedFrom ?document }
+  BIND (EXISTS { ?record cascade:currentRevision ?revision } AS ?current)
+}

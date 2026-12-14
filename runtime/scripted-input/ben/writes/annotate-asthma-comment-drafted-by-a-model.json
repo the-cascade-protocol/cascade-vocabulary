@@ -1,0 +1,13 @@
+{
+  "id": "urn:uuid:26294f31-8be1-42bd-b28e-713f231944a1",
+  "text": "It comes back every spring.",
+  "about": [
+    "condition@r:58858af9286c"
+  ],
+  "purpose": "comment",
+  "draftedByModel": {
+    "iri": "https://app.example/models/drafter",
+    "label": "Drafter",
+    "version": "2026-11"
+  }
+}

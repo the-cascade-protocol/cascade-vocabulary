@@ -5,22 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "medication-lifecycles" ;
-  rdfs:comment "One medication for each way a status reaches an entry: each FHIR R4 code the table needs, no status at all, the HL7 v3 ActStatus codes aborted and suspended as C-CDA writes them, a synonym, a fragment that a more conservative one outranks, text nothing matches, and the R4 code entered-in-error and the ActStatus code nullified." ;
+  rdfs:comment "One medication for each way a status reaches an entry: each FHIR R4 code the table needs, no status at all, the HL7 v3 ActStatus codes aborted and suspended as C-CDA writes them, a synonym, a fragment that a more conservative one outranks, text nothing matches, and the R4 code entered-in-error and the ActStatus code nullified; and two dispenses, one in progress and one completed." ;
   mf:entries (
-    <#my-active-medications>
-    <#my-medication-history>
+    <#the-entry-list>
   ) .
 
-<#my-active-medications> a mf:QueryEvaluationTest ;
-  mf:name "my-active-medications" ;
-  rdfs:comment "Only the active entry: not one on hold, not taken, completed, stopped, cancelled, a draft, one without a status, a C-CDA aborted or suspended one, a discontinued one or one no longer taken." ;
-  mf:action [ qt:query <../../../queries/questions/pod/My%20active%20medications.rq> ;
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "Every medication an entry of its own, its status the word for the class L1 gives what its source wrote: active; stopped for not taken, completed, stopped, cancelled, aborted, discontinued and no longer taking; paused for on hold and suspended; entered in error for entered-in-error and nullified; unknown for a draft, no status and text nothing matches. Each dispense an entry of its own, its status the word for the class L2 gives it: in progress and completed." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <my-active-medications.tsv> .
-
-<#my-medication-history> a mf:QueryEvaluationTest ;
-  mf:name "my-medication-history" ;
-  rdfs:comment "Every entry with its status's lifecycle class: active; stopped for not taken, completed, stopped, cancelled, aborted, discontinued and no longer taken; paused for on hold and suspended; entered in error for entered-in-error and nullified; unknown for a draft, no status and text nothing matches." ;
-  mf:action [ qt:query <../../../queries/questions/pod/My%20medication%20history.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <my-medication-history.tsv> .
+  mf:result <the-entry-list.tsv> .

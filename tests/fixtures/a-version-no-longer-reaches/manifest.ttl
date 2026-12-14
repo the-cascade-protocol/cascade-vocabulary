@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-version-no-longer-reaches" ;
-  rdfs:comment "A rule list whose version 2 revises version 1 and changes the same code query, four of the matcher's same code matcher judgments asserted under version 1, one of them asserted again under version 2, and version 2's finding of the matcher judgments it no longer reaches, naming a matcher judgment of two records and one of three." ;
+  rdfs:comment "A rule list whose version 2 revises version 1 and changes the same code query, the matcher's same code judgments of pairs of allergies asserted under version 1, one of them asserted again under version 2, and version 2's finding of the matcher judgments it no longer reaches, naming one of two records and one of three. Beside them, lapsed: a pair a person judged different, a pair two Sames join, two pairs one acknowledgement names at once, a pair of one record from each of two acknowledged pairs, a pair a person acknowledged, and a pair a person's Same still joins." ;
   mf:entries (
-    <#the-findings-pairs-for-review>
+    <#review>
   ) .
 
-<#the-findings-pairs-for-review> a mf:QueryEvaluationTest ;
-  mf:name "the-findings-pairs-for-review" ;
-  rdfs:comment "The finding is one line, its pairs: each pair of a matcher judgment it names, now in two entries, with that matcher judgment; the matcher judgment of three records gives three pairs. A lapsed matcher judgment the finding names is not listed again alone, the matcher judgment asserted again under version 2 joins its pair and is not listed, and a lapsed matcher judgment no finding names is listed alone." ;
-  mf:action [ qt:query <../../../queries/questions/entry/What%20needs%20review.rq> ;
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists each pair of a lapsed Same's records, now in two entries, as no-longer-joined with the lapsed Same of least IRI that names it, whether or not the finding names it (M19): the Same of three records once for each of its three pairs, the pair two Sames join with the lesser. Not the pair asserted again, which counts, nor the pair judged different, nor the pair acknowledged, nor the pair a person's Same keeps in one entry. An acknowledgement answers one pair, so the two pairs one names at once are both listed, and so is the pair of one record from each of two acknowledged pairs." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <the-findings-pairs-for-review.tsv> .
+  mf:result <review.tsv> .

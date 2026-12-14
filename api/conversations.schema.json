@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/conversations.schema.json",
+  "title": "conversations",
+  "description": "The conversations the pod holds. Available today only as the store layer's `conversations()` read, not yet `pod.store` or a route; read as queries/reads/conversations.rq reads them. A conversation is found through its messages, so one with no message is not listed. The request is $defs/request, the answer $defs/answer. A conversation has no short reference.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "description": "Takes nothing.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "answer": {
+      "description": "By last message, newest first.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/row" },
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/conversations.rq",
+          "columns": {
+            "conversation": "[].conversation",
+            "messages": "[].messages",
+            "firstAt": "[].firstAt",
+            "lastAt": "[].lastAt",
+            "tookPart": "[].tookPart[]"
+          }
+        }
+      ]
+    },
+    "row": {
+      "type": "object",
+      "properties": {
+        "conversation": { "$ref": "common.schema.json#/$defs/fullName" },
+        "messages": {
+          "description": "How many messages it holds.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "firstAt": {
+          "description": "The time of its first message, by position, not the earliest.",
+          "type": "string"
+        },
+        "lastAt": {
+          "description": "The time of its last message, by position, not the latest.",
+          "type": "string"
+        },
+        "tookPart": {
+          "description": "Each one who said a message of it (prov:wasAttributedTo), by full name, once. The query gives a row for each.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        }
+      },
+      "required": ["conversation", "messages", "firstAt", "lastAt", "tookPart"],
+      "additionalProperties": false
+    }
+  }
+}

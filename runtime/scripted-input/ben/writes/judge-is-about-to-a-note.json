@@ -1,0 +1,8 @@
+{
+  "id": "urn:uuid:1d6a8f33-e9c2-4b70-8a55-f04c2d7e9b16",
+  "verdict": "isAboutLink",
+  "from": "condition@r:58858af9286c",
+  "to": [
+    "annotation:359dcd3d3e76"
+  ]
+}

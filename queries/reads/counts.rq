@@ -1,0 +1,18 @@
+# How much the pod holds of each kind: its records, those of them with a current version, and its entries. A thing the
+# pod holds a revision or a version of, of a type the first table of queries/derivations/records.rq names, is a
+# record of that kind (cascade:recordKind); a record has a current version when the ladder picks one of its revisions
+# (C2, queries/derivations/current-revisions.rq), which it does not when nothing it said is left; and records of one
+# kind that are currently the same make one entry (queries/derivations/entries.rq).
+#
+# The runtime's call is GET /counts.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+SELECT ?kind (COUNT(DISTINCT ?record) AS ?records) (COUNT(DISTINCT ?current) AS ?withCurrent)
+       (COUNT(DISTINCT ?entry) AS ?entries)
+WHERE {
+  ?record a cascade:Record ; cascade:recordKind ?kind .
+  OPTIONAL { ?record pav:hasCurrentVersion [] . BIND (?record AS ?current) }
+  OPTIONAL { ?record cascade:inEntry ?entry }
+}
+GROUP BY ?kind

@@ -2,17 +2,21 @@ Feature: Write order
 
   Rule: W1. Content-addressed files are written first, the revision files after them, and the act's file last
     A step that stops partway then leaves nothing that passes for finished: the act's file holds its snapshot (N14), so
-    no snapshot names a set the step did not finish writing. The views, the type index and the manifest may be stale
-    after a crash, and are rebuilt: the manifest is written last of them, and a build is read back only where each file
-    it wrote still holds the bytes it wrote (C8). A matcher run writes its judgments before the reference descriptions it writes, and
+    no snapshot names a set the step did not finish writing. The type index and the manifest may be stale after a
+    crash, and are written again, the manifest last; a derived state a runtime kept is taken only where it names the pod
+    as it stands (C8). A matcher run writes its judgments before the reference descriptions it writes, and
     an open writes the versions it adopts oldest first: an open that stops partway leaves the pod naming a version on
     the line no later than the adopted one, and the next open adopts from there, M9 skipping the judgments written and
-    writing the descriptions still lacking.
+    writing the descriptions still lacking. A write call's audit record (U1) is written after every other file of its
+    step, the act's file included, done or refused: a step that stops before it leaves the write done and unaudited,
+    and a retry of it is decided by the files it would write (U1); one that stops after it leaves the record of a write
+    that is whole.
 
     A host that keeps files in archives (X1) writes a step's new stored documents first, each at its own path, then
     every other new file of the step that an archive may hold, its act's file among them, as one archive, and the files
     that change in place after it; a step whose files would pass an archive's limits writes more than one, the act's
-    file in the last, written last. An archive is written under another name, its bytes flushed to storage, and then
+    file in the last, written last. Its audit record goes in the archive that holds the act's file, or in one written
+    after it. An archive is written under another name, its bytes flushed to storage, and then
     renamed to its name (N9), so an archive at its name is whole and its files are in the pod together or not at all. A
     file in the archives' folder not named as N9 names an archive is a write that stopped, and is no part of the pod.
 

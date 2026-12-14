@@ -9,8 +9,6 @@
   mf:entries (
     <#currently-the-same>
     <#currently-different>
-    <#which-judgments-name-it>
-    <#which-entry-shows-it>
   ) .
 
 <#currently-the-same> a mf:QueryEvaluationTest ;
@@ -26,17 +24,3 @@
   mf:action [ qt:query <currently-different.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <currently-different.tsv> .
-
-<#which-judgments-name-it> a mf:QueryEvaluationTest ;
-  mf:name "which-judgments-name-it" ;
-  rdfs:comment "Each record with each judgment naming it and whether that judgment counts." ;
-  mf:action [ qt:query <../../../queries/questions/record/Which%20judgments%20name%20it.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <which-judgments-name-it.tsv> .
-
-<#which-entry-shows-it> a mf:QueryEvaluationTest ;
-  mf:name "which-entry-shows-it" ;
-  rdfs:comment "Each record with the one entry that shows it: the pair currently the same share one, and each other record has its own." ;
-  mf:action [ qt:query <../../../queries/questions/record/Which%20entry%20shows%20it.rq> ;
-              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <which-entry-shows-it.tsv> .

@@ -1,6 +1,6 @@
 Feature: Arrivals
   Which arrivals a runtime writes, and what each writes: when an import brings a document, an entry brings drafts, an
-  app connects to a server, or the pod is created; and which views the build writes.
+  app connects to a server, or the pod is created.
 
   Each pod starts empty, at https://pod.example/, with one person as its subject (scripted-input/people.ttl). Ada
   imports Apple Health exports of four allergies (peanut, latex, shellfish, mango) from one hospital, and later
@@ -11,7 +11,7 @@ Feature: Arrivals
   a backup, and pulls on a clock that ran behind.
 
   Rule: A1. A document whose bytes the pod already keeps brings nothing new
-    It is not converted, and nothing is written.
+    It is not converted, and nothing is written but the audit record of the import (U1).
 
     Example: an export bringing a document the pod already keeps writes nothing
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -132,7 +132,7 @@ Feature: Arrivals
         SELECT ?predicate ?value WHERE {
           { SELECT DISTINCT ?import WHERE {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:first-export> prov:generated ?importFile }
-            GRAPH ?importFile { ?import prov:used ?document }
+            GRAPH ?importFile { ?import a cascade:DocumentImport ; prov:used ?document }
           } }
           GRAPH <urn:cascade:steps> { <urn:cascade:step:first-export> prov:generated ?file }
           GRAPH ?file { ?revision cascade:revisionOf <urn:uuid:beaefb13-def8-8f7f-882d-eff4a1ee11d9> ; ?predicate ?object }
@@ -158,8 +158,8 @@ Feature: Arrivals
     Kept is its bytes under attachments/, and its description, whether it wrote a revision, repeated a state the pod
     holds, reported an older state (A18), raised findings or brought no record at all (a lone Patient). A document
     whose bytes the pod already keeps is not brought again (A1).
-    Its description also keeps each row the Bridge returned of what it held that its adapter does not carry, as a
-    cascade:SourcePlaceNotCarried annotation, and none where the Bridge returned none. A row's target selects the first
+    Its description also keeps each row its adapter returned of what it held that the adapter does not carry, as a
+    cascade:SourcePlaceNotCarried annotation, and none where the adapter returned none. A row's target selects the first
     node at its place in the form N4 gives an arrival's selector.
 
     Example: a document that wrote no revision is kept, and the import that brought it is written
@@ -178,7 +178,7 @@ Feature: Arrivals
           }
           BIND(EXISTS {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:no-source-version-again> prov:generated ?importFile }
-            GRAPH ?importFile { ?import a prov:Activity ; prov:used ?document }
+            GRAPH ?importFile { ?import a cascade:DocumentImport ; prov:used ?document }
           } AS ?usedByTheImport)
         }
         GROUP BY ?document ?usedByTheImport
@@ -189,10 +189,10 @@ Feature: Arrivals
 
   Rule: A11. An import that kept any document writes its description once
     That description is that it is a cascade:DocumentImport and a prov:Activity; the label, the start and the
-    association the Bridge gave; the runtime that performed the import (N7); and prov:used for each kept document. The
+    association the adapter gave; the runtime that performed the import (N7); and prov:used for each kept document. The
     import's snapshot (N14) is in its file.
-    An import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing, not
-    even itself.
+    An import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing but its audit
+    record (U1), not even its own description.
 
     Example: an import writes its label, its start, its association and each document it kept
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -202,7 +202,7 @@ Feature: Arrivals
         SELECT ?predicate ?value WHERE {
           { SELECT DISTINCT ?import ?file WHERE {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:first-export> prov:generated ?file }
-            GRAPH ?file { ?import prov:used ?document }
+            GRAPH ?file { ?import a cascade:DocumentImport ; prov:used ?document }
           } }
           GRAPH ?file {
             { ?import ?predicate ?value FILTER (!isBlank(?value)) }
@@ -232,7 +232,7 @@ Feature: Arrivals
         SELECT ?predicate ?value WHERE {
           { SELECT DISTINCT ?import ?file WHERE {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:allergy-summary.xml> prov:generated ?file }
-            GRAPH ?file { ?import prov:used ?document }
+            GRAPH ?file { ?import a cascade:DocumentImport ; prov:used ?document }
           } }
           GRAPH ?file {
             { ?import ?predicate ?value FILTER (!isBlank(?value)) }
@@ -259,7 +259,7 @@ Feature: Arrivals
         SELECT ?predicate ?value WHERE {
           { SELECT DISTINCT ?import ?file WHERE {
             GRAPH <urn:cascade:steps> { <urn:cascade:step:allergy-pull> prov:generated ?file }
-            GRAPH ?file { ?import prov:used ?document }
+            GRAPH ?file { ?import a cascade:DocumentImport ; prov:used ?document }
           } }
           GRAPH ?file {
             { ?import ?predicate ?value FILTER (!isBlank(?value)) }
@@ -433,19 +433,18 @@ Feature: Arrivals
         | relationship                                               | since             |
         | "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> | "2015"^^xsd:gYear |
 
-    Example: an observation of a number with a unit and one of words are each filed, and listed with who asserted and who recorded it
+    Example: an observation of a number with a unit and one of words are each filed, each an entry of its own
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "observations" on 2026-02-01 at 08:30
-      And the query "questions/pod/My observations.rq" is asked
-      Then it answers:
-        | performed                            | name               | code | value                      | unit | records | entry                                       | entryLabel                                                   | sources                                                                                    | withdrawn |
-        | "2026-02-01T07:30:00Z"^^xsd:dateTime | "Body temperature" |      | "38.5"                     | "°C" | 1       | the entry of observation "Body temperature" | "Observation entry · Body temperature · 2026-02-01T07:30:00Z" | "urn:uuid:b2c93bbb-75ed-8739-b676-cdc0e6922301, asserted by the patient, recorded by the patient" |           |
-        | "2026-01-31"^^xsd:date              | "Limp"             |      | "He limped after practice" |      | 1       | the entry of observation "Limp"             | "Observation entry · Limp · 2026-01-31"                      | "urn:uuid:6b3d3132-f366-8e58-be93-00a2ca210ca6, asserted by the patient, recorded by the patient" |           |
+      Then the observation entries include these:
+        | members                         |
+        | observation "Body temperature"  |
+        | observation "Limp"              |
 
   Rule: A13. The pod's creation writes the subject as a cascade:Subject
     With it, the owner's profile, saying only who the owner is, where the pod's root is and where the preferences file
-    is, and the preferences file, saying only that it is one and where the owner's type index is. The build writes the
-    type index, from the views it writes (A15). The subject acts in the pod under the subject's IRI, which the file of
+    is, and the preferences file, saying only that it is one and where the owner's type index is. The type index
+    registers nothing a runtime works out (A15). The subject acts in the pod under the subject's IRI, which the file of
     each act they take types prov:Person; the profile's person is the Solid identity the pod is found by, and no act's
     agent.
 
@@ -467,12 +466,12 @@ Feature: Arrivals
     Health export whose export.xml it cannot read, a downloaded file that is not well-formed or a pull whose pull.json
     names no FHIR base; a connect whose connect.json names no FHIR base that can be normalised or no client id, whose
     capability.json is no CapabilityStatement, or whose smart-configuration.json is no JSON object; a document no
-    adapter of its media type accepts, as a CDA that is not a C-CDA, or one the Bridge fails on (a
-    bridge:documentFailure); a graph holding a statement about no record, version, arrival, document or import; a
+    adapter of its media type accepts, as a CDA that is not a C-CDA, or one its adapter fails on; a graph holding a statement about no record, version, arrival, document or import; a
     record or draft of a type the pod files nowhere; one import's documents disagreeing on the import's description; an
     entry holding other than one activity; an entry whose activity states a property by which the layout files an
-    activity elsewhere than an entry's; and an entry whose draft names a record the pod holds as another kind than it
-    is, or names a record the pod does not hold (A12).
+    activity elsewhere than an entry's, or states prov:used of anything but a message the pod holds (A23); and an entry whose draft names a record the pod holds as another kind than it
+    is, or names a record the pod does not hold (A12); and a message kept under a name the pod holds as anything else
+    or as a message stating something else, or under a name that is no lower-case urn:uuid: (A22).
 
     Example: a Bridge graph holding a statement about nothing the pod files
       Given a new pod for Finn on 2026-06-01 at 09:00
@@ -530,9 +529,23 @@ Feature: Arrivals
       And that step wrote no file
       And the pod holds no revision
 
-    Example: an entry whose session states prov:used, by which the layout files an import
+    Example: an entry whose session states prov:used of something that is not a message
       Given a new pod for Finn on 2026-06-01 at 09:00
       When Finn enters "entry-session-filed-elsewhere" on 2026-06-06 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And the pod holds no revision
+
+    Example: an entry whose session states prov:invalidated, which the layout files elsewhere than an entry's
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When Finn enters "entry-session-retracting-a-judgment" on 2026-06-06 at 10:00
+      Then that step is refused
+      And that step wrote no file
+      And the pod holds no revision
+
+    Example: an entry whose session states prov:used of a message the pod does not hold
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben enters "wheezing-from-a-message-not-kept" on 2026-02-04 at 18:01
       Then that step is refused
       And that step wrote no file
       And the pod holds no revision
@@ -554,29 +567,22 @@ Feature: Arrivals
       Then that step is refused
       And that step wrote no file
 
-  Rule: A15. The build writes a view once the pod holds a record of its kind, and at every build after
-    Records are never removed, so nothing a build wrote goes stale. The labels file, and each view pod-layout.ttl marks
-    cascade:writtenAlways, as the patient-profile view, are written at every build: a pod always has a subject. The type
-    index registers only the views written. So a kind the layout adds changes no pod that holds none of it.
-    A view names each reference version it was built with by prov:wasDerivedFrom and names no act with prov:used; an
-    example of the first is in conformance/alex-rivera/alex-rivera.feature, "the immunizations view names the rule list and
-    the vaccine group table it was built with".
+  Rule: A15. No step writes what a runtime works out from the pod's files
+    What a runtime works out from the pod's files, a record's current version, its entry and every other derivation, is
+    worked out when it is read, and no step writes it into the pod; the type index registers none of it.
 
-    Example: a pod of an allergy and a condition holds those two views, the patient-profile view and the labels, and no other
+    Example: an entry of an allergy and a condition writes no worked-out triple
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "entry" on 2026-02-01 at 08:30
       And the query is:
         """
-        SELECT ?view WHERE {
-          GRAPH ?view { ?view a cascade:View }
+        SELECT ?file WHERE {
+          GRAPH <urn:cascade:steps> { ?step prov:generated ?file }
+          GRAPH ?file { ?thing ?derived ?value }
+          FILTER (?derived IN (cascade:inEntry, cascade:currentRevision, cascade:countsUnderLens))
         }
         """
-      Then it answers:
-        | view                                               |
-        | <https://pod.example/clinical/allergies.ttl>       |
-        | <https://pod.example/clinical/conditions.ttl>      |
-        | <https://pod.example/clinical/labels.ttl>          |
-        | <https://pod.example/clinical/patient-profile.ttl> |
+      Then it answers nothing
 
   Rule: A16. A connect writes its act and a version of its server's record holding what the server reported
     A connect is a cascade:ConnectToServer and a prov:Activity, named
@@ -590,7 +596,7 @@ Feature: Arrivals
     names none, the authorize valueUri of the oauth-uris extension on the security of capability.json's first rest
     whose mode is server; each only where it is a string that is not empty. It holds connect.json's clientId as
     cascade:connectClientId. A connect whose version is the one the server's record is
-    at writes nothing, not even itself, as an import that kept nothing; a connect with no pull is complete.
+    at writes nothing but its audit record (U1), not even its own description, as an import that kept nothing; a connect with no pull is complete.
 
     Example: a connect's version holds what the server reported and the client id it was reported to
       Given a new pod for Finn on 2026-06-01 at 09:00
@@ -1010,3 +1016,119 @@ Feature: Arrivals
         | document                         | role                    | party              | attributed |
         | the document of allergy "Peanut" | cascade:AuthorRole      | "Example Hospital" | true       |
         | the document of allergy "Peanut" | cascade:TransmitterRole | "Apple Health"     | false      |
+
+  Rule: A22. A message is kept under the name its input gives it, in the conversations folder, and kept again writes nothing
+    A message of a conversation, a cascade:ConversationMessage, is a statement, as a note is: one message from one
+    speaker at one time. It arrives with its name, which the app, or the runtime on its behalf,
+    minted once, and the runtime files it under that IRI
+    and gives it no other, as N10 says for a note, in the folder pod-layout.ttl gives a cascade:ConversationMessage,
+    with the act that generated it, a blank node in its file unless the act is kept under a name of its own. Kept
+    again with the same input (D2 says when two bodies are the same), it writes nothing: the app may send a message twice
+    and the pod holds it once, and the runtime fills in no position on a message already kept. Kept under a name the pod
+    holds as anything else, or as a message whose statements differ from the input's, in either direction (a position,
+    for one), it is refused (A14), as D2 refuses an id the pod names otherwise; so is a name that is no lower-case
+    urn:uuid: (D2). It states its conversation (dct:isPartOf), its position
+    in the conversation (cascade:positionInConversation), a count from 1 the app, or the runtime on its behalf,
+    gives it, its words (rdf:value), when
+    it was said (prov:generatedAtTime), and who said it (prov:wasAttributedTo), named again on an association of its act
+    in the part they said it in: cascade:PatientRole or cascade:RelatedPersonRole for a person, cascade:AuthorRole for a
+    model or an app. A message is never a yes to a write, whatever a conversation said.
+
+    Example: a message is filed under the IRI it arrived with, in the conversations folder, with its position and who said it
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      And the query is:
+        """
+                SELECT ?message ?conversation ?position ?said ?role ?folder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:i-wheezed-after-football> prov:generated ?file }
+          GRAPH ?file {
+            ?message a cascade:ConversationMessage ; dct:isPartOf ?conversation ; cascade:positionInConversation ?position ;
+                     prov:wasAttributedTo ?said ;
+                     prov:wasGeneratedBy/prov:qualifiedAssociation [ prov:agent ?said ; prov:hadRole ?role ] .
+          }
+          BIND (STRBEFORE(STRAFTER(STR(?file), "https://pod.example/"), "/") AS ?folder)
+        }
+        """
+      Then it answers:
+        | message                                         | conversation                                    | position | said | role                | folder          |
+        | <urn:uuid:6a1f0d84-2c3b-4e97-8b5a-d4c2f9e1a736> | <urn:uuid:3e9a7c15-58d2-4b6f-a0c4-91d2e6b8f357> | 1        | Ben  | cascade:PatientRole | "conversations" |
+
+    Example: a message kept again writes nothing
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      When Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:02 (again)
+      Then that step wrote no file
+
+    Example: a message kept under the name of one the pod holds, with other words, is refused
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      When Ben keeps the message "i-wheezed-after-football-in-other-words" on 2026-02-04 at 18:02
+      Then that step is refused
+      And that step wrote no file
+
+    Example: a message kept under a name that is no lower-case urn:uuid: is refused
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben keeps the message "i-wheezed-after-football-under-a-web-address" on 2026-02-04 at 18:00
+      Then that step is refused
+      And that step wrote no file
+
+  Rule: A23. What is written because of a conversation names each message it came from: its act states prov:used of each
+    The act that writes an entry, a judgment or a note states prov:used of each message it came from: an entry's
+    session, a prov:Activity in the entry's file, or the act that generated a judgment or a note, a blank node in its
+    file. This is how the thing came to be, and no argument for it: a record that supports a claim is a
+    cascade:SupportsLink, a statement of its own. An entry's session may state prov:used of messages the pod holds and
+    of nothing else (A14), and it is filed where every entry's session is, since the layout files an import because it
+    is a cascade:DocumentImport, never because it states prov:used. A reader that finds an import by what it used reads
+    its class too. A note may be about a message, as it may be about a record or another note.
+
+    Example: an entry made from two messages names both, and its session is filed with the sessions
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      And Ben keeps the message "shall-i-add-wheezing" on 2026-02-04 at 18:00
+      When Ben enters "wheezing-from-the-conversation" on 2026-02-04 at 18:01
+      And the query is:
+        """
+        SELECT ?message ?folder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:wheezing-from-the-conversation> prov:generated ?file }
+          GRAPH ?file { ?session a cascade:HandEntrySession ; prov:used ?message }
+          BIND (REPLACE(STRAFTER(STR(?file), "https://pod.example/"), "^([^/]+/[^/]+)/.*$", "$1") AS ?folder)
+        }
+        """
+      Then it answers:
+        | message                                         | folder                  |
+        | <urn:uuid:6a1f0d84-2c3b-4e97-8b5a-d4c2f9e1a736> | "provenance/activities" |
+        | <urn:uuid:d07b52e9-91a6-4f3c-b8e2-5c7a3f10d6e4> | "provenance/activities" |
+      And these records have:
+        | record                              | field   | value |
+        | condition "Wheezing after football" | version | 1     |
+
+    Example: a note about a message names it as what its act used
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben keeps the message "i-wheezed-after-football" on 2026-02-04 at 18:00
+      And Ben keeps the message "shall-i-add-wheezing" on 2026-02-04 at 18:00
+      When Ben files the note "about-the-offer" on 2026-02-04 at 18:05
+      And the query is:
+        """
+        SELECT ?note ?about ?used WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:about-the-offer> prov:generated ?file }
+          GRAPH ?file { ?note oa:hasTarget ?about ; prov:wasGeneratedBy/prov:used ?used }
+        }
+        """
+      Then it answers:
+        | note                                            | about                                           | used                                            |
+        | <urn:uuid:8e1a4c7d-3b92-4f05-a6d8-c2f9b0e7153a> | <urn:uuid:d07b52e9-91a6-4f3c-b8e2-5c7a3f10d6e4> | <urn:uuid:d07b52e9-91a6-4f3c-b8e2-5c7a3f10d6e4> |
+
+    Example: an import is filed with the imports because it is one
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      When the export "first-export" is imported on 2026-01-02 at 10:00
+      And the query is:
+        """
+        SELECT DISTINCT ?folder WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:first-export> prov:generated ?file }
+          GRAPH ?file { ?import a cascade:DocumentImport }
+          BIND (REPLACE(STRAFTER(STR(?file), "https://pod.example/"), "^([^/]+/[^/]+)/.*$", "$1") AS ?folder)
+        }
+        """
+      Then it answers:
+        | folder               |
+        | "provenance/imports" |

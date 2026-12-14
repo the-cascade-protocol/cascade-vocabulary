@@ -1,3 +1,0 @@
-?started	?act	?actLabel	?channel	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
-"2026-03-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:export>	"Apple Health export"	"FHIR import"		"Larkspur Valley Health"				
-"2026-03-01T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:export>	"Apple Health export"	"FHIR import"		"Meridian Health System"				
