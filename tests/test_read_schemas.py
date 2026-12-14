@@ -324,7 +324,7 @@ FIXTURE_RESULTS = [(fixture.name, relative(entry.query), entry.result)
 class TestReadSchemas:
     """The schemas of the calls that read · api/*.schema.json
 
-    Each call of `pod.store` an app makes and each of `pod.refs` has one JSON Schema (draft 2020-12),
+    Each call of `pod.store` or `pod.refs`, and each store-layer read not yet one, has one JSON Schema (draft 2020-12),
     `api/<call>.schema.json`, its request and its answer in its `$defs`, the answer as the JavaScript call gives it.
     What the calls share is in `api/reads.schema.json`. A read a query of `queries/reads/` gives the rows of names the
     query and, for each column the query selects, the key it fills (`x-cascade-reads`), and lists the keys the

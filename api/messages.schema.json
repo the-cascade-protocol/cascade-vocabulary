@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/messages.schema.json",
   "title": "messages",
-  "description": "pod.store.messages(conversation): a conversation's messages in the order of their positions, GET /conversations/{conversation}/messages, read as queries/reads/messages.rq reads them. The request is $defs/request, the answer $defs/answer. A row has the keys the query's columns have, in the shape the query returns, one row for each message: the records and notes its words cite, which the query gives a row each, are the list `cited`. A message has no short reference.",
+  "description": "A conversation's messages in the order of their positions. Available today only as the store layer's `messages(conversation)` read, not yet `pod.store` or a route; read as queries/reads/messages.rq reads them. The request is $defs/request, the answer $defs/answer. A row has the keys the query's columns have, in the shape the query returns, one row for each message: the records and notes its words cite, which the query gives a row each, are the list `cited`. A message has no short reference.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {

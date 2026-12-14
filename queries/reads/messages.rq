@@ -7,8 +7,8 @@
 # (pav:version); the kind of exchange it is part of (cascade:messageKind), if the app gave one; its words; and each
 # record or note its words cite (dct:references), a row for each, or one row with none.
 #
-# The runtime's call is GET /conversations/{conversation}/messages. Bind ?conversation to ask of one conversation;
-# unbound, it answers for every conversation. A speaker with more than one role in the messages' acts, label or version
+# Available today only as the store layer's `messages(conversation)` read, not yet `pod.store` or a route. Bind
+# ?conversation to ask of one conversation; unbound, it answers for every conversation. A speaker with more than one role in the messages' acts, label or version
 # gives the one whose text sorts first, so a message is one row whatever a file holds. The rows are by conversation, then by position, then by what a message
 # cites.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
