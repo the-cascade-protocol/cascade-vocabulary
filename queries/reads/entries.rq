@@ -11,12 +11,22 @@
 # ranked as C7 ranks the members an entry takes its dates from; an allergy, which has no display date, takes its onset
 # date from the member picked the same way.
 #
+# Its taking answer is the answer to "are you taking this?" that a person's counting judgment of the verdict Taking,
+# StoppedTaking or NotSureIfTaking gives over any member of the entry, beside the status and never in it. Of the answers
+# that stand (a judgment counts under the lens, so one taken back, or replaced by a judgment that no act has taken back, is not there, even when that replacement is itself replaced), the
+# newest by the time it was said is the entry's; two said at the same moment are told apart by the judgment's name, the
+# greater winning. ?takingAnswer is the verdict as a word, ?takingSaidBy the person it is attributed to, ?takingAt the
+# time it was said and ?takingJudgment the judgment: all four unbound when no answer stands. ?takingAt is compared as an
+# instant, and SPARQL cannot order an xsd:dateTime with no timezone against one with a zone: where the pod states both,
+# two answers can both pass and the entry gets two rows. The runtime writes Z.
+#
 # The runtime's call is GET /entries?kind=&status=. Bind ?kind to a record class and ?wanted to a status to filter;
 # left UNDEF, it lists every entry.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
 
-SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?date
+SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?date ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment
 WHERE {
   VALUES (?kind ?wanted) { (UNDEF UNDEF) }
   ?entry cascade:leadMember ?lead .
@@ -39,5 +49,17 @@ WHERE {
   OPTIONAL { ?entry cascade:dateFrom/pav:hasCurrentVersion/cascade:displayDate ?displayed }
   OPTIONAL { ?entry cascade:onsetDateFrom/pav:hasCurrentVersion/cascade:onsetDate ?onset }
   BIND (COALESCE(?displayed, ?onset) AS ?date)
+  OPTIONAL {
+    ?answered cascade:inEntry ?entry .
+    ?takingJudgment cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:hadMember ?answered ;
+                    prov:wasAttributedTo ?takingSaidBy ; prov:generatedAtTime ?takingAt .
+    VALUES (?verdict ?takingAnswer) { (cascade:Taking "taking") (cascade:StoppedTaking "stoppedTaking") (cascade:NotSureIfTaking "notSureIfTaking") }
+    FILTER NOT EXISTS {
+      ?otherAnswered cascade:inEntry ?entry .
+      ?newer cascade:countsUnderLens true ; cascade:verdict ?newerVerdict ; prov:hadMember ?otherAnswered ; prov:generatedAtTime ?newerAt .
+      VALUES ?newerVerdict { cascade:Taking cascade:StoppedTaking cascade:NotSureIfTaking }
+      FILTER (?newerAt > ?takingAt || (?newerAt = ?takingAt && STR(?newer) > STR(?takingJudgment)))
+    }
+  }
   FILTER (!BOUND(?wanted) || ?status = ?wanted)
 }

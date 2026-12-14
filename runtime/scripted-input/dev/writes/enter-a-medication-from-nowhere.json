@@ -1,0 +1,11 @@
+{
+  "id": "urn:uuid:4affbb0d-08f3-40bd-8324-951390a432d3",
+  "records": [
+    {
+      "kind": "medication",
+      "fields": {
+        "drugName": "Albuterol inhaler"
+      }
+    }
+  ]
+}

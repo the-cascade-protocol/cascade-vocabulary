@@ -17,7 +17,7 @@ named. A `Then` reads the pod as the writer that took the step read at holds it.
 
 A `Given` or `When` step may end with a label in parentheses, `(E13)`, which names it. Otherwise a step is named by the
 name it quotes: an import by its export's, its download's or its pull's, a download's extension kept, a connect by its
-folder's, an entry, a judgment, a note or a proposal by its file's, an open by its tables folder's. The pod's creation, a reference
+folder's, an entry, a judgment, a note, a message, a proposal or a write by its file's, an open by its tables folder's. The pod's creation, a reference
 version's arrival, a matcher run and a recheck are named `pod`, `reference`, `matcher` and `recheck`, a second
 writer's start `writer`, a writer's receiving of files `sync` and a step saying who runs the pod `runs`. Two steps of one example never share a name: where
 they would, the later is labelled. A name is letters, digits, `-`, `_` and `.`, so that `urn:cascade:step:NAME` below
@@ -56,12 +56,15 @@ and `scripted-input/people.ttl` gives each person's subject (`foaf:name`) and po
 | `entries/<entry>.ttl` | an entry: its session, the `urn:uuid:` the app minted for it once, and its drafts `urn:cascade:output-N`, with their versions; a draft may instead be a record the pod holds, named by its IRI, which the entry revises |
 | `judgments/<judgment>.ttl` | one judgment a person makes, under the IRI it keeps |
 | `annotations/<note>.ttl` | one note or question a person makes, a Web Annotation, under the IRI it keeps |
+| `messages/<message>.ttl` | one message of a conversation, as the app, or the runtime on its behalf, keeps it: a `cascade:ConversationMessage` under the IRI it keeps, with its conversation, its position, who said it and in what part, when, and its words |
+| `writes/<write>.json` | one call an app makes to write, as [`writes.feature`](writes.feature) gives it: its body, a JSON object, of the call its name's first word names, up to its first `-`: `enter`, `judge`, `annotate` or `retract` |
 | `proposals/<proposal>.ttl` | one write a model proposes, as it would ask a tool at `cascade:ConsentTierAsk` for it, saying nothing of who or when: an entry's drafts `urn:cascade:output-N`, with their versions; a judgment, a blank node with its verdict and members; or a retraction, a blank node that `prov:invalidated` a judgment |
 | `references/` | the matcher's reference tables, below |
 | `tables/<name>/` | the tables an open step gives the pod, laid out as `references/` |
 
 The runtime gives each import and each connect a new random UUID on every run, keeps each entry session's IRI, and
-gives the session the step's time. A step that is refused writes nothing, and the example goes on. A document of such a step that its folder holds no output for is the example's error,
+gives the session the step's time. A step that is refused writes nothing but the audit record of a write call
+([U1](audit.feature)), and the example goes on. A document of such a step that its folder holds no output for is the example's error,
 not a refusal.
 
 **The matcher's reference tables** are `references/` until an open step names other tables, in Turtle:
@@ -154,11 +157,15 @@ A record is named by what a person reads in it, never by its IRI, except where a
 
 Each names exactly one thing in the pod, or the step fails.
 
-A judgment a person makes is named by its handle in a kit (`J21`) or by its file's name (`"retract-b"`). A matcher
+A judgment a person makes is named by its handle in a kit (`J21`) or by its file's name (`"retract-b"`), and in a
+table's cell `the judgment {name}`. A note or question a person files is `the note {name}`, its file's name, as
+`the note "question-for-the-visit"`. A judgment or a note a write made is named by its body's file's name, as
+`the note "annotate-peanut-question"`. A matcher
 judgment is named `the matcher's <justification> of <records>`, the justification in words, as `same code and date`. A
 reference series is named by its `rdfs:label` in `references/` or any of the person's `tables/` folders, one series per label, and a version `<label> version <version>`, as `RxNorm product ingredients version 2`. A version of
 a record is `version N of <record>`, where the record's versions are numbered from 1 in the order its revisions first
-name them, and a document `the document of <record>`, the one its first revision is derived from, or `the document "<path>"`, the file at that path under the person's `downloads/`, named by N5. An entry is
+name them, a revision of it `revision N of <record>`, numbered from 1 in the order the pod wrote them (`prov:generatedAtTime`,
+then name), the patient profile its versions name `the patient profile of <record>` (exactly one, never the subject), and a document `the document of <record>`, the one its first revision is derived from, or `the document "<path>"`, the file at that path under the person's `downloads/`, named by N5. An entry is
 `the entry of <record>`: the entry that holds the record under the lens read at (`cascade:inEntry`).
 Exactly one entry must hold it, or the example is in error.
 
@@ -175,7 +182,10 @@ with this step, or a background that does.
 
 ### `the export {name} is imported on {time}`
 
-The person imports the Apple Health export `downloads/<name>/apple_health_export/`.
+The person imports the Apple Health export `downloads/<name>/apple_health_export/`. Like every import and connect step
+below, it is the `import` call (`connect` for a connect), made on a session whose requesting person is whoever runs the
+pod, with no id; its files are named from the folder or file the person picked, its own name first, as
+`apple_health_export/export.xml`, `not-a-ccda.xml` or `hospital/connect.json` ([U1](audit.feature)).
 
 ### `the download {name} is imported on {time}`
 
@@ -210,7 +220,8 @@ otherwise, the subject runs the pod. It writes nothing.
 The person who runs the pod, whom `{someone}` names, makes the judgment `judgments/<name>.ttl`, in the subject's folder,
 a retraction included; the step fails if another runs it. Its act names as its recorder whoever runs the pod, unless the
 file names one (N10). A revision's name depends on its run, so the file names one as
-`<urn:cascade:revision-setting:{version}>`, `{version}` a version's IRI: the one revision that sets that version. An
+`<urn:cascade:revision-setting:{version}>`, `{version}` a version's IRI: the one revision that sets that version. A version
+no revision sets, or that several do, is the story's mistake: the step fails, saying the judgment's Turtle names it. An
 act's name is random, so the file names one as `<urn:cascade:act-of-step:{step}>`, `{step}` an earlier step's name: the
 act that step performed.
 
@@ -219,6 +230,24 @@ act that step performed.
 The person who runs the pod, whom `{someone}` names, makes the note or question `annotations/<name>.ttl`, in the
 subject's folder; the step fails if another runs it. Its act names as its recorder whoever runs the pod, unless the file
 names one (N10).
+
+### `{someone} keeps the message {name} on {time}`
+
+The app, or the runtime on its behalf, keeps one message of a conversation, `messages/<name>.ttl`, in the
+subject's folder, as `{someone}`, who runs
+the pod, keeps it; the step fails if another runs it. It is filed under the IRI it arrived with, in the folder
+pod-layout.ttl gives a cascade:ConversationMessage (A22). The time is the step's; the message's own time is the one its
+file states.
+### `{someone} writes {name} on {time}`, `an app writes {name} with no requesting person on {time}`
+
+An app makes the call whose body is `writes/<name>.json`, in the subject's folder: the call the name's first word
+names, so `annotate-peanut-question` is an `annotate` (D1). It makes it on a session whose requesting person is the
+person who runs the pod, whom `{someone}` names, or, in the second form, on a session for no one, given so on purpose;
+the first form fails if another runs the pod. The runtime's clock reads the step's time. A call that answers
+`written: false` is a refused step. `it answers:` reads what the call answered. A revision's name depends on its run,
+so a body names one as the string `urn:cascade:revision-setting:{version}`, `{version}` a version's IRI: the step
+sends the full name of the one revision that sets that version, as a judgment's file does. A version no revision sets, or
+that several do, is the story's mistake: the step fails, saying the write body names it.
 
 ### `version {name} of {name} arrives on {time}`
 
@@ -309,7 +338,9 @@ left out; a cell left empty means there is no value, and a table of its first ro
 
 ### `{steps} wrote {count}`
 
-Those steps each wrote that many files new to the pod.
+Those steps each wrote that many files new to the pod, not counting the audit record a write call makes
+([U1](audit.feature)): a refused write, an import that kept nothing and a connect that wrote nothing, each of which
+writes its audit record alone, wrote no file.
 
 ### `that step is refused`
 
@@ -321,7 +352,8 @@ No graph holds a `cascade:Revision`.
 
 ### `no file that {steps} wrote names {record}`
 
-No file those steps wrote has the record as a subject or an object.
+No file those steps wrote has the record as a subject or an object, not counting the audit record a write call makes
+([U1](audit.feature)), which names the records it writes through `cascade:auditEntity`.
 
 ### `the pod neither names nor stores the document {name}`
 
@@ -437,8 +469,12 @@ There is no entry of that kind.
 |---|---|
 
 The entry holding the record has, for each field the table names, exactly these values; with `only`, it states nothing
-else but its members. The fields are `type`, `status`, `criticality`, `abatement date`, `status from` and
-`lead member`. A medication's status is its lifecycle class (L1), a dispense's its class by L2.
+else but its members. The fields are `type`, `status`, `criticality`, `abatement date`, `status from`,
+`lead member`, `taking answer`, `taking answer said by`, `taking answer at` and `taking answer judgment`. A medication's
+status is its lifecycle class (L1), a dispense's its class by L2. The `taking answer` fields are the entry's own answer to
+"are you taking this?" (L3): `taking answer` its word (`taking`, `stoppedTaking` or `notSureIfTaking`) or `none` when no
+answer stands, `said by` the person's name as `{person}` reads it, `at` the time it was said as a step's `{time}` is
+written, and `judgment` as the judgment is named in a table's cell. With `only`, an entry with no answer states no `taking answer` field.
 
 ### `these entries have these statuses:`
 
@@ -461,6 +497,17 @@ it, are `clock-behind` (A19), `source-went-back` (A18), `withdrawn-by-another` a
 `possibly-same-medication` (M16), `different-result-values`, `different-result-units` and `joined-on-one-day` (M21),
 `dates-cannot-tell` (M14), `criticality-disagrees` and `judged-different-still-joined` (C6), `befores-form-a-cycle`
 (C4), and `observed-later` and `no-basis` (C5, C7). The vocabulary's `queries/reads/review.rq` gives them all.
+
+### `the review's one profile-unanswered item answers with the bodies of {name} and {name}, each but for its id`
+
+The review lists exactly one item of kind `profile-unanswered`, and its `answers.isMe` is the body of the first
+`writes/<write>.json` the step names and its `answers.notMe` that of the second, each as that file says it apart from
+its `id`: the same `verdict`, `subject` and `members`, by their references (D4a). An item with no `answers` is not one.
+
+### `the review's profile-unanswered items leave out {name}`
+
+The review lists no item of kind `profile-unanswered` that names the thing, in words (a related person a record names
+as its patient is named by the person's name) (D4a).
 
 ### `{records} is/are in no entry`
 
@@ -486,13 +533,39 @@ list in parentheses and `cascade:` standing for the namespace: for a record from
 `cascade:EnteredRecordNamingRule`, the entry's session IRI, which the record's first revision must hold, and the draft's
 position, which reaches the pod only through the name.
 
+### `these are referred to:`
+
+| thing | name | reference |
+|---|---|---|
+
+Each thing, in words, has exactly that short reference, written as R1 of [`short-references.feature`](short-references.feature)
+writes one: the kind (`cascade:refKind` of its class, or `doc` for a document), the marker its kind takes (`r` for a
+record, `v` for a version, `e` for an entry; a patient profile and a revision take none) and the id R3 works out of its name. `name` (optional) is its IRI, as
+`these are named:` reads one; it is checked first, so a name the pod does not hold and a reference the name does not
+give fail apart. A cell of `reference` left empty means the thing has none.
+
+### `these are referred to by the id of their names:`
+
+| thing | kind |
+|---|---|
+
+Each thing, in words, has the short reference of the kind named and the id R3 works out of its name, and a kind that
+takes a marker is not named here. It is for a thing whose name depends on the run, which an example never writes out,
+as a revision's (N4). For a revision the example shows only the kind and that the id follows the name: the id comes from
+the runtime's own R3, so the example proves it consistent, not right. The id rule itself is checked by the vectors,
+[`tests/vectors/references/vectors.json`](../tests/vectors/references/vectors.json), which hold a revision's name and id.
+
 ### `that step's import is named by a new random UUID`
 
 The step wrote one import, and its IRI is a version 4 `urn:uuid:`.
 
 ### `it answers:`, `it answers nothing`
 
-The query gives exactly these rows as a multiset, or none. A cell is a
+The query or the write step before it gives exactly these rows as a multiset, or none. A write's answer, a JSON
+object, gives a column for each key and a row for each item of the list it holds, `records` or `invalid`, or else one
+row; an item of `records` gives its `ref`, `version` and `entry` as its row's columns. A reference it answers is the
+thing it names, in words; one listed `invalid` is a string, as the body wrote it; `written` is `false`, and `refused`
+is `true`, its reason being the runtime's own words. A cell is a
 Turtle term (`<iri>`, a prefixed name, `"text"`, `"2026-01-02"^^xsd:date`, `true`, `22`) or a thing in words. A
 prefixed name, in a cell or in the query, may use the prefixes the query declares and, without declaring them, `rdf:`,
 `rdfs:`, `xsd:`, `prov:`, `pav:`, `dct:`, `foaf:`, `bridge:`, `oa:` (W3C Web Annotation) and `cascade:` as the vocabulary

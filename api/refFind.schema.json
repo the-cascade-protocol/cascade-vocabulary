@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/refFind.schema.json",
+  "title": "refFind",
+  "description": "pod.refs.find(text): every `[reference]` the text cites, in the order written, with where its brackets are (runtime/short-references.feature). It reads no pod. A bracket shaped as a citation is found whether it is valid or not, so a `reference` is the text as written, which `refCheck` says is valid or not. The request is $defs/request, the answer $defs/answer (the HTTP route answers `{ found }`).",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" }
+      },
+      "required": ["text"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reference": { "description": "What the brackets hold, as written.", "type": "string" },
+          "start": { "description": "The index of the `[`.", "type": "integer", "minimum": 0 },
+          "end": { "description": "The index after the `]`.", "type": "integer", "minimum": 1 }
+        },
+        "required": ["reference", "start", "end"],
+        "additionalProperties": false
+      }
+    }
+  }
+}

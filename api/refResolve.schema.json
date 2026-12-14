@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/refResolve.schema.json",
+  "title": "refResolve",
+  "description": "pod.refs.resolve(refs): what a reference, or each of a list of them, points at (runtime/short-references.feature). The request is $defs/request; the answer, $defs/answer, is the one thing for a reference and a list of them, in the order given, for a list. A reference that is badly written, of which the pod holds nothing, or that two things of its kind share (R6), points at nothing: the JavaScript call gives undefined for it, which this schema writes as null (the HTTP route answers `{ resolved }`). A retracted thing, or a record judged entered in error, still resolves.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "refs": {
+          "description": "A reference, or a list of them. Each is any text: whether it is a reference is the answer's, not the request's.",
+          "anyOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } }
+          ]
+        }
+      },
+      "required": ["refs"],
+      "additionalProperties": false
+    },
+    "referred": {
+      "description": "What a reference points at: its full name, its kind word and what it is, and for a version its record.",
+      "type": "object",
+      "properties": {
+        "iri": { "$ref": "common.schema.json#/$defs/fullName" },
+        "kind": {
+          "description": "The reference's kind word.",
+          "type": "string",
+          "pattern": "^[a-z]+(-[a-z]+)*$"
+        },
+        "is": { "enum": ["record", "version", "entry", "document", "judgment", "annotation", "person", "profile", "revision"] },
+        "record": {
+          "description": "Of a version, the record it is a version of.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        }
+      },
+      "required": ["iri", "kind", "is"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "anyOf": [
+        { "$ref": "#/$defs/referred" },
+        { "type": "null" },
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "$ref": "#/$defs/referred" },
+              { "type": "null" }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

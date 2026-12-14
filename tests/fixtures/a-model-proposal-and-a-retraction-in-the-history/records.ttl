@@ -7,7 +7,10 @@
 
 :sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
 :alex a prov:Person ; rdfs:label "Alex Rivera" .
-:assistant a prov:SoftwareAgent ; rdfs:label "Family assistant" ; pav:version "2026-11" .
+:assistant a cascade:AIModel , prov:SoftwareAgent ; rdfs:label "Family assistant" ; pav:version "2026-11" .
+:helper a prov:SoftwareAgent ; rdfs:label "Drafting helper" .
+:alpha a prov:SoftwareAgent ; rdfs:label "Zed" , "Alpha" ; pav:version "2" , "1" .
+:beta a prov:SoftwareAgent ; rdfs:label "Beta" ; pav:version "0" .
 
 :proposed a prov:Activity , cascade:HandEntrySession ; rdfs:label "proposed by the family assistant" ;
     prov:startedAtTime "2026-03-22T20:40:00Z"^^xsd:dateTime ;
@@ -19,3 +22,10 @@
 :diagnosisV1 prov:specializationOf :diagnosis ; cascade:patient :sam ; cascade:conditionName "Exercise-induced asthma" .
 :diagnosisR1 a cascade:Revision ; cascade:revisionOf :diagnosis ; cascade:version :diagnosisV1 ; prov:wasGeneratedBy :proposed ;
     prov:generatedAtTime "2026-03-22T20:40:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-22T20:40:00Z"^^xsd:dateTime .
+
+:twoModels a prov:Activity , cascade:HandEntrySession ; rdfs:label "drafted by two models" ;
+    prov:startedAtTime "2026-03-27T10:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :beta ; prov:hadRole cascade:ModelProposerRole ] ,
+                              [ prov:agent :alpha ; prov:hadRole cascade:ModelProposerRole ] ,
+                              [ prov:agent :alex ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] ,
+                              [ prov:agent :alex ; prov:hadRole cascade:EntererRole ] .

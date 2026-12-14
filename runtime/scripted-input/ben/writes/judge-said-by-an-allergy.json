@@ -1,0 +1,8 @@
+{
+  "id": "urn:uuid:8553828a-02c3-460c-b1f4-5f7596f2a978",
+  "verdict": "taking",
+  "members": [
+    "medication@r:3a850ad07e16"
+  ],
+  "saidBy": "allergy@r:25a4876c740b"
+}

@@ -1,0 +1,30 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:sam a cascade:Subject , prov:Person ; rdfs:label "Sam Rivera" .
+:alex a prov:Person ; rdfs:label "Alex Rivera" .
+:app a prov:SoftwareAgent ; rdfs:label "the app" ; pav:version "1.4" .
+
+:c-opening a cascade:ConversationMessage ; dct:isPartOf :afterPractice ; cascade:positionInConversation 1 ;
+    rdf:value "What happened?" ;
+    prov:wasAttributedTo :app ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :app ; prov:hadRole cascade:AuthorRole ] ] ;
+    prov:generatedAtTime "2026-04-02T16:10:00Z"^^xsd:dateTime .
+
+:b-first a cascade:ConversationMessage ; dct:isPartOf :afterPractice ; cascade:positionInConversation 2 ;
+    rdf:value "He was wheezing after practice." ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:generatedAtTime "2026-04-02T16:11:05Z"^^xsd:dateTime .
+
+:a-second a cascade:ConversationMessage ; dct:isPartOf :afterPractice ; cascade:positionInConversation 3 ;
+    rdf:value "It stopped after his inhaler." ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:RelatedPersonRole ] ] ;
+    prov:generatedAtTime "2026-04-02T16:11:05Z"^^xsd:dateTime .

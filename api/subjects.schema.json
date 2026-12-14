@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/subjects.schema.json",
+  "title": "subjects",
+  "description": "pod.store.subjects(): whom the pod is about, each subject with each patient profile a judgment ties to them or unties, counted for that subject alone, read as queries/reads/subject.rq reads them. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "description": "Takes nothing.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "answer": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/fullName" },
+          "ref": { "$ref": "common.schema.json#/$defs/personReference" },
+          "name": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "$ref": "common.schema.json#/$defs/fullName" },
+                "ref": {
+                  "description": "Its reference, `patient-profile:`; where the profile is a name the pod holds a related person by, that person's own `person:`. Left out for one that has no reference.",
+                  "anyOf": [
+                    { "$ref": "common.schema.json#/$defs/patientProfileReference" },
+                    { "$ref": "common.schema.json#/$defs/personReference" }
+                  ]
+                },
+                "counted": {
+                  "description": "Counted as the subject's: a standing About, and no standing NotAbout by a person (M2, M2a).",
+                  "type": "boolean"
+                },
+                "judgments": {
+                  "description": "The About and NotAbout judgments that name the profile, oldest first.",
+                  "type": "array",
+                  "items": { "$ref": "reads.schema.json#/$defs/judgment" }
+                }
+              },
+              "required": ["id", "counted", "judgments"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["id", "name", "profiles"],
+        "additionalProperties": false
+      },
+      "x-cascade-reads": [
+        {
+          "query": "queries/reads/subject.rq",
+          "columns": {
+            "subject": "[].id",
+            "profile": "[].profiles[].id",
+            "counted": "[].profiles[].counted"
+          }
+        }
+      ],
+      "x-cascade-runtime-adds": [
+        "[].ref", "[].name", "[].profiles[].ref",
+        "[].profiles[].judgments[].id", "[].profiles[].judgments[].ref", "[].profiles[].judgments[].verdict",
+        "[].profiles[].judgments[].by", "[].profiles[].judgments[].at", "[].profiles[].judgments[].stands",
+        "[].profiles[].judgments[].from", "[].profiles[].judgments[].fromRef",
+        "[].profiles[].judgments[].earlier", "[].profiles[].judgments[].earlierRef", "[].profiles[].judgments[].members[]"
+      ]
+    }
+  }
+}

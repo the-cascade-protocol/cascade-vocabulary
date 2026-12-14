@@ -1,0 +1,16 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:8e1a4c7d-3b92-4f05-a6d8-c2f9b0e7153a> a oa:Annotation ;
+    oa:motivatedBy oa:commenting ;
+    oa:hasTarget <urn:uuid:d07b52e9-91a6-4f3c-b8e2-5c7a3f10d6e4> ;
+    oa:hasBody [ a oa:TextualBody ; rdf:value "It was only after the second half." ] ;
+    prov:wasAttributedTo <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ;
+    prov:wasGeneratedBy [ prov:used <urn:uuid:d07b52e9-91a6-4f3c-b8e2-5c7a3f10d6e4> ;
+                          prov:qualifiedAssociation [ prov:agent <urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-04T18:05:00Z"^^xsd:dateTime .
+
+<urn:uuid:7c2d9e41-5a8b-4f36-b0e2-9d1a4c6f8e53> a prov:Person .
