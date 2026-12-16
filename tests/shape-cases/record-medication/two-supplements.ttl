@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:a52e8c70-91d4-4b6f-b3a8-6f0c2d7e1b49> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:a52e8c70-91d4-4b6f-b3a8-6f0c2d7e1b49> ;
+    cascade:patient :patient ;
+    cascade:drugName "melatonin 3 MG Oral Tablet" ;
+    cascade:prescribedOrReported "reportedUse" ;
+    cascade:medicationUseStartDate "2025-10"^^xsd:gYearMonth ;
+    cascade:supplement "true"^^xsd:boolean , "false"^^xsd:boolean .

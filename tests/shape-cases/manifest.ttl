@@ -526,6 +526,20 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:prescribedOrReported ] ] .
 
+<#record-medication/supplement> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/supplement.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/supplement-not-a-boolean> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/supplement-not-a-boolean.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:supplement ] ] .
+
+<#record-medication/two-supplements> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/two-supplements.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:supplement ] ] .
+
 <#record-medication/every-code> a sht:Validate ;
   mf:action [ sht:dataGraph <record-medication/every-code.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .

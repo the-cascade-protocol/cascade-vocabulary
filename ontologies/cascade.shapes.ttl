@@ -552,7 +552,7 @@ cascade:MedicalProcedureShape a sh:NodeShape ;
 cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     sh:targetClass cascade:PrescribedOrReportedMedication ;
     sh:targetSubjectsOf cascade:drugName , cascade:rxNormCode , cascade:ndcCode , cascade:medicationCodeInOtherSystem , cascade:userSelectedCode ,
-        cascade:prescribedOrReported , cascade:dosageInstructionText , cascade:medicationUseStartDate , cascade:medicationUseEndDate ,
+        cascade:prescribedOrReported , cascade:supplement , cascade:dosageInstructionText , cascade:medicationUseStartDate , cascade:medicationUseEndDate ,
         cascade:prescriptionWrittenDate , cascade:medicationRequestIntent , cascade:courseOfTherapyType ,
         cascade:numberOfRepeatsAllowed , cascade:expectedSupplyDuration , cascade:dispenseRequestValidityPeriodStart ,
         cascade:dispenseRequestValidityPeriodEnd , cascade:structuredDosage ;
@@ -574,6 +574,13 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
         sh:datatype xsd:string ;
         sh:in ("prescribed" "reportedUse") ;
         sh:message "A medication's prescribedOrReported is \"prescribed\", from a prescription, or \"reportedUse\", from a list of what the person takes"@en
+    ] ;
+
+    sh:property [
+        sh:path cascade:supplement ;
+        sh:datatype xsd:boolean ;
+        sh:maxCount 1 ;
+        sh:message "A medication states at most one supplement, a boolean"@en
     ] ;
 
     sh:property [

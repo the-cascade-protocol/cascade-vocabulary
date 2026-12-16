@@ -409,6 +409,12 @@ cascade:prescribedOrReported a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reported_x_> .
 
+cascade:supplement a owl:DatatypeProperty ;
+    rdfs:label "supplement"@en ;
+    rdfs:comment "Of a version of a medication, true when it is a supplement, a vitamin, mineral, herb or other product taken to add to what a person eats, and not a prescribed or over-the-counter medicine. It is stated by whoever says so, a person entering what they take above all, and a version that does not state it says nothing either way: it is not a statement that the medication is not a supplement."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range xsd:boolean .
+
 cascade:dosageInstructionText a owl:DatatypeProperty ;
     rdfs:label "dosage instruction text"@en ;
     rdfs:comment "Of a version of a medication, how it is to be taken as the source wrote it in words, as the text of FHIR's first MedicationRequest.dosageInstruction or MedicationStatement.dosage, or a C-CDA Medication Free Text Sig. A dosage given as structured elements is a cascade:StructuredDosage."@en ;
