@@ -336,6 +336,15 @@
   mf:action [ sht:dataGraph <judgment-different/by-a-related-person.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#judgment-different/one-from-many> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-different/one-from-many.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-different/two-from-members> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-different/two-from-members.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DifferentFromShape ] ] .
+
 <#judgment-different/a-justification> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-different/a-justification.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

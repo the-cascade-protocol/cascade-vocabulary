@@ -216,7 +216,8 @@ Feature: The calls that write
     one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
     notSureIfTaking. about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. Any other, as acknowledged,
     or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
-    takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
+    takes at least two, the others at least one (a Different may instead name a from record and the to records it is kept apart from, at least one, and no members: it keeps
+    the from apart from each of them and none of the to records apart from one another, and its from record is one of its members and none of the to records), and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
     only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
 
     The pod then holds the judgment, a cascade:Judgment named id, of that verdict over those members, attributed to

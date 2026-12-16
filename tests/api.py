@@ -83,6 +83,15 @@ def keys(schema, resolver):
     return taken, needed
 
 
+def alternatives(schema, resolver):
+    """The sets of keys a body must carry, one for each way a `oneOf` of `required` lists lets it satisfy the schema:
+    the one set `keys` gives when there is no such `oneOf`."""
+    schema, resolver = followed(schema, resolver)
+    needed = keys(schema, resolver)[1]
+    options = [set(option["required"]) for option in schema.get("oneOf", []) if set(option) == {"required"}]
+    return [needed | option for option in options] or [needed]
+
+
 def arms(call):
     """Each arm of `call`'s request, as `(label, schema, resolver)`: `judge`'s one per verdict, labelled `judge
     <verdict>`, and the one object of each other call."""

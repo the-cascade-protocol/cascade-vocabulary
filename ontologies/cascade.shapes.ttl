@@ -2780,10 +2780,19 @@ cascade:FromMemberShape a sh:NodeShape ;
     ] ;
     sh:property [
         sh:path cascade:verdict ;
-        sh:in ( cascade:IsAboutLink cascade:SupportsLink cascade:CountsAgainstLink cascade:GivenForLink cascade:AnswersLink ) ;
-        sh:message "Only a link judgment names the member it is from."@en ;
+        sh:in ( cascade:IsAboutLink cascade:SupportsLink cascade:CountsAgainstLink cascade:GivenForLink cascade:AnswersLink cascade:Different ) ;
+        sh:message "Only a link judgment or a Different names the member it is from."@en ;
         sh:severity sh:Violation
     ] .
+
+cascade:DifferentFromShape a sh:NodeShape ;
+    sh:targetClass cascade:Judgment ;
+    sh:or (
+        [ sh:not [ sh:path cascade:verdict ; sh:hasValue cascade:Different ] ]
+        [ sh:property [ sh:path cascade:fromMember ; sh:maxCount 1 ] ]
+    ) ;
+    sh:message "A Different names at most one member it is from."@en ;
+    sh:severity sh:Violation .
 
 cascade:ClockDiscountedShape a sh:NodeShape ;
     sh:targetClass cascade:Judgment ;

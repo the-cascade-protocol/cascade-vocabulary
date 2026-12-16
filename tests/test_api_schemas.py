@@ -8,7 +8,7 @@ from rdflib import BNode
 from rdflib.collection import Collection
 from rdflib.namespace import OWL, RDF, SH
 
-from api import API, BRINGING, CALLS, arms, documents, errors, followed, keys, lookup, registry, uri
+from api import API, BRINGING, CALLS, alternatives, arms, documents, errors, followed, keys, lookup, registry, uri
 from contract import CASCADE, PROV, ROOT, crate_entities
 from ontologies import shapes, terms
 
@@ -339,6 +339,44 @@ PINNED = {
         "notWritten<0> invalid[]": "key ref |",
         "notWritten<1>": "written refused |",
     },
+    "0.11.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict | members from to saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "judge about": "id verdict subject members | saidBy draftedByModel",
+        "judge notAbout": "id verdict subject members | saidBy draftedByModel",
+        "judge before": "id verdict earlier later | saidBy draftedByModel",
+        "judge givenForLink": "id verdict from to | saidBy draftedByModel",
+        "judge isAboutLink": "id verdict from to | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "import": "files | id sourceSchema match",
+        "connect": "files | id match",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "import answer": "wrote unclaimedProfiles disclaimedProfiles heldBackProfiles profiles"
+                         " | activity matched changeTimesDropped notCarried schemaRulesBroken",
+        "import answer changeTimesDropped[]": "record changeTime |",
+        "import answer notCarried[]": "document path place count first |",
+        "import answer schemaRulesBroken[]": "document path at message |",
+        "import answer profiles[]": "ref claimed |",
+        "connect answer": "wrote | activity matched",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<0> invalid[]": "key ref |",
+        "notWritten<1>": "written refused |",
+    },
 }
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
@@ -568,23 +606,30 @@ def request_keys(schema, resolver, at=""):
 def member_counts(schema, resolver):
     """The least and the most members a judge arm's keys name: one for each key filling `prov:hadMember` with one
     name, its `minItems` and `maxItems` for a list; a key it does not need counts in the most only."""
-    taken, needed = keys(schema, resolver)
-    least, most = 0, 0
+    taken, _ = keys(schema, resolver)
+    least, most = [], 0
+    for needed in alternatives(schema, resolver):
+        least.append(0)
+        for key, (value, inner) in taken.items():
+            if "prov:hadMember" not in fills(value):
+                continue
+            value, _ = followed(value, inner)
+            many = value.get("type") == "array"
+            least[-1] += (value.get("minItems", 0) if many else 1) if key in needed else 0
     for key, (value, inner) in taken.items():
         if "prov:hadMember" not in fills(value):
             continue
         value, _ = followed(value, inner)
-        many = value.get("type") == "array"
-        least += (value.get("minItems", 0) if many else 1) if key in needed else 0
-        most += value.get("maxItems", math.inf) if many else 1
-    return least, most
+        most += value.get("maxItems", math.inf) if value.get("type") == "array" else 1
+    return min(least), most
 
 
 def key_sets(schema, resolver, label):
     """The keys an object schema needs and the others it takes, by `label`; and likewise each object a key's list holds
-    (`<label> <key>[]`) and each arm of a `oneOf` (`<label><n>`)."""
+    (`<label> <key>[]`) and each arm of a `oneOf` (`<label><n>`), unless its arms only say which keys are required:
+    those are the schema's own keys, all the keys that any of them needs counted as not needed."""
     schema, resolver = followed(schema, resolver)
-    if "oneOf" in schema:
+    if "oneOf" in schema and not all(set(arm) == {"required"} for arm in schema["oneOf"]):
         return {found: sets for at, arm in enumerate(schema["oneOf"])
                 for found, sets in key_sets(arm, resolver, f"{label}<{at}>").items()}
     taken, needed = keys(schema, resolver)
@@ -760,12 +805,13 @@ class TestApiSchemas:
             listed in `judge`'s `x-cascade-filled` or the arm's own: a key it does not need is not always there to fill
             it.
             """
-            taken, needed = keys(schema, resolver)
-            written = {term(each) for key, (value, _) in taken.items() if key in needed for each in fills(value)
-                       if each not in JSON_LD}
+            taken, _ = keys(schema, resolver)
             runtime = {term(each) for each in [*filled("judge"), *schema.get("x-cascade-filled", [])]
                        if each not in JSON_LD}
-            assert sorted(required(verdict_of(schema, resolver)) - written - runtime) == []
+            for needed in alternatives(schema, resolver):
+                written = {term(each) for key, (value, _) in taken.items() if key in needed for each in fills(value)
+                           if each not in JSON_LD}
+                assert sorted(required(verdict_of(schema, resolver)) - written - runtime) == []
 
         @pytest.mark.parametrize("label, schema, resolver", VERDICT_ARMS, ids=[label for label, _, _ in VERDICT_ARMS])
         def test_takes_as_many_members_as_its_verdicts_shape(self, label, schema, resolver):

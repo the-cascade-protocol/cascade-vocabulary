@@ -115,8 +115,10 @@ WHERE {
     ?otherRecord cascade:inEntry ?entry .
     FILTER (STR(?record) < STR(?otherRecord))
     ?about cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?record , ?otherRecord .
+    FILTER NOT EXISTS { ?about cascade:fromMember ?from FILTER (?from != ?record && ?from != ?otherRecord) }
     FILTER NOT EXISTS {
       ?less cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?record , ?otherRecord .
+      FILTER NOT EXISTS { ?less cascade:fromMember ?lessFrom FILTER (?lessFrom != ?record && ?lessFrom != ?otherRecord) }
       FILTER (STR(?less) < STR(?about))
     }
     VALUES ?side { 1 2 }
@@ -188,7 +190,10 @@ WHERE {
         FILTER (STR(?one) < STR(?other))
         ?one cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
         FILTER (?oneEntry != ?otherEntry)
-        FILTER NOT EXISTS { ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?one , ?other }
+        FILTER NOT EXISTS {
+          ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?one , ?other .
+          FILTER NOT EXISTS { ?judged cascade:fromMember ?from FILTER (?from != ?one && ?from != ?other) }
+        }
         FILTER NOT EXISTS {
           ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
                         cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember ?one , ?other .
@@ -218,7 +223,10 @@ WHERE {
         FILTER (STR(?about) < STR(?other))
         ?about cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
         FILTER (?oneEntry != ?otherEntry)
-        FILTER NOT EXISTS { ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?about , ?other }
+        FILTER NOT EXISTS {
+          ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?about , ?other .
+          FILTER NOT EXISTS { ?judged cascade:fromMember ?from FILTER (?from != ?about && ?from != ?other) }
+        }
         FILTER NOT EXISTS { ?lapsed cascade:lapsed true ; prov:hadMember ?about , ?other }
         FILTER NOT EXISTS {
           ?withdrawn cascade:verdict cascade:Same ; prov:wasAttributedTo cascade:CascadeMatcher ; prov:hadMember ?about , ?other .
@@ -248,6 +256,7 @@ WHERE {
     }
     FILTER NOT EXISTS {
       ?different cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?one , ?other .
+      FILTER NOT EXISTS { ?different cascade:fromMember ?from FILTER (?from != ?one && ?from != ?other) }
     }
     FILTER NOT EXISTS {
       ?certain cascade:countsUnderLens true ; cascade:verdict cascade:Same ;
