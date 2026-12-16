@@ -167,7 +167,7 @@
           <text>
             <list>
               <!-- "(Historical Med)" stays on this active medicine on purpose: Epic C-CDA exports put it on current medicines the patient reported -->
-              <item ID="fm-1"><content ID="fm-1-name">lisinopril 10 MG Oral Tablet</content>: Take 1 tablet by mouth once daily. (Historical Med)</item>
+              <item ID="fm-1"><content ID="fm-1-name">lisinopril 10 MG Oral Tablet</content>: <content ID="fm-1-sig">Take 1 tablet by mouth once daily. (Historical Med)</content></item>
             </list>
           </text>
           <entry typeCode="DRIV">
@@ -200,6 +200,16 @@
                   </manufacturedMaterial>
                 </manufacturedProduct>
               </consumable>
+            <entryRelationship typeCode="COMP">
+              <substanceAdministration classCode="SBADM" moodCode="INT">
+                <templateId root="2.16.840.1.113883.10.20.22.4.147"/>
+                <code code="76662-6" codeSystem="2.16.840.1.113883.6.1" displayName="Instructions Medication"/>
+                <text><reference value="#fm-1-sig"/></text>
+                <consumable>
+                  <manufacturedProduct><manufacturedLabeledDrug nullFlavor="NA"/></manufacturedProduct>
+                </consumable>
+              </substanceAdministration>
+            </entryRelationship>
             </substanceAdministration>
           </entry>
         </section>
