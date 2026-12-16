@@ -1,14 +1,14 @@
 # Two records named together by a counting Different judgment are currently different, unless no person made the Different
-# and a person's counting Same names both: a person outranks every machine, so the pair stays joined. A Different that
-# names a from member keeps apart only that member and each of the others, never two of the others.
+# and a person's counting Same names both: a person outranks every machine, so the pair stays joined. A counting Separate
+# keeps apart only its from member and each of the others, never two of the others.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?a cascade:currentlyDifferent ?b }
 WHERE {
-  ?d cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?a , ?b .
-  FILTER (?a != ?b)
-  FILTER NOT EXISTS { ?d cascade:fromMember ?from FILTER (?from != ?a && ?from != ?b) }
+  ?d cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:hadMember ?a , ?b .
+  FILTER (?verdict IN (cascade:Different, cascade:Separate) && ?a != ?b)
+  FILTER NOT EXISTS { ?d cascade:fromMember ?apartFrom FILTER (?apartFrom != ?a && ?apartFrom != ?b) }
   BIND (EXISTS { ?d prov:wasAttributedTo/a prov:Person } AS ?byAPerson)
   MINUS {
     VALUES ?byAPerson { false }

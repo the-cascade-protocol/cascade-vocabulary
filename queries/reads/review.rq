@@ -32,7 +32,7 @@
 #   criticality-disagrees (C6): an entry whose members' current versions state more than one allergy criticality; it
 #     names each member.
 #   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
-#     other Sames still join in one entry, with the least of the counting Differents that name both.
+#     other Sames still join in one entry, with the least of the counting Differents and Separates that keep both apart.
 #   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, whose dates cannot
 #     tell whether they are one: either has no onset, or one has no end it can read and began on or before the other's
 #     end, each date read as the days its precision covers, as R8 reads it. It names both, the lesser first as what it
@@ -114,10 +114,12 @@ WHERE {
     ?record cascade:currentlyDifferent ?otherRecord ; cascade:inEntry ?entry .
     ?otherRecord cascade:inEntry ?entry .
     FILTER (STR(?record) < STR(?otherRecord))
-    ?about cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?record , ?otherRecord .
-    FILTER NOT EXISTS { ?about cascade:fromMember ?from FILTER (?from != ?record && ?from != ?otherRecord) }
+    ?about cascade:countsUnderLens true ; cascade:verdict ?aboutVerdict ; prov:hadMember ?record , ?otherRecord .
+    FILTER (?aboutVerdict IN (cascade:Different, cascade:Separate))
+    FILTER NOT EXISTS { ?about cascade:fromMember ?apartFrom FILTER (?apartFrom != ?record && ?apartFrom != ?otherRecord) }
     FILTER NOT EXISTS {
-      ?less cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?record , ?otherRecord .
+      ?less cascade:countsUnderLens true ; cascade:verdict ?lessVerdict ; prov:hadMember ?record , ?otherRecord .
+      FILTER (?lessVerdict IN (cascade:Different, cascade:Separate))
       FILTER NOT EXISTS { ?less cascade:fromMember ?lessFrom FILTER (?lessFrom != ?record && ?lessFrom != ?otherRecord) }
       FILTER (STR(?less) < STR(?about))
     }
@@ -191,8 +193,9 @@ WHERE {
         ?one cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
         FILTER (?oneEntry != ?otherEntry)
         FILTER NOT EXISTS {
-          ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?one , ?other .
-          FILTER NOT EXISTS { ?judged cascade:fromMember ?from FILTER (?from != ?one && ?from != ?other) }
+          ?judged cascade:countsUnderLens true ; cascade:verdict ?judgedVerdict ; prov:hadMember ?one , ?other .
+          FILTER (?judgedVerdict IN (cascade:Different, cascade:Separate))
+          FILTER NOT EXISTS { ?judged cascade:fromMember ?apartFrom FILTER (?apartFrom != ?one && ?apartFrom != ?other) }
         }
         FILTER NOT EXISTS {
           ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
@@ -224,8 +227,9 @@ WHERE {
         ?about cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
         FILTER (?oneEntry != ?otherEntry)
         FILTER NOT EXISTS {
-          ?judged cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?about , ?other .
-          FILTER NOT EXISTS { ?judged cascade:fromMember ?from FILTER (?from != ?about && ?from != ?other) }
+          ?judged cascade:countsUnderLens true ; cascade:verdict ?judgedVerdict ; prov:hadMember ?about , ?other .
+          FILTER (?judgedVerdict IN (cascade:Different, cascade:Separate))
+          FILTER NOT EXISTS { ?judged cascade:fromMember ?apartFrom FILTER (?apartFrom != ?about && ?apartFrom != ?other) }
         }
         FILTER NOT EXISTS { ?lapsed cascade:lapsed true ; prov:hadMember ?about , ?other }
         FILTER NOT EXISTS {
@@ -255,8 +259,9 @@ WHERE {
             prov:hadMember ?one , ?other .
     }
     FILTER NOT EXISTS {
-      ?different cascade:countsUnderLens true ; cascade:verdict cascade:Different ; prov:hadMember ?one , ?other .
-      FILTER NOT EXISTS { ?different cascade:fromMember ?from FILTER (?from != ?one && ?from != ?other) }
+      ?different cascade:countsUnderLens true ; cascade:verdict ?differentVerdict ; prov:hadMember ?one , ?other .
+      FILTER (?differentVerdict IN (cascade:Different, cascade:Separate))
+      FILTER NOT EXISTS { ?different cascade:fromMember ?apartFrom FILTER (?apartFrom != ?one && ?apartFrom != ?other) }
     }
     FILTER NOT EXISTS {
       ?certain cascade:countsUnderLens true ; cascade:verdict cascade:Same ;

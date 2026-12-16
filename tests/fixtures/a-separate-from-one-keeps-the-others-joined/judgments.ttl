@@ -11,6 +11,6 @@
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
-:differentFromOne a cascade:Judgment ; cascade:verdict cascade:Different ; cascade:fromMember :a1 ; prov:hadMember :a1 , :a2 , :a3 ;
+:separateFromOne a cascade:Judgment ; cascade:verdict cascade:Separate ; cascade:fromMember :a1 ; prov:hadMember :a1 , :a2 , :a3 ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

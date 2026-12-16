@@ -4,8 +4,8 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 <> a mf:Manifest ;
-  rdfs:label "a-different-from-one-keeps-the-others-joined" ;
-  rdfs:comment "A person's Same of three allergies, and a Different from the first to the other two." ;
+  rdfs:label "a-separate-from-one-keeps-the-others-joined" ;
+  rdfs:comment "A person's Same of three allergies, and a Separate of the first from the other two." ;
   mf:entries (
     <#pairs>
     <#entries>
@@ -14,7 +14,7 @@
 
 <#pairs> a mf:QueryEvaluationTest ;
   mf:name "pairs" ;
-  rdfs:comment "The Different keeps a1 apart from a2 and from a3 and never a2 from a3, so the Same still joins a2 and a3, both ways." ;
+  rdfs:comment "The Separate keeps a1 apart from a2 and from a3 and never a2 from a3, so the Same still joins a2 and a3, both ways." ;
   mf:action [ qt:query <pairs.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <pairs.tsv> .

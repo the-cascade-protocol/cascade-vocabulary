@@ -2488,11 +2488,11 @@ cascade:JudgmentShape a sh:NodeShape ;
         sh:path cascade:verdict ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:in ( cascade:Same cascade:Different cascade:Erroneous cascade:About cascade:NotAbout cascade:Before
+        sh:in ( cascade:Same cascade:Different cascade:Separate cascade:Erroneous cascade:About cascade:NotAbout cascade:Before
                 cascade:Acknowledged cascade:ClockDiscounted cascade:Agreed cascade:Declined cascade:Taking cascade:StoppedTaking
                 cascade:NotSureIfTaking cascade:IsAboutLink cascade:SupportsLink cascade:CountsAgainstLink cascade:GivenForLink
                 cascade:AnswersLink ) ;
-        sh:message "A judgment gives one verdict: cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink or cascade:AnswersLink. A retraction is no judgment but an activity."@en ;
+        sh:message "A judgment gives one verdict: cascade:Same, cascade:Different, cascade:Separate, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink or cascade:AnswersLink. A retraction is no judgment but an activity."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path prov:hadMember ;
@@ -2767,6 +2767,16 @@ cascade:LinkVerdictShape a sh:NodeShape ;
     sh:message "A link names at least two records, never a revision, a version, a judgment or an assertion, and the one it is from."@en ;
     sh:severity sh:Violation .
 
+cascade:SeparateVerdictShape a sh:NodeShape ;
+    sh:targetClass cascade:Judgment ;
+    sh:or (
+        [ sh:not [ sh:path cascade:verdict ; sh:hasValue cascade:Separate ] ]
+        [ sh:property [ sh:path prov:hadMember ; sh:minCount 2 ] ,
+                      [ sh:path cascade:fromMember ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ]
+    ) ;
+    sh:message "A Separate judges at least two records and names the one it keeps apart from the others."@en ;
+    sh:severity sh:Violation .
+
 cascade:FromMemberShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:fromMember ;
     sh:sparql [
@@ -2780,19 +2790,10 @@ cascade:FromMemberShape a sh:NodeShape ;
     ] ;
     sh:property [
         sh:path cascade:verdict ;
-        sh:in ( cascade:IsAboutLink cascade:SupportsLink cascade:CountsAgainstLink cascade:GivenForLink cascade:AnswersLink cascade:Different ) ;
-        sh:message "Only a link judgment or a Different names the member it is from."@en ;
+        sh:in ( cascade:IsAboutLink cascade:SupportsLink cascade:CountsAgainstLink cascade:GivenForLink cascade:AnswersLink cascade:Separate ) ;
+        sh:message "Only a link judgment or a Separate names the member it is from."@en ;
         sh:severity sh:Violation
     ] .
-
-cascade:DifferentFromShape a sh:NodeShape ;
-    sh:targetClass cascade:Judgment ;
-    sh:or (
-        [ sh:not [ sh:path cascade:verdict ; sh:hasValue cascade:Different ] ]
-        [ sh:property [ sh:path cascade:fromMember ; sh:maxCount 1 ] ]
-    ) ;
-    sh:message "A Different names at most one member it is from."@en ;
-    sh:severity sh:Violation .
 
 cascade:ClockDiscountedShape a sh:NodeShape ;
     sh:targetClass cascade:Judgment ;

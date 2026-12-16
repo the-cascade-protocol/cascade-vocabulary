@@ -6,7 +6,7 @@
 :alex a prov:Person .
 
 :judgment a cascade:Judgment ;
-    cascade:verdict cascade:Different ;
+    cascade:verdict cascade:Separate ;
     cascade:fromMember :one , :other ;
     prov:hadMember :one , :other , :another ;
     prov:wasAttributedTo :alex ;

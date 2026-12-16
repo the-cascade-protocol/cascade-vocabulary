@@ -8,7 +8,7 @@ from rdflib import BNode
 from rdflib.collection import Collection
 from rdflib.namespace import OWL, RDF, SH
 
-from api import API, BRINGING, CALLS, alternatives, arms, documents, errors, followed, keys, lookup, registry, uri
+from api import API, BRINGING, CALLS, arms, documents, errors, followed, keys, lookup, registry, uri
 from contract import CASCADE, PROV, ROOT, crate_entities
 from ontologies import shapes, terms
 
@@ -342,7 +342,8 @@ PINNED = {
     "0.11.0": {
         "enter": "id records | saidBy draftedByModel",
         "judge same": "id verdict members | saidBy draftedByModel",
-        "judge different": "id verdict | members from to saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge separate": "id verdict from to | saidBy draftedByModel",
         "judge erroneous": "id verdict members | saidBy draftedByModel",
         "judge agreed": "id verdict members | saidBy draftedByModel",
         "judge declined": "id verdict members | saidBy draftedByModel",
@@ -606,30 +607,23 @@ def request_keys(schema, resolver, at=""):
 def member_counts(schema, resolver):
     """The least and the most members a judge arm's keys name: one for each key filling `prov:hadMember` with one
     name, its `minItems` and `maxItems` for a list; a key it does not need counts in the most only."""
-    taken, _ = keys(schema, resolver)
-    least, most = [], 0
-    for needed in alternatives(schema, resolver):
-        least.append(0)
-        for key, (value, inner) in taken.items():
-            if "prov:hadMember" not in fills(value):
-                continue
-            value, _ = followed(value, inner)
-            many = value.get("type") == "array"
-            least[-1] += (value.get("minItems", 0) if many else 1) if key in needed else 0
+    taken, needed = keys(schema, resolver)
+    least, most = 0, 0
     for key, (value, inner) in taken.items():
         if "prov:hadMember" not in fills(value):
             continue
         value, _ = followed(value, inner)
-        most += value.get("maxItems", math.inf) if value.get("type") == "array" else 1
-    return min(least), most
+        many = value.get("type") == "array"
+        least += (value.get("minItems", 0) if many else 1) if key in needed else 0
+        most += value.get("maxItems", math.inf) if many else 1
+    return least, most
 
 
 def key_sets(schema, resolver, label):
     """The keys an object schema needs and the others it takes, by `label`; and likewise each object a key's list holds
-    (`<label> <key>[]`) and each arm of a `oneOf` (`<label><n>`), unless its arms only say which keys are required:
-    those are the schema's own keys, all the keys that any of them needs counted as not needed."""
+    (`<label> <key>[]`) and each arm of a `oneOf` (`<label><n>`)."""
     schema, resolver = followed(schema, resolver)
-    if "oneOf" in schema and not all(set(arm) <= {"required", "properties"} for arm in schema["oneOf"]):
+    if "oneOf" in schema:
         return {found: sets for at, arm in enumerate(schema["oneOf"])
                 for found, sets in key_sets(arm, resolver, f"{label}<{at}>").items()}
     taken, needed = keys(schema, resolver)
@@ -805,13 +799,12 @@ class TestApiSchemas:
             listed in `judge`'s `x-cascade-filled` or the arm's own: a key it does not need is not always there to fill
             it.
             """
-            taken, _ = keys(schema, resolver)
+            taken, needed = keys(schema, resolver)
+            written = {term(each) for key, (value, _) in taken.items() if key in needed for each in fills(value)
+                       if each not in JSON_LD}
             runtime = {term(each) for each in [*filled("judge"), *schema.get("x-cascade-filled", [])]
                        if each not in JSON_LD}
-            for needed in alternatives(schema, resolver):
-                written = {term(each) for key, (value, _) in taken.items() if key in needed for each in fills(value)
-                           if each not in JSON_LD}
-                assert sorted(required(verdict_of(schema, resolver)) - written - runtime) == []
+            assert sorted(required(verdict_of(schema, resolver)) - written - runtime) == []
 
         @pytest.mark.parametrize("label, schema, resolver", VERDICT_ARMS, ids=[label for label, _, _ in VERDICT_ARMS])
         def test_takes_as_many_members_as_its_verdicts_shape(self, label, schema, resolver):

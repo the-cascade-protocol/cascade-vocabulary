@@ -214,11 +214,16 @@ Feature: The calls that write
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
     one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
-    notSureIfTaking. about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. Any other, as acknowledged,
+    notSureIfTaking, and separate, which takes a from and its to records in place of members (below). about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. Any other, as acknowledged,
     or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
-    takes at least two, the others at least one (a Different may instead name a from record and the to records it is kept apart from, at least one, and no members: it keeps
-    the from apart from each of them and none of the to records apart from one another, and its from record is one of its members and none of the to records), and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
+    takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
     only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
+
+    A separate takes { id, verdict, from, to, saidBy } and no members: from is one record and to is one or more, none of them the from. The pod
+    holds it as D4c holds a link: its from is its cascade:fromMember and one of its members, and each to a member and nothing more. It keeps the from
+    apart from each of the to records and none of the to records apart from one another, which a Different over all of them does not. A Different
+    keeps its meaning, so a reader that does not know separate ignores it, where it would misread a Different that named the to records as kept apart
+    from one another. A separate whose body names members, or no to, or whose from is one of its to, is refused, and so is a Different that names a from or a to.
 
     The pod then holds the judgment, a cascade:Judgment named id, of that verdict over those members, attributed to
     who said it and generated at the call's time by an act naming their role and the recorder, with the documents its
@@ -257,6 +262,24 @@ Feature: The calls that write
         | verdict                | replaced                              | replacedStillThere |
         | cascade:StoppedTaking  | the judgment "judge-taking-ventolin"  | true               |
 
+    Example: a separate of Ventolin from Albuterol has the medicine as its from member and the other as a member that is not
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "judge-separate-ventolin-from-albuterol" on 2026-02-02 at 09:00
+      And the query is:
+        """
+        SELECT ?verdict ?from ?to WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:judge-separate-ventolin-from-albuterol> prov:generated ?file }
+          GRAPH ?file {
+            ?judgment cascade:verdict ?verdict ; cascade:fromMember ?from ; prov:hadMember ?from , ?to .
+            FILTER (?to != ?from)
+          }
+        }
+        """
+      Then it answers:
+        | verdict          | from                  | to                             |
+        | cascade:Separate | medication "Ventolin" | medication "Albuterol inhaler" |
+
     Scenario Outline: a judgment <why> is refused, and writes nothing
       Given a new pod for Ben on 2026-02-01 at 08:00
       And Ben enters "entry" on 2026-02-01 at 08:30
@@ -275,6 +298,10 @@ Feature: The calls that write
         | over an entry                         | judge-an-entry                                       | true    |           |                             |
         | of About that names no subject        | judge-about-the-peanut-allergy                       | true    |           |                             |
         | of a verdict no arm takes             | judge-acknowledged-the-peanut-allergy                | true    |           |                             |
+        | of a separate that names no to        | judge-separate-with-no-to                            | true    |           |                             |
+        | of a separate that names members too  | judge-separate-with-members                          | true    |           |                             |
+        | of a separate from one of its to      | judge-separate-from-one-of-its-to                    | true    |           |                             |
+        | of a different with a from and a to   | judge-different-with-a-from-and-to                   | true    |           |                             |
         | that Ben is taking an allergy         | judge-taking-the-peanut-allergy                      | true    |           |                             |
         | said by no one                        | judge-said-by-no-one                                 | true    |           |                             |
         | said by an allergy                    | judge-said-by-an-allergy                             | true    |           |                             |

@@ -2631,7 +2631,7 @@ cascade:Judgment a owl:Class ;
 
 cascade:verdict a owl:ObjectProperty ;
     rdfs:label "verdict"@en ;
-    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink and cascade:AnswersLink. A retraction is an activity, not a judgment, and gives none."@en ;
+    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Separate, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink and cascade:AnswersLink. A retraction is an activity, not a judgment, and gives none."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:Same a owl:NamedIndividual ;
@@ -2640,7 +2640,11 @@ cascade:Same a owl:NamedIndividual ;
 
 cascade:Different a owl:NamedIndividual ;
     rdfs:label "different"@en ;
-    rdfs:comment "The members are kept apart: a person's counting Same for that pair stands over a machine's Different; among the rest a counting Different wins over any Same. A Different with a cascade:fromMember keeps apart only that member and each of the others, never two of the others from one another."@en .
+    rdfs:comment "The members are kept apart: a person's counting Same for that pair stands over a machine's Different; among the rest a counting Different wins over any Same."@en .
+
+cascade:Separate a owl:NamedIndividual ;
+    rdfs:label "separate"@en ;
+    rdfs:comment "One member, its cascade:fromMember, is kept apart from each of the others, and the others are not kept apart from one another: a Different of the pairs the from member makes and no more, so the others stay as joined as any Same leaves them. Otherwise it stands as a Different does for each of those pairs."@en .
 
 cascade:Erroneous a owl:NamedIndividual ;
     rdfs:label "erroneous"@en ;
@@ -2701,7 +2705,7 @@ cascade:NotSureIfTaking a owl:NamedIndividual ;
 
 cascade:fromMember a owl:ObjectProperty ;
     rdfs:label "from member"@en ;
-    rdfs:comment "Of a link judgment, the one member the link is from, the claim that is about, supports, counts against, was given for or answers the others. Of a Different, the one member kept apart from each of the others, which are not kept apart from one another. It is one of the judgment's members, so the judgment names its records and a reader finds it from either end."@en ;
+    rdfs:comment "Of a link judgment, the one member the link is from, the claim that is about, supports, counts against, was given for or answers the others. Of a Separate, the one member kept apart from each of the others. It is one of the judgment's members, so the judgment names its records and a reader finds it from either end."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:IsAboutLink a owl:NamedIndividual ;
