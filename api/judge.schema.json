@@ -81,7 +81,10 @@
           "x-cascade-property": "prov:hadMember"
         }
       },
-      "oneOf": [{ "required": ["members"] }, { "required": ["from", "to"] }],
+      "oneOf": [
+        { "required": ["members"], "properties": { "members": true } },
+        { "required": ["from", "to"], "properties": { "from": true, "to": true } }
+      ],
       "unevaluatedProperties": false
     },
     "erroneous": {

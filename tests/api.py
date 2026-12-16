@@ -88,7 +88,7 @@ def alternatives(schema, resolver):
     the one set `keys` gives when there is no such `oneOf`."""
     schema, resolver = followed(schema, resolver)
     needed = keys(schema, resolver)[1]
-    options = [set(option["required"]) for option in schema.get("oneOf", []) if set(option) == {"required"}]
+    options = [set(option["required"]) for option in schema.get("oneOf", []) if set(option) <= {"required", "properties"}]
     return [needed | option for option in options] or [needed]
 
 

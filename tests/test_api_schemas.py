@@ -629,7 +629,7 @@ def key_sets(schema, resolver, label):
     (`<label> <key>[]`) and each arm of a `oneOf` (`<label><n>`), unless its arms only say which keys are required:
     those are the schema's own keys, all the keys that any of them needs counted as not needed."""
     schema, resolver = followed(schema, resolver)
-    if "oneOf" in schema and not all(set(arm) == {"required"} for arm in schema["oneOf"]):
+    if "oneOf" in schema and not all(set(arm) <= {"required", "properties"} for arm in schema["oneOf"]):
         return {found: sets for at, arm in enumerate(schema["oneOf"])
                 for found, sets in key_sets(arm, resolver, f"{label}<{at}>").items()}
     taken, needed = keys(schema, resolver)
