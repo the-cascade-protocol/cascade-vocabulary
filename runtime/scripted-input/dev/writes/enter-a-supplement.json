@@ -1,0 +1,13 @@
+{
+  "id": "urn:uuid:5c2d9f41-8e6b-4a37-b0d1-7a3e4c8f9b25",
+  "records": [
+    {
+      "kind": "medication",
+      "fields": {
+        "drugName": "Melatonin",
+        "prescribedOrReported": "reportedUse",
+        "supplement": true
+      }
+    }
+  ]
+}

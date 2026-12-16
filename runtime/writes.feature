@@ -167,6 +167,25 @@ Feature: The calls that write
         | condition "Asthma"                      | "2019"^^xsd:gYear         |                                                    | Dev     | Dev      | Dev      |
         | allergy RxNorm 2670 "Codeine phosphate" | "2019-04"^^xsd:gYearMonth | <https://ns.cascadeprotocol.org/codes/rxnorm/2670> | Dev     | Dev      | Dev      |
 
+    Example: a medication entered as a supplement states it, as a boolean, on its version
+      Given a new pod for Dev on 2026-04-01 at 09:00
+      When Dev writes "enter-a-supplement" on 2026-04-03 at 09:00
+      Then it answers:
+        | ref                    | version                             | entry                               |
+        | medication "Melatonin" | version 1 of medication "Melatonin" | the entry of medication "Melatonin" |
+      When the query is:
+        """
+        SELECT ?record ?supplement ?source WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:enter-a-supplement> prov:generated ?versionFile }
+          GRAPH ?versionFile {
+            ?version prov:specializationOf ?record ; cascade:supplement ?supplement ; cascade:prescribedOrReported ?source .
+          }
+        }
+        """
+      Then it answers:
+        | record                 | supplement | source        |
+        | medication "Melatonin" | true       | "reportedUse" |
+
     Example: a parent entered with a name, a relationship and since when is a related person, answered by a person reference alone
       Given a new pod for Dev on 2026-04-01 at 09:00
       When Dev writes "enter-a-parent" on 2026-04-03 at 09:00
