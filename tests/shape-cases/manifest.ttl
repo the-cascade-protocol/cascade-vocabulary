@@ -336,6 +336,35 @@
   mf:action [ sht:dataGraph <judgment-different/by-a-related-person.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#judgment-separate/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-separate/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-separate/one-record> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-separate/one-record.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SeparateVerdictShape ] ] .
+
+<#judgment-separate/no-from-member> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-separate/no-from-member.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SeparateVerdictShape ] ] .
+
+<#judgment-separate/two-from-members> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-separate/two-from-members.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SeparateVerdictShape ] ] .
+
+<#judgment-separate/from-member-not-a-member> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-separate/from-member-not-a-member.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:FromMemberShape ] ] .
+
+<#judgment-separate/from-member-of-a-different> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-separate/from-member-of-a-different.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:FromMemberShape ; sh:resultPath cascade:verdict ] ] .
+
 <#judgment-different/a-justification> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-different/a-justification.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

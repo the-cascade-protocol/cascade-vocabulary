@@ -1,7 +1,7 @@
 # An entry, one thing in the person's life, and the records that make it up, each as it stands now. Records of one kind
 # that are currently the same, directly or through each other, make one entry (queries/derivations/entries.rq), named
 # from its least member so that the same records always make the same entry. Two records are currently the same when a
-# Same that counts under the lens names both, unless a Different that counts names them too
+# Same that counts under the lens names both, unless a Different or a Separate that counts keeps them apart
 # (queries/derivations/same-pairs.rq, different-pairs.rq). Each member is shown by its current revision, its version
 # and the documents that revision was read from.
 #
