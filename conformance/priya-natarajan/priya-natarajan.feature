@@ -6,7 +6,7 @@ Feature: Priya Natarajan's pod
   The second scenario every runtime must pass, https://github.com/the-cascade-protocol/cascade-runtime-js/issues/70: one pod built
   from FHIR and C-CDA together, medications and lab results included. Kestrel Harbor Hospital sends Priya's records as
   FHIR, through Apple Health, and as a C-CDA from its patient portal; Fernhill Family Clinic sends only a C-CDA. Each
-  planted case P1 to P17 is a rule, and each example under it is one thing that happens in it, named by what happened,
+  planted case P1 to P18 is a rule, and each example under it is one thing that happens in it, named by what happened,
   reading the pod at the smallest set of steps and lenses at which it can fail for its own reason. A record, a profile and a person's judgment are named by the handle expected/handles.json
   gives it: KHF is Kestrel Harbor's FHIR, KHC its C-CDA, FFC Fernhill's C-CDA and APP Priya's own entry. Her app opens
   her pod as it creates it, with the vocabulary's rule list version 19 and the drug products table her medications are
@@ -38,6 +38,8 @@ Feature: Priya Natarajan's pod
     And Priya files the judgment "J5" on 2025-08-12 at 19:08
     And the download "export_cda.xml" is imported on 2025-08-12 at 19:10 (E10)
     And the download "kestrel-harbor-health-summary-4.xml" is imported on 2025-08-12 at 19:12 (E11)
+    And the download "fernhill-family-clinic-summary-3.xml" is imported on 2025-08-12 at 19:20:04 (E12)
+    And the matcher runs on the records of "E12" on 2025-08-12 at 19:20:04 (M9)
 
   Rule: P1. The same allergy from FHIR and from C-CDA
     Aspirin is KHF-ALG-ASPIRIN in Kestrel Harbor's FHIR and KHC-ALG-ASPIRIN in its C-CDA, both RxNorm 1191: the matcher
@@ -260,6 +262,25 @@ Feature: Priya Natarajan's pod
       Then that step is refused
       And "E10" wrote no file
 
+  Rule: P18. Two hospitals state the same potassium and the same lisinopril, with a flag and a dose text of their own
+    fernhill-family-clinic-summary-3.xml (E12) is Fernhill's third download. It states the potassium of 2025-03-27 as
+    FFC-LAB-K-0327, 4.1 mmol/l at 20250327120000+0000 as Kestrel Harbor's two copies do, but with interpretationCode H
+    where Kestrel Harbor's C-CDA states N; and Priya's lisinopril as FFC-MED-LISINOPRIL, RxNorm 314076 from 2023-06-15,
+    whose narrative reads as Kestrel Harbor's, with "(Historical Med)" after it. A flag or a dose text is not part of
+    what makes a result or a product the same, so the matcher joins each across the two hospitals.
+
+    Example: Fernhill's potassium, flagged high where Kestrel Harbor's says normal, is one entry with Kestrel Harbor's two
+      When the pod is read as it stood after "M9"
+      Then the lab-result entries include these:
+        | members                                        |
+        | KHF-LAB-K-0327, KHC-LAB-K-0327, FFC-LAB-K-0327 |
+
+    Example: Fernhill's lisinopril, its dose text suffixed "(Historical Med)", is one entry with Kestrel Harbor's two
+      When the pod is read as it stood after "M9"
+      Then the medication entries include these:
+        | members                                                    |
+        | KHF-MED-LISINOPRIL, KHC-MED-LISINOPRIL, FFC-MED-LISINOPRIL |
+
   Rule: She claims three profiles as hers
     J1 to J3 each claim the profile one source names for her: KHF-PAT, KHC-PAT and FFC-PAT.
 
@@ -292,6 +313,7 @@ Feature: Priya Natarajan's pod
         | KHF-LAB-K-0327 | "Potassium [Moles/volume] in Serum or Plasma" | Regenstrief LOINC names subset for Priya Natarajan version 2.83 |
         | KHC-LAB-K-0327 | "Potassium [Moles/volume] in Serum or Plasma" | Regenstrief LOINC names subset for Priya Natarajan version 2.83 |
         | KHF-LAB-K-0610 | "Potassium [Moles/volume] in Serum or Plasma" | Regenstrief LOINC names subset for Priya Natarajan version 2.83 |
+        | FFC-LAB-K-0327 | "Potassium [Moles/volume] in Serum or Plasma" | Regenstrief LOINC names subset for Priya Natarajan version 2.83 |
 
   Rule: Her lab results in a LOINC panel she names
     An app opens her pod with tables of its own (app-panels): the published LOINC panel members rows of the Electrolytes
