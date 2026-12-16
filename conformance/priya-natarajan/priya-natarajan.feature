@@ -269,17 +269,34 @@ Feature: Priya Natarajan's pod
     whose narrative reads as Kestrel Harbor's, with "(Historical Med)" after it. A flag or a dose text is not part of
     what makes a result or a product the same, so the matcher joins each across the two hospitals.
 
+    "(Historical Med)" stays on an active medicine on purpose. Epic's C-CDA exports put that suffix on current medicines
+    the patient reported, which is the case behind Full Picture's #580; so the entry's statusCode stays active, with an
+    open-ended period from 2023-06-15, and only the dose text carries the suffix. The potassium's H is likewise not
+    checked against the range: 4.1 mmol/l is inside the stated 3.5 to 5.1, and Fernhill flags it H where Kestrel Harbor
+    flags it N. Fernhill's third download lists only the lisinopril. The examples below read the joined entries'
+    members, then the flag (interpretation, cascade:resultInterpretationCode) and the dose text (cascade:dosageInstructionText) of
+    the records in them: a runtime that joins but drops either fails them. The runtime's tables do not read those two fields
+    of a record yet ("is no field of a record"), so these two examples are red there until it does.
+
     Example: Fernhill's potassium, flagged high where Kestrel Harbor's says normal, is one entry with Kestrel Harbor's two
       When the pod is read as it stood after "M9"
       Then the lab-result entries include these:
         | members                                        |
         | KHF-LAB-K-0327, KHC-LAB-K-0327, FFC-LAB-K-0327 |
+      And these records have:
+        | record          | field          | value |
+        | FFC-LAB-K-0327  | interpretation | H     |
+        | KHC-LAB-K-0327  | interpretation | N     |
 
     Example: Fernhill's lisinopril, its dose text suffixed "(Historical Med)", is one entry with Kestrel Harbor's two
       When the pod is read as it stood after "M9"
       Then the medication entries include these:
         | members                                                    |
         | KHF-MED-LISINOPRIL, KHC-MED-LISINOPRIL, FFC-MED-LISINOPRIL |
+      And these records have:
+        | record             | field     | value                                                        |
+        | FFC-MED-LISINOPRIL | dose text | Take 1 tablet by mouth once daily. (Historical Med)          |
+        | KHC-MED-LISINOPRIL | dose text | Take 1 tablet by mouth once daily.                           |
 
   Rule: She claims three profiles as hers
     J1 to J3 each claim the profile one source names for her: KHF-PAT, KHC-PAT and FFC-PAT.

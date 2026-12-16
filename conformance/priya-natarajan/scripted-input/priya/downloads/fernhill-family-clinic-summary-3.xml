@@ -166,6 +166,7 @@
           <title>Medications</title>
           <text>
             <list>
+              <!-- "(Historical Med)" stays on this active medicine on purpose: Epic C-CDA exports put it on current medicines the patient reported -->
               <item ID="fm-1"><content ID="fm-1-name">lisinopril 10 MG Oral Tablet</content>: Take 1 tablet by mouth once daily. (Historical Med)</item>
             </list>
           </text>
