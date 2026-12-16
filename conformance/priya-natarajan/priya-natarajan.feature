@@ -275,8 +275,7 @@ Feature: Priya Natarajan's pod
     checked against the range: 4.1 mmol/l is inside the stated 3.5 to 5.1, and Fernhill flags it H where Kestrel Harbor
     flags it N. Fernhill's third download lists only the lisinopril. The examples below read the joined entries'
     members, then the flag (interpretation, cascade:resultInterpretationCode) and the dose text (cascade:dosageInstructionText) of
-    the records in them: a runtime that joins but drops either fails them. The runtime's tables do not read those two fields
-    of a record yet ("is no field of a record"), so these two examples are red there until it does.
+    the records in them: a runtime that joins but drops either fails them. A runtime's tables need to read those two fields of a record (cascade-runtime-js#1425 adds them).
 
     Example: Fernhill's potassium, flagged high where Kestrel Harbor's says normal, is one entry with Kestrel Harbor's two
       When the pod is read as it stood after "M9"
