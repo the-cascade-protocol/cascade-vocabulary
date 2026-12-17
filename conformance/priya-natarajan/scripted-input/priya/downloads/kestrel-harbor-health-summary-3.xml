@@ -206,7 +206,7 @@
                 </tr>
                 <tr ID="MED-02">
                   <td ID="MED-02-NAME">lisinopril 10 MG Oral Tablet</td>
-                  <td>Take 1 tablet by mouth once daily.</td>
+                  <td ID="MED-02-SIG">Take 1 tablet by mouth once daily.</td>
                   <td>June 15, 2023</td>
                   <td>Active</td>
                 </tr>
@@ -244,6 +244,16 @@
                   </manufacturedMaterial>
                 </manufacturedProduct>
               </consumable>
+            <entryRelationship typeCode="COMP">
+              <substanceAdministration classCode="SBADM" moodCode="INT">
+                <templateId root="2.16.840.1.113883.10.20.22.4.147"/>
+                <code code="76662-6" codeSystem="2.16.840.1.113883.6.1" displayName="Instructions Medication"/>
+                <text><reference value="#MED-02-SIG"/></text>
+                <consumable>
+                  <manufacturedProduct><manufacturedLabeledDrug nullFlavor="NA"/></manufacturedProduct>
+                </consumable>
+              </substanceAdministration>
+            </entryRelationship>
             </substanceAdministration>
           </entry>
           <entry typeCode="DRIV">
