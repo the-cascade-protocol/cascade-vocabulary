@@ -1,0 +1,14 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:4b8e2f61-0c3d-4a7e-9f15-6d2a8c7b3e90> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:4b8e2f61-0c3d-4a7e-9f15-6d2a8c7b3e90> ;
+    cascade:patient :patient ;
+    cascade:drugName "amlodipine 5 MG Oral Tablet" ;
+    cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/197361> ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:prescriptionWrittenDate "2025-05-01"^^xsd:date ;
+    cascade:priorPrescription <urn:uuid:9d3c7a52-1e4f-4b86-a0d7-3f5e2b6c8a14> .

@@ -1,0 +1,30 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "matcher-same-product-code-and-prior-prescription" ;
+  rdfs:comment "A version of a drug products table listing two strengths of one dose form. Prescriptions of one strength: one through 2024, its renewal, completed with no end date, so one day long, from more than three weeks after it ended and naming it as its prior prescription, another active from that day that names nothing, one within 2024 naming the first, an undated one naming the renewal, and a dated one starting weeks after the renewal and naming it. Two prescriptions sharing the product code and an NDC, one naming the other, a gap between them, and two more doing the same with periods sharing days. One naming a prescription the pod does not hold. A prescription of the other strength, from 2025, naming the first." ;
+  mf:entries (
+    <#same-product-code-in-current-tables-and-prior-prescription>
+  ) .
+
+<#same-product-code-in-current-tables-and-prior-prescription> a mf:QueryEvaluationTest ;
+  mf:name "same-product-code-in-current-tables-and-prior-prescription" ;
+  rdfs:comment "The 2024 prescription matches its renewal, either way round, though their exposure periods share no day, and the renewal matches the undated prescription naming it, with the drug products version; the dated third link matches the renewal either way round but not the earlier prescription, since only directly linked pairs join. The NDC pair with a gap between its periods matches either way round; the NDC pair whose periods share days matches none, left to the rule that joins by NDC. The prescription naming a record the pod does not hold matches none and fails nothing. The prescription that names nothing matches none, the one of the other strength matches none though it names the first, and the one within 2024 matches none, since its period shares days with the one it names." ;
+  mf:action [ qt:query <../../../queries/matcher/same-product-code-in-current-tables-and-prior-prescription.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:earlier> ,
+                                  <urn:x:ndcFirst> ,
+                                  <urn:x:ndcGap> ,
+                                  <urn:x:ndcOverlap> ,
+                                  <urn:x:ndcOverlapFirst> ,
+                                  <urn:x:otherStrength> ,
+                                  <urn:x:overlapping> ,
+                                  <urn:x:renewal> ,
+                                  <urn:x:strayLink> ,
+                                  <urn:x:third> ,
+                                  <urn:x:undatedRenewal> ,
+                                  <urn:x:unlinked> ] ;
+  mf:result <same-product-code-in-current-tables-and-prior-prescription.tsv> .

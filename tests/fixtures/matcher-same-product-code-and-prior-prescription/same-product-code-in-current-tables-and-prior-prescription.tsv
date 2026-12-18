@@ -1,0 +1,9 @@
+?record	?other	?origin
+<urn:x:earlier>	<urn:x:renewal>	<urn:x:products-1>
+<urn:x:renewal>	<urn:x:earlier>	<urn:x:products-1>
+<urn:x:renewal>	<urn:x:undatedRenewal>	<urn:x:products-1>
+<urn:x:undatedRenewal>	<urn:x:renewal>	<urn:x:products-1>
+<urn:x:renewal>	<urn:x:third>	<urn:x:products-1>
+<urn:x:third>	<urn:x:renewal>	<urn:x:products-1>
+<urn:x:ndcFirst>	<urn:x:ndcGap>	<urn:x:products-1>
+<urn:x:ndcGap>	<urn:x:ndcFirst>	<urn:x:products-1>
