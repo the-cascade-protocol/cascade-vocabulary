@@ -338,6 +338,11 @@ Feature: The matcher's procedure
     - R21, cascade:SameNoteOrDocumentMasterIdentifierRule, justified cascade:SameNoteOrDocumentMasterIdentifier:
       queries/matcher/same-note-or-document-master-identifier.rq, for notes only. Two notes of one master identifier
       typed by its system, from any sources.
+    - R22, cascade:SameProductCodeAndPriorPrescriptionRule, justified cascade:SameProductCodeAndPriorPrescription:
+      queries/matcher/same-product-code-in-current-tables-and-prior-prescription.rq, with cascade:DrugProducts, for
+      medications only. Two medications, one naming the other as its prior prescription, that share a product code as R11
+      counts it, whatever the gap between their exposure periods; a pair whose periods share a day is left to R11 and R5
+      (M25).
 
     A query whose name ends key-joined-first reaches the other record of a pair through the code, or the table row, the
     two share, and compares their kinds only then, never pairing every record of a kind with every other first. One
