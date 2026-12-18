@@ -535,6 +535,20 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:supplement ] ] .
 
+<#record-medication/renews-a-prescription> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/renews-a-prescription.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/prior-prescription-a-reference-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/prior-prescription-a-reference-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:priorPrescription ] ] .
+
+<#record-medication/two-prior-prescriptions> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/two-prior-prescriptions.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:priorPrescription ] ] .
+
 <#record-medication/two-supplements> a sht:Validate ;
   mf:action [ sht:dataGraph <record-medication/two-supplements.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

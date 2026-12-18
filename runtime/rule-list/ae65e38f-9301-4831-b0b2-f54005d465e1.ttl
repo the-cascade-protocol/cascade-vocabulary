@@ -76,6 +76,14 @@
     cascade:tableKind cascade:DrugProducts .
 
 [] a cascade:RuleListRow ;
+    cascade:matcherRule cascade:SameProductCodeAndPriorPrescriptionRule ;
+    cascade:justifiedAs cascade:SameProductCodeAndPriorPrescription ;
+    cascade:appliesToClass cascade:PrescribedOrReportedMedication ;
+    cascade:queryPath "matcher/same-product-code-in-current-tables-and-prior-prescription.rq" ;
+    cascade:queryHash <ni:///sha-256;Nh4BbiWIrDU-Imp67TveyyRHtCgbTi3Zys0DW3ocqy0> ;
+    cascade:tableKind cascade:DrugProducts .
+
+[] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameVariationRule ;
     cascade:justifiedAs cascade:SameVariation ;
     cascade:appliesToClass cascade:GeneticVariantFinding ;

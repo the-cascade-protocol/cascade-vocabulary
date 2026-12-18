@@ -1,0 +1,8 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix rxnorm: <https://ns.cascadeprotocol.org/codes/rxnorm/> .
+
+:products-1 {
+  rxnorm:197361 cascade:termType "SCD" .
+  rxnorm:308135 cascade:termType "SCD" .
+}

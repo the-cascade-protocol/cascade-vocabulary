@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:7a1d5e38-2b9c-4f60-8e47-0c6b3d9f2a71> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:7a1d5e38-2b9c-4f60-8e47-0c6b3d9f2a71> ;
+    cascade:patient :patient ;
+    cascade:drugName "amlodipine 5 MG Oral Tablet" ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:priorPrescription "MedicationRequest/rx-earlier" .

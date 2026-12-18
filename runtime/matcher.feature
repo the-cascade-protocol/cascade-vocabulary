@@ -262,7 +262,7 @@ Feature: The matcher's procedure
     No example here shows this rule alone: M4d's vaccine group example joins CVX codes held as IRIs to a table's rows,
     and M17's join an HGVS expression to a row through its encoding.
 
-  Rule: M4d. Each version of the rule list names, for each of its rules from R1 to R21, the query that rule's row runs
+  Rule: M4d. Each version of the rule list names, for each of its rules from R1 to R22, the query that rule's row runs
     Each row names its rule, the rule's class and justification (a finding, for a rule that files no judgment), and the
     query it runs, with the table kind it reads, if any. A matcher judgment cites its rule, and its assertion the list's
     version and the hash of the query that version's row for the rule runs.
@@ -1329,3 +1329,25 @@ Feature: The matcher's procedure
       Then the matcher's judgments holding note "Hospital course" and note "Hospital course, as the clinic holds it" are:
         | justification           | members                                                                |
         | same note type and text | note "Hospital course", note "Hospital course, as the clinic holds it" |
+
+  Rule: M25. A prescription and the earlier one it names as its prior prescription are one medication when they carry one product code
+    A prescriber who renews a prescription writes a new order, and a FHIR server may link it to the one it renews by
+    MedicationRequest.priorPrescription, which an adapter carries as cascade:priorPrescription, naming that record. A
+    renewal written after the earlier supply ran out shares no day of exposure with it, so R11 leaves the two apart
+    (M15). R22 joins two medications when the current version of either names the other as its prior prescription and
+    both carry one RxNorm code that a current drug products version says names one product, counted as R11 counts it,
+    whatever the gap between their periods, and when either has no exposure start. The link alone joins nothing: a
+    prescription that follows one of another strength or another product names it, and the two stay apart, for a person
+    to judge. A pair whose exposure periods share a day, as R11 reads them, is left to R11 and R5, so no pair has two
+    justifications.
+
+    Background:
+      Given a new pod for Gus on 2026-10-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-10-01 at 09:01
+      And Gus enters "renewals" on 2026-10-02 at 09:00
+      And the matcher runs on the records of that entry on 2026-10-02 at 09:05
+
+    Example: a renewal written after the earlier supply ran out is the same product code and prior prescription, and one of another strength that names it joins neither
+      Then the matcher's judgments holding medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025", medication RxNorm 197361 "amlodipine 5 MG, 2023" and medication RxNorm 308135 "amlodipine 10 MG, after the renewal" are:
+        | justification                            | members                                                                                                                      | used                                                                                                                                                                                                 |
+        | same product code and prior prescription | medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025" | Drug products table version 1, version 1 of medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", version 1 of medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025" |

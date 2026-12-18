@@ -787,6 +787,12 @@ cascade:dispenseRequestValidityPeriodEnd a owl:DatatypeProperty ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.validityPeriod> .
 
+cascade:priorPrescription a owl:ObjectProperty ;
+    rdfs:label "prior prescription"@en ;
+    rdfs:comment "Of a version of a prescribed medication, the earlier prescription this one follows on from, as a renewal follows the one it renews, as FHIR's MedicationRequest.priorPrescription (\"an order/prescription that is being replaced\"): the IRI of that prescription's medication record, at most one. It names a record, never a version, and may name a record no source of the pod sent. The source says the two are related, not that they are one medication; the matcher's rule R22 joins them only when they carry one product code as well."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.priorPrescription> .
+
 cascade:StructuredDosage a owl:Class ;
     rdfs:label "structured dosage"@en ;
     rdfs:comment "One of the dosages a medication's source gave as structured elements, as FHIR's Dosage, a node of the version that states it, <version>#dosage-n, n its 1-based position in the source, hashed with the version."@en ;
@@ -2793,6 +2799,11 @@ cascade:SameProductCode a owl:NamedIndividual ;
     rdfs:comment "Both medication records carry one RxNorm code that a version of a drug products table says names one drug product (SCD, SBD, GPCK or BPCK); they share no NDC. Their exposure periods (cascade:medicationExposureStart) share at least one day as well."@en ;
     skos:broadMatch semapv:BackgroundKnowledgeBasedMatching .
 
+cascade:SameProductCodeAndPriorPrescription a owl:NamedIndividual ;
+    rdfs:label "same product code and prior prescription"@en ;
+    rdfs:comment "One medication record's current version names the other as its prior prescription (cascade:priorPrescription), and both carry one RxNorm code that a version of a drug products table says names one drug product (SCD, SBD, GPCK or BPCK): a renewal and the prescription it renews, whatever the gap between their exposure periods. A pair whose exposure periods share a day is left to the rules that compare periods."@en ;
+    skos:broadMatch semapv:BackgroundKnowledgeBasedMatching .
+
 cascade:SameVariation a owl:NamedIndividual ;
     rdfs:label "same variation"@en ;
     rdfs:comment "Both variant records carry one ClinVar VariationID."@en ;
@@ -3264,6 +3275,10 @@ cascade:SameNoteTypeAndTextRule a owl:NamedIndividual , cascade:MatcherRule ;
 cascade:SameNoteOrDocumentMasterIdentifierRule a owl:NamedIndividual , cascade:MatcherRule ;
     rdfs:label "R21, same note or document master identifier"@en ;
     rdfs:comment "Rule R21 of runtime/matcher.feature; its judgments are justified cascade:SameNoteOrDocumentMasterIdentifier."@en .
+
+cascade:SameProductCodeAndPriorPrescriptionRule a owl:NamedIndividual , cascade:MatcherRule ;
+    rdfs:label "R22, same product code and prior prescription"@en ;
+    rdfs:comment "Rule R22 of runtime/matcher.feature; its judgments are justified cascade:SameProductCodeAndPriorPrescription."@en .
 
 # Servers and organizations
 

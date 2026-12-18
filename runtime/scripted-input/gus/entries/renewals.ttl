@@ -1,0 +1,43 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:5e0f4c2a-8d17-4b3e-9a61-2f7c9e8b4d05> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+<urn:cascade:output-0> a <https://ns.cascadeprotocol.org/cascade#PrescribedOrReportedMedication> .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  <https://ns.cascadeprotocol.org/cascade#drugName> "amlodipine 5 MG, January to April 2025" ;
+  <https://ns.cascadeprotocol.org/cascade#rxNormCode> <https://ns.cascadeprotocol.org/codes/rxnorm/197361> ;
+  <https://ns.cascadeprotocol.org/cascade#prescribedOrReported> "prescribed" ;
+  <https://ns.cascadeprotocol.org/cascade#workflowStatus> "completed" ;
+  <https://ns.cascadeprotocol.org/cascade#medicationUseStartDate> "2025-01-06"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#medicationUseEndDate> "2025-04-05"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> .
+<urn:cascade:output-1> a <https://ns.cascadeprotocol.org/cascade#PrescribedOrReportedMedication> .
+<urn:cascade:output-1-version> prov:specializationOf <urn:cascade:output-1> ;
+  <https://ns.cascadeprotocol.org/cascade#drugName> "amlodipine 5 MG, renewed in May 2025" ;
+  <https://ns.cascadeprotocol.org/cascade#rxNormCode> <https://ns.cascadeprotocol.org/codes/rxnorm/197361> ;
+  <https://ns.cascadeprotocol.org/cascade#prescribedOrReported> "prescribed" ;
+  <https://ns.cascadeprotocol.org/cascade#workflowStatus> "active" ;
+  <https://ns.cascadeprotocol.org/cascade#priorPrescription> <urn:cascade:output-0> ;
+  <https://ns.cascadeprotocol.org/cascade#medicationUseStartDate> "2025-05-01"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> .
+<urn:cascade:output-2> a <https://ns.cascadeprotocol.org/cascade#PrescribedOrReportedMedication> .
+<urn:cascade:output-2-version> prov:specializationOf <urn:cascade:output-2> ;
+  <https://ns.cascadeprotocol.org/cascade#drugName> "amlodipine 5 MG, 2023" ;
+  <https://ns.cascadeprotocol.org/cascade#rxNormCode> <https://ns.cascadeprotocol.org/codes/rxnorm/197361> ;
+  <https://ns.cascadeprotocol.org/cascade#prescribedOrReported> "prescribed" ;
+  <https://ns.cascadeprotocol.org/cascade#workflowStatus> "completed" ;
+  <https://ns.cascadeprotocol.org/cascade#medicationUseStartDate> "2023-02-01"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#medicationUseEndDate> "2023-04-30"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> .
+<urn:cascade:output-3> a <https://ns.cascadeprotocol.org/cascade#PrescribedOrReportedMedication> .
+<urn:cascade:output-3-version> prov:specializationOf <urn:cascade:output-3> ;
+  <https://ns.cascadeprotocol.org/cascade#drugName> "amlodipine 10 MG, after the renewal" ;
+  <https://ns.cascadeprotocol.org/cascade#rxNormCode> <https://ns.cascadeprotocol.org/codes/rxnorm/308135> ;
+  <https://ns.cascadeprotocol.org/cascade#prescribedOrReported> "prescribed" ;
+  <https://ns.cascadeprotocol.org/cascade#workflowStatus> "active" ;
+  <https://ns.cascadeprotocol.org/cascade#priorPrescription> <urn:cascade:output-1> ;
+  <https://ns.cascadeprotocol.org/cascade#medicationUseStartDate> "2025-06-02"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> .

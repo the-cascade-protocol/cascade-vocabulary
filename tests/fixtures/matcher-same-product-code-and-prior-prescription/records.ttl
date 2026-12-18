@@ -1,0 +1,58 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rxnorm: <https://ns.cascadeprotocol.org/codes/rxnorm/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:earlier a cascade:PrescribedOrReportedMedication .
+:earlierVersion prov:specializationOf :earlier ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, 2024" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "completed" ;
+    cascade:rxNormCode rxnorm:197361 ;
+    cascade:medicationUseStartDate "2024-01-02"^^xsd:date ; cascade:medicationUseEndDate "2024-12-27"^^xsd:date .
+:earlierRevision a cascade:Revision ; cascade:revisionOf :earlier ; cascade:version :earlierVersion ;
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+
+:renewal a cascade:PrescribedOrReportedMedication .
+:renewalVersion prov:specializationOf :renewal ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, renewed 2025" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
+    cascade:rxNormCode rxnorm:197361 ;
+    cascade:priorPrescription :earlier ;
+    cascade:medicationUseStartDate "2025-01-20"^^xsd:date .
+:renewalRevision a cascade:Revision ; cascade:revisionOf :renewal ; cascade:version :renewalVersion ;
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+
+:unlinked a cascade:PrescribedOrReportedMedication .
+:unlinkedVersion prov:specializationOf :unlinked ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, 2025, no link" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
+    cascade:rxNormCode rxnorm:197361 ;
+    cascade:medicationUseStartDate "2025-01-20"^^xsd:date .
+:unlinkedRevision a cascade:Revision ; cascade:revisionOf :unlinked ; cascade:version :unlinkedVersion ;
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+
+:otherStrength a cascade:PrescribedOrReportedMedication .
+:otherStrengthVersion prov:specializationOf :otherStrength ; cascade:patient :subject ; cascade:drugName "amlodipine 10 MG Oral Tablet, following the 5 MG" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
+    cascade:rxNormCode rxnorm:308135 ;
+    cascade:priorPrescription :earlier ;
+    cascade:medicationUseStartDate "2025-02-03"^^xsd:date .
+:otherStrengthRevision a cascade:Revision ; cascade:revisionOf :otherStrength ; cascade:version :otherStrengthVersion ;
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+
+:overlapping a cascade:PrescribedOrReportedMedication .
+:overlappingVersion prov:specializationOf :overlapping ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, within 2024" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "completed" ;
+    cascade:rxNormCode rxnorm:197361 ;
+    cascade:priorPrescription :earlier ;
+    cascade:medicationUseStartDate "2024-06-03"^^xsd:date ; cascade:medicationUseEndDate "2024-08-30"^^xsd:date .
+:overlappingRevision a cascade:Revision ; cascade:revisionOf :overlapping ; cascade:version :overlappingVersion ;
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+
+:undatedRenewal a cascade:PrescribedOrReportedMedication .
+:undatedRenewalVersion prov:specializationOf :undatedRenewal ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, undated renewal" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
+    cascade:rxNormCode rxnorm:197361 ;
+    cascade:priorPrescription :renewal .
+:undatedRenewalRevision a cascade:Revision ; cascade:revisionOf :undatedRenewal ; cascade:version :undatedRenewalVersion ;
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
