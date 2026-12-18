@@ -773,6 +773,13 @@ cascade:expectedSupplyDuration a owl:ObjectProperty ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.expectedSupplyDuration> .
 
+cascade:dispenseRequestQuantity a owl:ObjectProperty ;
+    rdfs:label "dispense request quantity"@en ;
+    rdfs:comment "Of a version of a prescribed medication, the amount to be supplied in one fill, as FHIR's MedicationRequest.dispenseRequest.quantity: a cascade:Quantity <version>#dispense-request-quantity with no comparator, as FHIR's SimpleQuantity has none. What one fill holds, never what was dispensed, which is a dispense's cascade:dispenseQuantity."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.quantity> .
+
 cascade:dispenseRequestValidityPeriodStart a owl:DatatypeProperty ;
     rdfs:label "dispense request validity period start"@en ;
     rdfs:comment "Of a version of a prescribed medication, the earliest the prescription may first be filled, the start of FHIR's MedicationRequest.dispenseRequest.validityPeriod; never the start of use."@en ;

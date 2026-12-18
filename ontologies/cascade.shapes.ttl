@@ -553,7 +553,7 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     sh:targetClass cascade:PrescribedOrReportedMedication ;
     sh:targetSubjectsOf cascade:drugName , cascade:rxNormCode , cascade:ndcCode , cascade:medicationCodeInOtherSystem , cascade:userSelectedCode ,
         cascade:prescribedOrReported , cascade:supplement , cascade:dosageInstructionText , cascade:medicationUseStartDate , cascade:medicationUseEndDate ,
-        cascade:prescriptionWrittenDate , cascade:medicationRequestIntent , cascade:courseOfTherapyType ,
+        cascade:prescriptionWrittenDate , cascade:medicationRequestIntent , cascade:courseOfTherapyType , cascade:dispenseRequestQuantity ,
         cascade:numberOfRepeatsAllowed , cascade:expectedSupplyDuration , cascade:dispenseRequestValidityPeriodStart ,
         cascade:dispenseRequestValidityPeriodEnd , cascade:structuredDosage ;
 
@@ -702,6 +702,15 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:node cascade:DurationQuantityShape ;
         sh:message "A medication states at most one expected supply duration, a quantity node of its version in a UCUM unit of time"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:dispenseRequestQuantity ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A medication states at most one quantity to supply in a fill, a quantity node of its version with no comparator"@en ;
         sh:severity sh:Violation
     ] ;
 
