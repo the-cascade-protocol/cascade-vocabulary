@@ -394,18 +394,21 @@ class TestHl7Hierarchies:
                 [["critical-abnormal"], ["critical-low"], ["critical-high"], ["high"], ["abnormal"]],
                 ["abnormal"], ["critical-abnormal", "low"], ["critical-abnormal", "high"])
 
-        def test_groups_a_conditions_statuses_as_current_past_and_refuted(self):
-            """groups a condition's statuses as current, past and refuted
+        def test_groups_a_conditions_statuses_as_current_past_refuted_and_unstated(self):
+            """groups a condition's statuses as current, past, refuted and unstated
 
-            `cascade:ConditionStatusGroups` holds three groups: current matches the clinical status active, past
-            inactive, each by `skos:exactMatch`, and refuted the verification statuses refuted and entered-in-error, by
-            `skos:narrowMatch`.
+            `cascade:ConditionStatusGroups` holds four groups: current matches the clinical status active, past
+            inactive, each by `skos:exactMatch`, refuted the verification statuses refuted and entered-in-error, by
+            `skos:narrowMatch`, and unstated matches no status and is the one group whose `cascade:takesTheRest` is
+            true, so it takes an entry that states no status or one whose status no other group takes (unknown).
             """
             graph = ontology()
             groups = {str(graph.value(c, SKOS.notation)): {
                 str(predicate).rsplit("#", 1)[1]: sorted(str(graph.value(m, SKOS.notation))
+                                                         if isinstance(m, URIRef) else m.toPython()
                                                          for m in graph.objects(c, predicate))
-                for predicate in (SKOS.exactMatch, SKOS.narrowMatch) if (c, predicate, None) in graph}
+                for predicate in (SKOS.exactMatch, SKOS.narrowMatch, CASCADE.takesTheRest) if (c, predicate, None) in graph}
                 for c in graph.subjects(SKOS.inScheme, CASCADE.ConditionStatusGroups)}
             assert groups == {"current": {"exactMatch": ["active"]}, "past": {"exactMatch": ["inactive"]},
-                              "refuted": {"narrowMatch": ["entered-in-error", "refuted"]}}
+                              "refuted": {"narrowMatch": ["entered-in-error", "refuted"]},
+                              "unstated": {"takesTheRest": [True]}}
