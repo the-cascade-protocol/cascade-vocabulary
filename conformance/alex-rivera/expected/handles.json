@@ -32,7 +32,8 @@
     "H1-PAT": {"server": "https://fhir.meridian.example/api/FHIR/R4", "type": "Patient", "id": "pat-conformance-1"},
     "H1P-PAT": {"server": "https://fhir.meridian.example/api/FHIR/R4", "type": "Patient", "id": "pat-rivera-2"},
     "H2F-PAT": {"server": "https://fhir.larkspur.example/r4", "type": "Patient", "id": "lv-7731"},
-    "H2O-PAT": {"server": "https://ehr.larkspur.example/fhir/R4", "type": "Patient", "id": "448812"}
+    "H2O-PAT": {"server": "https://ehr.larkspur.example/fhir/R4", "type": "Patient", "id": "448812"},
+    "U-IMM-TDAP-PAT": {"document": "scripted-input/alex/downloads/x-e6/apple_health_export/clinical-records/Immunization-imm-tdap-2026.json", "selector": "Patient/pat-conformance-1"}
   },
   "series": {
     "RS-RULES": "rules",
