@@ -1,0 +1,36 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:hospital a cascade:PatientProfile .
+:hospitalVersion prov:specializationOf :hospital ; foaf:givenName "Gus" ; foaf:familyName "Lindqvist" ;
+    foaf:name "Gus E. Lindqvist" ; cascade:dateOfBirth "1971-03-18"^^xsd:date .
+:hospitalRevision a cascade:Revision ; cascade:revisionOf :hospital ; cascade:version :hospitalVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .
+
+:portal a cascade:PatientProfile .
+:portalVersion prov:specializationOf :portal ; foaf:name "Gus Lindqvist" ; cascade:dateOfBirth "1971"^^xsd:gYear .
+:portalRevision a cascade:Revision ; cascade:revisionOf :portal ; cascade:version :portalVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .
+
+:lab a cascade:PatientProfile .
+:labVersion prov:specializationOf :lab ; foaf:familyName "Lindqvist" .
+:labRevision a cascade:Revision ; cascade:revisionOf :lab ; cascade:version :labVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .
+
+:clinic a cascade:PatientProfile .
+:clinicEarlier prov:specializationOf :clinic ; foaf:givenName "Gustav" ; foaf:familyName "Lindqvist" ;
+    cascade:dateOfBirth "1971-03-18"^^xsd:date .
+:clinicEarlierRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicEarlier ;
+    pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .
+:clinicLater prov:specializationOf :clinic ; foaf:givenName "Gus" ; foaf:familyName "Lindqvist" ;
+    cascade:dateOfBirth "1971-03"^^xsd:gYearMonth .
+:clinicLaterRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicLater ;
+    pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
+    prov:generatedAtTime "2026-02-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-10T00:00:00Z"^^xsd:dateTime .

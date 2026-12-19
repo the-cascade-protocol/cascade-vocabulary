@@ -7,7 +7,8 @@ Feature: The matcher's procedure
   Eve enters twelve allergies whose codes the product ingredients table gives one ingredient, and three shots of one
   day. Finn brings exports and entries a runtime must refuse, and two allergies of one code under a rule list of his
   own, and, with the rule list of an app, connects to a hospital's server at its address and again at a new path or a new host.
-  Gus enters three flu shots. Hana enters
+  Gus enters three flu shots, and looks at his clinic's summary, a pull from his clinic, a summary of another person and
+  one that gives no date of birth, for their patients. Hana enters
   nine conditions, whose codes recur. Gus, with the drug tables of an app, enters medications of RxNorm and NDC codes,
   and pairs of medications that share an NDC, a product code or only an ingredient, each pair in an entry of its own,
   some first under an app's earlier version "0" of the rule list. Ivo, with the variant classifications table of an
@@ -189,6 +190,76 @@ Feature: The matcher's procedure
         | members                            |
         | allergy RxNorm 8591 "Latex gloves" |
         | allergy RxNorm 8591 "Latex"        |
+
+  Rule: M2b. A file's patient is the subject when a profile counted as theirs agrees in name and date of birth, someone else when the dates of birth of all of them differ, and unknown otherwise
+    Asked for patients, a look (api/look.schema.json) names, for each source of the files, each patient they are about:
+    a FHIR Patient, a C-CDA recordTarget's patientRole. It writes nothing. A patient is read as its import would write
+    the version of its patient profile (foaf:givenName, foaf:familyName, foaf:name and cascade:dateOfBirth): its name is
+    its first given name and its family name, a space between, where it has both, else its whole name, else the one
+    part it has; its date of birth is as the file wrote it, to the precision it wrote. It is compared with each profile
+    queries/reads/subject.rq gives as counted for a subject of the pod (M2, M2a), whose name and date of birth that read
+    gives from the profile's current version in the same way.
+
+    Two names agree when they are equal once each is normalised: decomposed (Unicode NFKD), its combining marks dropped,
+    case-folded, and every character that is not a letter or a digit dropped, so that "gus LINDQVIST" agrees with
+    "Gus Lindqvist" and "Lindqvist-Berg" with "Lindqvist Berg". Two dates of birth agree when they are written to one
+    precision and are equal, a time compared by its day. They differ when they are not equal to the precision of the
+    shorter: 1971 and 1972-03-18 differ, and 1971 and 1971-03-18 neither agree nor differ.
+
+    Against one profile, a patient agrees when both their names and both their dates of birth agree, and differs when
+    their dates of birth differ; otherwise it cannot tell. Names that do not agree tell nothing either way, since one
+    person is written under more than one name. A counted profile that gives no date of birth, as one the pod holds no
+    version of, is passed over. The patient's answer is:
+    - same, when it agrees with a counted profile;
+    - different, when it agrees with none, and differs from every counted profile not passed over, of which there is
+      at least one;
+    - unknown otherwise: no counted profile is left to compare, the patient gives no date of birth, or the dates of
+      birth agree where the names do not.
+    So a name alone is never same, nor different. Gus's About "about-the-summaries" names three profiles, of which
+    the pod in these examples holds only his hospital's: the other two are passed over.
+
+    Example: with no profile counted, the clinic's summary names Gus and his date of birth, and cannot tell
+      Given a new pod for Gus on 2026-10-01 at 09:00
+      When the download "clinic-summary.xml" is looked at for its patients
+      Then it answers:
+        | name            | birthDate    | matches   |
+        | "Gus Lindqvist" | "1971-03-18" | "unknown" |
+
+    Example: once Gus claims his hospital's profile, his clinic's summary, of his name and date of birth, is his
+      Given a new pod for Gus on 2026-10-01 at 09:00
+      And the download "hospital-summary.xml" is imported on 2026-10-03 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-10-03 at 09:05
+      When the download "clinic-summary.xml" is looked at for its patients
+      Then it answers:
+        | name            | birthDate    | matches |
+        | "Gus Lindqvist" | "1971-03-18" | "same"  |
+
+    Example: a pull's Patient whose name is written in other letters is Gus all the same
+      Given a new pod for Gus on 2026-10-01 at 09:00
+      And the download "hospital-summary.xml" is imported on 2026-10-03 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-10-03 at 09:05
+      When the pull "portal-pull" is looked at for its patients
+      Then it answers:
+        | name            | birthDate    | matches |
+        | "gus LINDQVIST" | "1971-03-18" | "same"  |
+
+    Example: a summary of another person, born on another day, is someone else's
+      Given a new pod for Gus on 2026-10-01 at 09:00
+      And the download "hospital-summary.xml" is imported on 2026-10-03 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-10-03 at 09:05
+      When the download "someone-elses-summary.xml" is looked at for its patients
+      Then it answers:
+        | name             | birthDate    | matches     |
+        | "Ines Lindqvist" | "1973-02-11" | "different" |
+
+    Example: a summary that gives Gus's name and no date of birth cannot tell, on his name alone
+      Given a new pod for Gus on 2026-10-01 at 09:00
+      And the download "hospital-summary.xml" is imported on 2026-10-03 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-10-03 at 09:05
+      When the download "summary-without-a-birth-time.xml" is looked at for its patients
+      Then it answers:
+        | name            | birthDate | matches   |
+        | "Gus Lindqvist" |           | "unknown" |
 
   Rule: M3. It takes them in order of arrival, then by record name
     Arrival is the earliest first revision's prov:generatedAtTime (M1), compared as a time. All of one step's records arrive at the

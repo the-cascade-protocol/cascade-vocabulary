@@ -35,6 +35,14 @@
                   "description": "Counted as the subject's: a standing About, and no standing NotAbout by a person (M2, M2a).",
                   "type": "boolean"
                 },
+                "name": {
+                  "description": "The name its current version holds, as M2b compares it: its first given name and its family name, a space between, where it holds both, else its whole name, else the one part it holds. Null where it holds none, or the pod holds no version of it.",
+                  "$ref": "reads.schema.json#/$defs/textOrNull"
+                },
+                "birthDate": {
+                  "description": "The date of birth its current version holds, as its source wrote it (a year, a year and month, a day, or a time). Null where it holds none.",
+                  "$ref": "reads.schema.json#/$defs/textOrNull"
+                },
                 "judgments": {
                   "description": "The About and NotAbout judgments that name the profile, oldest first.",
                   "type": "array",
@@ -55,7 +63,9 @@
           "columns": {
             "subject": "[].id",
             "profile": "[].profiles[].id",
-            "counted": "[].profiles[].counted"
+            "counted": "[].profiles[].counted",
+            "name": "[].profiles[].name",
+            "birthDate": "[].profiles[].birthDate"
           }
         }
       ],

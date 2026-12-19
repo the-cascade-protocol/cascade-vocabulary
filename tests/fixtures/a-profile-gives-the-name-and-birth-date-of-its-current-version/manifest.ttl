@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-profile-gives-the-name-and-birth-date-of-its-current-version" ;
+  rdfs:comment "One subject, and an About tying five profiles to them: a hospital's whose version holds a first given name, a family name, a whole name and a day of birth; a portal's holding a whole name and a year; a lab's holding a family name alone; a clinic's with two revisions, the later naming Gus and a month where the earlier named Gustav and a day; and one the pod holds no version of." ;
+  mf:entries (
+    <#the-subjects-profiles>
+  ) .
+
+<#the-subjects-profiles> a mf:QueryEvaluationTest ;
+  mf:name "the-subjects-profiles" ;
+  rdfs:comment "Each profile gives its current version's name, its first given name and family name before its whole name, else its whole name, else the one part it holds, and its date of birth as written; the clinic's gives its later revision's; the one with no version gives neither (M2b)." ;
+  mf:action [ qt:query <../../../queries/reads/subject.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-subjects-profiles.tsv> .
