@@ -456,6 +456,45 @@ PINNED = {
         "notWritten<0> invalid[]": "key ref |",
         "notWritten<1>": "written refused |",
     },
+    "0.14.0": {
+        "enter": "id records | saidBy draftedByModel",
+        "judge same": "id verdict members | saidBy draftedByModel",
+        "judge different": "id verdict members | saidBy draftedByModel",
+        "judge separate": "id verdict from to | saidBy draftedByModel",
+        "judge erroneous": "id verdict members | saidBy draftedByModel",
+        "judge agreed": "id verdict members | saidBy draftedByModel",
+        "judge declined": "id verdict members | saidBy draftedByModel",
+        "judge taking": "id verdict members | saidBy draftedByModel",
+        "judge stoppedTaking": "id verdict members | saidBy draftedByModel",
+        "judge notSureIfTaking": "id verdict members | saidBy draftedByModel",
+        "judge about": "id verdict subject members | saidBy draftedByModel",
+        "judge notAbout": "id verdict subject members | saidBy draftedByModel",
+        "judge before": "id verdict earlier later | saidBy draftedByModel",
+        "judge givenForLink": "id verdict from to | saidBy draftedByModel",
+        "judge isAboutLink": "id verdict from to | saidBy draftedByModel",
+        "annotate": "id text about purpose | saidBy draftedByModel",
+        "retract": "id what | saidBy draftedByModel",
+        "import": "files | id sourceSchema match sourceName receivedAt",
+        "connect": "files | id match",
+        "enter answer": "records |",
+        "judge answer": "judgment |",
+        "annotate answer": "annotation |",
+        "retract answer": "retracted |",
+        "import answer": "wrote unclaimedProfiles disclaimedProfiles heldBackProfiles profiles"
+                         " | activity matched changeTimesDropped notCarried schemaRulesBroken",
+        "import answer changeTimesDropped[]": "record changeTime |",
+        "import answer notCarried[]": "document path place count first |",
+        "import answer schemaRulesBroken[]": "document path at message |",
+        "import answer profiles[]": "ref claimed |",
+        "connect answer": "wrote | activity matched",
+        "enter records[]": "kind fields |",
+        "enter answer records[]<0>": "ref version entry |",
+        "enter answer records[]<1>": "ref |",
+        "model": "iri label | version",
+        "notWritten<0>": "written invalid |",
+        "notWritten<0> invalid[]": "key ref |",
+        "notWritten<1>": "written refused |",
+    },
 }
 # A version that changed only the reads (look, and subjects' names and dates of birth) pins the keys of the one before.
 PINNED["0.14.0"] = PINNED["0.13.0"]
@@ -484,6 +523,8 @@ GIVEN_FOR = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "
 IS_ABOUT = {**GIVEN_FOR, "verdict": "isAboutLink", "from": "annotation:359dcd3d3e76"}
 WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("judge", "request", BEFORE),
          ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED),
+         ("import", "request", {**IMPORT, "sourceName": "Cascade North Portal \u2014 Kestrel " + "n" * 169,
+                                "receivedAt": "2026-10-06T12:00:00Z"}),
          ("judge", "answer", {"written": False, "invalid": [{"key": "subject", "ref": "person:ffffffffffff"},
                                                              {"key": "members", "ref": "person:ffffffffffff"}]})]
 # Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
@@ -562,6 +603,10 @@ BROKEN = {
     "a profile answered by its full name": ("import", "answer", {**IMPORTED, "profiles": [
         {"ref": "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781", "claimed": False}]}),
     "a count an import answer no longer gives (0.10.0)": ("import", "answer", {**IMPORTED, "unchanged": 0}),
+    "a source's name of spaces only": ("import", "request", {**IMPORT, "sourceName": " \t "}),
+    "a source's name holding a control character": ("import", "request", {**IMPORT, "sourceName": "North\u0007"}),
+    "a source's name ending in a line break": ("import", "request", {**IMPORT, "sourceName": "North\n"}),
+    "a source's name of more than 200 characters": ("import", "request", {**IMPORT, "sourceName": "n" * 201}),
     "a connect answering profiles": ("connect", "answer", {"wrote": [], "profiles": []}),
 }
 
