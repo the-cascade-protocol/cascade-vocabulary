@@ -1,0 +1,12 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:6f1c2b0e-3d4a-4c8e-9b7a-5e2d1f0a9c31> a cascade:RelatedPerson .
+
+<ni:///sha-256;related-person-contact-point-value-with-no-system> prov:specializationOf <urn:uuid:6f1c2b0e-3d4a-4c8e-9b7a-5e2d1f0a9c31> ;
+    foaf:name "Mina" ;
+    cascade:relationshipToSubject "C"^^<http://terminology.hl7.org/CodeSystem/v2-0131> ;
+    cascade:relationshipToSubjectText "neighbor" ;
+    cascade:contactPoint <ni:///sha-256;related-person-contact-point-value-with-no-system#contact-point-1> .
+<ni:///sha-256;related-person-contact-point-value-with-no-system#contact-point-1> cascade:contactPointValue "(206) 555-0142" .
