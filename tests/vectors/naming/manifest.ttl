@@ -14,6 +14,7 @@
     <#record-from-document-pipe-in-selector>
     <#record-from-document-pipe-in-document>
     <#record-from-document-escaped-pipe>
+    <#record-from-document-stand-in-patient>
     <#record-from-ccda>
     <#record-from-ccda-another-patient>
     <#record-from-ccda-root-only>
@@ -187,6 +188,13 @@
   bridge:namingRule cascade:RecordFromDocumentNamingRule ;
   mf:action [ qt:query <RecordFromDocumentNamingRule.rq> ; bridge:nameInputs ( "ni:///sha-256;K96dQ7NMCx_qaokgjdYAocBi7_dSJVtKQmYSfWR4rRc" "a%7Cb" ) ] ;
   mf:result [ bridge:expectedName <urn:uuid:ddbdfd9c-e3d2-8fcb-a70e-3017c6bcba28> ] .
+
+<#record-from-document-stand-in-patient> a bridge:NamingTest ;
+  mf:name "record-from-document-stand-in-patient" ;
+  rdfs:comment "The stand-in patient a Patient/p1 reference names, in a document naming no server that holds no Patient p1: the reference text in the selector's place. The adapter's vector for that reference in cascade-bridge-adapter-fhir-r4 vectors/patient-reference.yaml gives this document and this name." ;
+  bridge:namingRule cascade:RecordFromDocumentNamingRule ;
+  mf:action [ qt:query <RecordFromDocumentNamingRule.rq> ; bridge:nameInputs ( "ni:///sha-256;document" "Patient/p1" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:464004db-21ce-801e-a941-27656f9c3ce8> ] .
 
 <#record-from-ccda> a bridge:NamingTest ;
   mf:name "record-from-ccda" ;
