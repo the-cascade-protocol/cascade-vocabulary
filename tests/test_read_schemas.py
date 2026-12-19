@@ -4,7 +4,7 @@ from functools import cache
 
 import pytest
 from rdflib import Literal
-from rdflib.namespace import OWL, RDF
+from rdflib.namespace import OWL, RDF, SKOS
 from rdflib.plugins.sparql import prepareQuery
 
 from api import documents, errors, followed, lookup, uri
@@ -89,6 +89,8 @@ VALID = {
                         {"kind": "report", "class": "pathology"}, {"kind": ["note"], "class": ["questionnaire", "other"]},
                         {"kind": "lab-result", "class": ["text", "question"]},
                         {"kind": "note", "class": ["ecg", "imaging"]}, {"kind": "lab-result", "class": "pathology-section"},
+                        {"kind": "condition", "conditionStatus": "current"},
+                        {"kind": ["condition"], "conditionStatus": ["past", "refuted"]},
                         {"include": ["report", "results", "notes", {"name": "lead", "fields": ["value"]},
                                      {"name": "results"}, {"name": "members", "fields": []}]}],
     "entries answer": [{"items": []},
@@ -96,7 +98,10 @@ VALID = {
                                    "dose": ["a", "b"], "sources": 2, "takingAnswer": TAKING},
                                   {"name": None},
                                   {"ref": "variant@e:25a4876c740b", "name": "BRCA2", "codes": ["https://identifiers.org/clinvar:1"]},
-                                  {"ref": "lab-result@e:25a4876c740b", "name": "HbA1c", "date": "2025-03", "flag": ["H", "HH"]}],
+                                  {"ref": "lab-result@e:25a4876c740b", "name": "HbA1c", "date": "2025-03", "flag": ["H", "HH"],
+                                   "flagMeaning": "critical-high"},
+                                  {"ref": "lab-result@e:25a4876c740b", "name": "x", "flag": ["H", "L"],
+                                   "flagMeaning": ["high", "low"]}],
                         "next": CURSOR},
                        {"items": [{"ref": "report@e:25a4876c740b", "name": "ECG", "class": "ecg"},
                                   {"ref": "report@e:25a4876c740b", "name": "Scan", "class": "imaging"},
@@ -139,7 +144,8 @@ VALID = {
                        {"kind": "medication", "answered": True, "notSupplement": False},
                        {"kind": "note", "hasText": True}, {"kind": "allergy", "noneKnown": True},
                        {"kind": "report", "class": ["ecg", "imaging", "other"]},
-                       {"kind": "lab-result", "class": "questionnaire"}],
+                       {"kind": "lab-result", "class": "questionnaire"},
+                       {"kind": "condition", "conditionStatus": ["current", "past"]}],
     "counts answer": [[], [{"kind": "medication", "records": 3, "current": 2, "entries": 0}]],
     "review request": [{}],
     "review answer": [[{"kind": "profile-unanswered", "about": ID, "names": [{"iri": OTHER, "is": "profile"}], "records": 2},
@@ -356,6 +362,19 @@ BROKEN = {
     "a counts request of a class a report has not": ("counts", "request", {"kind": "report", "class": "questionnaire"}),
     "a counts request of a class a lab result has not": ("counts", "request", {"kind": "lab-result", "class": ["imaging"]}),
     "a counts request of an empty list of classes": ("counts", "request", {"kind": "report", "class": []}),
+    "a counts request of a condition status for a kind that is not condition": (
+        "counts", "request", {"kind": "allergy", "conditionStatus": "current"}),
+    "an entries request of a condition status and no kind": ("entries", "request", {"conditionStatus": "current"}),
+    "an entries request of a condition status that is a status code": (
+        "entries", "request", {"kind": "condition", "conditionStatus": "active"}),
+    "an entries request of an empty list of condition statuses": (
+        "entries", "request", {"kind": "condition", "conditionStatus": []}),
+    "an entries request of a condition status for a list of two kinds": (
+        "entries", "request", {"kind": ["condition", "allergy"], "conditionStatus": "past"}),
+    "an entries lab result row of a flag meaning that is a code": ("entries", "answer", {"items": [{
+        "ref": "lab-result@e:25a4876c740b", "name": "x", "flagMeaning": "H"}]}),
+    "an entries lab result row of a list of one flag meaning": ("entries", "answer", {"items": [{
+        "ref": "lab-result@e:25a4876c740b", "name": "x", "flagMeaning": ["high"]}]}),
     "an entries request of a status list that is empty": ("entries", "request", {"status": []}),
     "an entries request of a notStatus that is all": ("entries", "request", {"notStatus": "all"}),
     "an entries request of a hasText for a kind that carries no text": (
@@ -657,6 +676,19 @@ class TestReadSchemas:
             union = sorted(set(defs["reportClass"]["enum"]) | set(defs["noteClass"]["enum"])
                            | set(defs["labResultClass"]["enum"]))
             assert (row, asked, every) == ({"$ref": f"#/$defs/{words}"}, sorted(defs[words]["enum"]), union)
+
+        @pytest.mark.parametrize("words, scheme", [("flagMeaning", "ResultFlagMeanings"),
+                                                   ("conditionStatusGroup", "ConditionStatusGroups")])
+        def test_takes_the_words_of_the_vocabularys_groups(self, words, scheme):
+            """takes the words of the vocabulary's groups
+
+            A row's `flagMeaning` and a request's `conditionStatus` take the `skos:notation` of each concept of the
+            scheme that says what each means, and no other word, so a reader names no code.
+            """
+            defs = documents()["entries.schema.json"]["$defs"]
+            notations = sorted(str(terms().value(concept, SKOS.notation))
+                               for concept in terms().subjects(SKOS.inScheme, CASCADE[scheme]))
+            assert sorted(defs[words]["enum"]) == notations
 
     class TestGivenTheReviewKinds:
         def test_has_the_kinds_the_query_binds_and_the_reference_clash_the_runtime_finds(self):
