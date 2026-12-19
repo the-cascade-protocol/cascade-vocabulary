@@ -26,7 +26,7 @@
       "items": { "$ref": "#/$defs/candidate" }
     },
     "reason": {
-      "description": "Why an entry is offered as the same medicine: `same-code` it states a code the asked entry states; `prior-prescription` a prescription says it follows the other; `same-product-code` its product's code is the other's.",
+      "description": "Why an entry is offered as the same medicine: `same-code` it states a code the asked entry states that is not a product code (an ingredient code, or an NDC); `prior-prescription` a prescription says it follows the other; `same-product-code` the code they share is a product code (one with a term type in a current DrugProducts version). One reason is given: the first of these that holds.",
       "enum": ["same-code", "prior-prescription", "same-product-code"]
     },
     "candidate": {

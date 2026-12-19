@@ -103,9 +103,9 @@ VALID = {
                                   {"ref": "note@e:25a4876c740b", "name": "Visit", "class": "other"},
                                   *[{"ref": "lab-result@e:25a4876c740b", "name": "x", "class": word, "test": "8601-7"}
                                     for word in ("ecg", "questionnaire", "text", "question", "other")]]},
-                       {"items": [{"ref": "medication@e:25a4876c740b", "name": "Atarax", "ingredientName": "Hydroxyzine"},
+                       {"items": [{"ref": "medication@e:25a4876c740b", "name": "Atarax", "ingredientName": "hydroxyzine"},
                                   {"ref": "medication@e:25a4876c740b", "name": "Lotrel",
-                                   "ingredientName": ["Amlodipine", "Benazepril"],
+                                   "ingredientName": ["amlodipine", "benazepril"],
                                    "takingAnswer": {**TAKING, "records": [ID, OTHER]}}]},
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "lead": LEAD, "history": HISTORY,
                                    "from": FROM, "members": [INCLUDED_MEMBER, MEMBER], "judgments": JUDGED},
@@ -114,9 +114,9 @@ VALID = {
     "entry request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID},
                       {"entry": ID, "include": ["lead", "members", "history", "from", "judgments"]}, {"entry": ID, "include": []}],
     "entry answer": [None, SHOWN,
-                     {**SHOWN, "ingredientName": "Hydroxyzine", "lead": LEAD, "history": HISTORY, "from": FROM,
+                     {**SHOWN, "ingredientName": "hydroxyzine", "lead": LEAD, "history": HISTORY, "from": FROM,
                       "members": [INCLUDED_MEMBER], "judgments": JUDGED},
-                     {**SHOWN, "ingredientName": ["Amlodipine", "Benazepril"],
+                     {**SHOWN, "ingredientName": ["amlodipine", "benazepril"],
                       "takingAnswer": {**TAKING, "records": [ID, OTHER]},
                       "takingAnswers": [{**TAKING, "records": [ID]}]}],
     "record request": [{"record": "medication@r:25a4876c740b", "history": True}],
@@ -129,7 +129,7 @@ VALID = {
                       {**RECORD, "ref": "person:7c2d9e415a8b", "kind": "related-person"}],
     "candidates request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID}, {"entry": [ID, "medication@e:25a4876c740b"]}],
     "candidates answer": [[], [CANDIDATE, {**CANDIDATE, "reason": "prior-prescription"},
-                               {**CANDIDATE, "reason": "same-product-code", "ingredientName": "Hydroxyzine"}]],
+                               {**CANDIDATE, "reason": "same-product-code", "ingredientName": "hydroxyzine"}]],
     "counts request": [{}, {"kind": "medication"}, {"status": "active", "q": "met"}, {"status": ["active", None]},
                        {"notStatus": ["completed", None]}, {"entered": True},
                        {"kind": "medication", "answered": True, "notSupplement": False},
@@ -250,7 +250,7 @@ BROKEN = {
     "an entries lab result row of a test that is no text": ("entries", "answer", {"items": [{
         "ref": "lab-result@e:25a4876c740b", "name": "x", "test": 7}]}),
     "an entries medication row of ingredients that are one in a list": ("entries", "answer", {"items": [{
-        "ref": "medication@e:25a4876c740b", "name": "x", "ingredientName": ["Hydroxyzine"]}]}),
+        "ref": "medication@e:25a4876c740b", "name": "x", "ingredientName": ["hydroxyzine"]}]}),
     "an entries medication row whose ingredient is null": ("entries", "answer", {"items": [{
         "ref": "medication@e:25a4876c740b", "name": "x", "ingredientName": None}]}),
     "an entries row whose taking answer names a record that is a short reference": ("entries", "answer", {"items": [{

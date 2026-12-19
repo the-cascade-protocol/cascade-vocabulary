@@ -400,7 +400,7 @@
       "additionalProperties": false
     },
     "ingredientName": {
-      "description": "A medication's RxNorm ingredient, or its ingredients when the product holds more than one, by name: a salt form gives its base (\"Hydroxyzine\" for hydroxyzine pamoate). Left out when the product has no RxNorm code or the tables do not know it; the brand stays in the name.",
+      "description": "A medication's RxNorm ingredient, or its ingredients when the product holds more than one, by name: a salt form gives its base (\"hydroxyzine\" for hydroxyzine pamoate). Each name is written as the RxNorm names table writes it (lower case). The list form needs the tables to say which ingredients a combination holds; until they do, a combination gives its combined name as one text (\"amlodipine / benazepril\"). Left out when the product has no RxNorm code or the tables do not know it; the brand stays in the name.",
       "anyOf": [
         { "type": "string" },
         { "type": "array", "minItems": 2, "items": { "type": "string" } }
