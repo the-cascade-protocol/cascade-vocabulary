@@ -12,7 +12,8 @@
           "$ref": "common.schema.json#/$defs/name",
           "description": "The entry, by its short reference or its full name.",
           "x-cascade-named-by": ["entryReference", "fullName"]
-        }
+        },
+        "include": { "$ref": "entries.schema.json#/$defs/include" }
       },
       "required": ["entry"],
       "additionalProperties": false
@@ -42,7 +43,15 @@
         "takingAnswer.answer", "takingAnswer.saidBy", "takingAnswer.at", "takingAnswer.judgment", "takingAnswers[].saidBy", "takingAnswers[].judgment",
         "ref", "kind", "name", "status", "criticality", "date", "sources", "codes[]", "statusFrom", "abatement",
         "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].lead", "members[].name", "members[].status",
-        "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].part", "fields[].valueLabel"
+        "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].part", "fields[].valueLabel",
+        "from.activities[]", "from.arrived", "from.documents[].id", "from.documents[].label", "from.documents[].retrieved", "from.documents[].retrievedFrom", "from.from[]", "from.label", "from.sessions[].id", "from.sessions[].kind", "from.sessions[].label", "from.writers[].id", "from.writers[].name",
+        "history.code", "history.ended", "history.lead", "history.lifecycle", "history.medication", "history.started", "history.status", "history.written",
+        "ingredientName",
+        "judgments[].judgments[].at", "judgments[].judgments[].by", "judgments[].judgments[].earlier", "judgments[].judgments[].earlierRef", "judgments[].judgments[].from", "judgments[].judgments[].fromRef", "judgments[].judgments[].id", "judgments[].judgments[].members[]", "judgments[].judgments[].ref", "judgments[].judgments[].stands", "judgments[].judgments[].verdict", "judgments[].record", "judgments[].ref",
+        "lead.record", "lead.statements[].literal", "lead.statements[].predicate", "lead.statements[].value",
+        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].fields[].field", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].name",
+        "takingAnswer.records[]",
+        "takingAnswers[].records[]"
       ]
     },
     "shown": {
@@ -77,6 +86,17 @@
         "takingAnswer": {
           "description": "The person's standing answer to \"are you taking this?\" over any of the entry's members that is the newest by when it was said (of two said at the same moment, the greater judgment's name); beside `status`, which stays what the sources say. Left out when no answer stands.",
           "$ref": "reads.schema.json#/$defs/takingAnswer"
+        },
+        "ingredientName": {
+          "description": "A medication's RxNorm ingredient or ingredients; left out as `entries` leaves it out.",
+          "$ref": "entries.schema.json#/$defs/ingredientName"
+        },
+        "lead": { "$ref": "entries.schema.json#/$defs/lead" },
+        "history": { "$ref": "entries.schema.json#/$defs/history" },
+        "from": { "$ref": "reads.schema.json#/$defs/recordFrom" },
+        "judgments": {
+          "type": "array",
+          "items": { "$ref": "entries.schema.json#/$defs/judged" }
         },
         "takingAnswers": {
           "description": "Every answer that stands over any of the entry's members, the newest first, which `takingAnswer` is the first of; left out when none stands.",
@@ -116,9 +136,50 @@
         },
         "lead": { "type": "boolean" },
         "name": { "$ref": "reads.schema.json#/$defs/textOrNull" },
-        "status": { "$ref": "reads.schema.json#/$defs/textOrNull" }
+        "status": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "fields": {
+          "description": "With `include: [\"members\"]`: the member's own facts, as `fields` shows an entry's, without the entry, record, version and lead each names.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/memberFact" }
+        },
+        "from": {
+          "description": "With `include: [\"members\"]` and `from`: where the member's current revision came from.",
+          "$ref": "reads.schema.json#/$defs/recordFrom"
+        },
+        "dosages": {
+          "description": "With `include: [\"members\"]`: a medication's structured dosages, in the order of their nodes' names; left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/dosage" }
+        }
       },
       "required": ["record", "revision", "version", "documents", "lead", "name", "status"],
+      "additionalProperties": false
+    },
+    "memberFact": {
+      "description": "One value a member shows: a `fact` without the entry, record, version and lead its member already says.",
+      "type": "object",
+      "properties": {
+        "field": { "$ref": "common.schema.json#/$defs/fullName" },
+        "value": { "type": "string" },
+        "part": { "type": "string" },
+        "valueLabel": { "type": "string" }
+      },
+      "required": ["field", "value"],
+      "additionalProperties": false
+    },
+    "dosage": {
+      "description": "One structured dosage of a medication's version: each part as the version states it, left out when it states none.",
+      "type": "object",
+      "properties": {
+        "dose": { "type": "string" },
+        "doseComparator": { "type": "string" },
+        "doseUnit": { "type": "string" },
+        "doseUnitText": { "type": "string" },
+        "frequency": { "type": "string" },
+        "period": { "type": "string" },
+        "periodUnit": { "type": "string" }
+      },
       "additionalProperties": false
     },
     "fact": {

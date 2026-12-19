@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/candidates.schema.json",
+  "title": "candidates",
+  "description": "pod.store.candidates(request): for each medication entry asked, the other medication entries offered as the same medicine, each with the reason it is offered. Never an entry already joined to it, and never one a person judged Separate or Different from it. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "description": "One medication entry, by its short reference or its full name, or a list of them.",
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/name" },
+            { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "common.schema.json#/$defs/name" } }
+          ],
+          "x-cascade-named-by": ["entryReference", "fullName"]
+        }
+      },
+      "required": ["entry"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "description": "The candidates, in one list for every entry asked, each saying which entry it is offered for: ordered by the order of the `reason` enum, then by name, then by reference. An entry offered for two of the entries asked is in the list twice, once for each. A candidate carries the default fields of a medication row only, as the request takes no `fields`: that is intended.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/candidate" }
+    },
+    "reason": {
+      "description": "Why an entry is offered as the same medicine: `same-code` it states a code the asked entry states; `prior-prescription` a prescription says it follows the other; `same-product-code` its product's code is the other's.",
+      "enum": ["same-code", "prior-prescription", "same-product-code"]
+    },
+    "candidate": {
+      "description": "A medication entry as `entries` lists it, with the entry it is offered for and the reason.",
+      "allOf": [{ "$ref": "entries.schema.json#/$defs/medication" }],
+      "type": "object",
+      "properties": {
+        "for": {
+          "description": "The asked entry it is offered for, by its full name.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        },
+        "reason": { "$ref": "#/$defs/reason" }
+      },
+      "required": ["for", "reason"]
+    }
+  }
+}

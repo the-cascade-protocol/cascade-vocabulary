@@ -162,3 +162,26 @@ Feature: Currency
 
     No example here shows this rule: no scripted input holds a refuted condition. The fixtures
     tests/fixtures/conditions-ruled-out-at-source and left-out-at-source show it.
+
+  Rule: C10. A lab result's test key is its LOINC code, else its smallest other code, else its name made plain
+    cascade-vocabulary#768; cascade-runtime-js#1445. Which results are one test is the vocabulary's to say, so an app
+    holds no rule of its own. The key is a text, the first of these that holds, read from the lead member's current
+    version: its LOINC code, bare (`2093-3`), the smallest by string order if it states several; else
+    `<system IRI>|<code>` of the smallest, by string order of those whole texts, of the other codes it states; else
+    `name:` and its name made plain: Unicode NFC, Unicode lower-cased, trimmed, each run of spaces made one, then every
+    trailing space and punctuation character (Unicode category P) taken off, once, from the end. A result with none of
+    these, no code and no name left, has no key and its row leaves `test` out. Two results of one key are one test,
+    whoever sent them. Two different LOINC codes are two tests: never merged by a guess of their names. `entries` takes
+    the key as `test` and matches it exactly, as a text. A relation the vocabulary holds between codes can widen the
+    key later, and so what a `test` matches, without an app changing (api/entries.schema.json, the `test` of a
+    lab-result row).
+
+    The key of a result whose lead states, for example:
+      two LOINC codes, 2093-3 and 2085-9:                            2085-9
+      a LOINC code, 2093-3, and a local code, CHOL, of http://example.org/local:   2093-3
+      two local codes, http://example.org/local CHOL and http://example.org/local ALT:   http://example.org/local|ALT
+      no code and the name "  Total  Cholesterol: ":                 name:total cholesterol
+      no code and no name:                                          none, the row has no `test`
+
+    No example here shows this rule: no step reads the entries of a kind by a field. The runtime tests it on its own
+    pods: two results of one code from two sources page as one series, two codes stay two.

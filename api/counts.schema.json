@@ -6,8 +6,27 @@
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
-      "description": "Takes nothing.",
+      "description": "Narrows the records counted, as the same words narrow `entries`, with their rules and refusals (entries.schema.json): of each kind, `entries` is how many `entries` would list with the same words. A narrowed request counts the records of the entries kept; one that narrows nothing counts each kind's records, current or not, including any that are in no entry. A kind here is one word, never a list.",
       "type": "object",
+      "properties": {
+        "kind": { "description": "Only this kind; every clinical kind when left out.", "$ref": "entries.schema.json#/$defs/kind" },
+        "status": { "$ref": "entries.schema.json#/$defs/status" },
+        "notStatus": { "$ref": "entries.schema.json#/$defs/notStatus" },
+        "q": { "description": "Only entries whose name contains this, any case and any script.", "type": "string" },
+        "entered": { "$ref": "entries.schema.json#/$defs/entered" },
+        "answered": { "$ref": "entries.schema.json#/$defs/answered" },
+        "hasText": { "$ref": "entries.schema.json#/$defs/hasText" },
+        "noneKnown": { "$ref": "entries.schema.json#/$defs/noneKnown" },
+        "notSupplement": { "$ref": "entries.schema.json#/$defs/notSupplement" },
+        "class": { "$ref": "entries.schema.json#/$defs/class" }
+      },
+      "dependentSchemas": {
+        "answered": { "$ref": "entries.schema.json#/$defs/forMedication" },
+        "hasText": { "$ref": "entries.schema.json#/$defs/forNoteOrReport" },
+        "noneKnown": { "$ref": "entries.schema.json#/$defs/forAllergy" },
+        "notSupplement": { "$ref": "entries.schema.json#/$defs/forMedication" },
+        "class": { "$ref": "entries.schema.json#/$defs/forClass" }
+      },
       "additionalProperties": false
     },
     "answer": {
