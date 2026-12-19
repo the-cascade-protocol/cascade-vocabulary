@@ -28,6 +28,8 @@ ASKED = {"kind": "medication", "status": "active", "q": "met", "sort": "date", "
 JUDGMENT = {"id": ID, "ref": "judgment:a09473d7c660", "verdict": "https://ns.cascadeprotocol.org/cascade#About",
             "by": OTHER, "at": "2025-03-04T10:00:00Z", "stands": True}
 AGENT = {"id": OTHER, "name": "the patient"}
+WRITERS = [AGENT, {**AGENT, "kind": "organization"}, {**AGENT, "kind": "software"}, {**AGENT, "kind": "person"},
+           {**AGENT, "kind": None}]
 TAKING = {"answer": "stoppedTaking", "saidBy": "person:7c2d9e415a8b", "at": "2025-03-04T10:00:00Z",
           "judgment": "judgment:a09473d7c660"}
 MEMBER = {"record": ID, "ref": "medication@r:25a4876c740b", "revision": OTHER, "version": OTHER,
@@ -226,6 +228,8 @@ VALID = {
                          {**LOOKED, "patients": [{"name": "Gus Lindqvist", "birthDate": "1971-03-18", "matches": "same"},
                                                  {"matches": "unknown"}]}]],
 }
+VALID["entries answer"].append({"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin",
+                                           "from": {**FROM, "writers": WRITERS}}]})
 SAMPLES = [pytest.param(*key.split(" "), value, id=f"{key}[{at}]") for key, values in VALID.items()
            for at, value in enumerate(values)]
 BROKEN = {
@@ -286,6 +290,8 @@ BROKEN = {
         "name": "x", "history": {**HISTORY, "entry": ID}}]}),
     "an entries row whose from has no writers": ("entries", "answer", {"items": [{
         "name": "x", "from": {k: v for k, v in FROM.items() if k != "writers"}}]}),
+    "an entries row whose from has a writer of a kind that is none": ("entries", "answer", {"items": [{
+        "name": "x", "from": {**FROM, "writers": [{**AGENT, "kind": "device"}]}}]}),
     "an entries row whose from session is of a kind that is none": ("entries", "answer", {"items": [{
         "name": "x", "from": {**FROM, "sessions": [{"id": ID, "kind": "sync", "label": None}]}}]}),
     "an entries row whose included member has a fact with no value": ("entries", "answer", {"items": [{
