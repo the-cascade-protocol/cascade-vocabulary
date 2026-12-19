@@ -47,8 +47,6 @@ PANEL = ("a owl:Axiom ; owl:annotatedSource <http://loinc.org/rdf/24318-8> ; owl
 CLASSIFIED_DRUG = ("a owl:Axiom ; owl:annotatedSource rxnorm:5640 ; owl:annotatedProperty cascade:establishedPharmacologicClass ; "
                    "owl:annotatedTarget <https://ns.cascadeprotocol.org/codes/medrt/N0000175722>")
 MESH = "<http://id.nlm.nih.gov/mesh/M0006414>"
-HEADED = ("a owl:Axiom ; owl:annotatedSource <http://loinc.org/rdf/2093-3> ; owl:annotatedProperty obo:RO_0002350 ; "
-          "owl:annotatedTarget cascade:LabHeadingCholesterol")
 SIXTEEN = {"CVX", "RxNorm", "NDC", "ICD10CM", "SNOMEDCT", "LOINC", "UNII", "CPT", "ICD9CM", "HGVS", "ClinVar", "MEDRT",
            "MeSH", "DataAbsentReason", "NullFlavor", "ObservationInterpretation"}
 PAGES = {"ClinVar": ("90011", "https://www.ncbi.nlm.nih.gov/clinvar/variation/90011/"),
@@ -203,17 +201,6 @@ ROWS = [
      id="drug classes: a broader-match property"),
     pytest.param(CASCADE.DrugClasses, f"<urn:x:r> {CLASSIFIED_DRUG} ; {CHAINED} .", "justified as the publisher's curated row",
      id="drug classes: a justification that is not curation"),
-    pytest.param(CASCADE.LabHeadings, f"<urn:x:r> {HEADED} ; {CURATED} .", None, id="lab headings: a whole row"),
-    pytest.param(CASCADE.LabHeadings, f"<urn:x:r> {HEADED.replace('2093-3', '2093')} ; {CURATED} .", "maps a LOINC code",
-     id="lab headings: a source that is no LOINC code"),
-    pytest.param(CASCADE.LabHeadings, f"<urn:x:r> {HEADED.replace('RO_0002350', 'RO_0002351')} ; {CURATED} .", "with obo:RO_0002350",
-     id="lab headings: the property of a panel member"),
-    pytest.param(CASCADE.LabHeadings, f"<urn:x:r> {HEADED.replace('LabHeadingCholesterol', 'LabHeadingOther')} ; {CURATED} .",
-     "a heading of cascade:LabResultHeadings other than Other", id="lab headings: the heading Other"),
-    pytest.param(CASCADE.LabHeadings, f"<urn:x:r> {HEADED.replace('cascade:LabHeadingCholesterol', '<http://loinc.org/rdf/2085-9>')} ; {CURATED} .",
-     "a heading of cascade:LabResultHeadings other than Other", id="lab headings: a target that is a code"),
-    pytest.param(CASCADE.LabHeadings, f"<urn:x:r> {HEADED} ; {CHAINED} .", "justified as the vocabulary's curated row",
-     id="lab headings: a justification that is not curation"),
     pytest.param(CASCADE.CodeNames, '<https://ns.cascadeprotocol.org/codes/medrt/N0000175722> skos:prefLabel "Beta-Adrenergic Blocker [EPC]" ; skos:notation "N0000175722" .', None,
      id="code names: a MED-RT code"),
     pytest.param(CASCADE.CodeNames, f'{MESH} skos:prefLabel "Ibuprofen" ; skos:notation "M0006414" .', None,
@@ -438,15 +425,15 @@ class TestReferenceTables:
             assert {kind for kind in table_kinds() if not set(terms().objects(kind, CASCADE.foundBy))} == set()
 
     class TestGivenTheTableKindsTogether:
-        def test_marks_exactly_six_as_read_by_an_apps_pages(self):
-            """marks exactly six as read by an app's pages
+        def test_marks_exactly_five_as_read_by_an_apps_pages(self):
+            """marks exactly five as read by an app's pages
 
             The kinds marked `cascade:readByAppPages` are compared with code names, retired codes, variant classifications,
-            panel members, drug classes and lab headings; they must be those six and no more.
+            panel members and drug classes; they must be those five and no more.
             """
             marked = {kind for kind in table_kinds() if (kind, CASCADE.readByAppPages, Literal(True)) in terms()}
             assert marked == {CASCADE.CodeNames, CASCADE.RetiredCodes, CASCADE.VariantClassifications, CASCADE.PanelMembers,
-                              CASCADE.DrugClasses, CASCADE.LabHeadings}
+                              CASCADE.DrugClasses}
 
         def test_leaves_no_kind_that_no_rule_list_names_and_no_page_reads(self):
             """leaves no kind that no rule list names and no page reads
