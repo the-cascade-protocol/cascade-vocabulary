@@ -4,8 +4,9 @@ import csv
 from collections import Counter
 from functools import cache
 
+import pytest
 from pyshacl import validate
-from rdflib import Graph, Literal, URIRef
+from rdflib import Graph
 from rdflib.namespace import RDF, SH, SKOS
 
 from contract import CASCADE, ROOT
@@ -202,14 +203,26 @@ class TestLabHeadingsMap:
             """
             assert heading_of({"code": "0-0", "class": "", "component": "", "system": ""}) is None
 
-        def test_takes_the_earlier_step_over_a_later_one(self):
+        @pytest.mark.parametrize("fields, heading", [
+            pytest.param({"code": "2692-2", "class": "CHEM", "component": "Glucose"}, "Salts and minerals",
+                         id="a code over its component"),
+            pytest.param({"class": "CHEM", "component": "Creatinine", "system": "Urine"}, "Kidney",
+                         id="a component in a system over the system"),
+            pytest.param({"class": "HEM/BC", "component": "Hemoglobin", "system": "Urine"}, "Urine",
+                         id="a system over a lab section"),
+            pytest.param({"class": "UA", "component": "Glucose", "system": "Ser/Plas"}, "Urine",
+                         id="a lab section over a component"),
+            pytest.param({"class": "SERO", "component": "Thyroperoxidase Ab", "system": "Ser/Plas"}, "Thyroid",
+                         id="a component over a broad class"),
+        ])
+        def test_takes_the_earlier_step_over_a_later_one(self, fields, heading):
             """takes the earlier step over a later one
 
-            A urine glucose dipstick (class UA, component Glucose, system Urine) is under Urine, not Blood sugar; a
-            urine creatinine (component Creatinine, system Urine) is under Kidney, not Urine.
+            Fields that rules of two neighbouring steps match, each pair of steps once, are given the earlier step's
+            heading: an exception by code over a component, a kidney test in urine over urine, urine over the blood
+            count's section, urinalysis's section over a component, and a component over serology's broad class.
             """
-            assert label(heading_of({"class": "UA", "component": "Glucose", "system": "Urine"})) == "Urine"
-            assert label(heading_of({"class": "CHEM", "component": "Creatinine", "system": "Urine"})) == "Kidney"
+            assert label(heading_of(fields)) == heading
 
 
 class TestLoincNotice:
