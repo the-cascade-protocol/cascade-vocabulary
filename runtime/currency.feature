@@ -167,9 +167,10 @@ Feature: Currency
     cascade-vocabulary#768; cascade-runtime-js#1445. Which results are one test is the vocabulary's to say, so an app
     holds no rule of its own. The key is a text, the first of these that holds, read from the lead member's current
     version: its LOINC code, bare (`2093-3`), the smallest by string order if it states several; else
-    `<system IRI>|<code>` of the smallest, by string order of those whole texts, of the other codes it states; else
+    `<system IRI>|<code>` of the smallest, by string order of those whole texts, of the other codes it states, the system IRI being the code system's own (SNOMED CT: `http://snomed.info/sct`); else
     `name:` and its name made plain: Unicode NFC, Unicode lower-cased, trimmed, each run of spaces made one, then every
-    trailing space and punctuation character (Unicode category P) taken off, once, from the end. A result with none of
+    trailing space and every trailing character of Unicode category Po (such as . , : ; ! ?) taken off, once, from the
+    end; a closing bracket or quote is no such character and stays. A result with none of
     these, no code and no name left, has no key and its row leaves `test` out. Two results of one key are one test,
     whoever sent them. Two different LOINC codes are two tests: never merged by a guess of their names. `entries` takes
     the key as `test` and matches it exactly, as a text. A relation the vocabulary holds between codes can widen the
@@ -181,6 +182,8 @@ Feature: Currency
       a LOINC code, 2093-3, and a local code, CHOL, of http://example.org/local:   2093-3
       two local codes, http://example.org/local CHOL and http://example.org/local ALT:   http://example.org/local|ALT
       no code and the name "  Total  Cholesterol: ":                 name:total cholesterol
+      no code and the name "Glucose (mg/dL).":                       name:glucose (mg/dl)
+      a SNOMED CT code 166842003 and no LOINC code:                  http://snomed.info/sct|166842003
       no code and no name:                                          none, the row has no `test`
 
     No example here shows this rule: no step reads the entries of a kind by a field. The runtime tests it on its own
