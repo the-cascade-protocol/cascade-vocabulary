@@ -1,0 +1,21 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix loinc: <http://loinc.org/rdf/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix semapv: <https://w3id.org/semapv/vocab/> .
+@prefix sssom: <https://w3id.org/sssom/> .
+
+:headings-1 {
+  :cholesterol a owl:Axiom ; owl:annotatedSource loinc:2093-3 ; owl:annotatedProperty obo:RO_0002350 ;
+      owl:annotatedTarget cascade:LabHeadingCholesterol ; sssom:mapping_justification semapv:ManualMappingCuration .
+  :potassium a owl:Axiom ; owl:annotatedSource loinc:2823-3 ; owl:annotatedProperty obo:RO_0002350 ;
+      owl:annotatedTarget cascade:LabHeadingSaltsAndMinerals ; sssom:mapping_justification semapv:ManualMappingCuration .
+  :hdl a owl:Axiom ; owl:annotatedSource loinc:2085-9 ; owl:annotatedProperty obo:RO_0002350 ;
+      owl:annotatedTarget cascade:LabHeadingCholesterol ; sssom:mapping_justification semapv:ManualMappingCuration .
+}
+
+:names-1 {
+  :stray a owl:Axiom ; owl:annotatedSource loinc:718-7 ; owl:annotatedProperty obo:RO_0002350 ;
+      owl:annotatedTarget cascade:LabHeadingBloodCount ; sssom:mapping_justification semapv:ManualMappingCuration .
+}
