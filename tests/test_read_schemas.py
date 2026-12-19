@@ -15,7 +15,7 @@ from pods import FIXTURES
 
 READS = ("entries", "entry", "record", "counts", "review", "leftOut", "imports", "activity", "audit", "people",
          "subjects", "importRead", "messages", "conversations", "madeFromMessages", "aiInvolvement", "refOf", "refResolve",
-         "refFind", "refCheck", "candidates")
+         "refFind", "refCheck", "candidates", "look")
 SCALARS = {"string", "integer", "number", "boolean"}
 VECTORS = json.loads((ROOT / "tests" / "vectors" / "references" / "vectors.json").read_text(encoding="utf-8"))
 
@@ -74,6 +74,8 @@ MADE_FROM = {"thing": ID, "kind": "record", "message": OTHER, "conversation": ID
 INVOLVEMENT = {"thing": ID, "kind": "message", "involvement": "https://ns.cascadeprotocol.org/cascade#AIGenerated",
                "model": OTHER}
 UNANSWERED = {"kind": "profile-unanswered", "about": ID, "names": [], "answers": ANSWERS}
+LOOKED = {"name": "Fernhill Family Clinic", "records": {"allergy": 1}, "received": ["2025-10-05"],
+          "holdsSubjectsRecords": False}
 VALID = {
     "entries request": [{}, ASKED,
                         {"kind": ["report", "note"], "sort": ["unanswered", "date"], "order": "desc", "fields": ["class"]},
@@ -173,7 +175,9 @@ VALID = {
     "people answer": [[], [ID, OTHER]],
     "subjects request": [{}],
     "subjects answer": [[], [{"id": ID, "ref": "person:7c2d9e415a8b", "name": None,
-                              "profiles": [{"id": OTHER, "counted": True, "judgments": [JUDGMENT]},
+                              "profiles": [{"id": OTHER, "counted": True, "judgments": [JUDGMENT],
+                                            "name": "Gus Lindqvist", "birthDate": "1971-03"},
+                                           {"id": OTHER, "counted": True, "judgments": [], "name": None, "birthDate": None},
                                            {"id": OTHER, "ref": "patient-profile:25a4876c740b", "counted": True, "judgments": []},
                                            {"id": ID, "ref": "person:9a53f8337314", "counted": False, "judgments": []}]}]],
     "importRead request": [{"import": ID}],
@@ -208,6 +212,11 @@ VALID = {
     "refFind answer": [[], [{"reference": "medication@r:25a4876c740b", "start": 3, "end": 30}]],
     "refCheck request": [{"refs": []}, {"refs": ["x"]}],
     "refCheck answer": [{"invalid": []}, {"invalid": ["x"]}],
+    "look request": [{"files": {"summary.xml": "PENsaW5pY2FsRG9jdW1lbnQvPg=="}},
+                     {"files": {"summary.xml": "PENsaW5pY2FsRG9jdW1lbnQvPg=="}, "patients": True}],
+    "look answer": [[], [LOOKED, {**LOOKED, "sections": {"Allergies": 1}, "patients": []},
+                         {**LOOKED, "patients": [{"name": "Gus Lindqvist", "birthDate": "1971-03-18", "matches": "same"},
+                                                 {"matches": "unknown"}]}]],
 }
 SAMPLES = [pytest.param(*key.split(" "), value, id=f"{key}[{at}]") for key, values in VALID.items()
            for at, value in enumerate(values)]
@@ -394,9 +403,21 @@ BROKEN = {
     "a found reference with no place": ("refFind", "answer", [{"reference": "x"}]),
     "a check of references that is no list": ("refCheck", "request", {"refs": "x"}),
     "a check that says nothing of what is invalid": ("refCheck", "answer", {}),
+    "a look of no files": ("look", "request", {"patients": True}),
+    "a look asking for patients in text": ("look", "request", {"files": {}, "patients": "yes"}),
+    "a looked-at source with no count of its records": ("look", "answer", [
+        {k: v for k, v in LOOKED.items() if k != "records"}]),
+    "a looked-at patient with no answer to whether it is the subject": ("look", "answer", [
+        {**LOOKED, "patients": [{"name": "Gus Lindqvist"}]}]),
+    "a looked-at patient that matches by a word that is none": ("look", "answer", [
+        {**LOOKED, "patients": [{"matches": "probably"}]}]),
+    "a looked-at patient with no name given as null": ("look", "answer", [
+        {**LOOKED, "patients": [{"name": None, "matches": "unknown"}]}]),
+    "a subject's profile whose date of birth is a number": ("subjects", "answer", [{"id": ID, "name": None, "profiles": [
+        {"id": OTHER, "counted": True, "judgments": [], "birthDate": 1971}]}]),
 }
 # What these do not have: a query of queries/reads/ whose columns could be compared with their rows.
-BY_NO_QUERY = {"imports", "people", "refOf", "refResolve", "refFind", "refCheck", "candidates"}
+BY_NO_QUERY = {"imports", "people", "refOf", "refResolve", "refFind", "refCheck", "candidates", "look"}
 
 
 def schema_of(call, part):

@@ -1,0 +1,6 @@
+{
+  "fhirBase": "https://fhir.fernhill-clinic.example/r4",
+  "patient": "p-gus-1",
+  "source": "Fernhill Family Clinic",
+  "retrievedAt": "2026-10-04T08:59:30Z"
+}

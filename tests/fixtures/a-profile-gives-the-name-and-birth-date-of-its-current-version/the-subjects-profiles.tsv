@@ -1,0 +1,6 @@
+?subject	?profile	?counted	?name	?birthDate
+<urn:x:subject>	<urn:x:hospital>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Gus Lindqvist"	"1971-03-18"
+<urn:x:subject>	<urn:x:portal>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Gus Lindqvist"	"1971"
+<urn:x:subject>	<urn:x:lab>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Lindqvist"	
+<urn:x:subject>	<urn:x:clinic>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Gus Lindqvist"	"1971-03"
+<urn:x:subject>	<urn:x:unheld>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>		

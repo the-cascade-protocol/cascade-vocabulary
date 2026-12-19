@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ns.cascadeprotocol.org/api/look.schema.json",
+  "title": "look",
+  "description": "pod.look(files, options): what an export, a download or a pull holds, by its sources, before anything is brought in. It reads the files and the pod and writes nothing. Asked for patients, each source also names the patients its files are about, each with whether it is the subject (runtime/matcher.feature, M2b); not asked, it names none. The JavaScript call takes the files, or a path to them, as its first argument and the other keys as its options. The request is $defs/request, the answer $defs/answer.",
+  "$ref": "#/$defs/request",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "$ref": "common.schema.json#/$defs/files",
+          "description": "The export, the download or the pull, as import takes them."
+        },
+        "patients": {
+          "description": "Names each source's patients. Left out or false, no source names any, and the answer is as it was before this key.",
+          "type": "boolean"
+        }
+      },
+      "required": ["files"],
+      "additionalProperties": false
+    },
+    "answer": {
+      "description": "Each source once, by its name, then its server.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "source": {
+      "description": "A source of the files: a hospital's FHIR server, or a document's custodian.",
+      "type": "object",
+      "properties": {
+        "name": { "description": "Where the files say the records came from: the hospital, or the document's custodian.", "type": "string" },
+        "server": { "description": "A FHIR source's server base URL, normalised as an adapter does.", "type": "string" },
+        "records": {
+          "description": "How many records of each kind.",
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "sections": {
+          "description": "How many entries each section holds, by its title, where the source has sections.",
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "received": {
+          "description": "Each time a record was received, in UTC, once each, in order; a document's own date where it gives no time.",
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "holdsSubjectsRecords": {
+          "description": "The pod holds the subject's records from that server or, for a source with none, from a document whose author is the source.",
+          "type": "boolean"
+        },
+        "patients": {
+          "description": "Only when patients is asked: each patient the source's files are about (a FHIR Patient, a C-CDA recordTarget's patientRole), once each, in the order the files first name them. Empty where they name none.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/patient" }
+        }
+      },
+      "required": ["records", "received", "holdsSubjectsRecords"],
+      "additionalProperties": false
+    },
+    "patient": {
+      "description": "A patient as its import would write the version of its patient profile (M2b).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Its first given name and its family name, a space between, where the file gives both, else its whole name, else the one part it gives. Left out where it gives none.",
+          "type": "string"
+        },
+        "birthDate": {
+          "description": "Its date of birth as the file wrote it, to the precision it wrote: a year, a year and month, a day, or a time. Left out where it gives none.",
+          "type": "string"
+        },
+        "matches": {
+          "description": "Whether it is the subject, by name and date of birth against the profiles counted as the subject's (M2b): same, different or unknown.",
+          "enum": ["same", "different", "unknown"]
+        }
+      },
+      "required": ["matches"],
+      "additionalProperties": false
+    }
+  }
+}

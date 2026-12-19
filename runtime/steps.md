@@ -16,7 +16,7 @@ reads it at another point.
 named. A `Then` reads the pod as the writer that took the step read at holds it.
 
 A `Given` or `When` step may end with a label in parentheses, `(E13)`, which names it. Otherwise a step is named by the
-name it quotes: an import by its export's, its download's or its pull's, a download's extension kept, a connect by its
+name it quotes: an import or a look by its export's, its download's or its pull's, a download's extension kept, a connect by its
 folder's, an entry, a judgment, a note, a message, a proposal or a write by its file's, an open by its tables folder's. The pod's creation, a reference
 version's arrival, a matcher run and a recheck are named `pod`, `reference`, `matcher` and `recheck`, a second
 writer's start `writer`, a writer's receiving of files `sync` and a step saying who runs the pod `runs`. Two steps of one example never share a name: where
@@ -331,6 +331,12 @@ The SPARQL `SELECT` query in the DocString beneath it is the one the next `it an
 The SPARQL `SELECT` query in the file at that path under `queries/` is the one the next `it answers` step asks,
 as the file holds it. It changes nothing: the step is written `When`, as the read point is.
 
+### `the download {name} is looked at for its patients`, `the pull {name} is looked at for its patients`
+
+An app makes the `look` call ([`api/look.schema.json`](../api/look.schema.json)) on the file `downloads/<name>`, or the
+pull saved in the folder `downloads/<name>/`, with `patients` true, as the pod stands after the step before ([M2b](matcher.feature)).
+It writes nothing. The next `it answers` step reads what the call answered.
+
 ## Then
 
 Each of these reads the dataset. A table's first row names its columns, and a column a step lists as optional may be
@@ -561,7 +567,9 @@ The step wrote one import, and its IRI is a version 4 `urn:uuid:`.
 
 ### `it answers:`, `it answers nothing`
 
-The query or the write step before it gives exactly these rows as a multiset, or none. A write's answer, a JSON
+The query, the write or the look step before it gives exactly these rows as a multiset, or none. A look's answer gives
+a row for each patient of each source, with its `name`, `birthDate` and `matches` as its columns, each a string, a key
+it leaves out an empty cell. A write's answer, a JSON
 object, gives a column for each key and a row for each item of the list it holds, `records` or `invalid`, or else one
 row; an item of `records` gives its `ref`, `version` and `entry` as its row's columns. A reference it answers is the
 thing it names, in words; one listed `invalid` is a string, as the body wrote it; `written` is `false`, and `refused`

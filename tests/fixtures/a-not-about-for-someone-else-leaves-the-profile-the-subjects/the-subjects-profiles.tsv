@@ -1,2 +1,2 @@
-?subject	?profile	?counted
-<urn:x:subject>	<urn:x:profile>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+?subject	?profile	?counted	?name	?birthDate
+<urn:x:subject>	<urn:x:profile>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>		
