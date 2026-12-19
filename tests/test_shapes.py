@@ -6,7 +6,7 @@ import pytest
 from pyshacl import validate
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.collection import Collection
-from rdflib.namespace import RDF, SH
+from rdflib.namespace import RDF, SH, SKOS
 
 from contract import CASCADE, ROOT
 from manifests import MF, path
@@ -270,3 +270,142 @@ class TestHl7CodeShapes:
             stem = str(ontology().value(system, URIRef("http://rdfs.org/ns/void#uriSpace")))
             listed = [str(code) for code in Collection(shapes(), shapes().value(shape, SH["in"]))]
             assert listed == [stem + code for code in selectable_codes(published["concept"])]
+
+
+def hl7_hierarchy(file):
+    """Each code of an HL7 code system's copy under tests/terminology/hl7-terminology/, at every depth, with its display
+    and its parents: the code it is nested under and each its `subsumedBy` property names."""
+    found = {}
+
+    def walk(concepts, parent):
+        for concept in concepts:
+            parents = {p["valueCode"] for p in concept.get("property", []) if p["code"] == "subsumedBy"}
+            found[concept["code"]] = (concept["display"], parents | ({parent} if parent else set()))
+            walk(concept.get("concept", []), concept["code"])
+
+    walk(json.loads((ROOT / "tests" / "terminology" / "hl7-terminology" / file).read_text(encoding="utf-8"))["concept"],
+         None)
+    return found
+
+
+def stated(concepts, name):
+    """Each concept's display, notation and parents as the ontology states them, by its notation, `name` naming each."""
+    graph = ontology()
+    return {str(graph.value(c, SKOS.notation)): (str(graph.value(c, SKOS.prefLabel)),
+                                                 {name(graph, parent) for parent in graph.objects(c, SKOS.broader)})
+            for c in concepts}
+
+
+def shape_list(shape, path):
+    [values] = [shapes().value(p, SH["in"]) for p in shapes().objects(shape, SH.property)
+                if shapes().value(p, SH.path) == path and shapes().value(p, SH["in"]) is not None]
+    return [str(value) for value in Collection(shapes(), values)]
+
+
+CONDITION_STATUSES = [
+    (CASCADE.ConditionClinicalStatuses, CASCADE.clinicalStatus, "CodeSystem-condition-clinical.json"),
+    (CASCADE.ConditionVerificationStatuses, CASCADE.verificationStatus, "CodeSystem-condition-ver-status.json"),
+]
+
+
+class TestHl7Hierarchies:
+    """The meanings of the HL7 codes a shape lists · cascade:ObservationInterpretation, cascade:ConditionClinicalStatuses,
+    cascade:ConditionVerificationStatuses, cascade:ResultFlagMeanings, cascade:ConditionStatusGroups
+
+    A code a shape lists is a concept with HL7's display and HL7's own parents, copied from the code system under
+    `tests/terminology/hl7-terminology/`, so a reader groups codes by HL7's hierarchy and names no code itself. A group a
+    reader filters or labels by is a concept whose word is its `skos:notation` and whose codes are those it matches and
+    the ones under them.
+    """
+
+    class TestGivenObservationInterpretation:
+        def test_states_each_code_with_hl7s_display_and_hl7s_parents(self):
+            """states each code, a heading included, with HL7's display and HL7's parents
+
+            Each code of HL7's v3-ObservationInterpretation, the `notSelectable` headings that the shape leaves out
+            included, is a `skos:Concept` in the scheme `cascade:ObservationInterpretation` at its IRI in Cascade's code
+            space, its `skos:notation` the code, its `skos:prefLabel` HL7's display and its `skos:broader` the concepts
+            of HL7's parents of it, and no other concept is in the scheme.
+            """
+            stem = str(ontology().value(CASCADE.ObservationInterpretation, URIRef("http://rdfs.org/ns/void#uriSpace")))
+            concepts = set(ontology().subjects(SKOS.inScheme, CASCADE.ObservationInterpretation))
+            published = hl7_hierarchy("CodeSystem-v3-ObservationInterpretation.json")
+            assert sorted(str(c) for c in concepts) == sorted(stem + quote(code, safe="") for code in published)
+            assert stated(concepts, lambda graph, parent: str(graph.value(parent, SKOS.notation))) == published
+
+    class TestGivenACondition:
+        @pytest.mark.parametrize("scheme, path, file", CONDITION_STATUSES, ids=["clinical status", "verification status"])
+        def test_states_each_status_the_shape_lists_with_hl7s_display_and_hl7s_parents(self, scheme, path, file):
+            """states each status the shape lists with HL7's display and HL7's parents
+
+            Each code the condition's shape lists for the status is a `skos:Concept` of the scheme whose `skos:notation`
+            is the code, its `skos:prefLabel` HL7's display and its `skos:broader` HL7's parents of it, and no other
+            concept is in the scheme.
+            """
+            listed = shape_list(CASCADE.ProblemOrDiagnosisShape, path)
+            published = hl7_hierarchy(file)
+            concepts = set(ontology().subjects(SKOS.inScheme, scheme))
+            assert stated(concepts, lambda graph, parent: str(graph.value(parent, SKOS.notation))) == {
+                code: published[code] for code in listed}
+
+    class TestGivenTheGroups:
+        def test_names_each_flag_meaning_by_the_normality_code_it_matches(self):
+            """names each flag meaning by the normality code it matches
+
+            Each concept of `cascade:ResultFlagMeanings` matches exactly one code of HL7's normality hierarchy, by
+            `skos:exactMatch`, and its word is that code's display in lower case, a space a hyphen: normal, abnormal,
+            low, high, critical-abnormal, critical-low, critical-high.
+            """
+            graph = ontology()
+            meanings = {str(graph.value(c, SKOS.notation)): [str(graph.value(m, SKOS.notation))
+                                                              for m in graph.objects(c, SKOS.exactMatch)]
+                        for c in graph.subjects(SKOS.inScheme, CASCADE.ResultFlagMeanings)}
+            published = hl7_hierarchy("CodeSystem-v3-ObservationInterpretation.json")
+            assert meanings == {"normal": ["N"], "abnormal": ["A"], "low": ["L"], "high": ["H"],
+                                "critical-abnormal": ["AA"], "critical-low": ["LL"], "critical-high": ["HH"]}
+            assert {word: published[code][0].lower().replace(" ", "-") for word, [code] in meanings.items()} == {
+                word: word for word in meanings}
+
+        def test_means_critical_abnormal_by_AA_alone_and_critical_low_by_LL(self):
+            """means critical-abnormal by AA alone and critical-low by LL
+
+            A flag means the word of the nearest code at or above it that a meaning matches: AA means
+            critical-abnormal, LL critical-low, H high, and the meaning critical-low is under both low and
+            critical-abnormal, as HL7 puts LL under L and AA.
+            """
+            graph = ontology()
+            base = "https://ns.cascadeprotocol.org/codes/observationinterpretation/"
+            matched = {str(o): str(graph.value(c, SKOS.notation))
+                       for c in graph.subjects(SKOS.inScheme, CASCADE.ResultFlagMeanings)
+                       for o in graph.objects(c, SKOS.exactMatch)}
+
+            def meaning(code):
+                level = [URIRef(base + code)]
+                while level:
+                    hit = sorted(matched[str(c)] for c in level if str(c) in matched)
+                    if hit:
+                        return hit
+                    level = [p for c in level for p in graph.objects(c, SKOS.broader)]
+            parents = {str(graph.value(c, SKOS.notation)): sorted(str(graph.value(p, SKOS.notation))
+                                                                  for p in graph.objects(c, SKOS.broader))
+                       for c in graph.subjects(SKOS.inScheme, CASCADE.ResultFlagMeanings)}
+            assert ([meaning(code) for code in ("AA", "LL", "HH", "H", "A")],
+                    parents["critical-abnormal"], parents["critical-low"], parents["critical-high"]) == (
+                [["critical-abnormal"], ["critical-low"], ["critical-high"], ["high"], ["abnormal"]],
+                ["abnormal"], ["critical-abnormal", "low"], ["critical-abnormal", "high"])
+
+        def test_groups_a_conditions_statuses_as_current_past_and_refuted(self):
+            """groups a condition's statuses as current, past and refuted
+
+            `cascade:ConditionStatusGroups` holds three groups: current matches the clinical status active, past
+            inactive, each by `skos:exactMatch`, and refuted the verification statuses refuted and entered-in-error, by
+            `skos:narrowMatch`.
+            """
+            graph = ontology()
+            groups = {str(graph.value(c, SKOS.notation)): {
+                str(predicate).rsplit("#", 1)[1]: sorted(str(graph.value(m, SKOS.notation))
+                                                         for m in graph.objects(c, predicate))
+                for predicate in (SKOS.exactMatch, SKOS.narrowMatch) if (c, predicate, None) in graph}
+                for c in graph.subjects(SKOS.inScheme, CASCADE.ConditionStatusGroups)}
+            assert groups == {"current": {"exactMatch": ["active"]}, "past": {"exactMatch": ["inactive"]},
+                              "refuted": {"narrowMatch": ["entered-in-error", "refuted"]}}

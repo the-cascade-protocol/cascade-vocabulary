@@ -41,6 +41,20 @@
       "required": ["id", "name"],
       "additionalProperties": false
     },
+    "writer": {
+      "description": "A writer of a record, by name and kind: an `agent` and the kind of agent it is.",
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/agent/properties/id" },
+        "name": { "$ref": "#/$defs/textOrNull" },
+        "kind": {
+          "description": "What the writer is, read from the pod's class of the agent or of its record's kind: `organization` for a prov:Organization or a cascade:Organization (which ontologies/cascade.ttl makes a subclass of prov:Organization); `software` for a prov:SoftwareAgent; `person` for a prov:Person, a cascade:Subject or a cascade:RelatedPerson (a subclass of prov:Person); null where the pod gives the agent no class.",
+          "enum": ["organization", "software", "person", null]
+        }
+      },
+      "required": ["id", "name"],
+      "additionalProperties": false
+    },
     "takingAnswer": {
       "description": "A person's standing answer to \"are you taking this?\", over a medication or any member of a medication's entry, beside its status and never in it. It stands while no act has withdrawn it and no judgment that no act has withdrawn has replaced it.",
       "type": "object",
@@ -75,7 +89,7 @@
         "writers": {
           "description": "Who wrote it, each once: the documents' authors first, then the authors of its entry sessions.",
           "type": "array",
-          "items": { "$ref": "#/$defs/agent" }
+          "items": { "$ref": "#/$defs/writer" }
         },
         "documents": {
           "description": "The documents it came from, each once, by its content (`id`); a label, the day it was retrieved and where from only when its import wrote them.",

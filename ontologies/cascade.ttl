@@ -358,6 +358,111 @@ cascade:verificationStatus a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.verificationStatus> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.verificationStatus> .
 
+cascade:ConditionClinicalStatuses a skos:ConceptScheme ;
+    rdfs:label "condition clinical statuses"@en ;
+    rdfs:comment "The codes a condition's cascade:clinicalStatus takes, FHIR's ConditionClinicalStatusCodes, each a concept whose skos:notation is the code as a version writes it, whose skos:prefLabel is HL7's display and whose skos:broader is HL7's parent of it: recurrence and relapse are kinds of active, remission and resolved kinds of inactive."@en ;
+    rdfs:seeAlso <https://terminology.hl7.org/CodeSystem-condition-clinical.html> ;
+    skos:hasTopConcept cascade:ConditionActive , cascade:ConditionInactive .
+
+cascade:ConditionActive a skos:Concept ;
+    skos:inScheme cascade:ConditionClinicalStatuses ;
+    skos:prefLabel "Active" ;
+    skos:notation "active" .
+
+cascade:ConditionRecurrence a skos:Concept ;
+    skos:inScheme cascade:ConditionClinicalStatuses ;
+    skos:prefLabel "Recurrence" ;
+    skos:notation "recurrence" ;
+    skos:broader cascade:ConditionActive .
+
+cascade:ConditionRelapse a skos:Concept ;
+    skos:inScheme cascade:ConditionClinicalStatuses ;
+    skos:prefLabel "Relapse" ;
+    skos:notation "relapse" ;
+    skos:broader cascade:ConditionActive .
+
+cascade:ConditionInactive a skos:Concept ;
+    skos:inScheme cascade:ConditionClinicalStatuses ;
+    skos:prefLabel "Inactive" ;
+    skos:notation "inactive" .
+
+cascade:ConditionRemission a skos:Concept ;
+    skos:inScheme cascade:ConditionClinicalStatuses ;
+    skos:prefLabel "Remission" ;
+    skos:notation "remission" ;
+    skos:broader cascade:ConditionInactive .
+
+cascade:ConditionResolved a skos:Concept ;
+    skos:inScheme cascade:ConditionClinicalStatuses ;
+    skos:prefLabel "Resolved" ;
+    skos:notation "resolved" ;
+    skos:broader cascade:ConditionInactive .
+
+cascade:ConditionVerificationStatuses a skos:ConceptScheme ;
+    rdfs:label "condition verification statuses"@en ;
+    rdfs:comment "The codes a condition's cascade:verificationStatus takes, FHIR's ConditionVerificationStatus, stated as cascade:ConditionClinicalStatuses states its codes: provisional and differential are kinds of unconfirmed."@en ;
+    rdfs:seeAlso <https://terminology.hl7.org/CodeSystem-condition-ver-status.html> ;
+    skos:hasTopConcept cascade:ConditionUnconfirmed , cascade:ConditionConfirmed , cascade:ConditionRefuted ,
+        cascade:ConditionEnteredInError .
+
+cascade:ConditionUnconfirmed a skos:Concept ;
+    skos:inScheme cascade:ConditionVerificationStatuses ;
+    skos:prefLabel "Unconfirmed" ;
+    skos:notation "unconfirmed" .
+
+cascade:ConditionProvisional a skos:Concept ;
+    skos:inScheme cascade:ConditionVerificationStatuses ;
+    skos:prefLabel "Provisional" ;
+    skos:notation "provisional" ;
+    skos:broader cascade:ConditionUnconfirmed .
+
+cascade:ConditionDifferential a skos:Concept ;
+    skos:inScheme cascade:ConditionVerificationStatuses ;
+    skos:prefLabel "Differential" ;
+    skos:notation "differential" ;
+    skos:broader cascade:ConditionUnconfirmed .
+
+cascade:ConditionConfirmed a skos:Concept ;
+    skos:inScheme cascade:ConditionVerificationStatuses ;
+    skos:prefLabel "Confirmed" ;
+    skos:notation "confirmed" .
+
+cascade:ConditionRefuted a skos:Concept ;
+    skos:inScheme cascade:ConditionVerificationStatuses ;
+    skos:prefLabel "Refuted" ;
+    skos:notation "refuted" .
+
+cascade:ConditionEnteredInError a skos:Concept ;
+    skos:inScheme cascade:ConditionVerificationStatuses ;
+    skos:prefLabel "Entered in Error" ;
+    skos:notation "entered-in-error" .
+
+cascade:ConditionStatusGroups a skos:ConceptScheme ;
+    rdfs:label "condition status groups"@en ;
+    rdfs:comment "The groups a reader filters a condition's entries by, so it names no status code. A group takes the status it matches by skos:exactMatch, each it matches by skos:narrowMatch, and each status under one of those by skos:broader. An entry is in the group that takes its status as the entries read gives it: a verification status of refuted reads refuted, and otherwise the clinical status stands. An entry that states no status is in none. Its skos:notation is the word a read takes."@en ;
+    skos:hasTopConcept cascade:CurrentConditions , cascade:PastConditions , cascade:RefutedConditions .
+
+cascade:CurrentConditions a skos:Concept ;
+    skos:inScheme cascade:ConditionStatusGroups ;
+    skos:prefLabel "current"@en ;
+    skos:notation "current" ;
+    skos:definition "A condition the person has now: active, a recurrence or a relapse."@en ;
+    skos:exactMatch cascade:ConditionActive .
+
+cascade:PastConditions a skos:Concept ;
+    skos:inScheme cascade:ConditionStatusGroups ;
+    skos:prefLabel "past"@en ;
+    skos:notation "past" ;
+    skos:definition "A condition the person had and no longer has: inactive, in remission or resolved."@en ;
+    skos:exactMatch cascade:ConditionInactive .
+
+cascade:RefutedConditions a skos:Concept ;
+    skos:inScheme cascade:ConditionStatusGroups ;
+    skos:prefLabel "refuted"@en ;
+    skos:notation "refuted" ;
+    skos:definition "A condition the source says the person never had: refuted, or entered in error. An entered-in-error record is left out of every entry (cascade:EnteredInErrorAtSource), so of entries this group holds the refuted."@en ;
+    skos:narrowMatch cascade:ConditionRefuted , cascade:ConditionEnteredInError .
+
 cascade:allergyType a owl:DatatypeProperty ;
     rdfs:label "allergy type"@en ;
     rdfs:comment "Of a version of an allergy or intolerance, whether it is an allergy or an intolerance, as FHIR's AllergyIntolerance.type, or mapped from the SNOMED CT code of a C-CDA allergy's value."@en ;
@@ -1973,12 +2078,509 @@ cascade:NullFlavor a cascade:CodeSystem ;
     cascade:codingSystemUri "http://terminology.hl7.org/CodeSystem/v3-NullFlavor"^^xsd:anyURI ;
     dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> .
 
-cascade:ObservationInterpretation a cascade:CodeSystem ;
+cascade:ObservationInterpretation a cascade:CodeSystem , skos:ConceptScheme ;
     rdfs:label "HL7 v3 ObservationInterpretation"@en ;
-    rdfs:comment "The code as FHIR's Observation.interpretation and C-CDA's interpretationCode write it, case kept: H, A, LL, >. A code holding < or > is percent-encoded, so > is %3E. C-CDA names the system by the OID 2.16.840.1.113883.5.83. Cascade's own space, as cascade:DataAbsentReason's is."@en ;
+    rdfs:comment "The code as FHIR's Observation.interpretation and C-CDA's interpretationCode write it, case kept: H, A, LL, >. A code holding < or > is percent-encoded, so > is %3E. C-CDA names the system by the OID 2.16.840.1.113883.5.83. Cascade's own space, as cascade:DataAbsentReason's is. Each of its codes is a concept of this scheme, a heading HL7 marks not selectable included, with HL7's display as its skos:prefLabel, the code as its skos:notation and HL7's parents of it as its skos:broader: HL7's is-a hierarchy, by which cascade:ResultFlagMeanings groups a result's flags."@en ;
     void:uriSpace "https://ns.cascadeprotocol.org/codes/observationinterpretation/" ;
     cascade:codingSystemUri "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation"^^xsd:anyURI ;
     dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/_GeneticObservationInterpretation> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "GeneticObservationInterpretation" ;
+    skos:notation "_GeneticObservationInterpretation" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationChange> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "ObservationInterpretationChange" ;
+    skos:notation "_ObservationInterpretationChange" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationExceptions> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "ObservationInterpretationExceptions" ;
+    skos:notation "_ObservationInterpretationExceptions" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationNormality> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "ObservationInterpretationNormality" ;
+    skos:notation "_ObservationInterpretationNormality" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationSusceptibility> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "ObservationInterpretationSusceptibility" ;
+    skos:notation "_ObservationInterpretationSusceptibility" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/EX> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "outside threshold" ;
+    skos:notation "EX" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/HM> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Hold for Medical Review" ;
+    skos:notation "HM" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/ObservationInterpretationDetection> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "ObservationInterpretationDetection" ;
+    skos:notation "ObservationInterpretationDetection" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/ObservationInterpretationExpectation> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "ObservationInterpretationExpectation" ;
+    skos:notation "ObservationInterpretationExpectation" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/OBX> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Interpretation qualifiers in separate OBX segments" ;
+    skos:notation "OBX" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/ReactivityObservationInterpretation> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "ReactivityObservationInterpretation" ;
+    skos:notation "ReactivityObservationInterpretation" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/CAR> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Carrier" ;
+    skos:notation "CAR" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_GeneticObservationInterpretation> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/Carrier> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Carrier" ;
+    skos:notation "Carrier" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_GeneticObservationInterpretation> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/B> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Better" ;
+    skos:notation "B" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationChange> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/D> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Significant change down" ;
+    skos:notation "D" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationChange> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/U> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Significant change up" ;
+    skos:notation "U" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationChange> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/W> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Worse" ;
+    skos:notation "W" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationChange> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/%3C> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Off scale low" ;
+    skos:notation "<" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationExceptions> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/%3E> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Off scale high" ;
+    skos:notation ">" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationExceptions> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/AC> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Anti-complementary substances present" ;
+    skos:notation "AC" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationExceptions> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/IE> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Insufficient evidence" ;
+    skos:notation "IE" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationExceptions> , <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationSusceptibility> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/QCF> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Quality control failure" ;
+    skos:notation "QCF" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationExceptions> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/TOX> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Cytotoxic substance present" ;
+    skos:notation "TOX" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationExceptions> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/A> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Abnormal" ;
+    skos:notation "A" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationNormality> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/N> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Normal" ;
+    skos:notation "N" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationNormality> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/I> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Intermediate" ;
+    skos:notation "I" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationSusceptibility> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/MS> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "moderately susceptible" ;
+    skos:notation "MS" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationSusceptibility> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/NCL> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "No CLSI defined breakpoint" ;
+    skos:notation "NCL" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationSusceptibility> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/NS> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Non-susceptible" ;
+    skos:notation "NS" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationSusceptibility> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/R> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Resistant" ;
+    skos:notation "R" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationSusceptibility> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/S> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Susceptible" ;
+    skos:notation "S" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationSusceptibility> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/VS> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "very susceptible" ;
+    skos:notation "VS" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/_ObservationInterpretationSusceptibility> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/AA> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Critical abnormal" ;
+    skos:notation "AA" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/A> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/H> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "High" ;
+    skos:notation "H" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/A> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/L> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Low" ;
+    skos:notation "L" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/A> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/HH> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Critical high" ;
+    skos:notation "HH" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/AA> , <https://ns.cascadeprotocol.org/codes/observationinterpretation/H%3E> , <https://ns.cascadeprotocol.org/codes/observationinterpretation/HU> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/LL> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Critical low" ;
+    skos:notation "LL" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/AA> , <https://ns.cascadeprotocol.org/codes/observationinterpretation/L%3C> , <https://ns.cascadeprotocol.org/codes/observationinterpretation/LU> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/HX> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "above high threshold" ;
+    skos:notation "HX" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/EX> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/LX> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "below low threshold" ;
+    skos:notation "LX" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/EX> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/H%3E> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Significantly high" ;
+    skos:notation "H>" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/H> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/HU> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Significantly high" ;
+    skos:notation "HU" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/H> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/E> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Equivocal" ;
+    skos:notation "E" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/IND> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/L%3C> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Significantly low" ;
+    skos:notation "L<" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/L> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/LU> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Significantly low" ;
+    skos:notation "LU" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/L> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/ND> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Not detected" ;
+    skos:notation "ND" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/NEG> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/IND> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Indeterminate" ;
+    skos:notation "IND" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/ObservationInterpretationDetection> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/NEG> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Negative" ;
+    skos:notation "NEG" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/ObservationInterpretationDetection> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/POS> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Positive" ;
+    skos:notation "POS" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/ObservationInterpretationDetection> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/EXP> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Expected" ;
+    skos:notation "EXP" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/ObservationInterpretationExpectation> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/UNE> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Unexpected" ;
+    skos:notation "UNE" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/ObservationInterpretationExpectation> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/DET> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Detected" ;
+    skos:notation "DET" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/POS> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/SYN-R> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Synergy - resistant" ;
+    skos:notation "SYN-R" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/R> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/NR> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Non-reactive" ;
+    skos:notation "NR" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/ReactivityObservationInterpretation> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/RR> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Reactive" ;
+    skos:notation "RR" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/ReactivityObservationInterpretation> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/WR> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Weakly reactive" ;
+    skos:notation "WR" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/RR> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/SDD> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Susceptible-dose dependent" ;
+    skos:notation "SDD" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/S> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/observationinterpretation/SYN-S> a skos:Concept ;
+    skos:inScheme cascade:ObservationInterpretation ;
+    skos:prefLabel "Synergy - susceptible" ;
+    skos:notation "SYN-S" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/observationinterpretation/S> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+cascade:ResultFlagMeanings a skos:ConceptScheme ;
+    rdfs:label "result flag meanings"@en ;
+    rdfs:comment "What a lab result's flags mean, the groups of HL7's normality hierarchy a reader shows: each matches one code of cascade:ObservationInterpretation by skos:exactMatch, and a flag means the group of the nearest code, at or above it by skos:broader, that a group matches; a flag with no such code, as POS or an off-scale <, means none. Of a result's flags, a meaning whose code is under another's code is kept and the other dropped, so H with HH means critical-high and H with A high, and AA alone critical-abnormal; meanings that are not one under the other, as high and low, are all kept. Its skos:notation is the word a read gives, HL7's display in lower case, a space a hyphen."@en ;
+    skos:hasTopConcept cascade:ResultFlagNormal , cascade:ResultFlagAbnormal .
+
+cascade:ResultFlagNormal a skos:Concept ;
+    skos:inScheme cascade:ResultFlagMeanings ;
+    skos:prefLabel "normal"@en ;
+    skos:notation "normal" ;
+    skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/N> .
+
+cascade:ResultFlagAbnormal a skos:Concept ;
+    skos:inScheme cascade:ResultFlagMeanings ;
+    skos:prefLabel "abnormal"@en ;
+    skos:notation "abnormal" ;
+    skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/A> .
+
+cascade:ResultFlagLow a skos:Concept ;
+    skos:inScheme cascade:ResultFlagMeanings ;
+    skos:prefLabel "low"@en ;
+    skos:notation "low" ;
+    skos:broader cascade:ResultFlagAbnormal ;
+    skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/L> .
+
+cascade:ResultFlagHigh a skos:Concept ;
+    skos:inScheme cascade:ResultFlagMeanings ;
+    skos:prefLabel "high"@en ;
+    skos:notation "high" ;
+    skos:broader cascade:ResultFlagAbnormal ;
+    skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/H> .
+
+cascade:ResultFlagCriticalAbnormal a skos:Concept ;
+    skos:inScheme cascade:ResultFlagMeanings ;
+    skos:prefLabel "critical abnormal"@en ;
+    skos:notation "critical-abnormal" ;
+    skos:broader cascade:ResultFlagAbnormal ;
+    skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/AA> .
+
+cascade:ResultFlagCriticalLow a skos:Concept ;
+    skos:inScheme cascade:ResultFlagMeanings ;
+    skos:prefLabel "critical low"@en ;
+    skos:notation "critical-low" ;
+    skos:broader cascade:ResultFlagLow , cascade:ResultFlagCriticalAbnormal ;
+    skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/LL> .
+
+cascade:ResultFlagCriticalHigh a skos:Concept ;
+    skos:inScheme cascade:ResultFlagMeanings ;
+    skos:prefLabel "critical high"@en ;
+    skos:notation "critical-high" ;
+    skos:broader cascade:ResultFlagHigh , cascade:ResultFlagCriticalAbnormal ;
+    skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/HH> .
 
 cascade:ClinVarClassifications a skos:ConceptScheme ;
     rdfs:label "ClinVar classifications"@en ;
@@ -2507,6 +3109,13 @@ skos:broadMatch a owl:ObjectProperty ;
     rdfs:label "has broader match"@en ;
     rdfs:isDefinedBy <http://www.w3.org/2004/02/skos/core> ;
     rdfs:subPropertyOf skos:mappingRelation , skos:broader ;
+    dct:source <https://www.w3.org/TR/2009/REC-skos-reference-20090818/> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
+skos:narrowMatch a owl:ObjectProperty ;
+    rdfs:label "has narrower match"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/2004/02/skos/core> ;
+    rdfs:subPropertyOf skos:mappingRelation ;
     dct:source <https://www.w3.org/TR/2009/REC-skos-reference-20090818/> ;
     dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
 

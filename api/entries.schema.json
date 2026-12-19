@@ -27,6 +27,7 @@
         "noneKnown": { "$ref": "#/$defs/noneKnown" },
         "notSupplement": { "$ref": "#/$defs/notSupplement" },
         "class": { "$ref": "#/$defs/class" },
+        "conditionStatus": { "$ref": "#/$defs/conditionStatus" },
         "q": {
           "description": "Only entries whose name contains this, any case and any script.",
           "type": "string"
@@ -62,6 +63,7 @@
         "noneKnown": { "$ref": "#/$defs/forAllergy" },
         "notSupplement": { "$ref": "#/$defs/forMedication" },
         "class": { "$ref": "#/$defs/forClass" },
+        "conditionStatus": { "$ref": "#/$defs/forCondition" },
         "test": {
           "required": ["kind"],
           "properties": {
@@ -118,6 +120,24 @@
         { "$ref": "#/$defs/classWord" },
         { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/classWord" } }
       ]
+    },
+    "conditionStatus": {
+      "description": "Only the conditions in this group, or in any of a list (each once), for `kind: \"condition\"` alone: `current`, `past` or `refuted`, each a concept of cascade:ConditionStatusGroups by its skos:notation, which says which statuses it takes (FHIR's own hierarchy: `current` is active, recurrence or relapse, `past` inactive, remission or resolved, `refuted` a verification status of refuted). A group is of the entry's status, as its row's `status` gives it; an entry that states no status is in no group. A runtime reads the groups from the vocabulary's terms, so a reader names no status code.",
+      "anyOf": [
+        { "$ref": "#/$defs/conditionStatusGroup" },
+        { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/conditionStatusGroup" } }
+      ]
+    },
+    "conditionStatusGroup": { "enum": ["current", "past", "refuted"] },
+    "forCondition": {
+      "type": "object",
+      "description": "A filter only a condition has: the request's kind is `condition`.",
+      "required": ["kind"],
+      "properties": { "kind": { "anyOf": [{ "const": "condition" }, { "type": "array", "items": { "const": "condition" } }] } }
+    },
+    "flagMeaning": {
+      "description": "What a result's flag means, a concept of cascade:ResultFlagMeanings by its skos:notation: the group of HL7's normality hierarchy its interpretation code falls under, as that scheme says.",
+      "enum": ["normal", "abnormal", "low", "high", "critical-abnormal", "critical-low", "critical-high"]
     },
     "classWord": { "enum": ["ecg", "imaging", "pathology", "pathology-section", "questionnaire", "text", "question", "other"] },
     "reportClass": {
@@ -231,14 +251,14 @@
         }
       ],
       "x-cascade-runtime-adds": [
-        "items[].takingAnswer.saidBy", "items[].takingAnswer.judgment", "items[].takingAnswer.records[]", "items[].ref", "items[].kind", "items[].abatement", "items[].sources", "items[].codes[]", "items[].value", "items[].unit", "items[].flag", "items[].supplement", "next",
+        "items[].takingAnswer.saidBy", "items[].takingAnswer.judgment", "items[].takingAnswer.records[]", "items[].ref", "items[].kind", "items[].abatement", "items[].sources", "items[].codes[]", "items[].value", "items[].unit", "items[].flag", "items[].flagMeaning", "items[].supplement", "next",
         "items[].class",
-        "items[].from.activities[]", "items[].from.arrived", "items[].from.documents[].id", "items[].from.documents[].label", "items[].from.documents[].retrieved", "items[].from.documents[].retrievedFrom", "items[].from.from[]", "items[].from.label", "items[].from.sessions[].id", "items[].from.sessions[].kind", "items[].from.sessions[].label", "items[].from.writers[].id", "items[].from.writers[].name",
+        "items[].from.activities[]", "items[].from.arrived", "items[].from.documents[].id", "items[].from.documents[].label", "items[].from.documents[].retrieved", "items[].from.documents[].retrievedFrom", "items[].from.from[]", "items[].from.label", "items[].from.sessions[].id", "items[].from.sessions[].kind", "items[].from.sessions[].label", "items[].from.writers[].id", "items[].from.writers[].kind", "items[].from.writers[].name",
         "items[].history.code", "items[].history.ended", "items[].history.lead", "items[].history.lifecycle", "items[].history.medication", "items[].history.started", "items[].history.status", "items[].history.written",
         "items[].ingredientName",
         "items[].judgments[].judgments[].at", "items[].judgments[].judgments[].by", "items[].judgments[].judgments[].earlier", "items[].judgments[].judgments[].earlierRef", "items[].judgments[].judgments[].from", "items[].judgments[].judgments[].fromRef", "items[].judgments[].judgments[].id", "items[].judgments[].judgments[].members[]", "items[].judgments[].judgments[].ref", "items[].judgments[].judgments[].stands", "items[].judgments[].judgments[].verdict", "items[].judgments[].record", "items[].judgments[].ref",
         "items[].lead.record", "items[].lead.statements[].literal", "items[].lead.statements[].predicate", "items[].lead.statements[].value",
-        "items[].members[].documentRefs[]", "items[].members[].documents[]", "items[].members[].dosages[].dose", "items[].members[].dosages[].doseComparator", "items[].members[].dosages[].doseUnit", "items[].members[].dosages[].doseUnitText", "items[].members[].dosages[].frequency", "items[].members[].dosages[].period", "items[].members[].dosages[].periodUnit", "items[].members[].fields[].field", "items[].members[].fields[].part", "items[].members[].fields[].value", "items[].members[].fields[].valueLabel", "items[].members[].from.activities[]", "items[].members[].from.arrived", "items[].members[].from.documents[].id", "items[].members[].from.documents[].label", "items[].members[].from.documents[].retrieved", "items[].members[].from.documents[].retrievedFrom", "items[].members[].from.from[]", "items[].members[].from.label", "items[].members[].from.sessions[].id", "items[].members[].from.sessions[].kind", "items[].members[].from.sessions[].label", "items[].members[].from.writers[].id", "items[].members[].from.writers[].name", "items[].members[].lead", "items[].members[].name", "items[].members[].record", "items[].members[].ref", "items[].members[].revision", "items[].members[].status", "items[].members[].version", "items[].members[].versionRef",
+        "items[].members[].documentRefs[]", "items[].members[].documents[]", "items[].members[].dosages[].dose", "items[].members[].dosages[].doseComparator", "items[].members[].dosages[].doseUnit", "items[].members[].dosages[].doseUnitText", "items[].members[].dosages[].frequency", "items[].members[].dosages[].period", "items[].members[].dosages[].periodUnit", "items[].members[].fields[].field", "items[].members[].fields[].part", "items[].members[].fields[].value", "items[].members[].fields[].valueLabel", "items[].members[].from.activities[]", "items[].members[].from.arrived", "items[].members[].from.documents[].id", "items[].members[].from.documents[].label", "items[].members[].from.documents[].retrieved", "items[].members[].from.documents[].retrievedFrom", "items[].members[].from.from[]", "items[].members[].from.label", "items[].members[].from.sessions[].id", "items[].members[].from.sessions[].kind", "items[].members[].from.sessions[].label", "items[].members[].from.writers[].id", "items[].members[].from.writers[].kind", "items[].members[].from.writers[].name", "items[].members[].lead", "items[].members[].name", "items[].members[].record", "items[].members[].ref", "items[].members[].revision", "items[].members[].status", "items[].members[].version", "items[].members[].versionRef",
         "items[].test", "items[].report", "items[].results[]", "items[].notes[]"
       ]
     },
@@ -300,6 +320,13 @@
           "anyOf": [
             { "type": "string" },
             { "type": "array", "minItems": 2, "items": { "type": "string" } }
+          ]
+        },
+        "flagMeaning": {
+          "description": "What a result's flags mean, a field to ask for (`fields: [\"flagMeaning\"]`), beside `flag`, which stays the codes as the source gave them: for each flag, the group of HL7's normality hierarchy its code falls under (cascade:ResultFlagMeanings, read from the vocabulary's terms); of a result's flags, a meaning under another is kept and the other dropped (H with HH is `critical-high`). One word, or a list of the words, sorted, when more than one is left. Left out when no flag falls under a group (POS, an off-scale <) or the result has no flag.",
+          "anyOf": [
+            { "$ref": "#/$defs/flagMeaning" },
+            { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/flagMeaning" } }
           ]
         },
         "lead": {

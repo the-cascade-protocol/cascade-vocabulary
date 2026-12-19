@@ -18,14 +18,16 @@
         "hasText": { "$ref": "entries.schema.json#/$defs/hasText" },
         "noneKnown": { "$ref": "entries.schema.json#/$defs/noneKnown" },
         "notSupplement": { "$ref": "entries.schema.json#/$defs/notSupplement" },
-        "class": { "$ref": "entries.schema.json#/$defs/class" }
+        "class": { "$ref": "entries.schema.json#/$defs/class" },
+        "conditionStatus": { "$ref": "entries.schema.json#/$defs/conditionStatus" }
       },
       "dependentSchemas": {
         "answered": { "$ref": "entries.schema.json#/$defs/forMedication" },
         "hasText": { "$ref": "entries.schema.json#/$defs/forNoteOrReport" },
         "noneKnown": { "$ref": "entries.schema.json#/$defs/forAllergy" },
         "notSupplement": { "$ref": "entries.schema.json#/$defs/forMedication" },
-        "class": { "$ref": "entries.schema.json#/$defs/forClass" }
+        "class": { "$ref": "entries.schema.json#/$defs/forClass" },
+        "conditionStatus": { "$ref": "entries.schema.json#/$defs/forCondition" }
       },
       "additionalProperties": false
     },
