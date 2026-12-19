@@ -80,10 +80,14 @@ VALID = {
                         {"kind": ["medication"]}, {"sort": "unanswered"}, {"sort": ["name"]},
                         {"kind": "lab-result", "test": "4548-4"}, {"kind": ["lab-result"], "test": "hemoglobin"},
                         {"include": ["lead", "members", "history", "from", "judgments"]}, {"include": ["from"]},
-                        {"status": ["active", None]}, {"notStatus": "completed"}, {"notStatus": ["completed", None]},
-                        {"entered": True}, {"kind": "medication", "answered": False, "notSupplement": True},
+                        {"status": ["active", None]}, {"status": None}, {"notStatus": "completed"}, {"notStatus": ["completed", None]},
+                        {"notStatus": None}, {"entered": True}, {"kind": "medication", "answered": False, "notSupplement": True},
                         {"kind": ["note"], "hasText": True}, {"kind": "report", "hasText": False, "class": ["ecg", "other"]},
-                        {"kind": "allergy", "noneKnown": False}, {"kind": "lab-result", "class": "questionnaire"}],
+                        {"kind": "allergy", "noneKnown": False}, {"kind": "lab-result", "class": "questionnaire"},
+                        {"kind": "report", "class": "pathology"}, {"kind": ["note"], "class": ["questionnaire", "other"]},
+                        {"kind": "lab-result", "class": ["text", "question"]},
+                        {"include": ["report", "results", "notes", {"name": "lead", "fields": ["value"]},
+                                     {"name": "results"}, {"name": "members", "fields": []}]}],
     "entries answer": [{"items": []},
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "status": "active",
                                    "dose": ["a", "b"], "sources": 2, "takingAnswer": TAKING},
@@ -222,11 +226,20 @@ BROKEN = {
     "an entries request of a test for a kind that is not a lab result": ("entries", "request", {"kind": "medication", "test": "x"}),
     "an entries request of a test for a list of kinds": ("entries", "request", {"kind": ["lab-result", "report"], "test": "x"}),
     "an entries request of a test that is no text": ("entries", "request", {"kind": "lab-result", "test": 4548}),
-    "an entries request of an include that is none": ("entries", "request", {"include": ["lead", "report"]}),
+    "an entries request of an include that is none": ("entries", "request", {"include": ["lead", "reports"]}),
     "an entries request of an include named twice": ("entries", "request", {"include": ["lead", "lead"]}),
     "an entries request of an include that is one word": ("entries", "request", {"include": "lead"}),
-    "an entries request of an include with fields": ("entries", "request", {"include": [{"name": "lead", "fields": ["x"]}]}),
-    "an entry request of an include that is none": ("entry", "request", {"entry": ID, "include": ["notes"]}),
+    "an entries request of an include with fields for a join that takes none": (
+        "entries", "request", {"include": [{"name": "from", "fields": ["x"]}]}),
+    "an entries request of an include object with a key it does not take": (
+        "entries", "request", {"include": [{"name": "lead", "limit": 1}]}),
+    "an entries request of an include object with no name": ("entries", "request", {"include": [{"fields": ["x"]}]}),
+    "an entries request of a note class a note has not": ("entries", "request", {"kind": "note", "class": "ecg"}),
+    "an entries request of a report class a lab result has not": (
+        "entries", "request", {"kind": "lab-result", "class": "pathology"}),
+    "an entries request of a class for a list of two kinds": (
+        "entries", "request", {"kind": ["report", "note"], "class": "other"}),
+    "an entry request of an include that is none": ("entry", "request", {"entry": ID, "include": ["reports"]}),
     "an entry request of an include named twice": ("entry", "request", {"entry": ID, "include": ["members", "members"]}),
     "an entries report row of a class that is a note's": ("entries", "answer", {"items": [{
         "ref": "report@e:25a4876c740b", "name": "x", "class": "questionnaire"}]}),
@@ -603,6 +616,22 @@ class TestReadSchemas:
             fields = arm["x-cascade-default-fields"]
             assert (len(fields), set(fields) == set(arm["properties"]) - {"ref"}, set(fields) <= set(defs["summary"]["properties"])) == (
                 len(set(fields)), True, True)
+
+        @pytest.mark.parametrize("kind, words", [("report", "reportClass"), ("note", "noteClass"),
+                                                 ("lab-result", "labResultClass")])
+        def test_takes_in_a_filter_the_words_of_the_class_of_its_row(self, kind, words):
+            """takes in a filter the words of the class of its row
+
+            The `class` of a request of a kind takes each word the `class` of that kind's row takes and no other,
+            because both name the one list, and the words of `class` are the union of the three lists.
+            """
+            defs = documents()["entries.schema.json"]["$defs"]
+            row = [part for part in defs[kind]["allOf"] if "properties" in part][0]["properties"]["class"]
+            every = sorted(defs["classWord"]["enum"])
+            asked = sorted(word for word in every if errors("entries", {"kind": kind, "class": word}) == [])
+            union = sorted(set(defs["reportClass"]["enum"]) | set(defs["noteClass"]["enum"])
+                           | set(defs["labResultClass"]["enum"]))
+            assert (row, asked, every) == ({"$ref": f"#/$defs/{words}"}, sorted(defs[words]["enum"]), union)
 
     class TestGivenTheReviewKinds:
         def test_has_the_kinds_the_query_binds_and_the_reference_clash_the_runtime_finds(self):

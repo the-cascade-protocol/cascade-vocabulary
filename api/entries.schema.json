@@ -68,7 +68,7 @@
             "kind": {
               "anyOf": [
                 { "const": "lab-result" },
-                { "type": "array", "const": ["lab-result"] }
+                { "type": "array", "items": { "const": "lab-result" } }
               ]
             }
           }
@@ -77,16 +77,18 @@
       "additionalProperties": false
     },
     "status": {
-      "description": "Only entries with this status, any case; `all` or left out for every entry. A list keeps the entries with any of its statuses, `null` standing for an entry that states none; `all` is no status in a list.",
+      "description": "Only entries with this status, any case; `all` or left out for every entry; `null` alone for the entries that state none. A list keeps the entries with any of its statuses, `null` standing for an entry that states none; `all` is no status in a list.",
       "anyOf": [
         { "type": "string" },
+        { "type": "null" },
         { "type": "array", "minItems": 1, "items": { "anyOf": [{ "type": "null" }, { "type": "string", "not": { "const": "all" } }] } }
       ]
     },
     "notStatus": {
-      "description": "Only entries with none of these statuses, any case: a status, or a list of them, `null` standing for an entry that states none (an entry that states none is kept unless `null` is named). `all` is no status here: name the statuses to leave out.",
+      "description": "Only entries with none of these statuses, any case: a status, `null` alone, or a list of them, `null` standing for an entry that states none (an entry that states none is kept unless `null` is named). `all` is no status here: name the statuses to leave out.",
       "anyOf": [
         { "type": "string", "not": { "const": "all" } },
+        { "type": "null" },
         { "type": "array", "minItems": 1, "items": { "anyOf": [{ "type": "null" }, { "type": "string", "not": { "const": "all" } }] } }
       ]
     },
@@ -111,13 +113,25 @@
       "type": "boolean"
     },
     "class": {
-      "description": "Only entries of this class, or of any in a list, for `kind: \"report\"` (`ecg`, `imaging`, `other` for neither) or `kind: \"lab-result\"` (`ecg` for a result an ECG report names, `questionnaire` for a screen's total, `other` for neither). Refused for any other kind, with no kind, and for a class its kind has not.",
+      "description": "Only entries of this class, or of any in a list, for `kind: \"report\"`, `kind: \"note\"` or `kind: \"lab-result\"`: the words that kind's rows take (`$defs/reportClass`, `$defs/noteClass`, `$defs/labResultClass`, each the list of the `class` of its row, so a filter and a row never differ). Refused for any other kind, with no kind, with a list of kinds, and for a word its kind has not. The words here are the union of the three lists.",
       "anyOf": [
         { "$ref": "#/$defs/classWord" },
         { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/classWord" } }
       ]
     },
-    "classWord": { "enum": ["ecg", "imaging", "questionnaire", "other"] },
+    "classWord": { "enum": ["ecg", "imaging", "pathology", "questionnaire", "text", "question", "other"] },
+    "reportClass": {
+      "description": "What a report is, by its code, never by its name: `ecg`, `imaging` or `pathology` by the codes of each, in that order of precedence, else `other`. A runtime list until the vocabulary holds the terms (#753).",
+      "enum": ["ecg", "imaging", "pathology", "other"]
+    },
+    "noteClass": {
+      "description": "What a note is, by its code, never by its name: `questionnaire` for a questionnaire's code, else `other`. A runtime list until the vocabulary holds the terms (#753).",
+      "enum": ["questionnaire", "other"]
+    },
+    "labResultClass": {
+      "description": "What a result is, by its own code and value, never by its name: `ecg` when its code is an ECG measurement's or it joins an ECG report; `questionnaire` for a questionnaire's code; `question` for the code of a question (49541-6); `text` for a value that is no number and runs over a line or 40 characters; `other` for the rest, in that order of precedence. A runtime list until the vocabulary holds the terms (#753).",
+      "enum": ["ecg", "questionnaire", "text", "question", "other"]
+    },
     "forMedication": {
       "description": "A filter only a medication has: the request's kind is `medication`, so no kind is refused.",
       "required": ["kind"],
@@ -134,19 +148,25 @@
       "properties": { "kind": { "anyOf": [{ "const": "allergy" }, { "type": "array", "items": { "const": "allergy" } }] } }
     },
     "forClass": {
-      "description": "`class` is of one kind, a report or a lab result, and of the words that kind has: `imaging` is a report's alone, `questionnaire` a lab result's.",
+      "description": "`class` is of one kind, a report, a note or a lab result, and of the words that kind has: `imaging` is a report's alone, `questionnaire` a note's or a lab result's. Each arm names the same list the row's `class` does.",
       "required": ["kind"],
       "oneOf": [
         {
           "properties": {
-            "kind": { "anyOf": [{ "const": "report" }, { "type": "array", "const": ["report"] }] },
-            "class": { "anyOf": [{ "enum": ["ecg", "imaging", "other"] }, { "type": "array", "items": { "enum": ["ecg", "imaging", "other"] } }] }
+            "kind": { "anyOf": [{ "const": "report" }, { "type": "array", "items": { "const": "report" } }] },
+            "class": { "anyOf": [{ "$ref": "#/$defs/reportClass" }, { "type": "array", "items": { "$ref": "#/$defs/reportClass" } }] }
           }
         },
         {
           "properties": {
-            "kind": { "anyOf": [{ "const": "lab-result" }, { "type": "array", "const": ["lab-result"] }] },
-            "class": { "anyOf": [{ "enum": ["ecg", "questionnaire", "other"] }, { "type": "array", "items": { "enum": ["ecg", "questionnaire", "other"] } }] }
+            "kind": { "anyOf": [{ "const": "note" }, { "type": "array", "items": { "const": "note" } }] },
+            "class": { "anyOf": [{ "$ref": "#/$defs/noteClass" }, { "type": "array", "items": { "$ref": "#/$defs/noteClass" } }] }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "anyOf": [{ "const": "lab-result" }, { "type": "array", "items": { "const": "lab-result" } }] },
+            "class": { "anyOf": [{ "$ref": "#/$defs/labResultClass" }, { "type": "array", "items": { "$ref": "#/$defs/labResultClass" } }] }
           }
         }
       ]
@@ -156,10 +176,27 @@
       "enum": ["name", "date", "unanswered"]
     },
     "include": {
-      "description": "The joins to read for each entry of the page, each once, each one batched query for the whole page, never one per row (cascade-runtime-js#1377): `lead` the lead record's statements; `members` each member with its own facts, where it is from and its dosages; `history` a medication's composed status and dates; `from` where the lead's current revision came from; `judgments` the standing judgments that name each member. Each is a key of the row, left out of a row it has no value for; a word that is none is refused.",
+      "description": "The joins to read for each entry of the page, each once, each one batched query for the whole page, never one per row (cascade-runtime-js#1377): `lead` the lead record's statements; `members` each member with its own facts, where it is from and its dosages; `history` a medication's composed status and dates; `from` where the lead's current revision came from; `judgments` the standing judgments that name each member (a list holds only those that stand, so each `stands` in it is true); `report` the newest report that names a result's records; `results` the entries of the results a report names; `notes` the notes that stand about the entry's records. Each is a word, or, for `lead`, `members`, `report`, `results` and `notes`, an object `{ name, fields }` whose `fields` are the short words or term names `fields` takes, as the runtime takes them. Each is a key of the row, left out of a row it has no value for; a word that is none, or `fields` on any other, is refused, and so is a join named twice when one of them has `fields`.",
       "type": "array",
       "uniqueItems": true,
-      "items": { "enum": ["lead", "members", "history", "from", "judgments"] }
+      "items": {
+        "anyOf": [
+          { "$ref": "#/$defs/includeWord" },
+          {
+            "type": "object",
+            "properties": {
+              "name": { "$ref": "#/$defs/includeWord" },
+              "fields": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" } }
+            },
+            "required": ["name"],
+            "dependentSchemas": { "fields": { "properties": { "name": { "enum": ["lead", "members", "report", "results", "notes"] } } } },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "includeWord": {
+      "enum": ["lead", "members", "history", "from", "judgments", "report", "results", "notes"]
     },
     "answer": {
       "type": "object",
@@ -198,7 +235,7 @@
         "items[].judgments[].judgments[].at", "items[].judgments[].judgments[].by", "items[].judgments[].judgments[].earlier", "items[].judgments[].judgments[].earlierRef", "items[].judgments[].judgments[].from", "items[].judgments[].judgments[].fromRef", "items[].judgments[].judgments[].id", "items[].judgments[].judgments[].members[]", "items[].judgments[].judgments[].ref", "items[].judgments[].judgments[].stands", "items[].judgments[].judgments[].verdict", "items[].judgments[].record", "items[].judgments[].ref",
         "items[].lead.record", "items[].lead.statements[].literal", "items[].lead.statements[].predicate", "items[].lead.statements[].value",
         "items[].members[].documentRefs[]", "items[].members[].documents[]", "items[].members[].dosages[].dose", "items[].members[].dosages[].doseComparator", "items[].members[].dosages[].doseUnit", "items[].members[].dosages[].doseUnitText", "items[].members[].dosages[].frequency", "items[].members[].dosages[].period", "items[].members[].dosages[].periodUnit", "items[].members[].fields[].field", "items[].members[].fields[].part", "items[].members[].fields[].value", "items[].members[].fields[].valueLabel", "items[].members[].from.activities[]", "items[].members[].from.arrived", "items[].members[].from.documents[].id", "items[].members[].from.documents[].label", "items[].members[].from.documents[].retrieved", "items[].members[].from.documents[].retrievedFrom", "items[].members[].from.from[]", "items[].members[].from.label", "items[].members[].from.sessions[].id", "items[].members[].from.sessions[].kind", "items[].members[].from.sessions[].label", "items[].members[].from.writers[].id", "items[].members[].from.writers[].name", "items[].members[].lead", "items[].members[].name", "items[].members[].record", "items[].members[].ref", "items[].members[].revision", "items[].members[].status", "items[].members[].version", "items[].members[].versionRef",
-        "items[].test"
+        "items[].test", "items[].report", "items[].results[]", "items[].notes[]"
       ]
     },
     "row": {
@@ -278,8 +315,24 @@
           "description": "An include (`from`): where the lead's current revision came from.",
           "$ref": "reads.schema.json#/$defs/recordFrom"
         },
+        "report": {
+          "description": "An include (`report`): the newest report that names the entry's records, as the runtime gives it; left out when none does.",
+          "type": "object"
+        },
+        "results": {
+          "description": "A report's result entries, each as its full name; with the include (`results`), each of them as the runtime gives it with its own fields. Left out when it links none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "anyOf": [{ "type": "string" }, { "type": "object" }] }
+        },
+        "notes": {
+          "description": "An include (`notes`): the notes that stand about the entry's records, in the order they were said, as the runtime gives each; left out when there are none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "object" }
+        },
         "judgments": {
-          "description": "An include (`judgments`): the judgments that name each member and stand, by member; a member none names has an empty list.",
+          "description": "An include (`judgments`): the judgments that name each member and stand, by member (only standing ones are listed, so each `stands` in it is true); a member none names has an empty list.",
           "type": "array",
           "items": { "$ref": "#/$defs/judged" }
         }
@@ -332,7 +385,7 @@
       "additionalProperties": false
     },
     "judged": {
-      "description": "One member of an entry, by its full name and its short reference where it has one, and the judgments that name it and stand: a Same, Different, Separate or Before (and a prior prescription's), each with its verdict, who made it, when and its id, which a retract names.",
+      "description": "One member of an entry, by its full name and its short reference where it has one, and the judgments that name it and stand (only standing judgments are listed, so each `stands` is true): a Same, Different, Separate or Before (and a prior prescription's), each with its verdict, who made it, when and its id, which a retract names.",
       "type": "object",
       "properties": {
         "record": { "$ref": "common.schema.json#/$defs/fullName" },
@@ -423,12 +476,9 @@
         { "$ref": "#/$defs/summary" },
         {
           "properties": {
-            "class": {
-              "description": "What the result is, by its own code and value, never by its name, when asked in `fields` (and the `class` of `counts` and a filter says the same): `ecg` when its code is an ECG measurement's or it joins an ECG report; `questionnaire` for a questionnaire's code; `question` for the code of a question (49541-6); `text` for a value that is no number and runs over a line or 40 characters; `other` for the rest, in that order of precedence. A runtime list until the vocabulary holds the terms (#753).",
-              "enum": ["ecg", "questionnaire", "text", "question", "other"]
-            },
+            "class": { "$ref": "#/$defs/labResultClass" },
             "test": {
-              "description": "Which test the result is of, when asked in `fields`, one key for every result that is one test: the result's LOINC code when it states one; else its first other code; else its name, trimmed, lower-cased, with each run of spaces made one and any trailing `.`, `:`, `;` or `,` taken off. Two different LOINC codes are two tests, never one by a guess of the names; a relation the vocabulary holds between codes can widen it later without a change to a reader. `entries` takes it as `test`.",
+              "description": "Which test the result is of, when asked in `fields`: one key for every result that is one test, a text, built by the first of these that holds. (1) The result's LOINC code, bare (`2093-3`), when the lead member's current version states one; if it states several, the smallest by string order. (2) Else `<system IRI>|<code>` (`http://example.org/local|CHOL`) of the smallest, by string order of those whole texts, of the other codes the lead's current version states. (3) Else `name:` and the name made plain: Unicode NFC, Unicode lower-cased, trimmed, each run of spaces made one, then every trailing space and punctuation character (Unicode category P) taken off, once, from the end. The forms do not collide: a bare code has no `|` or `:`, the second holds `|` after an IRI, the third starts `name:`. A result with none of the three (no code and no name left) has no `test`: the row leaves it out. Two different LOINC codes are two tests, never one by a guess of the names; a relation the vocabulary holds between codes can widen the key later without a change to a reader. `entries` takes it as `test` and matches it exactly, as a text.",
               "type": "string"
             }
           }
@@ -481,10 +531,7 @@
         { "$ref": "#/$defs/summary" },
         {
           "properties": {
-            "class": {
-              "description": "What the report is, by its code, never by its name, when asked in `fields`: `ecg`, `imaging` or `pathology` by the codes of each, in that order of precedence, else `other`. A runtime list until the vocabulary holds the terms (#753).",
-              "enum": ["ecg", "imaging", "pathology", "other"]
-            }
+            "class": { "$ref": "#/$defs/reportClass" }
           }
         }
       ],
@@ -502,10 +549,7 @@
         { "$ref": "#/$defs/summary" },
         {
           "properties": {
-            "class": {
-              "description": "What the note is, by its code, never by its name, when asked in `fields`: `questionnaire` for a questionnaire's code, else `other`. A runtime list until the vocabulary holds the terms (#753).",
-              "enum": ["questionnaire", "other"]
-            }
+            "class": { "$ref": "#/$defs/noteClass" }
           }
         }
       ],

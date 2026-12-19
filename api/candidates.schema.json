@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/candidates.schema.json",
   "title": "candidates",
-  "description": "pod.store.candidates(request): for each medication entry asked, the other medication entries offered as the same medicine, each with the reason it is offered. Never an entry already joined to it, and never one a person judged different from it. The request is $defs/request, the answer $defs/answer.",
+  "description": "pod.store.candidates(request): for each medication entry asked, the other medication entries offered as the same medicine, each with the reason it is offered. Never an entry already joined to it, and never one a person judged Separate or Different from it. The request is $defs/request, the answer $defs/answer.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -21,7 +21,7 @@
       "additionalProperties": false
     },
     "answer": {
-      "description": "The candidates, the nearest reason first, in one list for every entry asked; each says which entry it is offered for.",
+      "description": "The candidates, in one list for every entry asked, each saying which entry it is offered for: ordered by the order of the `reason` enum, then by name, then by reference. An entry offered for two of the entries asked is in the list twice, once for each. A candidate carries the default fields of a medication row only, as the request takes no `fields`: that is intended.",
       "type": "array",
       "items": { "$ref": "#/$defs/candidate" }
     },
