@@ -439,8 +439,9 @@ cascade:ConditionEnteredInError a skos:Concept ;
 
 cascade:ConditionStatusGroups a skos:ConceptScheme ;
     rdfs:label "condition status groups"@en ;
-    rdfs:comment "The groups a reader filters a condition's entries by, so it names no status code. A group takes the status it matches by skos:exactMatch, each it matches by skos:narrowMatch, and each status under one of those by skos:broader. An entry is in the group that takes its status as the entries read gives it: a verification status of refuted reads refuted, and otherwise the clinical status stands. An entry that states no status is in none. Its skos:notation is the word a read takes."@en ;
-    skos:hasTopConcept cascade:CurrentConditions , cascade:PastConditions , cascade:RefutedConditions .
+    rdfs:comment "The groups a reader filters a condition's entries by, so it names no status code. A group takes the status it matches by skos:exactMatch, each it matches by skos:narrowMatch, and each status under one of those by skos:broader. An entry is in the group that takes its status as the entries read gives it: a verification status of refuted reads refuted, and otherwise the clinical status stands. The one group whose cascade:takesTheRest is true matches no status and takes every entry no other group takes: one that states no status, and one whose status no group matches (HL7's unknown). So each entry is in exactly one group. Its skos:notation is the word a read takes."@en ;
+    skos:hasTopConcept cascade:CurrentConditions , cascade:PastConditions , cascade:RefutedConditions ,
+        cascade:UnstatedConditions .
 
 cascade:CurrentConditions a skos:Concept ;
     skos:inScheme cascade:ConditionStatusGroups ;
@@ -462,6 +463,18 @@ cascade:RefutedConditions a skos:Concept ;
     skos:notation "refuted" ;
     skos:definition "A condition the source says the person never had: refuted, or entered in error. An entered-in-error record is left out of every entry (cascade:EnteredInErrorAtSource), so of entries this group holds the refuted."@en ;
     skos:narrowMatch cascade:ConditionRefuted , cascade:ConditionEnteredInError .
+
+cascade:UnstatedConditions a skos:Concept ;
+    skos:inScheme cascade:ConditionStatusGroups ;
+    skos:prefLabel "unstated"@en ;
+    skos:notation "unstated" ;
+    skos:definition "A condition whose source says neither that the person has it now, nor had it, nor never had it: it states no clinical status, as a hospital's health concern often does, or one no other group takes, such as unknown, and it is not refuted."@en ;
+    cascade:takesTheRest true .
+
+cascade:takesTheRest a owl:AnnotationProperty ;
+    rdfs:label "takes the rest"@en ;
+    rdfs:comment "Of a concept of a scheme of groups, true when the group takes every item no other group of its scheme takes, one that states nothing to group by included, so a reader puts each item in some group without naming a code. At most one group of a scheme takes the rest, and it matches no code itself."@en ;
+    rdfs:range xsd:boolean .
 
 cascade:allergyType a owl:DatatypeProperty ;
     rdfs:label "allergy type"@en ;
