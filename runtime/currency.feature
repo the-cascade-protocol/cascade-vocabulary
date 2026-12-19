@@ -169,8 +169,8 @@ Feature: Currency
     version: its LOINC code, bare (`2093-3`), the smallest by string order if it states several; else
     `<system IRI>|<code>` of the smallest, by string order of those whole texts, of the other codes it states, the system IRI being the code system's own (SNOMED CT: `http://snomed.info/sct`); else
     `name:` and its name made plain: Unicode NFC, Unicode lower-cased, trimmed, each run of spaces made one, then every
-    trailing space and every trailing character of Unicode category Po (such as . , : ; ! ?) taken off, once, from the
-    end; a closing bracket or quote is no such character and stays. A result with none of
+    trailing space and every trailing one of these six characters, `.` `,` `:` `;` `!` `?`, taken off, once, from the
+    end; no other character is taken off (brackets, quotes, `%`, `#`, `*`, `/` and dashes stay). A result with none of
     these, no code and no name left, has no key and its row leaves `test` out. Two results of one key are one test,
     whoever sent them. Two different LOINC codes are two tests: never merged by a guess of their names. `entries` takes
     the key as `test` and matches it exactly, as a text. A relation the vocabulary holds between codes can widen the
@@ -183,6 +183,9 @@ Feature: Currency
       two local codes, http://example.org/local CHOL and http://example.org/local ALT:   http://example.org/local|ALT
       no code and the name "  Total  Cholesterol: ":                 name:total cholesterol
       no code and the name "Glucose (mg/dL).":                       name:glucose (mg/dl)
+      no code and the name 'Glucose "fasting".':                    name:glucose "fasting"
+      no code and the names "Neutrophils %" and "Neutrophils #":   name:neutrophils % and name:neutrophils #, two tests
+      no code and the name "HbA1c -":                               name:hba1c -
       a SNOMED CT code 166842003 and no LOINC code:                  http://snomed.info/sct|166842003
       no code and no name:                                          none, the row has no `test`
 
