@@ -4,15 +4,15 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 <> a mf:Manifest ;
-  rdfs:label "lab-headings" ;
+  rdfs:label "lab-result-headings" ;
   rdfs:comment "A version of a lab headings table, its rows putting total cholesterol (2093-3) and HDL cholesterol (2085-9) under Cholesterol and potassium (2823-3) under Salts and minerals. A version of a code names table holds a row of the same shape putting hemoglobin (718-7) under Blood count. Lab results for total cholesterol, potassium, hemoglobin, urine specific gravity (5811-5, which no row names) and a fasting glucose that states no test code." ;
   mf:entries (
-    <#lab-headings>
+    <#lab-result-headings>
   ) .
 
-<#lab-headings> a mf:QueryEvaluationTest ;
-  mf:name "lab-headings" ;
+<#lab-result-headings> a mf:QueryEvaluationTest ;
+  mf:name "lab-result-headings" ;
   rdfs:comment "Total cholesterol is under Cholesterol and potassium under Salts and minerals, each from the lab headings version. Hemoglobin has no heading: the row naming it is in a version that is not a lab headings version, and is never read. Specific gravity has no heading, since no row names its code, and the glucose that states no code has neither a code nor a heading; each is still a row, so a page shows it under Other. HDL cholesterol, which the person has no result for, is no row." ;
-  mf:action [ qt:query <../../../queries/tables/lab-headings.rq> ;
+  mf:action [ qt:query <../../../queries/tables/lab-result-headings.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <lab-headings.tsv> .
+  mf:result <lab-result-headings.tsv> .

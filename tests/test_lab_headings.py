@@ -102,8 +102,9 @@ class TestLabResultHeadings:
         def test_names_every_heading_as_a_top_concept(self):
             """names every heading as a top concept
 
-            The scheme's `skos:hasTopConcept` values are its headings, the concepts `skos:inScheme` it.
+            The scheme's `skos:hasTopConcept` values are its fourteen headings, the concepts `skos:inScheme` it.
             """
+            assert len(scheme_headings()) == 14
             assert set(terms().objects(CASCADE.LabResultHeadings, SKOS.hasTopConcept)) == scheme_headings()
 
 
