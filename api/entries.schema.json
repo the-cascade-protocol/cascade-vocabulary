@@ -32,7 +32,7 @@
           "type": "string"
         },
         "sort": {
-          "description": "By name when left out. A list sorts by each word in turn, the first deciding: `unanswered` puts the medications the person has not answered \"are you taking this?\" for before those they have, and `[\"unanswered\", \"date\"]` then puts the newest first within each. A cursor holds only for the sort it came from.",
+          "description": "By name when left out. A list sorts by each word in turn, the first deciding: `unanswered` sorts by whether the person has answered \"are you taking this?\" (1 when not, 0 when they have), so with `order: \"desc\"` the unanswered come first, and `[\"unanswered\", \"date\"]` with `order: \"desc\"` puts the newest first within each; one `order` applies to every word, so `asc` reverses both. A cursor holds only for the sort it came from and for the pod as it was when the page was read: after any change to the pod it is refused, and the reader starts again from the first page.",
           "anyOf": [
             { "$ref": "#/$defs/sortWord" },
             { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sortWord" } }
@@ -113,7 +113,7 @@
       "type": "boolean"
     },
     "class": {
-      "description": "Only entries of this class, or of any in a list, for `kind: \"report\"`, `kind: \"note\"` or `kind: \"lab-result\"`: the words that kind's rows take (`$defs/reportClass`, `$defs/noteClass`, `$defs/labResultClass`, each the list of the `class` of its row, so a filter and a row never differ). Refused for any other kind, with no kind, with a list of kinds, and for a word its kind has not. The words here are the union of the three lists.",
+      "description": "Only entries of this class, or of any in a list, for `kind: \"report\"`, `kind: \"note\"` or `kind: \"lab-result\"`: the words that kind's rows take (`$defs/reportClass`, `$defs/noteClass`, `$defs/labResultClass`, each the list of the `class` of its row, so a filter and a row never differ). Refused for any other kind, with no kind, with a list of more than one kind, and for a word its kind has not. The words here are the union of the three lists.",
       "anyOf": [
         { "$ref": "#/$defs/classWord" },
         { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/classWord" } }
@@ -129,7 +129,7 @@
       "enum": ["questionnaire", "other"]
     },
     "labResultClass": {
-      "description": "What a result is, by its own code and value, never by its name: `ecg` when its code is an ECG measurement's or it joins an ECG report; `questionnaire` for a questionnaire's code; `question` for the code of a question (49541-6); `text` for a value that is no number and runs over a line or 40 characters; `other` for the rest, in that order of precedence. A runtime list until the vocabulary holds the terms (#753).",
+      "description": "What a result is, by its own code and value, never by its name: `ecg` when its code is an ECG measurement's or it joins an ECG report; `questionnaire` for a questionnaire's code with a whole-number value; `question` for the code of a question (49541-6); `text` for a value that is no number and runs over a line or 40 characters; `other` for the rest, in that order of precedence. A runtime list until the vocabulary holds the terms (#753).",
       "enum": ["ecg", "questionnaire", "text", "question", "other"]
     },
     "forMedication": {
