@@ -15,7 +15,7 @@ from pods import FIXTURES
 
 READS = ("entries", "entry", "record", "counts", "review", "leftOut", "imports", "activity", "audit", "people",
          "subjects", "importRead", "messages", "conversations", "madeFromMessages", "aiInvolvement", "refOf", "refResolve",
-         "refFind", "refCheck")
+         "refFind", "refCheck", "candidates")
 SCALARS = {"string", "integer", "number", "boolean"}
 VECTORS = json.loads((ROOT / "tests" / "vectors" / "references" / "vectors.json").read_text(encoding="utf-8"))
 
@@ -40,6 +40,23 @@ SHOWN = {"id": ID, "ref": "medication@e:25a4876c740b", "kind": "medication", "na
          "members": [MEMBER, {**MEMBER, "revision": None, "version": None, "documents": [], "lead": False}],
          "takingAnswer": TAKING, "takingAnswers": [TAKING, {**TAKING, "answer": "taking"}],
          "fields": [FACT, {**FACT, "part": "dosage", "valueLabel": "Daily"}]}
+FROM = {"label": "Clinic export", "from": [OTHER], "arrived": "2025-03-04T10:00:00Z", "writers": [AGENT],
+        "documents": [{"id": DOCUMENT, "label": "Visit", "retrieved": "2025-03-01", "retrievedFrom": "https://clinic.example/"}],
+        "activities": ["Pull"], "sessions": [{"id": ID, "kind": "import", "label": None}]}
+LEAD = {"record": ID, "statements": [{"predicate": "cascade:displayName", "value": "Metformin", "literal": True},
+                                     {"predicate": "cascade:medicationCode", "value": "https://identifiers.org/rxnorm:6809",
+                                      "literal": False}]}
+HISTORY = {"lead": ID, "medication": "Metformin", "code": "6809", "status": "active", "lifecycle": "active",
+           "started": "2020-01-01", "written": "2020-01-02", "ended": "2024-01-01"}
+INCLUDED_MEMBER = {**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.org/cascade#onsetDate", "value": "2020-01-01"},
+                                        {"field": "https://ns.cascadeprotocol.org/cascade#dose", "value": "5", "part": "dosage",
+                                         "valueLabel": "Five"}],
+                   "from": FROM, "dosages": [{"dose": "5", "doseUnit": "mg", "frequency": "1", "period": "1", "periodUnit": "d"}]}
+JUDGED = [{"record": ID, "ref": "medication@r:25a4876c740b",
+           "judgments": [{**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Same", "members": ["medication@r:25a4876c740b"]},
+                         {**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Before", "earlier": ID}]},
+          {"record": OTHER, "judgments": []}]
+CANDIDATE = {"for": ID, "ref": "medication@e:25a4876c740b", "name": "Metformin", "status": "active", "reason": "same-code"}
 REVISION = {"id": ID, "version": OTHER, "written": "2025-03-04T10:00:00Z", "sourceChanged": None, "observedAsOf": None,
             "documents": [DOCUMENT], "acts": [OTHER], "follows": []}
 RECORD = {"id": ID, "kind": "medication", "sourceRecordId": None, "heads": [ID], "entry": None, "judgments": [JUDGMENT],
@@ -58,16 +75,42 @@ INVOLVEMENT = {"thing": ID, "kind": "message", "involvement": "https://ns.cascad
                "model": OTHER}
 UNANSWERED = {"kind": "profile-unanswered", "about": ID, "names": [], "answers": ANSWERS}
 VALID = {
-    "entries request": [{}, ASKED],
+    "entries request": [{}, ASKED,
+                        {"kind": ["report", "note"], "sort": ["unanswered", "date"], "order": "desc", "fields": ["class"]},
+                        {"kind": ["medication"]}, {"sort": "unanswered"}, {"sort": ["name"]},
+                        {"kind": "lab-result", "test": "4548-4"}, {"kind": ["lab-result"], "test": "hemoglobin"},
+                        {"include": ["lead", "members", "history", "from", "judgments"]}, {"include": ["from"]}],
     "entries answer": [{"items": []},
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "status": "active",
                                    "dose": ["a", "b"], "sources": 2, "takingAnswer": TAKING},
                                   {"name": None},
                                   {"ref": "variant@e:25a4876c740b", "name": "BRCA2", "codes": ["https://identifiers.org/clinvar:1"]},
                                   {"ref": "lab-result@e:25a4876c740b", "name": "HbA1c", "date": "2025-03", "flag": ["H", "HH"]}],
-                        "next": CURSOR}],
-    "entry request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID}],
-    "entry answer": [None, SHOWN],
+                        "next": CURSOR},
+                       {"items": [{"ref": "report@e:25a4876c740b", "name": "ECG", "class": "ecg"},
+                                  {"ref": "report@e:25a4876c740b", "name": "Scan", "class": "imaging"},
+                                  {"ref": "report@e:25a4876c740b", "name": "Biopsy", "class": "pathology"},
+                                  {"ref": "report@e:25a4876c740b", "name": "Other", "class": "other"},
+                                  {"ref": "note@e:25a4876c740b", "name": "PHQ-9", "class": "questionnaire"},
+                                  {"ref": "note@e:25a4876c740b", "name": "Visit", "class": "other"},
+                                  *[{"ref": "lab-result@e:25a4876c740b", "name": "x", "class": word, "test": "8601-7"}
+                                    for word in ("ecg", "questionnaire", "text", "question", "other")]]},
+                       {"items": [{"ref": "medication@e:25a4876c740b", "name": "Atarax", "ingredientName": "Hydroxyzine"},
+                                  {"ref": "medication@e:25a4876c740b", "name": "Lotrel",
+                                   "ingredientName": ["Amlodipine", "Benazepril"],
+                                   "takingAnswer": {**TAKING, "records": [ID, OTHER]}}]},
+                       {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "lead": LEAD, "history": HISTORY,
+                                   "from": FROM, "members": [INCLUDED_MEMBER, MEMBER], "judgments": JUDGED},
+                                  {"ref": "medication@e:25a4876c740b", "name": "Bare", "lead": {"record": ID, "statements": []},
+                                   "history": {"lead": ID}, "members": []}]}],
+    "entry request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID},
+                      {"entry": ID, "include": ["lead", "members", "history", "from", "judgments"]}, {"entry": ID, "include": []}],
+    "entry answer": [None, SHOWN,
+                     {**SHOWN, "ingredientName": "Hydroxyzine", "lead": LEAD, "history": HISTORY, "from": FROM,
+                      "members": [INCLUDED_MEMBER], "judgments": JUDGED},
+                     {**SHOWN, "ingredientName": ["Amlodipine", "Benazepril"],
+                      "takingAnswer": {**TAKING, "records": [ID, OTHER]},
+                      "takingAnswers": [{**TAKING, "records": [ID]}]}],
     "record request": [{"record": "medication@r:25a4876c740b", "history": True}],
     "record answer": [None, RECORD,
                       {**RECORD, "ref": "medication@r:25a4876c740b", "entryRef": "medication@e:25a4876c740b", "entry": ID,
@@ -76,6 +119,9 @@ VALID = {
                        "revisions": [{**REVISION, "ref": "revision:25a4876c740b"}]},
                       {**RECORD, "ref": "patient-profile:25a4876c740b", "kind": "patient-profile"},
                       {**RECORD, "ref": "person:7c2d9e415a8b", "kind": "related-person"}],
+    "candidates request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID}, {"entry": [ID, "medication@e:25a4876c740b"]}],
+    "candidates answer": [[], [CANDIDATE, {**CANDIDATE, "reason": "prior-prescription"},
+                               {**CANDIDATE, "reason": "same-product-code", "ingredientName": "Hydroxyzine"}]],
     "counts request": [{}],
     "counts answer": [[], [{"kind": "medication", "records": 3, "current": 2, "entries": 0}]],
     "review request": [{}],
@@ -158,6 +204,73 @@ BROKEN = {
     "an entries request sorted by a word that is none": ("entries", "request", {"sort": "size"}),
     "an entries request that asks for a field named in no short word": ("entries", "request", {"fields": ["Value"]}),
     "an entries request of a key it does not take": ("entries", "request", {"pod": "x"}),
+    "an entries request of a list with a kind that is none": ("entries", "request", {"kind": ["report", "organization"]}),
+    "an entries request of an empty list of kinds": ("entries", "request", {"kind": []}),
+    "an entries request of a kind named twice": ("entries", "request", {"kind": ["report", "report"]}),
+    "an entries request sorted by a list with a word that is none": ("entries", "request", {"sort": ["unanswered", "size"]}),
+    "an entries request sorted by an empty list": ("entries", "request", {"sort": []}),
+    "an entries request of a test and no kind": ("entries", "request", {"test": "4548-4"}),
+    "an entries request of a test for a kind that is not a lab result": ("entries", "request", {"kind": "medication", "test": "x"}),
+    "an entries request of a test for a list of kinds": ("entries", "request", {"kind": ["lab-result", "report"], "test": "x"}),
+    "an entries request of a test that is no text": ("entries", "request", {"kind": "lab-result", "test": 4548}),
+    "an entries request of an include that is none": ("entries", "request", {"include": ["lead", "report"]}),
+    "an entries request of an include named twice": ("entries", "request", {"include": ["lead", "lead"]}),
+    "an entries request of an include that is one word": ("entries", "request", {"include": "lead"}),
+    "an entries request of an include with fields": ("entries", "request", {"include": [{"name": "lead", "fields": ["x"]}]}),
+    "an entry request of an include that is none": ("entry", "request", {"entry": ID, "include": ["notes"]}),
+    "an entry request of an include named twice": ("entry", "request", {"entry": ID, "include": ["members", "members"]}),
+    "an entries report row of a class that is a note's": ("entries", "answer", {"items": [{
+        "ref": "report@e:25a4876c740b", "name": "x", "class": "questionnaire"}]}),
+    "an entries note row of a class that is a report's": ("entries", "answer", {"items": [{
+        "ref": "note@e:25a4876c740b", "name": "x", "class": "ecg"}]}),
+    "an entries lab result row of a class that is none": ("entries", "answer", {"items": [{
+        "ref": "lab-result@e:25a4876c740b", "name": "x", "class": "imaging"}]}),
+    "an entries lab result row of a test that is no text": ("entries", "answer", {"items": [{
+        "ref": "lab-result@e:25a4876c740b", "name": "x", "test": 7}]}),
+    "an entries medication row of ingredients that are one in a list": ("entries", "answer", {"items": [{
+        "ref": "medication@e:25a4876c740b", "name": "x", "ingredientName": ["Hydroxyzine"]}]}),
+    "an entries medication row whose ingredient is null": ("entries", "answer", {"items": [{
+        "ref": "medication@e:25a4876c740b", "name": "x", "ingredientName": None}]}),
+    "an entries row whose taking answer names a record that is a short reference": ("entries", "answer", {"items": [{
+        "name": "x", "takingAnswer": {**TAKING, "records": ["medication@r:25a4876c740b"]}}]}),
+    "an entries row whose taking answer names its records in one name": ("entries", "answer", {"items": [{
+        "name": "x", "takingAnswer": {**TAKING, "records": ID}}]}),
+    "an entries row whose taking answer names no records": ("entries", "answer", {"items": [{
+        "name": "x", "takingAnswer": {**TAKING, "records": []}}]}),
+    "an entries row whose lead has no statements": ("entries", "answer", {"items": [{"name": "x", "lead": {"record": ID}}]}),
+    "an entries row whose lead statement has no literal": ("entries", "answer", {"items": [{
+        "name": "x", "lead": {"record": ID, "statements": [{"predicate": "p", "value": "v"}]}}]}),
+    "an entries row whose history names no lead": ("entries", "answer", {"items": [{"name": "x", "history": {"status": "active"}}]}),
+    "an entries row whose history names its entry": ("entries", "answer", {"items": [{
+        "name": "x", "history": {**HISTORY, "entry": ID}}]}),
+    "an entries row whose from has no writers": ("entries", "answer", {"items": [{
+        "name": "x", "from": {k: v for k, v in FROM.items() if k != "writers"}}]}),
+    "an entries row whose from session is of a kind that is none": ("entries", "answer", {"items": [{
+        "name": "x", "from": {**FROM, "sessions": [{"id": ID, "kind": "sync", "label": None}]}}]}),
+    "an entries row whose included member has a fact with no value": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.org/cascade#onsetDate"}]}]}]}),
+    "an entries row whose included member has a fact naming its record": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "fields": [{**FACT, "part": "dosage"}]}]}]}),
+    "an entries row whose included member has no lead": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}]}),
+    "an entries row whose judgments of a record are no list": ("entries", "answer", {"items": [{
+        "name": "x", "judgments": [{"record": ID, "judgments": JUDGMENT}]}]}),
+    "an entries row whose judgments of no record": ("entries", "answer", {"items": [{
+        "name": "x", "judgments": [{"judgments": []}]}]}),
+    "an entries row whose judgment does not say who made it": ("entries", "answer", {"items": [{
+        "name": "x", "judgments": [{"record": ID, "judgments": [{k: v for k, v in JUDGMENT.items() if k != "by"}]}]}]}),
+    "an entry whose history names no lead": ("entry", "answer", {**SHOWN, "history": {}}),
+    "an entry whose ingredients are null": ("entry", "answer", {**SHOWN, "ingredientName": None}),
+    "an entry whose taking answers name a record that is no name": ("entry", "answer", {
+        **SHOWN, "takingAnswers": [{**TAKING, "records": [""]}]}),
+    "a candidates request that names nothing": ("candidates", "request", {"entry": []}),
+    "a candidates request of no entry": ("candidates", "request", {}),
+    "a candidates request of a key it does not take": ("candidates", "request", {"entry": ID, "limit": 5}),
+    "a candidate with no reason": ("candidates", "answer", [{k: v for k, v in CANDIDATE.items() if k != "reason"}]),
+    "a candidate of a reason that is none": ("candidates", "answer", [{**CANDIDATE, "reason": "similar-name"}]),
+    "a candidate that is not for an entry": ("candidates", "answer", [{k: v for k, v in CANDIDATE.items() if k != "for"}]),
+    "a candidate with no name": ("candidates", "answer", [{k: v for k, v in CANDIDATE.items() if k != "name"}]),
+    "a candidates answer that is a page": ("candidates", "answer", {"items": [CANDIDATE]}),
     "an entries row with no name": ("entries", "answer", {"items": [{"ref": "medication@e:25a4876c740b"}]}),
     "an entries row named by a record's reference": ("entries", "answer", {"items": [{"ref": "medication@r:25a4876c740b",
                                                                                     "name": "x"}]}),
@@ -233,7 +346,7 @@ BROKEN = {
     "a check that says nothing of what is invalid": ("refCheck", "answer", {}),
 }
 # What these do not have: a query of queries/reads/ whose columns could be compared with their rows.
-BY_NO_QUERY = {"imports", "people", "refOf", "refResolve", "refFind", "refCheck"}
+BY_NO_QUERY = {"imports", "people", "refOf", "refResolve", "refFind", "refCheck", "candidates"}
 
 
 def schema_of(call, part):
