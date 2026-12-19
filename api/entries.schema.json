@@ -137,7 +137,7 @@
     },
     "flagMeaning": {
       "description": "What a result's flag means, a concept of cascade:ResultFlagMeanings by its skos:notation: the group of HL7's normality hierarchy its interpretation code falls under, as that scheme says.",
-      "enum": ["normal", "abnormal", "low", "high", "critical-low", "critical-high"]
+      "enum": ["normal", "abnormal", "low", "high", "critical-abnormal", "critical-low", "critical-high"]
     },
     "classWord": { "enum": ["ecg", "imaging", "pathology", "pathology-section", "questionnaire", "text", "question", "other"] },
     "reportClass": {
@@ -323,7 +323,7 @@
           ]
         },
         "flagMeaning": {
-          "description": "What a result's flags mean, a field to ask for (`fields: [\"flagMeaning\"]`), beside `flag`, which stays the codes as the source gave them: for each flag, the group of HL7's normality hierarchy its code falls under (cascade:ResultFlagMeanings, read from the vocabulary's terms); of a result's flags, a meaning under another is kept and the other dropped (H with HH is `critical-high`). One word, or a list in order of the words when more than one is left. Left out when no flag falls under a group (POS, an off-scale <) or the result has no flag.",
+          "description": "What a result's flags mean, a field to ask for (`fields: [\"flagMeaning\"]`), beside `flag`, which stays the codes as the source gave them: for each flag, the group of HL7's normality hierarchy its code falls under (cascade:ResultFlagMeanings, read from the vocabulary's terms); of a result's flags, a meaning under another is kept and the other dropped (H with HH is `critical-high`). One word, or a list of the words, sorted, when more than one is left. Left out when no flag falls under a group (POS, an off-scale <) or the result has no flag.",
           "anyOf": [
             { "$ref": "#/$defs/flagMeaning" },
             { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/flagMeaning" } }

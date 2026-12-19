@@ -2532,7 +2532,7 @@ cascade:ObservationInterpretation a cascade:CodeSystem , skos:ConceptScheme ;
 
 cascade:ResultFlagMeanings a skos:ConceptScheme ;
     rdfs:label "result flag meanings"@en ;
-    rdfs:comment "What a lab result's flags mean, the groups of HL7's normality hierarchy a reader shows: each matches one code of cascade:ObservationInterpretation by skos:exactMatch, and a flag means the group of the nearest code, at or above it by skos:broader, that a group matches; a flag with no such code, as POS or an off-scale <, means none. Of a result's flags, a meaning whose code is under another's code is kept and the other dropped, so H with HH means critical-high and H with A high; meanings that are not one under the other, as high and low, are all kept. Its skos:notation is the word a read gives, HL7's display in lower case, a space a hyphen."@en ;
+    rdfs:comment "What a lab result's flags mean, the groups of HL7's normality hierarchy a reader shows: each matches one code of cascade:ObservationInterpretation by skos:exactMatch, and a flag means the group of the nearest code, at or above it by skos:broader, that a group matches; a flag with no such code, as POS or an off-scale <, means none. Of a result's flags, a meaning whose code is under another's code is kept and the other dropped, so H with HH means critical-high and H with A high, and AA alone critical-abnormal; meanings that are not one under the other, as high and low, are all kept. Its skos:notation is the word a read gives, HL7's display in lower case, a space a hyphen."@en ;
     skos:hasTopConcept cascade:ResultFlagNormal , cascade:ResultFlagAbnormal .
 
 cascade:ResultFlagNormal a skos:Concept ;
@@ -2561,18 +2561,25 @@ cascade:ResultFlagHigh a skos:Concept ;
     skos:broader cascade:ResultFlagAbnormal ;
     skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/H> .
 
+cascade:ResultFlagCriticalAbnormal a skos:Concept ;
+    skos:inScheme cascade:ResultFlagMeanings ;
+    skos:prefLabel "critical abnormal"@en ;
+    skos:notation "critical-abnormal" ;
+    skos:broader cascade:ResultFlagAbnormal ;
+    skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/AA> .
+
 cascade:ResultFlagCriticalLow a skos:Concept ;
     skos:inScheme cascade:ResultFlagMeanings ;
     skos:prefLabel "critical low"@en ;
     skos:notation "critical-low" ;
-    skos:broader cascade:ResultFlagLow ;
+    skos:broader cascade:ResultFlagLow , cascade:ResultFlagCriticalAbnormal ;
     skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/LL> .
 
 cascade:ResultFlagCriticalHigh a skos:Concept ;
     skos:inScheme cascade:ResultFlagMeanings ;
     skos:prefLabel "critical high"@en ;
     skos:notation "critical-high" ;
-    skos:broader cascade:ResultFlagHigh ;
+    skos:broader cascade:ResultFlagHigh , cascade:ResultFlagCriticalAbnormal ;
     skos:exactMatch <https://ns.cascadeprotocol.org/codes/observationinterpretation/HH> .
 
 cascade:ClinVarClassifications a skos:ConceptScheme ;
