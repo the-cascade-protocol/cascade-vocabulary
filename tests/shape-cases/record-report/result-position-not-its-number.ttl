@@ -1,0 +1,19 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+
+<urn:uuid:7d3f9a21-4b6c-4e8d-a1f0-6c2b3d4e5f65> a cascade:DiagnosticReport .
+
+<ni:///sha-256;report-result-position-not-its-number> prov:specializationOf <urn:uuid:7d3f9a21-4b6c-4e8d-a1f0-6c2b3d4e5f65> ;
+    cascade:patient :patient ;
+    cascade:reportName "Surgical pathology" ;
+    cascade:workflowStatus "final" ;
+    obo:RO_0002351 <urn:uuid:3e8a1f52-6c0d-4b7e-9a21-0f4d5c6b7a81> , <urn:uuid:9b2c7d14-1e5f-4a3b-8c6d-2e7f8a9b0c12> ;
+    cascade:reportResult <ni:///sha-256;report-result-position-not-its-number#result-1> ,
+        <ni:///sha-256;report-result-position-not-its-number#result-2> .
+<ni:///sha-256;report-result-position-not-its-number#result-1> cascade:positionInReport 1 ;
+    rdf:value <urn:uuid:3e8a1f52-6c0d-4b7e-9a21-0f4d5c6b7a81> .
+<ni:///sha-256;report-result-position-not-its-number#result-2> cascade:positionInReport 1 ;
+    rdf:value <urn:uuid:9b2c7d14-1e5f-4a3b-8c6d-2e7f8a9b0c12> .
