@@ -88,6 +88,7 @@ VALID = {
                         {"kind": "allergy", "noneKnown": False}, {"kind": "lab-result", "class": "questionnaire"},
                         {"kind": "report", "class": "pathology"}, {"kind": ["note"], "class": ["questionnaire", "other"]},
                         {"kind": "lab-result", "class": ["text", "question"]},
+                        {"kind": "note", "class": ["ecg", "imaging"]}, {"kind": "lab-result", "class": "pathology-section"},
                         {"include": ["report", "results", "notes", {"name": "lead", "fields": ["value"]},
                                      {"name": "results"}, {"name": "members", "fields": []}]}],
     "entries answer": [{"items": []},
@@ -103,8 +104,9 @@ VALID = {
                                   {"ref": "report@e:25a4876c740b", "name": "Other", "class": "other"},
                                   {"ref": "note@e:25a4876c740b", "name": "PHQ-9", "class": "questionnaire"},
                                   {"ref": "note@e:25a4876c740b", "name": "Visit", "class": "other"},
+                                  {"ref": "note@e:25a4876c740b", "name": "Diagnostic imaging", "class": "imaging"},
                                   *[{"ref": "lab-result@e:25a4876c740b", "name": "x", "class": word, "test": "8601-7"}
-                                    for word in ("ecg", "questionnaire", "text", "question", "other")]]},
+                                    for word in ("ecg", "pathology-section", "questionnaire", "text", "question", "other")]]},
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Atarax", "ingredientName": "hydroxyzine"},
                                   {"ref": "medication@e:25a4876c740b", "name": "Lotrel",
                                    "ingredientName": ["amlodipine", "benazepril"],
@@ -243,7 +245,7 @@ BROKEN = {
     "an entries request of an include object with a key it does not take": (
         "entries", "request", {"include": [{"name": "lead", "limit": 1}]}),
     "an entries request of an include object with no name": ("entries", "request", {"include": [{"fields": ["x"]}]}),
-    "an entries request of a note class a note has not": ("entries", "request", {"kind": "note", "class": "ecg"}),
+    "an entries request of a note class a note has not": ("entries", "request", {"kind": "note", "class": "pathology"}),
     "an entries request of a report class a lab result has not": (
         "entries", "request", {"kind": "lab-result", "class": "pathology"}),
     "an entries request of a class for a list of two kinds": (
@@ -253,9 +255,11 @@ BROKEN = {
     "an entries report row of a class that is a note's": ("entries", "answer", {"items": [{
         "ref": "report@e:25a4876c740b", "name": "x", "class": "questionnaire"}]}),
     "an entries note row of a class that is a report's": ("entries", "answer", {"items": [{
-        "ref": "note@e:25a4876c740b", "name": "x", "class": "ecg"}]}),
+        "ref": "note@e:25a4876c740b", "name": "x", "class": "pathology"}]}),
     "an entries lab result row of a class that is none": ("entries", "answer", {"items": [{
         "ref": "lab-result@e:25a4876c740b", "name": "x", "class": "imaging"}]}),
+    "an entries report row of a class that is a lab result's": ("entries", "answer", {"items": [{
+        "ref": "report@e:25a4876c740b", "name": "x", "class": "pathology-section"}]}),
     "an entries lab result row of a test that is no text": ("entries", "answer", {"items": [{
         "ref": "lab-result@e:25a4876c740b", "name": "x", "test": 7}]}),
     "an entries medication row of ingredients that are one in a list": ("entries", "answer", {"items": [{
