@@ -133,21 +133,25 @@
       "enum": ["ecg", "questionnaire", "text", "question", "other"]
     },
     "forMedication": {
+      "type": "object",
       "description": "A filter only a medication has: the request's kind is `medication`, so no kind is refused.",
       "required": ["kind"],
       "properties": { "kind": { "anyOf": [{ "const": "medication" }, { "type": "array", "items": { "const": "medication" } }] } }
     },
     "forNoteOrReport": {
+      "type": "object",
       "description": "A filter only a note or a report has: the request's kind is one of them.",
       "required": ["kind"],
       "properties": { "kind": { "anyOf": [{ "enum": ["note", "report"] }, { "type": "array", "items": { "enum": ["note", "report"] } }] } }
     },
     "forAllergy": {
+      "type": "object",
       "description": "A filter only an allergy has: the request's kind is `allergy`.",
       "required": ["kind"],
       "properties": { "kind": { "anyOf": [{ "const": "allergy" }, { "type": "array", "items": { "const": "allergy" } }] } }
     },
     "forClass": {
+      "type": "object",
       "description": "`class` is of one kind, a report, a note or a lab result, and of the words that kind has: `imaging` is a report's alone, `questionnaire` a note's or a lab result's. Each arm names the same list the row's `class` does.",
       "required": ["kind"],
       "oneOf": [
