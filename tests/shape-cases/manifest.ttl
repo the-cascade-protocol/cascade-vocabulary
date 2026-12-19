@@ -502,6 +502,11 @@
   mf:action [ sht:dataGraph <record-medication/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#record-medication/fill-quantity-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/fill-quantity-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestQuantity ] ] .
+
 <#record-medication/given-for-a-condition> a sht:Validate ;
   mf:action [ sht:dataGraph <record-medication/given-for-a-condition.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
