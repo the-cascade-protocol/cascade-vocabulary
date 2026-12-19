@@ -54,9 +54,61 @@
           "description": "When it was said, as the judgment states it.",
           "type": "string"
         },
-        "judgment": { "$ref": "common.schema.json#/$defs/judgmentReference" }
+        "judgment": { "$ref": "common.schema.json#/$defs/judgmentReference" },
+        "records": {
+          "description": "The records the judgment names, each by its full name, so an app learns which records an answer covers without asking for each member; left out when the runtime does not say.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "common.schema.json#/$defs/fullName" }
+        }
       },
       "required": ["answer", "saidBy", "at", "judgment"],
+      "additionalProperties": false
+    },
+    "recordFrom": {
+      "description": "Where a record's current revision came from: who wrote it, the documents, and the imports and entry sessions that generated it.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "from": { "description": "The names of what it came from.", "type": "array", "items": { "type": "string" } },
+        "arrived": { "description": "When the runtime wrote the revision; left out when the pod holds none.", "type": "string" },
+        "writers": {
+          "description": "Who wrote it, each once: the documents' authors first, then the authors of its entry sessions.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/agent" }
+        },
+        "documents": {
+          "description": "The documents it came from, each once, by its content (`id`); a label, the day it was retrieved and where from only when its import wrote them.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/fullName" },
+              "label": { "type": "string" },
+              "retrieved": { "type": "string" },
+              "retrievedFrom": { "type": "string" }
+            },
+            "required": ["id"],
+            "additionalProperties": false
+          }
+        },
+        "activities": { "description": "The labels of the imports and entry sessions that generated it.", "type": "array", "items": { "type": "string" } },
+        "sessions": {
+          "description": "The imports and entry sessions that generated it, each by its id and kind, as `imports` gives them.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/fullName" },
+              "kind": { "enum": ["import", "entry"] },
+              "label": { "$ref": "#/$defs/textOrNull" }
+            },
+            "required": ["id", "kind", "label"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["from", "writers", "documents", "activities", "sessions"],
       "additionalProperties": false
     },
     "judgment": {

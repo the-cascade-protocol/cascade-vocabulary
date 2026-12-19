@@ -13,8 +13,11 @@
       "type": "object",
       "properties": {
         "kind": {
-          "$ref": "#/$defs/kind",
-          "description": "Only entries of this kind; every clinical kind when left out."
+          "description": "Only entries of this kind, or of any kind of a list (each once); every clinical kind when left out. A list pages as one list: one order, one cursor.",
+          "anyOf": [
+            { "$ref": "#/$defs/kind" },
+            { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/kind" } }
+          ]
         },
         "status": {
           "description": "Only entries with this status, any case; `all` or left out for every entry.",
@@ -25,9 +28,18 @@
           "type": "string"
         },
         "sort": {
-          "description": "By name when left out.",
-          "enum": ["name", "date"]
+          "description": "By name when left out. A list sorts by each word in turn, the first deciding: `unanswered` puts the medications the person has not answered \"are you taking this?\" for before those they have, and `[\"unanswered\", \"date\"]` then puts the newest first within each. A cursor holds only for the sort it came from.",
+          "anyOf": [
+            { "$ref": "#/$defs/sortWord" },
+            { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sortWord" } }
+          ]
         },
+        "test": {
+          "description": "Only the lab results of this test, for `kind: \"lab-result\"` (alone, or a list of that one kind): the `test` key of their rows, the rule for which is the `test` of `$defs/lab-result`. Taken with no kind, or any other, it is refused.",
+          "type": "string",
+          "minLength": 1
+        },
+        "include": { "$ref": "#/$defs/include" },
         "order": {
           "description": "Ascending when left out.",
           "enum": ["asc", "desc"]
@@ -40,7 +52,30 @@
           "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" }
         }
       },
+      "dependentSchemas": {
+        "test": {
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "anyOf": [
+                { "const": "lab-result" },
+                { "type": "array", "const": ["lab-result"] }
+              ]
+            }
+          }
+        }
+      },
       "additionalProperties": false
+    },
+    "sortWord": {
+      "description": "A way to order entries.",
+      "enum": ["name", "date", "unanswered"]
+    },
+    "include": {
+      "description": "The joins to read for each entry of the page, each once, each one batched query for the whole page, never one per row (cascade-runtime-js#1377): `lead` the lead record's statements; `members` each member with its own facts, where it is from and its dosages; `history` a medication's composed status and dates; `from` where the lead's current revision came from; `judgments` the standing judgments that name each member. Each is a key of the row, left out of a row it has no value for; a word that is none is refused.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["lead", "members", "history", "from", "judgments"] }
     },
     "answer": {
       "type": "object",
@@ -70,7 +105,17 @@
           }
         }
       ],
-      "x-cascade-runtime-adds": ["items[].takingAnswer.saidBy", "items[].takingAnswer.judgment", "items[].ref", "items[].kind", "items[].abatement", "items[].sources", "items[].codes[]", "items[].value", "items[].unit", "items[].flag", "items[].supplement", "next"]
+      "x-cascade-runtime-adds": [
+        "items[].takingAnswer.saidBy", "items[].takingAnswer.judgment", "items[].takingAnswer.records[]", "items[].ref", "items[].kind", "items[].abatement", "items[].sources", "items[].codes[]", "items[].value", "items[].unit", "items[].flag", "items[].supplement", "next",
+        "items[].class",
+        "items[].from.activities[]", "items[].from.arrived", "items[].from.documents[].id", "items[].from.documents[].label", "items[].from.documents[].retrieved", "items[].from.documents[].retrievedFrom", "items[].from.from[]", "items[].from.label", "items[].from.sessions[].id", "items[].from.sessions[].kind", "items[].from.sessions[].label", "items[].from.writers[].id", "items[].from.writers[].name",
+        "items[].history.code", "items[].history.ended", "items[].history.lead", "items[].history.lifecycle", "items[].history.medication", "items[].history.started", "items[].history.status", "items[].history.written",
+        "items[].ingredientName",
+        "items[].judgments[].judgments[].at", "items[].judgments[].judgments[].by", "items[].judgments[].judgments[].earlier", "items[].judgments[].judgments[].earlierRef", "items[].judgments[].judgments[].from", "items[].judgments[].judgments[].fromRef", "items[].judgments[].judgments[].id", "items[].judgments[].judgments[].members[]", "items[].judgments[].judgments[].ref", "items[].judgments[].judgments[].stands", "items[].judgments[].judgments[].verdict", "items[].judgments[].record", "items[].judgments[].ref",
+        "items[].lead.record", "items[].lead.statements[].literal", "items[].lead.statements[].predicate", "items[].lead.statements[].value",
+        "items[].members[].documentRefs[]", "items[].members[].documents[]", "items[].members[].dosages[].dose", "items[].members[].dosages[].doseComparator", "items[].members[].dosages[].doseUnit", "items[].members[].dosages[].doseUnitText", "items[].members[].dosages[].frequency", "items[].members[].dosages[].period", "items[].members[].dosages[].periodUnit", "items[].members[].fields[].field", "items[].members[].fields[].part", "items[].members[].fields[].value", "items[].members[].fields[].valueLabel", "items[].members[].from.activities[]", "items[].members[].from.arrived", "items[].members[].from.documents[].id", "items[].members[].from.documents[].label", "items[].members[].from.documents[].retrieved", "items[].members[].from.documents[].retrievedFrom", "items[].members[].from.from[]", "items[].members[].from.label", "items[].members[].from.sessions[].id", "items[].members[].from.sessions[].kind", "items[].members[].from.sessions[].label", "items[].members[].from.writers[].id", "items[].members[].from.writers[].name", "items[].members[].lead", "items[].members[].name", "items[].members[].record", "items[].members[].ref", "items[].members[].revision", "items[].members[].status", "items[].members[].version", "items[].members[].versionRef",
+        "items[].test"
+      ]
     },
     "row": {
       "description": "One entry. Its kind's default fields (x-cascade-default-fields of the arm of its kind) are there when the entry has a value for them, then each field the request asked for under the word it was asked by. An entry whose reference two entries share has no `ref`. A kind's fields are optional, so an arm is not a check that an entry holds them: the arm's `ref` pattern is all that tells the arms apart.",
@@ -131,6 +176,28 @@
             { "type": "string" },
             { "type": "array", "minItems": 2, "items": { "type": "string" } }
           ]
+        },
+        "lead": {
+          "description": "An include (`lead`): the lead record and the statements of its current version.",
+          "$ref": "#/$defs/lead"
+        },
+        "members": {
+          "description": "An include (`members`): each member, its lead first, as `entry` gives it with its facts, where it is from and its dosages.",
+          "type": "array",
+          "items": { "$ref": "entry.schema.json#/$defs/member" }
+        },
+        "history": {
+          "description": "An include (`history`): what a medication's lifecycle composes, as the entry's own row would, without its entry.",
+          "$ref": "#/$defs/history"
+        },
+        "from": {
+          "description": "An include (`from`): where the lead's current revision came from.",
+          "$ref": "reads.schema.json#/$defs/recordFrom"
+        },
+        "judgments": {
+          "description": "An include (`judgments`): the judgments that name each member and stand, by member; a member none names has an empty list.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/judged" }
         }
       },
       "required": ["name"],
@@ -141,6 +208,62 @@
           { "type": "array", "minItems": 2, "items": { "type": "string" } }
         ]
       }
+    },
+    "lead": {
+      "description": "An entry's lead record and the statements of its version: each a property (as `cascade:resultQuantity`), its value and whether the value is a literal or a thing's name.",
+      "type": "object",
+      "properties": {
+        "record": { "$ref": "common.schema.json#/$defs/fullName" },
+        "statements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "predicate": { "type": "string" },
+              "value": { "type": "string" },
+              "literal": { "type": "boolean" }
+            },
+            "required": ["predicate", "value", "literal"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["record", "statements"],
+      "additionalProperties": false
+    },
+    "history": {
+      "description": "A medication's composed status and dates, by its lead: the medication's name and code, the status word its entry shows, its lifecycle class, when it started, was written and ended, each left out when none is stated.",
+      "type": "object",
+      "properties": {
+        "lead": { "$ref": "common.schema.json#/$defs/fullName" },
+        "medication": { "type": "string" },
+        "code": { "type": "string" },
+        "status": { "type": "string" },
+        "lifecycle": { "type": "string" },
+        "started": { "type": "string" },
+        "written": { "type": "string" },
+        "ended": { "type": "string" }
+      },
+      "required": ["lead"],
+      "additionalProperties": false
+    },
+    "judged": {
+      "description": "One member of an entry, by its full name and its short reference where it has one, and the judgments that name it and stand: a Same, Different, Separate or Before (and a prior prescription's), each with its verdict, who made it, when and its id, which a retract names.",
+      "type": "object",
+      "properties": {
+        "record": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": { "$ref": "common.schema.json#/$defs/recordReference" },
+        "judgments": { "type": "array", "items": { "$ref": "reads.schema.json#/$defs/judgment" } }
+      },
+      "required": ["record", "judgments"],
+      "additionalProperties": false
+    },
+    "ingredientName": {
+      "description": "A medication's RxNorm ingredient, or its ingredients when the product holds more than one, by name: a salt form gives its base (\"Hydroxyzine\" for hydroxyzine pamoate). Left out when the product has no RxNorm code or the tables do not know it; the brand stays in the name.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "array", "minItems": 2, "items": { "type": "string" } }
+      ]
     },
     "allergy": {
       "description": "An allergy or intolerance's row.",
@@ -192,7 +315,14 @@
       "type": "object",
       "x-cascade-class": "cascade:PrescribedOrReportedMedication",
       "x-cascade-default-fields": ["status", "takingAnswer", "supplement"],
-      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "allOf": [
+        { "$ref": "#/$defs/summary" },
+        {
+          "properties": {
+            "ingredientName": { "$ref": "#/$defs/ingredientName" }
+          }
+        }
+      ],
       "properties": {
         "ref": { "type": "string", "pattern": "^medication@e:[0-9a-f]{12}$" },
         "status": { "type": "string" },
@@ -205,7 +335,21 @@
       "type": "object",
       "x-cascade-class": "cascade:LaboratoryTestResult",
       "x-cascade-default-fields": ["date"],
-      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "allOf": [
+        { "$ref": "#/$defs/summary" },
+        {
+          "properties": {
+            "class": {
+              "description": "What the result is, by its own code and value, never by its name, when asked in `fields` (and the `class` of `counts` and a filter says the same): `ecg` when its code is an ECG measurement's or it joins an ECG report; `questionnaire` for a questionnaire's code; `question` for the code of a question (49541-6); `text` for a value that is no number and runs over a line or 40 characters; `other` for the rest, in that order of precedence. A runtime list until the vocabulary holds the terms (#753).",
+              "enum": ["ecg", "questionnaire", "text", "question", "other"]
+            },
+            "test": {
+              "description": "Which test the result is of, when asked in `fields`, one key for every result that is one test: the result's LOINC code when it states one; else its first other code; else its name, trimmed, lower-cased, with each run of spaces made one and any trailing `.`, `:`, `;` or `,` taken off. Two different LOINC codes are two tests, never one by a guess of the names; a relation the vocabulary holds between codes can widen it later without a change to a reader. `entries` takes it as `test`.",
+              "type": "string"
+            }
+          }
+        }
+      ],
       "properties": {
         "ref": { "type": "string", "pattern": "^lab-result@e:[0-9a-f]{12}$" },
         "date": { "type": "string" }
@@ -249,7 +393,17 @@
       "type": "object",
       "x-cascade-class": "cascade:DiagnosticReport",
       "x-cascade-default-fields": ["date"],
-      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "allOf": [
+        { "$ref": "#/$defs/summary" },
+        {
+          "properties": {
+            "class": {
+              "description": "What the report is, by its code, never by its name, when asked in `fields`: `ecg`, `imaging` or `pathology` by the codes of each, in that order of precedence, else `other`. A runtime list until the vocabulary holds the terms (#753).",
+              "enum": ["ecg", "imaging", "pathology", "other"]
+            }
+          }
+        }
+      ],
       "properties": {
         "ref": { "type": "string", "pattern": "^report@e:[0-9a-f]{12}$" },
         "date": { "type": "string" }
@@ -260,7 +414,17 @@
       "type": "object",
       "x-cascade-class": "cascade:ClinicalNoteOrDocument",
       "x-cascade-default-fields": ["date"],
-      "allOf": [{ "$ref": "#/$defs/summary" }],
+      "allOf": [
+        { "$ref": "#/$defs/summary" },
+        {
+          "properties": {
+            "class": {
+              "description": "What the note is, by its code, never by its name, when asked in `fields`: `questionnaire` for a questionnaire's code, else `other`. A runtime list until the vocabulary holds the terms (#753).",
+              "enum": ["questionnaire", "other"]
+            }
+          }
+        }
+      ],
       "properties": {
         "ref": { "type": "string", "pattern": "^note@e:[0-9a-f]{12}$" },
         "date": { "type": "string" }

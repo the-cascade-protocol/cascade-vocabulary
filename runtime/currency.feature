@@ -162,3 +162,14 @@ Feature: Currency
 
     No example here shows this rule: no scripted input holds a refuted condition. The fixtures
     tests/fixtures/conditions-ruled-out-at-source and left-out-at-source show it.
+
+  Rule: C10. A lab result's test key is its code, else its first other code, else its name made plain
+    cascade-vocabulary#768; cascade-runtime-js#1445. Which results are one test is the vocabulary's to say, so an app
+    holds no rule of its own. The key of a lab result is its LOINC code when its current version states one; else its
+    first other code; else its name, trimmed, lower-cased, each run of spaces made one and any trailing `.`, `:`, `;` or
+    `,` taken off. Two results of one key are one test, whoever sent them. Two different LOINC codes are two tests: never
+    merged by a guess of their names, and a relation the vocabulary holds between codes can widen the key later without
+    an app changing (api/entries.schema.json, the `test` of a lab-result row).
+
+    No example here shows this rule: no step reads the entries of a kind by a field. The runtime tests it on its own
+    pods: two results of one code from two sources page as one series, two codes stay two.
