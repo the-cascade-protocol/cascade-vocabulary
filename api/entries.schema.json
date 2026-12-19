@@ -19,10 +19,14 @@
             { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/kind" } }
           ]
         },
-        "status": {
-          "description": "Only entries with this status, any case; `all` or left out for every entry.",
-          "type": "string"
-        },
+        "status": { "$ref": "#/$defs/status" },
+        "notStatus": { "$ref": "#/$defs/notStatus" },
+        "entered": { "$ref": "#/$defs/entered" },
+        "answered": { "$ref": "#/$defs/answered" },
+        "hasText": { "$ref": "#/$defs/hasText" },
+        "noneKnown": { "$ref": "#/$defs/noneKnown" },
+        "notSupplement": { "$ref": "#/$defs/notSupplement" },
+        "class": { "$ref": "#/$defs/class" },
         "q": {
           "description": "Only entries whose name contains this, any case and any script.",
           "type": "string"
@@ -53,6 +57,11 @@
         }
       },
       "dependentSchemas": {
+        "answered": { "$ref": "#/$defs/forMedication" },
+        "hasText": { "$ref": "#/$defs/forNoteOrReport" },
+        "noneKnown": { "$ref": "#/$defs/forAllergy" },
+        "notSupplement": { "$ref": "#/$defs/forMedication" },
+        "class": { "$ref": "#/$defs/forClass" },
         "test": {
           "required": ["kind"],
           "properties": {
@@ -66,6 +75,81 @@
         }
       },
       "additionalProperties": false
+    },
+    "status": {
+      "description": "Only entries with this status, any case; `all` or left out for every entry. A list keeps the entries with any of its statuses, `null` standing for an entry that states none; `all` is no status in a list.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "array", "minItems": 1, "items": { "anyOf": [{ "type": "null" }, { "type": "string", "not": { "const": "all" } }] } }
+      ]
+    },
+    "notStatus": {
+      "description": "Only entries with none of these statuses, any case: a status, or a list of them, `null` standing for an entry that states none (an entry that states none is kept unless `null` is named). `all` is no status here: name the statuses to leave out.",
+      "anyOf": [
+        { "type": "string", "not": { "const": "all" } },
+        { "type": "array", "minItems": 1, "items": { "anyOf": [{ "type": "null" }, { "type": "string", "not": { "const": "all" } }] } }
+      ]
+    },
+    "entered": {
+      "description": "Only entries every record of which a person's entry session wrote (`true`), or those that hold a record from anywhere else (`false`): what a family entered by hand.",
+      "type": "boolean"
+    },
+    "answered": {
+      "description": "Only entries a person's answer to \"are you taking this?\" stands over (`true`), or none stands over (`false`); for the kinds whose rows carry `takingAnswer` (`medication`), and refused for any other kind and when no kind is given.",
+      "type": "boolean"
+    },
+    "hasText": {
+      "description": "Only the reports and notes whose lead states some text (`true`), or none, or only spaces (`false`); for `report` and `note`, and refused for any other kind and when no kind is given.",
+      "type": "boolean"
+    },
+    "noneKnown": {
+      "description": "Only allergies whose name says none were known, \"No known allergies\" (`true`), or the others (`false`); for `kind: \"allergy\"` alone.",
+      "type": "boolean"
+    },
+    "notSupplement": {
+      "description": "Only medications whose lead's current version does not say they are a supplement (`true`), or the supplements (`false`); for `kind: \"medication\"` alone. Only the lead's current version counts.",
+      "type": "boolean"
+    },
+    "class": {
+      "description": "Only entries of this class, or of any in a list, for `kind: \"report\"` (`ecg`, `imaging`, `other` for neither) or `kind: \"lab-result\"` (`ecg` for a result an ECG report names, `questionnaire` for a screen's total, `other` for neither). Refused for any other kind, with no kind, and for a class its kind has not.",
+      "anyOf": [
+        { "$ref": "#/$defs/classWord" },
+        { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/classWord" } }
+      ]
+    },
+    "classWord": { "enum": ["ecg", "imaging", "questionnaire", "other"] },
+    "forMedication": {
+      "description": "A filter only a medication has: the request's kind is `medication`, so no kind is refused.",
+      "required": ["kind"],
+      "properties": { "kind": { "anyOf": [{ "const": "medication" }, { "type": "array", "items": { "const": "medication" } }] } }
+    },
+    "forNoteOrReport": {
+      "description": "A filter only a note or a report has: the request's kind is one of them.",
+      "required": ["kind"],
+      "properties": { "kind": { "anyOf": [{ "enum": ["note", "report"] }, { "type": "array", "items": { "enum": ["note", "report"] } }] } }
+    },
+    "forAllergy": {
+      "description": "A filter only an allergy has: the request's kind is `allergy`.",
+      "required": ["kind"],
+      "properties": { "kind": { "anyOf": [{ "const": "allergy" }, { "type": "array", "items": { "const": "allergy" } }] } }
+    },
+    "forClass": {
+      "description": "`class` is of one kind, a report or a lab result, and of the words that kind has: `imaging` is a report's alone, `questionnaire` a lab result's.",
+      "required": ["kind"],
+      "oneOf": [
+        {
+          "properties": {
+            "kind": { "anyOf": [{ "const": "report" }, { "type": "array", "const": ["report"] }] },
+            "class": { "anyOf": [{ "enum": ["ecg", "imaging", "other"] }, { "type": "array", "items": { "enum": ["ecg", "imaging", "other"] } }] }
+          }
+        },
+        {
+          "properties": {
+            "kind": { "anyOf": [{ "const": "lab-result" }, { "type": "array", "const": ["lab-result"] }] },
+            "class": { "anyOf": [{ "enum": ["ecg", "questionnaire", "other"] }, { "type": "array", "items": { "enum": ["ecg", "questionnaire", "other"] } }] }
+          }
+        }
+      ]
     },
     "sortWord": {
       "description": "A way to order entries.",
