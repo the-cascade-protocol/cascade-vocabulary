@@ -521,6 +521,8 @@ GIVEN_FOR = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "
 IS_ABOUT = {**GIVEN_FOR, "verdict": "isAboutLink", "from": "annotation:359dcd3d3e76"}
 WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("judge", "request", BEFORE),
          ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED),
+         ("import", "request", {**IMPORT, "sourceName": "Cascade North Portal \u2014 Kestrel " + "n" * 169,
+                                "receivedAt": "2026-10-06T12:00:00Z"}),
          ("judge", "answer", {"written": False, "invalid": [{"key": "subject", "ref": "person:ffffffffffff"},
                                                              {"key": "members", "ref": "person:ffffffffffff"}]})]
 # Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
@@ -599,6 +601,10 @@ BROKEN = {
     "a profile answered by its full name": ("import", "answer", {**IMPORTED, "profiles": [
         {"ref": "urn:uuid:d2d84b12-5b41-8ad3-aeee-ca2e7c70e781", "claimed": False}]}),
     "a count an import answer no longer gives (0.10.0)": ("import", "answer", {**IMPORTED, "unchanged": 0}),
+    "a source's name of spaces only": ("import", "request", {**IMPORT, "sourceName": " \t "}),
+    "a source's name holding a control character": ("import", "request", {**IMPORT, "sourceName": "North\u0007"}),
+    "a source's name ending in a line break": ("import", "request", {**IMPORT, "sourceName": "North\n"}),
+    "a source's name of more than 200 characters": ("import", "request", {**IMPORT, "sourceName": "n" * 201}),
     "a connect answering profiles": ("connect", "answer", {"wrote": [], "profiles": []}),
 }
 
