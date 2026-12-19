@@ -1,6 +1,0 @@
-?entry	?code	?heading	?origin
-<urn:cascade:entry:8896f15d62f06d2bcb7be1789c66b818b8303bd2c520719776e0994e648ffa63>	<http://loinc.org/rdf/5811-5>		
-<urn:cascade:entry:9538a7bdbdb0bfcca2c9c75053ff13ad62a4bffd724b6d340013cc8f438b6d70>	<http://loinc.org/rdf/2093-3>	<https://ns.cascadeprotocol.org/cascade#LabHeadingCholesterol>	<urn:x:headings-1>
-<urn:cascade:entry:bdd79cd5933291b61ddaa74e0d648cbd2f70e6e0fb9cdce6adaaddfe03a913d7>	<http://loinc.org/rdf/2823-3>	<https://ns.cascadeprotocol.org/cascade#LabHeadingSaltsAndMinerals>	<urn:x:headings-1>
-<urn:cascade:entry:f3658b4902df9040fa5c446dc50bbebcaa6b01054206e78ab4fb89007fd2a8b8>			
-<urn:cascade:entry:ff9206c9f44bd8e61b396a902a6b644a8774b1e4bc406ee2178c437737da0be9>	<http://loinc.org/rdf/718-7>		

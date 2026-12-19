@@ -11,9 +11,6 @@ listed. The package a runtime loads:
   says. Each term in the namespace says what it is in its `rdfs:comment`; a term copied from another vocabulary
   carries its `dct:source` and `dct:license`. An adapter is the converter that turns a source's files, such as FHIR or
   C-CDA, into a pod's records, and the adapters read these two files by their paths.
-- [`maps/`](maps): the vocabulary's maps a builder applies to a publisher's release to fill a table.
-  [`lab-headings.ttl`](maps/lab-headings.ttl) gives a LOINC code its heading of `cascade:LabResultHeadings` from the
-  code's CLASS, COMPONENT and SYSTEM in the LOINC Table; it holds LOINC content, as [`NOTICE`](NOTICE) says.
 - [`api/`](api): one JSON Schema (draft 2020-12) for each call that writes, `enter`, `judge`, `annotate` and
   `retract`, what its body takes and what it answers, each key naming the property it fills; `judge` has one arm per
   verdict. Each call that reads has one too, its request and its answer, with four keywords that
