@@ -354,7 +354,7 @@ class TestHl7Hierarchies:
 
             Each concept of `cascade:ResultFlagMeanings` matches exactly one code of HL7's normality hierarchy, by
             `skos:exactMatch`, and its word is that code's display in lower case, a space a hyphen: normal, abnormal,
-            low, high, critical-low, critical-high.
+            low, high, critical-abnormal, critical-low, critical-high.
             """
             graph = ontology()
             meanings = {str(graph.value(c, SKOS.notation)): [str(graph.value(m, SKOS.notation))
@@ -362,9 +362,37 @@ class TestHl7Hierarchies:
                         for c in graph.subjects(SKOS.inScheme, CASCADE.ResultFlagMeanings)}
             published = hl7_hierarchy("CodeSystem-v3-ObservationInterpretation.json")
             assert meanings == {"normal": ["N"], "abnormal": ["A"], "low": ["L"], "high": ["H"],
-                                "critical-low": ["LL"], "critical-high": ["HH"]}
+                                "critical-abnormal": ["AA"], "critical-low": ["LL"], "critical-high": ["HH"]}
             assert {word: published[code][0].lower().replace(" ", "-") for word, [code] in meanings.items()} == {
                 word: word for word in meanings}
+
+        def test_means_critical_abnormal_by_AA_alone_and_critical_low_by_LL(self):
+            """means critical-abnormal by AA alone and critical-low by LL
+
+            A flag means the word of the nearest code at or above it that a meaning matches: AA means
+            critical-abnormal, LL critical-low, H high, and the meaning critical-low is under both low and
+            critical-abnormal, as HL7 puts LL under L and AA.
+            """
+            graph = ontology()
+            base = "https://ns.cascadeprotocol.org/codes/observationinterpretation/"
+            matched = {str(o): str(graph.value(c, SKOS.notation))
+                       for c in graph.subjects(SKOS.inScheme, CASCADE.ResultFlagMeanings)
+                       for o in graph.objects(c, SKOS.exactMatch)}
+
+            def meaning(code):
+                level = [URIRef(base + code)]
+                while level:
+                    hit = sorted(matched[str(c)] for c in level if str(c) in matched)
+                    if hit:
+                        return hit
+                    level = [p for c in level for p in graph.objects(c, SKOS.broader)]
+            parents = {str(graph.value(c, SKOS.notation)): sorted(str(graph.value(p, SKOS.notation))
+                                                                  for p in graph.objects(c, SKOS.broader))
+                       for c in graph.subjects(SKOS.inScheme, CASCADE.ResultFlagMeanings)}
+            assert ([meaning(code) for code in ("AA", "LL", "HH", "H", "A")],
+                    parents["critical-abnormal"], parents["critical-low"], parents["critical-high"]) == (
+                [["critical-abnormal"], ["critical-low"], ["critical-high"], ["high"], ["abnormal"]],
+                ["abnormal"], ["critical-abnormal", "low"], ["critical-abnormal", "high"])
 
         def test_groups_a_conditions_statuses_as_current_past_and_refuted(self):
             """groups a condition's statuses as current, past and refuted
