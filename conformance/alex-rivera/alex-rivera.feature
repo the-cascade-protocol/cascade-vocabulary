@@ -267,15 +267,13 @@ Feature: Alex Rivera's pod
 
   Rule: P19. A record named from its document, not its id
     U-IMM-TDAP has no ClinicalRecord entry in x-e6, and an entry from x-e10 on: it is named from its document's SHA-256
-    and "", with a finding. Its patient is the relative reference Patient/pat-conformance-1, which its document does not
-    hold, in a document naming no server, so the adapter links a stand-in patient, named from the document and the
-    reference's text (cascade-bridge-adapter-fhir-r4#171, cascade-vocabulary#792), U-IMM-TDAP-PAT. No counting About ties
-    that stand-in to Alex, so U-IMM-TDAP is nobody's and in no entry; x-e10 and every later export write nothing for it.
+    and "", with a finding; it names no patient, so it is nobody's and in no entry; x-e10 and every later export write
+    nothing for it.
 
-    Example: the Tdap shot, a file the export's index does not list, names a stand-in patient no About ties to Alex, so it is in no entry, and the exports that later list it write nothing for it
+    Example: the Tdap shot, a file the export's index does not list, names no patient, so it is in no entry, and the exports that later list it write nothing for it
       Then these records are in no entry, for these reasons:
-        | record     | reason                                    | because        |
-        | U-IMM-TDAP | its patient profile has no counting About | U-IMM-TDAP-PAT |
+        | record     | reason              | because |
+        | U-IMM-TDAP | it names no patient |         |
       And no file that "E10", "E12" or "E15" wrote names U-IMM-TDAP
 
   Rule: P20. A Different pair still joined through a third record
