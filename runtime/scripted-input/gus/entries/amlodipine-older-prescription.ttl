@@ -1,0 +1,15 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<urn:uuid:bc4992b1-25c6-4b76-896a-fda1f8a070c7> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+<urn:cascade:output-0> a <https://ns.cascadeprotocol.org/cascade#PrescribedOrReportedMedication> .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  <https://ns.cascadeprotocol.org/cascade#drugName> "amlodipine 5 MG, older prescription" ;
+  <https://ns.cascadeprotocol.org/cascade#rxNormCode> <https://ns.cascadeprotocol.org/codes/rxnorm/197361> ;
+  <https://ns.cascadeprotocol.org/cascade#prescribedOrReported> "prescribed" ;
+  <https://ns.cascadeprotocol.org/cascade#workflowStatus> "active" ;
+  <https://ns.cascadeprotocol.org/cascade#prescriptionWrittenDate> "2025-09-10"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> .

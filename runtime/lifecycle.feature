@@ -155,17 +155,22 @@ Feature: Medication lifecycle
         | taking answer at       | 2026-03-05 at 09:00                              |
         | taking answer judgment | the judgment "judge-sally-not-sure-of-albuterol" |
 
-  Rule: L4. A medication entry's start is the start of the member it takes its date from, else the earliest start any of its members states
+  Rule: L4. A medication entry's start and written day are those of the member it takes its date from, else the earliest start and the latest written day any of its members states
     An entry takes its date from the member queries/derivations/date-sources.rq picks, and a medication's date is its
     start of use (cascade:medicationUseStartDate), else the day its prescription was written
-    (cascade:prescriptionWrittenDate). A prescription states no start, so when it is that member, the entry's start is
-    the earliest cascade:medicationUseStartDate any current version of its members states, compared as instants, a
-    year or a month read as its first day: the start of the medicine, not of the newest record of it. Its members are
-    the records the entry holds, so a record a Different keeps apart, or one left out, lends the entry none of its start. When
-    no member states a start, the entry has none, and its date stays the day the prescription was written.
+    (cascade:prescriptionWrittenDate). The entry's start is that member's start. A prescription states no start, so
+    when it is that member, the start is the earliest cascade:medicationUseStartDate any current version of its members
+    states: the start of the medicine, not of the newest record of it. The entry's written day is that member's written
+    day. A list of what the person takes states none, so when it is that member, the written day is the latest
+    cascade:prescriptionWrittenDate any current version of its members states: a newer prescription is the newest
+    instruction. Each day is compared as an instant, a year or a month read as its first day and a zone honoured; a
+    value that is not a date or a time is skipped; of two at one instant, the lesser as text is taken. Its members are
+    the records the entry holds, so a record a Different keeps apart, or one left out, lends the entry none of its
+    days. When no member states a start, the entry has none, and when no member states a written day, it has none.
 
     Gus's clinic and hospital list amlodipine, from 16 September and 1 October 2025; a prescription for it, written on
-    14 October and entered last, joins both lists as one product code.
+    14 October and entered last, joins both lists as one product code. Later, two prescriptions for it, written on
+    14 October and on 10 September, and a list of it from 16 September, entered last, join as one product code.
 
     Example: a newer prescription that states no start leaves its entry the earliest start its lists state
       Given a new pod for Gus on 2025-09-01 at 09:00
@@ -177,3 +182,16 @@ Feature: Medication lifecycle
         | field       | value                                                    |
         | lead member | medication RxNorm 197361 "amlodipine 5 MG, prescription" |
         | start date  | 2025-09-16                                               |
+
+    Example: a list that states no written day leaves its entry the latest day its prescriptions were written
+      Given a new pod for Gus on 2025-09-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2025-09-01 at 09:01
+      And Gus enters "amlodipine-prescription" on 2025-10-15 at 09:00
+      And Gus enters "amlodipine-older-prescription" on 2025-10-16 at 09:00
+      And Gus enters "amlodipine-on-one-list" on 2025-10-17 at 09:00
+      When the matcher runs on the records of that entry on 2025-10-17 at 09:05
+      Then the entry of medication RxNorm 197361 "amlodipine 5 MG, on the clinic's list" shows:
+        | field        | value                                                            |
+        | lead member  | medication RxNorm 197361 "amlodipine 5 MG, on the clinic's list" |
+        | start date   | 2025-09-16                                                       |
+        | written date | 2025-10-14                                                       |
