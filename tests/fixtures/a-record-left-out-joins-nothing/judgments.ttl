@@ -17,10 +17,10 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
     prov:startedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime .
 
 :bridge a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :a , :b , :c ;
-    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasAttributedTo cascade:CascadeMatcher ;
     prov:generatedAtTime "2026-02-01T01:00:00Z"^^xsd:dateTime .
 :alsoThrough a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :a , :d , :e ;
-    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasAttributedTo cascade:CascadeMatcher ;
     prov:generatedAtTime "2026-02-01T01:00:00Z"^^xsd:dateTime .
 :ownSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :d , :e ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;

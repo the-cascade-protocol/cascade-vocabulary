@@ -13,7 +13,7 @@
 #   changed-since-judged (N16): a counting Same a member of which changed since it was made: a person's, once a member's
 #     current revision came from a document the Same does not name; a machine's, once a member's current version is not
 #     one it was made from, unless a person's counting Same over all its members names a document of that revision. It
-#     names every member, and stands only while each clinical record among them is the subject's (subjects.rq, M2c).
+#     names every member. A person's stands for a member that is the subject's; a matcher's only while each clinical record among them is the subject's (subjects.rq, M2c).
 #   profile-unanswered, profile-held-back (M2a): a profile a record's current version names that no counting About or
 #     NotAbout answers, never the subject nor a related person (D4a: no About or NotAbout answers a person), and not for
 #     a record a naming of its import makes the subject's (M2c); and one a
@@ -145,7 +145,8 @@ WHERE {
                        ?revision prov:wasDerivedFrom ?shown .
                        FILTER NOT EXISTS { ?about prov:hadMember ?each FILTER NOT EXISTS { ?persons prov:hadMember ?each } }
                      }))
-        FILTER NOT EXISTS { ?about prov:hadMember ?stranger . ?stranger cascade:recordKind [] FILTER NOT EXISTS { ?stranger cascade:subject [] } }
+        FILTER NOT EXISTS { ?member cascade:recordKind [] FILTER NOT EXISTS { ?member cascade:subject [] } }
+        FILTER (?byAPerson || NOT EXISTS { ?about prov:hadMember ?stranger . ?stranger cascade:recordKind [] FILTER NOT EXISTS { ?stranger cascade:subject [] } })
       } }
     ?about prov:hadMember ?named .
   } UNION {

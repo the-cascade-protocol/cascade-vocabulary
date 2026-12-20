@@ -271,10 +271,12 @@ Feature: The matcher's procedure
     naming is a judgment, written once and never into the records: once a retraction takes it back, or a later naming
     replaces it, nothing worked out from it is left, and the records are nobody's again until another naming of the
     import stands. Their records are left out, and a left-out record joins nothing (queries/derivations/entry-pairs.rq):
-    a Same the matcher filed holding one joins none of its members, and the review lists none of the matcher's work
-    that names a record not the subject's (a finding of two results, a Same on one day, a Same changed since it was
-    judged), so the entries and the review are as they were
-    before the import. tests/fixtures/an-import-names-whom-it-is-for shows each case.
+    a Same the matcher filed holding one joins none of its members, while a person's own Same keeps its other members
+    joined (a person's Same of A, B and C with A left out joins B and C), and two servers' records of one type and id
+    stay joined whatever Same names them. The review lists none of the matcher's work that names a record not the
+    subject's (a finding of two results, a Same on one day, a Same changed since it was judged), and a person's Same
+    still shows as changed since it was judged when a member that is the subject's changed, so the entries and the review
+    are as they were before the import. tests/fixtures/an-import-names-whom-it-is-for shows each case.
 
     Example: Finn names his Tdap file for himself, and the shot, whose patient the file does not hold, is his
       Given a new pod for Finn on 2026-06-01 at 09:00

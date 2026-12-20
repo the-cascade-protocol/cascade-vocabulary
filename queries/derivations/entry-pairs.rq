@@ -1,18 +1,46 @@
-# Two records currently the same (same-pairs.rq, same-records-under-same-servers.rq) join one entry when neither is left
-# out, and no counting Same that names both names a record left out, unless another counting Same names both and none
-# left out. A left-out record joins nothing, for any reason it is left out: a Same that names one joins none of its
-# members, so records the matcher joined only through a record later left out (a naming of its import taken back, an
-# Erroneous, a NotAbout) are in the entries they were in before it.
+# Records joined in an entry, neither of them left out. A left-out record joins nothing, for any reason it is left out (a
+# naming of its import taken back, an Erroneous, a NotAbout), so records joined only through it are in the entries they
+# were in before it. Two things join records:
+#   a counting Same: a person's joins its members that are not left out, as same-pairs.rq joins them, so a person's Same
+#     of A, B, C with A left out keeps B and C joined; a Same of any other, the matcher's, that names a record left out
+#     joins none of its members;
+#   two servers' records of one type and id (same-records-under-same-servers.rq): they are the same by the servers'
+#     identity, not through any Same that names them, so one that names a record left out does not undo them.
+# A Different pair is still never joined directly, and is joined through a third member (same-pairs.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?a cascade:joinedInEntry ?b }
 WHERE {
-  ?a cascade:currentlySame ?b .
-  FILTER NOT EXISTS { ?a cascade:leftOutFor [] }
-  FILTER NOT EXISTS { ?b cascade:leftOutFor [] }
-  FILTER (NOT EXISTS { ?through cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:hadMember ?a , ?b , ?out .
-                       ?out cascade:leftOutFor [] }
-          || EXISTS { ?clean cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:hadMember ?a , ?b .
-                      FILTER NOT EXISTS { ?clean prov:hadMember ?gone . ?gone cascade:leftOutFor [] } })
+  { { SELECT ?j (IRI(MIN(STR(?m))) AS ?least)
+      WHERE {
+        ?j cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:hadMember ?m .
+        FILTER NOT EXISTS { ?m cascade:leftOutFor [] }
+        FILTER (EXISTS { ?j prov:wasAttributedTo/a prov:Person }
+                || NOT EXISTS { ?j prov:hadMember ?out . ?out cascade:leftOutFor [] })
+      }
+      GROUP BY ?j }
+    MINUS { ?x cascade:currentlyDifferent ?y . ?j prov:hadMember ?x , ?y }
+    ?j prov:hadMember ?member .
+    FILTER NOT EXISTS { ?member cascade:leftOutFor [] }
+    FILTER (?member != ?least)
+    VALUES ?toLeast { true false }
+    BIND (IF(?toLeast, ?member, ?least) AS ?a)
+    BIND (IF(?toLeast, ?least, ?member) AS ?b) }
+  UNION
+  { { SELECT DISTINCT ?j
+      WHERE {
+        ?x cascade:currentlyDifferent ?y .
+        ?j cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:hadMember ?x , ?y .
+        FILTER (EXISTS { ?j prov:wasAttributedTo/a prov:Person }
+                || NOT EXISTS { ?j prov:hadMember ?out . ?out cascade:leftOutFor [] }) } }
+    ?j prov:hadMember ?a , ?b .
+    FILTER (?a != ?b)
+    FILTER NOT EXISTS { ?a cascade:leftOutFor [] }
+    FILTER NOT EXISTS { ?b cascade:leftOutFor [] }
+    FILTER NOT EXISTS { ?a cascade:currentlyDifferent ?b } }
+  UNION
+  { ?a cascade:joinedUnderServers ?b .
+    FILTER NOT EXISTS { ?a cascade:leftOutFor [] }
+    FILTER NOT EXISTS { ?b cascade:leftOutFor [] } }
 }

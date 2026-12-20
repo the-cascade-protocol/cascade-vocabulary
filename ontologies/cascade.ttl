@@ -1450,7 +1450,11 @@ cascade:inEntry a owl:ObjectProperty ;
 
 cascade:joinedInEntry a owl:ObjectProperty , owl:SymmetricProperty ;
     rdfs:label "joined in entry"@en ;
-    rdfs:comment "Derived: two records currently the same, neither left out, that no counting Same naming a record left out alone joins (queries/derivations/entry-pairs.rq): a left-out record joins nothing, so records joined only through it are in the entries they were in before it."@en .
+    rdfs:comment "Derived: two records, neither left out, that a counting Same joins (a person's Same joins its members that are not left out; a matcher's that names a record left out joins none), or that cascade:joinedUnderServers joins (queries/derivations/entry-pairs.rq): a left-out record joins nothing, so records joined only through it are in the entries they were in before it."@en .
+
+cascade:joinedUnderServers a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:label "joined under servers"@en ;
+    rdfs:comment "Derived: two records of one type and id under two servers a counting Same joins (queries/derivations/same-records-under-same-servers.rq), the same by the servers' identity and not through any Same that names them, so a Same naming a record left out does not undo it."@en .
 
 cascade:leadMember a owl:ObjectProperty ;
     rdfs:label "lead member"@en ;

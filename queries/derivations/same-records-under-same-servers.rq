@@ -3,11 +3,12 @@
 # (cascade:serverBaseUrl); a record's type and id are what its cascade:sourceUrl holds after that base URL and a /, and
 # its cascade:sourceRecordId is that id. The two are joined both ways, as a counting Same joins them, and only within one
 # organization: not when the documents their revisions come from name custodians that are neither one organization nor
-# currently the same, and not when a counting Different separates them.
+# currently the same, and not when a counting Different separates them. The two are also joined by
+# cascade:joinedUnderServers, which entry-pairs.rq keeps whatever else a Same naming them names.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
-CONSTRUCT { ?a cascade:currentlySame ?b }
+CONSTRUCT { ?a cascade:currentlySame ?b . ?a cascade:joinedUnderServers ?b }
 WHERE {
   ?one a cascade:Server ; cascade:serverBaseUrl ?oneBase ; cascade:currentlySame+ ?two .
   ?two a cascade:Server ; cascade:serverBaseUrl ?twoBase .
