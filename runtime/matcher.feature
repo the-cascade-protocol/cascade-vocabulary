@@ -270,29 +270,30 @@ Feature: The matcher's procedure
     or a later naming replaces it, nothing worked out from it is left, and the records are nobody's again until another
     naming of the import stands. tests/fixtures/an-import-names-whom-it-is-for shows each case.
 
-    Example: Finn names his pull for himself, and its allergy, whose patient the pull does not hold, is his
+    Example: Finn names his Tdap file for himself, and the shot, whose patient the file does not hold, is his
       Given a new pod for Finn on 2026-06-01 at 09:00
-      And the pull "allergy-pull" is imported on 2026-06-08 at 09:00
-      And Finn files the judgment "allergy-pull-is-for-finn" on 2026-06-08 at 09:01
-      When the pod is read as it stood after "allergy-pull"
-      Then allergy "Peanut" is in no entry
-      When the pod is read as it stood after "allergy-pull-is-for-finn"
-      Then the allergy entries include these:
-        | members          |
-        | allergy "Peanut" |
+      And the download "tdap-shot.json" is imported on 2026-06-08 at 09:00
+      When Finn files the judgment "tdap-shot-is-for-finn" on 2026-06-08 at 09:01
+      Then the immunization entries include these:
+        | members             |
+        | immunization "Tdap" |
 
-    Example: Finn takes the naming back, and the allergy is nobody's until he names the pull again
+    Example: Finn takes the naming back, and the shot is nobody's again
       Given a new pod for Finn on 2026-06-01 at 09:00
-      And the pull "allergy-pull" is imported on 2026-06-08 at 09:00
-      And Finn files the judgment "allergy-pull-is-for-finn" on 2026-06-08 at 09:01
-      And Finn files the judgment "retract-allergy-pull-is-for-finn" on 2026-06-08 at 10:00
-      And Finn files the judgment "allergy-pull-is-for-finn-again" on 2026-06-08 at 11:00
-      When the pod is read as it stood after "retract-allergy-pull-is-for-finn"
-      Then allergy "Peanut" is in no entry
-      When the pod is read as it stood after "allergy-pull-is-for-finn-again"
-      Then the allergy entries include these:
-        | members          |
-        | allergy "Peanut" |
+      And the download "tdap-shot.json" is imported on 2026-06-08 at 09:00
+      And Finn files the judgment "tdap-shot-is-for-finn" on 2026-06-08 at 09:01
+      When Finn files the judgment "retract-tdap-shot-is-for-finn" on 2026-06-08 at 10:00
+      Then immunization "Tdap" is in no entry
+
+    Example: Finn names the file again after taking the naming back, and the shot is his again, with no import
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      And the download "tdap-shot.json" is imported on 2026-06-08 at 09:00
+      And Finn files the judgment "tdap-shot-is-for-finn" on 2026-06-08 at 09:01
+      And Finn files the judgment "retract-tdap-shot-is-for-finn" on 2026-06-08 at 10:00
+      When Finn files the judgment "tdap-shot-is-for-finn-again" on 2026-06-08 at 11:00
+      Then the immunization entries include these:
+        | members             |
+        | immunization "Tdap" |
 
   Rule: M3. It takes them in order of arrival, then by record name
     Arrival is the earliest first revision's prov:generatedAtTime (M1), compared as a time. All of one step's records arrive at the
