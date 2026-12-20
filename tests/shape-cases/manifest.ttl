@@ -993,6 +993,20 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:ClockDiscountedShape ] ] .
 
+<#judgment-imported-for/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-imported-for/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-imported-for/an-entry-session> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-imported-for/an-entry-session.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ImportedForVerdictShape ] ] .
+
+<#judgment-imported-for/no-subject> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-imported-for/no-subject.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ImportedForVerdictShape ] ] .
+
 <#finding/clock-behind-without-days> a sht:Validate ;
   mf:action [ sht:dataGraph <finding/clock-behind-without-days.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

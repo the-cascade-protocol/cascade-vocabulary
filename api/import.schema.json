@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/import.schema.json",
   "title": "import",
-  "description": "session.import(files, options): brings in an export, a download or a pull on a session, as one cascade:DocumentImport (runtime/arrivals.feature, A1 to A11, A14, A17), and leaves one audit record, done or refused (runtime/audit.feature, U1). The JavaScript call takes the files themselves as its first argument and the other keys as its options, which also take onProgress, a function told as each part of the import begins, which has no JSON form. An import claims no profile: a person's claim of one is a judge About call of its own, with its own audit record. Over HTTP the body is this request, the files written in base64. The request is $defs/request, the answer $defs/answer; one import is read with importRead. It lists no x-cascade-filled: this call takes files, and the runtime fills nothing an app could have written.",
+  "description": "session.import(files, options): brings in an export, a download or a pull on a session, as one cascade:DocumentImport (runtime/arrivals.feature, A1 to A11, A14, A17), and leaves one audit record, done or refused (runtime/audit.feature, U1). The JavaScript call takes the files themselves as its first argument and the other keys as its options, which also take onProgress, a function told as each part of the import begins, which has no JSON form. An import claims no profile: a person's claim of one is a judge About call of its own, with its own audit record. With for, it files the person's ImportedFor of itself, the person the files are for, before its matcher run (runtime/matcher.feature, M2c). Over HTTP the body is this request, the files written in base64. The request is $defs/request, the answer $defs/answer; one import is read with importRead. It lists no x-cascade-filled: this call takes files, and the runtime fills nothing an app could have written.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -36,6 +36,24 @@
           "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f-\\u009f])[\\s\\S]*\\S",
           "x-cascade-path": ["prov:used", "prov:wasAttributedTo", "rdfs:label"]
         },
+        "for": {
+          "description": "The person the files are for, as the person bringing them in says: the import files a person's cascade:ImportedFor naming itself, its id the one given, of the subject given, attributed to the session's requesting person, as judge's importedFor arm files it, before it runs the matcher. A record the import brings whose patient it does not hold is then the subject's while that judgment stands (M2c); retract takes it back, and judge's importedFor names the import again. An import that keeps nothing makes no import, and files none. Left out, the import names no one.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "common.schema.json#/$defs/id",
+              "description": "The ImportedFor's name, which the app mints once.",
+              "x-cascade-property": "@id"
+            },
+            "subject": {
+              "$ref": "judge.schema.json#/$defs/subject",
+              "x-cascade-property": "cascade:subject"
+            }
+          },
+          "required": ["id", "subject"],
+          "additionalProperties": false,
+          "x-cascade-property": []
+        },
         "receivedAt": {
           "description": "For a FHIR Bundle or NDJSON file: when the person received it, a time in UTC. Left out, the file's records state no time they were received.",
           "type": "string",
@@ -64,6 +82,10 @@
         "activity": {
           "$ref": "common.schema.json#/$defs/fullName",
           "description": "The import, by its full name: it has no short reference. Left out where it kept nothing."
+        },
+        "importedFor": {
+          "$ref": "common.schema.json#/$defs/judgmentReference",
+          "description": "With for, the ImportedFor the import filed, by its reference: what retract takes back. Left out without for, and where the import kept nothing."
         },
         "matched": {
           "$ref": "#/$defs/matcherRun",

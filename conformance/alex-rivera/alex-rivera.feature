@@ -267,8 +267,8 @@ Feature: Alex Rivera's pod
 
   Rule: P19. A record named from its document, not its id
     U-IMM-TDAP has no ClinicalRecord entry in x-e6, and an entry from x-e10 on: it is named from its document's SHA-256
-    and "", with a finding; it names no patient, so it is nobody's and in no entry; x-e10 and every later export write
-    nothing for it.
+    and "", with a finding; it names no patient, and no ImportedFor names x-e10 for Alex (M2c), so it is nobody's and in
+    no entry; x-e10 and every later export write nothing for it.
 
     Example: the Tdap shot, a file the export's index does not list, names no patient, so it is in no entry, and the exports that later list it write nothing for it
       Then these records are in no entry, for these reasons:
