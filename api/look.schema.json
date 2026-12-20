@@ -15,15 +15,36 @@
         "patients": {
           "description": "Names each source's patients. Left out or false, no source names any, and the answer is as it was before this key.",
           "type": "boolean"
+        },
+        "unread": {
+          "description": "Answers files the import would not read as an item each, $defs/unread, in place of refusing the look: the files when no importer reads them, and a file that ends partway. Left out or false, such a look is refused, as before this key.",
+          "type": "boolean"
         }
       },
       "required": ["files"],
       "additionalProperties": false
     },
     "answer": {
-      "description": "Each source once, by its name, then its server.",
+      "description": "Each source once, by its name, then its server; asked for unread, where the import would not read the files, no source and the file it would not read, $defs/unread.",
       "type": "array",
-      "items": { "$ref": "#/$defs/source" }
+      "items": { "oneOf": [{ "$ref": "#/$defs/source" }, { "$ref": "#/$defs/unread" }] }
+    },
+    "unread": {
+      "description": "A file the import would not read, so nothing of the files comes in, and why.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Its path within the files, a file of a zip by the zip's name, a slash and its path in the zip.",
+          "type": "string",
+          "minLength": 1
+        },
+        "unread": {
+          "description": "Why: ends-partway, the file stops before its end (an XML document whose document element is not closed, a JSON value not closed, a zip with no end of central directory record), as a download cut off does; read-by-no-importer, no importer of the runtime reads the files.",
+          "enum": ["ends-partway", "read-by-no-importer"]
+        }
+      },
+      "required": ["file", "unread"],
+      "additionalProperties": false
     },
     "source": {
       "description": "A source of the files: a hospital's FHIR server, or a document's custodian.",
@@ -31,8 +52,13 @@
       "properties": {
         "name": { "description": "Where the files say the records came from: the hospital, or the document's custodian.", "type": "string" },
         "server": { "description": "A FHIR source's server base URL, normalised as an adapter does.", "type": "string" },
+        "system": {
+          "description": "The software the files say made the records, as they write it: of a C-CDA document, the first assignedAuthoringDevice of its header's authors, its softwareName, else its manufacturerModelName. Left out where the files name none; a FHIR file or pull names none.",
+          "type": "string",
+          "minLength": 1
+        },
         "records": {
-          "description": "How many records of each kind.",
+          "description": "How many records of each kind (the word cascade:recordKind gives it), as the adapter that imports the files would make them: of a C-CDA document, each statement of an entry that a table of the C-CDA adapter makes a record of.",
           "type": "object",
           "additionalProperties": { "type": "integer", "minimum": 0 }
         },
