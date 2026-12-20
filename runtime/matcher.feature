@@ -261,6 +261,76 @@ Feature: The matcher's procedure
         | name            | birthDate | matches   |
         | "Gus Lindqvist" |           | "unknown" |
 
+  Rule: M2c. An import a person names for the subject makes its records whose patient it does not hold theirs, while the naming stands
+    A person's cascade:ImportedFor names one import, its member, and the subject. While it counts, each record whose
+    current revision that import generated is the subject's (queries/derivations/subjects.rq) when its current version
+    names no patient, or names a patient profile the pod holds no revision of, unless a counting NotAbout for the
+    subject names that profile (M2a). A record whose patient profile any import brought is not affected: an About claims
+    it, as before, so a naming never gives the subject the records of a profile the pod holds, another person's among
+    them. While the naming gives a record to the subject, the review does not ask about the profile it names. The
+    naming is a judgment, written once and never into the records: once a retraction takes it back, or a later naming
+    replaces it, nothing worked out from it is left, and the records are nobody's again until another naming of the
+    import stands. Their records are left out, and a left-out record joins nothing (queries/derivations/entry-pairs.rq):
+    a Same the matcher filed holding one joins none of its members, while a person's own Same keeps its other members
+    joined (a person's Same of A, B and C with A left out joins B and C), and two servers' records of one type and id
+    stay joined whatever Same names them. The review lists none of the matcher's work that names a record not the
+    subject's (a finding of two results, a Same on one day, a Same changed since it was judged), and a person's Same
+    still shows as changed since it was judged when a member that is the subject's changed, so the entries and the review
+    are as they were before the import. tests/fixtures/an-import-names-whom-it-is-for shows each case.
+
+    Example: Finn names his Tdap file for himself, and the shot, whose patient the file does not hold, is his
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      And the download "tdap-shot.json" is imported on 2026-06-08 at 09:00
+      When Finn files the judgment "tdap-shot-is-for-finn" on 2026-06-08 at 09:01
+      Then the immunization entries include these:
+        | members             |
+        | immunization "Tdap" |
+
+    Example: Finn takes the naming back, and the shot is nobody's again
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      And the download "tdap-shot.json" is imported on 2026-06-08 at 09:00
+      And Finn files the judgment "tdap-shot-is-for-finn" on 2026-06-08 at 09:01
+      When Finn files the judgment "retract-tdap-shot-is-for-finn" on 2026-06-08 at 10:00
+      Then immunization "Tdap" is in no entry
+
+    Example: Finn names the file again after taking the naming back, and the shot is his again, with no import
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      And the download "tdap-shot.json" is imported on 2026-06-08 at 09:00
+      And Finn files the judgment "tdap-shot-is-for-finn" on 2026-06-08 at 09:01
+      And Finn files the judgment "retract-tdap-shot-is-for-finn" on 2026-06-08 at 10:00
+      When Finn files the judgment "tdap-shot-is-for-finn-again" on 2026-06-08 at 11:00
+      Then the immunization entries include these:
+        | members             |
+        | immunization "Tdap" |
+
+    Example: Gus names a pharmacy list for himself, and the matcher joins its lisinopril with both of his fills
+      Given a new pod for Gus on 2026-09-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-09-01 at 09:01
+      And Gus enters "ndc-fills" on 2026-09-02 at 09:00
+      And the download "lisinopril-statement.json" is imported on 2026-09-03 at 09:00
+      And Gus files the judgment "lisinopril-statement-is-for-gus" on 2026-09-03 at 09:01
+      When the matcher runs on the records of that import on 2026-09-03 at 09:05
+      Then the medication entries include these:
+        | members                                                                                                                                                                 |
+        | medication NDC 00093111310 "Lisinopril 10 mg, March", medication NDC 00093111310 "Lisinopril 10 mg, April", medication NDC 00093111310 "Lisinopril 10 mg, from the pharmacy list" |
+
+    Example: Gus takes that naming back, and his two fills are the two entries they were before, with the review as it was
+      Given a new pod for Gus on 2026-09-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-09-01 at 09:01
+      And Gus enters "ndc-fills" on 2026-09-02 at 09:00
+      And the download "lisinopril-statement.json" is imported on 2026-09-03 at 09:00
+      And Gus files the judgment "lisinopril-statement-is-for-gus" on 2026-09-03 at 09:01
+      And the matcher runs on the records of that import on 2026-09-03 at 09:05
+      When Gus files the judgment "retract-lisinopril-statement-is-for-gus" on 2026-09-03 at 10:00
+      Then the medication entries include these:
+        | members                                             |
+        | medication NDC 00093111310 "Lisinopril 10 mg, March" |
+        | medication NDC 00093111310 "Lisinopril 10 mg, April" |
+      And medication NDC 00093111310 "Lisinopril 10 mg, from the pharmacy list" is in no entry
+      And the review lists:
+        | needs                    | records                                                                                                   |
+        | possibly-same-medication | medication NDC 00093111310 "Lisinopril 10 mg, March", medication NDC 00093111310 "Lisinopril 10 mg, April" |
+
   Rule: M3. It takes them in order of arrival, then by record name
     Arrival is the earliest first revision's prov:generatedAtTime (M1), compared as a time. All of one step's records arrive at the
     step's start (N4), so the record name decides among them. It compares each with the other records it takes, then

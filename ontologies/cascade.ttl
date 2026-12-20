@@ -1448,6 +1448,14 @@ cascade:inEntry a owl:ObjectProperty ;
     rdfs:label "in entry"@en ;
     rdfs:comment "Derived: the entry the record belongs to, named as N13 names it."@en .
 
+cascade:joinedInEntry a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:label "joined in entry"@en ;
+    rdfs:comment "Derived: two records, neither left out, that a counting Same joins (a person's Same joins its members that are not left out; a matcher's that names a record left out joins none), or that cascade:joinedUnderServers joins (queries/derivations/entry-pairs.rq): a left-out record joins nothing, so records joined only through it are in the entries they were in before it."@en .
+
+cascade:joinedUnderServers a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:label "joined under servers"@en ;
+    rdfs:comment "Derived: two records of one type and id under two servers a counting Same joins (queries/derivations/same-records-under-same-servers.rq), the same by the servers' identity and not through any Same that names them, so a Same naming a record left out does not undo it."@en .
+
 cascade:leadMember a owl:ObjectProperty ;
     rdfs:label "lead member"@en ;
     rdfs:comment "Derived: the member an entry shows first: of its cascade:leadMemberCandidate members, the one whose current revision has the greatest cascade:observedAsOf, then the least IRI."@en .
@@ -3265,7 +3273,7 @@ cascade:Judgment a owl:Class ;
 
 cascade:verdict a owl:ObjectProperty ;
     rdfs:label "verdict"@en ;
-    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Separate, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink and cascade:AnswersLink. A retraction is an activity, not a judgment, and gives none."@en ;
+    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Separate, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:ImportedFor, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink and cascade:AnswersLink. A retraction is an activity, not a judgment, and gives none."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:Same a owl:NamedIndividual ;
@@ -3368,7 +3376,11 @@ cascade:About a owl:NamedIndividual ;
 
 cascade:NotAbout a owl:NamedIndividual ;
     rdfs:label "not about"@en ;
-    rdfs:comment "A person's judgment that the member, a source's patient record, is not about the cascade:subject. While it counts, no record naming the member is the subject's, whatever About counts: they are hidden, never deleted. It outranks every About a machine made and its own maker's earlier About; an About a person makes after it, or another person's at any time, stands against it, and the profile is held back and listed for review. Only a retraction of it, or a judgment that replaces it, lifts it: an act that names it."@en .
+    rdfs:comment "A person's judgment that the member, a source's patient record, is not about the cascade:subject. While it counts, no record naming the member is the subject's, whatever About or ImportedFor counts: they are hidden, never deleted. It outranks every About a machine made and its own maker's earlier About; an About a person makes after it, or another person's at any time, stands against it, and the profile is held back and listed for review. Only a retraction of it, or a judgment that replaces it, lifts it: an act that names it."@en .
+
+cascade:ImportedFor a owl:NamedIndividual ;
+    rdfs:label "imported for"@en ;
+    rdfs:comment "A person's judgment that the member, one cascade:DocumentImport, was made for the cascade:subject: the person the files are for, as the person bringing them in says. While it counts, each record whose current revision that import generated is the subject's when its current version names no patient, or names a patient profile the pod holds no revision of, unless a counting NotAbout for the subject names that profile. A record whose patient profile any import brought is not affected: an About answers that profile, and the review asks about it. While a record is the subject's by it, its profile is not asked about. It is written into no record: a retraction of it, or a later ImportedFor of the same import by the same person, which replaces it, leaves the records nobody's again, and nothing worked out from it stands."@en .
 
 cascade:subject a owl:ObjectProperty ;
     rdfs:label "subject"@en ;
@@ -3654,7 +3666,7 @@ cascade:RecordFromServerNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:RecordFromDocumentNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "record from a document naming rule"@en ;
-    rdfs:comment "A record named by its document and its place in it: a record of a document with no known server, one whose id repeats in its document or that has none, one with a urn:uuid fullUrl, every record of a C-CDA document whose custodian has no id that names an organization record, or that states not exactly one patient with an id, the patient's included, and any record no other rule names. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, in order: the document's ni:///sha-256; name (cascade:DocumentNamingRule); the rdf:value of the oa:hasSelector of the revision that brought it, the selector of its arrival. A stand-in patient, the patient a relative Patient/<id> reference names in a document naming no server that holds no Patient of that id, has no revision of its own and so no selector: it is named over the document's name and, in the selector's place, that reference's text, escaped as a selector is. A selector is empty or starts with /, and that text starts with Patient/, so a stand-in's name is never a held record's."@en ;
+    rdfs:comment "A record named by its document and its place in it: a record of a document with no known server, one whose id repeats in its document or that has none, one with a urn:uuid fullUrl, every record of a C-CDA document whose custodian has no id that names an organization record, or that states not exactly one patient with an id, the patient's included, and any record no other rule names. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, in order: the document's ni:///sha-256; name (cascade:DocumentNamingRule); the rdf:value of the oa:hasSelector of the revision that brought it, the selector of its arrival."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9562#section-5.8> , <https://www.w3.org/TR/annotation-model/#selectors> .
 
 cascade:RecordFromCcdaNamingRule a owl:NamedIndividual , cascade:NamingRule ;

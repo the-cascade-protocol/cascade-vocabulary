@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-server-join-stands-when-a-matchers-same-names-a-left-out-record" ;
+  rdfs:comment "An allergy a1 pulled from a hospital's server and from a clinic's, the two servers the same through a person's Same, as in records-under-servers-joined-through-a-third-server; a third allergy the person judged erroneous; and a matcher's Same naming the third with both a1." ;
+  mf:entries (
+    <#who-shares-an-entry>
+  ) .
+
+<#who-shares-an-entry> a mf:QueryEvaluationTest ;
+  mf:name "who-shares-an-entry" ;
+  rdfs:comment "The two a1 are the same by their servers' identity, not through the matcher's Same, so the record that Same names, left out, does not split them: they share an entry, and the third is in none." ;
+  mf:action [ qt:query <who-shares-an-entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <who-shares-an-entry.tsv> .

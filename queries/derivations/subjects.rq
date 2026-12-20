@@ -1,6 +1,9 @@
 # A record is about the subject when its current version names a patient profile a counting About judgment ties to them
 # and no counting NotAbout over it for them outranks, or names the subject directly. A NotAbout outranks every About: one
-# a person filed after it, or another person's, holds the profile back for review, and lifts nothing.
+# a person filed after it, or another person's, holds the profile back for review, and lifts nothing. A clinical record
+# is about the subject too when a counting ImportedFor names for them the import that generated its current revision,
+# and its current version names no patient, or a patient profile the pod holds no revision of and no counting NotAbout
+# names for them: a profile any import brought is answered by About alone.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -14,4 +17,14 @@ WHERE {
   UNION
   { ?record pav:hasCurrentVersion/cascade:patient ?s .
     ?s a cascade:Subject . }
+  UNION
+  { ?record a cascade:Record ; cascade:currentRevision ?revision ; pav:hasCurrentVersion ?version .
+    ?revision prov:wasGeneratedBy ?import .
+    ?named cascade:countsUnderLens true ; cascade:verdict cascade:ImportedFor ; prov:hadMember ?import ; cascade:subject ?s .
+    OPTIONAL { ?version cascade:patient ?profile }
+    FILTER (!BOUND(?profile) || NOT EXISTS {
+      { ?held cascade:revisionOf ?profile }
+      UNION
+      { ?denial cascade:countsUnderLens true ; cascade:verdict cascade:NotAbout ; prov:hadMember ?profile ;
+                cascade:subject ?s } }) }
 }

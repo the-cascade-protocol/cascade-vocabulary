@@ -13,9 +13,10 @@
 #   changed-since-judged (N16): a counting Same a member of which changed since it was made: a person's, once a member's
 #     current revision came from a document the Same does not name; a machine's, once a member's current version is not
 #     one it was made from, unless a person's counting Same over all its members names a document of that revision. It
-#     names every member.
+#     names every member. A person's stands for a member that is the subject's; a matcher's only while each clinical record among them is the subject's (subjects.rq, M2c).
 #   profile-unanswered, profile-held-back (M2a): a profile a record's current version names that no counting About or
-#     NotAbout answers, never the subject nor a related person (D4a: no About or NotAbout answers a person); and one a
+#     NotAbout answers, never the subject nor a related person (D4a: no About or NotAbout answers a person), and not for
+#     a record a naming of its import makes the subject's (M2c); and one a
 #     counting NotAbout denies while a person's counting About for the same subject claims it, unless that person's own
 #     NotAbout came after. It names the profile.
 #   no-longer-joined (M19, O1, N15): two records a matcher Same joined that has lapsed (queries/derivations/lapsed-sames.rq)
@@ -27,8 +28,10 @@
 #     acknowledgement leaves it apart (M19). It names both, the lesser first as what it is about.
 #   different-result-values, different-result-units (M21): a finding of two results at one instant, while both are at the
 #     versions it compared (a record with no current version is at none), until a person acknowledges it naming the two alone or judges them; and not while a counting
-#     Same of R18 joins them and the current version of one says it was corrected or amended (M22). It names both.
-#   joined-on-one-day (M21): a counting Same of a result on one day (R15); it names its members.
+#     Same of R18 joins them and the current version of one says it was corrected or amended (M22). It names both, and
+#     stands only while both are the subject's (M2c).
+#   joined-on-one-day (M21): a counting Same of a result on one day (R15); it names its members, and stands only while
+#     each is the subject's (M2c).
 #   criticality-disagrees (C6): an entry whose members' current versions state more than one allergy criticality; it
 #     names each member.
 #   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
@@ -142,6 +145,8 @@ WHERE {
                        ?revision prov:wasDerivedFrom ?shown .
                        FILTER NOT EXISTS { ?about prov:hadMember ?each FILTER NOT EXISTS { ?persons prov:hadMember ?each } }
                      }))
+        FILTER NOT EXISTS { ?member cascade:recordKind [] FILTER NOT EXISTS { ?member cascade:subject [] } }
+        FILTER (?byAPerson || NOT EXISTS { ?about prov:hadMember ?stranger . ?stranger cascade:recordKind [] FILTER NOT EXISTS { ?stranger cascade:subject [] } })
       } }
     ?about prov:hadMember ?named .
   } UNION {
@@ -149,6 +154,7 @@ WHERE {
     { SELECT DISTINCT ?about
       WHERE {
         ?record pav:hasCurrentVersion/cascade:patient ?about .
+        FILTER NOT EXISTS { ?record cascade:subject [] }
         FILTER NOT EXISTS { ?about a cascade:Subject }
         FILTER NOT EXISTS { ?about a cascade:RelatedPerson }
         FILTER NOT EXISTS {
@@ -247,7 +253,7 @@ WHERE {
       (cascade:DifferentResultUnitsAtOneInstant "different-result-units")
     }
     FILTER (STR(?one) < STR(?other))
-    ?one pav:hasCurrentVersion ?oneNow . ?other pav:hasCurrentVersion ?otherNow .
+    ?one pav:hasCurrentVersion ?oneNow ; cascade:subject [] . ?other pav:hasCurrentVersion ?otherNow ; cascade:subject [] .
     ?about prov:wasDerivedFrom ?oneNow , ?otherNow .
     FILTER NOT EXISTS {
       ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
@@ -276,6 +282,7 @@ WHERE {
     BIND ("joined-on-one-day" AS ?kind)
     ?about cascade:countsUnderLens true ; cascade:verdict cascade:Same ; cascade:justification cascade:SameResultOnOneDay ;
            prov:hadMember ?named .
+    FILTER NOT EXISTS { ?about prov:hadMember ?stranger . ?stranger cascade:recordKind [] FILTER NOT EXISTS { ?stranger cascade:subject [] } }
   } UNION {
     BIND ("dates-cannot-tell" AS ?kind)
     { SELECT ?about ?other

@@ -1,0 +1,48 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:imported a cascade:DocumentImport , prov:Activity .
+
+:a a cascade:Vaccination .
+:aVersion prov:specializationOf :a ; cascade:vaccineName "Tdap" .
+:aRevision a cascade:Revision ; cascade:revisionOf :a ; cascade:version :aVersion ;
+    prov:wasGeneratedBy :imported ; prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:b a cascade:Vaccination .
+:bVersion prov:specializationOf :b ; cascade:vaccineName "Tdap" ; cascade:patient :subject .
+:bRevision a cascade:Revision ; cascade:revisionOf :b ; cascade:version :bVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:c a cascade:Vaccination .
+:cVersion prov:specializationOf :c ; cascade:vaccineName "Tdap booster" ; cascade:patient :subject .
+:cRevision a cascade:Revision ; cascade:revisionOf :c ; cascade:version :cVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:d a cascade:Vaccination .
+:dVersion prov:specializationOf :d ; cascade:vaccineName "MMR" ; cascade:patient :subject .
+:dRevision a cascade:Revision ; cascade:revisionOf :d ; cascade:version :dVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:e a cascade:Vaccination .
+:eVersion prov:specializationOf :e ; cascade:vaccineName "MMR II" ; cascade:patient :subject .
+:eRevision a cascade:Revision ; cascade:revisionOf :e ; cascade:version :eVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:glucose a cascade:LaboratoryTestResult .
+:glucoseVersion prov:specializationOf :glucose ; cascade:testName "Glucose" ;
+    cascade:testCode <http://loinc.org/rdf/2345-7> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:glucoseVersion#value> .
+<urn:x:glucoseVersion#value> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
+:glucoseRevision a cascade:Revision ; cascade:revisionOf :glucose ; cascade:version :glucoseVersion ;
+    prov:wasGeneratedBy :imported ; prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:subjectsGlucose a cascade:LaboratoryTestResult .
+:subjectsGlucoseVersion prov:specializationOf :subjectsGlucose ; cascade:patient :subject ; cascade:testName "Glucose" ;
+    cascade:testCode <http://loinc.org/rdf/2345-7> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:subjectsGlucoseVersion#value> .
+<urn:x:subjectsGlucoseVersion#value> cascade:decimalValue "105"^^xsd:decimal ; cascade:writtenValue "105" ; cascade:ucumUnit "mg/dL" .
+:subjectsGlucoseRevision a cascade:Revision ; cascade:revisionOf :subjectsGlucose ; cascade:version :subjectsGlucoseVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

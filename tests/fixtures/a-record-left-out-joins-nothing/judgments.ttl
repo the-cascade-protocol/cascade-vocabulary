@@ -1,0 +1,41 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
+
+:namedFor a cascade:Judgment ; cascade:verdict cascade:ImportedFor ; prov:hadMember :imported ; cascade:subject :subject ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+:takenBack a prov:Activity ; prov:invalidated :namedFor ;
+    prov:wasAssociatedWith :person ; prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ;
+    prov:startedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime .
+
+:bridge a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :a , :b , :c ;
+    prov:wasAttributedTo cascade:CascadeMatcher ;
+    prov:generatedAtTime "2026-02-01T01:00:00Z"^^xsd:dateTime .
+:alsoThrough a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :a , :d , :e ;
+    prov:wasAttributedTo cascade:CascadeMatcher ;
+    prov:generatedAtTime "2026-02-01T01:00:00Z"^^xsd:dateTime .
+:ownSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :d , :e ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime .
+
+:onOneDay a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameResultOnOneDay ;
+    prov:hadMember :glucose , :subjectsGlucose ; prov:wasDerivedFrom :glucoseVersion , :subjectsGlucoseVersion ;
+    cascade:matcherRule cascade:SameResultOnOneDayRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:onOneDayUnderrules11 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :onOneDay ;
+    cascade:assertedUnderRuleListVersion :rules11 .
+:rules a cascade:ReferenceSeries ; rdfs:label "Rules" .
+:rules11 prov:specializationOf :rules ; pav:version "11" .
+:rules11SameResultOnOneDayRule cascade:rowOfRuleListVersion :rules11 ; cascade:matcherRule cascade:SameResultOnOneDayRule ;
+    cascade:queryHash :sameResultOnOneDayQuery .
+
+:differentValues a cascade:FindingForReview ; oa:hasBody cascade:DifferentResultValuesAtOneInstant ;
+    oa:motivatedBy oa:classifying ; oa:hasTarget :glucose , :subjectsGlucose ;
+    prov:wasDerivedFrom :glucoseVersion , :subjectsGlucoseVersion .

@@ -2,7 +2,8 @@
 # its current version names: a person's About stands against a counting NotAbout over the profile, which holds it back
 # for review; or a counting NotAbout names the profile; or no counting About ties the profile to the subject. A person's
 # About stands against a NotAbout for its subject unless a counting NotAbout of the same maker was made after it. A
-# record whose current version names no patient, or that has no current version, is left out for that.
+# record whose current version names no patient, or that has no current version, is left out for that. A record a
+# counting ImportedFor makes the subject's (subjects.rq) is about the subject, and none of these.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>

@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-persons-same-keeps-its-other-members-joined-a-matchers-does-not" ;
+  rdfs:comment "A person's Same of shots a, b and c, and a matcher's Same of d, e and f; the person judged a and d erroneous." ;
+  mf:entries (
+    <#who-shares-an-entry>
+  ) .
+
+<#who-shares-an-entry> a mf:QueryEvaluationTest ;
+  mf:name "who-shares-an-entry" ;
+  rdfs:comment "The person's Same still joins b and c; the matcher's, naming a record left out, joins none of d, e and f, so e and f are apart." ;
+  mf:action [ qt:query <who-shares-an-entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <who-shares-an-entry.tsv> .

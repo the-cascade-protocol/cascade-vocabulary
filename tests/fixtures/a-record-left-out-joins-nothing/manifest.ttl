@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-record-left-out-joins-nothing" ;
+  rdfs:comment "An import named for the subject, its naming since retracted, brought a shot naming no patient and a glucose naming no patient. A matcher Same holds that shot and two of the subject's shots, which nothing else joins; another holds it and two more of the subject's shots, which a Same of their own joins. The matcher joined the glucose with one of the subject's by the same result on one day, and filed a finding of their different values." ;
+  mf:entries (
+    <#who-shares-an-entry>
+    <#the-review>
+  ) .
+
+<#who-shares-an-entry> a mf:QueryEvaluationTest ;
+  mf:name "who-shares-an-entry" ;
+  rdfs:comment "The shot left out joins nothing: the two shots only it joined are two entries, and the two a Same of their own joins stay one." ;
+  mf:action [ qt:query <who-shares-an-entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <who-shares-an-entry.tsv> .
+
+<#the-review> a mf:QueryEvaluationTest ;
+  mf:name "the-review" ;
+  rdfs:comment "Neither the Same on one day nor the finding is listed: each names the glucose, which is not the subject's." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-review.tsv> .
