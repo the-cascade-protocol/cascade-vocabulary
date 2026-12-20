@@ -408,7 +408,10 @@
         "code": { "type": "string" },
         "status": { "type": "string" },
         "lifecycle": { "type": "string" },
-        "started": { "type": "string" },
+        "started": {
+          "description": "When its use started, as rule L4 of runtime/lifecycle.feature gives it: the start of the member the entry takes its date from, else the earliest start any of its members states.",
+          "type": "string"
+        },
         "written": { "type": "string" },
         "ended": { "type": "string" }
       },
