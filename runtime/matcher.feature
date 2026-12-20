@@ -261,6 +261,39 @@ Feature: The matcher's procedure
         | name            | birthDate | matches   |
         | "Gus Lindqvist" |           | "unknown" |
 
+  Rule: M2c. An import a person names for the subject makes its records whose patient it does not hold theirs, while the naming stands
+    A person's cascade:ImportedFor names one import, its member, and the subject. While it counts, each record whose
+    current revision that import generated is the subject's (queries/derivations/subjects.rq) when its current version
+    names no patient, or names a patient profile the import brought no revision of, unless a counting NotAbout for the
+    subject names that profile (M2a). A record whose patient profile the import brought is not affected: an About claims
+    it, as before. The naming is a judgment, written once and never into the records: once a retraction takes it back,
+    or a later naming replaces it, nothing worked out from it is left, and the records are nobody's again until another
+    naming of the import stands. tests/fixtures/an-import-names-whom-it-is-for shows each case.
+
+    Example: Finn names his pull for himself, and its allergy, whose patient the pull does not hold, is his
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      And the pull "allergy-pull" is imported on 2026-06-08 at 09:00
+      And Finn files the judgment "allergy-pull-is-for-finn" on 2026-06-08 at 09:01
+      When the pod is read as it stood after "allergy-pull"
+      Then allergy "Peanut" is in no entry
+      When the pod is read as it stood after "allergy-pull-is-for-finn"
+      Then the allergy entries include these:
+        | members          |
+        | allergy "Peanut" |
+
+    Example: Finn takes the naming back, and the allergy is nobody's until he names the pull again
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      And the pull "allergy-pull" is imported on 2026-06-08 at 09:00
+      And Finn files the judgment "allergy-pull-is-for-finn" on 2026-06-08 at 09:01
+      And Finn files the judgment "retract-allergy-pull-is-for-finn" on 2026-06-08 at 10:00
+      And Finn files the judgment "allergy-pull-is-for-finn-again" on 2026-06-08 at 11:00
+      When the pod is read as it stood after "retract-allergy-pull-is-for-finn"
+      Then allergy "Peanut" is in no entry
+      When the pod is read as it stood after "allergy-pull-is-for-finn-again"
+      Then the allergy entries include these:
+        | members          |
+        | allergy "Peanut" |
+
   Rule: M3. It takes them in order of arrival, then by record name
     Arrival is the earliest first revision's prov:generatedAtTime (M1), compared as a time. All of one step's records arrive at the
     step's start (N4), so the record name decides among them. It compares each with the other records it takes, then

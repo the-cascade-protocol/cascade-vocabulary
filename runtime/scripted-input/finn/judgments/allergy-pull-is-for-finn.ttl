@@ -1,0 +1,15 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:0873b489-7142-4365-8514-879a47ec5571> a cascade:Judgment ;
+  cascade:verdict cascade:ImportedFor ;
+  cascade:subject <urn:uuid:a5e8c1d3-2f47-4b9a-8e60-1c3d5f7a9b24> ;
+  prov:hadMember <urn:cascade:act-of-step:allergy-pull> ;
+  prov:wasAttributedTo <urn:uuid:a5e8c1d3-2f47-4b9a-8e60-1c3d5f7a9b24> ;
+  prov:wasGeneratedBy [ prov:qualifiedAssociation [
+      prov:agent <urn:uuid:a5e8c1d3-2f47-4b9a-8e60-1c3d5f7a9b24> ;
+      prov:hadRole cascade:PatientRole ] ] ;
+  prov:generatedAtTime "2026-06-08T09:01:00Z"^^xsd:dateTime .
+
+<urn:uuid:a5e8c1d3-2f47-4b9a-8e60-1c3d5f7a9b24> a prov:Person .

@@ -1,0 +1,53 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:named a cascade:DocumentImport , prov:Activity .
+:laterUnnamed a cascade:DocumentImport , prov:Activity .
+:retractedImport a cascade:DocumentImport , prov:Activity .
+:renamedImport a cascade:DocumentImport , prov:Activity .
+
+:noPatient a cascade:Vaccination .
+:noPatientVersion prov:specializationOf :noPatient ; cascade:vaccineName "Tdap" .
+:noPatientRevision a cascade:Revision ; cascade:revisionOf :noPatient ; cascade:version :noPatientVersion ;
+    prov:wasGeneratedBy :named ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:unheldProfile a cascade:AllergyOrIntolerance .
+:unheldProfileVersion prov:specializationOf :unheldProfile ; cascade:allergenName "Peanut" ; cascade:patient :elsewhere .
+:unheldProfileRevision a cascade:Revision ; cascade:revisionOf :unheldProfile ; cascade:version :unheldProfileVersion ;
+    prov:wasGeneratedBy :named ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:heldProfile a cascade:AllergyOrIntolerance .
+:heldProfileVersion prov:specializationOf :heldProfile ; cascade:allergenName "Latex" ; cascade:patient :held .
+:heldProfileRevision a cascade:Revision ; cascade:revisionOf :heldProfile ; cascade:version :heldProfileVersion ;
+    prov:wasGeneratedBy :named ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:held a cascade:PatientProfile .
+:heldVersion prov:specializationOf :held ; cascade:familyName "Rivera" .
+:heldRevision a cascade:Revision ; cascade:revisionOf :held ; cascade:version :heldVersion ;
+    prov:wasGeneratedBy :named ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:deniedProfile a cascade:AllergyOrIntolerance .
+:deniedProfileVersion prov:specializationOf :deniedProfile ; cascade:allergenName "Sulfa" ; cascade:patient :denied .
+:deniedProfileRevision a cascade:Revision ; cascade:revisionOf :deniedProfile ; cascade:version :deniedProfileVersion ;
+    prov:wasGeneratedBy :named ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:revisedSince a cascade:Vaccination .
+:revisedSinceFirst prov:specializationOf :revisedSince ; cascade:vaccineName "Influenza" .
+:revisedSinceSecond prov:specializationOf :revisedSince ; cascade:vaccineName "Influenza, quadrivalent" .
+:revisedSinceR1 a cascade:Revision ; cascade:revisionOf :revisedSince ; cascade:version :revisedSinceFirst ;
+    prov:wasGeneratedBy :named ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:revisedSinceR2 a cascade:Revision ; cascade:revisionOf :revisedSince ; cascade:version :revisedSinceSecond ;
+    prov:wasRevisionOf :revisedSinceR1 ; prov:wasGeneratedBy :laterUnnamed ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:retracted a cascade:Vaccination .
+:retractedVersion prov:specializationOf :retracted ; cascade:vaccineName "Hepatitis B" .
+:retractedRevision a cascade:Revision ; cascade:revisionOf :retracted ; cascade:version :retractedVersion ;
+    prov:wasGeneratedBy :retractedImport ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:renamed a cascade:Vaccination .
+:renamedVersion prov:specializationOf :renamed ; cascade:vaccineName "MMR" .
+:renamedRevision a cascade:Revision ; cascade:revisionOf :renamed ; cascade:version :renamedVersion ;
+    prov:wasGeneratedBy :renamedImport ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
