@@ -3,7 +3,8 @@ Feature: Medication lifecycle
   Each pod starts empty, at https://pod.example/, with one person as its subject (scripted-input/people.ttl). Ben
   enters fifteen medications, each named by the status it states: a FHIR code in capitals, an abbreviation, none, a
   blank one, FHIR codes, the HL7 v3 ActStatus codes a C-CDA medication activity carries, a synonym, phrases, run-together text and text
-  nothing matches. He also enters five dispenses, each named by the status it states.
+  nothing matches. He also enters five dispenses, each named by the status it states. Gus enters the medications whose
+  dates L4 reads.
 
   Rule: L1. A medication record's status, and so its entry's, is classed active, stopped, paused, unknown or entered-in-error by the first step of this order that holds
     Each record in an entry is classed by the status of its own current version, derived as
@@ -153,3 +154,26 @@ Feature: Medication lifecycle
         | taking answer said by  | Sally                                            |
         | taking answer at       | 2026-03-05 at 09:00                              |
         | taking answer judgment | the judgment "judge-sally-not-sure-of-albuterol" |
+
+  Rule: L4. A medication entry's start is the start of the member it takes its date from, else the earliest start any of its members states
+    An entry takes its date from the member queries/derivations/date-sources.rq picks, and a medication's date is its
+    start of use (cascade:medicationUseStartDate), else the day its prescription was written
+    (cascade:prescriptionWrittenDate). A prescription states no start, so when it is that member, the entry's start is
+    the earliest cascade:medicationUseStartDate any current version of its members states, compared as instants, a
+    year or a month read as its first day: the start of the medicine, not of the newest record of it. Its members are
+    the records the entry holds, so a record a Different keeps apart, or one left out, lends the entry none of its start. When
+    no member states a start, the entry has none, and its date stays the day the prescription was written.
+
+    Gus's clinic and hospital list amlodipine, from 16 September and 1 October 2025; a prescription for it, written on
+    14 October and entered last, joins both lists as one product code.
+
+    Example: a newer prescription that states no start leaves its entry the earliest start its lists state
+      Given a new pod for Gus on 2025-09-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2025-09-01 at 09:01
+      And Gus enters "amlodipine-on-two-lists" on 2025-10-02 at 09:00
+      And Gus enters "amlodipine-prescription" on 2025-10-15 at 09:00
+      When the matcher runs on the records of that entry on 2025-10-15 at 09:05
+      Then the entry of medication RxNorm 197361 "amlodipine 5 MG, prescription" shows:
+        | field       | value                                                    |
+        | lead member | medication RxNorm 197361 "amlodipine 5 MG, prescription" |
+        | start date  | 2025-09-16                                               |
