@@ -193,7 +193,7 @@
       "unevaluatedProperties": false
     },
     "importedFor": {
-      "description": "The person says the member, an import, was made for the subject: each record whose current revision it generated and whose patient it does not hold is the subject's while the judgment stands (runtime/matcher.feature, M2c). A later importedFor of the same import by the same person replaces it, so a wrong naming is put right without bringing the files in again; retract takes it back, and the records are nobody's again.",
+      "description": "The person says the member, an import, was made for the subject: each record whose current revision it generated and whose patient the pod holds no revision of is the subject's while the judgment stands (runtime/matcher.feature, M2c). A later importedFor of the same import by the same person replaces it, so a wrong naming is put right without bringing the files in again; retract takes it back, and the records are nobody's again.",
       "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {

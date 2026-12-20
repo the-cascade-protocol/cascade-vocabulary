@@ -1,0 +1,9 @@
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:d94456e6-57be-4448-a09c-44c8ade795a2> a prov:Activity ;
+  prov:invalidated <urn:uuid:6c28d3ae-6475-453e-b825-8acc3528b02f> ;
+  prov:wasAssociatedWith <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ;
+  prov:startedAtTime "2026-09-03T10:00:00Z"^^xsd:dateTime .
+
+<urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> a prov:Person .

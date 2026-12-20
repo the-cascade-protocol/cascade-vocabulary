@@ -37,7 +37,7 @@
           "x-cascade-path": ["prov:used", "prov:wasAttributedTo", "rdfs:label"]
         },
         "for": {
-          "description": "The person the files are for, as the person bringing them in says: the import files a person's cascade:ImportedFor naming itself, its id the one given, of the subject given, attributed to the session's requesting person, as judge's importedFor arm files it, with that call's own audit record, before it runs the matcher. A subject that is not the pod's, or an id the pod holds, refuses the import before it writes. A record the import brings whose patient it does not hold is then the subject's while that judgment stands (M2c); retract takes it back, and judge's importedFor names the import again. An import that keeps nothing makes no import, and files none. Left out, the import names no one.",
+          "description": "The person the files are for, as the person bringing them in says: the import files a person's cascade:ImportedFor naming itself, its id the one given, of the subject given, attributed to the session's requesting person, as judge's importedFor arm files it, with that call's own audit record, before it runs the matcher. Whatever that judge call would refuse refuses the import before it writes: a subject that is not the pod's, a session for no one, the import's own id, an id an earlier call carried, or one the pod holds. A record the import brings whose patient the pod holds no revision of is then the subject's while that judgment stands (M2c); retract takes it back, and judge's importedFor names the import again. An import that keeps nothing makes no import, and files none. Left out, the import names no one.",
           "type": "object",
           "properties": {
             "id": {

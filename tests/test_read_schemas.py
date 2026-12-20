@@ -64,7 +64,8 @@ REVISION = {"id": ID, "version": OTHER, "written": "2025-03-04T10:00:00Z", "sour
 RECORD = {"id": ID, "kind": "medication", "sourceRecordId": None, "heads": [ID], "entry": None, "judgments": [JUDGMENT],
           "current": {"revision": ID, "version": OTHER}}
 IMPORT_ROW = {"id": ID, "kind": "import", "started": "2025-03-04T10:00:00Z", "label": None, "adapter": "FHIR",
-              "documents": [DOCUMENT], "documentRefs": ["doc:2bde9d43b34c"], "added": 2, "changed": 0}
+              "documents": [DOCUMENT], "documentRefs": ["doc:2bde9d43b34c"], "added": 2, "changed": 0,
+              "importedFor": {"judgment": "judgment:3f1c4a599c2e", "person": "person:6a7d1b8e4f20"}}
 REFERRED = {"iri": ID, "kind": "medication", "is": "version", "record": OTHER}
 PROFILE_REF = "patient-profile:25a4876c740b"
 ANSWERS = {"isMe": {"verdict": "about", "subject": "person:7c2d9e415a8b", "members": [PROFILE_REF]},
@@ -165,7 +166,8 @@ VALID = {
                         {"record": ID, "ref": "medication@r:25a4876c740b", "reason": OTHER, "because": ID,
                          "becauseRef": "judgment:a09473d7c660"}]],
     "imports request": [{}, {"since": "2025-01-01", "order": "asc", "limit": 5, "cursor": CURSOR}],
-    "imports answer": [{"items": [IMPORT_ROW, {**IMPORT_ROW, "kind": "entry", "adapter": None}], "next": CURSOR}],
+    "imports answer": [{"items": [IMPORT_ROW, {**IMPORT_ROW, "kind": "entry", "adapter": None, "importedFor": None}],
+                      "next": CURSOR}],
     "activity request": [{}, {"limit": 500, "cursor": CURSOR}],
     "activity answer": [{"items": [{"id": ID, "kind": "judgment", "started": "2025-03-04T10:00:00Z", "label": None,
                                     "adapter": None, "proposedByModel": False, "proposedBy": None,
@@ -406,6 +408,8 @@ BROKEN = {
                                                                           "reason": ID}]),
     "an import that began no records but said so in text": ("imports", "answer", {"items": [{**IMPORT_ROW, "added": "2"}]}),
     "an import of a kind that is none": ("imports", "answer", {"items": [{**IMPORT_ROW, "kind": "sync"}]}),
+    "an import that names whom it is for by no judgment": ("imports", "answer", {"items": [
+        {**IMPORT_ROW, "importedFor": {"person": "person:6a7d1b8e4f20"}}]}),
     "an activity of a kind that is none": ("activity", "answer", {"items": [{"id": ID, "kind": "question"}]}),
     "an audit of an action that is none": ("audit", "answer", {"items": [{**VALID["audit answer"][0]["items"][0],
                                                                          "action": "match"}]}),

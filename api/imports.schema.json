@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/imports.schema.json",
   "title": "imports",
-  "description": "pod.store.imports(options): each import and entry session, `limit` at a time, with how many records it began and how many it gave a new revision of. No query of queries/reads/ gives these rows. The request is $defs/request, the answer $defs/answer. An import has no short reference.",
+  "description": "pod.store.imports(options): each import and entry session, `limit` at a time, with how many records it began, how many it gave a new revision of, and whom it is for. No query of queries/reads/ gives these rows. The request is $defs/request, the answer $defs/answer. An import has no short reference.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -61,9 +61,24 @@
           "items": { "$ref": "common.schema.json#/$defs/docReference" }
         },
         "added": { "description": "Records it began.", "type": "integer", "minimum": 0 },
-        "changed": { "description": "Records it gave a new revision of one they already had.", "type": "integer", "minimum": 0 }
+        "changed": { "description": "Records it gave a new revision of one they already had.", "type": "integer", "minimum": 0 },
+        "importedFor": {
+          "description": "Whom the import is for (runtime/matcher.feature, M2c): the person's cascade:ImportedFor of it that stands, by its reference, what retract takes back, and the person it names, by theirs; of several, the latest made. Null when none stands, and for an entry session.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "judgment": { "$ref": "common.schema.json#/$defs/judgmentReference" },
+                "person": { "$ref": "common.schema.json#/$defs/personReference" }
+              },
+              "required": ["judgment", "person"],
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        }
       },
-      "required": ["id", "kind", "started", "label", "adapter", "documents", "added", "changed"]
+      "required": ["id", "kind", "started", "label", "adapter", "documents", "added", "changed", "importedFor"]
     }
   }
 }

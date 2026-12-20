@@ -1,0 +1,15 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:6c28d3ae-6475-453e-b825-8acc3528b02f> a cascade:Judgment ;
+  cascade:verdict cascade:ImportedFor ;
+  cascade:subject <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ;
+  prov:hadMember <urn:cascade:act-of-step:lisinopril-statement.json> ;
+  prov:wasAttributedTo <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ;
+  prov:wasGeneratedBy [ prov:qualifiedAssociation [
+      prov:agent <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ;
+      prov:hadRole cascade:PatientRole ] ] ;
+  prov:generatedAtTime "2026-09-03T09:01:00Z"^^xsd:dateTime .
+
+<urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> a prov:Person .
