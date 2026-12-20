@@ -412,7 +412,10 @@
           "description": "When its use started, as rule L4 of runtime/lifecycle.feature gives it: the start of the member the entry takes its date from, else the earliest start any of its members states.",
           "type": "string"
         },
-        "written": { "type": "string" },
+        "written": {
+          "description": "The day its prescription was written, as rule L4 of runtime/lifecycle.feature gives it: the written day of the member the entry takes its date from, else the latest written day any of its members states.",
+          "type": "string"
+        },
         "ended": { "type": "string" }
       },
       "required": ["lead"],
