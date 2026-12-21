@@ -200,7 +200,7 @@
       "enum": ["name", "date", "unanswered", "records"]
     },
     "include": {
-      "description": "The joins to read for each entry of the page, each once, each one batched query for the whole page, never one per row (cascade-runtime-js#1377): `lead` the lead record's statements; `members` each member with its own facts, where it is from and its dosages; `history` a medication's composed status and dates; `from` where the lead's current revision came from; `judgments` the standing judgments that name each member (a list holds only those that stand, so each `stands` in it is true); `report` the newest report that names a result's records; `results` the entries of the results a report names; `notes` the notes that stand about the entry's records. Each is a word, or, for `lead`, `members`, `report`, `results` and `notes`, an object `{ name, fields }` whose `fields` are the short words or term names `fields` takes, as the runtime takes them. Each is a key of the row, left out of a row it has no value for; a word that is none, or `fields` on any other, is refused, and so is a join named twice when one of them has `fields`.",
+      "description": "The joins to read for each entry of the page, each once, each one batched query for the whole page, never one per row (cascade-runtime-js#1377): `lead` the lead record's statements; `members` each member with its own facts, where it is from and its dosages; `history` a medication's composed status and dates; `from` where the lead's current revision came from; `judgments` the standing judgments that name each member (a list holds only those that stand, so each `stands` in it is true); `report` the newest report that names a result's records; `results` the entries of the results a report names; `notes` the notes that stand about the entry's records. Each is a word, or, for `lead`, `members`, `report`, `results` and `notes`, an object `{ name, fields }` whose `fields` are the short words or term names `fields` takes, as the runtime takes them; for `from`, an object whose `fields` are keys of reads.schema.json's recordFrom (`label`, `from`, `arrived`, `writers`, `documents`, `activities`, `sessions`), each once, and `from` then holds those keys alone, on the row and on each member `members` gives, and the runtime reads only what they need (a reader that shows who wrote a record and when it arrived asks `writers` and `arrived`, and the queries for the label and the record's sources are not run). Each is a key of the row, left out of a row it has no value for; a word that is none, or `fields` on any other, is refused, and so is a join named twice when one of them has `fields`.",
       "type": "array",
       "uniqueItems": true,
       "items": {
@@ -213,7 +213,13 @@
               "fields": { "type": "array", "items": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*$" } }
             },
             "required": ["name"],
-            "dependentSchemas": { "fields": { "properties": { "name": { "enum": ["lead", "members", "report", "results", "notes"] } } } },
+            "dependentSchemas": { "fields": { "properties": { "name": { "enum": ["lead", "members", "report", "results", "notes", "from"] } } } },
+            "if": { "properties": { "name": { "const": "from" } }, "required": ["name"] },
+            "then": {
+              "properties": {
+                "fields": { "uniqueItems": true, "items": { "enum": ["label", "from", "arrived", "writers", "documents", "activities", "sessions"] } }
+              }
+            },
             "additionalProperties": false
           }
         ]
@@ -344,7 +350,7 @@
         },
         "from": {
           "description": "An include (`from`): where the lead's current revision came from.",
-          "$ref": "reads.schema.json#/$defs/recordFrom"
+          "$ref": "reads.schema.json#/$defs/recordFromAsked"
         },
         "report": {
           "description": "An include (`report`): the newest report that names the entry's records, as the runtime gives it; left out when none does.",

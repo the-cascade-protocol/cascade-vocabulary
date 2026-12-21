@@ -144,7 +144,7 @@
         },
         "from": {
           "description": "With `include: [\"members\"]` and `from`: where the member's current revision came from.",
-          "$ref": "reads.schema.json#/$defs/recordFrom"
+          "$ref": "reads.schema.json#/$defs/recordFromAsked"
         },
         "dosages": {
           "description": "With `include: [\"members\"]`: a medication's structured dosages, in the order of their nodes' names; left out when it states none.",

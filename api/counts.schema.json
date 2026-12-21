@@ -19,7 +19,14 @@
         "noneKnown": { "$ref": "entries.schema.json#/$defs/noneKnown" },
         "notSupplement": { "$ref": "entries.schema.json#/$defs/notSupplement" },
         "class": { "$ref": "entries.schema.json#/$defs/class" },
-        "conditionStatus": { "$ref": "entries.schema.json#/$defs/conditionStatus" }
+        "conditionStatus": { "$ref": "entries.schema.json#/$defs/conditionStatus" },
+        "by": {
+          "description": "Splits each kind's row into one row for each value of these, read from the columns of the entry in one grouped query, so one request answers what a request per class, group or flag would: `class` the class a report's, note's or lab result's row gives (each entry of those kinds in exactly one, `other` for none of its kind's), `conditionStatus` the group of cascade:ConditionStatusGroups a condition is in (each in exactly one), `entered` whether a person's entry session wrote every record of the entry, `noneKnown` whether an allergy says none were known. Each word splits only the kinds it is of (`class` reports, notes and lab results, `conditionStatus` conditions, `noneKnown` allergies, `entered` every kind); a kind it is not of keeps one row. With `kind`, a word that is not of that kind is refused. A split row counts, as a narrowed request does, the records of its entries; a kind the pod holds records of and no entry that meets the request has one row, with none of these keys and 0 for each count. Each word once.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["class", "conditionStatus", "entered", "noneKnown"] }
+        }
       },
       "dependentSchemas": {
         "answered": { "$ref": "entries.schema.json#/$defs/forMedication" },
@@ -32,7 +39,7 @@
       "additionalProperties": false
     },
     "answer": {
-      "description": "One row for each kind the pod holds a record of, in order of kind.",
+      "description": "One row for each kind the pod holds a record of, in order of kind; with `by`, one for each value of what it names that the kind's entries have, in order of kind and then of those values, a row naming only the values it is split by.",
       "type": "array",
       "items": {
         "type": "object",
@@ -47,7 +54,11 @@
             "type": "integer",
             "minimum": 0
           },
-          "entries": { "description": "Entries of the kind, 0 for a kind that has no entries.", "type": "integer", "minimum": 0 }
+          "entries": { "description": "Entries of the kind, 0 for a kind that has no entries.", "type": "integer", "minimum": 0 },
+          "class": { "description": "With `by: [\"class\"]`, the class of the row's entries, as their rows' `class` gives it.", "$ref": "entries.schema.json#/$defs/classWord" },
+          "conditionStatus": { "description": "With `by: [\"conditionStatus\"]`, the group the row's conditions are in.", "$ref": "entries.schema.json#/$defs/conditionStatusGroup" },
+          "entered": { "description": "With `by: [\"entered\"]`, whether a person's entry session wrote every record of each of the row's entries.", "type": "boolean" },
+          "noneKnown": { "description": "With `by: [\"noneKnown\"]`, whether the row's allergies say none were known.", "type": "boolean" }
         },
         "required": ["kind", "records", "current", "entries"],
         "additionalProperties": false
@@ -63,7 +74,7 @@
           }
         }
       ],
-      "x-cascade-runtime-adds": []
+      "x-cascade-runtime-adds": ["[].class", "[].conditionStatus", "[].entered", "[].noneKnown"]
     }
   }
 }
