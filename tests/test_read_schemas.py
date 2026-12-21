@@ -98,7 +98,8 @@ VALID = {
                         {"kind": ["condition"], "conditionStatus": ["past", "refuted"]},
                         {"kind": "condition", "conditionStatus": "unstated"},
                         {"include": ["report", "results", "notes", {"name": "lead", "fields": ["value"]},
-                                     {"name": "results"}, {"name": "members", "fields": []}]}],
+                                     {"name": "results"}, {"name": "members", "fields": []}]},
+                        {"include": ["members", {"name": "from", "fields": ["writers", "arrived", "documents", "sessions"]}]}],
     "entries answer": [{"items": []},
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "status": "active",
                                    "dose": ["a", "b"], "sources": 2, "takingAnswer": TAKING},
@@ -125,7 +126,9 @@ VALID = {
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "lead": LEAD, "history": HISTORY,
                                    "from": FROM, "members": [INCLUDED_MEMBER, MEMBER], "judgments": JUDGED},
                                   {"ref": "medication@e:25a4876c740b", "name": "Bare", "lead": {"record": ID, "statements": []},
-                                   "history": {"lead": ID}, "members": []}]}],
+                                   "history": {"lead": ID}, "members": []},
+                                  {"ref": "medication@e:25a4876c740b", "name": "Slim", "from": {"arrived": "2025-03-04T10:00:00Z"},
+                                   "members": [{**MEMBER, "from": {"writers": [AGENT]}}]}]}],
     "entry request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID},
                       {"entry": ID, "include": ["lead", "members", "history", "from", "judgments"]}, {"entry": ID, "include": []}],
     "entry answer": [None, SHOWN,
@@ -152,8 +155,13 @@ VALID = {
                        {"kind": "report", "class": ["ecg", "imaging", "other"]},
                        {"kind": "lab-result", "class": "questionnaire"},
                        {"kind": "condition", "conditionStatus": ["current", "past"]},
-                       {"kind": "condition", "conditionStatus": ["past", "unstated"]}],
-    "counts answer": [[], [{"kind": "medication", "records": 3, "current": 2, "entries": 0}]],
+                       {"kind": "condition", "conditionStatus": ["past", "unstated"]},
+                       {"by": ["class"]}, {"kind": "allergy", "status": ["active", None], "by": ["noneKnown"]},
+                       {"kind": "condition", "entered": False, "by": ["conditionStatus", "entered"]}],
+    "counts answer": [[], [{"kind": "medication", "records": 3, "current": 2, "entries": 0}],
+                      [{"kind": "allergy", "records": 2, "current": 2, "entries": 1, "noneKnown": True},
+                       {"kind": "condition", "records": 4, "current": 4, "entries": 3, "conditionStatus": "past", "entered": False},
+                       {"kind": "report", "records": 1, "current": 1, "entries": 1, "class": "ecg"}]],
     "review request": [{}],
     "review answer": [[{"kind": "profile-unanswered", "about": ID, "names": [{"iri": OTHER, "is": "profile"}], "records": 2},
                        {"kind": "no-longer-joined", "about": ID, "aboutRef": "judgment:a09473d7c660", "release": OTHER,
@@ -258,7 +266,11 @@ BROKEN = {
     "an entries request of an include named twice": ("entries", "request", {"include": ["lead", "lead"]}),
     "an entries request of an include that is one word": ("entries", "request", {"include": "lead"}),
     "an entries request of an include with fields for a join that takes none": (
-        "entries", "request", {"include": [{"name": "from", "fields": ["x"]}]}),
+        "entries", "request", {"include": [{"name": "history", "fields": ["x"]}]}),
+    "an entries request of a from include with a field from has not": (
+        "entries", "request", {"include": [{"name": "from", "fields": ["writer"]}]}),
+    "an entries request of a from include with a field twice": (
+        "entries", "request", {"include": [{"name": "from", "fields": ["arrived", "arrived"]}]}),
     "an entries request of an include object with a key it does not take": (
         "entries", "request", {"include": [{"name": "lead", "limit": 1}]}),
     "an entries request of an include object with no name": ("entries", "request", {"include": [{"fields": ["x"]}]}),
@@ -295,8 +307,10 @@ BROKEN = {
     "an entries row whose history names no lead": ("entries", "answer", {"items": [{"name": "x", "history": {"status": "active"}}]}),
     "an entries row whose history names its entry": ("entries", "answer", {"items": [{
         "name": "x", "history": {**HISTORY, "entry": ID}}]}),
-    "an entries row whose from has no writers": ("entries", "answer", {"items": [{
-        "name": "x", "from": {k: v for k, v in FROM.items() if k != "writers"}}]}),
+    "an entry whose from has no writers": ("entry", "answer", {
+        **SHOWN, "from": {k: v for k, v in FROM.items() if k != "writers"}}),
+    "an entries row whose from has a key from has not": ("entries", "answer", {"items": [{
+        "name": "x", "from": {"arrived": "2025-03-04T10:00:00Z", "writer": "x"}}]}),
     "an entries row whose from has a writer of a kind that is none": ("entries", "answer", {"items": [{
         "name": "x", "from": {**FROM, "writers": [{**AGENT, "kind": "device"}]}}]}),
     "an entries row whose from session is of a kind that is none": ("entries", "answer", {"items": [{
@@ -356,6 +370,10 @@ BROKEN = {
     "a counts request of a list of kinds": ("counts", "request", {"kind": ["note", "report"]}),
     "a counts request of a kind that has no entries": ("counts", "request", {"kind": "organization"}),
     "a counts request of a key it does not take": ("counts", "request", {"limit": 5}),
+    "a counts request by a word it does not split by": ("counts", "request", {"by": ["status"]}),
+    "a counts request by an empty list": ("counts", "request", {"by": []}),
+    "a counts request by a word twice": ("counts", "request", {"by": ["class", "class"]}),
+    "a counts request by one word, not a list": ("counts", "request", {"by": "class"}),
     "a counts request of an empty list of statuses": ("counts", "request", {"status": []}),
     "a counts request of a status that is a number": ("counts", "request", {"status": [3]}),
     "a counts request of the status all in a list": ("counts", "request", {"status": ["all", "active"]}),
@@ -394,6 +412,10 @@ BROKEN = {
         "entries", "request", {"kind": "medication", "hasText": True}),
     "an entries request of an answered and no kind": ("entries", "request", {"answered": False}),
     "an entries request of a class a report has not": ("entries", "request", {"kind": ["report"], "class": "questionnaire"}),
+    "a count of a class that is none": ("counts", "answer", [{"kind": "report", "records": 1, "current": 1, "entries": 1,
+                                                               "class": "scan"}]),
+    "a count of a group that is none": ("counts", "answer", [{"kind": "condition", "records": 1, "current": 1, "entries": 1,
+                                                               "conditionStatus": "gone"}]),
     "a count that is negative": ("counts", "answer", [{"kind": "x", "records": -1, "current": 0, "entries": 0}]),
     "a count under the word the query uses": ("counts", "answer", [{"kind": "x", "records": 1, "withCurrent": 0,
                                                                    "entries": 0}]),

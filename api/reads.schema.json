@@ -125,6 +125,20 @@
       "required": ["from", "writers", "documents", "activities", "sessions"],
       "additionalProperties": false
     },
+    "recordFromAsked": {
+      "description": "`from` as `entries` gives it on a row and on each member: every key of recordFrom, or, when its include named `fields`, those keys alone.",
+      "type": "object",
+      "properties": {
+        "label": { "$ref": "#/$defs/recordFrom/properties/label" },
+        "from": { "$ref": "#/$defs/recordFrom/properties/from" },
+        "arrived": { "$ref": "#/$defs/recordFrom/properties/arrived" },
+        "writers": { "$ref": "#/$defs/recordFrom/properties/writers" },
+        "documents": { "$ref": "#/$defs/recordFrom/properties/documents" },
+        "activities": { "$ref": "#/$defs/recordFrom/properties/activities" },
+        "sessions": { "$ref": "#/$defs/recordFrom/properties/sessions" }
+      },
+      "additionalProperties": false
+    },
     "judgment": {
       "description": "A judgment that names a record, a revision of it or a profile as a member: its verdict, who made it and when, and whether it stands (it does not once an act withdrew it or a judgment replaced it).",
       "type": "object",

@@ -514,6 +514,8 @@ PINNED["0.19.0"] = {
 }
 # One that added entries' records sort word pins the keys of the one before.
 PINNED["0.20.0"] = PINNED["0.19.0"]
+# So did one that added counts' by and fields on the from include.
+PINNED["0.21.0"] = PINNED["0.20.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 ENTER = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
