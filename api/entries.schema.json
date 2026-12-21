@@ -33,7 +33,7 @@
           "type": "string"
         },
         "sort": {
-          "description": "By name when left out. A list sorts by each word in turn, the first deciding: `unanswered` sorts by whether the person has answered \"are you taking this?\" (1 when not, 0 when they have), so with `order: \"desc\"` the unanswered come first, and `[\"unanswered\", \"date\"]` with `order: \"desc\"` puts the newest first within each; one `order` applies to every word, so `asc` reverses both. A cursor holds only for the sort it came from and for the pod as it was when the page was read: after any change to the pod it is refused, and the reader starts again from the first page.",
+          "description": "By name when left out. A list sorts by each word in turn, the first deciding: `unanswered` sorts by whether the person has answered \"are you taking this?\" (1 when not, 0 when they have), so with `order: \"desc\"` the unanswered come first, and `[\"unanswered\", \"date\"]` with `order: \"desc\"` puts the newest first within each; one `order` applies to every word, so `asc` reverses both. `records` sorts by how many records the entry holds (its members, the same number as `sources`), so `sort: \"records\"` with `order: \"desc\"` puts the entry that holds the most records first. Entries that tie on every word asked go on by name, then date, then the entry's full identifier (the long IRI that `ref` shortens), in the same `order` (ascending or descending), so the order is total (names and dates compare as plain text, and an entry with no name or date compares as empty text) and a page's cursor names one place in it. A cursor holds only for the sort it came from and for the pod as it was when the page was read: after any change to the pod it is refused, and the reader starts again from the first page.",
           "anyOf": [
             { "$ref": "#/$defs/sortWord" },
             { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sortWord" } }
@@ -196,8 +196,8 @@
       ]
     },
     "sortWord": {
-      "description": "A way to order entries.",
-      "enum": ["name", "date", "unanswered"]
+      "description": "A way to order entries: `records` by the number of records the entry holds (its members, the same number as `sources`), most records first with `order: \"desc\"`.",
+      "enum": ["name", "date", "unanswered", "records"]
     },
     "include": {
       "description": "The joins to read for each entry of the page, each once, each one batched query for the whole page, never one per row (cascade-runtime-js#1377): `lead` the lead record's statements; `members` each member with its own facts, where it is from and its dosages; `history` a medication's composed status and dates; `from` where the lead's current revision came from; `judgments` the standing judgments that name each member (a list holds only those that stand, so each `stands` in it is true); `report` the newest report that names a result's records; `results` the entries of the results a report names; `notes` the notes that stand about the entry's records. Each is a word, or, for `lead`, `members`, `report`, `results` and `notes`, an object `{ name, fields }` whose `fields` are the short words or term names `fields` takes, as the runtime takes them. Each is a key of the row, left out of a row it has no value for; a word that is none, or `fields` on any other, is refused, and so is a join named twice when one of them has `fields`.",
