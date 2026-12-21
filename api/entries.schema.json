@@ -33,7 +33,7 @@
           "type": "string"
         },
         "sort": {
-          "description": "By name when left out. A list sorts by each word in turn, the first deciding: `unanswered` sorts by whether the person has answered \"are you taking this?\" (1 when not, 0 when they have), so with `order: \"desc\"` the unanswered come first, and `[\"unanswered\", \"date\"]` with `order: \"desc\"` puts the newest first within each; one `order` applies to every word, so `asc` reverses both. `records` sorts by how many records the entry holds (its members), so `sort: \"records\"` with `order: \"desc\"` puts the entry that holds the most records first. Entries that tie on every word asked go on by name, then date, then the entry's reference, in the same `order`, so the order is total and a page's cursor names one place in it. A cursor holds only for the sort it came from and for the pod as it was when the page was read: after any change to the pod it is refused, and the reader starts again from the first page.",
+          "description": "By name when left out. A list sorts by each word in turn, the first deciding: `unanswered` sorts by whether the person has answered \"are you taking this?\" (1 when not, 0 when they have), so with `order: \"desc\"` the unanswered come first, and `[\"unanswered\", \"date\"]` with `order: \"desc\"` puts the newest first within each; one `order` applies to every word, so `asc` reverses both. `records` sorts by how many records the entry holds (its members, the same number as `sources`), so `sort: \"records\"` with `order: \"desc\"` puts the entry that holds the most records first. Entries that tie on every word asked go on by name, then date, then the entry's full identifier (the long IRI that `ref` shortens), in the same `order` (ascending or descending), so the order is total (names and dates compare as plain text, and an entry with no name or date compares as empty text) and a page's cursor names one place in it. A cursor holds only for the sort it came from and for the pod as it was when the page was read: after any change to the pod it is refused, and the reader starts again from the first page.",
           "anyOf": [
             { "$ref": "#/$defs/sortWord" },
             { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/sortWord" } }
@@ -196,7 +196,7 @@
       ]
     },
     "sortWord": {
-      "description": "A way to order entries: `records` by the number of records the entry holds (its members), most records first with `order: \"desc\"`.",
+      "description": "A way to order entries: `records` by the number of records the entry holds (its members, the same number as `sources`), most records first with `order: \"desc\"`.",
       "enum": ["name", "date", "unanswered", "records"]
     },
     "include": {
