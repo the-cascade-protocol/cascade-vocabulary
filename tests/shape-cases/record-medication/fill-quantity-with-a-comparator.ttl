@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:4a7e2c91-5b3d-8f60-a1c4-7d2e9b8f3a15> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:4a7e2c91-5b3d-8f60-a1c4-7d2e9b8f3a15> ;
+    cascade:patient :patient ;
+    cascade:drugName "lisinopril 10 MG Oral Tablet" ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:dispenseRequestQuantity :fill .
+:fill cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:quantityComparator ">=" ; cascade:unitText "tablets" .
