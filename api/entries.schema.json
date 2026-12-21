@@ -217,7 +217,7 @@
             "if": { "properties": { "name": { "const": "from" } }, "required": ["name"] },
             "then": {
               "properties": {
-                "fields": { "uniqueItems": true, "items": { "enum": ["label", "from", "arrived", "writers", "documents", "activities", "sessions"] } }
+                "fields": { "type": "array", "uniqueItems": true, "items": { "type": "string", "enum": ["label", "from", "arrived", "writers", "documents", "activities", "sessions"] } }
               }
             },
             "additionalProperties": false

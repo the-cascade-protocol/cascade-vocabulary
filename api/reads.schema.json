@@ -81,15 +81,6 @@
     },
     "recordFrom": {
       "description": "Where a record's current revision came from: who wrote it, the documents, and the imports and entry sessions that generated it.",
-      "allOf": [{ "$ref": "#/$defs/recordFromKeys" }],
-      "required": ["from", "writers", "documents", "activities", "sessions"]
-    },
-    "recordFromAsked": {
-      "description": "`from` as `entries` gives it on a row and on each member: every key of recordFrom, or, when its include named `fields`, those keys alone.",
-      "anyOf": [{ "$ref": "#/$defs/recordFrom" }, { "$ref": "#/$defs/recordFromKeys" }]
-    },
-    "recordFromKeys": {
-      "description": "The keys of recordFrom, none of them required.",
       "type": "object",
       "properties": {
         "label": { "type": "string" },
@@ -130,6 +121,21 @@
             "additionalProperties": false
           }
         }
+      },
+      "required": ["from", "writers", "documents", "activities", "sessions"],
+      "additionalProperties": false
+    },
+    "recordFromAsked": {
+      "description": "`from` as `entries` gives it on a row and on each member: every key of recordFrom, or, when its include named `fields`, those keys alone.",
+      "type": "object",
+      "properties": {
+        "label": { "$ref": "#/$defs/recordFrom/properties/label" },
+        "from": { "$ref": "#/$defs/recordFrom/properties/from" },
+        "arrived": { "$ref": "#/$defs/recordFrom/properties/arrived" },
+        "writers": { "$ref": "#/$defs/recordFrom/properties/writers" },
+        "documents": { "$ref": "#/$defs/recordFrom/properties/documents" },
+        "activities": { "$ref": "#/$defs/recordFrom/properties/activities" },
+        "sessions": { "$ref": "#/$defs/recordFrom/properties/sessions" }
       },
       "additionalProperties": false
     },
