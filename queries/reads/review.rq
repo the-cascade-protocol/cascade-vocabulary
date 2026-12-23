@@ -1,8 +1,9 @@
 # What waits on the person, one list with a kind on each item and a row for each thing the item names. The kinds, each
 # with the rule that lists it, are those of runtime/steps.md's "the review lists" step:
 #   clock-behind (A19): an act's revisions showed the writer's clock behind; it names the revision, until a person
-#     acknowledges that warning on the document it was derived from, or on the entry session that wrote it, or
-#     discounts that document's or session's clock.
+#     acknowledges that warning on the document it was derived from, or on the entry session that wrote it
+#     (cascade:judgedEntrySession), or, for a connect's revision, on the server's record it is of, or discounts that
+#     document's or session's clock.
 #   source-went-back (A18, C7): an import's source reported older states; it names each record that went back, until a
 #     person files a Before between its older revision and one the finding says it contradicts, or one person's
 #     acknowledgement of that warning names the record, the document of its older state and the document of every
@@ -42,11 +43,18 @@
 #     end, each date read as the days its precision covers, as R8 reads it. It names both, the lesser first as what it
 #     is about.
 #   again-says-marked-wrong (C2): a person's counting Erroneous over a state, a record as one document gave it, while
-#     another kept document states the same version for that record and no person's counting Erroneous names that
-#     record's state in it; it names the record and each such document. The record stays left out of that state.
+#     another kept document the Erroneous was not shown (prov:wasDerivedFrom, every document then stating the record,
+#     N16) states the same version for that record; or over a document, while another kept document states a version
+#     it states for a record; in both, until a person's counting Erroneous names that other document or that record's
+#     state in it. It names the record and each such document. A state stays passed over; a record a judged document
+#     gave comes back while another document states its version.
+#   again-says-placed-earlier (C3): a person's counting Before while another kept document it was not shown states the
+#     version its earlier state's document states for that record, until a person's counting Before names that
+#     record's state in that document; it names the record and each such document.
 #   changed-since-marked-wrong (C2): a person's counting Erroneous over a state of a record whose current version a
 #     document states that the Erroneous names neither as shown (prov:wasDerivedFrom) nor in a state, and that no
 #     counting Agreed of the same maker over the record, shown a document stating it, answers; it names the record.
+#     Shown being every document that stated the record when it was filed, only a document kept since can list it.
 #   befores-form-a-cycle (C4): a person's counting Before of two states of one record, at two versions, that the
 #     record's other Befores the ladder reads, each a person's (queries/derivations/revision-judgments.rq), order the
 #     other way, neither state's revision judged erroneous; it names the record.
@@ -73,10 +81,15 @@ WHERE {
     BIND ("clock-behind" AS ?kind)
     ?about oa:hasBody cascade:ClockBehind ; oa:hasTarget ?named .
     FILTER NOT EXISTS {
-      { ?named prov:wasDerivedFrom ?taken } UNION { ?named prov:wasGeneratedBy ?taken . ?taken a cascade:HandEntrySession }
-      ?answer cascade:countsUnderLens true ; prov:hadMember ?taken ; prov:wasAttributedTo [ a prov:Person ] .
-      { ?answer cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:ClockBehind }
-      UNION { ?answer cascade:verdict cascade:ClockDiscounted }
+      ?answer cascade:countsUnderLens true ; prov:wasAttributedTo [ a prov:Person ] .
+      { { ?named prov:wasDerivedFrom ?taken . ?answer prov:hadMember ?taken }
+        UNION
+        { ?named prov:wasGeneratedBy ?taken . ?taken a cascade:HandEntrySession . ?answer cascade:judgedEntrySession ?taken }
+        { ?answer cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:ClockBehind }
+        UNION { ?answer cascade:verdict cascade:ClockDiscounted } }
+      UNION
+      { ?named prov:wasGeneratedBy/a cascade:ConnectToServer ; cascade:revisionOf ?server .
+        ?answer prov:hadMember ?server ; cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind cascade:ClockBehind }
     }
   } UNION {
     BIND ("source-went-back" AS ?kind)
@@ -345,14 +358,35 @@ WHERE {
     BIND ("again-says-marked-wrong" AS ?kind)
     { SELECT DISTINCT ?about ?record ?other
       WHERE {
-        ?about cascade:countsUnderLens true ; cascade:verdict cascade:Erroneous ; prov:wasAttributedTo/a prov:Person ;
-               cascade:judgedState [ cascade:stateOfRecord ?record ; cascade:stateInDocument ?document ] .
+        ?about cascade:countsUnderLens true ; cascade:verdict cascade:Erroneous ; prov:wasAttributedTo/a prov:Person .
+        { ?about cascade:judgedState [ cascade:stateOfRecord ?record ; cascade:stateInDocument ?document ] .
+          ?document cascade:statesVersion ?version . ?version prov:specializationOf ?record .
+          ?other cascade:statesVersion ?version .
+          FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?other } }
+        UNION
+        { ?about prov:hadMember ?document .
+          ?document cascade:statesVersion ?version . ?version prov:specializationOf ?record .
+          ?other cascade:statesVersion ?version . }
+        FILTER (?other != ?document)
+        FILTER NOT EXISTS {
+          ?again cascade:countsUnderLens true ; cascade:verdict cascade:Erroneous ; prov:wasAttributedTo/a prov:Person .
+          { ?again prov:hadMember ?other } UNION { ?again cascade:judgedState [ cascade:stateOfRecord ?record ; cascade:stateInDocument ?other ] } }
+      } }
+    VALUES ?side { 1 2 }
+    BIND (IF(?side = 1, ?record, ?other) AS ?named)
+  } UNION {
+    BIND ("again-says-placed-earlier" AS ?kind)
+    { SELECT DISTINCT ?about ?record ?other
+      WHERE {
+        ?about cascade:countsUnderLens true ; cascade:verdict cascade:Before ; prov:wasAttributedTo/a prov:Person ;
+               cascade:earlierState [ cascade:stateOfRecord ?record ; cascade:stateInDocument ?document ] .
         ?document cascade:statesVersion ?version . ?version prov:specializationOf ?record .
         ?other cascade:statesVersion ?version .
         FILTER (?other != ?document)
+        FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?other }
         FILTER NOT EXISTS {
-          ?again cascade:countsUnderLens true ; cascade:verdict cascade:Erroneous ; prov:wasAttributedTo/a prov:Person ;
-                 cascade:judgedState [ cascade:stateOfRecord ?record ; cascade:stateInDocument ?other ] }
+          ?again cascade:countsUnderLens true ; cascade:verdict cascade:Before ; prov:wasAttributedTo/a prov:Person ;
+                 cascade:earlierState|cascade:laterState [ cascade:stateOfRecord ?record ; cascade:stateInDocument ?other ] }
       } }
     VALUES ?side { 1 2 }
     BIND (IF(?side = 1, ?record, ?other) AS ?named)

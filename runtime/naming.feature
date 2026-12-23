@@ -562,7 +562,8 @@ Feature: Naming
     A person's judgment is kept, and versions, revisions, matcher judgments, findings and entries are derived, so it
     names none of them; nor an import, whose name is random and changes in a rebuild (N7), and PROV-O takes no
     activity as a member (prov:hadMember's range is prov:Entity, disjoint with prov:Activity). It names the documents an
-    import kept instead, named by their bytes (N5), and an entry session, which no document holds, itself. A state it
+    import kept instead, named by their bytes (N5), and an entry session, which no document holds, itself, by
+    cascade:judgedEntrySession and never as a member (prov:hadMember). A state it
     names, a record as one kept document gave it, is a node of the judgment: cascade:judgedState of an Erroneous, and
     cascade:earlierState and cascade:laterState of a Before, each with its one cascade:stateOfRecord and its one
     cascade:stateInDocument. The node is named by the nested-node rule: the judgment's IRI, #, the link's local name in
@@ -572,7 +573,13 @@ Feature: Naming
     judgment's file names its states the same on every writer. When a person files a judgment whose members are records, the runtime adds, by
     prov:wasDerivedFrom, the document each member's current revision was derived from, which is what the person was
     shown, and never a version (cascade:PersonJudgmentDerivedFromNoVersionShape); a member entered by hand, whose
-    revisions came from no document, adds none. A prov:wasDerivedFrom the input states is not filed. A runtime refuses a
+    revisions came from no document, adds none. When it names a state, an Erroneous's or a Before's, the runtime also
+    adds every kept document that then states a version of that state's record (cascade:statesVersion), each one
+    stating it being something the person was shown it as, so the review asks only about a document kept after the
+    judgment (C2, C3). The runtime adds these when it files the judgment, and only then: the judgment's file holds them,
+    so a rebuild, a replay of the pod's files in any order and a receive from another writer read the set the filing
+    wrote and add none, and a document kept after the filing is never added. A prov:wasDerivedFrom the input states is
+    not filed. A runtime refuses a
     person's judgment that replaces (dct:replaces) a matcher's judgment, and a person's retraction of one, a matcher's
     judgment being any judgment that carries cascade:matcherRule, whatever its agent is typed
     (cascade:PersonJudgmentReplacesNoMatcherJudgmentShape, cascade:RetractionInvalidatesNoMatcherJudgmentShape): a

@@ -440,7 +440,8 @@ Feature: The calls that write
     with its cascade:stateOfRecord and cascade:stateInDocument. It answers { "judgment": "judgment:<id>" }.
 
     The pod files a Before of states of two records no Same joins as it files one of a record's: neither the
-    shapes nor the derivations refuse it, so this rule does not. What a Before does to the records is C3 and C6's.
+    shapes nor the derivations refuse it, so this rule does not; nor a Before of two states whose documents state one
+    version of the record, which places nothing (C3). What a Before does to the records is C3 and C6's.
 
     Background:
       Given a new pod for Ada on 2026-01-01 at 09:00

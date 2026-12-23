@@ -46,15 +46,24 @@ Feature: Currency
     names is passed over wherever it is held, so the same state arriving again in another document changes nothing, and
     a later state of the record, which no document it names states, is current. A document it names leaves out each
     record whose current version that document states and no document it does not name states (DocumentJudgedErroneous,
-    queries/derivations/excluded-with-their-document.rq).
+    queries/derivations/excluded-with-their-document.rq), so a record it left out comes back when another document
+    states that version again.
 
-    The review lists a person's Erroneous over a state while another kept document states that state again, naming
-    the record and that document (again-says-marked-wrong), until an Erroneous of a person names that state too; and
-    while the record's current version is one that no document the Erroneous was shown from or names states
-    (changed-since-marked-wrong), naming the record, until that person's counting Agreed over the record, shown a
-    document stating its current version, answers it. tests/fixtures/a-state-judged-erroneous-stays-covered-when-repeated,
+    What an Erroneous over a state was shown is fixed when it is filed: every kept document that then states a version
+    of the state's record (N16). The review lists a person's Erroneous over a state while another kept document, one it
+    was not shown, states the same version of that record, naming the record and that document
+    (again-says-marked-wrong); the state stays passed over. It lists one over a document while another kept document
+    states a version it states for a record, naming the record and that document; the record is back while that
+    document states its current version. Either is listed until a person's counting Erroneous names that other
+    document, or that record's state in it; nothing else answers it, since the record shows its state either way. The
+    review lists an Erroneous over a state while the record's current version is one that no document the Erroneous
+    was shown or names states (changed-since-marked-wrong), naming the record, until that person's counting Agreed over
+    the record, shown a document stating its current version, answers it; so only a document kept after the judgment
+    lists it, and a current version only a hand edit wrote, which no document states, never does.
+    tests/fixtures/a-state-judged-erroneous-stays-covered-when-repeated,
     a-state-judged-erroneous-stays-covered-through-a-rebuild-in-the-other-order,
-    a-state-judged-erroneous-stays-covered-when-its-versions-are-named-again and
+    a-state-judged-erroneous-stays-covered-when-its-versions-are-named-again, a-state-marked-wrong-in-six-downloads,
+    a-state-judged-erroneous-is-never-current, a-document-judged-erroneous and
     a-later-state-of-a-record-marked-wrong-shows show them.
 
     Example: a copy of an older state, observed later, does not undo the newer one
@@ -112,7 +121,15 @@ Feature: Currency
     Same joins, each a record and the kept document that gave it: the one it places first as cascade:earlierState and the
     other as cascade:laterState, each a node of the judgment (N16), and their records as its members. Each revision at the
     version the earlier state's document states for its record is placed before each at the later state's, two different
-    versions. The ladder removes the earlier before the clocks rank, so they cannot re-admit it.
+    versions. The ladder removes the earlier before the clocks rank, so they cannot re-admit it. A Before between two
+    documents that state one version of the record places nothing.
+
+    A state resolves to a version, so a revision a later document writes at the earlier state's version, its source
+    having gone back to it (A7), is placed before the later state too, and the record stays at the later state. The
+    review lists the Before while a kept document it was not shown (N16) states the version its earlier state's
+    document states for the record (again-says-placed-earlier), naming the record and that document, until a person's
+    counting Before names that record's state in that document. tests/fixtures/a-state-placed-earlier-given-again shows
+    it.
 
     Example: Ada places the newer state before the older, and the older is current
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -178,9 +195,10 @@ Feature: Currency
 
   Rule: C7. A person's ClockDiscounted ranks every revision from the documents or the session it names as carrying no observation time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a person, whose members are kept documents, one or
-    more, or one entry session, says the times the writer's clock gave when it took them in are known wrong, usually in
+    more, or which names one entry session by cascade:judgedEntrySession and no member, says the times the writer's clock gave when it took them in are known wrong, usually in
     answer to a finding that the clock was behind (A19). It names documents, never the import that kept them, whose name
-    a rebuild changes; an entry session, which no document holds, is named itself. It carries no offset. While it
+    a rebuild changes; an entry session, which no document holds, is named itself, never as a member, since PROV-O makes
+    prov:hadMember's range prov:Entity, disjoint with prov:Activity. It carries no offset. While it
     stands, the ladder ranks every revision derived from a document it names, or generated by the session it names, as
     carrying no cascade:observedAsOf (queries/derivations/revision-judgments.rq): at step 4 such a
     revision stands beside the greatest observation time, so a pick between them falls to the least IRI, and the
@@ -189,7 +207,8 @@ Feature: Currency
     Nothing is rewritten, and retracting the judgment restores the ranking. It is not Erroneous over the documents: the
     content is sound, only its clock is not. The review page lists a finding that a writer's clock was behind with each
     revision it names until the person acknowledges it, with an acknowledgement of that kind naming the document the
-    revision was derived from, or the entry session that generated it, or discounts that document or session, and a finding that a source reported
+    revision was derived from, or the entry session that generated it, or, for a connect's revision, which no document
+    holds, the server's record it is of, or discounts that document or session, and a finding that a source reported
     older states with each record that went back, until the person acknowledges it, with an acknowledgement of that
     kind naming the record, the document of its older state and the document of every state of it the finding says the
     source contradicted, or files a Before between a

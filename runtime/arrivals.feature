@@ -191,9 +191,14 @@ Feature: Arrivals
     That description is that it is a cascade:DocumentImport and a prov:Activity; the label, the start and the
     association the adapter gave; the runtime that performed the import (N7); prov:used for each kept document; and, of
     each kept document, cascade:statesVersion for each version it gave a record, whether that arrival wrote a revision
-    (A2, A5, A7) or not (A3, A4). A document gives a record one state, so a person's judgment names a state as the record
-    and the document (C2, C3, N16), and finds its version by this statement, whichever import kept the document and
-    whatever the revisions are named. The import's snapshot (N14) is in its file.
+    (A2, A5, A7) or not (A3, A4). A person's judgment names a state as the record and the document (C2, C3, N16), and
+    finds its version by this statement, whichever import kept the document and whatever the revisions are named. A
+    document may give one record more than one version: a FHIR history Bundle saved to a file holds several versions of
+    one resource, and two writers on different converter builds that keep the same bytes each state the version their
+    build gave, which a receive unions. Each is written, none is refused, and the state of that record in that document
+    is all of them: an Erroneous over it passes over each, a Before places each, and a person cannot name one of them
+    alone. cascade:StatesVersionShape reports such a document as a warning, naming the record. The import's snapshot
+    (N14) is in its file.
     An import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing but its audit
     record (U1), not even its own description.
 
@@ -845,12 +850,18 @@ Feature: Arrivals
     cascade:ClockBehind, whose oa:motivatedBy is oa:classifying, whose oa:hasTarget is each revision either check
     found, and whose cascade:writerClockBehindByAtLeastDays is the greatest whole number of days one of them shows; it
     files none when an act in the first-parent ancestry of its snapshot (cascade:firstParentSnapshot, N14) filed one
-    that no person's judgment answers: a cascade:Acknowledged of cascade:ClockBehind, or a cascade:ClockDiscounted,
-    naming each document the finding's revisions were derived from and each entry session that generated one, each
-    standing as C7 reads a person's judgment; an Acknowledged of another kind answers nothing here. A judgment names
-    the documents, never the act, whose name a rebuild changes. So a
+    that no person's judgment answers. A finding is answered when, for each revision it names, a person's judgment
+    standing as C7 reads one answers that revision: a cascade:Acknowledged of cascade:ClockBehind, or a
+    cascade:ClockDiscounted, naming the document the revision was derived from, or, by cascade:judgedEntrySession, the
+    entry session that generated it; and, for a revision a connect generated, which no document holds and which a
+    ClockDiscounted cannot reach (C7), an Acknowledged of cascade:ClockBehind naming the server's record it is of (A16).
+    An Acknowledged of another kind answers nothing here. A judgment names the documents and the server's record, never
+    the act, whose name a rebuild changes. So a
     writer has one unanswered at a time, and a clock that stays wrong is found once more after each answer; another
-    writer's finding, received by a sync, silences nothing. Its name follows cascade:FindingNamingRule.
+    writer's finding, received by a sync, silences nothing. Its name follows cascade:FindingNamingRule. No example here
+    answers a finding on an entry session's or a connect's revision: no scripted input enters or connects on a clock
+    behind. tests/fixtures/a-clock-found-behind-in-an-entry-session and a-clock-found-behind-on-a-connect show the review
+    those answers clear.
 
     Example: a pull on a clock behind the head it revises files a finding of the days between
       Given a new pod for Finn on 2026-05-31 at 09:00
