@@ -1702,7 +1702,7 @@
 <#document-states-version/two-versions-of-one-record> a sht:Validate ;
   mf:action [ sht:dataGraph <document-states-version/two-versions-of-one-record.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:StatesVersionShape ; sh:resultPath cascade:statesVersion ; sh:resultSeverity sh:Warning ] ] .
+              sh:result [ sh:sourceShape cascade:DocumentStatingTwoVersionsShape ; sh:resultSeverity sh:Warning ] ] .
 
 <#judgment-erroneous/a-state-named-apart-from-its-judgment> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-erroneous/a-state-named-apart-from-its-judgment.ttl> ] ;

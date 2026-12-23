@@ -2988,22 +2988,25 @@ cascade:StatesVersionShape a sh:NodeShape ;
         sh:node [ sh:property [ sh:path prov:specializationOf ; sh:minCount 1 ; sh:maxCount 1 ] ] ;
         sh:message "A document states versions, each the version of one record, never a revision."@en ;
         sh:severity sh:Violation
-    ] , [
-        sh:path cascade:statesVersion ;
-        sh:severity sh:Warning ;
-        sh:sparql [
-            a sh:SPARQLConstraint ;
-            sh:message "A document that states more than one version of one record, a FHIR history Bundle or the same bytes two converter builds read apart, states each, and a state of that record in it is all of them (A11): {$this} states more than one version of {?record}."@en ;
-            sh:select """SELECT DISTINCT $this ?record WHERE {
+    ] ;
+    sh:message "Only a kept document states the versions it gave."@en ;
+    sh:severity sh:Violation .
+
+# A shape has one severity, so this warning is a shape of its own: a document that states two versions of one record is
+# reported and never refused (runtime/arrivals.feature, A11).
+cascade:DocumentStatingTwoVersionsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:statesVersion ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A document that states more than one version of one record, a FHIR history Bundle or the same bytes two converter builds read apart, states each, and a state of that record in it is all of them (A11): {$this} states more than one version of {?record}."@en ;
+        sh:select """SELECT DISTINCT $this ?record WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#statesVersion> ?one , ?other .
   ?one <http://www.w3.org/ns/prov#specializationOf> ?record .
   ?other <http://www.w3.org/ns/prov#specializationOf> ?record .
   FILTER (?one != ?other)
 }"""
-        ]
     ] ;
-    sh:message "Only a kept document states the versions it gave."@en ;
-    sh:severity sh:Violation .
+    sh:severity sh:Warning .
 
 cascade:JustificationShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:justification ;

@@ -197,7 +197,7 @@ Feature: Arrivals
     one resource, and two writers on different converter builds that keep the same bytes each state the version their
     build gave, which a receive unions. Each is written, none is refused, and the state of that record in that document
     is all of them: an Erroneous over it passes over each, a Before places each, and a person cannot name one of them
-    alone. cascade:StatesVersionShape reports such a document as a warning, naming the record. The import's snapshot
+    alone. cascade:DocumentStatingTwoVersionsShape reports such a document as a warning, naming the record. The import's snapshot
     (N14) is in its file.
     An import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing but its audit
     record (U1), not even its own description.
