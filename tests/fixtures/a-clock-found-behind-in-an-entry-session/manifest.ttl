@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-clock-found-behind-in-an-entry-session" ;
+  rdfs:comment "A migraine and an asthma the person entered on 10 January, each edited later in an entry session on a clock behind: the migraine in one whose clock said 5 January, the asthma in one whose clock said 6 January, each filing a finding that the writer's clock was behind (A19). The person acknowledged the first finding on its entry session and discounted the second session's clock, each judgment naming the session by cascade:judgedEntrySession, no document holding a hand entry." ;
+  mf:entries (
+    <#the-revisions-whose-observation-time-is-discounted>
+    <#review>
+  ) .
+
+<#the-revisions-whose-observation-time-is-discounted> a mf:QueryEvaluationTest ;
+  mf:name "the-revisions-whose-observation-time-is-discounted" ;
+  rdfs:comment "The ClockDiscounted names the later entry session, so the revision that session generated, the asthma's edit, is said to have its observation time discounted by it; no revision of the other sessions is (C7)." ;
+  mf:action [ qt:query <the-revisions-whose-observation-time-is-discounted.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-revisions-whose-observation-time-is-discounted.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists neither clock finding: the acknowledgement of that kind names the entry session that generated the migraine's revision, and the discount names the one that generated the asthma's (A19, C7). The asthma, its edit's clock discounted, stands beside its first revision, so the least IRI picks with no basis (C7); the migraine's edit, observed on its clock before the entry it revises, loses to it by the observation time (C5)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

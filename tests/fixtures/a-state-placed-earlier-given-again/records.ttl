@@ -1,0 +1,27 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:penicillin a cascade:AllergyOrIntolerance .
+:active prov:specializationOf :penicillin ; cascade:patient :subject ; cascade:allergenName "Penicillin" ; cascade:clinicalStatus "active" .
+:resolved prov:specializationOf :penicillin ; cascade:patient :subject ; cascade:allergenName "Penicillin" ; cascade:clinicalStatus "resolved" .
+
+:januaryImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; prov:used :januaryDownload .
+:januaryDownload cascade:statesVersion :active .
+:februaryImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; prov:used :februaryDownload .
+:februaryDownload cascade:statesVersion :resolved .
+:marchImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; prov:used :marchDownload .
+:marchDownload cascade:statesVersion :active .
+
+:fromJanuary a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :active ;
+    pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :januaryDownload ; prov:wasGeneratedBy :januaryImport ;
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .
+:fromFebruary a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :resolved ; prov:wasRevisionOf :fromJanuary ;
+    pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :februaryDownload ; prov:wasGeneratedBy :februaryImport ;
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-02T00:00:00Z"^^xsd:dateTime .
+:fromMarch a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :active ; prov:wasRevisionOf :fromFebruary ;
+    pav:lastUpdateOn "2026-03-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :marchDownload ; prov:wasGeneratedBy :marchImport ;
+    prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T00:00:00Z"^^xsd:dateTime .

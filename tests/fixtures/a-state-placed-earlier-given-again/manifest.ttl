@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-state-placed-earlier-given-again" ;
+  rdfs:comment "A penicillin allergy a January download gave as active and a February one as resolved; in February the person placed the January state before the February one, shown both downloads (N16). A March download then gave it as active again, stamped later, and wrote a third revision at the first version (A7)." ;
+  mf:entries (
+    <#the-current-revision>
+    <#review>
+  ) .
+
+<#the-current-revision> a mf:QueryEvaluationTest ;
+  mf:name "the-current-revision" ;
+  rdfs:comment "The Before places every revision at the version the January download states before every one at the February download's, the March revision among them, so the resolved state stays current though its source went back to active (C3)." ;
+  mf:action [ qt:query <the-current-revision.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-current-revision.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the March download as again giving a state the person placed earlier, naming the record and that download: the Before was not shown it (C3)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

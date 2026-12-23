@@ -12,7 +12,7 @@
 
 :judgment a cascade:Judgment ;
     cascade:verdict cascade:ClockDiscounted ;
-    prov:hadMember :entry ;
+    cascade:judgedEntrySession :entry ;
     prov:wasAttributedTo :alex ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

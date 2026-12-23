@@ -1,0 +1,33 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:firstSession a cascade:HandEntrySession , prov:Activity ; prov:startedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime .
+:editSession a cascade:HandEntrySession , prov:Activity ; prov:startedAtTime "2026-01-05T00:00:00Z"^^xsd:dateTime .
+:laterSession a cascade:HandEntrySession , prov:Activity ; prov:startedAtTime "2026-01-06T00:00:00Z"^^xsd:dateTime .
+
+:migraine a cascade:ProblemOrDiagnosis .
+:migraineActive prov:specializationOf :migraine ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:clinicalStatus "active" .
+:migraineResolved prov:specializationOf :migraine ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:clinicalStatus "resolved" .
+:migraineEntered a cascade:Revision ; cascade:revisionOf :migraine ; cascade:version :migraineActive ; prov:wasGeneratedBy :firstSession ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .
+:migraineEdited a cascade:Revision ; cascade:revisionOf :migraine ; cascade:version :migraineResolved ; prov:wasRevisionOf :migraineEntered ;
+    prov:wasGeneratedBy :editSession ;
+    prov:generatedAtTime "2026-01-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-05T00:00:00Z"^^xsd:dateTime .
+:editClockBehind a cascade:FindingForReview ; oa:hasBody cascade:ClockBehind ; oa:motivatedBy oa:classifying ;
+    oa:hasTarget :migraineEdited ; cascade:writerClockBehindByAtLeastDays 5 .
+
+:asthma a cascade:ProblemOrDiagnosis .
+:asthmaActive prov:specializationOf :asthma ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "active" .
+:asthmaResolved prov:specializationOf :asthma ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "resolved" .
+:asthmaEntered a cascade:Revision ; cascade:revisionOf :asthma ; cascade:version :asthmaActive ; prov:wasGeneratedBy :firstSession ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .
+:asthmaEdited a cascade:Revision ; cascade:revisionOf :asthma ; cascade:version :asthmaResolved ; prov:wasRevisionOf :asthmaEntered ;
+    prov:wasGeneratedBy :laterSession ;
+    prov:generatedAtTime "2026-01-06T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-06T00:00:00Z"^^xsd:dateTime .
+:laterClockBehind a cascade:FindingForReview ; oa:hasBody cascade:ClockBehind ; oa:motivatedBy oa:classifying ;
+    oa:hasTarget :asthmaEdited ; cascade:writerClockBehindByAtLeastDays 4 .

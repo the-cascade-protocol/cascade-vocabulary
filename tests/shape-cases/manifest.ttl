@@ -1698,3 +1698,49 @@
   mf:action [ sht:dataGraph <judgment-before/a-state-its-document-did-not-give.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:JudgedStateShape ] ] .
+
+<#document-states-version/two-versions-of-one-record> a sht:Validate ;
+  mf:action [ sht:dataGraph <document-states-version/two-versions-of-one-record.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatesVersionShape ; sh:resultPath cascade:statesVersion ; sh:resultSeverity sh:Warning ] ] .
+
+<#judgment-erroneous/a-state-named-apart-from-its-judgment> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-erroneous/a-state-named-apart-from-its-judgment.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StateNodeNameShape ] ] .
+
+<#judgment-before/a-later-state-named-as-an-earlier-one> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-before/a-later-state-named-as-an-earlier-one.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StateNodeNameShape ] ] .
+
+<#judgment-erroneous/a-document-nothing-kept> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-erroneous/a-document-nothing-kept.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ErroneousVerdictShape ] ] .
+
+<#judgment-erroneous/an-act-not-typed> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-erroneous/an-act-not-typed.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ErroneousVerdictShape ] ] .
+
+<#judgment-erroneous/an-entry-session> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-erroneous/an-entry-session.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:JudgedEntrySessionShape ; sh:resultPath cascade:verdict ] ] .
+
+<#judgment-about-a-finding/acknowledged-an-entry-session-as-a-member> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-about-a-finding/acknowledged-an-entry-session-as-a-member.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AcknowledgedShape ] ] .
+
+<#judgment-clock-discounted/an-entry-session-as-a-member> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-clock-discounted/an-entry-session-as-a-member.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ClockDiscountedShape ] ] .
+
+<#judgment-clock-discounted/an-import-as-the-entry-session> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-clock-discounted/an-import-as-the-entry-session.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:JudgedEntrySessionShape ; sh:resultPath cascade:judgedEntrySession ] ,
+              [ sh:sourceShape cascade:ClockDiscountedShape ] ] .

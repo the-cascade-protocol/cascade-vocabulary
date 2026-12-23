@@ -8,16 +8,16 @@
 :february cascade:statesVersion :second .
 :first prov:specializationOf :record .
 :second prov:specializationOf :record .
-:earlierState cascade:stateOfRecord :record ; cascade:stateInDocument :february .
-:laterState cascade:stateOfRecord :record ; cascade:stateInDocument :january .
+<urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000009#earlier-state-k2Qe7XvN0pLm4Rt9> cascade:stateOfRecord :record ; cascade:stateInDocument :february .
+<urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000009#later-state-Wb8sY1cZ5fHd3Jq6> cascade:stateOfRecord :record ; cascade:stateInDocument :january .
 
 :alex a prov:Person .
 :matcher a prov:SoftwareAgent .
 
-:judgment a cascade:Judgment ;
+<urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000009> a cascade:Judgment ;
     cascade:verdict cascade:Before ;
     prov:hadMember :record ;
-    cascade:earlierState :earlierState ; cascade:laterState :laterState ;
+    cascade:earlierState <urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000009#earlier-state-k2Qe7XvN0pLm4Rt9> ; cascade:laterState <urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000009#later-state-Wb8sY1cZ5fHd3Jq6> ;
     prov:wasAttributedTo :alex ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

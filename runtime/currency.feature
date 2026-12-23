@@ -96,6 +96,17 @@ Feature: Currency
         | needs                     | records          |
         | changed-since-marked-wrong | allergy "Peanut" |
 
+    Example: Ada marks the later export's state wrong, the record falls back to the earlier one, and the review asks nothing
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      And the export "first-export" is imported on 2026-01-02 at 10:00
+      And the export "new-content" is imported on 2026-01-06 at 10:00
+      When Ada files the judgment "new-content-peanut-is-wrong" on 2026-01-07 at 09:00
+      Then these records have:
+        | record           | field   | value |
+        | allergy "Peanut" | version | 1     |
+      And the review lists no "changed-since-marked-wrong"
+      And the review lists no "again-says-marked-wrong"
+
   Rule: C3. A person's Before outranks every clock
     A cascade:Judgment with the verdict cascade:Before, by a person, names two states, of one record or of two records a
     Same joins, each a record and the kept document that gave it: the one it places first as cascade:earlierState and the
@@ -111,6 +122,19 @@ Feature: Currency
       Then these records have:
         | record           | field   | value |
         | allergy "Peanut" | version | 1     |
+
+    Example: a state Ada placed earlier is given again, the record stays at the later one, and the review asks about it
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      And the export "first-export" is imported on 2026-01-02 at 10:00
+      And the export "new-content" is imported on 2026-01-06 at 10:00
+      And Ada files the judgment "first-export-before-new-content" on 2026-01-11 at 09:00
+      When the export "change-undone" is imported on 2026-01-12 at 10:00
+      Then these records have:
+        | record           | field   | value |
+        | allergy "Peanut" | version | 2     |
+      And the review lists:
+        | needs                     | records                                                                                                  |
+        | again-says-placed-earlier | allergy "Peanut", the document "change-undone/apple_health_export/clinical-records/AllergyIntolerance-peanut.json" |
 
   Rule: C4. Befores that form a cycle remove nothing, and the record is listed for review
     Two Befores ordering two states both ways, directly or through others, remove neither, and the record waits on

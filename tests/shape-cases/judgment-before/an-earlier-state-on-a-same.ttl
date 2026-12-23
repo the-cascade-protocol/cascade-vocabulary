@@ -11,11 +11,11 @@
 
 :alex a prov:Person .
 
-:judgment a cascade:Judgment ;
+<urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000006> a cascade:Judgment ;
     cascade:verdict cascade:Same ;
     prov:hadMember :record , :other ;
-    cascade:earlierState :earlierState ;
+    cascade:earlierState <urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000006#earlier-state-k2Qe7XvN0pLm4Rt9> ;
     prov:wasAttributedTo :alex ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
-:earlierState cascade:stateOfRecord :record ; cascade:stateInDocument :february .
+<urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000006#earlier-state-k2Qe7XvN0pLm4Rt9> cascade:stateOfRecord :record ; cascade:stateInDocument :february .

@@ -12,7 +12,7 @@
 
 :judgment a cascade:Judgment ;
     cascade:verdict cascade:Acknowledged ;
-    prov:hadMember :entry ;
+    cascade:judgedEntrySession :entry ;
     cascade:answersWarningOfKind cascade:ClockBehind ;
     prov:wasAttributedTo :alex ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;

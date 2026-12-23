@@ -8,6 +8,7 @@
   rdfs:comment "A kept file an Erroneous judgment names: it gave one record the version it is at, another record a first version a later file has changed since, and a third the version another file also states." ;
   mf:entries (
     <#left-out-with-the-document>
+    <#review>
   ) .
 
 <#left-out-with-the-document> a mf:QueryEvaluationTest ;
@@ -16,3 +17,10 @@
   mf:action [ qt:query <../../../queries/reads/left-out.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <left-out-with-the-document.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the egg allergy as again saying what the person marked wrong, naming the record and the other file that states the version the judged file gave it: that file keeps the record in, since a record is left out only while every file stating its current version is named (C2). Not the other two records, whose versions no other file states; the latex allergy is listed as observed later, its two revisions carrying no change time (C5)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

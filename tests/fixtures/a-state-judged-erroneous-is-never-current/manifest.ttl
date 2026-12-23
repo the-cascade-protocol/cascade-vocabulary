@@ -11,6 +11,7 @@
     <#the-revisions-judged-erroneous>
     <#the-records>
     <#one-record-asked-for>
+    <#review>
   ) .
 
 <#the-current-revision> a mf:QueryEvaluationTest ;
@@ -41,3 +42,10 @@
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
               ctm:boundRecord <urn:x:alone> ] ;
   mf:result <one-record-asked-for.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists nothing: the person marked the resolved state wrong after both documents were kept, so the Erroneous was shown both (N16), and the active state the record falls back to is one a document it was shown states. No document arrived since, so the record has not changed since it was marked wrong, and no other document states the resolved version (C2)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

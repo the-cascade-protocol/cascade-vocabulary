@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-clock-found-behind-on-a-connect" ;
+  rdfs:comment "Two servers, each connected to on 8 June and again on a clock a day behind, each second connect writing a new version of its server's record from no document (A16) and filing a finding that the writer's clock was behind (A19). The person acknowledged the hospital's finding, naming the hospital's server record." ;
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the clinic's finding, which no one answered, naming its revision; not the hospital's, which an acknowledgement of that kind answers by naming the server record its revision is of, no document holding a connect's revision (A19). Each server's second version, observed on its clock before the first, loses to it by the observation time (C5)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

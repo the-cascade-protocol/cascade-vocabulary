@@ -616,6 +616,20 @@ Feature: Naming
         | <ni:///sha-256;ia0W-ov4DzjbXqU9rRMLYEtbJpVewYVtL83fNzhesBE> |
         | <ni:///sha-256;vj5fTxByVxl2nnEtMHUs-LFJg_mzMb25VTMxz1cbTJQ> |
 
+    Example: a person's Erroneous over a state names as shown every kept document that then states its record
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      And the export "first-export" is imported on 2026-01-02 at 10:00
+      And the export "new-content" is imported on 2026-01-06 at 10:00
+      When Ada files the judgment "new-content-peanut-is-wrong" on 2026-01-07 at 09:00
+      And the query is:
+        """
+        SELECT ?from WHERE { <urn:uuid:4e8b2c19-6a3d-4f70-b1e5-7c9d0a2f3b64> prov:wasDerivedFrom ?from }
+        """
+      Then it answers:
+        | from                                                        |
+        | <ni:///sha-256;K96dQ7NMCx_qaokgjdYAocBi7_dSJVtKQmYSfWR4rRc> |
+        | <ni:///sha-256;-cV8jnoWjq1uIwU7LPiYFleyjVzVl4rqXqPhG-fQaLk> |
+
     Example: a person's Same that replaces the matcher's judgment is refused
       Given a new pod for Gus on 2026-09-01 at 09:00
       And the pod is opened with the tables "app-drugs" on 2026-09-01 at 09:01
