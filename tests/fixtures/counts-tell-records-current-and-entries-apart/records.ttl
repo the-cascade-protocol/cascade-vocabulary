@@ -17,5 +17,6 @@
 
 :latex a cascade:AllergyOrIntolerance .
 :latexVersion prov:specializationOf :latex ; cascade:patient :subject ; cascade:allergenName "Latex" .
-:latexRevision a cascade:Revision ; cascade:revisionOf :latex ; cascade:version :latexVersion ;
+:latexDownload cascade:statesVersion :latexVersion .
+:latexRevision a cascade:Revision ; cascade:revisionOf :latex ; cascade:version :latexVersion ; prov:wasDerivedFrom :latexDownload ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

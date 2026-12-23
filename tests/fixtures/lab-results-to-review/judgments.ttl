@@ -101,9 +101,12 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
     oa:motivatedBy oa:classifying ; oa:hasTarget :withdrawnFirst , :withdrawnSecond ;
     prov:wasDerivedFrom <urn:x:withdrawnFirstVersion> , <urn:x:withdrawnSecondVersion> .
 
-:withdrawnFirstIsWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :withdrawnFirstRevision ;
+:withdrawnFirstIsWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :withdrawnFirst ;
+    cascade:judgedState <urn:x:withdrawnFirstIsWrong#judged-state> ; prov:wasDerivedFrom :withdrawnFirstDownload ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+<urn:x:withdrawnFirstIsWrong#judged-state> cascade:stateOfRecord :withdrawnFirst ; cascade:stateInDocument :withdrawnFirstDownload .
 
 :changedSince a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameResult ;
     prov:hadMember :changedFirst , :changedSecond ;

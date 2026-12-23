@@ -4,10 +4,13 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :person a prov:Person .
-:eczemaRolledBack a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :eczemaSecond , :eczemaFirst ;
-    cascade:earlierMember :eczemaSecond ; prov:wasAttributedTo :person ;
+:eczemaRolledBack a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :eczema ;
+    cascade:earlierState <urn:x:eczemaRolledBack#earlier-state> ; cascade:laterState <urn:x:eczemaRolledBack#later-state> ;
+    prov:wasAttributedTo :person ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime .
+<urn:x:eczemaRolledBack#earlier-state> cascade:stateOfRecord :eczema ; cascade:stateInDocument :pulledSecond .
+<urn:x:eczemaRolledBack#later-state> cascade:stateOfRecord :eczema ; cascade:stateInDocument :pulledFirst .
 :secondPullAcknowledged a cascade:Judgment ; cascade:verdict cascade:Acknowledged ;
     cascade:answersWarningOfKind cascade:SourceReportedOlderStates ; prov:hadMember :psoriasis , :pulledSecond , :pulledFirst ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;

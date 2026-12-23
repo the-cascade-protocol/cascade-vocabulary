@@ -6,6 +6,7 @@
 
 :subject a cascade:Subject .
 
+:document cascade:statesVersion :shownFirstVersion , :clocksFirstVersion .
 :document prov:wasAttributedTo :northgate ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent :northgate ] ] .
 

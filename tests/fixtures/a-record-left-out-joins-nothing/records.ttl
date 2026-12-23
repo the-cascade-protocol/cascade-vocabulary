@@ -4,7 +4,8 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :subject a cascade:Subject .
-:imported a cascade:DocumentImport , prov:Activity .
+:imported a cascade:DocumentImport , prov:Activity ; prov:used :importedFile .
+:importedFile cascade:statesVersion :aVersion , :glucoseVersion .
 
 :a a cascade:Vaccination .
 :aVersion prov:specializationOf :a ; cascade:vaccineName "Tdap" .

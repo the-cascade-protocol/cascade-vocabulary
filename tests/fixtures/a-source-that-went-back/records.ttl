@@ -6,6 +6,9 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :subject a cascade:Subject .
+:pulledFirst cascade:statesVersion :goutActive , :asthmaActive , :eczemaActive , :psoriasisActive .
+:pulledSecond cascade:statesVersion :goutResolved , :asthmaInactive , :eczemaResolved , :psoriasisResolved .
+:pulledAfterTheRestore cascade:statesVersion :asthmaRecurring .
 :pulledFirst pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
     prov:wasAttributedTo _:northgate ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate ] ] .

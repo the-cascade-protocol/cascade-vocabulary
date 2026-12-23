@@ -7,9 +7,14 @@
 
 :subject a cascade:Subject .
 :northgate rdfs:label "Northgate" .
-:document prov:wasAttributedTo :northgate ;
-    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent :northgate ] ] .
-:copy prov:wasAttributedTo :northgate ;
+:january prov:wasAttributedTo :northgate ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent :northgate ] ] ;
+    cascade:statesVersion :first .
+:february prov:wasAttributedTo :northgate ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent :northgate ] ] ;
+    cascade:statesVersion :second .
+:copy cascade:statesVersion :third ;
+    prov:wasAttributedTo :northgate ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent :northgate ] ,
     [ prov:hadRole cascade:TransmitterRole ; prov:agent [ rdfs:label "Apple Health" ] ] ] .
 
@@ -17,11 +22,11 @@
 :first prov:specializationOf :record ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "active" .
 :second prov:specializationOf :record ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "resolved" .
 :third prov:specializationOf :record ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "inactive" .
-:a a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first ; prov:wasDerivedFrom :document ;
+:a a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first ; prov:wasDerivedFrom :january ;
     pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
     prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .
 :c a cascade:Revision ; cascade:revisionOf :record ; cascade:version :third ; prov:wasDerivedFrom :copy ; prov:wasRevisionOf :a ;
     prov:generatedAtTime "2026-01-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-20T00:00:00Z"^^xsd:dateTime .
-:b a cascade:Revision ; cascade:revisionOf :record ; cascade:version :second ; prov:wasDerivedFrom :document ; prov:wasRevisionOf :c ;
+:b a cascade:Revision ; cascade:revisionOf :record ; cascade:version :second ; prov:wasDerivedFrom :february ; prov:wasRevisionOf :c ;
     pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
     prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-02T00:00:00Z"^^xsd:dateTime .

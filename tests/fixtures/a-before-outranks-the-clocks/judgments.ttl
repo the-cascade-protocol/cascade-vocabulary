@@ -7,6 +7,9 @@
 
 :person a prov:Person .
 
-:bBeforeA a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :b , :a ; cascade:earlierMember :b ;
+:bBeforeA a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :record ;
+    cascade:earlierState <urn:x:bBeforeA#earlier-state> ; cascade:laterState <urn:x:bBeforeA#later-state> ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+<urn:x:bBeforeA#earlier-state> cascade:stateOfRecord :record ; cascade:stateInDocument :february .
+<urn:x:bBeforeA#later-state> cascade:stateOfRecord :record ; cascade:stateInDocument :january .

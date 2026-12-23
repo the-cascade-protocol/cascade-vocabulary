@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-record-left-out-joins-nothing" ;
-  rdfs:comment "An import named for the subject, its naming since retracted, brought a shot naming no patient and a glucose naming no patient. A matcher Same holds that shot and two of the subject's shots, which nothing else joins; another holds it and two more of the subject's shots, which a Same of their own joins. The matcher joined the glucose with one of the subject's by the same result on one day, and filed a finding of their different values." ;
+  rdfs:comment "A file named for the subject, its naming since retracted, gave a shot naming no patient and a glucose naming no patient. A matcher Same holds that shot and two of the subject's shots, which nothing else joins; another holds it and two more of the subject's shots, which a Same of their own joins. The matcher joined the glucose with one of the subject's by the same result on one day, and filed a finding of their different values." ;
   mf:entries (
     <#who-shares-an-entry>
     <#the-review>

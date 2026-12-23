@@ -406,7 +406,7 @@ class TestKindsOfRecord:
                 "EnteredInErrorAtSource": ["derivations/excluded-at-source.rq"],
                 "RefutedAtSource": ["derivations/excluded-at-source.rq"],
                 "JudgedErroneous": ["derivations/excluded-by-judgment.rq"],
-                "ImportJudgedErroneous": ["derivations/excluded-with-their-activity.rq"],
+                "DocumentJudgedErroneous": ["derivations/excluded-with-their-document.rq"],
                 "PatientProfileNotClaimed": ["derivations/excluded-for-their-patient.rq"],
                 "PatientProfileJudgedNotAbout": ["derivations/excluded-for-their-patient.rq"],
                 "PatientProfileJudgedBothAboutAndNotAbout": ["derivations/excluded-for-their-patient.rq"],

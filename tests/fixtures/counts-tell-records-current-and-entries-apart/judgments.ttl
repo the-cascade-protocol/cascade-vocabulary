@@ -8,6 +8,8 @@
 :same a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :penicillin, :penicillinAgain ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
-:latexIsWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :latexRevision ;
+:latexIsWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :latex ;
+    cascade:judgedState <urn:x:latexIsWrong#judged-state> ; prov:wasDerivedFrom :latexDownload ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+<urn:x:latexIsWrong#judged-state> cascade:stateOfRecord :latex ; cascade:stateInDocument :latexDownload .

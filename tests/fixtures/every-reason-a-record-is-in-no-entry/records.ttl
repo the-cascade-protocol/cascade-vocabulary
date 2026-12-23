@@ -4,7 +4,8 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :subject a cascade:Subject .
-:import a prov:Activity .
+:import a cascade:DocumentImport , prov:Activity ; prov:used :importedFile .
+:importedFile cascade:statesVersion :fromTheImportVersion .
 
 :inError a cascade:AllergyOrIntolerance .
 :inErrorVersion prov:specializationOf :inError ; cascade:patient :subject ; cascade:allergenName "Peanut" ;
@@ -62,7 +63,7 @@
 :fromTheImport a cascade:AllergyOrIntolerance .
 :fromTheImportVersion prov:specializationOf :fromTheImport ; cascade:patient :subject ; cascade:allergenName "Soy" .
 :fromTheImportRevision a cascade:Revision ; cascade:revisionOf :fromTheImport ; cascade:version :fromTheImportVersion ;
-    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:wasDerivedFrom :importedFile ; prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 :unclaimed a cascade:AllergyOrIntolerance .
 :unclaimedVersion prov:specializationOf :unclaimed ; cascade:patient :profile ; cascade:allergenName "Wheat" .

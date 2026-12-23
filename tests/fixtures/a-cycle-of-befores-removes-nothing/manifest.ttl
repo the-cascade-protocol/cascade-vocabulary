@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-cycle-of-befores-removes-nothing" ;
-  rdfs:comment "A condition stamped active in January and resolved in February, and two people's Befores ordering its two revisions both ways." ;
+  rdfs:comment "A condition stamped active in January and resolved in February, and two people's Befores ordering its two states both ways, each state the record and the document that gave it." ;
   mf:entries (
     <#the-current-revision>
     <#the-record>

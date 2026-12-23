@@ -1,0 +1,34 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-state-judged-erroneous-stays-covered-when-repeated" ;
+  rdfs:comment "A penicillin allergy a March download gave as resolved, a person's Erroneous over that state, and an April download that states the same version again, which wrote no revision (A3)." ;
+  mf:entries (
+    <#the-revisions-judged-erroneous>
+    <#the-records-left-out>
+    <#review>
+  ) .
+
+<#the-revisions-judged-erroneous> a mf:QueryEvaluationTest ;
+  mf:name "the-revisions-judged-erroneous" ;
+  rdfs:comment "The person's Erroneous names the state, the penicillin allergy as the March download gave it; the revision holding the version that download states for the record is judged erroneous by it, whichever download wrote that revision." ;
+  mf:action [ qt:query <the-revisions-judged-erroneous.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-revisions-judged-erroneous.tsv> .
+
+<#the-records-left-out> a mf:QueryEvaluationTest ;
+  mf:name "the-records-left-out" ;
+  rdfs:comment "The allergy's one state is judged erroneous, so it has no current state: it is left out because of the judgment, and, with no current version, for naming no patient." ;
+  mf:action [ qt:query <../../../queries/reads/left-out.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-records-left-out.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the April download as again saying what the person marked wrong, naming the record and that download, until an Erroneous of the person names that state too." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

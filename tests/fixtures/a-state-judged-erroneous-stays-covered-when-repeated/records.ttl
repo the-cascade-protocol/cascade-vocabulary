@@ -1,0 +1,19 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:penicillin a cascade:AllergyOrIntolerance .
+
+:resolved prov:specializationOf :penicillin ; cascade:patient :subject ; cascade:allergenName "Penicillin" ; cascade:clinicalStatus "resolved" .
+
+:marchImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; prov:used :marchDownload .
+:marchDownload cascade:statesVersion :resolved .
+:fromMarch a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :resolved ;
+    prov:wasDerivedFrom :marchDownload ; prov:wasGeneratedBy :marchImport ;
+    prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T00:00:00Z"^^xsd:dateTime .
+
+:aprilImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-04-02T00:00:00Z"^^xsd:dateTime ; prov:used :aprilDownload .
+:aprilDownload cascade:statesVersion :resolved .

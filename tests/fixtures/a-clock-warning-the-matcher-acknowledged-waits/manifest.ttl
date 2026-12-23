@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-clock-warning-the-matcher-acknowledged-waits" ;
-  rdfs:comment "A pull whose revision of a condition its act found the writer's clock behind, and an acknowledgement of that warning on the act that the matcher made, counting under its rule." ;
+  rdfs:comment "A pull whose revision of a condition its act found the writer's clock behind, and an acknowledgement of that warning on the document the revision was derived from that the matcher made, counting under its rule." ;
   mf:entries (
     <#review>
   ) .

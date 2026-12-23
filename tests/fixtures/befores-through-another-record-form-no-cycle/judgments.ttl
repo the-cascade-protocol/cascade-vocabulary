@@ -8,15 +8,21 @@
 :same a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :record , :other ;
     prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
-:februaryBeforeJanuary a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :february , :january ;
-    cascade:earlierMember :february ;
+:februaryBeforeJanuary a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :record ;
+    cascade:earlierState <urn:x:februaryBeforeJanuary#earlier-state> ; cascade:laterState <urn:x:februaryBeforeJanuary#later-state> ;
     prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
-:januaryBeforeOther a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :january , :otherRevision ;
-    cascade:earlierMember :january ;
+:januaryBeforeOther a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :record , :other ;
+    cascade:earlierState <urn:x:januaryBeforeOther#earlier-state> ; cascade:laterState <urn:x:januaryBeforeOther#later-state> ;
     prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime .
-:otherBeforeFebruary a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :otherRevision , :february ;
-    cascade:earlierMember :otherRevision ;
+:otherBeforeFebruary a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :other , :record ;
+    cascade:earlierState <urn:x:otherBeforeFebruary#earlier-state> ; cascade:laterState <urn:x:otherBeforeFebruary#later-state> ;
     prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-03T00:00:00Z"^^xsd:dateTime .
+<urn:x:februaryBeforeJanuary#earlier-state> cascade:stateOfRecord :record ; cascade:stateInDocument :februaryDocument .
+<urn:x:februaryBeforeJanuary#later-state> cascade:stateOfRecord :record ; cascade:stateInDocument :januaryDocument .
+<urn:x:januaryBeforeOther#earlier-state> cascade:stateOfRecord :record ; cascade:stateInDocument :januaryDocument .
+<urn:x:januaryBeforeOther#later-state> cascade:stateOfRecord :other ; cascade:stateInDocument :document .
+<urn:x:otherBeforeFebruary#earlier-state> cascade:stateOfRecord :other ; cascade:stateInDocument :document .
+<urn:x:otherBeforeFebruary#later-state> cascade:stateOfRecord :record ; cascade:stateInDocument :februaryDocument .

@@ -7,16 +7,23 @@
 
 :subject a cascade:Subject .
 :document prov:wasAttributedTo _:northgate ;
-    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate ] ] .
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate ] ] ;
+    cascade:statesVersion :otherVersion .
+:januaryDocument prov:wasAttributedTo _:northgate ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate ] ] ;
+    cascade:statesVersion :first .
+:februaryDocument prov:wasAttributedTo _:northgate ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate ] ] ;
+    cascade:statesVersion :second .
 _:northgate rdfs:label "Northgate" .
 
 :record a cascade:ProblemOrDiagnosis .
 :first prov:specializationOf :record ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "active" .
 :second prov:specializationOf :record ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "resolved" .
-:january a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first ; prov:wasDerivedFrom :document ;
+:january a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first ; prov:wasDerivedFrom :januaryDocument ;
     pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
     prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .
-:february a cascade:Revision ; cascade:revisionOf :record ; cascade:version :second ; prov:wasDerivedFrom :document ; prov:wasRevisionOf :january ;
+:february a cascade:Revision ; cascade:revisionOf :record ; cascade:version :second ; prov:wasDerivedFrom :februaryDocument ; prov:wasRevisionOf :january ;
     pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
     prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-02T00:00:00Z"^^xsd:dateTime .
 

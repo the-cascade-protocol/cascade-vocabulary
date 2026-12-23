@@ -1,0 +1,31 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:badImport a cascade:DocumentImport , prov:Activity ; prov:used :badFile .
+:badFile cascade:statesVersion :broughtVersion , :revisedSinceFirst , :alsoElsewhereVersion .
+:laterImport a cascade:DocumentImport , prov:Activity ; prov:used :laterFile , :goodFile .
+:laterFile cascade:statesVersion :revisedSinceSecond .
+:goodFile cascade:statesVersion :alsoElsewhereVersion .
+
+:brought a cascade:AllergyOrIntolerance .
+:broughtVersion prov:specializationOf :brought ; cascade:patient :subject .
+:broughtRevision a cascade:Revision ; cascade:revisionOf :brought ; cascade:version :broughtVersion ;
+    prov:wasDerivedFrom :badFile ; prov:wasGeneratedBy :badImport ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:revisedSince a cascade:AllergyOrIntolerance .
+:revisedSinceFirst prov:specializationOf :revisedSince ; cascade:patient :subject ; cascade:allergenName "Latex" .
+:revisedSinceSecond prov:specializationOf :revisedSince ; cascade:patient :subject ; cascade:allergenName "Latex rubber" .
+:revisedSinceR1 a cascade:Revision ; cascade:revisionOf :revisedSince ; cascade:version :revisedSinceFirst ;
+    prov:wasDerivedFrom :badFile ; prov:wasGeneratedBy :badImport ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:revisedSinceR2 a cascade:Revision ; cascade:revisionOf :revisedSince ; cascade:version :revisedSinceSecond ;
+    prov:wasRevisionOf :revisedSinceR1 ; prov:wasDerivedFrom :laterFile ; prov:wasGeneratedBy :laterImport ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+:alsoElsewhere a cascade:AllergyOrIntolerance .
+:alsoElsewhereVersion prov:specializationOf :alsoElsewhere ; cascade:patient :subject ; cascade:allergenName "Egg" .
+:alsoElsewhereRevision a cascade:Revision ; cascade:revisionOf :alsoElsewhere ; cascade:version :alsoElsewhereVersion ;
+    prov:wasDerivedFrom :badFile ; prov:wasGeneratedBy :badImport ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

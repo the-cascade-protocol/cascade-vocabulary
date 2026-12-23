@@ -12,7 +12,7 @@
 
 <#the-review> a mf:QueryEvaluationTest ;
   mf:name "the-review" ;
-  rdfs:comment "The second finding waits, naming the revision it found behind; the first does not, the person having acknowledged it on the act that wrote its revision." ;
+  rdfs:comment "The second finding waits, naming the revision it found behind; the first does not, the person having acknowledged it on the document its revision was derived from." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-review.tsv> .

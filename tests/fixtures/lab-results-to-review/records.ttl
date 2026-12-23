@@ -140,7 +140,8 @@
     cascade:testCode <http://loinc.org/rdf/17861-6> ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:withdrawnFirstVersion#value> .
 <urn:x:withdrawnFirstVersion#value> cascade:decimalValue "9.1"^^xsd:decimal ; cascade:writtenValue "9.1" ; cascade:ucumUnit "mg/dL" .
-:withdrawnFirstRevision a cascade:Revision ; cascade:revisionOf :withdrawnFirst ; cascade:version <urn:x:withdrawnFirstVersion> ;
+:withdrawnFirstDownload cascade:statesVersion <urn:x:withdrawnFirstVersion> .
+:withdrawnFirstRevision a cascade:Revision ; cascade:revisionOf :withdrawnFirst ; cascade:version <urn:x:withdrawnFirstVersion> ; prov:wasDerivedFrom :withdrawnFirstDownload ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 :withdrawnSecond a cascade:LaboratoryTestResult .

@@ -18,6 +18,9 @@
     prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime .
 
 :showThisOneFirst a cascade:Judgment ; cascade:verdict cascade:Before ;
-    prov:hadMember :clocksFirstRevision, :shownFirstRevision ; cascade:earlierMember :clocksFirstRevision ;
+    prov:hadMember :clocksFirst, :shownFirst ;
+    cascade:earlierState <urn:x:showThisOneFirst#earlier-state> ; cascade:laterState <urn:x:showThisOneFirst#later-state> ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-07-02T00:00:00Z"^^xsd:dateTime .
+<urn:x:showThisOneFirst#earlier-state> cascade:stateOfRecord :clocksFirst ; cascade:stateInDocument :document .
+<urn:x:showThisOneFirst#later-state> cascade:stateOfRecord :shownFirst ; cascade:stateInDocument :document .

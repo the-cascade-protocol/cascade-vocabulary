@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-document-judged-erroneous" ;
+  rdfs:comment "A kept file an Erroneous judgment names: it gave one record the version it is at, another record a first version a later file has changed since, and a third the version another file also states." ;
+  mf:entries (
+    <#left-out-with-the-document>
+  ) .
+
+<#left-out-with-the-document> a mf:QueryEvaluationTest ;
+  mf:name "left-out-with-the-document" ;
+  rdfs:comment "A record whose current version the file states, and no file the judgment does not name, is left out because of the judgment naming the file; one changed since by another file is not, nor one whose current version another file states too." ;
+  mf:action [ qt:query <../../../queries/reads/left-out.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <left-out-with-the-document.tsv> .
