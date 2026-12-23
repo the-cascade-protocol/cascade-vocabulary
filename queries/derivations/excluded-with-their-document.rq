@@ -1,0 +1,21 @@
+# A record whose current version a kept document states (cascade:statesVersion) is left out of every entry when a
+# counting Erroneous judgment names that document and every document stating that version is named by a counting
+# Erroneous, because of each judgment naming one of them. The document is named, never the import that kept it, so the
+# judgment holds through a rebuild and whichever import wrote the revision; a record another document gives the same
+# version stays.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?record cascade:leftOutFor ?leftOut . ?leftOut cascade:leftOutReason cascade:DocumentJudgedErroneous ; cascade:leftOutBecauseOf ?e }
+WHERE {
+  ?e cascade:countsUnderLens true ; cascade:verdict cascade:Erroneous ; prov:hadMember ?document .
+  ?document cascade:statesVersion ?version .
+  ?record pav:hasCurrentVersion ?version .
+  FILTER NOT EXISTS {
+    ?other cascade:statesVersion ?version .
+    FILTER NOT EXISTS { ?any cascade:countsUnderLens true ; cascade:verdict cascade:Erroneous ; prov:hadMember ?other }
+  }
+  BIND (IRI(CONCAT("urn:cascade:left-out:",
+                   SHA256(CONCAT(STR(?record), " ", STR(cascade:DocumentJudgedErroneous), " ", STR(?e))))) AS ?leftOut)
+}

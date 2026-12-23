@@ -1,0 +1,3 @@
+?record	?reason	?because
+<urn:x:penicillin>	<https://ns.cascadeprotocol.org/cascade#JudgedErroneous>	<urn:x:marchIsWrong>
+<urn:x:penicillin>	<https://ns.cascadeprotocol.org/cascade#NoPatient>	

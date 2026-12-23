@@ -1,5 +1,6 @@
-# The ladder's first three steps over a record's revisions. A revision an Erroneous that stands names is out. So is one a
-# Before that stands places before another revision of the record that no such Erroneous names, unless that other is
+# The ladder's first three steps over a record's revisions. A revision holding a state an Erroneous that stands names is
+# out (cascade:revisionJudgedErroneousBy, revision-judgments.rq). So is one a Before that stands places before another
+# revision of the record that no such Erroneous reaches, unless that other is
 # placed before it in turn, directly or through the record's other revisions: Befores that form a cycle remove nothing.
 # Of what is left, the revisions at the latest source change time stay, and so does every one carrying none: the first
 # instant xsd:dateTime can write stands for none, so a record none of whose revisions carries one keeps them all.

@@ -1,0 +1,5 @@
+?kind	?about	?named	?release
+"observed-later"	<urn:x:migraine>	<urn:x:migraineEntered>	
+"observed-later"	<urn:x:migraine>	<urn:x:migraineEdited>	
+"no-basis"	<urn:x:asthma>	<urn:x:asthmaEdited>	
+"no-basis"	<urn:x:asthma>	<urn:x:asthmaEntered>	

@@ -516,6 +516,14 @@ PINNED["0.19.0"] = {
 PINNED["0.20.0"] = PINNED["0.19.0"]
 # So did one that added counts' by and fields on the from include.
 PINNED["0.21.0"] = PINNED["0.20.0"]
+# One whose Erroneous may name states and documents, whose Before names its records and two states, and whose
+# importedFor names documents (runtime/writes.feature, D4 and D4b).
+PINNED["0.22.0"] = {
+    **PINNED["0.21.0"],
+    "judge erroneous": "id verdict members | states saidBy draftedByModel",
+    "judge erroneous states[]": "record document |",
+    "judge before": "id verdict members earlier later | saidBy draftedByModel",
+}
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 ENTER = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
@@ -534,12 +542,22 @@ IMPORTED = {"wrote": ["provenance/import.ttl"], "activity": "urn:uuid:9b2f6d1e-7
 TAKEN = {**{call: {**body, "draftedByModel": MODEL} for call, body in
           {"annotate": ANNOTATE, "enter": ENTER, "judge": JUDGE, "retract": RETRACT}.items()},
          "import": IMPORT, "connect": CONNECT}
-BEFORE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "before", "earlier": "revision:3a850ad07e16",
-          "later": "urn:cascade:revision-setting:ni:///sha-256;pZwniqxsmezwxoW4B9sX2hU-Y68o-dbvN49d85yHgVQ"}
+BEFORE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "before",
+          "members": ["condition@r:58858af9286c"],
+          "earlier": {"record": "condition@r:58858af9286c", "document": "doc:3a850ad07e16"},
+          "later": {"record": "condition@r:58858af9286c",
+                    "document": "ni:///sha-256;pZwniqxsmezwxoW4B9sX2hU-Y68o-dbvN49d85yHgVQ"}}
+ERRONEOUS_STATE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "erroneous",
+                   "members": ["allergy@r:25a4876c740b", "doc:58858af9286c"],
+                   "states": [{"record": "allergy@r:25a4876c740b", "document": "doc:3a850ad07e16"}]}
+IMPORTED_FOR = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "importedFor",
+                "subject": "person:7c2d9e415a8b",
+                "members": ["doc:3a850ad07e16", "ni:///sha-256;pZwniqxsmezwxoW4B9sX2hU-Y68o-dbvN49d85yHgVQ"]}
 GIVEN_FOR = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "givenForLink",
              "from": "medication@r:3a850ad07e16", "to": ["condition@r:58858af9286c"]}
 IS_ABOUT = {**GIVEN_FOR, "verdict": "isAboutLink", "from": "annotation:359dcd3d3e76"}
 WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("judge", "request", BEFORE),
+         ("judge", "request", ERRONEOUS_STATE), ("judge", "request", IMPORTED_FOR),
          ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED),
          ("import", "request", {**IMPORT, "sourceName": "Cascade North Portal \u2014 Kestrel " + "n" * 169,
                                 "receivedAt": "2026-10-06T12:00:00Z"}),
@@ -552,7 +570,10 @@ RULE_REFUSED = {
     "an enter whose field holds an empty list": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
         "allergenName": []}}]}),
     "a Same of one member twice": ("judge", {**JUDGE, "members": [JUDGE["members"][0]] * 2}),
-    "a Before of one revision as both": ("judge", {**BEFORE, "later": BEFORE["earlier"]}),
+    "a Before of one state as both": ("judge", {**BEFORE, "later": BEFORE["earlier"]}),
+    "a Before of a state whose record it does not name": ("judge", {**BEFORE, "members": ["condition@r:3a850ad07e16"]}),
+    "an Erroneous of a state whose record it does not name": ("judge", {**ERRONEOUS_STATE, "members": ["doc:58858af9286c"]}),
+    "an importedFor of an import": ("judge", {**IMPORTED_FOR, "members": ["urn:uuid:9b2f6d1e-7c4a-4e3b-8f5d-2a6c1e0b9d47"]}),
     "a link from one of its to": ("judge", {**GIVEN_FOR, "to": [GIVEN_FOR["from"], *GIVEN_FOR["to"]]}),
 }
 BROKEN_REFERENCES = ["person:Sally", "condition:58858af9286c", "judgment:xyz", "annotation:A09473D7C660",
@@ -582,7 +603,12 @@ BROKEN = {
     "a link of an empty to": ("judge", "request", {**GIVEN_FOR, "to": []}),
     "a link of a to that is no list": ("judge", "request", {**GIVEN_FOR, "to": GIVEN_FOR["to"][0]}),
     "a link of a from that is a list": ("judge", "request", {**GIVEN_FOR, "from": GIVEN_FOR["to"]}),
-    "a Before of a key more": ("judge", "request", {**BEFORE, "members": [BEFORE["earlier"], BEFORE["later"]]}),
+    "a Before of a key more": ("judge", "request", {**BEFORE, "revisions": ["revision:3a850ad07e16"]}),
+    "a Before whose state names no document": ("judge", "request", {**BEFORE, "earlier": {"record": "condition@r:58858af9286c"}}),
+    "a Before whose state is a revision": ("judge", "request", {**BEFORE, "earlier": "revision:3a850ad07e16"}),
+    "an Erroneous state of a key more": ("judge", "request", {**ERRONEOUS_STATE, "states": [
+        {**ERRONEOUS_STATE["states"][0], "revision": "revision:3a850ad07e16"}]}),
+    "an Erroneous of states alone": ("judge", "request", {k: v for k, v in ERRONEOUS_STATE.items() if k != "members"}),
     "a Different of one member": ("judge", "request", {**JUDGE, "verdict": "different", "members": JUDGE["members"][:1]}),
     "a verdict written as its term": ("judge", "request", {**JUDGE, "verdict": "Same"}),
     "a record with no kind": ("enter", "request", {**ENTER, "records": [{"fields": {"conditionName": "Asthma"}}]}),
@@ -982,8 +1008,8 @@ class TestApiSchemas:
             (CASCADE.Same, {CASCADE.SetVerdictShape}),
             (CASCADE.About, {CASCADE.AboutVerdictShape}),
             (CASCADE.Acknowledged, {CASCADE.AcknowledgedShape}),
-            (CASCADE.Erroneous, set()),
-        ], ids=["by sh:in", "by sh:hasValue", "under sh:and", "none of its own"])
+            (CASCADE.Erroneous, {CASCADE.ErroneousVerdictShape}),
+        ], ids=["by sh:in", "by sh:hasValue", "under sh:and", "by sh:hasValue beside its members"])
         def test_finds_the_shapes_whose_first_arm_excludes_the_other_verdicts(self, verdict, found):
             """finds the shapes whose first arm excludes the other verdicts"""
             assert verdict_shapes(verdict) - UNCONDITIONAL == found

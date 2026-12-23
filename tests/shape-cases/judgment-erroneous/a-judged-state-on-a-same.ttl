@@ -1,0 +1,19 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:import a prov:Activity , cascade:DocumentImport ; prov:startedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:used :download .
+:download cascade:statesVersion :first .
+:first prov:specializationOf :record .
+<urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000010#judged-state-Pn6Ux0Ar7Gk2Ve5M> cascade:stateOfRecord :record ; cascade:stateInDocument :download .
+
+:alex a prov:Person , cascade:Subject .
+
+<urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000010> a cascade:Judgment ;
+    cascade:verdict cascade:Same ;
+    prov:hadMember :record , :other ;
+    cascade:judgedState <urn:uuid:5d0c7a3e-2b19-4f86-9e41-000000000010#judged-state-Pn6Ux0Ar7Gk2Ve5M> ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

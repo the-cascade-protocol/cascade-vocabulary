@@ -97,12 +97,19 @@
       "unevaluatedProperties": false
     },
     "erroneous": {
-      "description": "The members are left out of every entry.",
+      "description": "The members, records or kept documents, and the states it names, are wrong (runtime/currency.feature, C2): a record it names and names no state of is left out of every entry; a state it names is never its record's current one, whatever document states it again, and a later state shows; a document it names leaves out each record whose current version it states and no document it does not name states. A revision, an import or any other act is refused.",
       "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "erroneous", "x-cascade-value": "cascade:Erroneous" },
-        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/record" }, "x-cascade-property": "prov:hadMember" }
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/recordOrDocument" }, "x-cascade-property": "prov:hadMember" },
+        "states": {
+          "description": "The states it says are wrong, each a record among the members and the kept document that gave it that state; the runtime files each as a node of the judgment named by the nested-node rule (runtime/naming.feature, N16). One whose record is not a member, or whose document gave that record no state, is refused.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/state" },
+          "x-cascade-property": "cascade:judgedState"
+        }
       },
       "required": ["members"],
       "unevaluatedProperties": false
@@ -193,36 +200,44 @@
       "unevaluatedProperties": false
     },
     "importedFor": {
-      "description": "The person says the member, an import, was made for the subject: each record whose current revision it generated and whose patient the pod holds no revision of is the subject's while the judgment stands (runtime/matcher.feature, M2c). A later importedFor of the same import by the same person replaces it, so a wrong naming is put right without bringing the files in again; retract takes it back, and the records are nobody's again.",
+      "description": "The person says the members, kept documents, are for the subject: each record whose current version one of them states and whose patient the pod holds no revision of is the subject's while the judgment stands (runtime/matcher.feature, M2c). It names the documents, never the import that kept them, whose name a rebuild changes: an import or any other act is refused. A later importedFor of the same documents by the same person replaces it, so a wrong naming is put right without bringing the files in again; retract takes it back, and the records are nobody's again.",
       "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "importedFor", "x-cascade-value": "cascade:ImportedFor" },
         "subject": { "$ref": "#/$defs/subject", "x-cascade-property": "cascade:subject" },
-        "members": { "type": "array", "minItems": 1, "maxItems": 1, "items": { "$ref": "#/$defs/import" }, "x-cascade-property": "prov:hadMember" }
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/document" }, "x-cascade-property": "prov:hadMember" }
       },
       "required": ["subject", "members"],
       "unevaluatedProperties": false,
       "x-cascade-replaces": ["importedFor"]
     },
     "before": {
-      "description": "The person says the earlier revision is a state before the later one: of revisions of one record, or of two records a Same joins, a counting Before outranks every clock.",
+      "description": "The person says the earlier state is before the later one: two states of one record, or of two records a Same joins, each a record and the kept document that gave it. A counting Before outranks every clock (runtime/currency.feature, C3). The runtime files each state as a node of the judgment named by the nested-node rule (runtime/naming.feature, N16).",
       "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {
         "verdict": { "const": "before", "x-cascade-value": "cascade:Before" },
+        "members": {
+          "description": "The states' records, one or two, and no other.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/record" },
+          "x-cascade-property": "prov:hadMember"
+        },
         "earlier": {
-          "$ref": "#/$defs/revision",
-          "description": "The revision that is the earlier state.",
-          "x-cascade-property": ["cascade:earlierMember", "prov:hadMember"]
+          "$ref": "#/$defs/state",
+          "description": "The earlier state.",
+          "x-cascade-property": "cascade:earlierState"
         },
         "later": {
-          "$ref": "#/$defs/revision",
-          "description": "The revision that is the later state, another revision than the earlier.",
-          "x-cascade-property": "prov:hadMember"
+          "$ref": "#/$defs/state",
+          "description": "The later state, another state than the earlier, at another version.",
+          "x-cascade-property": "cascade:laterState"
         }
       },
-      "required": ["earlier", "later"],
+      "required": ["members", "earlier", "later"],
       "unevaluatedProperties": false
     },
     "givenForLink": {
@@ -279,15 +294,25 @@
       "$ref": "common.schema.json#/$defs/name",
       "x-cascade-named-by": ["patientProfileReference", "fullName"]
     },
-    "import": {
-      "description": "An import, a cascade:DocumentImport, by its full name, as import answers it as its activity: it has no short reference. Any other thing is refused.",
+    "document": {
+      "description": "A kept document, by its doc: reference or its full name; an import, a revision or any other thing is refused.",
       "$ref": "common.schema.json#/$defs/name",
-      "x-cascade-named-by": ["fullName"]
+      "x-cascade-named-by": ["docReference", "fullName"]
     },
-    "revision": {
-      "description": "A revision, an arrival of a record, by its revision: reference or its full name; a record, a profile or any other thing is refused.",
+    "recordOrDocument": {
+      "description": "A record, by its @r reference, or a kept document, by its doc: reference, or either by its full name; a version, a revision, an import, an entry or any other thing is refused.",
       "$ref": "common.schema.json#/$defs/name",
-      "x-cascade-named-by": ["revisionReference", "fullName"]
+      "x-cascade-named-by": ["recordReference", "docReference", "fullName"]
+    },
+    "state": {
+      "description": "A state: a record as one kept document gave it, which resolves to the version that document states for the record (cascade:statesVersion). It never names a revision, whose name holds its import's random name.",
+      "type": "object",
+      "properties": {
+        "record": { "$ref": "#/$defs/record", "x-cascade-property": "cascade:stateOfRecord" },
+        "document": { "$ref": "#/$defs/document", "x-cascade-property": "cascade:stateInDocument" }
+      },
+      "required": ["record", "document"],
+      "additionalProperties": false
     },
     "record": {
       "description": "A record, by its @r reference or its full name; a version, an entry or any other thing is refused (N16).",

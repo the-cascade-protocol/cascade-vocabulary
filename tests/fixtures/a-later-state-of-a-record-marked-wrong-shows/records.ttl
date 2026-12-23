@@ -1,0 +1,31 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:marchImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; prov:used :marchDownload .
+:marchDownload cascade:statesVersion :penicillinResolved , :latexResolved .
+:juneImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-06-02T00:00:00Z"^^xsd:dateTime ; prov:used :juneDownload .
+:juneDownload cascade:statesVersion :penicillinActive , :latexActive .
+
+:penicillin a cascade:AllergyOrIntolerance .
+:penicillinResolved prov:specializationOf :penicillin ; cascade:patient :subject ; cascade:allergenName "Penicillin" ; cascade:clinicalStatus "resolved" .
+:penicillinActive prov:specializationOf :penicillin ; cascade:patient :subject ; cascade:allergenName "Penicillin" ; cascade:clinicalStatus "active" .
+:penicillinFromMarch a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :penicillinResolved ;
+    pav:lastUpdateOn "2026-03-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :marchDownload ; prov:wasGeneratedBy :marchImport ;
+    prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T00:00:00Z"^^xsd:dateTime .
+:penicillinFromJune a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :penicillinActive ; prov:wasRevisionOf :penicillinFromMarch ;
+    pav:lastUpdateOn "2026-06-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :juneDownload ; prov:wasGeneratedBy :juneImport ;
+    prov:generatedAtTime "2026-06-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-02T00:00:00Z"^^xsd:dateTime .
+
+:latex a cascade:AllergyOrIntolerance .
+:latexResolved prov:specializationOf :latex ; cascade:patient :subject ; cascade:allergenName "Latex" ; cascade:clinicalStatus "resolved" .
+:latexActive prov:specializationOf :latex ; cascade:patient :subject ; cascade:allergenName "Latex" ; cascade:clinicalStatus "active" .
+:latexFromMarch a cascade:Revision ; cascade:revisionOf :latex ; cascade:version :latexResolved ;
+    pav:lastUpdateOn "2026-03-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :marchDownload ; prov:wasGeneratedBy :marchImport ;
+    prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T00:00:00Z"^^xsd:dateTime .
+:latexFromJune a cascade:Revision ; cascade:revisionOf :latex ; cascade:version :latexActive ; prov:wasRevisionOf :latexFromMarch ;
+    pav:lastUpdateOn "2026-06-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :juneDownload ; prov:wasGeneratedBy :juneImport ;
+    prov:generatedAtTime "2026-06-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-02T00:00:00Z"^^xsd:dateTime .

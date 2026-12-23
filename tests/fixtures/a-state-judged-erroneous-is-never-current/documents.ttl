@@ -1,0 +1,6 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+
+:januaryDocument cascade:statesVersion :revisedRight .
+:februaryDocument cascade:statesVersion :revisedWrong .
+:aloneDocument cascade:statesVersion :aloneVersion .

@@ -189,8 +189,16 @@ Feature: Arrivals
 
   Rule: A11. An import that kept any document writes its description once
     That description is that it is a cascade:DocumentImport and a prov:Activity; the label, the start and the
-    association the adapter gave; the runtime that performed the import (N7); and prov:used for each kept document. The
-    import's snapshot (N14) is in its file.
+    association the adapter gave; the runtime that performed the import (N7); prov:used for each kept document; and, of
+    each kept document, cascade:statesVersion for each version it gave a record, whether that arrival wrote a revision
+    (A2, A5, A7) or not (A3, A4). A person's judgment names a state as the record and the document (C2, C3, N16), and
+    finds its version by this statement, whichever import kept the document and whatever the revisions are named. A
+    document may give one record more than one version: a FHIR history Bundle saved to a file holds several versions of
+    one resource, and two writers on different converter builds that keep the same bytes each state the version their
+    build gave, which a receive unions. Each is written, none is refused, and the state of that record in that document
+    is all of them: an Erroneous over it passes over each, a Before places each, and a person cannot name one of them
+    alone. cascade:DocumentStatingTwoVersionsShape reports such a document as a warning, naming the record. The import's snapshot
+    (N14) is in its file.
     An import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing but its audit
     record (U1), not even its own description.
 
@@ -278,6 +286,21 @@ Feature: Arrivals
         | prov:wasAssociatedWith    | the runtime                             |
         | prov:used                 | the document "allergy-pull/bundle.json" |
       And the pod neither names nor stores the document "allergy-pull/pull.json"
+
+    Example: an import states the version each document it kept gave, though the arrival wrote no revision
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      And the export "first-export" is imported on 2026-01-02 at 10:00
+      When the export "current-version-again" is imported on 2026-01-05 at 10:00
+      When the query is:
+        """
+        SELECT ?document ?version WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:current-version-again> prov:generated ?file }
+          GRAPH ?file { ?import a cascade:DocumentImport ; prov:used ?document . ?document cascade:statesVersion ?version }
+        }
+        """
+      Then it answers:
+        | document                                                                                             | version                       |
+        | the document "current-version-again/apple_health_export/clinical-records/AllergyIntolerance-peanut.json" | version 1 of allergy "Peanut" |
 
   Rule: A12. An entry writes its session's description
     The session is a cascade:HandEntrySession and a prov:Activity, with what else the entry says of it. Each draft
@@ -827,11 +850,18 @@ Feature: Arrivals
     cascade:ClockBehind, whose oa:motivatedBy is oa:classifying, whose oa:hasTarget is each revision either check
     found, and whose cascade:writerClockBehindByAtLeastDays is the greatest whole number of days one of them shows; it
     files none when an act in the first-parent ancestry of its snapshot (cascade:firstParentSnapshot, N14) filed one
-    that no person's judgment answers: a cascade:Acknowledged of cascade:ClockBehind naming the act that filed it, or a
-    cascade:ClockDiscounted whose member is that act, each standing as C7 reads a person's judgment; an Acknowledged
-    of another kind answers nothing here. So a
+    that no person's judgment answers. A finding is answered when, for each revision it names, a person's judgment
+    standing as C7 reads one answers that revision: a cascade:Acknowledged of cascade:ClockBehind, or a
+    cascade:ClockDiscounted, naming the document the revision was derived from, or, by cascade:judgedEntrySession, the
+    entry session that generated it; and, for a revision a connect generated, which no document holds and which a
+    ClockDiscounted cannot reach (C7), an Acknowledged of cascade:ClockBehind naming the server's record it is of (A16).
+    An Acknowledged of another kind answers nothing here. A judgment names the documents and the server's record, never
+    the act, whose name a rebuild changes. So a
     writer has one unanswered at a time, and a clock that stays wrong is found once more after each answer; another
-    writer's finding, received by a sync, silences nothing. Its name follows cascade:FindingNamingRule.
+    writer's finding, received by a sync, silences nothing. Its name follows cascade:FindingNamingRule. No example here
+    answers a finding on an entry session's or a connect's revision: no scripted input enters or connects on a clock
+    behind. tests/fixtures/a-clock-found-behind-in-an-entry-session and a-clock-found-behind-on-a-connect show the review
+    those answers clear.
 
     Example: a pull on a clock behind the head it revises files a finding of the days between
       Given a new pod for Finn on 2026-05-31 at 09:00
@@ -882,7 +912,7 @@ Feature: Arrivals
       Then it answers nothing
 
     Example: a writer whose clock finding the person answered files one more
-      Finn discounted the clock of the act that filed the first finding, which answers it.
+      Finn discounted the clock of the pull that filed the first finding, naming the document it kept, which answers it.
 
       Given a new pod for Finn on 2026-05-31 at 09:00
       And the pull "hospital-unstamped-pull" is imported on 2026-06-10 at 09:00
@@ -902,7 +932,7 @@ Feature: Arrivals
         | 5    | allergy "Sesame" |
 
     Example: a writer whose clock finding the person acknowledged by its kind files one more
-      Finn acknowledged a warning of kind clock behind over the act that filed the first finding, which answers it.
+      Finn acknowledged a warning of kind clock behind over the document of the pull that filed the first finding, which answers it.
 
       Given a new pod for Finn on 2026-05-31 at 09:00
       And the pull "hospital-unstamped-pull" is imported on 2026-06-10 at 09:00
@@ -922,7 +952,7 @@ Feature: Arrivals
         | 5    | allergy "Sesame" |
 
     Example: a writer whose clock finding the person acknowledged under another kind files no second
-      Finn acknowledged a warning of kind matcher judgments no longer reached over the act that filed the first finding, which answers nothing about a clock.
+      Finn acknowledged a warning of kind matcher judgments no longer reached over the document of the pull that filed the first finding, which answers nothing about a clock.
 
       Given a new pod for Finn on 2026-05-31 at 09:00
       And the pull "hospital-unstamped-pull" is imported on 2026-06-10 at 09:00

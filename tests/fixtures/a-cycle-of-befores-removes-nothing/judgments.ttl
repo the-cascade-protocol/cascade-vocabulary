@@ -8,9 +8,15 @@
 :alex a prov:Person .
 :sam a prov:Person .
 
-:xBeforeY a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :x , :y ; cascade:earlierMember :x ;
+:xBeforeY a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :record ;
+    cascade:earlierState <urn:x:xBeforeY#earlier-state> ; cascade:laterState <urn:x:xBeforeY#later-state> ;
     prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
-:yBeforeX a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :y , :x ; cascade:earlierMember :y ;
+:yBeforeX a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :record ;
+    cascade:earlierState <urn:x:yBeforeX#earlier-state> ; cascade:laterState <urn:x:yBeforeX#later-state> ;
     prov:wasAttributedTo :sam ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :sam ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+<urn:x:xBeforeY#earlier-state> cascade:stateOfRecord :record ; cascade:stateInDocument :january .
+<urn:x:xBeforeY#later-state> cascade:stateOfRecord :record ; cascade:stateInDocument :february .
+<urn:x:yBeforeX#earlier-state> cascade:stateOfRecord :record ; cascade:stateInDocument :february .
+<urn:x:yBeforeX#later-state> cascade:stateOfRecord :record ; cascade:stateInDocument :january .

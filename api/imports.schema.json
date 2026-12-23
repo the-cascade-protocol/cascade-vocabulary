@@ -63,7 +63,7 @@
         "added": { "description": "Records it began.", "type": "integer", "minimum": 0 },
         "changed": { "description": "Records it gave a new revision of one they already had.", "type": "integer", "minimum": 0 },
         "importedFor": {
-          "description": "Whom the import is for (runtime/matcher.feature, M2c): the person's cascade:ImportedFor of it that stands, by its reference, what retract takes back, and the person it names, by theirs; of several, the latest made. Null when none stands, and for an entry session.",
+          "description": "Whom the import is for (runtime/matcher.feature, M2c): the person's cascade:ImportedFor that stands naming a document the import kept, by its reference, what retract takes back, and the person it names, by theirs; of several, the latest made. Null when none stands, and for an entry session.",
           "anyOf": [
             {
               "type": "object",

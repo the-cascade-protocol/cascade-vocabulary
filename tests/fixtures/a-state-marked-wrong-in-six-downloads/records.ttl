@@ -1,0 +1,25 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:penicillin a cascade:AllergyOrIntolerance .
+:resolved prov:specializationOf :penicillin ; cascade:patient :subject ; cascade:allergenName "Penicillin" ; cascade:clinicalStatus "resolved" .
+
+:januaryImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; prov:used :januaryDownload .
+:januaryDownload cascade:statesVersion :resolved .
+:februaryImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; prov:used :februaryDownload .
+:februaryDownload cascade:statesVersion :resolved .
+:marchImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; prov:used :marchDownload .
+:marchDownload cascade:statesVersion :resolved .
+:aprilImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-04-02T00:00:00Z"^^xsd:dateTime ; prov:used :aprilDownload .
+:aprilDownload cascade:statesVersion :resolved .
+:mayImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-05-02T00:00:00Z"^^xsd:dateTime ; prov:used :mayDownload .
+:mayDownload cascade:statesVersion :resolved .
+:juneImport a cascade:DocumentImport , prov:Activity ; prov:startedAtTime "2026-06-02T00:00:00Z"^^xsd:dateTime ; prov:used :juneDownload .
+:juneDownload cascade:statesVersion :resolved .
+:fromJanuary a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :resolved ;
+    prov:wasDerivedFrom :januaryDownload ; prov:wasGeneratedBy :januaryImport ;
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .

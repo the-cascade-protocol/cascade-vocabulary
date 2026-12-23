@@ -162,8 +162,9 @@ class TestWhatEachQueryGives:
         def test_reads_a_persons_judgment_exactly_when_the_everyday_lens_counts_it(self, name):
             """reads a person's judgment in `derivations/revision-judgments.rq` exactly when the everyday lens counts it
 
-            Each person-attributed judgment gets probe triples for three verdicts (erroneous, before, clock-discounted);
-            the judgments `revision-judgments.rq` writes a result for are compared with those the everyday lens marks as
+            Each person-attributed judgment gets probe triples for three verdicts: an erroneous state, a before of two
+            states, each a record and a kept document that states its version, and a clock-discounted document; the
+            judgments `revision-judgments.rq` writes a result for are compared with those the everyday lens marks as
             counted, and must be the same set for each verdict.
             """
             fixture = next(fixture for fixture in FIXTURES if fixture.name == name)
@@ -173,14 +174,25 @@ class TestWhatEachQueryGives:
             judgments = {row["judgment"] for row in store.select(PERSONS_JUDGMENTS)}
             assert judgments
             probe = lambda judgment, role: URIRef(f"urn:probe:{role}:{judgment}")
+
+            def state(judgment, role, link, record):
+                """A state of `record` the judgment names by `link`: the record and a document stating a version of it,
+                which the revision named `role` holds."""
+                node, document, version = (probe(judgment, f"{role}-{part}") for part in ("state", "document", "version"))
+                return {(judgment, link, node), (node, CASCADE.stateOfRecord, record),
+                        (node, CASCADE.stateInDocument, document), (document, CASCADE.statesVersion, version),
+                        (version, PROV.specializationOf, record), (probe(judgment, role), RDF.type, CASCADE.Revision),
+                        (probe(judgment, role), CASCADE.revisionOf, record), (probe(judgment, role), CASCADE.version, version)}
+
             store.add({triple for judgment in judgments for triple in (
-                (judgment, CASCADE.verdict, CASCADE.Erroneous), (judgment, PROV.hadMember, probe(judgment, "wrong")),
-                (probe(judgment, "wrong"), RDF.type, CASCADE.Revision),
-                (judgment, CASCADE.verdict, CASCADE.Before), (judgment, CASCADE.earlierMember, probe(judgment, "earlier")),
-                (judgment, PROV.hadMember, probe(judgment, "later")),
-                (judgment, CASCADE.verdict, CASCADE.ClockDiscounted), (judgment, PROV.hadMember, probe(judgment, "act")),
-                (probe(judgment, "discounted"), PROV.wasGeneratedBy, probe(judgment, "act")),
-                (probe(judgment, "discounted"), RDF.type, CASCADE.Revision))})
+                {(judgment, CASCADE.verdict, CASCADE.Erroneous), (judgment, PROV.hadMember, probe(judgment, "judged")),
+                 (judgment, CASCADE.verdict, CASCADE.Before), (judgment, PROV.hadMember, probe(judgment, "ordered")),
+                 (judgment, CASCADE.verdict, CASCADE.ClockDiscounted), (judgment, PROV.hadMember, probe(judgment, "pulled")),
+                 (probe(judgment, "discounted"), PROV.wasDerivedFrom, probe(judgment, "pulled")),
+                 (probe(judgment, "discounted"), RDF.type, CASCADE.Revision)}
+                | state(judgment, "wrong", CASCADE.judgedState, probe(judgment, "judged"))
+                | state(judgment, "earlier", CASCADE.earlierState, probe(judgment, "ordered"))
+                | state(judgment, "later", CASCADE.laterState, probe(judgment, "ordered")))})
             read = store.construct(query("derivations/revision-judgments.rq"))
             counted = {judgment for judgment, _, _ in store.construct(query(named("lenses")["everyday"]))} & judgments
             assert counted and counted != judgments

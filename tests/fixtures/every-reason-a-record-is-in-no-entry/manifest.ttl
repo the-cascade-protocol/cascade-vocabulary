@@ -12,7 +12,7 @@
 
 <#the-records-left-out> a mf:QueryEvaluationTest ;
   mf:name "the-records-left-out" ;
-  rdfs:comment "GET /left-out lists each record with its reason: a record with no patient, one whose patient profile no counting About ties to the subject, one whose profile a counting NotAbout names, and one held back by a NotAbout against a person's About, each with the profile it rests on; each record its source marks entered in error and the allergy refuted; and the records an Erroneous names, or names the import of, with that judgment. Not the medication in error, which its lifecycle shows, nor the record shown." ;
+  rdfs:comment "GET /left-out lists each record with its reason: a record with no patient, one whose patient profile no counting About ties to the subject, one whose profile a counting NotAbout names, and one held back by a NotAbout against a person's About, each with the profile it rests on; each record its source marks entered in error and the allergy refuted; and the records an Erroneous names, or names the file that gave their current version, with that judgment. Not the medication in error, which its lifecycle shows, nor the record shown." ;
   mf:action [ qt:query <../../../queries/reads/left-out.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-records-left-out.tsv> .

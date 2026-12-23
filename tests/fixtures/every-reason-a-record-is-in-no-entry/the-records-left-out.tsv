@@ -11,4 +11,4 @@
 <urn:x:interpretationInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	
 <urn:x:refuted>	<https://ns.cascadeprotocol.org/cascade#RefutedAtSource>	
 <urn:x:judged>	<https://ns.cascadeprotocol.org/cascade#JudgedErroneous>	<urn:x:erroneous>
-<urn:x:fromTheImport>	<https://ns.cascadeprotocol.org/cascade#ImportJudgedErroneous>	<urn:x:erroneousImport>
+<urn:x:fromTheImport>	<https://ns.cascadeprotocol.org/cascade#DocumentJudgedErroneous>	<urn:x:erroneousFile>

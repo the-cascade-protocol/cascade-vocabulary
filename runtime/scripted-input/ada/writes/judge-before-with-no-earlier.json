@@ -1,5 +1,11 @@
 {
   "id": "urn:uuid:2a6c0e87-9b14-4d53-a7f8-5e1d3c9b8a60",
   "verdict": "before",
-  "later": "urn:cascade:revision-setting:ni:///sha-256;d_pMibc0ED454HtBEFnmnzYooyTeQoT6x0qyCzyjHgc"
+  "members": [
+    "allergy@r:beaefb13def8"
+  ],
+  "later": {
+    "record": "allergy@r:beaefb13def8",
+    "document": "ni:///sha-256;K96dQ7NMCx_qaokgjdYAocBi7_dSJVtKQmYSfWR4rRc"
+  }
 }

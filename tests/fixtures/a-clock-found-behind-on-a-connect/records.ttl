@@ -1,0 +1,31 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:hospital a cascade:Server ; cascade:serverBaseUrl "https://fhir.hospital.example/R4" .
+:hospitalFirstConnect a cascade:ConnectToServer , prov:Activity ; prov:startedAtTime "2026-06-08T08:55:00Z"^^xsd:dateTime .
+:hospitalSecondConnect a cascade:ConnectToServer , prov:Activity ; prov:startedAtTime "2026-06-07T08:55:00Z"^^xsd:dateTime .
+:hospitalReported prov:specializationOf :hospital ; cascade:serverSoftwareName "Hospital EHR" ; cascade:serverSoftwareVersion "1" .
+:hospitalReportedAgain prov:specializationOf :hospital ; cascade:serverSoftwareName "Hospital EHR" ; cascade:serverSoftwareVersion "2" .
+:hospitalFirst a cascade:Revision ; cascade:revisionOf :hospital ; cascade:version :hospitalReported ; prov:wasGeneratedBy :hospitalFirstConnect ;
+    prov:generatedAtTime "2026-06-08T08:55:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-08T08:55:00Z"^^xsd:dateTime .
+:hospitalSecond a cascade:Revision ; cascade:revisionOf :hospital ; cascade:version :hospitalReportedAgain ; prov:wasRevisionOf :hospitalFirst ;
+    prov:wasGeneratedBy :hospitalSecondConnect ;
+    prov:generatedAtTime "2026-06-07T08:55:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-07T08:55:00Z"^^xsd:dateTime .
+:hospitalClockBehind a cascade:FindingForReview ; oa:hasBody cascade:ClockBehind ; oa:motivatedBy oa:classifying ;
+    oa:hasTarget :hospitalSecond ; cascade:writerClockBehindByAtLeastDays 1 .
+
+:clinic a cascade:Server ; cascade:serverBaseUrl "https://fhir.clinic.example/R4" .
+:clinicFirstConnect a cascade:ConnectToServer , prov:Activity ; prov:startedAtTime "2026-06-08T08:55:00Z"^^xsd:dateTime .
+:clinicSecondConnect a cascade:ConnectToServer , prov:Activity ; prov:startedAtTime "2026-06-07T08:55:00Z"^^xsd:dateTime .
+:clinicReported prov:specializationOf :clinic ; cascade:serverSoftwareName "Clinic EHR" ; cascade:serverSoftwareVersion "1" .
+:clinicReportedAgain prov:specializationOf :clinic ; cascade:serverSoftwareName "Clinic EHR" ; cascade:serverSoftwareVersion "2" .
+:clinicFirst a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicReported ; prov:wasGeneratedBy :clinicFirstConnect ;
+    prov:generatedAtTime "2026-06-08T08:55:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-08T08:55:00Z"^^xsd:dateTime .
+:clinicSecond a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicReportedAgain ; prov:wasRevisionOf :clinicFirst ;
+    prov:wasGeneratedBy :clinicSecondConnect ;
+    prov:generatedAtTime "2026-06-07T08:55:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-07T08:55:00Z"^^xsd:dateTime .
+:clinicClockBehind a cascade:FindingForReview ; oa:hasBody cascade:ClockBehind ; oa:motivatedBy oa:classifying ;
+    oa:hasTarget :clinicSecond ; cascade:writerClockBehindByAtLeastDays 1 .

@@ -1,19 +1,19 @@
 @prefix : <#> .
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
-@prefix oa: <http://www.w3.org/ns/oa#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-:older a cascade:Revision ; cascade:revisionOf :record ; cascade:version :olderVersion ;
+:import a prov:Activity , cascade:DocumentImport ; prov:startedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:used :download .
+:download cascade:statesVersion :first .
+:first prov:specializationOf :record .
+:revision a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first ; prov:wasDerivedFrom :download ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
-:later a cascade:Revision ; cascade:revisionOf :record ; cascade:version :laterVersion ; prov:wasRevisionOf :older ;
-    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
 
-:alex a prov:Person .
+:alex a prov:Person , cascade:Subject .
 
-:discount a cascade:Judgment ;
+:judgment a cascade:Judgment ;
     cascade:verdict cascade:ClockDiscounted ;
-    prov:hadMember :later ;
+    prov:hadMember :revision ;
     prov:wasAttributedTo :alex ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

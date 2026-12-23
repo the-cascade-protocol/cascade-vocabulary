@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-state-marked-wrong-in-six-downloads" ;
+  rdfs:comment "A penicillin allergy six monthly downloads each give as resolved, one revision from January and none since (A3); in May the person marked it wrong as the March download gave it, and the Erroneous was shown each of the five downloads then kept (N16). The June download came after." ;
+  mf:entries (
+    <#review>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the June download alone as again saying what the person marked wrong, naming the record and that download: the four others that state the version were kept before the judgment, which was shown them (C2)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

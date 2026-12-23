@@ -1,0 +1,14 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+
+:januaryFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :penicillin ;
+    cascade:earlierState <urn:x:januaryFirst#earlier-state> ; cascade:laterState <urn:x:januaryFirst#later-state> ;
+    prov:wasDerivedFrom :januaryDownload , :februaryDownload ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-15T00:00:00Z"^^xsd:dateTime .
+<urn:x:januaryFirst#earlier-state> cascade:stateOfRecord :penicillin ; cascade:stateInDocument :januaryDownload .
+<urn:x:januaryFirst#later-state> cascade:stateOfRecord :penicillin ; cascade:stateInDocument :februaryDownload .

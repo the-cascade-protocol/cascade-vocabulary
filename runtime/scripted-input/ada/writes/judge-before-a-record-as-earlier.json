@@ -1,6 +1,0 @@
-{
-  "id": "urn:uuid:5d1a8f60-e3b7-4a29-9c04-7b6e2d8f3a15",
-  "verdict": "before",
-  "earlier": "allergy@r:beaefb13def8",
-  "later": "urn:cascade:revision-setting:ni:///sha-256;d_pMibc0ED454HtBEFnmnzYooyTeQoT6x0qyCzyjHgc"
-}

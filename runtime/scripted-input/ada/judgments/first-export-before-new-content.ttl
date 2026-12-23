@@ -4,9 +4,9 @@
 
 <urn:uuid:d2a7f0c3-81e4-4b96-a5d1-3e9c7b2f4a08> a cascade:Judgment ;
   cascade:verdict cascade:Before ;
-  prov:hadMember <urn:cascade:revision-setting:ni:///sha-256;d_pMibc0ED454HtBEFnmnzYooyTeQoT6x0qyCzyjHgc> ,
-                 <urn:cascade:revision-setting:ni:///sha-256;pZwniqxsmezwxoW4B9sX2hU-Y68o-dbvN49d85yHgVQ> ;
-  cascade:earlierMember <urn:cascade:revision-setting:ni:///sha-256;d_pMibc0ED454HtBEFnmnzYooyTeQoT6x0qyCzyjHgc> ;
+  prov:hadMember <urn:uuid:beaefb13-def8-8f7f-882d-eff4a1ee11d9> ;
+  cascade:earlierState <urn:uuid:d2a7f0c3-81e4-4b96-a5d1-3e9c7b2f4a08#earlier-state-SgUt7Qd153qN4-um> ;
+  cascade:laterState <urn:uuid:d2a7f0c3-81e4-4b96-a5d1-3e9c7b2f4a08#later-state-POwcum082rNyUZ2r> ;
   prov:wasAttributedTo <urn:uuid:1b4e6a52-8c3f-4d71-9e0a-5f2c7d8b9a10> ;
   prov:wasGeneratedBy [ prov:qualifiedAssociation [
       prov:agent <urn:uuid:1b4e6a52-8c3f-4d71-9e0a-5f2c7d8b9a10> ;
@@ -14,3 +14,9 @@
   prov:generatedAtTime "2026-01-11T09:00:00Z"^^xsd:dateTime .
 
 <urn:uuid:1b4e6a52-8c3f-4d71-9e0a-5f2c7d8b9a10> a prov:Person .
+
+<urn:uuid:d2a7f0c3-81e4-4b96-a5d1-3e9c7b2f4a08#earlier-state-SgUt7Qd153qN4-um> cascade:stateOfRecord <urn:uuid:beaefb13-def8-8f7f-882d-eff4a1ee11d9> ;
+  cascade:stateInDocument <ni:///sha-256;K96dQ7NMCx_qaokgjdYAocBi7_dSJVtKQmYSfWR4rRc> .
+
+<urn:uuid:d2a7f0c3-81e4-4b96-a5d1-3e9c7b2f4a08#later-state-POwcum082rNyUZ2r> cascade:stateOfRecord <urn:uuid:beaefb13-def8-8f7f-882d-eff4a1ee11d9> ;
+  cascade:stateInDocument <ni:///sha-256;-cV8jnoWjq1uIwU7LPiYFleyjVzVl4rqXqPhG-fQaLk> .

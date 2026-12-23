@@ -43,7 +43,7 @@ NAMED_AMISS = {
     "judge-a-version": "a version as a member, where its arm takes records",
     "judge-an-entry": "an entry as a member, where its arm takes records",
     "judge-taking-the-peanut-allergy": "an allergy as a member, where its arm takes medications",
-    "judge-before-a-record-as-earlier": "a record as the earlier, where its arm takes revisions",
+    "judge-before-a-state-of-a-revision": "a revision as a state's record, where its arm takes records",
     "judge-given-for-from-a-note": "a note as the from, where its arm takes records",
     "judge-is-about-to-a-note": "a note among the to, where its arm takes records",
     "judge-said-by-an-allergy": "an allergy as who said it",

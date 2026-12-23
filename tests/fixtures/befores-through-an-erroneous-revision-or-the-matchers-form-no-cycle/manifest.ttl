@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "befores-through-an-erroneous-revision-or-the-matchers-form-no-cycle" ;
-  rdfs:comment "Two conditions, each stamped active in January and resolved in February. Two people's Befores order the eczema's revisions both ways, and one judges its January revision erroneous; a Before the matcher made, counting under its rule, places the gout's January revision first, and a person's Before the February one." ;
+  rdfs:comment "Two conditions, each stamped active in January and resolved in February. Two people's Befores order the eczema's states both ways, and one judges its January state erroneous; a Before the matcher made, counting under its rule, places the gout's January state first, and a person's Before the February one." ;
   mf:entries (
     <#review>
   ) .

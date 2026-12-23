@@ -1,0 +1,6 @@
+?kind	?about	?named	?release
+"clock-behind"	<urn:x:clinicClockBehind>	<urn:x:clinicSecond>	
+"observed-later"	<urn:x:hospital>	<urn:x:hospitalFirst>	
+"observed-later"	<urn:x:hospital>	<urn:x:hospitalSecond>	
+"observed-later"	<urn:x:clinic>	<urn:x:clinicFirst>	
+"observed-later"	<urn:x:clinic>	<urn:x:clinicSecond>	

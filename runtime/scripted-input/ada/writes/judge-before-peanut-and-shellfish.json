@@ -1,6 +1,16 @@
 {
   "id": "urn:uuid:e92d7b05-3c68-41fa-9d14-6a0c8b5e3f72",
   "verdict": "before",
-  "earlier": "urn:cascade:revision-setting:ni:///sha-256;pZwniqxsmezwxoW4B9sX2hU-Y68o-dbvN49d85yHgVQ",
-  "later": "urn:cascade:revision-setting:ni:///sha-256;uSaNqwnnbOWt-cYNz9VaJQk-8Hko5AkNuw8epnb2pNk"
+  "members": [
+    "allergy@r:beaefb13def8",
+    "allergy@r:fcdf6ee4d11a"
+  ],
+  "earlier": {
+    "record": "allergy@r:beaefb13def8",
+    "document": "ni:///sha-256;-cV8jnoWjq1uIwU7LPiYFleyjVzVl4rqXqPhG-fQaLk"
+  },
+  "later": {
+    "record": "allergy@r:fcdf6ee4d11a",
+    "document": "ni:///sha-256;HgLQlJLSGhMq7xC5CYdLQEFVzvepvRrLiCGzeI65KI0"
+  }
 }

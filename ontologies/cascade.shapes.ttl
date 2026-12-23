@@ -2512,7 +2512,7 @@ cascade:JudgmentShape a sh:NodeShape ;
     ] , [
         sh:path prov:hadMember ;
         sh:nodeKind sh:IRI ;
-        sh:message "A judgment's members are records, documents, revisions or activities, named by their IRIs."@en ;
+        sh:message "A judgment's members are records, kept documents, patient profiles or other kept things, named by their IRIs; never an act but an entry session."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path prov:generatedAtTime ;
@@ -2584,10 +2584,10 @@ cascade:ImportedForVerdictShape a sh:NodeShape ;
     sh:or (
         [ sh:not [ sh:path cascade:verdict ; sh:hasValue cascade:ImportedFor ] ]
         [ sh:property [ sh:path cascade:subject ; sh:minCount 1 ] ,
-                      [ sh:path prov:hadMember ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cascade:DocumentImport ] ,
+                      [ sh:path prov:hadMember ; sh:minCount 1 ; sh:node cascade:KeptDocumentShape ] ,
                       [ sh:path prov:wasAttributedTo ; sh:class prov:Person ] ]
     ) ;
-    sh:message "An ImportedFor is a person's: its one member is an import, and it names a subject."@en ;
+    sh:message "An ImportedFor is a person's: its members are kept documents, one or more, never the import that kept them, and it names a subject."@en ;
     sh:severity sh:Violation .
 
 cascade:MachineBasisShape a sh:NodeShape ;
@@ -2685,8 +2685,9 @@ cascade:VerdictMembersShape a sh:NodeShape ;
     sh:or (
         [ sh:not [ sh:path cascade:verdict ; sh:minCount 1 ] ]
         [ sh:path prov:hadMember ; sh:minCount 1 ]
+        [ sh:not [ sh:path cascade:judgedEntrySession ; sh:maxCount 0 ] ]
     ) ;
-    sh:message "A judgment that gives a verdict judges at least one member."@en ;
+    sh:message "A judgment that gives a verdict judges at least one member, or an entry session (cascade:judgedEntrySession)."@en ;
     sh:severity sh:Violation .
 
 cascade:SetVerdictShape a sh:NodeShape ;
@@ -2721,13 +2722,14 @@ cascade:AcknowledgedShape a sh:NodeShape ;
                       [ sh:path prov:hadMember ;
                         sh:not [ sh:or ( [ sh:class cascade:Revision ] [ sh:class cascade:Judgment ]
                                          [ sh:class cascade:MatcherJudgmentAssertion ]
-                                         [ sh:path prov:specializationOf ; sh:minCount 1 ] ) ] ] ;
+                                         [ sh:path prov:specializationOf ; sh:minCount 1 ]
+                                         [ sh:class prov:Activity ] ) ] ] ;
                       sh:or ( [ sh:not [ sh:path cascade:answersWarningOfKind ; sh:minCount 1 ;
                                          sh:in ( cascade:MatcherJudgmentsNoLongerReached cascade:DifferentResultValuesAtOneInstant
                                                  cascade:DifferentResultUnitsAtOneInstant ) ] ]
                               [ sh:path prov:hadMember ; sh:minCount 2 ; sh:maxCount 2 ] ) ]
     ) ;
-    sh:message "An Acknowledged names the kind of warning it answers and, as its members, what that warning is about: records, documents or acts, never a version, a revision, a judgment or a matcher judgment assertion; one of a pair kind names exactly the pair's two records. No other judgment names a kind of warning."@en ;
+    sh:message "An Acknowledged names the kind of warning it answers and, as its members, what that warning is about: records or documents, never an act, an entry session included, which it names by cascade:judgedEntrySession, nor a version, a revision, a judgment or a matcher judgment assertion; one of a pair kind names exactly the pair's two records. No other judgment names a kind of warning."@en ;
     sh:severity sh:Violation .
 
 # What a person or a release states, a judgment, an assertion, a note or a record, is named by its own IRI, never by a
@@ -2826,31 +2828,185 @@ cascade:ClockDiscountedShape a sh:NodeShape ;
     sh:targetClass cascade:Judgment ;
     sh:or (
         [ sh:not [ sh:path cascade:verdict ; sh:hasValue cascade:ClockDiscounted ] ]
-        [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:maxCount 1 ; sh:class prov:Activity ] ,
-                      [ sh:path prov:wasAttributedTo ; sh:class prov:Person ] ]
+        [ sh:property [ sh:path prov:wasAttributedTo ; sh:class prov:Person ] ;
+          sh:or ( [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:node cascade:KeptDocumentShape ] ,
+                                [ sh:path cascade:judgedEntrySession ; sh:maxCount 0 ] ]
+                  [ sh:property [ sh:path cascade:judgedEntrySession ; sh:minCount 1 ; sh:maxCount 1 ; sh:class cascade:HandEntrySession ] ,
+                                [ sh:path prov:hadMember ; sh:maxCount 0 ] ] ) ]
     ) ;
-    sh:message "A ClockDiscounted is a person's, and its one member is an act."@en ;
+    sh:message "A ClockDiscounted is a person's, and its members are kept documents, one or more; or it names one entry session by cascade:judgedEntrySession and no member: never an import, whose name a rebuild changes, nor a revision, and never an act as a member."@en ;
+    sh:severity sh:Violation .
+
+cascade:JudgedEntrySessionShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:judgedEntrySession ;
+    sh:property [
+        sh:path cascade:verdict ;
+        sh:in ( cascade:ClockDiscounted cascade:Acknowledged ) ;
+        sh:message "Only a ClockDiscounted or an Acknowledged of a clock behind names an entry session."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:judgedEntrySession ;
+        sh:maxCount 1 ;
+        sh:class cascade:HandEntrySession ;
+        sh:message "A judgment names at most one entry session, and never another act."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:or (
+        [ sh:not [ sh:path cascade:verdict ; sh:hasValue cascade:Acknowledged ] ]
+        [ sh:path cascade:answersWarningOfKind ; sh:hasValue cascade:ClockBehind ]
+    ) ;
+    sh:message "An Acknowledged names an entry session only in answer to a clock behind."@en ;
     sh:severity sh:Violation .
 
 cascade:BeforeVerdictShape a sh:NodeShape ;
     sh:targetClass cascade:Judgment ;
     sh:or (
         [ sh:not [ sh:path cascade:verdict ; sh:hasValue cascade:Before ] ]
-        [ sh:property [ sh:path prov:hadMember ; sh:minCount 2 ; sh:maxCount 2 ] ,
-                      [ sh:path cascade:earlierMember ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ,
+        [ sh:property [ sh:path prov:hadMember ; sh:minCount 1 ; sh:maxCount 2 ] ,
+                      [ sh:path cascade:earlierState ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ,
+                      [ sh:path cascade:laterState ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ,
+                      [ sh:path [ sh:alternativePath ( ( cascade:earlierState cascade:stateOfRecord )
+                                                       ( cascade:laterState cascade:stateOfRecord ) ) ] ;
+                        sh:equals prov:hadMember ] ,
                       [ sh:path prov:wasAttributedTo ; sh:class prov:Person ] ]
     ) ;
-    sh:message "A Before is a person's: it judges two revisions and names the earlier of them."@en ;
+    sh:message "A Before is a person's: it names an earlier and a later state, and its members are their records, one or two, and no other."@en ;
     sh:severity sh:Violation .
 
-cascade:EarlierMemberShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:earlierMember ;
+cascade:OrderedStatesShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:earlierState , cascade:laterState ;
     sh:property [
         sh:path cascade:verdict ;
         sh:hasValue cascade:Before ;
-        sh:message "Only a Before judgment names an earlier member."@en ;
+        sh:message "Only a Before judgment names an earlier or a later state."@en ;
         sh:severity sh:Violation
     ] .
+
+cascade:ErroneousVerdictShape a sh:NodeShape ;
+    sh:targetClass cascade:Judgment ;
+    sh:or (
+        [ sh:not [ sh:path cascade:verdict ; sh:hasValue cascade:Erroneous ] ]
+        [ sh:property [ sh:path prov:hadMember ;
+                        sh:or ( [ sh:node cascade:KeptDocumentShape ]
+                                [ sh:node cascade:StatedThingShape ;
+                                  sh:property [ sh:path [ sh:inversePath prov:specializationOf ] ; sh:minCount 1 ] ] ) ] ,
+                      [ sh:path cascade:judgedState ; sh:nodeKind sh:IRI ] ]
+    ) ;
+    sh:message "An Erroneous names records, each a thing some version is of, kept documents, which an import used, and states; never a revision or an act, whose names a rebuild changes, nor anything else, whether or not its type is in the data."@en ;
+    sh:severity sh:Violation .
+
+# A state's name holds a SHA-256 that SPARQL cannot write in base64url, so this checks the form alone: the judgment's IRI,
+# #, the link's local name in kebab case, -, and 16 characters of the base64url alphabet (runtime/naming.feature, N16).
+cascade:StateNodeNameShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:judgedState , cascade:earlierState , cascade:laterState ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A state is its judgment's own node, named <judgment>#<link>-<16 characters> (N16): {?state} is not one this judgment's {?link} may have."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?state ?link WHERE {
+  { $this <https://ns.cascadeprotocol.org/cascade#judgedState> ?state . BIND ("judged-state" AS ?link) }
+  UNION { $this <https://ns.cascadeprotocol.org/cascade#earlierState> ?state . BIND ("earlier-state" AS ?link) }
+  UNION { $this <https://ns.cascadeprotocol.org/cascade#laterState> ?state . BIND ("later-state" AS ?link) }
+  BIND (CONCAT(STR($this), "#", ?link, "-") AS ?stem)
+  FILTER (!STRSTARTS(STR(?state), ?stem) || !REGEX(STRAFTER(STR(?state), ?stem), "^[A-Za-z0-9_-]{16}$"))
+}"""
+    ] .
+
+cascade:JudgedStateLinkShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:judgedState ;
+    sh:property [
+        sh:path cascade:verdict ;
+        sh:hasValue cascade:Erroneous ;
+        sh:message "Only an Erroneous judgment names a judged state."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The record of each state an Erroneous names is one of its members: {?record} is not."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?record WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#judgedState>/<https://ns.cascadeprotocol.org/cascade#stateOfRecord> ?record .
+  FILTER NOT EXISTS { $this <http://www.w3.org/ns/prov#hadMember> ?record }
+}"""
+    ] .
+
+# A state a judgment names is a node of the judgment's own, named as the nested-node rule names it (runtime/naming.feature,
+# N16), and the import that kept its document is filed apart from the judgment, so these shapes hold over the pod's
+# union of files, never over a judgment's file alone.
+cascade:JudgedStateShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:judgedState , cascade:earlierState , cascade:laterState ;
+    sh:nodeKind sh:IRI ;
+    sh:property [
+        sh:path cascade:stateOfRecord ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node cascade:StatedThingShape ;
+        sh:message "A state names one record, never a revision or a version."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stateInDocument ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node cascade:KeptDocumentShape ;
+        sh:message "A state names the one kept document that gave its record that state."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A state's document gave its record a state: {?document} states no version of {?record}."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?record ?document WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#stateOfRecord> ?record ;
+        <https://ns.cascadeprotocol.org/cascade#stateInDocument> ?document .
+  FILTER NOT EXISTS {
+    ?document <https://ns.cascadeprotocol.org/cascade#statesVersion> ?version .
+    ?version <http://www.w3.org/ns/prov#specializationOf> ?record
+  }
+}"""
+    ] .
+
+# A kept document is one an import used; the import's description is filed apart, so this holds over the pod's union.
+cascade:KeptDocumentShape a sh:NodeShape ;
+    sh:nodeKind sh:IRI ;
+    sh:property [
+        sh:path [ sh:inversePath prov:used ] ;
+        sh:qualifiedValueShape [ sh:class cascade:DocumentImport ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:message "A kept document is one an import used (prov:used)."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:message "A kept document is named by its IRI and used by an import."@en ;
+    sh:severity sh:Violation .
+
+cascade:StatesVersionShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:statesVersion ;
+    sh:node cascade:KeptDocumentShape ;
+    sh:property [
+        sh:path cascade:statesVersion ;
+        sh:nodeKind sh:IRI ;
+        sh:not [ sh:class cascade:Revision ] ;
+        sh:node [ sh:property [ sh:path prov:specializationOf ; sh:minCount 1 ; sh:maxCount 1 ] ] ;
+        sh:message "A document states versions, each the version of one record, never a revision."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:message "Only a kept document states the versions it gave."@en ;
+    sh:severity sh:Violation .
+
+# A shape has one severity, so this warning is a shape of its own: a document that states two versions of one record is
+# reported and never refused (runtime/arrivals.feature, A11).
+cascade:DocumentStatingTwoVersionsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:statesVersion ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A document that states more than one version of one record, a FHIR history Bundle or the same bytes two converter builds read apart, states each, and a state of that record in it is all of them (A11): {$this} states more than one version of {?record}."@en ;
+        sh:select """SELECT DISTINCT $this ?record WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#statesVersion> ?one , ?other .
+  ?one <http://www.w3.org/ns/prov#specializationOf> ?record .
+  ?other <http://www.w3.org/ns/prov#specializationOf> ?record .
+  FILTER (?one != ?other)
+}"""
+    ] ;
+    sh:severity sh:Warning .
 
 cascade:JustificationShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:justification ;

@@ -10,14 +10,15 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 :sam a prov:Person .
 
 :eczemaJanuaryFirst a cascade:Judgment ; cascade:verdict cascade:Before ;
-    prov:hadMember :eczemaJanuary , :eczemaFebruary ; cascade:earlierMember :eczemaJanuary ;
+    prov:hadMember :eczema ; cascade:earlierState <urn:x:eczemaJanuaryFirst#earlier-state> ; cascade:laterState <urn:x:eczemaJanuaryFirst#later-state> ;
     prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
 :eczemaFebruaryFirst a cascade:Judgment ; cascade:verdict cascade:Before ;
-    prov:hadMember :eczemaFebruary , :eczemaJanuary ; cascade:earlierMember :eczemaFebruary ;
+    prov:hadMember :eczema ; cascade:earlierState <urn:x:eczemaFebruaryFirst#earlier-state> ; cascade:laterState <urn:x:eczemaFebruaryFirst#later-state> ;
     prov:wasAttributedTo :sam ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :sam ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
-:eczemaJanuaryWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :eczemaJanuary ;
+:eczemaJanuaryWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :eczema ;
+    cascade:judgedState <urn:x:eczemaJanuaryWrong#judged-state> ; prov:wasDerivedFrom :february ;
     prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime .
 
@@ -26,11 +27,21 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 :rules1BeforeRule cascade:rowOfRuleListVersion :rules1 ; cascade:matcherRule :beforeRule ; cascade:queryHash :beforeQuery .
 
 :goutJanuaryFirst a cascade:Judgment ; cascade:verdict cascade:Before ;
-    prov:hadMember :goutJanuary , :goutFebruary ; cascade:earlierMember :goutJanuary ;
+    prov:hadMember :gout ; cascade:earlierState <urn:x:goutJanuaryFirst#earlier-state> ; cascade:laterState <urn:x:goutJanuaryFirst#later-state> ;
     cascade:matcherRule :beforeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 :goutJanuaryFirstUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :goutJanuaryFirst ;
     cascade:assertedUnderRuleListVersion :rules1 .
 :goutFebruaryFirst a cascade:Judgment ; cascade:verdict cascade:Before ;
-    prov:hadMember :goutFebruary , :goutJanuary ; cascade:earlierMember :goutFebruary ;
+    prov:hadMember :gout ; cascade:earlierState <urn:x:goutFebruaryFirst#earlier-state> ; cascade:laterState <urn:x:goutFebruaryFirst#later-state> ;
     prov:wasAttributedTo :alex ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+<urn:x:eczemaJanuaryFirst#earlier-state> cascade:stateOfRecord :eczema ; cascade:stateInDocument :january .
+<urn:x:eczemaJanuaryFirst#later-state> cascade:stateOfRecord :eczema ; cascade:stateInDocument :february .
+<urn:x:eczemaFebruaryFirst#earlier-state> cascade:stateOfRecord :eczema ; cascade:stateInDocument :february .
+<urn:x:eczemaFebruaryFirst#later-state> cascade:stateOfRecord :eczema ; cascade:stateInDocument :january .
+<urn:x:goutJanuaryFirst#earlier-state> cascade:stateOfRecord :gout ; cascade:stateInDocument :january .
+<urn:x:goutJanuaryFirst#later-state> cascade:stateOfRecord :gout ; cascade:stateInDocument :february .
+<urn:x:goutFebruaryFirst#earlier-state> cascade:stateOfRecord :gout ; cascade:stateInDocument :february .
+<urn:x:goutFebruaryFirst#later-state> cascade:stateOfRecord :gout ; cascade:stateInDocument :january .
+<urn:x:eczemaJanuaryWrong#judged-state> cascade:stateOfRecord :eczema ; cascade:stateInDocument :january .

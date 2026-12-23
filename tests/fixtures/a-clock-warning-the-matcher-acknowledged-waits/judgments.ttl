@@ -11,7 +11,7 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 :rules1AcknowledgeRule cascade:rowOfRuleListVersion :rules1 ; cascade:matcherRule :acknowledgeRule ; cascade:queryHash :acknowledgeQuery .
 
 :matchersAcknowledgement a cascade:Judgment ; cascade:verdict cascade:Acknowledged ;
-    cascade:answersWarningOfKind cascade:ClockBehind ; prov:hadMember :skewedPull ;
+    cascade:answersWarningOfKind cascade:ClockBehind ; prov:hadMember :pulledOnASkewedClock ;
     cascade:matcherRule :acknowledgeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 :matchersAcknowledgementUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :matchersAcknowledgement ;
     cascade:assertedUnderRuleListVersion :rules1 .

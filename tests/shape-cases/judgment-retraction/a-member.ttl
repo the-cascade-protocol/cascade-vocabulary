@@ -3,6 +3,8 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+:recordVersion prov:specializationOf :record .
+
 :alex a prov:Person .
 
 :retracted a cascade:Judgment ;

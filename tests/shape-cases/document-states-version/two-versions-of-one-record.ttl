@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# A FHIR history Bundle saved to a file: one document gives one record two versions.
+:import a prov:Activity , cascade:DocumentImport ; prov:startedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:used :history .
+:history cascade:statesVersion :first , :second , :other .
+:first prov:specializationOf :record .
+:second prov:specializationOf :record .
+:other prov:specializationOf :otherRecord .
