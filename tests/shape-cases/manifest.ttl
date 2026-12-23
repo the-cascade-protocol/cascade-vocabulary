@@ -1570,12 +1570,15 @@
 <#judgment-before/a-state-in-a-document-nothing-kept> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-before/a-state-in-a-document-nothing-kept.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:JudgedStateShape ; sh:resultPath cascade:stateInDocument ] ] .
+              sh:result [ sh:sourceShape cascade:JudgedStateShape ; sh:resultPath cascade:stateInDocument ] ,
+              [ sh:sourceShape cascade:JudgedStateShape ] ] .
 
 <#judgment-before/a-state-of-a-revision> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-before/a-state-of-a-revision.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:JudgedStateShape ; sh:resultPath cascade:stateOfRecord ] ] .
+              sh:result [ sh:sourceShape cascade:JudgedStateShape ; sh:resultPath cascade:stateOfRecord ] ,
+              [ sh:sourceShape cascade:JudgedStateShape ] ,
+              [ sh:sourceShape cascade:BeforeVerdictShape ] ] .
 
 <#judgment-before/an-earlier-state-on-a-same> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-before/an-earlier-state-on-a-same.ttl> ] ;
@@ -1691,3 +1694,7 @@
   mf:action [ sht:dataGraph <document-states-version/no-record.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:StatesVersionShape ; sh:resultPath cascade:statesVersion ] ] .
+<#judgment-before/a-state-its-document-did-not-give> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-before/a-state-its-document-did-not-give.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:JudgedStateShape ] ] .

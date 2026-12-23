@@ -10,7 +10,8 @@
 :second prov:specializationOf :record .
 :earlierState cascade:stateOfRecord :revision ; cascade:stateInDocument :february .
 :laterState cascade:stateOfRecord :record ; cascade:stateInDocument :january .
-:revision a cascade:Revision ; cascade:revisionOf :record ; cascade:version :second .
+:revision a cascade:Revision ; cascade:revisionOf :record ; cascade:version :second ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 :alex a prov:Person .
 :matcher a prov:SoftwareAgent .

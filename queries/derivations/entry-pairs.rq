@@ -1,5 +1,5 @@
 # Records joined in an entry, neither of them left out. A left-out record joins nothing, for any reason it is left out (a
-# naming of its import taken back, an Erroneous, a NotAbout), so records joined only through it are in the entries they
+# naming of its files taken back, an Erroneous, a NotAbout), so records joined only through it are in the entries they
 # were in before it. Two things join records:
 #   a counting Same: a person's joins its members that are not left out, as same-pairs.rq joins them, so a person's Same
 #     of A, B, C with A left out keeps B and C joined; a Same of any other, the matcher's, that names a record left out

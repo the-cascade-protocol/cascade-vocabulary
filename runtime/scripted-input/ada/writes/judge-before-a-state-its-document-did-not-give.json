@@ -1,0 +1,15 @@
+{
+  "id": "urn:uuid:5d1a8f60-e3b7-4a29-9c04-7b6e2d8f3a15",
+  "verdict": "before",
+  "members": [
+    "allergy@r:beaefb13def8"
+  ],
+  "earlier": {
+    "record": "allergy@r:beaefb13def8",
+    "document": "ni:///sha-256;HgLQlJLSGhMq7xC5CYdLQEFVzvepvRrLiCGzeI65KI0"
+  },
+  "later": {
+    "record": "allergy@r:beaefb13def8",
+    "document": "ni:///sha-256;K96dQ7NMCx_qaokgjdYAocBi7_dSJVtKQmYSfWR4rRc"
+  }
+}

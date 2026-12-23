@@ -1,0 +1,26 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:import a prov:Activity , cascade:DocumentImport ; prov:startedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:used :january , :february .
+:january cascade:statesVersion :first .
+:february cascade:statesVersion :second .
+:first prov:specializationOf :record .
+:second prov:specializationOf :record .
+:earlierState cascade:stateOfRecord :record ; cascade:stateInDocument :shellfishDownload .
+:import prov:used :shellfishDownload .
+:shellfishDownload cascade:statesVersion :shellfishVersion .
+:shellfishVersion prov:specializationOf :shellfish .
+:laterState cascade:stateOfRecord :record ; cascade:stateInDocument :january .
+
+:alex a prov:Person .
+:matcher a prov:SoftwareAgent .
+
+:judgment a cascade:Judgment ;
+    cascade:verdict cascade:Before ;
+    prov:hadMember :record ;
+    cascade:earlierState :earlierState ; cascade:laterState :laterState ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

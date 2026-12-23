@@ -1,5 +1,7 @@
-# A record named by a counting Erroneous judgment is left out of every entry, because of that judgment; so is a record
-# every revision of which an Erroneous that stands names, since it has no current state, because of each of those judgments.
+# A record a counting Erroneous judgment names, and names no state of, is left out of every entry, because of that
+# judgment: an Erroneous that names a state of a record judges that state, not the record, and a later state shows. So
+# is a record every revision of which holds a state an Erroneous that stands names, since it has no current state,
+# because of each of those judgments.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -8,6 +10,7 @@ CONSTRUCT { ?record cascade:leftOutFor ?leftOut . ?leftOut cascade:leftOutReason
 WHERE {
   { ?e cascade:countsUnderLens true ; cascade:verdict cascade:Erroneous ; prov:hadMember ?record .
     ?record pav:hasCurrentVersion ?v .
+    FILTER NOT EXISTS { ?e cascade:judgedState/cascade:stateOfRecord ?record }
     BIND (IRI(CONCAT("urn:cascade:left-out:",
                      SHA256(CONCAT(STR(?record), " ", STR(cascade:JudgedErroneous), " ", STR(?e))))) AS ?leftOut) }
   UNION

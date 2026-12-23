@@ -233,10 +233,19 @@ Feature: The calls that write
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
     one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
-    notSureIfTaking, and separate, which takes a from and its to records in place of members (below). about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. Any other, as acknowledged,
-    or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
+    notSureIfTaking, and separate, which takes a from and its to records in place of members (below). about and notAbout, whose member is a patient profile, are D4a's, importedFor, whose members are kept documents, is M2c's, before, which names two states, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. Any other, as acknowledged,
+    is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
     takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
-    only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
+    only. A version, as an @v names one, a revision, an import or another act, an entry, or any other thing as a member is refused (N16).
+
+    An erroneous's members may also be kept documents, each named by its doc: reference or full name: a record whose
+    current version a document it names states, and no document it does not name, is left out (C2). It may also take
+    states, { id, verdict, members, states, saidBy }: each state is { record, document }, a record and the kept document
+    that gave it that state, the record one of its members. The runtime files each state as a node of the judgment,
+    cascade:judgedState, named by the nested-node rule (N16), with the record as its cascade:stateOfRecord and the document as
+    its cascade:stateInDocument. A state whose record is not among the members, or whose document gave that record no
+    state, is refused. An erroneous over a state judges that state, not the record: a later state of the record shows
+    (C2).
 
     A separate takes { id, verdict, from, to, saidBy } and no members: from is one record and to is one or more, none of them the from. The pod
     holds it as D4c holds a link: its from is its cascade:fromMember and one of its members, and each to a member and nothing more. It keeps the from
@@ -421,13 +430,16 @@ Feature: The calls that write
         | false   | "subject" | "person:000000000000"          |
         | false   | "members" | "patient-profile:000000000000" |
 
-  Rule: D4b. judge files a person's Before of two revisions, the one it names first the earlier state, and answers it
-    The body is { id, verdict, earlier, later, saidBy }, verdict before. earlier and later are each one revision, named by
-    its revision: reference or full name: a record, a profile or any other thing is refused, and so is one revision
-    named as both. Both are the judgment's members, and earlier is also its cascade:earlierMember; later is not. It
-    answers { "judgment": "judgment:<id>" }.
+  Rule: D4b. judge files a person's Before of two states, the one it names first the earlier, and answers it
+    The body is { id, verdict, members, earlier, later, saidBy }, verdict before. earlier and later are each one state,
+    { record, document }: a record, named by its @r reference or full name, and the kept document that gave it that
+    state, named by its doc: reference or full name. A revision, a version, a profile or any other thing as a state's
+    record is refused, and so is one state named as both, and a state whose document gave its record no state. members
+    are the states' records, one or two, and no other. The runtime files each state as a node of the judgment named by
+    the nested-node rule (N16), the earlier as its cascade:earlierState and the later as its cascade:laterState, each
+    with its cascade:stateOfRecord and cascade:stateInDocument. It answers { "judgment": "judgment:<id>" }.
 
-    The pod files a Before of revisions of two records no Same joins as it files one of a record's: neither the
+    The pod files a Before of states of two records no Same joins as it files one of a record's: neither the
     shapes nor the derivations refuse it, so this rule does not. What a Before does to the records is C3 and C6's.
 
     Background:
@@ -441,21 +453,34 @@ Feature: The calls that write
         | record           | field   | value |
         | allergy "Peanut" | version | 1     |
 
-    Example: a Before holds both revisions as members and only the earlier as its earlier member
+    Example: a Before holds its record as its member and names its two states, each the record and a document
       When Ada writes "judge-before-new-content-and-first-export" on 2026-01-10 at 09:00
       And the query is:
         """
-        SELECT ?earlier ?later WHERE {
+        SELECT ?member ?earlier ?later WHERE {
           GRAPH <urn:cascade:steps> { <urn:cascade:step:judge-before-new-content-and-first-export> prov:generated ?file }
           GRAPH ?file {
-            ?judgment cascade:verdict cascade:Before ; cascade:earlierMember ?earlier ; prov:hadMember ?earlier , ?later .
-            FILTER (?later != ?earlier)
+            ?judgment cascade:verdict cascade:Before ; prov:hadMember ?member ;
+                      cascade:earlierState [ cascade:stateOfRecord ?member ; cascade:stateInDocument ?earlier ] ;
+                      cascade:laterState [ cascade:stateOfRecord ?member ; cascade:stateInDocument ?later ] .
           }
         }
         """
       Then it answers:
-        | earlier                            | later                              |
-        | revision 2 of allergy "Peanut"     | revision 1 of allergy "Peanut"     |
+        | member           | earlier                                                     | later                                                       |
+        | allergy "Peanut" | <ni:///sha-256;-cV8jnoWjq1uIwU7LPiYFleyjVzVl4rqXqPhG-fQaLk> | <ni:///sha-256;K96dQ7NMCx_qaokgjdYAocBi7_dSJVtKQmYSfWR4rRc> |
+
+    Example: a Before's states are its own nodes, named from what each states
+      When Ada writes "judge-before-new-content-and-first-export" on 2026-01-10 at 09:00
+      And the query is:
+        """
+        SELECT ?earlier ?later WHERE {
+          <urn:uuid:6b1f9c42-0d7e-4a85-b3c1-8e2a5d4f7109> cascade:earlierState ?earlier ; cascade:laterState ?later .
+        }
+        """
+      Then it answers:
+        | earlier                                                                       | later                                                                       |
+        | <urn:uuid:6b1f9c42-0d7e-4a85-b3c1-8e2a5d4f7109#earlier-state-POwcum082rNyUZ2r> | <urn:uuid:6b1f9c42-0d7e-4a85-b3c1-8e2a5d4f7109#later-state-SgUt7Qd153qN4-um> |
 
     Example: a Before of two records a Same joins puts the earlier one's current state before the other's, and the other leads their entry
       Given Ada writes "judge-about-the-allergies-profile" on 2026-01-07 at 09:00
@@ -465,7 +490,7 @@ Feature: The calls that write
         | field       | value              |
         | lead member | allergy "Shellfish" |
 
-    Example: a Before of revisions of two records no Same joins is filed
+    Example: a Before of states of two records no Same joins is filed
       When Ada writes "judge-before-peanut-and-shellfish" on 2026-01-10 at 09:00
       Then it answers:
         | judgment                                       |
@@ -480,11 +505,12 @@ Feature: The calls that write
         | false   | <refused> | <key> | <ref> |
 
       Examples:
-        | why                       | body                              | refused | key | ref |
-        | that names no earlier     | judge-before-with-no-earlier      | true    |     |     |
-        | that names no later       | judge-before-with-no-later        | true    |     |     |
-        | of one revision as both   | judge-before-one-revision-as-both | true    |     |     |
-        | whose earlier is a record | judge-before-a-record-as-earlier  | true    |     |     |
+        | why                                            | body                                            | refused | key | ref |
+        | that names no earlier                          | judge-before-with-no-earlier                    | true    |     |     |
+        | that names no later                            | judge-before-with-no-later                      | true    |     |     |
+        | of one state as both                           | judge-before-one-state-as-both                  | true    |     |     |
+        | whose earlier state's document gave it no state | judge-before-a-state-its-document-did-not-give | true    |     |     |
+        | whose earlier state's record is a revision     | judge-before-a-state-of-a-revision              | true    |     |     |
 
   Rule: D4c. judge files a person's GivenForLink or IsAboutLink from one record or note to the records it is for or about, and answers it
     The body is { id, verdict, from, to, saidBy }, verdict givenForLink or isAboutLink. from is one record, named by

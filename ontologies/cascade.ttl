@@ -1064,18 +1064,18 @@ cascade:laterInAncestryThan a owl:ObjectProperty ;
 
 cascade:currentRevisionCandidate a owl:ObjectProperty ;
     rdfs:label "current revision candidate"@en ;
-    rdfs:comment "Derived: a revision of the record still in the running once the ladder's first three steps have removed what they remove: no Erroneous that stands names it (cascade:revisionJudgedErroneousBy); no Before that stands, outside a cycle among the record's revisions, places it before another revision of the record no such Erroneous names; and of what is left, it carries the latest source change time, pav:lastUpdateOn, or carries none."@en ;
+    rdfs:comment "Derived: a revision of the record still in the running once the ladder's first three steps have removed what they remove: no Erroneous that stands names a state it holds (cascade:revisionJudgedErroneousBy); no Before that stands, outside a cycle among the record's revisions, places it before another revision of the record no such Erroneous reaches; and of what is left, it carries the latest source change time, pav:lastUpdateOn, or carries none."@en ;
     rdfs:range cascade:Revision .
 
 cascade:revisionJudgedErroneousBy a owl:ObjectProperty ;
     rdfs:label "revision judged erroneous by"@en ;
-    rdfs:comment "Derived: a person's Erroneous that stands names this revision: no activity invalidates it, and no judgment that stands replaces it."@en ;
+    rdfs:comment "Derived: a person's Erroneous that stands names a state this revision holds, its record as a document gave it: the revision is of that record and at the version that document states for it (cascade:statesVersion). No activity invalidates the judgment, and no judgment that stands replaces it."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Judgment .
 
 cascade:judgedBefore a owl:ObjectProperty ;
     rdfs:label "judged before"@en ;
-    rdfs:comment "Derived: a person's Before that stands places this revision before that one: no activity invalidates it, and no judgment that stands replaces it."@en ;
+    rdfs:comment "Derived: a person's Before that stands places a state this revision holds before a state that one holds, each the revision's record at the version a document states for it, two different versions: no activity invalidates it, and no judgment that stands replaces it."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Revision .
 
@@ -1424,9 +1424,9 @@ cascade:JudgedErroneous a skos:Concept ;
     skos:inScheme cascade:LeftOutReasons ;
     skos:prefLabel "judged erroneous"@en .
 
-cascade:ImportJudgedErroneous a skos:Concept ;
+cascade:DocumentJudgedErroneous a skos:Concept ;
     skos:inScheme cascade:LeftOutReasons ;
-    skos:prefLabel "the import that brought it was judged erroneous"@en .
+    skos:prefLabel "the document that gave it was judged erroneous"@en .
 
 cascade:PatientProfileNotClaimed a skos:Concept ;
     skos:inScheme cascade:LeftOutReasons ;
@@ -3268,7 +3268,7 @@ cascade:MedicationDispenseEnteredInError a skos:Concept ;
 cascade:Judgment a owl:Class ;
     rdfs:label "judgment"@en ;
     cascade:refKind "judgment" ;
-    rdfs:comment "A conclusion about records, made by a person at a time or by a matcher, which gives no time; its members are prov:hadMember."@en ;
+    rdfs:comment "A conclusion about records, made by a person at a time or by a matcher, which gives no time; its members are prov:hadMember, each a record, a kept document, a patient profile or another kept thing its verdict takes, never an act: prov:hadMember's range is prov:Entity, and PROV-O makes prov:Activity disjoint with prov:Entity. The one exception is an entry session, which a ClockDiscounted or an Acknowledged may name, since no document holds a hand entry. A state, what one document gave one record, is a node of the judgment's own (cascade:stateOfRecord, cascade:stateInDocument), never a revision, whose name holds its import's random name and changes in a rebuild."@en ;
     rdfs:subClassOf prov:Collection .
 
 cascade:verdict a owl:ObjectProperty ;
@@ -3290,21 +3290,40 @@ cascade:Separate a owl:NamedIndividual ;
 
 cascade:Erroneous a owl:NamedIndividual ;
     rdfs:label "erroneous"@en ;
-    rdfs:comment "The members, records or a whole activity, are left out of every entry; a revision it names is never its record's current one."@en .
+    rdfs:comment "The members, records or kept documents, and the states it names (cascade:judgedState), are wrong. A record it names and names no state of is left out of every entry. A state it names, a record as one document gave it, is never its record's current one: every revision at the version that document states for the record is passed over, whichever import wrote it and whatever document states that version again, and a later state of the record shows. A document it names leaves out each record whose current version that document states and no document it does not name states. Its members are the records of every state it names. Never a revision or an act, whose names a rebuild changes."@en .
 
 cascade:Before a owl:NamedIndividual ;
     rdfs:label "before"@en ;
-    rdfs:comment "A person's judgment that of its two members, revisions of one record or of two records a Same joins, the one it names as cascade:earlierMember is a state before the other: a counting Before outranks every clock. Never two versions, and never made by a machine."@en .
+    rdfs:comment "A person's judgment that one state, its cascade:earlierState, is before another, its cascade:laterState: two states of one record, or of two records a Same joins, each a record and the document that gave it. Its members are the states' records, one or two. A counting Before outranks every clock: each revision at the version the earlier state's document states for its record is placed before each at the later state's. Never two revisions or two versions, and never made by a machine."@en .
 
-cascade:earlierMember a owl:ObjectProperty ;
-    rdfs:label "earlier member"@en ;
-    rdfs:comment "Of a Before judgment, the member it places before its other member."@en ;
-    rdfs:domain cascade:Judgment ;
-    rdfs:range cascade:Revision .
+cascade:judgedState a owl:ObjectProperty ;
+    rdfs:label "judged state"@en ;
+    rdfs:comment "Of an Erroneous judgment, a state it says is wrong: a node of the judgment naming a record and the kept document that gave it the state (cascade:stateOfRecord, cascade:stateInDocument). The record is one of the judgment's members."@en ;
+    rdfs:domain cascade:Judgment .
+
+cascade:earlierState a owl:ObjectProperty ;
+    rdfs:label "earlier state"@en ;
+    rdfs:comment "Of a Before judgment, the state it places before its cascade:laterState: a node of the judgment naming a record and the kept document that gave it the state."@en ;
+    rdfs:domain cascade:Judgment .
+
+cascade:laterState a owl:ObjectProperty ;
+    rdfs:label "later state"@en ;
+    rdfs:comment "Of a Before judgment, the state it places after its cascade:earlierState: a node of the judgment naming a record and the kept document that gave it the state."@en ;
+    rdfs:domain cascade:Judgment .
+
+cascade:stateOfRecord a owl:ObjectProperty ;
+    rdfs:label "state of record"@en ;
+    rdfs:comment "Of a state a judgment names, its one record, never a revision or a version. Looked at prov:specializationOf and prov:wasDerivedFrom, which say a state of a thing and where it came from: here prov:specializationOf is what makes a node a version of its record, and every derivation and shape reads it so, so a judgment's node holding it would be read as a version. Looked at the Web Annotation oa:SpecificResource, oa:hasSource and oa:hasState: its states say how to retrieve a representation, at a time (oa:TimeState) or by an HTTP request (oa:HttpRequestState), and none names the document a source wrote."@en ;
+    rdfs:range cascade:Record .
+
+cascade:stateInDocument a owl:ObjectProperty ;
+    rdfs:label "state in document"@en ;
+    rdfs:comment "Of a state a judgment names, the one kept document that gave the record that state: the state is the version that document states for the record (cascade:statesVersion), whichever import kept the document and whatever the revisions holding that version are named."@en ;
+    rdfs:range prov:Entity .
 
 cascade:Acknowledged a owl:NamedIndividual ;
     rdfs:label "acknowledged"@en ;
-    rdfs:comment "A person has seen a warning and needs nothing done. The judgment names the warning's kind (cascade:answersWarningOfKind) and, as its members, what the warning is about: the records, documents or acts the kind says its targets resolve to, never the warning or anything else the pod derives. A warning of that kind leaves the review page while an Acknowledged of its kind that stands names every one of those things, and, for a warning about two records, those two and no other, however the pod works the warning out again; the warning still stands, and nothing else changes."@en .
+    rdfs:comment "A person has seen a warning and needs nothing done. The judgment names the warning's kind (cascade:answersWarningOfKind) and, as its members, what the warning is about: the records or documents the kind says its targets resolve to, or for a hand entry its entry session, never an import or another act, a revision, the warning or anything else the pod derives. A warning of that kind leaves the review page while an Acknowledged of its kind that stands names every one of those things, and, for a warning about two records, those two and no other, however the pod works the warning out again; the warning still stands, and nothing else changes."@en .
 
 cascade:answersWarningOfKind a owl:ObjectProperty ;
     rdfs:label "answers warning of kind"@en ;
@@ -3314,11 +3333,11 @@ cascade:answersWarningOfKind a owl:ObjectProperty ;
 
 cascade:ClockDiscounted a owl:NamedIndividual ;
     rdfs:label "clock discounted"@en ;
-    rdfs:comment "A person's judgment whose one member is an act: the times its writer's clock gave are known wrong, so every revision the act generated is ranked as carrying no cascade:observedAsOf, and its picks fall to the least IRI and the review page. Nothing is rewritten, and retracting it restores the ranking. It carries no offset: a wrong clock is discounted, not corrected. Not Erroneous over the act: the content is sound, only its clock is not."@en .
+    rdfs:comment "A person's judgment that a writer's clock was wrong when it took in its members: kept documents, one or more, or one entry session, since no document holds a hand entry. Every revision derived from a document it names, or generated by the session it names, is ranked as carrying no cascade:observedAsOf, and its picks fall to the least IRI and the review page. It names documents, never an import, whose name a rebuild changes; one export or pull may keep many documents on one clock, so it may name many. Nothing is rewritten, and retracting it restores the ranking. It carries no offset: a wrong clock is discounted, not corrected. Not Erroneous over the documents: the content is sound, only its clock is not."@en .
 
 cascade:observationTimeDiscountedBy a owl:ObjectProperty ;
     rdfs:label "observation time discounted by"@en ;
-    rdfs:comment "Derived: a person's ClockDiscounted that stands names the act that generated this revision: no activity invalidates it, and no judgment that stands replaces it."@en ;
+    rdfs:comment "Derived: a person's ClockDiscounted that stands names the document this revision was derived from, or the entry session that generated it: no activity invalidates it, and no judgment that stands replaces it."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Judgment .
 
@@ -3380,7 +3399,7 @@ cascade:NotAbout a owl:NamedIndividual ;
 
 cascade:ImportedFor a owl:NamedIndividual ;
     rdfs:label "imported for"@en ;
-    rdfs:comment "A person's judgment that the member, one cascade:DocumentImport, was made for the cascade:subject: the person the files are for, as the person bringing them in says. While it counts, each record whose current revision that import generated is the subject's when its current version names no patient, or names a patient profile the pod holds no revision of, unless a counting NotAbout for the subject names that profile. A record whose patient profile any import brought is not affected: an About answers that profile, and the review asks about it. While a record is the subject's by it, its profile is not asked about. It is written into no record: a retraction of it, or a later ImportedFor of the same import by the same person, which replaces it, leaves the records nobody's again, and nothing worked out from it stands."@en .
+    rdfs:comment "A person's judgment that the members, one or more kept documents, are for the cascade:subject: the person the files are for, as the person bringing them in says. It names the documents, never the import that kept them, whose name a rebuild changes. While it counts, each record whose current version one of those documents states (cascade:statesVersion) is the subject's when its current version names no patient, or names a patient profile the pod holds no revision of, unless a counting NotAbout for the subject names that profile. A record whose patient profile any document gave is not affected: an About answers that profile, and the review asks about it. While a record is the subject's by it, its profile is not asked about. It is written into no record: a retraction of it, or a later ImportedFor of the same documents by the same person, which replaces it, leaves the records nobody's again, and nothing worked out from it stands."@en .
 
 cascade:subject a owl:ObjectProperty ;
     rdfs:label "subject"@en ;
@@ -3791,6 +3810,12 @@ cascade:DocumentImport a owl:Class ;
     rdfs:label "document import"@en ;
     rdfs:comment "An act: one run of the adapters over the documents of one export, download or pull, filing the records they bring; prov:used each document it kept."@en ;
     rdfs:subClassOf prov:Activity .
+
+cascade:statesVersion a owl:ObjectProperty ;
+    rdfs:label "states version"@en ;
+    rdfs:comment "Of a kept document, each version it gave a record: written in the description of the import that kept it, for every record the document gave, whether that arrival wrote a revision or found the record already at that version (runtime/arrivals.feature, A11). A document gives a record one state, so (record, document) names that state on every writer and through every rebuild, and resolves to the version the document states for the record; a judgment names states so (cascade:stateOfRecord, cascade:stateInDocument). Its object is a version, never a revision: a version's name holds its record and its content, the same on every writer, and a revision's holds its import's random name. Not prov:wasDerivedFrom on the version: a version's statements are its name (N3), so nothing about where it came from is stated of it; and PROV-O gives the inverse, prov:hadDerivation, only as an annotation. Not prov:used either, which says which documents an import kept."@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range prov:Entity .
 
 cascade:HandEntrySession a owl:Class ;
     rdfs:label "hand entry session"@en ;

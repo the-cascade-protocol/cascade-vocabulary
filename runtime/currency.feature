@@ -30,12 +30,32 @@ Feature: Currency
         | "2026-01-02T10:00:00Z"^^xsd:dateTime | "2026-01-02T10:00:00Z"^^xsd:dateTime |
 
   Rule: C2. A record's current revision is the ladder's pick
-    Of the record's revisions, whatever revises what: remove each an Erroneous names; remove each a Before places before another still present,
+    Of the record's revisions, whatever revises what: remove each holding a state an Erroneous names; remove each a Before places before another still present,
     unless Befores form a cycle (C4); keep those at the latest source change time with those carrying none; of those,
     the greatest cascade:observedAsOf, but between two imports from documents reached by one path, the one whose act's
     snapshot descends from the other's; then the least IRI. queries/derivations/current-revisions.rq and the
     derivations before it derive it, and a record's current version is its current revision's. A record with nothing
     left has no current state and is in no entry.
+
+    A person's judgment names a state, never a revision: a state is a record and the kept document that gave it, and it
+    is held by every revision of that record at the version the document states for it (cascade:statesVersion, A11),
+    whichever import wrote the revision. A revision's name holds its import's random name and changes in a rebuild, and a
+    document's never does, so the judgment means the same after a rebuild, in whatever order the documents are kept, and
+    after a rule names the version again. An Erroneous names records, kept documents and states (cascade:judgedState,
+    each the judgment's node, N16). A record it names and names no state of is left out (JudgedErroneous). A state it
+    names is passed over wherever it is held, so the same state arriving again in another document changes nothing, and
+    a later state of the record, which no document it names states, is current. A document it names leaves out each
+    record whose current version that document states and no document it does not name states (DocumentJudgedErroneous,
+    queries/derivations/excluded-with-their-document.rq).
+
+    The review lists a person's Erroneous over a state while another kept document states that state again, naming
+    the record and that document (again-says-marked-wrong), until an Erroneous of a person names that state too; and
+    while the record's current version is one that no document the Erroneous was shown from or names states
+    (changed-since-marked-wrong), naming the record, until that person's counting Agreed over the record, shown a
+    document stating its current version, answers it. tests/fixtures/a-state-judged-erroneous-stays-covered-when-repeated,
+    a-state-judged-erroneous-stays-covered-through-a-rebuild-in-the-other-order,
+    a-state-judged-erroneous-stays-covered-when-its-versions-are-named-again and
+    a-later-state-of-a-record-marked-wrong-shows show them.
 
     Example: a copy of an older state, observed later, does not undo the newer one
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -51,10 +71,37 @@ Feature: Currency
         | record           | field   | value |
         | allergy "Peanut" | version | 2     |
 
+    Example: a state Ada marked wrong arrives again in another export, and stays passed over
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      And the export "first-export" is imported on 2026-01-02 at 10:00
+      And Ada files the judgment "first-export-peanut-is-wrong" on 2026-01-03 at 09:00
+      When the export "current-version-again" is imported on 2026-01-05 at 10:00
+      Then these records are in no entry, for these reasons:
+        | record           | reason              | because                                         |
+        | allergy "Peanut" | judged erroneous    | <urn:uuid:9c4f2a61-7d3e-4b85-a0c9-2e6f8b1d5a37> |
+        | allergy "Peanut" | it names no patient |                                                 |
+      And the review lists:
+        | needs                   | records                                                                                                       |
+        | again-says-marked-wrong | allergy "Peanut", the document "current-version-again/apple_health_export/clinical-records/AllergyIntolerance-peanut.json" |
+
+    Example: a later state of a record Ada marked wrong is current, and the review asks about it
+      Given a new pod for Ada on 2026-01-01 at 09:00
+      And the export "first-export" is imported on 2026-01-02 at 10:00
+      And Ada files the judgment "first-export-peanut-is-wrong" on 2026-01-03 at 09:00
+      When the export "new-content" is imported on 2026-01-06 at 10:00
+      Then these records have:
+        | record           | field   | value |
+        | allergy "Peanut" | version | 2     |
+      And the review lists:
+        | needs                     | records          |
+        | changed-since-marked-wrong | allergy "Peanut" |
+
   Rule: C3. A person's Before outranks every clock
-    A cascade:Judgment with the verdict cascade:Before, by a person, of two
-    revisions of one record or of two records a Same joins, names the one it places before the other as
-    cascade:earlierMember. The ladder removes the earlier before the clocks rank, so they cannot re-admit it.
+    A cascade:Judgment with the verdict cascade:Before, by a person, names two states, of one record or of two records a
+    Same joins, each a record and the kept document that gave it: the one it places first as cascade:earlierState and the
+    other as cascade:laterState, each a node of the judgment (N16), and their records as its members. Each revision at the
+    version the earlier state's document states for its record is placed before each at the later state's, two different
+    versions. The ladder removes the earlier before the clocks rank, so they cannot re-admit it.
 
     Example: Ada places the newer state before the older, and the older is current
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -66,7 +113,7 @@ Feature: Currency
         | allergy "Peanut" | version | 1     |
 
   Rule: C4. Befores that form a cycle remove nothing, and the record is listed for review
-    Two Befores ordering two revisions both ways, directly or through others, remove neither, and the record waits on
+    Two Befores ordering two states both ways, directly or through others, remove neither, and the record waits on
     the person with each such Before, as tests/fixtures/a-cycle-of-befores-removes-nothing shows.
 
     Example: two Befores ordering the two states both ways leave the clocks' pick
@@ -105,33 +152,35 @@ Feature: Currency
     No example here shows this rule: no scripted input but a kit's joins a record the person entered to an imported
     one. Priya's kit shows it, P15 and P11, and tests/fixtures/the-lead-member shows the rest.
 
-  Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time
-    A cascade:Judgment with the verdict cascade:ClockDiscounted, by a
-    person, whose one member is an act, says the times its writer's clock gave are known wrong, usually in answer to a
-    finding that the clock was behind (A19). It carries no offset. While it stands, the ladder ranks every revision the
-    act generated as carrying no cascade:observedAsOf (queries/derivations/revision-judgments.rq): at step 4 such a
+  Rule: C7. A person's ClockDiscounted ranks every revision from the documents or the session it names as carrying no observation time
+    A cascade:Judgment with the verdict cascade:ClockDiscounted, by a person, whose members are kept documents, one or
+    more, or one entry session, says the times the writer's clock gave when it took them in are known wrong, usually in
+    answer to a finding that the clock was behind (A19). It names documents, never the import that kept them, whose name
+    a rebuild changes; an entry session, which no document holds, is named itself. It carries no offset. While it
+    stands, the ladder ranks every revision derived from a document it names, or generated by the session it names, as
+    carrying no cascade:observedAsOf (queries/derivations/revision-judgments.rq): at step 4 such a
     revision stands beside the greatest observation time, so a pick between them falls to the least IRI, and the
     review lists it with "no basis"; the lead and the members an entry takes
     its status and dates from are ranked the same way. A pick ancestry orders is untouched, ancestry being no clock.
-    Nothing is rewritten, and retracting the judgment restores the ranking. It is not Erroneous over the act: the
+    Nothing is rewritten, and retracting the judgment restores the ranking. It is not Erroneous over the documents: the
     content is sound, only its clock is not. The review page lists a finding that a writer's clock was behind with each
-    revision it names until the person acknowledges it, with an acknowledgement of that kind naming the act that
-    generated the revision, or discounts the act, and a finding that a source reported
+    revision it names until the person acknowledges it, with an acknowledgement of that kind naming the document the
+    revision was derived from, or the entry session that generated it, or discounts that document or session, and a finding that a source reported
     older states with each record that went back, until the person acknowledges it, with an acknowledgement of that
     kind naming the record, the document of its older state and the document of every state of it the finding says the
     source contradicted, or files a Before between a
-    record's older revision and one the finding names it contradicts (A18). One
+    record's older state and one the finding names it contradicts (A18). One
     person's acknowledgement naming some of those documents and another's naming the rest do not add up: the record
     stays listed, since neither saw the whole.
 
     No example here shows this rule; A19 shows a discount answering a finding. The fixtures
-    tests/fixtures/an-act-whose-clock-is-discounted, a-clock-found-behind and a-source-that-went-back show the rest.
+    tests/fixtures/a-document-whose-clock-is-discounted, a-clock-found-behind and a-source-that-went-back show the rest.
 
   Rule: C8. An act works out again only what it reached, and the derived state it leaves is that of the whole pod
     After an act, the derived state is the one working out the whole pod gives. A runtime need work out again only the
     records the act wrote a revision of and those its judgments, retractions, assertions and findings reach through
-    what each names, retracts, replaces, asserts or targets: a revision's record, each record an act a judgment names
-    revised, and each record one of whose versions names what a judgment names, as an About's profile; closed over
+    what each names, retracts, replaces, asserts or targets: a revision's record, each record a document a judgment names
+    states a version of, each record a session a judgment names revised, each record of a state a judgment names, and each record one of whose versions names what a judgment names, as an About's profile; closed over
     every record currently the same as one, before the act or by a judgment it wrote, each a version of one names or
     whose version names one, each with one's source record id once two servers are judged the same, and each member of a
     matcher Same over an older table version with one among its members, which M7 joins by their current versions. An

@@ -23,7 +23,7 @@
             "$ref": "common.schema.json#/$defs/fullName"
           },
           "because": {
-            "description": "The judgment that named the record or its import erroneous, or the patient profile it names; left out for a reason that rests on neither.",
+            "description": "The judgment that named the record, its state or the document that gave its current version erroneous, or the patient profile it names; left out for a reason that rests on neither.",
             "$ref": "common.schema.json#/$defs/fullName"
           },
           "becauseRef": {

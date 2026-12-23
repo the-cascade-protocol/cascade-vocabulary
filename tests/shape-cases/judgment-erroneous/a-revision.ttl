@@ -6,7 +6,8 @@
 :import a prov:Activity , cascade:DocumentImport ; prov:startedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:used :download .
 :download cascade:statesVersion :first .
 :first prov:specializationOf :record .
-:revision a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first .
+:revision a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 :alex a prov:Person , cascade:Subject .
 

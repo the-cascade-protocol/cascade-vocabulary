@@ -17,7 +17,7 @@
 # version of a reference series such as a release, by its series' label and its pav:version ("Matcher rules 0b").
 #
 # How many records it touched: the records an act revised; every member or target a judgment or note names, whatever it
-# is (a ClockDiscounted counts its act, a source-went-back acknowledgement its record and documents); the things a
+# is (a ClockDiscounted counts its documents or its session, an Erroneous its records and documents, a source-went-back acknowledgement its record and documents); the things a
 # retraction took back. A matcher run's cause is the act whose records it took (prov:wasInformedBy); one at an open or
 # a recheck has none; a release's retraction's is the migration it is listed from. An import's adapter is its plan's
 # label. A matcher's judgment carries no time and has no row.

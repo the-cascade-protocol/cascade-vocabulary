@@ -261,22 +261,26 @@ Feature: The matcher's procedure
         | name            | birthDate | matches   |
         | "Gus Lindqvist" |           | "unknown" |
 
-  Rule: M2c. An import a person names for the subject makes its records whose patient it does not hold theirs, while the naming stands
-    A person's cascade:ImportedFor names one import, its member, and the subject. While it counts, each record whose
-    current revision that import generated is the subject's (queries/derivations/subjects.rq) when its current version
-    names no patient, or names a patient profile the pod holds no revision of, unless a counting NotAbout for the
-    subject names that profile (M2a). A record whose patient profile any import brought is not affected: an About claims
+  Rule: M2c. Files a person names for the subject make their records whose patient the pod does not hold theirs, while the naming stands
+    A person's cascade:ImportedFor names one or more kept documents, its members, and the subject: the files an import
+    kept, never the import, whose name is random and changes in every rebuild (N7). An import's for, and judge's
+    importedFor, name them so: the runtime files an import's for as an ImportedFor of each document that import kept.
+    An import, a revision or any other act as a member is refused. While it counts, each record whose current version
+    one of those documents states (cascade:statesVersion, A11) is the subject's (queries/derivations/subjects.rq) when
+    its current version names no patient, or names a patient profile the pod holds no revision of, unless a counting
+    NotAbout for the subject names that profile (M2a). It holds through a rebuild, whichever import keeps the documents
+    then, as tests/fixtures/files-named-for-the-subject-stay-theirs-after-a-rebuild shows. A record whose patient profile any document gave is not affected: an About claims
     it, as before, so a naming never gives the subject the records of a profile the pod holds, another person's among
     them. While the naming gives a record to the subject, the review does not ask about the profile it names. The
     naming is a judgment, written once and never into the records: once a retraction takes it back, or a later naming
     replaces it, nothing worked out from it is left, and the records are nobody's again until another naming of the
-    import stands. Their records are left out, and a left-out record joins nothing (queries/derivations/entry-pairs.rq):
+    files stands. Their records are left out, and a left-out record joins nothing (queries/derivations/entry-pairs.rq):
     a Same the matcher filed holding one joins none of its members, while a person's own Same keeps its other members
     joined (a person's Same of A, B and C with A left out joins B and C), and two servers' records of one type and id
     stay joined whatever Same names them. The review lists none of the matcher's work that names a record not the
     subject's (a finding of two results, a Same on one day, a Same changed since it was judged), and a person's Same
     still shows as changed since it was judged when a member that is the subject's changed, so the entries and the review
-    are as they were before the import. tests/fixtures/an-import-names-whom-it-is-for shows each case.
+    are as they were before the import. tests/fixtures/files-named-for-the-subject shows each case.
 
     Example: Finn names his Tdap file for himself, and the shot, whose patient the file does not hold, is his
       Given a new pod for Finn on 2026-06-01 at 09:00

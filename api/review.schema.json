@@ -17,6 +17,8 @@
         "withdrawn-by-another",
         "replaced-by-another",
         "changed-since-judged",
+        "again-says-marked-wrong",
+        "changed-since-marked-wrong",
         "profile-unanswered",
         "profile-held-back",
         "no-longer-joined",
@@ -88,8 +90,8 @@
                 "$ref": "common.schema.json#/$defs/reference"
               },
               "is": {
-                "description": "A `profile` of a `profile-*` item and `other` of a `reference-clash`; else a `revision` or a `record`.",
-                "enum": ["record", "revision", "profile", "other"]
+                "description": "A `profile` of a `profile-*` item and `other` of a `reference-clash`; a `document` of an `again-says-marked-wrong` item, beside its record; else a `revision` or a `record`.",
+                "enum": ["record", "revision", "profile", "document", "other"]
               }
             },
             "required": ["iri", "is"],

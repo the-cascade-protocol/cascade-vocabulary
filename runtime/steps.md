@@ -219,11 +219,8 @@ otherwise, the subject runs the pod. It writes nothing.
 
 The person who runs the pod, whom `{someone}` names, makes the judgment `judgments/<name>.ttl`, in the subject's folder,
 a retraction included; the step fails if another runs it. Its act names as its recorder whoever runs the pod, unless the
-file names one (N10). A revision's name depends on its run, so the file names one as
-`<urn:cascade:revision-setting:{version}>`, `{version}` a version's IRI: the one revision that sets that version. A version
-no revision sets, or that several do, is the story's mistake: the step fails, saying the judgment's Turtle names it. An
-act's name is random, so the file names one as `<urn:cascade:act-of-step:{step}>`, `{step}` an earlier step's name: the
-act that step performed.
+file names one (N10). A judgment names no revision and no act, whose names depend on the run: it names records,
+the documents an import kept, by their names (N5), and states, each its own node naming a record and a document (N16).
 
 ### `{someone} files the note {name} on {time}`
 
@@ -244,10 +241,8 @@ An app makes the call whose body is `writes/<name>.json`, in the subject's folde
 names, so `annotate-peanut-question` is an `annotate` (D1). It makes it on a session whose requesting person is the
 person who runs the pod, whom `{someone}` names, or, in the second form, on a session for no one, given so on purpose;
 the first form fails if another runs the pod. The runtime's clock reads the step's time. A call that answers
-`written: false` is a refused step. `it answers:` reads what the call answered. A revision's name depends on its run,
-so a body names one as the string `urn:cascade:revision-setting:{version}`, `{version}` a version's IRI: the step
-sends the full name of the one revision that sets that version, as a judgment's file does. A version no revision sets, or
-that several do, is the story's mistake: the step fails, saying the write body names it.
+`written: false` is a refused step. `it answers:` reads what the call answered. A body names no revision and no act,
+as a judgment's file does not.
 
 ### `version {name} of {name} arrives on {time}`
 
@@ -495,11 +490,11 @@ The entry holding each record shows that status, as `the entry of {record} shows
 |---|---|
 
 What the pod's review lists, one line for each thing that waits on the person, with what it `needs` and the records,
-profiles or revisions it names, in words joined by `, `. A revision has no name in words, so a line of `clock-behind`,
+profiles, documents or revisions it names, in words joined by `, `. A revision has no name in words, so a line of `clock-behind`,
 `observed-later` or `no-basis`, which names revisions, is checked by `no "<needs>"` or by a query. With a table, the review holds exactly these lines of each `needs` the
 table names; `nothing`, no line at all; `no "<needs>"`, no line of that kind. The kinds, each with the rule that lists
 it, are `clock-behind` (A19), `source-went-back` (A18), `withdrawn-by-another` and `replaced-by-another` (N10),
-`changed-since-judged` (N16), `profile-unanswered` and `profile-held-back` (M2a), `no-longer-joined` (M19),
+`changed-since-judged` (N16), `again-says-marked-wrong` and `changed-since-marked-wrong` (C2), `profile-unanswered` and `profile-held-back` (M2a), `no-longer-joined` (M19),
 `possibly-same-medication` (M16), `different-result-values`, `different-result-units` and `joined-on-one-day` (M21),
 `dates-cannot-tell` (M14), `criticality-disagrees` and `judged-different-still-joined` (C6), `befores-form-a-cycle`
 (C4), and `observed-later` and `no-basis` (C5, C7). The vocabulary's `queries/reads/review.rq` gives them all.
