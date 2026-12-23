@@ -144,7 +144,7 @@ cascade:reactionManifestationCode a owl:ObjectProperty ;
 
 cascade:allergySeverity a owl:DatatypeProperty ;
     rdfs:label "allergy severity"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance, how severe its reaction was: mild, moderate or severe, as FHIR's AllergyIntolerance.reaction.severity of the first reaction, or a C-CDA Severity Observation's SNOMED CT code, of the allergy or else of its first reaction, mapped into those codes."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance, the most severe of the severities its source stated, for the allergy or for any of its reactions: mild, moderate or severe, as FHIR's AllergyIntolerance.reaction.severity, or a C-CDA Severity Observation's SNOMED CT code mapped into those codes. Where the source states a severity that cannot be ranked among the three, none is written unless one that can is severe, since the term can say nothing worse. This departs on purpose from HL7's C-CDA on FHIR mapping, \"If severity is assigned at both levels, the reaction level should be used\": a version holds one severity for the whole allergy, and one less severe than the source stated would understate a danger it warned of."@en ;
     rdfs:domain cascade:AllergyOrIntolerance ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.severity> .
@@ -304,7 +304,7 @@ cascade:resultUnitText a owl:DatatypeProperty ;
 
 cascade:referenceRangeText a owl:DatatypeProperty ;
     rdfs:label "reference range text"@en ;
-    rdfs:comment "Of a version of a lab result, its first reference range as text, as FHIR's Observation.referenceRange or a C-CDA referenceRange's observationRange: the source's text for it, or else its bounds written out, low-high and the unit, >=low or <=high. The typed bounds of its normal range are cascade:referenceRangeLow and cascade:referenceRangeHigh."@en ;
+    rdfs:comment "Of a version of a lab result, its reference range as text, as FHIR's Observation.referenceRange or a C-CDA referenceRange's observationRange: the source's text for it, or else its bounds written out, low-high and the unit, >=low or <=high. It is the one range the source marks normal, or its only one: a FHIR range with no type is normal (Observation.referenceRange.type, \"If this element is not present then the normal range is assumed\"), and a C-CDA range is normal where its interpretationCode is N. Where the source gives several ranges and not exactly one is normal, nothing is written. The typed bounds of the same range are cascade:referenceRangeLow and cascade:referenceRangeHigh."@en ;
     rdfs:domain cascade:LaboratoryTestResult ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange> .
@@ -1679,14 +1679,14 @@ cascade:resultValueCode a owl:ObjectProperty ;
 
 cascade:referenceRangeLow a owl:ObjectProperty ;
     rdfs:label "reference range low"@en ;
-    rdfs:comment "The low bound of the one reference range the source marks normal, or of its only one, <version>#reference-low; with no low bound the range is everything up to its high one."@en ;
+    rdfs:comment "The low bound of the reference range cascade:referenceRangeText is written from, the one the source marks normal or its only one, <version>#reference-low; with no low bound the range is everything up to its high one."@en ;
     rdfs:domain cascade:LaboratoryTestResult ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.low> .
 
 cascade:referenceRangeHigh a owl:ObjectProperty ;
     rdfs:label "reference range high"@en ;
-    rdfs:comment "The high bound of the one reference range the source marks normal, or of its only one, <version>#reference-high; with no high bound the range is everything from its low one."@en ;
+    rdfs:comment "The high bound of the reference range cascade:referenceRangeText is written from, the one the source marks normal or its only one, <version>#reference-high; with no high bound the range is everything from its low one."@en ;
     rdfs:domain cascade:LaboratoryTestResult ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.high> .
