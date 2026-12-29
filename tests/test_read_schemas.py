@@ -883,6 +883,8 @@ class TestReadSchemas:
             """
             source = "\n".join(line for line in (ROOT / "queries" / "reads" / "review.rq").read_text(encoding="utf-8").splitlines()
                                if not line.lstrip().startswith("#"))
+            # ?no holds the status words that say "no", which are no kind.
+            source = re.sub(r"VALUES \?no \{[^}]*\}", "", source)
             bound = set(re.findall(r'"([a-z]+(?:-[a-z]+)+)"', source))
             kinds = set(documents()["review.schema.json"]["$defs"]["kind"]["enum"])
             assert (sorted(bound - kinds), sorted(kinds - bound)) == ([], ["reference-clash"])

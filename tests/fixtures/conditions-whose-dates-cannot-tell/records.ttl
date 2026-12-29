@@ -96,3 +96,23 @@
 :yearEndBVersion prov:specializationOf :yearEndB ; cascade:patient :subject ; cascade:conditionName "Asthma, 2019" ; cascade:conditionCode icd:J45.909 ; cascade:onsetDate "2019-03-01"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :yearEndBRevision a cascade:Revision ; cascade:revisionOf :yearEndB ; cascade:version :yearEndBVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:absentNo a cascade:ProblemOrDiagnosis .
+:absentNoVersion prov:specializationOf :absentNo ; cascade:patient :subject ; cascade:conditionName "absent, no" ; cascade:conditionCode icd:M54.50 ; cascade:statedAbsent true .
+:absentNoRevision a cascade:Revision ; cascade:revisionOf :absentNo ; cascade:version :absentNoVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:absentYes a cascade:ProblemOrDiagnosis .
+:absentYesVersion prov:specializationOf :absentYes ; cascade:patient :subject ; cascade:conditionName "absent, yes" ; cascade:conditionCode icd:M54.50 ; cascade:clinicalStatus "active" .
+:absentYesRevision a cascade:Revision ; cascade:revisionOf :absentYes ; cascade:version :absentYesVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:refutedOneNo a cascade:ProblemOrDiagnosis .
+:refutedOneNoVersion prov:specializationOf :refutedOneNo ; cascade:patient :subject ; cascade:conditionName "refutedOne, no" ; cascade:conditionCode icd:R51.9 ; cascade:verificationStatus "refuted" .
+:refutedOneNoRevision a cascade:Revision ; cascade:revisionOf :refutedOneNo ; cascade:version :refutedOneNoVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:refutedOneYes a cascade:ProblemOrDiagnosis .
+:refutedOneYesVersion prov:specializationOf :refutedOneYes ; cascade:patient :subject ; cascade:conditionName "refutedOne, yes" ; cascade:conditionCode icd:R51.9 ; cascade:clinicalStatus "active" .
+:refutedOneYesRevision a cascade:Revision ; cascade:revisionOf :refutedOneYes ; cascade:version :refutedOneYesVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

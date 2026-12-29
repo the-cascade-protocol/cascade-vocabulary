@@ -899,7 +899,8 @@ Feature: The matcher's procedure
 
     Where R8's dates cannot tell whether two conditions of one code in two entries are one, the review lists the pair
     (dates-cannot-tell): either has no onset, or one has no end it can read and began on or before the other's end,
-    each date read as the days its precision covers, unless the two are currently different. A person answers it with
+    each date read as the days its precision covers, unless the two are currently different or one is negative and the
+    other not (M26). A person answers it with
     a Same or a Different. tests/fixtures/conditions-whose-dates-cannot-tell shows it.
 
     A concern, a condition of the category `health-concern`, joins only another concern. A diagnosis, or a condition
@@ -974,7 +975,7 @@ Feature: The matcher's procedure
 
     With no drug products version held, no RxNorm code joins. A pair that shares a code and is left apart, such as two
     records of one ingredient, one dose form, one brand name or a product the table does not list, is "possibly the same
-    medication" on the review, for a person to confirm. No step asks a question, so the vocabulary's fixtures
+    medication" on the review, for a person to confirm, unless one is negative and the other not (M26). No step asks a question, so the vocabulary's fixtures
     show it. R10 joins only records that share no code, so a brand and its generic that also share a code that is not a
     product are left to a person too. So are a pair of one product or one NDC that the period test (M15) keeps apart,
     as two courses or one course with a gap.
