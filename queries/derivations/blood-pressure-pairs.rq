@@ -13,10 +13,7 @@
 # version names by obo:RO_0002351, and FHIR's hasMember is the same link. The panel's one systolic and one diastolic
 # pair; where it names more than one systolic or more than one diastolic, a systolic and a diastolic pair only when
 # they are its only systolic and diastolic whose own time (cascade:resultClinicallyRelevantTime of each member's
-# current version) is the same instant, compared with `=` as xsd:dateTime values, so 07:30:00Z, 07:30:00+00:00 and
-# 02:30:00-05:00 are one time in every engine (sameTerm would tell them apart in one engine and not in another). A time
-# with no offset never pairs with one that has an offset: `=` errors and the filter is false. Where neither decides,
-# each is shown alone, and a systolic and a diastolic in no common panel or observation are never paired, by their
+# current version) is the same time, written to the same precision (below). Where neither decides, each is shown alone, and a systolic and a diastolic in no common panel or observation are never paired, by their
 # time or otherwise. A member two panels name is paired in neither: which panel's pairing holds would be a guess. A
 # panel is a record whose current version holds any of cascade:testName, cascade:testCode or
 # cascade:testCodeInOtherSystem, the terms both an Observation and a LaboratoryTestResult carry (the records
@@ -25,10 +22,14 @@
 # reportName, reportCode or reportCodeInOtherSystem and none of these: a DiagnosticReport that names a systolic and a
 # diastolic pairs nothing, and does not unpair a member of a panel.
 #
-# "The same instant" needs both times to be xsd:dateTime: `=` is also true for equal xsd:date, xsd:gYear and
-# xsd:gYearMonth values, which name a day, a year or a month and no instant, so a member whose time has any other
-# datatype pairs with nothing, whatever the other member's time is. A component stating both 8480-6 and 8462-4 pairs
-# with nothing (`?systolic != ?diastolic`).
+# A pair's two times are the same time, written to the same precision, also where the panel names only one of each: the
+# two have one datatype and are equal. Two xsd:dateTime are compared with `=`, by instant, so 07:30:00Z, 07:30:00+00:00
+# and 02:30:00-05:00 are one time in every engine, and a time with no offset never pairs with one that has an offset
+# (`=` errors and the filter is false). Two xsd:date, two xsd:gYearMonth or two xsd:gYear (a C-CDA effectiveTime to the
+# day, the month or the year) must also be written alike: rdflib's `=` ignores a date's offset and Oxigraph's does not.
+# A date never pairs with a dateTime. Where a member states no time there is nothing to compare, and only the panel's
+# one systolic and one diastolic pair. A component stating both 8480-6 and 8462-4 pairs with nothing
+# (`?systolic != ?diastolic`).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX obo: <http://purl.obolibrary.org/obo/>
 PREFIX pav: <http://purl.org/pav/>
@@ -61,18 +62,21 @@ WHERE {
                         FILTER (?otherPanelVersion != ?panelVersion) }
     OPTIONAL { ?systolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?systolicTime }
     OPTIONAL { ?diastolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?diastolicTime }
-    FILTER ((!BOUND(?systolicTime) || datatype(?systolicTime) = xsd:dateTime)
-            && (!BOUND(?diastolicTime) || datatype(?diastolicTime) = xsd:dateTime))
+    FILTER (!BOUND(?systolicTime) || !BOUND(?diastolicTime)
+            || (datatype(?systolicTime) = datatype(?diastolicTime) && ?systolicTime = ?diastolicTime
+                && (datatype(?systolicTime) = xsd:dateTime || str(?systolicTime) = str(?diastolicTime))))
     FILTER (
       (NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8480-6> .
                     FILTER (?other != ?systolic) }
        && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8462-4> .
                        FILTER (?other != ?diastolic) })
-      || (BOUND(?systolicTime) && BOUND(?diastolicTime) && ?systolicTime = ?diastolicTime
+      || (BOUND(?systolicTime) && BOUND(?diastolicTime)
           && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other .
                           ?other pav:hasCurrentVersion ?otherVersion .
                           ?otherVersion cascade:testCode ?code ; cascade:resultClinicallyRelevantTime ?otherTime .
                           VALUES ?code { <http://loinc.org/rdf/8480-6> <http://loinc.org/rdf/8462-4> }
-                          FILTER (?other != ?systolic && ?other != ?diastolic && ?otherTime = ?systolicTime) }))
+                          FILTER (?other != ?systolic && ?other != ?diastolic
+                                  && datatype(?otherTime) = datatype(?systolicTime) && ?otherTime = ?systolicTime
+                                  && (datatype(?otherTime) = xsd:dateTime || str(?otherTime) = str(?systolicTime))) }))
   }
 }
