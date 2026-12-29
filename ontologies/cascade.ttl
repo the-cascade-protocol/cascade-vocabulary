@@ -742,6 +742,26 @@ cascade:reasonCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reasonCode> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
+cascade:statusReasonText a owl:DatatypeProperty ;
+    rdfs:label "status reason text"@en ;
+    rdfs:comment "Of a version of a medication or of a medication dispense, the reason for the status the version states, in words, as the text of FHIR's statusReason (CodeableConcept.text: \"A human language representation of the concept as seen/selected/uttered by the user who entered the data\"): MedicationRequest.statusReason (\"Captures the reason for the current state of the MedicationRequest\", 0..1), MedicationStatement.statusReason (\"Captures the reason for the current state of the MedicationStatement\", 0..*) and MedicationDispense.statusReasonCodeableConcept (\"Indicates the reason why a dispense was not performed\", 0..1). Zero or more, one for each statusReason the source gave, since a statement's is a list. It says why the status is what it is, which FHIR says \"is generally only used for \"exception\" statuses such as \"not-taken\", \"on-hold\", \"cancelled\" or \"entered-in-error\"\" (MedicationStatement.statusReason); why the medication was given at all is cascade:reasonCode or cascade:reasonCondition. It names no stop day: none is written. A dispense's statusReasonReference, a DetectedIssue, is no code and no text, and nothing is written for it: an adapter reports it. A later step widens the domain to a vaccination and a procedure (Immunization.statusReason, Procedure.statusReason)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.statusReason> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.statusReason> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.statusReason_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
+
+cascade:statusReasonCode a owl:ObjectProperty ;
+    rdfs:label "status reason code"@en ;
+    rdfs:comment "Of a version of a medication or of a medication dispense, a code for the reason for the status the version states, as a coding of FHIR's statusReason (SNOMED CT Drug Therapy Status codes is MedicationStatement's example binding): a code IRI, one for each such coding in a code system cascade:CodeSystem names, as cascade:reasonCode is. A code in a system no cascade:CodeSystem names is a cascade:statusReasonCodeInOtherSystem. Zero or more; the reason's words are cascade:statusReasonText."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.statusReason> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.statusReason> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.statusReason_x_> .
+
+cascade:statusReasonCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "status reason code in another system"@en ;
+    rdfs:comment "Of a version of a medication or of a medication dispense, a code for the reason for the status the version states in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:reasonCodeInOtherSystem is. A code in a system it does list one for is a cascade:statusReasonCode IRI instead."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.statusReason> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
 # Genetic variants and their interpretations
 
 cascade:GeneticVariantFinding a owl:Class ;
@@ -979,7 +999,7 @@ cascade:attachmentUrl a owl:DatatypeProperty ;
 cascade:MedicationDispense a owl:Class ;
     rdfs:label "medication dispense"@en ;
     cascade:refKind "dispense" ;
-    rdfs:comment "A supply of a medication a pharmacy prepared for the person or handed over to them, as FHIR's MedicationDispense: its drug, by the drug terms a medication's version uses, its status, the prescription it fills, when it was prepared and handed over, how much was dispensed and for how many days. A record of its own kind, never a medication record: a fill is evidence of use, not a course, and it reaches its course through cascade:authorizingPrescription."@en ;
+    rdfs:comment "A supply of a medication a pharmacy prepared for the person or handed over to them, as FHIR's MedicationDispense: its drug, by the drug terms a medication's version uses, its status, the prescription it fills, when it was prepared and handed over, how much was dispensed and for how many days, the kind of dispensing event it was (cascade:dispenseTypeText and its codes), and the organization that performed it (prov:wasAttributedTo, at most one, the IRI of its cascade:Organization record, as a lab result's performer is; a performer's function is not carried, and a performer who is no organization, a person or a device, is not carried yet). A record of its own kind, never a medication record: a fill is evidence of use, not a course, and it reaches its course through cascade:authorizingPrescription."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense> .
 
@@ -1016,6 +1036,26 @@ cascade:dispenseDaysSupply a owl:ObjectProperty ;
     rdfs:domain cascade:MedicationDispense ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.daysSupply> .
+
+cascade:dispenseTypeText a owl:DatatypeProperty ;
+    rdfs:label "dispense type text"@en ;
+    rdfs:comment "Of a version of a medication dispense, the kind of dispensing event in words, as the text of FHIR's MedicationDispense.type (\"Indicates the type of dispensing event that is performed. For example, Trial Fill, Completion of Trial, Partial Fill, Emergency Fill, Samples, etc.\", 0..1 CodeableConcept; US Core Must Support). At most one."@en ;
+    rdfs:domain cascade:MedicationDispense ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.type> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
+
+cascade:dispenseTypeCode a owl:ObjectProperty ;
+    rdfs:label "dispense type code"@en ;
+    rdfs:comment "Of a version of a medication dispense, a code for the kind of dispensing event, as a coding of FHIR's MedicationDispense.type: a code IRI, one for each such coding in a code system cascade:CodeSystem names, as cascade:reasonCode is. Its example binding, HL7 v3 ActPharmacySupplyType (http://terminology.hl7.org/CodeSystem/v3-ActCode: FFP, first fill, part fill), is a system the vocabulary lists no IRI form for, so its codes are a cascade:dispenseTypeCodeInOtherSystem."@en ;
+    rdfs:domain cascade:MedicationDispense ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.type> .
+
+cascade:dispenseTypeCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "dispense type code in another system"@en ;
+    rdfs:comment "Of a version of a medication dispense, a code for the kind of dispensing event in a system the vocabulary lists no IRI form for, such as HL7 v3 ActPharmacySupplyType, as a literal typed by its Coding.system URI, as cascade:reasonCodeInOtherSystem is. A code in a system it does list one for is a cascade:dispenseTypeCode IRI instead."@en ;
+    rdfs:domain cascade:MedicationDispense ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.type> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
 # Records
 

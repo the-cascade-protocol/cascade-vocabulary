@@ -79,10 +79,19 @@ DOSAGE = {"sequence": "1", "text": "Take 1 tablet twice a day with meals", "asNe
           "additionalInstructionCodes": ["http://snomed.info/id/311504000"],
           "additionalInstructionCodesInOtherSystem": [{"system": "http://example.org/instructions", "code": "WITHMEAL"}],
           "patientInstructionText": "Do not overtake"}
+# A dispense that states a status reason, a type and a performer, and a medication that states a status reason: each term of part 7's
+# second half, so each field of the schema is read.
+STATUS_REASON = {"texts": ["Changed to sertraline", "Side effects"], "codes": ["http://snomed.info/id/182868002"],
+                 "codesInOtherSystem": [{"system": "http://example.org/status-reasons", "code": "CHG-1"}]}
+DISPENSE_TYPE = {"text": "Partial fill", "codes": ["http://snomed.info/id/182868002"],
+                 "codesInOtherSystem": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "FFP"}]}
+DISPENSE_MEMBER = {**MEMBER, "ref": "dispense@r:25a4876c740b", "versionRef": "dispense@v:25a4876c740b", "name": "Metformin",
+                   "statusReason": {"texts": ["Prescriber cancelled the order"]}, "dispenseType": DISPENSE_TYPE, "performer": OTHER}
 INCLUDED_MEMBER = {**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.org/cascade#onsetDate", "value": "2020-01-01"},
                                         {"field": "https://ns.cascadeprotocol.org/cascade#dose", "value": "5", "part": "dosage",
                                          "valueLabel": "Five", "node": NODE}],
-                   "from": FROM, "dosages": [{"dose": "5", "doseUnit": "mg", "frequency": "1", "period": "1", "periodUnit": "d"}, DOSAGE]}
+                   "from": FROM, "dosages": [{"dose": "5", "doseUnit": "mg", "frequency": "1", "period": "1", "periodUnit": "d"}, DOSAGE],
+                   "statusReason": STATUS_REASON}
 REACTIONS = [{"node": f"{OTHER}#reaction-Xt3kQ9wLmP2vRb7_", "manifestationTexts": ["Hives"],
               "manifestationCodes": ["http://snomed.info/id/247472004"], "manifestationCodesInOtherSystem": ["HIVES"],
               "severity": "mild", "severityCode": "http://snomed.info/id/255604002", "onset": "2024-03-02",
@@ -191,7 +200,8 @@ VALID = {
                                   {"ref": "medication@e:25a4876c740b", "name": "Bare", "lead": {"record": ID, "statements": []},
                                    "history": {"lead": ID}, "members": []},
                                   {"ref": "medication@e:25a4876c740b", "name": "Slim", "from": {"arrived": "2025-03-04T10:00:00Z"},
-                                   "members": [{**MEMBER, "from": {"writers": [AGENT]}}]}]}],
+                                   "members": [{**MEMBER, "from": {"writers": [AGENT]}}]},
+                                  {"ref": "dispense@e:25a4876c740b", "name": "Metformin", "members": [DISPENSE_MEMBER]}]}],
     "entry request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID},
                       {"entry": ID, "include": ["lead", "members", "history", "from", "judgments"]}, {"entry": ID, "include": []}],
     "entry answer": [None, SHOWN,
@@ -203,7 +213,8 @@ VALID = {
                      {**SHOWN, "kind": "allergy", "ref": "allergy@e:25a4876c740b", "name": "Peanut", "severity": "mild",
                       "severityNotRanked": True, "members": [ALLERGY_MEMBER]},
                      {**SHOWN, "kind": "observation", "ref": "observation@e:25a4876c740b", "name": "Blood pressure",
-                      "members": [OBSERVATION_MEMBER, PANEL_MEMBER]}],
+                      "members": [OBSERVATION_MEMBER, PANEL_MEMBER]},
+                     {**SHOWN, "kind": "dispense", "ref": "dispense@e:25a4876c740b", "members": [DISPENSE_MEMBER]}],
     "record request": [{"record": "medication@r:25a4876c740b", "history": True}],
     "record answer": [None, RECORD,
                       {**RECORD, "ref": "medication@r:25a4876c740b", "entryRef": "medication@e:25a4876c740b", "entry": ID,
@@ -427,6 +438,22 @@ BROKEN = {
         "name": "x", "members": [{**MEMBER, "dosages": [{"methodCodesInOtherSystem": [{"code": "IVP"}]}]}]}]}),
     "an entry whose member holds a dosage as needed of a word": ("entry", "answer", {**SHOWN, "members": [{
         **MEMBER, "dosages": [{"asNeeded": "no"}]}]}),
+    "an entries row whose member holds a status reason with a key it has not": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "statusReason": {"texts": ["x"], "stoppedOn": "2025-09"}}]}]}),
+    "an entries row whose member holds a status reason of an empty list of texts": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "statusReason": {"texts": []}}]}]}),
+    "an entries row whose member holds a status reason with a code in another system and no system": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "statusReason": {"codesInOtherSystem": [{"code": "CHG-1"}]}}]}]}),
+    "an entry whose member holds a status reason that is a word": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "statusReason": "Changed to sertraline"}]}),
+    "an entries row whose member holds a dispense type of two texts": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**DISPENSE_MEMBER, "dispenseType": {"text": ["Partial fill", "Trial fill"]}}]}]}),
+    "an entries row whose member holds a dispense type with a key it has not": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**DISPENSE_MEMBER, "dispenseType": {"texts": ["Partial fill"]}}]}]}),
+    "an entry whose member holds a performer that is a short reference": ("entry", "answer", {**SHOWN, "members": [{
+        **DISPENSE_MEMBER, "performer": "organization@r:25a4876c740b"}]}),
+    "an entries row whose member holds a performer that is a list": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**DISPENSE_MEMBER, "performer": [OTHER]}]}]}),
     "an entries row whose included member has no lead": ("entries", "answer", {"items": [{
         "name": "x", "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}]}),
     "an entries row whose judgments of a record are no list": ("entries", "answer", {"items": [{

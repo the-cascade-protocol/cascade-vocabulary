@@ -2101,8 +2101,48 @@ cascade:ClinicalNoteOrDocumentShape a sh:NodeShape ;
 cascade:MedicationDispenseShape a sh:NodeShape ;
     sh:targetClass cascade:MedicationDispense ;
     sh:targetSubjectsOf cascade:authorizingPrescription , cascade:dispensePreparedTime , cascade:dispenseHandedOverTime ,
-        cascade:dispenseQuantity , cascade:dispenseDaysSupply ;
+        cascade:dispenseQuantity , cascade:dispenseDaysSupply , cascade:dispenseTypeText , cascade:dispenseTypeCode ,
+        cascade:dispenseTypeCodeInOtherSystem ;
     sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node [
+            sh:property [
+                sh:path prov:wasAttributedTo ;
+                sh:nodeKind sh:IRI ;
+                sh:maxCount 1 ;
+                sh:message "A medication dispense's version is attributed to at most one organization, the one its performer names, by the IRI of its cascade:Organization record"@en
+            ]
+        ]
+    ] , [
+        sh:path cascade:dispenseTypeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A medication dispense states at most one type text, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dispenseTypeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A dispense type code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dispenseTypeCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A dispense type code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dispenseTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A dispense type code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dispenseTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A dispense type code in a system the vocabulary lists a code IRI form for is a cascade:dispenseTypeCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:workflowStatus ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
@@ -2214,6 +2254,38 @@ cascade:VersionWithReasonShape a sh:NodeShape ;
         sh:path cascade:reasonCodeInOtherSystem ;
         sh:not cascade:LiteralTypedByAListedSystemUriShape ;
         sh:message "A reason code in a system the vocabulary lists a code IRI form for is a cascade:reasonCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:VersionWithStatusReasonShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:statusReasonText , cascade:statusReasonCode , cascade:statusReasonCodeInOtherSystem ;
+    sh:property [
+        sh:path cascade:statusReasonText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A status reason's text is a non-empty xsd:string, one for each statusReason the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:statusReasonCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A status reason code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:statusReasonCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A status reason code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:statusReasonCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A status reason code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:statusReasonCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A status reason code in a system the vocabulary lists a code IRI form for is a cascade:statusReasonCode IRI, never a literal typed by that system's URI"@en ;
         sh:severity sh:Violation
     ] .
 
