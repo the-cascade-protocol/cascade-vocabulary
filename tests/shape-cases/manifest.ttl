@@ -627,6 +627,43 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:doNotPerform ] ] .
 
+<#record-medication/fill-quantity-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/fill-quantity-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestQuantity ] ] .
+
+<#record-medication/dispense-terms-on-the-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dispense-terms-on-the-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestQuantity ] ,
+                          [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:numberOfRepeatsAllowed ] ,
+                          [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:expectedSupplyDuration ] ,
+                          [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestValidityPeriodStart ] ,
+                          [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestValidityPeriodEnd ] ] .
+
+<#record-medication/two-dispense-requests> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/two-dispense-requests.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequest ] ] .
+
+<#record-medication/dispense-request-that-holds-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dispense-request-that-holds-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DispenseRequestShape ] ] .
+
+<#record-medication/dispense-request-with-each-term-twice> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dispense-request-with-each-term-twice.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestQuantity ] ,
+                          [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:numberOfRepeatsAllowed ] ,
+                          [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:expectedSupplyDuration ] ,
+                          [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestValidityPeriodStart ] ,
+                          [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestValidityPeriodEnd ] ] .
+
+<#record-medication/dispense-request-with-only-an-absent-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dispense-request-with-only-an-absent-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#record-medication/given-for-a-condition> a sht:Validate ;
   mf:action [ sht:dataGraph <record-medication/given-for-a-condition.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .

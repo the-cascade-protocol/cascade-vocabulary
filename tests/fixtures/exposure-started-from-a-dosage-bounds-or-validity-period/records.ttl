@@ -29,8 +29,8 @@
 :validity a cascade:PrescribedOrReportedMedication .
 :validityVersion prov:specializationOf :validity ; cascade:patient :subject ; cascade:drugName "validity: only a dispensing window" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
-    cascade:dispenseRequestValidityPeriodStart "2025-03-05"^^xsd:date ;
-    cascade:dispenseRequestValidityPeriodEnd "2025-09-05"^^xsd:date .
+    cascade:dispenseRequest <urn:x:validityVersion#dispense-request-wND2U4f9Uonab3_6> .
+<urn:x:validityVersion#dispense-request-wND2U4f9Uonab3_6> cascade:dispenseRequestValidityPeriodStart "2025-03-05"^^xsd:date ; cascade:dispenseRequestValidityPeriodEnd "2025-09-05"^^xsd:date .
 :validityRevision a cascade:Revision ; cascade:revisionOf :validity ; cascade:version :validityVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -38,9 +38,10 @@
 :supplyAndBoundsVersion prov:specializationOf :supplyAndBounds ; cascade:patient :subject ; cascade:drugName "bounds: ending after its supply" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2024-12-20"^^xsd:date ;
-    cascade:expectedSupplyDuration <urn:x:supplyAndBoundsVersion#expected-supply-duration-w0tlSuVGQeujObjk> ;
+    cascade:dispenseRequest <urn:x:supplyAndBoundsVersion#dispense-request-ym0bqSjEX3WKEGAV> ;
     cascade:structuredDosage <urn:x:supplyAndBoundsVersion#dosage-1> .
-<urn:x:supplyAndBoundsVersion#expected-supply-duration-w0tlSuVGQeujObjk> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
+<urn:x:supplyAndBoundsVersion#dispense-request-ym0bqSjEX3WKEGAV> cascade:expectedSupplyDuration <urn:x:supplyAndBoundsVersion#dispense-request-ym0bqSjEX3WKEGAV-expected-supply-duration-w0tlSuVGQeujObjk> .
+<urn:x:supplyAndBoundsVersion#dispense-request-ym0bqSjEX3WKEGAV-expected-supply-duration-w0tlSuVGQeujObjk> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
 <urn:x:supplyAndBoundsVersion#dosage-1> cascade:dosageBoundsPeriodStart "2025-01-01"^^xsd:date ;
     cascade:dosageBoundsPeriodEnd "2025-12-31"^^xsd:date .
 :supplyAndBoundsRevision a cascade:Revision ; cascade:revisionOf :supplyAndBounds ; cascade:version :supplyAndBoundsVersion ;

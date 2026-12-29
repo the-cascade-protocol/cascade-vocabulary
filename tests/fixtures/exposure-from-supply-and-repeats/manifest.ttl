@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "exposure-from-supply-and-repeats" ;
-  rdfs:comment "Prescriptions each alone in its entry, stating the day they were written and a supply in days, weeks or months, with three repeats, one, none or none stated; one written only to the month, one only to the year, one also stating its end of use, one whose supply is a bound, one supplied for under a day and one for a year." ;
+  rdfs:comment "Prescriptions each alone in its entry, stating the day they were written and a supply in days, weeks or months, with three repeats, one, none or none stated; one written only to the month, one only to the year, one also stating its end of use, one whose supply is a bound, one supplied for under a day and one for a year, and one not written-dated whose dispense request states 30 tablets, 2 repeats, 30 days and the start of its window." ;
   mf:entries (
     <#each-copys-exposure>
   ) .
