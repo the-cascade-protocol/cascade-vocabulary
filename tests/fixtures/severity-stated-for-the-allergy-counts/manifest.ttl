@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "severity-stated-for-the-allergy-counts" ;
+  rdfs:comment "An allergy entry whose clinic states moderate for the allergy, whose hospital states mild on a reaction, and whose third record states none." ;
+  mf:entries (
+    <#the-top-severity>
+    <#review>
+  ) .
+
+<#the-top-severity> a mf:QueryEvaluationTest ;
+  mf:name "the-top-severity" ;
+  rdfs:comment "The entry shows moderate: a severity stated for the allergy counts as one the source stated." ;
+  mf:action [ qt:query <the-top-severity.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-top-severity.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists the entry, naming the hospital, which said less; the clinic said the most and the record that said none is not named." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

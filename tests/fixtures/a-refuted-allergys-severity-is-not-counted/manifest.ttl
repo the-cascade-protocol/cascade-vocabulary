@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-refuted-allergys-severity-is-not-counted" ;
+  rdfs:comment "A penicillin allergy a person joins to a record that refutes it, whose reaction is severe; a refuted sulfa allergy whose reaction is severe." ;
+  mf:entries (
+    <#the-top-severity>
+  ) .
+
+<#the-top-severity> a mf:QueryEvaluationTest ;
+  mf:name "the-top-severity" ;
+  rdfs:comment "The joined entry shows mild, the active record's; the refuted record's severe reaction is not counted. The sulfa entry, all refuted, shows no severity." ;
+  mf:action [ qt:query <the-top-severity.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-top-severity.tsv> .

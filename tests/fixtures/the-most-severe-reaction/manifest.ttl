@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "the-most-severe-reaction" ;
+  rdfs:comment "A peanut allergy with hives, mild, and wheezing, severe." ;
+  mf:entries (
+    <#the-top-severity>
+    <#the-entry-list>
+  ) .
+
+<#the-top-severity> a mf:QueryEvaluationTest ;
+  mf:name "the-top-severity" ;
+  rdfs:comment "The entry shows severe, the more severe of its two reactions' severities; the mild one is no less its reaction's." ;
+  mf:action [ qt:query <the-top-severity.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-top-severity.tsv> .
+
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "The entry list row shows severe and no flag that one could not be ranked." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-list.tsv> .

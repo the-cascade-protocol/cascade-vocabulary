@@ -1,5 +1,6 @@
 # The list of entries, each by the fields a list shows: its lead member, its name, its status, its highest
-# criticality and its date. An entry is one thing in the person's life, made of the records of one kind that are currently the same
+# criticality, its most severe severity and whether one could not be ranked (queries/derivations/top-severities.rq),
+# and its date. An entry is one thing in the person's life, made of the records of one kind that are currently the same
 # (queries/reads/entry.rq). Its lead is the member the ladder ranks first, a member the person entered before any read
 # from a document (queries/derivations/lead-members.rq), and the entry is named by its lead's current version
 # (cascade:displayName, queries/derivations/records.rq). Its status is the one stated by the member status-sources.rq
@@ -26,7 +27,7 @@ PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
-SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?date ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment
+SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?severity ?severityNotRanked ?date ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment
 WHERE {
   VALUES (?kind ?wanted) { (UNDEF UNDEF) }
   ?entry cascade:leadMember ?lead .
@@ -46,6 +47,8 @@ WHERE {
   BIND (IF(COALESCE(?verification = "refuted", false), "refuted", COALESCE(?classWord, ?clinical, ?workflow))
         AS ?status)
   OPTIONAL { ?entry cascade:topCriticality ?criticality }
+  OPTIONAL { ?entry cascade:topSeverity ?severity }
+  OPTIONAL { ?entry cascade:topSeverityNotRanked ?severityNotRanked }
   OPTIONAL { ?entry cascade:dateFrom/pav:hasCurrentVersion/cascade:displayDate ?displayed }
   OPTIONAL { ?entry cascade:onsetDateFrom/pav:hasCurrentVersion/cascade:onsetDate ?onset }
   BIND (COALESCE(?displayed, ?onset) AS ?date)

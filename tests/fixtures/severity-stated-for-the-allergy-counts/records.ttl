@@ -1,0 +1,26 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:clinic a cascade:AllergyOrIntolerance .
+:clinicVersion prov:specializationOf :clinic ; cascade:patient :subject ;
+    cascade:allergenName "Peanut" ;
+    cascade:severityStatedForAllergy "moderate" ;
+    cascade:severityCodeStatedForAllergy <http://snomed.info/id/6736007> .
+:clinicRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:hospital a cascade:AllergyOrIntolerance .
+:hospitalVersion prov:specializationOf :hospital ; cascade:patient :subject ;
+    cascade:allergenName "Peanut" ;
+    cascade:reaction :hives .
+:hospitalRevision a cascade:Revision ; cascade:revisionOf :hospital ; cascade:version :hospitalVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:quiet a cascade:AllergyOrIntolerance .
+:quietVersion prov:specializationOf :quiet ; cascade:patient :subject ;
+    cascade:allergenName "Peanut"  .
+:quietRevision a cascade:Revision ; cascade:revisionOf :quiet ; cascade:version :quietVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "mild" .

@@ -34,6 +34,9 @@
 #     each is the subject's (M2c).
 #   criticality-disagrees (C6): an entry whose members' current versions state more than one allergy criticality; it
 #     names each member.
+#   severity-disagrees (C6): an entry whose members state severities of more than one rank (cascade:topSeverity,
+#     queries/derivations/top-severities.rq); it names each member that states a severity less severe than the entry's, a
+#     member that states none or one that could not be ranked not among them.
 #   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
 #     other Sames still join in one entry, with the least of the counting Differents and Separates that keep both apart.
 #   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, whose dates cannot
@@ -112,6 +115,21 @@ WHERE {
       GROUP BY ?about
       HAVING (COUNT(DISTINCT ?criticality) > 1) }
     ?named cascade:inEntry ?about .
+  } UNION {
+    BIND ("severity-disagrees" AS ?kind)
+    ?about cascade:topSeverity ?top .
+    VALUES (?top ?topRank) { ("mild" 1) ("moderate" 2) ("severe" 3) }
+    { SELECT ?named (MAX(?rank) AS ?own)
+      WHERE {
+        ?named cascade:inEntry ?entry ; pav:hasCurrentVersion ?stating .
+        FILTER NOT EXISTS { ?stating cascade:verificationStatus "refuted" }
+        FILTER NOT EXISTS { ?stating cascade:noneKnownCode ?none }
+        { ?stating cascade:reaction/cascade:reactionSeverity ?word } UNION { ?stating cascade:severityStatedForAllergy ?word }
+        VALUES (?word ?rank) { ("mild" 1) ("moderate" 2) ("severe" 3) }
+      }
+      GROUP BY ?named }
+    ?named cascade:inEntry ?about .
+    FILTER (?own < ?topRank)
   } UNION {
     BIND ("judged-different-still-joined" AS ?kind)
     ?record cascade:currentlyDifferent ?otherRecord ; cascade:inEntry ?entry .

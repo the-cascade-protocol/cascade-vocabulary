@@ -475,12 +475,12 @@ There is no entry of that kind.
 |---|---|
 
 The entry holding the record has, for each field the table names, exactly these values; with `only`, it states nothing
-else but its members. The fields are `type`, `status`, `criticality`, `abatement date`, `start date`, `written date`, `status from`,
+else but its members. The fields are `type`, `status`, `criticality`, `severity`, `severity not ranked`, `abatement date`, `start date`, `written date`, `status from`,
 `lead member`, `taking answer`, `taking answer said by`, `taking answer at` and `taking answer judgment`. A medication's
 status is its lifecycle class (L1), a dispense's its class by L2, and its `start date` and `written date` its start and written day as L4 gives them, as written. The `taking answer` fields are the entry's own answer to
 "are you taking this?" (L3): `taking answer` its word (`taking`, `stoppedTaking` or `notSureIfTaking`) or `none` when no
 answer stands, `said by` the person's name as `{person}` reads it, `at` the time it was said as a step's `{time}` is
-written, and `judgment` as the judgment is named in a table's cell. With `only`, an entry with no answer states no `taking answer` field.
+written, and `judgment` as the judgment is named in a table's cell. With `only`, an entry with no answer states no `taking answer` field. `severity` is the entry's most severe severity (C6b) as its word, and `severity not ranked` is `true` when a member's severity could not be ranked.
 
 ### `these entries have these statuses:`
 
@@ -501,7 +501,7 @@ table names; `nothing`, no line at all; `no "<needs>"`, no line of that kind. Th
 it, are `clock-behind` (A19), `source-went-back` (A18), `withdrawn-by-another` and `replaced-by-another` (N10),
 `changed-since-judged` (N16), `profile-unanswered` and `profile-held-back` (M2a), `no-longer-joined` (M19),
 `possibly-same-medication` (M16), `different-result-values`, `different-result-units` and `joined-on-one-day` (M21),
-`dates-cannot-tell` (M14), `criticality-disagrees` and `judged-different-still-joined` (C6), `befores-form-a-cycle`
+`dates-cannot-tell` (M14), `criticality-disagrees`, `severity-disagrees` (C6b) and `judged-different-still-joined` (C6), `befores-form-a-cycle`
 (C4), and `observed-later` and `no-basis` (C5, C7). The vocabulary's `queries/reads/review.rq` gives them all.
 
 ### `the review's one profile-unanswered item answers with the bodies of {name} and {name}, each but for its id`

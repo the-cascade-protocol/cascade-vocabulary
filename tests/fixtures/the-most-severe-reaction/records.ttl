@@ -1,0 +1,16 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:peanut a cascade:AllergyOrIntolerance .
+:peanutVersion prov:specializationOf :peanut ; cascade:patient :subject ;
+    cascade:allergenName "Peanut" ;
+    cascade:reaction :hives , :wheezing .
+:peanutRevision a cascade:Revision ; cascade:revisionOf :peanut ; cascade:version :peanutVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+# Hives, mild, and wheezing, severe: two reactions of one version, each with its own words and severity.
+:hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "mild" .
+:wheezing cascade:reactionManifestationText "Wheezing" ; cascade:reactionSeverity "severe" .

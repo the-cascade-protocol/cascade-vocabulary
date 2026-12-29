@@ -41,7 +41,7 @@
       ],
       "x-cascade-runtime-adds": [
         "takingAnswer.answer", "takingAnswer.saidBy", "takingAnswer.at", "takingAnswer.judgment", "takingAnswers[].saidBy", "takingAnswers[].judgment",
-        "ref", "kind", "name", "status", "criticality", "date", "sources", "codes[]", "statusFrom", "abatement",
+        "ref", "kind", "name", "status", "criticality", "severity", "severityNotRanked", "date", "sources", "codes[]", "statusFrom", "abatement",
         "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].lead", "members[].name", "members[].status",
         "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].node", "fields[].part", "fields[].valueLabel",
         "from.activities[]", "from.arrived", "from.documents[].id", "from.documents[].label", "from.documents[].retrieved", "from.documents[].retrievedFrom", "from.from[]", "from.label", "from.sessions[].id", "from.sessions[].kind", "from.sessions[].label", "from.writers[].id", "from.writers[].kind", "from.writers[].name",
@@ -49,7 +49,7 @@
         "ingredientName",
         "judgments[].judgments[].at", "judgments[].judgments[].by", "judgments[].judgments[].earlier", "judgments[].judgments[].earlierRef", "judgments[].judgments[].from", "judgments[].judgments[].fromRef", "judgments[].judgments[].id", "judgments[].judgments[].members[]", "judgments[].judgments[].ref", "judgments[].judgments[].stands", "judgments[].judgments[].verdict", "judgments[].record", "judgments[].ref",
         "lead.record", "lead.statements[].literal", "lead.statements[].predicate", "lead.statements[].value",
-        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
+        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].reactions[].node", "members[].reactions[].manifestationTexts[]", "members[].reactions[].manifestationCodes[]", "members[].reactions[].manifestationCodesInOtherSystem[]", "members[].reactions[].severity", "members[].reactions[].severityCode", "members[].reactions[].onset", "members[].reactions[].description", "members[].reactions[].notes[]", "members[].severityStatedForAllergy", "members[].severityCodeStatedForAllergy", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
         "takingAnswer.records[]",
         "takingAnswers[].records[]"
       ]
@@ -64,6 +64,14 @@
         "name": { "$ref": "reads.schema.json#/$defs/textOrNull" },
         "status": { "$ref": "reads.schema.json#/$defs/textOrNull" },
         "criticality": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "severity": {
+          "description": "An allergy's most severe severity, the most severe any member states on a reaction or for the allergy itself, current members only and no negative one (cascade:topSeverity, rule C6b); null when no member states one that ranks, and for a kind with no severity.",
+          "enum": ["mild", "moderate", "severe", null]
+        },
+        "severityNotRanked": {
+          "description": "Whether a member states a severity that could not be ranked (cascade:topSeverityNotRanked): with `severity` \"mild\" it reads \"mild, and one severity not ranked\". False when none is.",
+          "type": "boolean"
+        },
         "date": { "$ref": "reads.schema.json#/$defs/textOrNull" },
         "sources": {
           "description": "How many records, one per source's copy, the entry joins.",
@@ -115,7 +123,7 @@
           "items": { "$ref": "#/$defs/fact" }
         }
       },
-      "required": ["id", "kind", "name", "status", "criticality", "date", "sources", "codes", "statusFrom", "abatement", "members", "fields"],
+      "required": ["id", "kind", "name", "status", "criticality", "severity", "severityNotRanked", "date", "sources", "codes", "statusFrom", "abatement", "members", "fields"],
       "additionalProperties": false
     },
     "member": {
@@ -151,6 +159,20 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/dosage" }
+        },
+        "reactions": {
+          "description": "With `include: [\"members\"]`: an allergy's reactions, in the order of their nodes' names; left out when it states none. Each holds its own manifestations and severity: no reaction is given another's, nor the allergy's.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/reaction" }
+        },
+        "severityStatedForAllergy": {
+          "description": "With `include: [\"members\"]`: an allergy's severity as its source stated it of the allergy itself (cascade:severityStatedForAllergy), shown as stated for the allergy beside its reactions' own; left out when it states none.",
+          "enum": ["mild", "moderate", "severe"]
+        },
+        "severityCodeStatedForAllergy": {
+          "description": "With `include: [\"members\"]`: the code the source gave for that severity, its IRI; with no `severityStatedForAllergy` beside it, a severity that could not be ranked. Left out when it states none.",
+          "type": "string"
         }
       },
       "required": ["record", "revision", "version", "documents", "lead", "name", "status"],
@@ -181,6 +203,46 @@
         "period": { "type": "string" },
         "periodUnit": { "type": "string" }
       },
+      "additionalProperties": false
+    },
+    "reaction": {
+      "description": "One reaction of an allergy's version: each part as the version states it, left out when it states none.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "manifestationTexts": {
+          "description": "The reaction's signs and symptoms as the source wrote them, one for each manifestation.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "manifestationCodes": {
+          "description": "The reaction's manifestation codes, their IRIs.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "manifestationCodesInOtherSystem": {
+          "description": "The manifestation codes the source gave in a system with no IRI form, each as the literal the version states, its code.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "severity": { "enum": ["mild", "moderate", "severe"] },
+        "severityCode": {
+          "description": "The code the source gave for the severity, its IRI; with no `severity` beside it, a severity that could not be ranked.",
+          "type": "string"
+        },
+        "onset": { "type": "string" },
+        "description": { "type": "string" },
+        "notes": {
+          "description": "The notes a person added to this reaction.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["node"],
       "additionalProperties": false
     },
     "node": {

@@ -1,0 +1,8 @@
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+SELECT DISTINCT ?entry ?top ?notRanked
+WHERE {
+  ?record cascade:inEntry ?entry .
+  OPTIONAL { ?entry cascade:topSeverity ?top }
+  OPTIONAL { ?entry cascade:topSeverityNotRanked ?notRanked }
+}
