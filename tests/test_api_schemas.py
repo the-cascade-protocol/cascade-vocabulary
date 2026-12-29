@@ -521,6 +521,8 @@ PINNED["0.22.0"] = {**PINNED["0.21.0"], "enter answer records[]<0>": "ref versio
                     "enter answer records[]<0> dosagesMerged[]": "node count |"}
 # One that added the fields of a dosage a member shows, one for each dosage term, and a dispense's dosages, pins the keys of the one before.
 PINNED["0.23.0"] = PINNED["0.22.0"]
+# So did one that added what a member shows of a status reason, and of a dispense's type and performer.
+PINNED["0.24.0"] = PINNED["0.23.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
