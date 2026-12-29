@@ -20,6 +20,7 @@ Take what sources already send, in the standards they already use. Add only what
 - Does this need a source to change anything it does today?
 - Does it restate, in our own words, something a standard already says?
 - Would someone who knows FHIR recognise this without a guide?
+- Does this keep the source's grouping? A group the standard states as one element (a backbone element, a C-CDA act) is one node of the version, even when there is at most one.
 
 ## 3. Reuse before you invent
 Before adding a term, look for one that already says it: first in a standard, then in our own vocabulary. Add a new one only with a written "looked here, and it failed because".
@@ -75,11 +76,19 @@ Add a term, a rule or a field when a real question is answered better with it th
 - Is there a present, named need, or a presumed one?
 - Does it make the existing terms harder to understand?
 
+## 9. One meaning per term, faithful to every source
+Our terms are our own, but each one has a single meaning, and every source that maps into it must mean the same thing there. Never overload a term to hold two meanings because two sources sit near each other: where they differ, use two terms, or say in the term's comment exactly how each source maps and what is lost. Planned is not done, ordered is not given, recorded is not occurred, absent is not disproven.
+
+*Example:* a dose's planned end (FHIR's `boundsPeriod`, a C-CDA planned activity's `effectiveTime`) is not the day a prescription stopped, which is when its status changed.
+
+- What does this term mean, in one sentence, and does every source we fill it from mean that?
+- Is a value from one standard being made to stand for something a different standard means?
+
 ## When two pull apart
-These are rules of thumb to be balanced, not absolutes. When two pull apart, the order is: the patient (1); the honesty of the record (4, 5); anyone being able to read and check it (6); economy of the vocabulary (2, 3, 7, 8); last, our own convenience and tidy design for its own sake.
+These are rules of thumb to be balanced, not absolutes. When two pull apart, the order is: the patient (1); the honesty of the record (4, 5, 9); anyone being able to read and check it (6); economy of the vocabulary (2, 3, 7, 8); last, our own convenience and tidy design for its own sake.
 
 ## Every rule answers to these
-A rule is a sentence someone could cite to stop a change, wherever it is written: a feature file, a shape, a test, a kit's expected answers, the scenario, CLAUDE.md. Before a rule is treated as a constraint, say which principle it serves. If it serves none, it is a choice, and it can change: change it, say so in the pull request, and do not stop to ask. Old reasoning is not a constraint; nobody has checked it.
+A rule is a sentence someone could cite to stop a change, wherever it is written: a feature file, a shape, a test, a kit's expected answers, the scenario, CLAUDE.md. Before a rule is treated as a constraint, say which principle it serves. If it serves none, it is a choice, and it can change: change it, say so in the pull request, and do not stop to ask. Old reasoning is not a constraint; nobody has checked it. The same holds for a decision made on an issue: it applies these principles to one case, is recorded with its reasons, and can be re-argued from the principles and the standards' text. Nothing cites a past decision as its reason; a rule's stated reason is the principle or the standard it serves, and a rule's label (M26, C2) is a name, not an argument.
 
 ## A guideline for now, not a principle
 The better design wins over what is already built. Rewriting adapters, the runtime and the test kits is a cost and never a reason against a better design. This flips at the first alpha release: from then a published name stays and a change must leave existing pods readable.
