@@ -17,6 +17,12 @@
     cascade:reaction :anaphylaxis .
 :refutedRevision a cascade:Revision ; cascade:revisionOf :refuted ; cascade:version :refutedVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:nothing a cascade:AllergyOrIntolerance .
+:nothingVersion prov:specializationOf :nothing ; cascade:patient :subject ;
+    cascade:noneKnownCode <http://snomed.info/id/716186003> ;
+    cascade:reaction :hives .
+:nothingRevision a cascade:Revision ; cascade:revisionOf :nothing ; cascade:version :nothingVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 :lone a cascade:AllergyOrIntolerance .
 :loneVersion prov:specializationOf :lone ; cascade:patient :subject ;
     cascade:allergenName "Sulfa" ;
@@ -28,3 +34,4 @@
 :rash cascade:reactionManifestationText "Rash" ; cascade:reactionSeverity "mild" .
 :anaphylaxis cascade:reactionManifestationText "Anaphylaxis" ; cascade:reactionSeverity "severe" .
 :shock cascade:reactionManifestationText "Shock" ; cascade:reactionSeverity "severe" .
+:hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "severe" .

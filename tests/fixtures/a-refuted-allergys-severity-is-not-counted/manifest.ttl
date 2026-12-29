@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-refuted-allergys-severity-is-not-counted" ;
-  rdfs:comment "A penicillin allergy a person joins to a record that refutes it, whose reaction is severe; a refuted sulfa allergy whose reaction is severe." ;
+  rdfs:comment "A penicillin allergy a person joins to a record that refutes it, whose reaction is severe; a record that says none is known, whose reaction is severe, joined too; a refuted sulfa allergy whose reaction is severe." ;
   mf:entries (
     <#the-top-severity>
   ) .
 
 <#the-top-severity> a mf:QueryEvaluationTest ;
   mf:name "the-top-severity" ;
-  rdfs:comment "The joined entry shows mild, the active record's; the refuted record's severe reaction is not counted. The sulfa entry, all refuted, shows no severity." ;
+  rdfs:comment "The joined entry shows mild, the active record's; neither the refuted record's severe reaction nor the none-known record's is counted. The sulfa entry, all refuted, shows no severity." ;
   mf:action [ qt:query <the-top-severity.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-top-severity.tsv> .

@@ -122,6 +122,8 @@ WHERE {
     { SELECT ?named (MAX(?rank) AS ?own)
       WHERE {
         ?named cascade:inEntry ?entry ; pav:hasCurrentVersion ?stating .
+        # The negatives that count for an allergy, as in queries/derivations/top-severities.rq: refuted and none known
+        # (entered-in-error is excluded at source and is in no entry).
         FILTER NOT EXISTS { ?stating cascade:verificationStatus "refuted" }
         FILTER NOT EXISTS { ?stating cascade:noneKnownCode ?none }
         { ?stating cascade:reaction/cascade:reactionSeverity ?word } UNION { ?stating cascade:severityStatedForAllergy ?word }

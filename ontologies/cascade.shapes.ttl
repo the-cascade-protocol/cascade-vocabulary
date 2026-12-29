@@ -460,6 +460,34 @@ cascade:NoneKnownShape a sh:NodeShape ;
     ] ;
 
     sh:property [
+        sh:path cascade:allergenCodeInOtherSystem ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no allergy is known names no allergen: it states a cascade:noneKnownCode or a cascade:allergenCodeInOtherSystem, never both"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:reaction ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no allergy is known has no reaction: it states a cascade:noneKnownCode or a cascade:reaction, never both (M26)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:severityStatedForAllergy ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no allergy is known states no severity: it states a cascade:noneKnownCode or a cascade:severityStatedForAllergy, never both (M26)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:severityCodeStatedForAllergy ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no allergy is known states no severity: it states a cascade:noneKnownCode or a cascade:severityCodeStatedForAllergy, never both (M26)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
         sh:path cascade:conditionCode ;
         sh:maxCount 0 ;
         sh:message "A version that says no condition is known names no condition: it states a cascade:noneKnownCode or a condition code, never both"@en ;

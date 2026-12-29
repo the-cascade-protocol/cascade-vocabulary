@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "severity-at-both-levels-in-one-version" ;
+  rdfs:comment "One allergy whose one version states severe for the allergy and mild on its one reaction." ;
+  mf:entries (
+    <#the-top-severity>
+  ) .
+
+<#the-top-severity> a mf:QueryEvaluationTest ;
+  mf:name "the-top-severity" ;
+  rdfs:comment "The entry shows severe, the more severe of the two the source stated: CF-allergies says the reaction level should be used here, and C6b departs from it, as no severity the source gave is set aside." ;
+  mf:action [ qt:query <the-top-severity.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-top-severity.tsv> .

@@ -5,6 +5,10 @@
 # is negative states none that counts (M26 and cascade-vocabulary#820): one its source refutes, or one that says none is
 # known. A reaction is never given the severity of the allergy, and the severity of one reaction never goes to another.
 #
+# Why two negatives and no more: M26 names cascade:NegativeStatements, and for an allergy a refuted verificationStatus and
+# a noneKnownCode are the two that count here; an entered-in-error record is excluded at source (excluded-at-source.rq)
+# and is in no entry, and no other negative statement is written on an allergy. Add one here when one is.
+#
 # A severity the source stated that could not be ranked is a code with no word (cascade:reactionSeverityCode and no
 # cascade:reactionSeverity on a reaction, or cascade:severityCodeStatedForAllergy and no cascade:severityStatedForAllergy
 # on the version). The entry says so with cascade:topSeverityNotRanked, beside its cascade:topSeverity or alone, so a

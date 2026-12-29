@@ -159,7 +159,7 @@ cascade:reaction a owl:ObjectProperty ;
 
 cascade:reactionManifestationText a owl:DatatypeProperty ;
     rdfs:label "reaction manifestation text"@en ;
-    rdfs:comment "Of a reaction, a sign or symptom of it as the source wrote it, as the text of FHIR's AllergyIntolerance.reaction.manifestation (\"Clinical symptoms and/or signs that are observed or associated with the adverse reaction event.\") or a C-CDA Reaction Observation's value, its original text or else its displayName: C-CDA on FHIR maps a coded value's originalText to the text of a CodeableConcept, \"a direct map\". One for each manifestation of the reaction: a FHIR reaction has one or more, a C-CDA Reaction Observation one."@en ;
+    rdfs:comment "Of a reaction, a sign or symptom of it as the source wrote it, as the text of FHIR's AllergyIntolerance.reaction.manifestation (\"Clinical symptoms and/or signs that are observed or associated with the adverse reaction event.\") or a C-CDA Reaction Observation's value, its original text or else its displayName: C-CDA on FHIR's mapping guidance (mappingGuidance.md, \"OriginalText\") says that for a data type with a text field \"like CodeableConcept, this is a direct map\", and maps the Reaction Observation's value to .reaction.manifestation (CF-allergies). One for each manifestation of the reaction: a FHIR reaction has one or more, a C-CDA Reaction Observation one."@en ;
     rdfs:domain cascade:AllergyReaction ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.manifestation> .
@@ -186,7 +186,7 @@ cascade:reactionSeverity a owl:DatatypeProperty ;
 
 cascade:reactionSeverityCode a owl:ObjectProperty ;
     rdfs:label "reaction severity code"@en ;
-    rdfs:comment "Of a reaction, the code its source gave for its severity, beside the word cascade:reactionSeverity maps it to: from C-CDA, the value of a Severity Observation under a Reaction Observation (\"Severity\" value set 2.16.840.1.113883.3.88.12.3221.6.8, SNOMED CT), a code IRI at most one. FHIR's severity is a code of its own and states none. A reaction with this and no cascade:reactionSeverity states a severity that could not be ranked."@en ;
+    rdfs:comment "Of a reaction, the code its source gave for its severity, beside the word cascade:reactionSeverity maps it to: from C-CDA, the value of a Severity Observation under a Reaction Observation (\"Severity\" value set 2.16.840.1.113883.3.88.12.3221.6.8, SNOMED CT), a code IRI at most one. FHIR's severity is a code of its own and states none. A reaction with this and no cascade:reactionSeverity states a severity that could not be ranked: \"not ranked\" covers every SNOMED CT severity outside the three the map has words for, such as 371924009 \"Moderate to severe\" or 399166001 \"Fatal\", which are not mild, moderate or severe; the code is kept so a reader can tell which it was and show its own label."@en ;
     rdfs:domain cascade:AllergyReaction ;
     rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SeverityObservation.html> .
 
@@ -206,7 +206,7 @@ cascade:severityStatedForAllergy a owl:DatatypeProperty ;
 
 cascade:severityCodeStatedForAllergy a owl:ObjectProperty ;
     rdfs:label "severity code stated for the allergy"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance, the code its source gave for a severity of the allergy itself, beside the word cascade:severityStatedForAllergy maps it to, as cascade:reactionSeverityCode is for a reaction: a SNOMED CT code IRI at most one. A version with this and no cascade:severityStatedForAllergy states a severity that could not be ranked."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance, the code its source gave for a severity of the allergy itself, beside the word cascade:severityStatedForAllergy maps it to, as cascade:reactionSeverityCode is for a reaction: a SNOMED CT code IRI at most one. A version with this and no cascade:severityStatedForAllergy states a severity that could not be ranked, as cascade:reactionSeverityCode says: a SNOMED CT severity outside the three, such as 371924009 \"Moderate to severe\"."@en ;
     rdfs:domain cascade:AllergyOrIntolerance ;
     rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SeverityObservation.html> .
 

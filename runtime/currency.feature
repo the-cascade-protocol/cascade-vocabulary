@@ -111,7 +111,10 @@ Feature: Currency
     member is read from its current version, and the entry's cascade:topSeverity is the most severe of what they state:
     severe over moderate over mild. A severity stated for the allergy is one the source stated, so it counts, and the
     entry shows it as stated for the allergy beside the reactions' own. A reaction is never given the allergy's severity,
-    nor one reaction another's.
+    nor one reaction another's. Where one version states a severity for the allergy and on a reaction, the entry keeps
+    the most severe of both: C-CDA on FHIR's CF-allergies says "If severity is assigned at both levels, the reaction
+    level should be used", and this rule departs from that sentence, because both are severities the source stated and
+    the pod does not pick a winner between them (PRINCIPLES.md 4).
 
     A severity the source stated that no word ranks, a cascade:reactionSeverityCode or cascade:severityCodeStatedForAllergy
     with no word beside it, is never dropped and never read as mild: the entry has cascade:topSeverityNotRanked, and shows
@@ -123,8 +126,8 @@ Feature: Currency
     one, so the person sees which source said less, as criticality-disagrees does.
 
     No example here shows this rule: no scripted input holds an allergy whose reactions differ in severity. The fixtures
-    tests/fixtures/the-most-severe-reaction, a-severity-that-cannot-be-ranked, a-refuted-allergys-severity-is-not-counted
-    and severity-stated-for-the-allergy-counts show it.
+    tests/fixtures/the-most-severe-reaction, a-severity-that-cannot-be-ranked, a-refuted-allergys-severity-is-not-counted,
+    severity-stated-for-the-allergy-counts and severity-at-both-levels-in-one-version show it.
 
   Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a

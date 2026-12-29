@@ -39,6 +39,26 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:noneKnownCode ] ] .
 
+<#record-allergy/none-known-beside-allergen-code-in-another-system> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-beside-allergen-code-in-another-system.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:allergenCodeInOtherSystem ] ] .
+
+<#record-allergy/none-known-beside-a-reaction> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-beside-a-reaction.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:reaction ] ] .
+
+<#record-allergy/none-known-beside-severity-stated-for-the-allergy> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-beside-severity-stated-for-the-allergy.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:severityStatedForAllergy ] ] .
+
+<#record-allergy/none-known-beside-severity-code-stated-for-the-allergy> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-beside-severity-code-stated-for-the-allergy.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:severityCodeStatedForAllergy ] ] .
+
 <#record-allergy/two-reactions> a sht:Validate ;
   mf:action [ sht:dataGraph <record-allergy/two-reactions.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
