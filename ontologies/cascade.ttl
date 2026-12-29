@@ -4150,6 +4150,10 @@ cascade:CascadeMatcher a prov:SoftwareAgent ;
     rdfs:label "Cascade matcher"@en ;
     rdfs:comment "Any runtime that follows runtime/matcher.feature and the Cascade rule list, as the maker of the judgments it writes; unversioned, since the runtime that ran is on the act."@en .
 
+cascade:CascadeRuntime a prov:SoftwareAgent ;
+    rdfs:label "Cascade runtime"@en ;
+    rdfs:comment "The runtime as the agent that retrieves a live pull: a pulled document names it by pav:retrievedBy, which PAV 2.3 states as \"An entity responsible for retrieving the data from an external source. The retrieving agent is usually a software entity, which has done the retrieval from the original source without performing any transcription.\" Any runtime that retrieves a live pull on a pod's behalf; unversioned, since the runtime that ran is named on the act. It is not cascade:CascadeMatcher: pav:retrievedBy is a sub-property of prov:wasAttributedTo, so naming the matcher would attribute every pulled document to the maker of judgments. A reader tells a pull of ours from another agent's retrieval (Apple Health's, say, naming Apple Health by pav:retrievedBy) by this IRI as the object of pav:retrievedBy; any other agent there is another party's retrieval."@en .
+
 cascade:MatcherJudgmentAssertion a owl:Class ;
     rdfs:label "matcher judgment assertion"@en ;
     rdfs:comment "A matcher judgment asserted under a version of the rule list, named by cascade:MatcherJudgmentAssertionNamingRule. A matcher judgment is asserted once for each query its rule has run with: a version whose row for the judgment's rule carries the cascade:queryHash of that rule's row in a version the judgment is already asserted under asserts nothing. It carries no time and names no run."@en ;
