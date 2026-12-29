@@ -30,7 +30,7 @@ PARTIAL_DATE = {XSD.gYear, XSD.gYearMonth, XSD.date, XSD.dateTime}
 EVERY_LISTED_SYSTEM = object()
 RE_MINTED = {
     "notes": "addedNoteText", "dosage": "dosageInstructionText", "resultValue": "resultValueText",
-    "resultUnit": "resultUnitText", "referenceRange": "referenceRangeText", "doseQuantity": "vaccineDoseQuantityText",
+    "resultUnit": "resultUnitText", "doseQuantity": "vaccineDoseQuantity",
     "interpretedDate": "variantInterpretationDate", "snomedCode": "conditionCode", "icd10Code": "conditionCode",
     "cptCode": "procedureCode", "allergen": "allergenName", "writtenDate": "timeAsWritten",
     "variantInterpreted": "subjectVariant", "resultCode": "resultValueCode",
@@ -59,6 +59,8 @@ HELD_AS_CODE_IRIS = {
     CASCADE_NS.reasonCodeInOtherSystem: {CASCADE_NS.reasonCode: EVERY_LISTED_SYSTEM},
     CASCADE_NS.allergenCodeInOtherSystem: {CASCADE_NS.allergenCode: EVERY_LISTED_SYSTEM},
     CASCADE_NS.reactionManifestationCodeInOtherSystem: {CASCADE_NS.reactionManifestationCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.referenceRangeTypeCodeInOtherSystem: {CASCADE_NS.referenceRangeTypeCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.referenceRangeAppliesToCodeInOtherSystem: {CASCADE_NS.referenceRangeAppliesToCode: EVERY_LISTED_SYSTEM},
 }
 
 
@@ -383,6 +385,8 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.reasonCodeInOtherSystem, id="reason"),
             pytest.param(CASCADE_NS.allergenCodeInOtherSystem, id="allergen"),
             pytest.param(CASCADE_NS.reactionManifestationCodeInOtherSystem, id="reaction manifestation"),
+            pytest.param(CASCADE_NS.referenceRangeTypeCodeInOtherSystem, id="reference range type"),
+            pytest.param(CASCADE_NS.referenceRangeAppliesToCodeInOtherSystem, id="reference range applies to"),
         ])
         def test_refuses_exactly_the_system_uris_its_kind_holds(self, path):
             """refuses exactly the system URIs its kind already holds as code IRIs
@@ -414,6 +418,7 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.conditionCode, id="condition"),
             pytest.param(CASCADE_NS.procedureCode, id="procedure"),
             pytest.param(CASCADE_NS.reasonCode, id="reason"),
+            pytest.param(CASCADE_NS.referenceRangeAppliesToCode, id="reference range applies to"),
         ])
         def test_takes_the_code_iri_of_every_system_the_vocabulary_lists_a_stem_for(self, property):
             """takes the code IRI of every system the vocabulary lists a stem for
@@ -448,16 +453,30 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             graph = vocabulary()
             assert (CASCADE_NS[new], RDF.type, None) in graph and (CASCADE_NS[old], None, None) not in graph
 
+    class TestGivenATermMovedOntoANode:
+        """given a term that moved from a version onto a node of it"""
+
+        @pytest.mark.parametrize("term", ["referenceRangeText", "referenceRangeLow", "referenceRangeHigh"])
+        def test_is_read_on_the_node_and_no_more_on_the_version(self, term):
+            """is read on the node and no more on the version
+
+            The case is a term of a lab result's reference range, which a version once stated for the one range it
+            carried. It is declared with `cascade:ReferenceRange` as its domain, never `cascade:LaboratoryTestResult`.
+            """
+            domains = set(vocabulary().objects(CASCADE_NS[term], RDFS.domain))
+            assert domains == {CASCADE_NS.ReferenceRange}
+
     class TestGivenARemovedTerm:
         """given a term the vocabulary removed, with no alias"""
 
-        @pytest.mark.parametrize("old", ["allergySeverity"])
+        @pytest.mark.parametrize("old", ["allergySeverity", "vaccineDoseQuantityText"])
         def test_is_declared_no_more(self, old):
             """is declared no more
 
             The case is a term removed for good: `cascade:allergySeverity`, which held one severity for a whole allergy,
             is two terms now, a reaction's own (`cascade:reactionSeverity`) and the one stated of the allergy
-            (`cascade:severityStatedForAllergy`). No statement of the ontology says anything of the old name, as an
+            (`cascade:severityStatedForAllergy`); `cascade:vaccineDoseQuantityText`, a dose as one string, is the quantity
+            node `cascade:vaccineDoseQuantity`. No statement of the ontology says anything of the old name, as an
             alias or otherwise. A record kind's shape is not closed, so a shape case cannot show its absence.
             """
             assert (CASCADE_NS[old], None, None) not in vocabulary()

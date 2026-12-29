@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-lone-normal-range-is-the-row-range" ;
+  rdfs:comment "A potassium of 5.9 whose source gives one range, 3.5 to 5.1 mmol/L, with no type: FHIR's rule is that a range with no type is the normal range." ;
+  mf:entries (
+    <#the-row-range>
+  ) .
+
+<#the-row-range> a mf:QueryEvaluationTest ;
+  mf:name "the-row-range" ;
+  rdfs:comment "The entry's row range is the lone untyped range, 3.5 to 5.1, and it has no count: the row is not short of a range." ;
+  mf:action [ qt:query <the-row-range.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-row-range.tsv> .

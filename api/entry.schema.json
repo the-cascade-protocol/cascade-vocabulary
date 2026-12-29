@@ -49,7 +49,7 @@
         "ingredientName",
         "judgments[].judgments[].at", "judgments[].judgments[].by", "judgments[].judgments[].earlier", "judgments[].judgments[].earlierRef", "judgments[].judgments[].from", "judgments[].judgments[].fromRef", "judgments[].judgments[].id", "judgments[].judgments[].members[]", "judgments[].judgments[].ref", "judgments[].judgments[].stands", "judgments[].judgments[].verdict", "judgments[].record", "judgments[].ref",
         "lead.record", "lead.statements[].literal", "lead.statements[].predicate", "lead.statements[].value",
-        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].reactions[].node", "members[].reactions[].manifestationTexts[]", "members[].reactions[].manifestationCodes[]", "members[].reactions[].manifestationCodesInOtherSystem[]", "members[].reactions[].severity", "members[].reactions[].severityCode", "members[].reactions[].onset", "members[].reactions[].description", "members[].reactions[].notes[]", "members[].severityStatedForAllergy", "members[].severityCodeStatedForAllergy", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
+        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].ranges[].node", "members[].ranges[].text", "members[].ranges[].low", "members[].ranges[].lowUnit", "members[].ranges[].high", "members[].ranges[].highUnit", "members[].ranges[].typeCodes[]", "members[].ranges[].typeCodesInOtherSystem[]", "members[].ranges[].typeText", "members[].ranges[].appliesToCodes[]", "members[].ranges[].appliesToCodesInOtherSystem[]", "members[].ranges[].appliesToTexts[]", "members[].ranges[].ageLow", "members[].ranges[].ageLowUnit", "members[].ranges[].ageHigh", "members[].ranges[].ageHighUnit", "members[].reactions[].node", "members[].reactions[].manifestationTexts[]", "members[].reactions[].manifestationCodes[]", "members[].reactions[].manifestationCodesInOtherSystem[]", "members[].reactions[].severity", "members[].reactions[].severityCode", "members[].reactions[].onset", "members[].reactions[].description", "members[].reactions[].notes[]", "members[].severityStatedForAllergy", "members[].severityCodeStatedForAllergy", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
         "takingAnswer.records[]",
         "takingAnswers[].records[]"
       ]
@@ -166,6 +166,12 @@
           "minItems": 1,
           "items": { "$ref": "#/$defs/reaction" }
         },
+        "ranges": {
+          "description": "With `include: [\"members\"]`: a lab result's reference ranges, every one its version states, whatever its type, in the order of their nodes' names; left out when it states none. The list row shows only the one normal range, when there is exactly one (rule C6c); this is the page that lists them all with their type and the population each is for.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/range" }
+        },
         "severityStatedForAllergy": {
           "description": "With `include: [\"members\"]`: an allergy's severity as its source stated it of the allergy itself (cascade:severityStatedForAllergy), shown as stated for the allergy beside its reactions' own; left out when it states none.",
           "enum": ["mild", "moderate", "severe"]
@@ -245,8 +251,57 @@
       "required": ["node"],
       "additionalProperties": false
     },
+    "range": {
+      "description": "One reference range of a lab result's version: each part as the version states it, left out when it states none. A bound or an age is its number as written and its unit.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "text": { "description": "The range's text, as the source wrote it.", "type": "string" },
+        "low": { "description": "The low bound, as written.", "type": "string" },
+        "lowUnit": { "type": "string" },
+        "high": { "description": "The high bound, as written.", "type": "string" },
+        "highUnit": { "type": "string" },
+        "typeCodes": {
+          "description": "The codes the source gave for the range's type, their IRIs: FHIR's referencerange-meaning or HL7 v3 ObservationInterpretation, as it gave them. None for a range that states no type, which FHIR reads as the normal range.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "typeCodesInOtherSystem": {
+          "description": "The type codes the source gave in a system with no IRI form, each as the literal the version states, its code.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "typeText": { "description": "The words the source gave for the type, beside its codes or alone.", "type": "string" },
+        "appliesToCodes": {
+          "description": "The codes of the populations the range applies to, their IRIs; several are an AND. None for the normal population.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "appliesToCodesInOtherSystem": {
+          "description": "The population codes the source gave in a system with no IRI form, each as the literal the version states, its code.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "appliesToTexts": {
+          "description": "The words the source gave for each population, one for each.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "ageLow": { "description": "The low end of the age the range is for, as written.", "type": "string" },
+        "ageLowUnit": { "type": "string" },
+        "ageHigh": { "description": "The high end of the age the range is for, as written.", "type": "string" },
+        "ageHighUnit": { "type": "string" }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
     "node": {
-      "description": "The node a value is on, by its full name: the node at the end of the last link `part` names, which holds the value as a property, not the node above it. For `structuredDosage 1/dosageDoseQuantity` it is the dose-quantity node, not the dosage. Two dosages of one version each hold a value for one field, and this tells whose each is.",
+      "description": "The node a value is on, by its full name: the node at the end of the last link `part` names, which holds the value as a property, not the node above it. For `dosageDoseQuantity` it is the dose-quantity node, not the dosage, and for `referenceRangeLow` the low-bound node, not the range. Two dosages of one version each hold a value for one field, and this tells whose each is.",
       "$ref": "common.schema.json#/$defs/fullName"
     },
     "fact": {

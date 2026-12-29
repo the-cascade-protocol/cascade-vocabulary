@@ -129,6 +129,26 @@ Feature: Currency
     tests/fixtures/the-most-severe-reaction, a-severity-that-cannot-be-ranked, a-refuted-allergys-severity-is-not-counted,
     severity-stated-for-the-allergy-counts and severity-at-both-levels-in-one-version show it.
 
+  Rule: C6c. A lab result entry's list row shows one reference range, the one normal range its source gave, and says how many it states when it has none
+    A lab result's version states a cascade:ReferenceRange node for each range its source gave (cascade:referenceRange):
+    a normal range, a critical range, a child's range. A row has room for one range's bounds, so the entry's
+    cascade:rowRange is the lead's current version's normal range when it states exactly one, and nothing else is ever
+    the row's range. A range is normal when its source states no type (FHIR: "If this element is not present then the
+    normal range is assumed") or states a normal code: referencerange-meaning's normal, or ObservationInterpretation's N,
+    which a C-CDA range's interpretationCode carries. A normal range and a critical one give the normal one; two normal
+    ones (an adult's and a child's) give none, and the entry has cascade:rangeCount, how many ranges the version states,
+    so the row says "2 ranges" and the page lists them all with their type. A lone range typed H or HH is no normal
+    range: the entry has no row range and a count of one, and the range is carried as a range of its type.
+
+    A type in words alone, cascade:referenceRangeTypeText and no code, is a type that was stated and is not read as
+    normal, and neither is a type code in a system the vocabulary lists no IRI for. Two ranges of one version that say
+    the same in every value are one node and count once.
+
+    No example here shows this rule: no scripted input holds a lab result with more than one range. The fixtures
+    tests/fixtures/a-lone-normal-range-is-the-row-range, a-normal-and-a-critical-range-give-the-normal-one,
+    two-normal-ranges-give-none-and-a-count, a-lone-high-range-is-no-row-range and a-type-in-words-is-not-normal show
+    it, and queries/derivations/row-ranges.rq reads it.
+
   Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a
     person, whose one member is an act, says the times its writer's clock gave are known wrong, usually in answer to a

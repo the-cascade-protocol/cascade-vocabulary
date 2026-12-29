@@ -1,0 +1,32 @@
+# A lab result entry's list row shows one reference range: the one normal range its lead's current version states, and
+# only when the source gave exactly one. A version states a node for each range its source gave (cascade:referenceRange),
+# each with its own type and population, and a row has room for one range's bounds. So the row never picks among ranges:
+# where the version states no range, the row shows none; where it states exactly one normal range, that is its range
+# (cascade:rowRange) and the other ranges, a critical one for instance, are not counted against it; where it states ranges and
+# not exactly one is normal (two normal ones, an adult's and a child's; or one that is only high), the row shows no range
+# and the number of ranges the version states (cascade:rangeCount), so a page lists them all with their type.
+#
+# A range is normal when its source states no type, as FHIR's rule is that a range with no type is the normal range
+# (Observation.referenceRange.type: "If this element is not present then the normal range is assumed"), or states a normal
+# code: FHIR's referencerange-meaning normal, or HL7 v3 ObservationInterpretation's N, which a C-CDA observationRange's
+# interpretationCode carries. A type in words alone (cascade:referenceRangeTypeText and no code) is a type that was stated,
+# and a type code in another system the vocabulary lists no IRI for is one the rule does not read: neither is normal.
+# Two ranges that say the same in every value are one node and count once (cascade:NestedNodeNamingRule).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?entry cascade:rowRange ?row . ?entry cascade:rangeCount ?count }
+WHERE {
+  { SELECT ?entry (COUNT(DISTINCT ?range) AS ?ranges) (COUNT(DISTINCT ?normal) AS ?normals) (SAMPLE(?normal) AS ?only)
+    WHERE {
+      ?entry cascade:leadMember/pav:hasCurrentVersion/cascade:referenceRange ?range .
+      BIND (IF(EXISTS { VALUES ?code { <https://ns.cascadeprotocol.org/codes/referencerange-meaning/normal>
+                                       <https://ns.cascadeprotocol.org/codes/observationinterpretation/N> }
+                        ?range cascade:referenceRangeTypeCode ?code }
+               || NOT EXISTS { ?range cascade:referenceRangeTypeCode|cascade:referenceRangeTypeCodeInOtherSystem|cascade:referenceRangeTypeText ?stated },
+               ?range, ?none) AS ?normal)
+    }
+    GROUP BY ?entry }
+  BIND (IF(?normals = 1, ?only, ?none) AS ?row)
+  BIND (IF(?normals != 1, ?ranges, ?none) AS ?count)
+}

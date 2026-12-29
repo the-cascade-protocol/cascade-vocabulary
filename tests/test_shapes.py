@@ -131,10 +131,10 @@ def servers(pairs):
 
 
 def selectable_codes(concepts):
-    """Each code of the concepts and of theirs, at every depth, but one HL7 marks notSelectable (a heading, not a code a
-    coding may carry), percent-encoded as XPath's fn:encode-for-uri does, every character but letters, digits and - _ . ~"""
+    """Each code of the concepts and of theirs, at every depth, but one HL7 marks notSelectable or abstract (a heading, not a
+    code a coding may carry), percent-encoded as XPath's fn:encode-for-uri does, every character but letters, digits and - _ . ~"""
     for concept in concepts:
-        if not any(p["code"] == "notSelectable" and p.get("valueBoolean") for p in concept.get("property", [])):
+        if not any(p["code"] in ("notSelectable", "abstract") and p.get("valueBoolean") for p in concept.get("property", [])):
             yield quote(concept["code"], safe="")
         yield from selectable_codes(concept.get("concept", []))
 
@@ -144,8 +144,9 @@ HL7_CODE_SYSTEM_ROWS = [
     (CASCADE.NullFlavorCodeShape, CASCADE.NullFlavor, "CodeSystem-v3-NullFlavor.json"),
     (CASCADE.ObservationInterpretationCodeShape, CASCADE.ObservationInterpretation,
      "CodeSystem-v3-ObservationInterpretation.json"),
+    (CASCADE.ReferenceRangeMeaningCodeShape, CASCADE.ReferenceRangeMeaning, "CodeSystem-referencerange-meaning.json"),
 ]
-HL7_IDS = ["DataAbsentReason", "NullFlavor", "ObservationInterpretation"]
+HL7_IDS = ["DataAbsentReason", "NullFlavor", "ObservationInterpretation", "ReferenceRangeMeaning"]
 HL7_CODE_SYSTEMS = pytest.mark.parametrize("shape, system, file", HL7_CODE_SYSTEM_ROWS, ids=HL7_IDS)
 HL7_SYSTEM_FILES = pytest.mark.parametrize("system, file", [row[1:] for row in HL7_CODE_SYSTEM_ROWS], ids=HL7_IDS)
 
@@ -244,9 +245,9 @@ class TestNameShapes:
 
 class TestHl7CodeShapes:
     """Shapes that list the codes of an HL7 code system · cascade:DataAbsentReasonCodeShape, cascade:NullFlavorCodeShape,
-    cascade:ObservationInterpretationCodeShape
+    cascade:ObservationInterpretationCodeShape, cascade:ReferenceRangeMeaningCodeShape
 
-    Three shapes list the codes a coding may carry from a code system that HL7 publishes. The list is HL7's own, read from
+    Four shapes list the codes a coding may carry from a code system that HL7 publishes. The list is HL7's own, read from
     the copy under `tests/terminology/hl7-terminology/`.
     """
 
@@ -266,7 +267,7 @@ class TestHl7CodeShapes:
             """lists exactly the codes HL7 lets a coding carry, percent-encoded, in HL7's order
 
             The shape's `sh:in` list, prefix included, equals HL7's codes with that prefix, in order: every code at every
-            depth but one HL7 marks `notSelectable` (a heading, not a code a coding may carry), each percent-encoded as
+            depth but one HL7 marks `notSelectable` or `abstract` (a heading, not a code a coding may carry), each percent-encoded as
             XPath's fn:encode-for-uri does, every character but letters, digits and - _ . ~
             """
             published = json.loads((ROOT / "tests" / "terminology" / "hl7-terminology" / file).read_text(encoding="utf-8"))

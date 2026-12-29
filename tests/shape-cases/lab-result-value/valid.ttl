@@ -9,8 +9,8 @@
         <https://ns.cascadeprotocol.org/codes/observationinterpretation/%3E> ;
     cascade:resultValueKind cascade:QuantityResultValue ;
     cascade:resultQuantity :value ;
-    cascade:referenceRangeLow :low ;
-    cascade:referenceRangeHigh :high .
+    cascade:referenceRange :range .
+:range cascade:referenceRangeLow :low ; cascade:referenceRangeHigh :high .
 :value cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.10" ; cascade:ucumUnit "mmol/L" ; cascade:unitText "mmol/L" .
 :low cascade:decimalValue "3.5"^^xsd:decimal ; cascade:writtenValue "3.5" ; cascade:ucumUnit "mmol/L" .
 :high cascade:decimalValue "5.1"^^xsd:decimal ; cascade:writtenValue "5.1" ; cascade:ucumUnit "mmol/L" .

@@ -33,6 +33,7 @@ REFUSED_FOR_ITS_SHAPE = {
     "judge-same-over-one-medicine": "fewer members than its verdict's arm takes",
     "retract-nothing-named": "a key its call needs, left out",
     "enter-nothing": "a list with nothing in it",
+    "enter-a-nested-value": "a nested value for a property whose range is no node class",
     "judge-drafted-by-a-model-with-no-label": "a drafting model with no label",
     "judge-drafted-by-a-model-with-an-iri-that-is-no-iri": "a drafting model named by no IRI",
     "judge-drafted-by-a-model-with-a-key-it-does-not-take": "a drafting model with a key more",
@@ -221,7 +222,7 @@ class TestWrites:
             for, or refuses by a rule the pod holds does. A body D1 refuses for its shape fails it, and only those this
             file lists so: no key its call does not take, none left out that it needs, and each value of a form its
             key takes. A judgment of fewer members than its verdict's arm takes fails it too. A rule the pod refuses after its
-            `invalid` check, as a nested value in a field, does not.
+            `invalid` check, as a nested key that is no property of its node's class, does not.
             """
             assert bool(errors(call_of(name), read(person, name))) == (name in REFUSED_FOR_ITS_SHAPE)
 

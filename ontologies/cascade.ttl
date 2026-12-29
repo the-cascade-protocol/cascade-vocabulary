@@ -301,12 +301,12 @@ cascade:vaccineLotNumber a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.lotNumber> .
 
-cascade:vaccineDoseQuantityText a owl:DatatypeProperty ;
-    rdfs:label "vaccine dose quantity text"@en ;
-    rdfs:comment "Of a version of a vaccination, the amount of vaccine given, as FHIR's Immunization.doseQuantity or a C-CDA doseQuantity: its value and unit as one string, 0.5 mL, or its value alone where it has no unit."@en ;
+cascade:vaccineDoseQuantity a owl:ObjectProperty ;
+    rdfs:label "vaccine dose quantity"@en ;
+    rdfs:comment "Of a version of a vaccination, the amount of vaccine given, as FHIR's Immunization.doseQuantity (\"The quantity of vaccine product that was administered.\", a SimpleQuantity) or a C-CDA Immunization Activity's doseQuantity (a PQ, \"Dose Quantity\"): a cascade:Quantity with no comparator (FHIR's SimpleQuantity) that is a node of the version, <version>#vaccine-dose-quantity- and its content hash (cascade:NestedNodeNamingRule), so the 0.5 mL of a dose is 0.5 in cascade:decimalValue and cascade:writtenValue and mL in cascade:ucumUnit and cascade:unitText, never one string. At most one."@en ;
     rdfs:domain cascade:Vaccination ;
-    rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.doseQuantity> .
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.doseQuantity> , <https://hl7.org/fhir/R4/datatypes.html#Quantity> .
 
 cascade:vaccinationRouteText a owl:DatatypeProperty ;
     rdfs:label "vaccination route text"@en ;
@@ -369,13 +369,6 @@ cascade:resultUnitText a owl:DatatypeProperty ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.value_x_> .
-
-cascade:referenceRangeText a owl:DatatypeProperty ;
-    rdfs:label "reference range text"@en ;
-    rdfs:comment "Of a version of a lab result, its reference range as text, as FHIR's Observation.referenceRange or a C-CDA referenceRange's observationRange: the source's text for it, or else its bounds written out, low-high and the unit, >=low or <=high. It is the one range the source marks normal, or its only one: a FHIR range with no type is normal (Observation.referenceRange.type, \"If this element is not present then the normal range is assumed\"), and a C-CDA range is normal where its interpretationCode is N. Where the source gives several ranges and not exactly one is normal, nothing is written. The typed bounds of the same range are cascade:referenceRangeLow and cascade:referenceRangeHigh."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
-    rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange> .
 
 cascade:resultClinicallyRelevantTime a owl:DatatypeProperty ;
     rdfs:label "result clinically relevant time"@en ;
@@ -1850,6 +1843,16 @@ cascade:topSeverityNotRanked a owl:DatatypeProperty ;
     rdfs:comment "Derived: true of an allergy entry when a member that is not negative states a severity that could not be ranked, a reaction with a cascade:reactionSeverityCode and no cascade:reactionSeverity or a version with a cascade:severityCodeStatedForAllergy and no cascade:severityStatedForAllergy, beside any cascade:topSeverity, so an entry reads \"mild, and one severity not ranked\" and never \"mild\"."@en ;
     rdfs:range xsd:boolean .
 
+cascade:rowRange a owl:ObjectProperty ;
+    rdfs:label "row range"@en ;
+    rdfs:comment "Derived: of a lab result entry, the one normal reference range of its lead's current version, the cascade:ReferenceRange node a list row shows the bounds of: written only when the version states exactly one normal range (no type, or a normal type code), as queries/derivations/row-ranges.rq reads them (rule C6c). A range of any other type is never it, so a lone range typed high is carried as a range of its type and shown by the page that lists them all."@en ;
+    rdfs:range cascade:ReferenceRange .
+
+cascade:rangeCount a owl:DatatypeProperty ;
+    rdfs:label "range count"@en ;
+    rdfs:comment "Derived: of a lab result entry that has reference ranges and no cascade:rowRange, how many reference ranges its lead's current version states, so a list row says \"3 ranges\" and a page lists them all with their type. Left out of an entry that has a cascade:rowRange or no range (queries/derivations/row-ranges.rq, rule C6c)."@en ;
+    rdfs:range xsd:integer .
+
 cascade:Placement a owl:Class ;
     rdfs:label "placement"@en ;
     rdfs:comment "One entry of a pod's layout: where a runtime files things. It names a file (solid:instance), a folder (solid:instanceContainer), or the property whose value's folder the thing goes in (cascade:filedWith). A thing is placed by cascade:filedWith first, then by an entry whose cascade:forSubjectsOf it states, then by its solid:forClass alone, so a retraction that used a release is filed with the retractions and an import, a cascade:DocumentImport, with the imports because it is one, never because it states prov:used."@en .
@@ -1937,7 +1940,7 @@ pim:ConfigurationFile a rdfs:Class ;
 
 cascade:Quantity a owl:Class ;
     rdfs:label "quantity"@en ;
-    rdfs:comment "A number a source stated, with its comparator and its unit, as a node of the version that states it, named as every node of a version is, by cascade:NestedNodeNamingRule: the version's IRI, # and the kebab-case local name of the property that links it (result-quantity, result-ratio-numerator, result-ratio-denominator, result-value-range-low, result-value-range-high, reference-range-low, reference-range-high, dispense-quantity, dispense-days-supply, expected-supply-duration; and under a dosage, after the dosage's name, dosage-dose-quantity, dosage-dose-range-low, dosage-dose-range-high, dosage-rate-quantity, dosage-rate-ratio-numerator, dosage-rate-ratio-denominator, dosage-max-dose-per-period-numerator, dosage-max-dose-per-period-denominator, dosage-max-dose-per-administration), a hyphen and its content hash."@en ;
+    rdfs:comment "A number a source stated, with its comparator and its unit, as a node of the version that states it, named as every node of a version is, by cascade:NestedNodeNamingRule: the version's IRI, # and the kebab-case local name of the property that links it (result-quantity, result-ratio-numerator, result-ratio-denominator, result-value-range-low, result-value-range-high, vaccine-dose-quantity, dispense-quantity, dispense-days-supply, expected-supply-duration; under a reference range, after the range's name, reference-range-low, reference-range-high, reference-range-age-low, reference-range-age-high; and under a dosage, after the dosage's name, dosage-dose-quantity, dosage-dose-range-low, dosage-dose-range-high, dosage-rate-quantity, dosage-rate-ratio-numerator, dosage-rate-ratio-denominator, dosage-max-dose-per-period-numerator, dosage-max-dose-per-period-denominator, dosage-max-dose-per-administration), a hyphen and its content hash."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes.html#Quantity> .
 
 cascade:decimalValue a owl:DatatypeProperty ;
@@ -2046,19 +2049,92 @@ cascade:resultValueCode a owl:ObjectProperty ;
     rdfs:comment "Of a lab result whose value is coded, the answer's code IRI, one for each coding the source gave in a code system cascade:CodeSystem names."@en ;
     rdfs:domain cascade:LaboratoryTestResult .
 
+cascade:ReferenceRange a owl:Class ;
+    rdfs:label "reference range"@en ;
+    rdfs:comment "One reference range of a lab result, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#reference-range- and the node's content hash, never its position in the source. FHIR R4's Observation.referenceRange is \"Guidance on how to interpret the value by comparison to a normal or recommended range. Multiple reference ranges are interpreted as an \"OR\". In other words, to represent two distinct target populations, two referenceRange elements would be used.\" and a C-CDA Result Observation holds each as a referenceRange/observationRange (0..*). A range holds its own bounds, text, type and population, so which bound belonged to which range is never lost; a version states one node for each range its source gave, whether or not one is the normal range. Two ranges of one version that say the same in every value are one node (#813, 2026-12-28)."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange> , <https://hl7.org/cda/stds/core/StructureDefinition-ObservationRange.html> .
+
+cascade:referenceRange a owl:ObjectProperty ;
+    rdfs:label "reference range"@en ;
+    rdfs:comment "Of a version of a lab result, one of its reference ranges, as FHIR's Observation.referenceRange or a C-CDA referenceRange/observationRange: a cascade:ReferenceRange node of the version, one for each range the source gave, of every type. Which range a list row shows is not the version's to say: it is the one normal range, read by queries/derivations/row-ranges.rq (rule C6c)."@en ;
+    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:range cascade:ReferenceRange ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange> .
+
+cascade:referenceRangeText a owl:DatatypeProperty ;
+    rdfs:label "reference range text"@en ;
+    rdfs:comment "Of a reference range, its text, as FHIR's Observation.referenceRange.text (\"Text based reference range in an observation which may be used when a quantitative range is not appropriate for an observation. An example would be a reference value of \"Negative\" or a list or table of \"normals\".\") or a C-CDA observationRange's text (0..1 ED): the source's text for the range, or else its bounds written out, low-high and the unit, >=low or <=high. At most one. The typed bounds of the same range are cascade:referenceRangeLow and cascade:referenceRangeHigh."@en ;
+    rdfs:domain cascade:ReferenceRange ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.text> .
+
 cascade:referenceRangeLow a owl:ObjectProperty ;
     rdfs:label "reference range low"@en ;
-    rdfs:comment "The low bound of the reference range cascade:referenceRangeText is written from, the one the source marks normal or its only one, <version>#reference-range-low- and its content hash; with no low bound the range is everything up to its high one."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a reference range, its low bound, as FHIR's Observation.referenceRange.low (a SimpleQuantity: \"The low bound of the reference range endpoint is inclusive of the value (e.g. reference range is >=5 - <=9). If the low bound is omitted, it is assumed to be meaningless (e.g. reference range is <=2.3).\") or the low bound of a C-CDA observationRange's IVL_PQ value: a cascade:Quantity with no comparator that is a node of the range, named by the range's name, -reference-range-low- and its own content hash (cascade:NestedNodeNamingRule); with no low bound the range is everything up to its high one."@en ;
+    rdfs:domain cascade:ReferenceRange ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.low> .
 
 cascade:referenceRangeHigh a owl:ObjectProperty ;
     rdfs:label "reference range high"@en ;
-    rdfs:comment "The high bound of the reference range cascade:referenceRangeText is written from, the one the source marks normal or its only one, <version>#reference-range-high- and its content hash; with no high bound the range is everything from its low one."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a reference range, its high bound, as FHIR's Observation.referenceRange.high (a SimpleQuantity, inclusive of the value, and if omitted \"assumed to be meaningless (e.g. reference range is >= 2.3)\") or the high bound of a C-CDA observationRange's IVL_PQ value: a cascade:Quantity with no comparator that is a node of the range, named by the range's name, -reference-range-high- and its own content hash (cascade:NestedNodeNamingRule); with no high bound the range is everything from its low one."@en ;
+    rdfs:domain cascade:ReferenceRange ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.high> .
+
+cascade:referenceRangeTypeCode a owl:ObjectProperty ;
+    rdfs:label "reference range type code"@en ;
+    rdfs:comment "Of a reference range, a code the source gave for what kind of range it is, as FHIR's Observation.referenceRange.type (\"Codes to indicate the what part of the targeted reference population it applies to. For example, the normal or therapeutic range.\", preferred binding Observation Reference Range Meaning Codes, cascade:ReferenceRangeMeaning) or a C-CDA observationRange's interpretationCode (0..1 CE, required binding Observation Interpretation, cascade:ObservationInterpretation: N for normal, HH for critical high): a code IRI, one for each such coding in a system the vocabulary lists an IRI form for, the source's own code kept and never mapped from one system to the other. A range with no type code and no cascade:referenceRangeTypeText states no type, and FHIR's rule for that is that it is the normal range (\"If this element is not present then the normal range is assumed\"), so nothing is written for it. A range is normal when it states no type, or states cascade:ReferenceRangeMeaning's normal or cascade:ObservationInterpretation's N: a reader asking \"is this the normal range\" reads either, as queries/derivations/row-ranges.rq does. A type stated in words only, a cascade:referenceRangeTypeText and no code, is a type that was stated and is not read as normal, since its words are not a code the reader can compare."@en ;
+    rdfs:domain cascade:ReferenceRange ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.type> , <https://hl7.org/fhir/R4/valueset-referencerange-meaning.html> , <https://hl7.org/cda/stds/core/StructureDefinition-ObservationRange.html> .
+
+cascade:referenceRangeTypeCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "reference range type code in another system"@en ;
+    rdfs:comment "Of a reference range, a code the source gave for its type in a system the vocabulary lists no IRI form for, as a coding of FHIR's Observation.referenceRange.type, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is: the code as its lexical form, and as its datatype the URI cascade:codingSystemUri would hold. One per coding, compared with sameTerm, never =. A code in a system the vocabulary does list one for is a cascade:referenceRangeTypeCode IRI instead. Never read as normal."@en ;
+    rdfs:domain cascade:ReferenceRange ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.type> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:referenceRangeTypeText a owl:DatatypeProperty ;
+    rdfs:label "reference range type text"@en ;
+    rdfs:comment "Of a reference range, the words the source gave for its type, as the text of FHIR's Observation.referenceRange.type (a CodeableConcept, whose text is \"A human language representation of the concept as seen/selected/uttered by the user who entered the data\"), or a C-CDA interpretationCode's original text: written beside the type's codes where there are any, and alone where the source gave words and no code, as {\"text\": \"Normal\"} does. A type in words alone is a type, so the range is not read as normal: the rule reads codes only (cascade:referenceRangeTypeCode), and a list shows such a range with its words. At most one."@en ;
+    rdfs:domain cascade:ReferenceRange ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.type> .
+
+cascade:referenceRangeAppliesToCode a owl:ObjectProperty ;
+    rdfs:label "reference range applies to code"@en ;
+    rdfs:comment "Of a reference range, a code for the population it applies to, as a coding of FHIR's Observation.referenceRange.appliesTo (\"Codes to indicate the target population this reference range applies to. For example, a reference range may be based on the normal population or a particular sex or race. Multiple appliesTo are interpreted as an \"AND\" of the target populations.\", example binding Observation Reference Range Applies To Codes: SNOMED CT male, female or pregnant, or a code of HL7 v3 Race): a code IRI, one for each such coding in a system the vocabulary lists an IRI form for. A range with none applies to the normal population (\"If this element is not present then the normal population is assumed\"). Several are an AND, as FHIR says: the codings of one appliesTo concept are equivalent and all hold of the same population, and each further concept narrows it. C-CDA's observationRange has no such element."@en ;
+    rdfs:domain cascade:ReferenceRange ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.appliesTo> , <https://hl7.org/fhir/R4/valueset-referencerange-appliesto.html> .
+
+cascade:referenceRangeAppliesToCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "reference range applies to code in another system"@en ;
+    rdfs:comment "Of a reference range, a code the source gave for the population it applies to in a system the vocabulary lists no IRI form for, such as HL7 v3 Race, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:referenceRangeAppliesToCode IRI instead."@en ;
+    rdfs:domain cascade:ReferenceRange ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.appliesTo> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:referenceRangeAppliesToText a owl:DatatypeProperty ;
+    rdfs:label "reference range applies to text"@en ;
+    rdfs:comment "Of a reference range, the words the source gave for one population it applies to, as the text of one of FHIR's Observation.referenceRange.appliesTo, written beside that concept's codes where it has any and alone where it has none. One for each appliesTo that has text, so a range for \"female\" and \"pregnant\" holds two. It is a population stated, never read as a code: a reader that needs the population by code reads cascade:referenceRangeAppliesToCode."@en ;
+    rdfs:domain cascade:ReferenceRange ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.appliesTo> .
+
+cascade:referenceRangeAgeLow a owl:ObjectProperty ;
+    rdfs:label "reference range age low"@en ;
+    rdfs:comment "Of a reference range, the low end of the age it applies to, as FHIR's Observation.referenceRange.age.low (\"The age at which this reference range is applicable. This is a neonatal age (e.g. number of weeks at term) if the meaning says so.\", a Range of SimpleQuantity): a cascade:Quantity with no comparator that is a node of the range, named by the range's name, -reference-range-age-low- and its own content hash (cascade:NestedNodeNamingRule). Its unit is the age's, a UCUM unit of time such as a. C-CDA's observationRange has no such element."@en ;
+    rdfs:domain cascade:ReferenceRange ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.age> .
+
+cascade:referenceRangeAgeHigh a owl:ObjectProperty ;
+    rdfs:label "reference range age high"@en ;
+    rdfs:comment "Of a reference range, the high end of the age it applies to, as FHIR's Observation.referenceRange.age.high: a cascade:Quantity with no comparator that is a node of the range, named by the range's name, -reference-range-age-high- and its own content hash (cascade:NestedNodeNamingRule)."@en ;
+    rdfs:domain cascade:ReferenceRange ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.age> .
 
 cascade:resultInterpretationCode a owl:ObjectProperty ;
     rdfs:label "result interpretation code"@en ;
@@ -2467,6 +2543,13 @@ cascade:NullFlavor a cascade:CodeSystem ;
     void:uriSpace "https://ns.cascadeprotocol.org/codes/nullflavor/" ;
     cascade:codingSystemUri "http://terminology.hl7.org/CodeSystem/v3-NullFlavor"^^xsd:anyURI ;
     dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> .
+
+cascade:ReferenceRangeMeaning a cascade:CodeSystem ;
+    rdfs:label "FHIR reference range meaning"@en ;
+    rdfs:comment "The code as FHIR writes it in Observation.referenceRange.type, lower case: normal, recommended, pre-puberty. Cascade's own space, as cascade:DataAbsentReason's is: HL7 Terminology, which publishes the system, registers no IRI stem for it. Its codes are those of HL7 Terminology's referencerange-meaning, \"Observation Reference Range Meaning Codes\", which FHIR R4's referencerange-meaning value set includes whole: normal, recommended, treatment, therapeutic, pre, post, pre-puberty, follicular, midcycle, luteal and postmenopausal; its headings type and endocrine are marked abstract (\"the code is not for use as a real concept\") and are no code a coding may carry. It has no critical range: a critical range is typed by another system, as C-CDA's HH is."@en ;
+    void:uriSpace "https://ns.cascadeprotocol.org/codes/referencerange-meaning/" ;
+    cascade:codingSystemUri "http://terminology.hl7.org/CodeSystem/referencerange-meaning"^^xsd:anyURI ;
+    dct:source <https://terminology.hl7.org/CodeSystem-referencerange-meaning.html> .
 
 cascade:ObservationInterpretation a cascade:CodeSystem , skos:ConceptScheme ;
     rdfs:label "HL7 v3 ObservationInterpretation"@en ;

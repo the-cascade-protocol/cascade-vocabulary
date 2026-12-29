@@ -1,0 +1,9 @@
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+SELECT ?entry ?low ?high ?count WHERE {
+  ?entry cascade:leadMember ?lead .
+  OPTIONAL { ?entry cascade:rowRange ?range .
+             OPTIONAL { ?range cascade:referenceRangeLow/cascade:writtenValue ?low }
+             OPTIONAL { ?range cascade:referenceRangeHigh/cascade:writtenValue ?high } }
+  OPTIONAL { ?entry cascade:rangeCount ?count }
+}

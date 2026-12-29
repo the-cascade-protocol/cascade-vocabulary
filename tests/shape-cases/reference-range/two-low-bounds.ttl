@@ -1,0 +1,18 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:d0113761-50c3-49b9-a00e-481638a31370> a cascade:LaboratoryTestResult .
+
+:version prov:specializationOf <urn:uuid:d0113761-50c3-49b9-a00e-481638a31370> ;
+    cascade:patient :patient ;
+    cascade:testName "Potassium" ;
+    cascade:testCode <http://loinc.org/rdf/2823-3> ;
+    cascade:resultValueKind cascade:QuantityResultValue ;
+    cascade:resultQuantity :value ;
+    cascade:referenceRange :range .
+:value cascade:decimalValue "5.9"^^xsd:decimal ; cascade:writtenValue "5.9" ; cascade:ucumUnit "mmol/L" .
+:range cascade:referenceRangeLow :low , :other .
+:low cascade:decimalValue "3.5"^^xsd:decimal ; cascade:writtenValue "3.5" ; cascade:ucumUnit "mmol/L" .
+:other cascade:decimalValue "3.6"^^xsd:decimal ; cascade:writtenValue "3.6" ; cascade:ucumUnit "mmol/L" .

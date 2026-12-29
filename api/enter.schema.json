@@ -45,13 +45,67 @@
           "x-cascade-property": "@type"
         },
         "fields": {
-          "description": "The version's content: each key the local name of a property the vocabulary defines in its namespace, or, of a related person only, `name`, which is foaf:name (no other FOAF key, and no other kind's name, is taken), each value typed by the property's range; for a property that holds any literal, as a related person's relationshipToSubject, { system, code } is the code typed by the system's URI. The schema leaves the keys and the values to the terms: a key it does not define, or a value its range cannot hold, as a nested value, is a rule the pod refuses.",
+          "description": "The version's content: each key the local name of a property the vocabulary defines in its namespace, or, of a related person only, `name`, which is foaf:name (no other FOAF key, and no other kind's name, is taken), each value typed by the property's range; for a property that holds any literal, as a related person's relationshipToSubject, { system, code } is the code typed by the system's URI. A property whose range is a node class, one of the keys of `properties` here (a medication's structuredDosage, an allergy's reaction, a lab result's referenceRange and its quantities, a vaccination's vaccineDoseQuantity), takes a nested value: an object, or a list of them, whose keys are the local names of the properties of that node's class, typed as these are, and which may hold nodes of its own (a dosage's doseQuantity, a range's low). The node is named from its content by cascade:NestedNodeNamingRule (N3), so two identical ones are one; of two dosages that merge, the answer says so (`dosagesMerged`), and a reaction, a range or a quantity that merges is not said. No other property takes an object but a code. The schema leaves the keys and the values to the terms: a key it does not define, or a value its range cannot hold, is a rule the pod refuses.",
           "type": "object",
-          "x-cascade-properties": ["cascade:", "foaf:name"]
+          "x-cascade-properties": ["cascade:", "foaf:name"],
+          "properties": {
+            "structuredDosage": { "$ref": "#/$defs/nodes" },
+            "reaction": { "$ref": "#/$defs/nodes" },
+            "referenceRange": { "$ref": "#/$defs/nodes" },
+            "vaccineDoseQuantity": { "$ref": "#/$defs/nodes" },
+            "resultQuantity": { "$ref": "#/$defs/nodes" },
+            "resultRatioNumerator": { "$ref": "#/$defs/nodes" },
+            "resultRatioDenominator": { "$ref": "#/$defs/nodes" },
+            "resultValueRangeLow": { "$ref": "#/$defs/nodes" },
+            "resultValueRangeHigh": { "$ref": "#/$defs/nodes" },
+            "dispenseQuantity": { "$ref": "#/$defs/nodes" },
+            "dispenseDaysSupply": { "$ref": "#/$defs/nodes" },
+            "expectedSupplyDuration": { "$ref": "#/$defs/nodes" }
+          },
+          "additionalProperties": { "$ref": "#/$defs/value" }
         }
       },
       "required": ["kind", "fields"],
       "additionalProperties": false
+    },
+    "scalar": {
+      "description": "A string, a number or a boolean, typed by the property's range, or a code: { system, code }.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        {
+          "type": "object",
+          "properties": { "system": { "type": "string" }, "code": { "type": "string" } },
+          "required": ["system", "code"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "value": {
+      "description": "The value of a property whose range is no node class: a scalar, or a list of them for several values.",
+      "anyOf": [
+        { "$ref": "#/$defs/scalar" },
+        { "type": "array", "items": { "$ref": "#/$defs/scalar" } }
+      ]
+    },
+    "node": {
+      "description": "A nested value: the content of one node, each key the local name of a property of its class, each value a scalar, a list of them, or a node of its own, or a list of those.",
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          { "$ref": "#/$defs/scalar" },
+          { "$ref": "#/$defs/node" },
+          { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/scalar" }, { "$ref": "#/$defs/node" }] } }
+        ]
+      }
+    },
+    "nodes": {
+      "description": "The value of a property whose range is a node class: one nested value, or a list of them.",
+      "anyOf": [
+        { "$ref": "#/$defs/node" },
+        { "type": "array", "items": { "$ref": "#/$defs/node" } }
+      ]
     },
     "answer": {
       "oneOf": [
@@ -73,7 +127,21 @@
                 "properties": {
                   "ref": { "$ref": "common.schema.json#/$defs/recordReference" },
                   "version": { "$ref": "common.schema.json#/$defs/versionReference" },
-                  "entry": { "$ref": "common.schema.json#/$defs/entryReference" }
+                  "entry": { "$ref": "common.schema.json#/$defs/entryReference" },
+                  "dosagesMerged": {
+                    "description": "Each dosage node that more than one of the record's structuredDosage values named, because they said the same in every value: never silently on a dose (2026-12-28). `count` is how many values it was. Left out when no dosages merged. Identical reactions, ranges and quantities merge as ruled, without this.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "node": { "$ref": "common.schema.json#/$defs/fullName" },
+                        "count": { "type": "integer", "minimum": 2 }
+                      },
+                      "required": ["node", "count"],
+                      "additionalProperties": false
+                    }
+                  }
                 },
                 "required": ["ref", "version", "entry"],
                 "additionalProperties": false

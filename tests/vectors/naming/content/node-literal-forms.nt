@@ -1,0 +1,5 @@
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:3f6c2a1e-8b47-4d09-a5c3-71e9d0b4f2a8> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#reaction> _:reaction .
+_:reaction <https://ns.cascadeprotocol.org/cascade#reactionManifestationText> "Hives\u0001 and wheeze\t\u007F" .
+_:reaction <https://ns.cascadeprotocol.org/cascade#reactionManifestationText> "Cacahuète 🥜" .
+_:reaction <http://www.w3.org/2000/01/rdf-schema#label> "x"@EN-us .

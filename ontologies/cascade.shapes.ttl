@@ -504,7 +504,7 @@ cascade:NoneKnownShape a sh:NodeShape ;
 cascade:VaccinationShape a sh:NodeShape ;
     sh:targetClass cascade:Vaccination ;
     sh:targetSubjectsOf cascade:vaccineName , cascade:vaccineCode , cascade:vaccinationOccurrenceTime , cascade:vaccineLotNumber ,
-        cascade:vaccineDoseQuantityText , cascade:vaccinationRouteText , cascade:vaccinationBodySiteText ;
+        cascade:vaccinationRouteText , cascade:vaccinationBodySiteText ;
 
     sh:property [
         sh:path cascade:vaccineName ;
@@ -547,10 +547,12 @@ cascade:VaccinationShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] ;
 
+    # The amount given, a node of a version, whichever of its values a version states: a version that states only it is
+    # checked through its record, as a medication's every version is.
     sh:property [
-        sh:path cascade:vaccineDoseQuantityText ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:VaccinationVersionDoseShape ;
+        sh:message "Every version of a vaccination, whichever of its values it states, states its dose quantity as cascade:VaccinationVersionDoseShape says"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -572,6 +574,16 @@ cascade:VaccinationShape a sh:NodeShape ;
         sh:path cascade:sourceRecordId ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:VaccinationVersionDoseShape a sh:NodeShape ;
+    sh:property [
+        sh:path cascade:vaccineDoseQuantity ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A vaccination states at most one dose quantity, a quantity node of its version with no comparator (FHIR's Immunization.doseQuantity is a SimpleQuantity, sqty-1), never a string such as 0.5 mL."@en ;
         sh:severity sh:Violation
     ] .
 
@@ -653,12 +665,13 @@ cascade:ResultOfATestShape a sh:NodeShape ;
 
 cascade:LaboratoryTestResultShape a sh:NodeShape ;
     sh:targetClass cascade:LaboratoryTestResult ;
-    sh:targetSubjectsOf cascade:referenceRangeText ;
+    sh:targetSubjectsOf cascade:referenceRange ;
 
     sh:property [
-        sh:path cascade:referenceRangeText ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1
+        sh:path cascade:referenceRange ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A lab result's reference range is a node of its version, <version>#reference-range- and its content hash, one for each range the source gave"@en ;
+        sh:severity sh:Violation
     ] ;
 
     sh:property [
@@ -683,6 +696,131 @@ cascade:LaboratoryTestResultShape a sh:NodeShape ;
                 sh:message "A lab result's version is attributed to at most one organization, the one its performer names, by the IRI of its cascade:Organization record"@en
             ]
         ]
+    ] .
+
+cascade:ReferenceRangeShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:referenceRange ;
+
+    sh:property [
+        sh:path cascade:referenceRangeText ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:message "A reference range states at most one text, a plain string, as FHIR's referenceRange.text is 0..1 and a C-CDA observationRange has one text"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeLow ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A reference range has at most one low bound, a quantity node of its range with no comparator: its bounds are inside it (FHIR SimpleQuantity, sqty-1)."@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeHigh ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A reference range has at most one high bound, a quantity node of its range with no comparator: its bounds are inside it (FHIR SimpleQuantity, sqty-1)."@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeTypeCode ;
+        sh:nodeKind sh:IRI ;
+        sh:or ( cascade:CodeInAListedSystemShape cascade:ReferenceRangeMeaningCodeShape ) ;
+        sh:message "A range's type code is a code IRI of a system the vocabulary lists, such as a code of FHIR's referencerange-meaning or of HL7 v3 ObservationInterpretation, one for each coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeTypeCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A range's type code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A range's type code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A range's type code in a system the vocabulary lists a code IRI form for is a cascade:referenceRangeTypeCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeTypeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A reference range states at most one type text, a non-empty xsd:string, as a CodeableConcept has one text"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeAppliesToCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A range's applies-to code is a code IRI of a system the vocabulary lists, one for each coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeAppliesToCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A range's applies-to code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeAppliesToCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A range's applies-to code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeAppliesToCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A range's applies-to code in a system the vocabulary lists a code IRI form for is a cascade:referenceRangeAppliesToCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeAppliesToText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A range's applies-to text is a non-empty xsd:string, one for each population the source put in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeAgeLow ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A reference range has at most one low age, a quantity node of its range with no comparator (FHIR's age is a Range of SimpleQuantity)."@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:referenceRangeAgeHigh ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A reference range has at most one high age, a quantity node of its range with no comparator (FHIR's age is a Range of SimpleQuantity)."@en ;
+        sh:severity sh:Violation
     ] .
 
 cascade:ObservationShape a sh:NodeShape ;
@@ -2060,7 +2198,7 @@ cascade:SourcePlaceNotCarriedShape a sh:NodeShape ;
 cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:resultValueKind , cascade:resultQuantity , cascade:resultRatioNumerator ,
         cascade:resultRatioDenominator , cascade:resultValueRangeLow , cascade:resultValueRangeHigh , cascade:resultValueCode ,
-        cascade:resultValueText , cascade:referenceRangeLow , cascade:referenceRangeHigh , cascade:resultInterpretationCode ;
+        cascade:resultValueText , cascade:resultInterpretationCode ;
     sh:property [
         sh:path cascade:resultValueKind ;
         sh:maxCount 1 ;
@@ -2103,20 +2241,6 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
         sh:path cascade:resultValueCode ;
         sh:node cascade:CodeShape ;
         sh:message "A coded result's answer is a code IRI of one of the code systems' forms."@en ;
-        sh:severity sh:Violation
-    ] , [
-        sh:path cascade:referenceRangeLow ;
-        sh:nodeKind sh:IRI ;
-        sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape ;
-        sh:message "A reference range has at most one low bound, a quantity node of its version with no comparator: its bounds are inside it (FHIR SimpleQuantity, sqty-1)."@en ;
-        sh:severity sh:Violation
-    ] , [
-        sh:path cascade:referenceRangeHigh ;
-        sh:nodeKind sh:IRI ;
-        sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape ;
-        sh:message "A reference range has at most one high bound, a quantity node of its version with no comparator: its bounds are inside it (FHIR SimpleQuantity, sqty-1)."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:resultInterpretationCode ;
@@ -2324,6 +2448,14 @@ cascade:DataAbsentReasonCodeShape a sh:NodeShape ;
             <https://ns.cascadeprotocol.org/codes/data-absent-reason/not-a-number> <https://ns.cascadeprotocol.org/codes/data-absent-reason/negative-infinity>
             <https://ns.cascadeprotocol.org/codes/data-absent-reason/positive-infinity> <https://ns.cascadeprotocol.org/codes/data-absent-reason/not-performed>
             <https://ns.cascadeprotocol.org/codes/data-absent-reason/not-permitted> ) .
+
+cascade:ReferenceRangeMeaningCodeShape a sh:NodeShape ;
+    sh:in ( <https://ns.cascadeprotocol.org/codes/referencerange-meaning/normal> <https://ns.cascadeprotocol.org/codes/referencerange-meaning/recommended>
+            <https://ns.cascadeprotocol.org/codes/referencerange-meaning/treatment> <https://ns.cascadeprotocol.org/codes/referencerange-meaning/therapeutic>
+            <https://ns.cascadeprotocol.org/codes/referencerange-meaning/pre> <https://ns.cascadeprotocol.org/codes/referencerange-meaning/post>
+            <https://ns.cascadeprotocol.org/codes/referencerange-meaning/pre-puberty> <https://ns.cascadeprotocol.org/codes/referencerange-meaning/follicular>
+            <https://ns.cascadeprotocol.org/codes/referencerange-meaning/midcycle> <https://ns.cascadeprotocol.org/codes/referencerange-meaning/luteal>
+            <https://ns.cascadeprotocol.org/codes/referencerange-meaning/postmenopausal> ) .
 
 cascade:NullFlavorCodeShape a sh:NodeShape ;
     sh:in ( <https://ns.cascadeprotocol.org/codes/nullflavor/NI> <https://ns.cascadeprotocol.org/codes/nullflavor/NP> <https://ns.cascadeprotocol.org/codes/nullflavor/NAV>
@@ -2802,12 +2934,13 @@ cascade:LiteralTypedByAListedSystemUriShape a sh:NodeShape ;
         [ sh:datatype <http://www.ncbi.nlm.nih.gov/clinvar> ]
         [ sh:datatype <http://terminology.hl7.org/CodeSystem/data-absent-reason> ]
         [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-NullFlavor> ]
-        [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation> ] ) .
+        [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation> ]
+        [ sh:datatype <http://terminology.hl7.org/CodeSystem/referencerange-meaning> ] ) .
 
 cascade:CodeInAListedSystemShape a sh:NodeShape ;
     sh:nodeKind sh:IRI ;
-    sh:pattern "^(https://ns\\.cascadeprotocol\\.org/codes/cvx/|https://ns\\.cascadeprotocol\\.org/codes/rxnorm/|https://ns\\.cascadeprotocol\\.org/codes/ndc11/|https://ns\\.cascadeprotocol\\.org/codes/icd10cm/|http://snomed\\.info/id/|http://loinc\\.org/rdf/|https://ns\\.cascadeprotocol\\.org/codes/medrt/|http://id\\.nlm\\.nih\\.gov/mesh/|https://identifiers\\.org/unii:|https://ns\\.cascadeprotocol\\.org/codes/cpt/|https://ns\\.cascadeprotocol\\.org/codes/icd9cm/|https://ns\\.cascadeprotocol\\.org/codes/hgvs/|https://identifiers\\.org/clinvar:|https://ns\\.cascadeprotocol\\.org/codes/data-absent-reason/|https://ns\\.cascadeprotocol\\.org/codes/nullflavor/|https://ns\\.cascadeprotocol\\.org/codes/observationinterpretation/).+$" ;
-    sh:not [ sh:pattern "^https://ns\\.cascadeprotocol\\.org/codes/(data-absent-reason|nullflavor)/" ] ;
+    sh:pattern "^(https://ns\\.cascadeprotocol\\.org/codes/cvx/|https://ns\\.cascadeprotocol\\.org/codes/rxnorm/|https://ns\\.cascadeprotocol\\.org/codes/ndc11/|https://ns\\.cascadeprotocol\\.org/codes/icd10cm/|http://snomed\\.info/id/|http://loinc\\.org/rdf/|https://ns\\.cascadeprotocol\\.org/codes/medrt/|http://id\\.nlm\\.nih\\.gov/mesh/|https://identifiers\\.org/unii:|https://ns\\.cascadeprotocol\\.org/codes/cpt/|https://ns\\.cascadeprotocol\\.org/codes/icd9cm/|https://ns\\.cascadeprotocol\\.org/codes/hgvs/|https://identifiers\\.org/clinvar:|https://ns\\.cascadeprotocol\\.org/codes/data-absent-reason/|https://ns\\.cascadeprotocol\\.org/codes/nullflavor/|https://ns\\.cascadeprotocol\\.org/codes/observationinterpretation/|https://ns\\.cascadeprotocol\\.org/codes/referencerange-meaning/).+$" ;
+    sh:not [ sh:pattern "^https://ns\\.cascadeprotocol\\.org/codes/(data-absent-reason|nullflavor|referencerange-meaning)/" ] ;
     sh:and (
         [ sh:or ( [ sh:not [ sh:pattern "^http://snomed\\.info/id/" ] ] cascade:SnomedCtCodeShape ) ]
         [ sh:or ( [ sh:not [ sh:pattern "^https://ns\\.cascadeprotocol\\.org/codes/icd10cm/" ] ] cascade:IcdTenCmCodeWithOrWithoutItsPointShape ) ]
