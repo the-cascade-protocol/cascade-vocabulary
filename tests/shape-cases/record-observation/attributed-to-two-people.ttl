@@ -8,5 +8,5 @@
     cascade:patient :patient ;
     cascade:testName "Limp" ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "limped after practice" ;
-    cascade:workflowStatus "noticed" ;
+    cascade:workflowStatus "preliminary" ;
     prov:wasAttributedTo :parent , :coach .

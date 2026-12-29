@@ -57,6 +57,10 @@
   :electrolytesRequired a owl:Axiom ; owl:annotatedSource loinc:51990-0 ; owl:annotatedProperty obo:RO_0002351 ;
       owl:annotatedTarget loinc:24326-1 ; cascade:panelSequence 2 ; cascade:observationRequiredInPanel "R" ;
       sssom:mapping_justification semapv:ManualMappingCuration .
+
+  :cholesterol a owl:Axiom ; owl:annotatedSource loinc:24331-1 ; owl:annotatedProperty obo:RO_0002351 ;
+      owl:annotatedTarget loinc:2093-3 ; cascade:panelSequence 1 ; cascade:observationRequiredInPanel "R" ;
+      sssom:mapping_justification semapv:ManualMappingCuration .
 }
 
 :names-1 {

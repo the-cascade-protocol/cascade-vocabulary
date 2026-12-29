@@ -399,12 +399,12 @@ class TestHl7Hierarchies:
                 [["critical-abnormal"], ["critical-low"], ["critical-high"], ["high"], ["abnormal"]],
                 ["abnormal"], ["critical-abnormal", "low"], ["critical-abnormal", "high"])
 
-        def test_groups_a_conditions_statuses_as_current_past_refuted_and_unstated(self):
-            """groups a condition's statuses as current, past, refuted and unstated
+        def test_groups_a_conditions_statuses_as_current_past_says_no_and_unstated(self):
+            """groups a condition's statuses as current, past, says-no and unstated
 
             `cascade:ConditionStatusGroups` holds four groups: current matches the clinical status active, past
-            inactive, each by `skos:exactMatch`, refuted the verification statuses refuted and entered-in-error, by
-            `skos:narrowMatch`, and unstated matches no status and is the one group whose `cascade:takesTheRest` is
+            inactive, each by `skos:exactMatch`, says-no the verification statuses refuted and entered-in-error and the
+            statement stated-absent, by `skos:narrowMatch`, and unstated matches no status and is the one group whose `cascade:takesTheRest` is
             true, so it takes an entry that states no status or one whose status no other group takes (unknown).
             """
             graph = ontology()
@@ -415,26 +415,54 @@ class TestHl7Hierarchies:
                 for predicate in (SKOS.exactMatch, SKOS.narrowMatch, CASCADE.takesTheRest) if (c, predicate, None) in graph}
                 for c in graph.subjects(SKOS.inScheme, CASCADE.ConditionStatusGroups)}
             assert groups == {"current": {"exactMatch": ["active"]}, "past": {"exactMatch": ["inactive"]},
-                              "refuted": {"narrowMatch": ["entered-in-error", "refuted"]},
+                              "says-no": {"narrowMatch": ["entered-in-error", "refuted", "stated-absent"]},
                               "unstated": {"takesTheRest": [True]}}
 
-        def test_lists_as_negative_refuted_entered_in_error_not_done_not_taken_do_not_perform_none_known_and_planned(self):
-            """lists as negative refuted, entered in error, not done, not taken, do not perform, none known and planned
+        def test_holds_each_status_that_can_say_no_to_its_codes_as_a_violation(self):
+            """holds each status that can say no to its codes, as a violation
+
+            A status outside the codes of a property that can make a version say "no" would leave the version read as a
+            positive one, so every `sh:in` list of a verification status, a workflow status or a note's content status
+            that holds a negative value is a violation, never a warning: the list itself and, where it is reached by
+            `sh:node`, the property shape that reaches it.
+            """
+            graph = shapes()
+            paths = [CASCADE.verificationStatus, CASCADE.workflowStatus, CASCADE.noteOrDocumentContentStatus]
+            says_no = {Literal(v) for v in ("refuted", "entered-in-error", "not-done", "not-taken", "cancelled", "declined")}
+            lists = {shape for path in paths for shape in graph.subjects(SH.path, path)
+                     if (head := graph.value(shape, SH["in"])) is not None and says_no & set(Collection(graph, head))}
+            reached_by = {outer for shape in lists for node in graph.subjects(SH.property, shape)
+                          for outer in graph.subjects(SH.node, node)}
+            assert lists
+            assert {str(graph.value(s, SH.message) or graph.value(s, SH.path)) for s in lists | reached_by
+                    if graph.value(s, SH.severity, default=SH.Violation) != SH.Violation} == set()
+
+        def test_lists_each_statement_that_says_no_with_the_kinds_it_is_of(self):
+            """lists each statement that says no, with the kinds it is of
 
             `cascade:NegativeStatements` holds one concept for each statement that makes a version say "no": its
             `cascade:negativeProperty` and, but for none known, which any value states, its `cascade:negativeValue`. A
             verification status refuted or entered-in-error; a workflow status entered-in-error, not-done or
-            not-taken; `cascade:doNotPerform` true; `cascade:planned` true; and any `cascade:noneKnownCode`. A value
-            is the RDF literal itself, so `"1"^^xsd:boolean` is not `true`. Each property it names is one a shape
-            holds a version to.
+            not-taken; `cascade:doNotPerform` true; `cascade:planned` true; `cascade:statedAbsent` true; and any
+            `cascade:noneKnownCode`: each of every kind, naming no `cascade:appliesToClass`. A workflow status cancelled
+            is one of the kinds whose status codes define it as not done, declined of a medication dispense and a
+            content status entered-in-error of a note. A value is the RDF literal itself, so `"1"^^xsd:boolean` is not
+            `true`. Each property it names is one a shape holds a version to.
             """
             graph = ontology()
             listed = {(str(graph.value(c, CASCADE.negativeProperty)).rsplit("#", 1)[1],
-                       graph.value(c, CASCADE.negativeValue))
+                       graph.value(c, CASCADE.negativeValue)):
+                      sorted(str(k).rsplit("#", 1)[1] for k in graph.objects(c, CASCADE.appliesToClass))
                       for c in graph.subjects(SKOS.inScheme, CASCADE.NegativeStatements)}
             held = set(shapes().objects(None, SH.path))
+            every = [("verificationStatus", Literal("refuted")), ("verificationStatus", Literal("entered-in-error")),
+                     ("workflowStatus", Literal("entered-in-error")), ("workflowStatus", Literal("not-done")),
+                     ("workflowStatus", Literal("not-taken")), ("doNotPerform", Literal(True)),
+                     ("planned", Literal(True)), ("statedAbsent", Literal(True)), ("noneKnownCode", None)]
             assert (listed, {p for p, _ in listed if CASCADE[p] not in held}) == (
-                {("verificationStatus", Literal("refuted")), ("verificationStatus", Literal("entered-in-error")),
-                 ("workflowStatus", Literal("entered-in-error")), ("workflowStatus", Literal("not-done")),
-                 ("workflowStatus", Literal("not-taken")), ("doNotPerform", Literal(True)),
-                 ("planned", Literal(True)), ("noneKnownCode", None)}, set())
+                {**{statement: [] for statement in every},
+                 ("workflowStatus", Literal("cancelled")): [
+                     "DiagnosticReport", "GeneticVariantFinding", "LaboratoryTestResult", "MedicationDispense",
+                     "Observation", "PrescribedOrReportedMedication", "VariantInterpretation"],
+                 ("workflowStatus", Literal("declined")): ["MedicationDispense"],
+                 ("noteOrDocumentContentStatus", Literal("entered-in-error")): ["ClinicalNoteOrDocument"]}, set())

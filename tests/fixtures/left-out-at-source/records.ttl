@@ -55,3 +55,9 @@
     cascade:verificationStatus "refuted" .
 :refutedConditionRevision a cascade:Revision ; cascade:revisionOf :refutedCondition ; cascade:version :refutedConditionVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:observationInError a cascade:Observation .
+:observationInErrorVersion prov:specializationOf :observationInError ; cascade:patient :subject ; cascade:testName "Heart rate" ;
+    cascade:workflowStatus "entered-in-error" .
+:observationInErrorRevision a cascade:Revision ; cascade:revisionOf :observationInError ; cascade:version :observationInErrorVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

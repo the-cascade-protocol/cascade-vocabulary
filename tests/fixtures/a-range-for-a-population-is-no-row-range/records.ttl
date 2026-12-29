@@ -29,3 +29,20 @@
 :chlorideVersion cascade:referenceRange <urn:x:chlorideVersion#reference-range-chlorideRange0000> .
 <urn:x:chlorideVersion#reference-range-chlorideRange0000> cascade:referenceRangeAgeLow <urn:x:chlorideVersion#reference-range-chlorideRange0000-reference-range-age-low-AgeLow00000000000> .
 <urn:x:chlorideVersion#reference-range-chlorideRange0000-reference-range-age-low-AgeLow00000000000> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:ucumUnit "a" .
+:magnesium a cascade:LaboratoryTestResult .
+:magnesiumVersion prov:specializationOf :magnesium ; cascade:patient :subject ; cascade:testName "Magnesium" ;
+    cascade:testCode <http://loinc.org/rdf/19123-9> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "3" ; cascade:resultUnitText "mmol/L" .
+:magnesiumRevision a cascade:Revision ; cascade:revisionOf :magnesium ; cascade:version :magnesiumVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:magnesiumVersion cascade:referenceRange <urn:x:magnesiumVersion#reference-range-magnesiumRange000> .
+<urn:x:magnesiumVersion#reference-range-magnesiumRange000> cascade:referenceRangeAppliesToCodeInOtherSystem "2106-3"^^<urn:oid:2.16.840.1.113883.6.238> .
+:bicarbonate a cascade:LaboratoryTestResult .
+:bicarbonateVersion prov:specializationOf :bicarbonate ; cascade:patient :subject ; cascade:testName "Bicarbonate" ;
+    cascade:testCode <http://loinc.org/rdf/1963-8> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "3" ; cascade:resultUnitText "mmol/L" .
+:bicarbonateRevision a cascade:Revision ; cascade:revisionOf :bicarbonate ; cascade:version :bicarbonateVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:bicarbonateVersion cascade:referenceRange <urn:x:bicarbonateVersion#reference-range-bicarbonateRange0> .
+<urn:x:bicarbonateVersion#reference-range-bicarbonateRange0> cascade:referenceRangeAgeHigh <urn:x:bicarbonateVersion#reference-range-bicarbonateRange0-reference-range-age-high-AgeHigh0000000000> .
+<urn:x:bicarbonateVersion#reference-range-bicarbonateRange0-reference-range-age-high-AgeHigh0000000000> cascade:decimalValue "18"^^xsd:decimal ; cascade:writtenValue "18" ; cascade:ucumUnit "a" .

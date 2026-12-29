@@ -1501,12 +1501,16 @@ Feature: The matcher's procedure
         | same product code and prior prescription | medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025" | Drug products table version 1, version 1 of medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", version 1 of medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025" |
 
   Rule: M26. A negative record is never the same as one that is not
-    cascade-vocabulary#820, the ruling of 2026-12-28: a record that says no is kept with its status, never dropped, and
-    a negative never joins a positive. A version is negative when it states one of the statements
+    cascade-vocabulary#820. A record that says no is a claim its source made, so it is kept with its status and never
+    dropped, and it says the opposite of one that does not, so a negative never joins a positive and the disagreement
+    stays visible (PRINCIPLES.md 4: "Where two sources disagree, both stay"). A version is negative when it states one of the statements
     cascade:NegativeStatements lists: its cascade:negativeProperty with its cascade:negativeValue, or with any value where
-    the statement gives none. They are a verification status refuted or entered-in-error, a workflow status
-    entered-in-error, not-done or not-taken, cascade:doNotPerform true, cascade:planned true, and any cascade:noneKnownCode. A record is
-    negative when its current version is. A row (record, other) of a comparison (M4) is a match only when both are
+    the statement gives none, and, where the statement names kinds by cascade:appliesToClass, a version of one of those
+    kinds. They are a verification status refuted or entered-in-error, a workflow status entered-in-error, not-done or
+    not-taken, cascade:doNotPerform true, cascade:planned true, cascade:statedAbsent true and any
+    cascade:noneKnownCode, of any kind; a workflow status cancelled of a report, a lab result, an observation, a variant,
+    a variant interpretation, a medication or a medication dispense; a workflow status declined of a medication dispense;
+    and a note's content status entered-in-error. A record is negative when its current version is. A row (record, other) of a comparison (M4) is a match only when both are
     negative or neither is, so the matcher writes no judgment that holds a negative and a record that is not, whatever
     rule would join them, and two negatives a rule joins, as two allergies of one code that their sources each refute,
     are the same. A planned vaccination or procedure is negative: it never joins a record of the act itself, and a

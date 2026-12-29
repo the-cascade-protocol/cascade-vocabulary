@@ -120,8 +120,8 @@ Feature: Currency
     with no word beside it, is never dropped and never read as mild: the entry has cascade:topSeverityNotRanked, and shows
     "mild, and one severity not ranked", or no severity and "one severity not ranked" where nothing else was stated.
 
-    A negative member states none that counts (M26 and cascade-vocabulary#820): a member its source refutes, or one that
-    says none is known, never raises the entry's severity, however severe a reaction it holds. The review lists an entry
+    A negative member states none that counts (M26 and cascade-vocabulary#820): a member its source refutes or states as
+    absent, or one that says none is known, never raises the entry's severity, however severe a reaction it holds. The review lists an entry
     whose members state severities of more than one rank (severity-disagrees), naming each member that stated a less severe
     one, so the person sees which source said less, as criticality-disagrees does.
 
@@ -174,7 +174,9 @@ Feature: Currency
     cascade:reportName, cascade:reportCode or cascade:reportCodeInOtherSystem and none of those): a report
     that names a systolic and a diastolic pairs nothing. Otherwise each is shown alone: a systolic and a diastolic in no
     common panel or observation are never paired, at one time or not, two systolics at one time in one panel pair with
-    no diastolic of that time, and a member two panels name is paired in neither.
+    no diastolic of that time, and a member two panels name is paired in neither. A negative version gives no reading
+    (matcher.feature, M26): one stated as absent keeps the value that was not observed, so it, its components or its
+    panel pair nothing, and it stands against no other pairing.
 
     No example here shows this rule: it reads cascade:pairedDiastolic, which the vocabulary's derivations give and a kit's replay
     does not derive (P14 shows the panel and its two observations, KHC-VS-0327, 148 over 92, not their pairing). The fixtures
@@ -232,18 +234,23 @@ Feature: Currency
     pod both ways after each step, and opening a pod again: a build read back answers as a build whole does, and a
     change to anything it read builds it again.
 
-  Rule: C9. A condition or an allergy its source refutes is an entry that reads refuted
-    cascade-vocabulary#333; a person's ruling on #287, 2026-11-02; for an allergy, the ruling on #820, 2026-12-28: a
-    record that says no is kept with its status, never dropped. A condition or an allergy whose current version has the
-    verification status refuted is not left out (queries/derivations/excluded-at-source.rq): it is joined to the records
+  Rule: C9. A condition or an allergy its source says no to is an entry that reads refuted or stated-absent
+    cascade-vocabulary#333. A record that says no is a claim its source made, so it is kept with its status and never
+    dropped (PRINCIPLES.md 4: "Where two sources disagree, both stay"). FHIR R4 sends one with the verification status
+    refuted, and C-CDA R2.1 as a negated observation: "The negationInd is used to indicate the absence of the condition
+    in observation/value." A condition or an allergy whose current version has the
+    verification status refuted, or states cascade:statedAbsent true (its source says it is not there, which is not
+    that it was disproven), is not left out (queries/derivations/excluded-at-source.rq): it is joined to the records
     it is judged the same as, by the matcher only to other negatives (matcher.feature, M26), and makes an entry. One
     entered in error is still left out. The entry takes its
     clinical status, verification status and abatement date from the member it takes its status from, as every status is
-    taken (queries/derivations/status-sources.rq), and a verification status refuted states a status by
-    itself, so a record that states no clinical status can be that member. The entry's status reads "refuted" when that
-    member's verification status is refuted, whatever its clinical status: never resolved, never active
-    (queries/reads/entries.rq). Each member keeps its own verification and clinical status on its current version, so
-    the status of a member the entry did not take is still there to show.
+    taken (queries/derivations/status-sources.rq), and a verification status refuted, or cascade:statedAbsent true,
+    states a status by itself, so a record that states no clinical status can be that member. The entry's status reads
+    "refuted" when that member's verification status is refuted and "stated-absent" when it states
+    cascade:statedAbsent true, whatever its clinical status: never resolved, never active (queries/reads/entries.rq).
+    The two are one group of a condition's statuses, says-no (cascade:ConditionStatusGroups). Each member keeps its own
+    verification and clinical status on its current version, so the status of a member the entry did not take is still
+    there to show.
 
     No example here shows this rule: no scripted input holds a refuted condition. The fixtures
     tests/fixtures/conditions-ruled-out-at-source and left-out-at-source show it, and M26's example a refuted allergy's

@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:7a1c2e90-4b6d-8f21-a3c5-1e9d7b2f4a19> a cascade:GeneticVariantFinding .
+
+:version prov:specializationOf <urn:uuid:7a1c2e90-4b6d-8f21-a3c5-1e9d7b2f4a19> ;
+    cascade:patient :patient ;
+    cascade:geneSymbol "BRCA1" ;
+    cascade:variantPresenceCode <http://loinc.org/rdf/LA9634-2> ;
+    cascade:statedAbsent true .

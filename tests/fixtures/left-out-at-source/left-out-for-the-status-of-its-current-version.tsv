@@ -4,3 +4,4 @@
 <urn:x:noteInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	
 <urn:x:noteContentInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	
 <urn:x:dispenseInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	
+<urn:x:observationInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	

@@ -1,9 +1,10 @@
 # A record whose current version its source marks entered in error is left out of every entry: by its verification
-# status, or, for an immunization, a lab result, a procedure, a variant, a variant interpretation, a report, a note or
+# status, or, for an immunization, a lab result, an observation, a procedure, a variant, a variant interpretation, a report, a note or
 # document or a medication dispense, which state entered in error as their status, by its workflow status, and a note
-# or document also by the status of its content. An allergy or a condition it marks refuted is kept with its status, an
-# entry that reads refuted (cascade-vocabulary#820). The table is the one place that lists those statuses, each with
-# the reason it gives.
+# or document also by the status of its content. Every other record that says no is kept with its status
+# (cascade-vocabulary#820): an allergy or a condition it marks refuted is an entry that reads refuted, and one stated as
+# absent an entry that reads stated-absent. The table is the one place that lists those statuses, each with the reason
+# it gives.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
@@ -13,6 +14,7 @@ WHERE {
     (cascade:verificationStatus "entered-in-error" UNDEF          cascade:EnteredInErrorAtSource)
     (cascade:workflowStatus     "entered-in-error" "Immunization" cascade:EnteredInErrorAtSource)
     (cascade:workflowStatus     "entered-in-error" "Lab result"   cascade:EnteredInErrorAtSource)
+    (cascade:workflowStatus     "entered-in-error" "Observation"  cascade:EnteredInErrorAtSource)
     (cascade:workflowStatus     "entered-in-error" "Procedure"    cascade:EnteredInErrorAtSource)
     (cascade:workflowStatus     "entered-in-error" "Variant"      cascade:EnteredInErrorAtSource)
     (cascade:workflowStatus     "entered-in-error" "Variant interpretation" cascade:EnteredInErrorAtSource)

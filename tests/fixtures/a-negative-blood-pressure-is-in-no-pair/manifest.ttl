@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-negative-blood-pressure-is-in-no-pair" ;
+  rdfs:comment "Blood pressures that say no (M26): an observation of two components stated as absent; a panel whose diastolic was cancelled, one whose systolic is stated as absent and one itself stated as absent; a panel of one systolic and one diastolic, four hours apart, beside a systolic entered in error and a diastolic stated as absent, its two also named by a cancelled panel; and a panel of two pairs an hour apart beside a systolic stated as absent at the first hour." ;
+  mf:entries (
+    <#the-pairs>
+  ) .
+
+<#the-pairs> a mf:QueryEvaluationTest ;
+  mf:name "the-pairs" ;
+  rdfs:comment "No negative observation, component or panel pairs anything, and none stands against another's pairing: the panel of one each pairs, and the two times pair each their own (rule C6d)." ;
+  mf:action [ qt:query <the-pairs.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-pairs.tsv> .

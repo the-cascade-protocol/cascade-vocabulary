@@ -9,5 +9,5 @@
     cascade:patient :patient ;
     cascade:vaccineName "Influenza, injectable, quadrivalent" ;
     cascade:vaccineCode <https://ns.cascadeprotocol.org/codes/cvx/150> ;
-    cascade:vaccinationOccurrenceTime "2026-10-01"^^xsd:date ;
+    cascade:plannedTime "2026-10-01"^^xsd:date ;
     cascade:planned true .

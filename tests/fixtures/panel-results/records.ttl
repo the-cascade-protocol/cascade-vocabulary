@@ -39,3 +39,15 @@
     cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-03-27"^^xsd:date .
 :a1cRevision a cascade:Revision ; cascade:revisionOf :a1c ; cascade:version :a1cVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:chloride a cascade:LaboratoryTestResult .
+:chlorideVersion prov:specializationOf :chloride ; cascade:patient :subject ; cascade:testName "Chloride" ;
+    cascade:testCode <http://loinc.org/rdf/2075-0> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "100" ; cascade:statedAbsent true .
+:chlorideRevision a cascade:Revision ; cascade:revisionOf :chloride ; cascade:version :chlorideVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:cholesterol a cascade:LaboratoryTestResult .
+:cholesterolVersion prov:specializationOf :cholesterol ; cascade:patient :subject ; cascade:testName "Cholesterol" ;
+    cascade:testCode <http://loinc.org/rdf/2093-3> ; cascade:workflowStatus "cancelled" .
+:cholesterolRevision a cascade:Revision ; cascade:revisionOf :cholesterol ; cascade:version :cholesterolVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

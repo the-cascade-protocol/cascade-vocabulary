@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-range-for-a-population-is-no-row-range" ;
-  rdfs:comment "A potassium whose one range, with no type, is for females (a SNOMED CT code), a sodium whose one range, with no type, is for pregnancy in words only, and a chloride whose one range, with no type, states an age." ;
+  rdfs:comment "A potassium whose one range, with no type, is for females (a SNOMED CT code), a sodium whose one range, with no type, is for pregnancy in words only, a chloride whose one range, with no type, states an age, a magnesium whose one range is for a population coded in another system only, and a bicarbonate whose one range states only an age it applies up to." ;
   mf:entries (
     <#the-row-range>
   ) .

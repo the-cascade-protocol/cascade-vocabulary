@@ -5,8 +5,8 @@
 
 :person a prov:Person .
 
-# A clinic that states a severity for the allergy as a whole, a hospital that states a reaction's, and a record that states
-# none, are one entry.
-:same a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :clinic, :hospital, :quiet ;
+# A clinic that states a severity for the allergy as a whole, a hospital that states a reaction's, a record that states
+# none and one that states the allergy absent, are one entry.
+:same a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :clinic, :hospital, :quiet, :unseen ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

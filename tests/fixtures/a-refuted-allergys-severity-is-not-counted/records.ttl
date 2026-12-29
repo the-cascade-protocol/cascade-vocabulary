@@ -31,6 +31,16 @@
 :loneRevision a cascade:Revision ; cascade:revisionOf :lone ; cascade:version :loneVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
+:notObserved a cascade:AllergyOrIntolerance .
+:notObservedVersion prov:specializationOf :notObserved ; cascade:patient :subject ;
+    cascade:allergenName "Penicillin" ;
+    cascade:statedAbsent true ;
+    cascade:reaction :swelling , :itch .
+:notObservedRevision a cascade:Revision ; cascade:revisionOf :notObserved ; cascade:version :notObservedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:swelling cascade:reactionManifestationText "Swelling" ; cascade:reactionSeverity "severe" .
+:itch cascade:reactionManifestationText "Itch" ; cascade:reactionSeverityCode <http://snomed.info/id/399166001> .
 :rash cascade:reactionManifestationText "Rash" ; cascade:reactionSeverity "mild" .
 :anaphylaxis cascade:reactionManifestationText "Anaphylaxis" ; cascade:reactionSeverity "severe" .
 :shock cascade:reactionManifestationText "Shock" ; cascade:reactionSeverity "severe" .

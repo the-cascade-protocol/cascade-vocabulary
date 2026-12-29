@@ -2577,3 +2577,70 @@
   mf:action [ sht:dataGraph <record-medication-dispense/type-text-empty.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath cascade:dispenseTypeText ] ] .
+
+<#record-allergy/stated-absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/stated-absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-allergy/stated-absent-one> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/stated-absent-one.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentShape ; sh:resultPath cascade:statedAbsent ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-procedure/stated-absent-on-a-procedure> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/stated-absent-on-a-procedure.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentShape ; sh:resultPath prov:specializationOf ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-procedure/planned> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/planned.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-procedure/planned-with-a-procedure-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/planned-with-a-procedure-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedActTimeShape ] ] .
+
+<#record-immunization/planned-with-an-occurrence-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/planned-with-an-occurrence-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedActTimeShape ] ] .
+
+<#record-procedure/planned-time-of-an-act-not-planned> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/planned-time-of-an-act-not-planned.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedTimeShape ; sh:resultPath cascade:planned ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-observation/status-outside-the-list> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/status-outside-the-list.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-observation/category-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/category-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationCategoryShape ; sh:resultPath cascade:observationCategory ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-variant/absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant/absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-variant/absent-without-stated-absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant/absent-without-stated-absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VariantPresenceShape ] ] .
+
+<#record-variant/presence-outside-the-list> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant/presence-outside-the-list.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VariantPresenceShape ; sh:resultPath cascade:variantPresenceCode ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-procedure/primary-source-on-a-procedure> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/primary-source-on-a-procedure.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrimarySourceShape ; sh:resultPath prov:specializationOf ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-note-or-document/two-descriptions> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-note-or-document/two-descriptions.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ClinicalNoteOrDocumentShape ; sh:resultPath cascade:noteOrDocumentDescription ; sh:resultSeverity sh:Violation ] ] .

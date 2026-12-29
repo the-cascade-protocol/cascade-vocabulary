@@ -162,7 +162,7 @@ VALID = {
                         {"kind": "lab-result", "class": ["text", "question"]},
                         {"kind": "note", "class": ["ecg", "imaging"]}, {"kind": "lab-result", "class": "pathology-section"},
                         {"kind": "condition", "conditionStatus": "current"},
-                        {"kind": ["condition"], "conditionStatus": ["past", "refuted"]},
+                        {"kind": ["condition"], "conditionStatus": ["past", "says-no"]},
                         {"kind": "condition", "conditionStatus": "unstated"},
                         {"include": ["report", "results", "notes", {"name": "lead", "fields": ["value"]},
                                      {"name": "results"}, {"name": "members", "fields": []}]},

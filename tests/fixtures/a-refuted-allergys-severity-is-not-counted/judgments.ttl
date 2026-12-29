@@ -6,8 +6,8 @@
 :person a prov:Person .
 
 # The person says an allergy and the record that refutes it are the same: the entry joins them, and the refuted one's
-# severe reaction is not counted, nor is that of a record that says none is known (each FILTER NOT EXISTS in
+# severe reaction is not counted, nor is that of a record that says none is known or states it absent (each FILTER NOT EXISTS in
 # queries/derivations/top-severities.rq is the only thing that keeps one out).
-:same a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :active, :refuted, :nothing ;
+:same a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :active, :refuted, :nothing, :notObserved ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .

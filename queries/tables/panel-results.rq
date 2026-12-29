@@ -4,6 +4,9 @@
 # code is ?member. Nothing here says a result was drawn in a panel: a page asks of the one panel the person picked, by ?panel,
 # and the rows are the panel's view of what the person has.
 #
+# A lead whose current version is negative (cascade:statedAbsent true, or a workflow status cancelled or entered-in-error,
+# M26) is no result: its test was not observed or not done, so a member it alone holds is missing.
+#
 # ?panel reaches ?member through the row of ?via, which lists ?member at ?sequence and gives its ?required as LOINC
 # writes it (R, O, C, R-a, Rflx or Rflx-a), unbound where LOINC gives none. ?via is ?panel itself or a panel nested in it
 # at any depth, each nested panel being a member row of its parent. ?origin is the panel members version, and ?entry the
@@ -25,7 +28,9 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 SELECT DISTINCT ?panel ?member ?sequence ?required ?via ?origin ?entry
 WHERE {
   {
-    ?entry cascade:leadMember ?lead . ?lead pav:hasCurrentVersion/cascade:testCode ?member .
+    ?entry cascade:leadMember ?lead . ?lead pav:hasCurrentVersion ?leadVersion . ?leadVersion cascade:testCode ?member .
+    FILTER NOT EXISTS { { ?leadVersion cascade:statedAbsent true } UNION { ?leadVersion cascade:workflowStatus "cancelled" }
+                        UNION { ?leadVersion cascade:workflowStatus "entered-in-error" } }
     ?origin prov:specializationOf/cascade:tableKind cascade:PanelMembers .
     GRAPH ?origin {
       ?row owl:annotatedSource ?via ; owl:annotatedTarget ?member ; cascade:panelSequence ?sequence .
@@ -35,7 +40,9 @@ WHERE {
   } UNION {
     { SELECT DISTINCT ?panel ?origin
       WHERE {
-        ?held cascade:leadMember ?last . ?last pav:hasCurrentVersion/cascade:testCode ?code .
+        ?held cascade:leadMember ?last . ?last pav:hasCurrentVersion ?lastVersion . ?lastVersion cascade:testCode ?code .
+        FILTER NOT EXISTS { { ?lastVersion cascade:statedAbsent true } UNION { ?lastVersion cascade:workflowStatus "cancelled" }
+                            UNION { ?lastVersion cascade:workflowStatus "entered-in-error" } }
         ?origin prov:specializationOf/cascade:tableKind cascade:PanelMembers .
         GRAPH ?origin { ?listed owl:annotatedTarget ?code ; owl:annotatedSource ?lister .
                         ?lister (^owl:annotatedTarget/owl:annotatedSource)* ?panel }
@@ -52,7 +59,10 @@ WHERE {
         FILTER NOT EXISTS { ?link cascade:observationRequiredInPanel "R" }
       }
     }
-    FILTER NOT EXISTS { ?entry cascade:leadMember ?lead . ?lead pav:hasCurrentVersion/cascade:testCode ?member }
+    FILTER NOT EXISTS { ?entry cascade:leadMember ?lead . ?lead pav:hasCurrentVersion ?leadVersion .
+                        ?leadVersion cascade:testCode ?member .
+                        FILTER NOT EXISTS { { ?leadVersion cascade:statedAbsent true } UNION { ?leadVersion cascade:workflowStatus "cancelled" }
+                                            UNION { ?leadVersion cascade:workflowStatus "entered-in-error" } } }
     BIND ("R" AS ?required)
   }
 }

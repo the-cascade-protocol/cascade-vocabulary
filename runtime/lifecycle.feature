@@ -226,7 +226,7 @@ Feature: Medication lifecycle
     (queries/derivations/medication-exposure-periods.rq), whatever the version says, and the matcher compares those spans
     (M15). The span is never a claim that the medication was taken. A read that shows a person a record's exposure gives
     none for a record whose current version is negative (cascade:NegativeStatements, M26: a workflow status not-taken,
-    not-done or entered-in-error, or cascade:doNotPerform true), whose lifecycle is not-taken (L1, as a request's
+    not-done, cancelled or entered-in-error, or cascade:doNotPerform true), whose lifecycle is not-taken (L1, as a request's
     cancelled, "withdrawn before any administrations have occurred", or words saying it was never started), or that is a
     proposal (cascade:medicationRequestIntent "proposal", FHIR R4's "a suggestion made by someone/something that doesn't
     have an intention to ensure it occurs and without providing an authorization to act"). The exposure it does give says

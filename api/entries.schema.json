@@ -122,13 +122,13 @@
       ]
     },
     "conditionStatus": {
-      "description": "Only the conditions in this group, or in any of a list (each once), for `kind: \"condition\"` alone: `current`, `past`, `refuted` or `unstated`, each a concept of cascade:ConditionStatusGroups by its skos:notation, which says which statuses it takes (FHIR's own hierarchy: `current` is active, recurrence or relapse, `past` inactive, remission or resolved, `refuted` a verification status of refuted; `unstated`, the group whose cascade:takesTheRest is true, every other entry: one that states no status, or one whose status no other group takes, as unknown). A group is of the entry's status, as its row's `status` gives it, so each condition entry is in exactly one group. A runtime reads the groups from the vocabulary's terms, so a reader names no status code.",
+      "description": "Only the conditions in this group, or in any of a list (each once), for `kind: \"condition\"` alone: `current`, `past`, `says-no` or `unstated`, each a concept of cascade:ConditionStatusGroups by its skos:notation, which says which statuses it takes (FHIR's own hierarchy: `current` is active, recurrence or relapse, `past` inactive, remission or resolved, `says-no` a condition its source says no to, whose row's `status` is `refuted` (a verification status of refuted) or `stated-absent` (cascade:statedAbsent); `unstated`, the group whose cascade:takesTheRest is true, every other entry: one that states no status, or one whose status no other group takes, as unknown). A group is of the entry's status, as its row's `status` gives it, so each condition entry is in exactly one group. A runtime reads the groups from the vocabulary's terms, so a reader names no status code.",
       "anyOf": [
         { "$ref": "#/$defs/conditionStatusGroup" },
         { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/conditionStatusGroup" } }
       ]
     },
-    "conditionStatusGroup": { "enum": ["current", "past", "refuted", "unstated"] },
+    "conditionStatusGroup": { "enum": ["current", "past", "says-no", "unstated"] },
     "exposureStartBasis": {
       "description": "What a member's exposure start was read from, the skos:notation of its concept of cascade:MedicationExposureStartBases: the start of use the source states, the dosage's planned start, or the day the prescription was written, from which the start is an estimate.",
       "enum": ["use-start", "planned-start", "written-date"]
@@ -318,7 +318,7 @@
           "const": true
         },
         "negative": {
-          "description": "Whether the entry is negative: every member states a term of cascade:NegativeStatements (refuted, entered in error, not done, not taken, do not perform, none known, planned) or is a medication request of intent proposal. A negative entry is never counted as current. Present, as `true`, only on a negative entry; left out otherwise.",
+          "description": "Whether the entry is negative: every member states a term of cascade:NegativeStatements (refuted, stated as absent, entered in error, not done, cancelled, declined, not taken, do not perform, none known, planned; some for certain kinds alone, by cascade:appliesToClass) or is a medication request of intent proposal. A negative entry is never counted as current. Present, as `true`, only on a negative entry; left out otherwise.",
           "type": "boolean"
         },
         "date": { "type": "string" },

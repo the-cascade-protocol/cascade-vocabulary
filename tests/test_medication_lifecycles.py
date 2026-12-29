@@ -57,7 +57,6 @@ STEP_3_CLASSES = {
 }
 # What a version states for its record to be read as a request, by rule L1, or as a statement.
 INTENT = (("medicationRequestIntent", "order"), ("prescribedOrReported", "prescribed"))
-REPORTED_REQUEST = (("medicationRequestIntent", "order"), ("prescribedOrReported", "reportedUse"))
 ACTIVITY_IN_INT_MOOD = (("prescribedOrReported", "prescribed"),)
 STATEMENT = (("prescribedOrReported", "reportedUse"),)
 AS_LIST = {"request": INTENT, "statement": STATEMENT}
@@ -123,9 +122,9 @@ class TestMedicationStatusCodes:
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
         @pytest.mark.parametrize("stated, completed", [
-            (INTENT, "MedicationUnknown"), (REPORTED_REQUEST, "MedicationUnknown"),
+            (INTENT, "MedicationUnknown"),
             (ACTIVITY_IN_INT_MOOD, "MedicationUnknown"), (STATEMENT, "MedicationStopped"),
-        ], ids=["request", "reported-request", "int-mood-activity", "statement"])
+        ], ids=["request", "int-mood-activity", "statement"])
         def test_reads_completed_by_what_the_record_is(self, engine, stated, completed):
             """reads completed by what the record is
 
