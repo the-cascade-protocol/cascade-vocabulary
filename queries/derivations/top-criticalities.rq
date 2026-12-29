@@ -1,4 +1,5 @@
-# An entry shows the highest criticality any member states: high over low over unable to assess. Only allergies state one.
+# An entry shows the highest criticality any member states: high over low over unable to assess. Only allergies state one. A member that is negative
+# states none that counts, as in top-severities.rq: refuted, stated as absent or saying none is known.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
@@ -7,7 +8,11 @@ WHERE {
   { SELECT ?entry (MAX(?rank) AS ?topRank)
     WHERE {
       ?r cascade:inEntry ?entry ;
-         pav:hasCurrentVersion/cascade:allergyCriticality ?c .
+         pav:hasCurrentVersion ?version .
+      ?version cascade:allergyCriticality ?c .
+      FILTER NOT EXISTS { ?version cascade:verificationStatus "refuted" }
+      FILTER NOT EXISTS { ?version cascade:statedAbsent true }
+      FILTER NOT EXISTS { ?version cascade:noneKnownCode ?none }
       BIND (IF(?c = "high", 2, IF(?c = "low", 1, 0)) AS ?rank)
     }
     GROUP BY ?entry }

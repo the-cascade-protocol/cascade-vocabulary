@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:7a1c2e90-4b6d-8f21-a3c5-1e9d7b2f4ab1> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:7a1c2e90-4b6d-8f21-a3c5-1e9d7b2f4ab1> ;
+    cascade:patient :patient ;
+    cascade:statedAbsent true .

@@ -2653,6 +2653,36 @@
   mf:action [ sht:dataGraph <dates-and-absent-values/absent-planned-time.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#record-allergy/stated-absent-naming-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/stated-absent-naming-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentNamedShape ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-condition/stated-absent-naming-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/stated-absent-naming-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentNamedShape ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-observation/stated-absent-naming-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/stated-absent-naming-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentNamedShape ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-lab-result/stated-absent-naming-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-lab-result/stated-absent-naming-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentNamedShape ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-allergy/none-known-and-stated-absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-and-stated-absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:statedAbsent ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-variant/present-and-stated-absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant/present-and-stated-absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VariantPresentShape ; sh:resultSeverity sh:Violation ] ] .
+
 <#dates-and-absent-values/padded-asserted-date> a sht:Validate ;
   mf:action [ sht:dataGraph <dates-and-absent-values/padded-asserted-date.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .

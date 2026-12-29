@@ -20,7 +20,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists each pair whose dates cannot tell whether they are one (M14), the lesser first: the abdominal pains and the sinusitis, one of each with no onset; the coughs, the 2021 one resolved with no end it can read and begun before the other ended; and the migraines, which share two codes, once. Not the pneumonias or the otitis, whose periods are known or begin after the other's ended, nor the asthma, whose 2018 end is read as that year's last day, nor the anxiety a person judged different, nor the gastritis in one entry." ;
+  rdfs:comment "GET /review lists each pair whose dates cannot tell whether they are one (M14), the lesser first: the abdominal pains and the sinusitis, one of each with no onset; the coughs, the 2021 one resolved with no end it can read and begun before the other ended; and the migraines, which share two codes, once. Not the pneumonias or the otitis, whose periods are known or begin after the other's ended, nor the asthma, whose 2018 end is read as that year's last day, nor the anxiety a person judged different, nor the gastritis in one entry, nor a pair of which one is stated absent or refuted and the other not." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

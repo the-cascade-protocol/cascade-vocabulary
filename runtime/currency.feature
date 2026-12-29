@@ -96,7 +96,8 @@ Feature: Currency
     first. No merged record is stored, and no triple of a version is copied, so no count over the union sees one twice.
 
     The review lists an entry whose members' current versions state more than one allergy criticality, naming each
-    member (criticality-disagrees): the entry shows the highest, and the person sees which source said less. It lists
+    member (criticality-disagrees): the entry shows the highest, and the person sees which source said less. A negative
+    member's criticality counts for neither (M26). It lists
     two records currently different that other Sames still join in one entry, with the least counting Different that
     names both (judged-different-still-joined): a Different keeps no entry apart, so the person sees that their
     Different and the Sames through a third record disagree. tests/fixtures/highest-criticality and

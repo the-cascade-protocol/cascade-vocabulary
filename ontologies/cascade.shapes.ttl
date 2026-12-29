@@ -446,6 +446,13 @@ cascade:NoneKnownShape a sh:NodeShape ;
     ] ;
 
     sh:property [
+        sh:path cascade:statedAbsent ;
+        sh:not [ sh:in ( true ) ] ;
+        sh:message "A version that says none is known names nothing to be absent: it states a cascade:noneKnownCode or cascade:statedAbsent true, never both"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] ) ;
         sh:message "A cascade:noneKnownCode is stated by a version of an allergy or intolerance or of a condition"@en ;
@@ -909,6 +916,36 @@ cascade:StatedAbsentShape a sh:NodeShape ;
         sh:message "A cascade:statedAbsent is stated by a version of an allergy or intolerance, a condition, an observation, a lab result or a genetic variant finding"@en ;
         sh:severity sh:Violation
     ] .
+
+cascade:StatedAbsentNamedShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:statedAbsent ;
+    sh:and (
+        [ sh:or (
+            [ sh:not [ sh:path cascade:statedAbsent ; sh:hasValue true ] ]
+            [ sh:not [ sh:path cascade:noneKnownCode ; sh:maxCount 0 ] ]
+            [ sh:not [ sh:path prov:specializationOf ; sh:class cascade:AllergyOrIntolerance ] ]
+            [ sh:not [ sh:path cascade:allergenName ; sh:maxCount 0 ] ]
+            [ sh:not [ sh:path cascade:allergenCode ; sh:maxCount 0 ] ]
+            [ sh:not [ sh:path cascade:allergenCodeInOtherSystem ; sh:maxCount 0 ] ]
+        ) ]
+        [ sh:or (
+            [ sh:not [ sh:path cascade:statedAbsent ; sh:hasValue true ] ]
+            [ sh:not [ sh:path cascade:noneKnownCode ; sh:maxCount 0 ] ]
+            [ sh:not [ sh:path prov:specializationOf ; sh:class cascade:ProblemOrDiagnosis ] ]
+            [ sh:not [ sh:path cascade:conditionName ; sh:maxCount 0 ] ]
+            [ sh:not [ sh:path cascade:conditionCode ; sh:maxCount 0 ] ]
+            [ sh:not [ sh:path cascade:conditionCodeInOtherSystem ; sh:maxCount 0 ] ]
+        ) ]
+        [ sh:or (
+            [ sh:not [ sh:path cascade:statedAbsent ; sh:hasValue true ] ]
+            [ sh:not [ sh:path cascade:noneKnownCode ; sh:maxCount 0 ] ]
+            [ sh:not [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:Observation ] [ sh:class cascade:LaboratoryTestResult ] ) ] ]
+            [ sh:not [ sh:path cascade:testName ; sh:maxCount 0 ] ]
+            [ sh:not [ sh:path cascade:testCode ; sh:maxCount 0 ] ]
+            [ sh:not [ sh:path cascade:testCodeInOtherSystem ; sh:maxCount 0 ] ]
+        ) ]
+    ) ;
+    sh:message "A version of an allergy or intolerance, a condition, an observation or a lab result that states cascade:statedAbsent true names what is absent, by the kind's name, code or code in another system"@en .
 
 cascade:ObservationValueShape a sh:NodeShape ;
     sh:targetObjectsOf cascade:component ;
@@ -2028,6 +2065,14 @@ cascade:VariantPresenceShape a sh:NodeShape ;
         [ sh:path cascade:statedAbsent ; sh:hasValue true ]
     ) ;
     sh:message "A variant whose presence is Absent states cascade:statedAbsent true"@en .
+
+cascade:VariantPresentShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:variantPresenceCode ;
+    sh:or (
+        [ sh:not [ sh:path cascade:variantPresenceCode ; sh:hasValue <http://loinc.org/rdf/LA9633-4> ] ]
+        [ sh:not [ sh:path cascade:statedAbsent ; sh:hasValue true ] ]
+    ) ;
+    sh:message "A variant whose presence is Present does not state cascade:statedAbsent true"@en .
 
 cascade:VariantInterpretationShape a sh:NodeShape ;
     sh:targetClass cascade:VariantInterpretation ;
