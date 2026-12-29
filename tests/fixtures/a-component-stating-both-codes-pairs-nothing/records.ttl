@@ -1,0 +1,18 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:bloodPressure a cascade:Observation .
+:bloodPressureVersion prov:specializationOf :bloodPressure ; cascade:patient :subject ; cascade:testCode <http://loinc.org/rdf/85354-9> ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime ;
+    cascade:component <urn:x:bloodPressureVersion#component-EEEEEEEEEEEEEEEE> .
+<urn:x:bloodPressureVersion#component-EEEEEEEEEEEEEEEE> cascade:testCode <http://loinc.org/rdf/8480-6> , <http://loinc.org/rdf/8462-4> ;
+    cascade:resultValueKind cascade:QuantityResultValue ;
+    cascade:resultQuantity <urn:x:bloodPressureVersion#component-EEEEEEEEEEEEEEEE-result-quantity-AAAAAAAAAAAAAAAA> .
+<urn:x:bloodPressureVersion#component-EEEEEEEEEEEEEEEE-result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "120"^^xsd:decimal ;
+    cascade:writtenValue "120" ; cascade:ucumUnit "mm[Hg]" .
+:bloodPressureRevision a cascade:Revision ; cascade:revisionOf :bloodPressure ; cascade:version :bloodPressureVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

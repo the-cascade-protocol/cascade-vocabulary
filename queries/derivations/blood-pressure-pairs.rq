@@ -24,9 +24,15 @@
 # organizer's code, and a FHIR code may have no display or text, so a panel may hold a code and no name. A report holds
 # reportName, reportCode or reportCodeInOtherSystem and none of these: a DiagnosticReport that names a systolic and a
 # diastolic pairs nothing, and does not unpair a member of a panel.
+#
+# "The same instant" needs both times to be xsd:dateTime: `=` is also true for equal xsd:date, xsd:gYear and
+# xsd:gYearMonth values, which name a day, a year or a month and no instant, so a member whose time has any other
+# datatype pairs with nothing, whatever the other member's time is. A component stating both 8480-6 and 8462-4 pairs
+# with nothing (`?systolic != ?diastolic`).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX obo: <http://purl.obolibrary.org/obo/>
 PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?systolic cascade:pairedDiastolic ?diastolic }
 WHERE {
@@ -55,6 +61,8 @@ WHERE {
                         FILTER (?otherPanelVersion != ?panelVersion) }
     OPTIONAL { ?systolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?systolicTime }
     OPTIONAL { ?diastolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?diastolicTime }
+    FILTER ((!BOUND(?systolicTime) || datatype(?systolicTime) = xsd:dateTime)
+            && (!BOUND(?diastolicTime) || datatype(?diastolicTime) = xsd:dateTime))
     FILTER (
       (NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8480-6> .
                     FILTER (?other != ?systolic) }

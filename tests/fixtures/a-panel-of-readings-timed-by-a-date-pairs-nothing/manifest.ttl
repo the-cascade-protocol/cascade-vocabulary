@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-panel-of-readings-timed-by-a-date-pairs-nothing" ;
+  rdfs:comment "A C-CDA Vital Signs Organizer naming a systolic (LOINC 8480-6) of 120 and a diastolic (8462-4) of 80 mm[Hg], each timed 2026-03-02 as an xsd:date: a day, not an instant." ;
+  mf:entries (
+    <#the-pairs>
+  ) .
+
+<#the-pairs> a mf:QueryEvaluationTest ;
+  mf:name "the-pairs" ;
+  rdfs:comment "Nothing is paired (rule C6d): the pair is two readings at the same instant, so both times must be xsd:dateTime, and `=` alone would call two equal dates the same." ;
+  mf:action [ qt:query <the-pairs.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-pairs.tsv> .

@@ -166,7 +166,7 @@ Feature: Currency
     version's one systolic and one diastolic pair, and where it names more than one of either, a systolic and a diastolic
     pair only when they are the panel's only systolic and diastolic whose own time (cascade:resultClinicallyRelevantTime,
     of each one's current version) is the same instant, whatever offset or form it was written in (07:30:00Z and
-    07:30:00+00:00 are one; a time with no offset never pairs with one that has an offset). A panel is a record whose current
+    07:30:00+00:00 are one; a time with no offset never pairs with one that has an offset; both times must be xsd:dateTime, so a member timed by an xsd:date, xsd:gYear or xsd:gYearMonth, which names no instant, pairs with nothing). A panel is a record whose current
     version holds any of cascade:testName, cascade:testCode or cascade:testCodeInOtherSystem (a panel's name is not
     guaranteed: C-CDA R2.1 needs no displayName, and a FHIR code may have no display or text), never a report (which holds
     cascade:reportName, cascade:reportCode or cascade:reportCodeInOtherSystem and none of those): a report
