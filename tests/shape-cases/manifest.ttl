@@ -2382,3 +2382,70 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath cascade:structuredDosage ] ,
                         [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:structuredDosage ] ] .
+
+<#record-medication/status-reasons-two-on-a-statement> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/status-reasons-two-on-a-statement.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/status-reason-code-a-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/status-reason-code-a-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithStatusReasonShape ; sh:resultPath cascade:statusReasonCode ] ] .
+
+<#record-medication/status-reason-text-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/status-reason-text-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithStatusReasonShape ; sh:resultPath cascade:statusReasonText ] ] .
+
+<#record-medication/status-reason-code-in-other-system-a-plain-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/status-reason-code-in-other-system-a-plain-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithStatusReasonShape ; sh:resultPath cascade:statusReasonCodeInOtherSystem ] ] .
+
+<#record-medication/status-reason-code-in-other-system-snomed-ct> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/status-reason-code-in-other-system-snomed-ct.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithStatusReasonShape ; sh:resultPath cascade:statusReasonCodeInOtherSystem ] ] .
+
+<#record-medication-dispense/status-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/status-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication-dispense/status-reason-code-a-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/status-reason-code-a-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithStatusReasonShape ; sh:resultPath cascade:statusReasonCode ] ] .
+
+<#record-medication-dispense/type-and-an-organization-performer> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/type-and-an-organization-performer.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication-dispense/performer-a-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/performer-a-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-medication-dispense/two-performers> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/two-performers.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-medication-dispense/type-text-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/type-text-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath cascade:dispenseTypeText ] ] .
+
+<#record-medication-dispense/type-code-a-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/type-code-a-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath cascade:dispenseTypeCode ] ] .
+
+<#record-medication-dispense/type-code-in-other-system-a-plain-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/type-code-in-other-system-a-plain-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath cascade:dispenseTypeCodeInOtherSystem ] ] .
+
+<#record-medication-dispense/type-text-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/type-text-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath cascade:dispenseTypeText ] ] .

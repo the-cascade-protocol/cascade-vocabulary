@@ -1,0 +1,33 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a1b10004> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a1b10004> ;
+    cascade:patient :patient ;
+    cascade:drugName "lisinopril 10 MG Oral Tablet" ;
+    cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/314076> ;
+    cascade:medicationCodeInOtherSystem "F-10442"^^<urn:oid:2.16.840.1.113883.19.5.99999.8> ;
+    cascade:medicationCodeInOtherSystem "318859000"^^<http://snomed.info/sct> ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:workflowStatus "active" ;
+    cascade:medicationUseStartDate "2023-06-15"^^xsd:date ;
+    cascade:courseOfTherapyType "continuous" ;
+    cascade:numberOfRepeatsAllowed "3"^^xsd:integer ;
+    cascade:expectedSupplyDuration :supply ;
+    cascade:dispenseRequestValidityPeriodStart "2023-06-15"^^xsd:date ;
+    cascade:dispenseRequestValidityPeriodEnd "2024-06"^^xsd:gYearMonth ;
+    cascade:structuredDosage :dosage ;
+    cascade:statusReasonCodeInOtherSystem "CHG-1" .
+:supply cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "d" ; cascade:unitText "days" .
+:dosage cascade:dosageDoseQuantity :dose ;
+    cascade:dosageRepeatFrequency "1"^^xsd:integer ;
+    cascade:dosageRepeatPeriod "1"^^xsd:decimal ;
+    cascade:dosageRepeatPeriodUnit "d" ;
+    cascade:dosageRouteCode <http://snomed.info/id/26643006> ;
+    cascade:dosageRouteCodeInOtherSystem "C38288"^^<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl> ;
+    cascade:dosageBoundsPeriodStart "2023-06-15"^^xsd:date ;
+    cascade:dosageBoundsPeriodEnd "2023-09-13"^^xsd:date .
+:dose cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:ucumUnit "{tbl}" ; cascade:unitText "tablet" .
