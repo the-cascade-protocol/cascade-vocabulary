@@ -584,6 +584,20 @@ class TestProv:
             """
             assert reaches_every_domain(vocabulary(), subject_class, predicate)
 
+    class TestGivenTheRuntimeAgent:
+        def test_is_a_software_agent_apart_from_the_matcher(self):
+            """is a `prov:SoftwareAgent`, and not the matcher
+
+            `cascade:CascadeRuntime` is declared with the type `prov:SoftwareAgent`, a label and a comment, and is not
+            `cascade:CascadeMatcher`: `pav:retrievedBy` is a sub-property of `prov:wasAttributedTo`, so a live pull's
+            document that named the matcher would be attributed to the maker of judgments.
+            """
+            graph = vocabulary()
+            assert (CASCADE_NS.CascadeRuntime, RDF.type, PROV.SoftwareAgent) in graph
+            assert (CASCADE_NS.CascadeRuntime, RDFS.label, None) in graph
+            assert CASCADE_NS.CascadeRuntime != CASCADE_NS.CascadeMatcher
+            assert (CASCADE_NS.CascadeMatcher, RDF.type, PROV.SoftwareAgent) in graph
+
     class TestGivenProvsAttribution:
         """given PROV's attribution"""
 
