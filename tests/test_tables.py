@@ -36,6 +36,7 @@ CLASSIFIED = (f"{VARIATION} cascade:hgvsExpression {EXPRESSION} ; cascade:clinva
               'cascade:lastEvaluated "2024-12-11"^^xsd:date ; cascade:contributingSubmitterCount 5')
 ROW = "a owl:Axiom ; owl:annotatedSource cvx:141 ; owl:annotatedProperty obo:RO_0002350 ; owl:annotatedTarget cvx:88"
 CURATED = "sssom:mapping_justification semapv:ManualMappingCuration"
+LOINC = "<http://loinc.org/rdf/2160-0>"
 CHAINED = "sssom:mapping_justification semapv:MappingChaining"
 EARLIER = "a owl:Axiom ; owl:annotatedSource icd:C88.0 ; owl:annotatedProperty skos:exactMatch ; owl:annotatedTarget icd:C88.00"
 CARDINALITY = 'sssom:mapping_cardinality "1:1"'
@@ -244,6 +245,18 @@ ROWS = [
      id="drug products: a name beside the term type"),
     pytest.param(CASCADE.DrugProducts, 'rxnorm:197361 cascade:termType "SCD", "SBD" .', "one of SCD, SBD, GPCK or BPCK",
      id="drug products: two term types"),
+    pytest.param(CASCADE.CodeClasses, f'{LOINC} cascade:codeClass "1" .', None,
+     id="code classes: a laboratory code"),
+    pytest.param(CASCADE.CodeClasses, f'{LOINC} cascade:codeClass "5" .', "one of 1, 2, 3 or 4",
+     id="code classes: a class that is not listed"),
+    pytest.param(CASCADE.CodeClasses, f'{LOINC} cascade:codeClass 1 .', "one of 1, 2, 3 or 4",
+     id="code classes: a class written as a number"),
+    pytest.param(CASCADE.CodeClasses, f'{LOINC} cascade:codeClass "1", "2" .', "A code has one class",
+     id="code classes: two classes"),
+    pytest.param(CASCADE.CodeClasses, f'{LOINC} cascade:codeClass "1" ; skos:prefLabel "x" .', "a LOINC code with its class",
+     id="code classes: a label beside the class"),
+    pytest.param(CASCADE.CodeClasses, 'rxnorm:197361 cascade:codeClass "1" .', "a LOINC code with its class",
+     id="code classes: an RxNorm code"),
     pytest.param(CASCADE.VariantClassifications, f"{CLASSIFIED} .", None, id="variant classifications: a whole row"),
     pytest.param(CASCADE.VariantClassifications, f"{VARIATION} cascade:hgvsExpression {EXPRESSION} .", None,
      id="variant classifications: an expression and nothing else"),

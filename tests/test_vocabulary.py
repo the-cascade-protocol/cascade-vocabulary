@@ -579,6 +579,23 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             assert sorted(f"{s}: {w}" for s, label in labelled.items() for w in capitalised(label)) == []
 
 
+class TestCodeClassTerms:
+    """The terms of the table of a code's class · ontologies/cascade.ttl
+
+    The kind `cascade:CodeClasses` and its column `cascade:codeClass` say which class a code's publisher puts it in.
+    """
+
+    class TestGivenATermOfTheTable:
+        @pytest.mark.parametrize("term", ["CodeClasses", "codeClass"])
+        def test_has_a_label_a_comment_and_a_reference(self, term):
+            """has a label, a comment and a reference
+
+            The term is read for its `rdfs:label`, its `rdfs:comment` and its `rdfs:seeAlso`; each must be there.
+            """
+            graph = vocabulary()
+            assert [p for p in (RDFS.label, RDFS.comment, RDFS.seeAlso) if (CASCADE_NS[term], p, None) not in graph] == []
+
+
 class TestCopiedTerms:
     """Terms copied from another vocabulary · ontologies/*.ttl
 
