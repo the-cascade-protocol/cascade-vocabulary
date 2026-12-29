@@ -2644,3 +2644,11 @@
   mf:action [ sht:dataGraph <record-note-or-document/two-descriptions.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:ClinicalNoteOrDocumentShape ; sh:resultPath cascade:noteOrDocumentDescription ; sh:resultSeverity sh:Violation ] ] .
+
+<#dates-and-absent-values/padded-planned-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-planned-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-planned-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-planned-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
