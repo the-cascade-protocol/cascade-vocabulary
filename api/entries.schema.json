@@ -300,7 +300,7 @@
         "status": { "type": "string" },
         "criticality": { "type": "string" },
         "negative": {
-          "description": "Whether the entry is negative: every member states a term of cascade:NegativeStatements (refuted, entered in error, not done, not taken, do not perform, none known, planned) or is a medication request of intent proposal. A negative entry is never counted as current.",
+          "description": "Whether the entry is negative: every member states a term of cascade:NegativeStatements (refuted, entered in error, not done, not taken, do not perform, none known, planned) or is a medication request of intent proposal. A negative entry is never counted as current. Present, as `true`, only on a negative entry; left out otherwise.",
           "type": "boolean"
         },
         "date": { "type": "string" },
