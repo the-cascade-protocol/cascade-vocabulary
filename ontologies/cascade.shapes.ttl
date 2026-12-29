@@ -589,7 +589,14 @@ cascade:VaccinationVersionDoseShape a sh:NodeShape ;
 
 cascade:ResultOfATestShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:testName , cascade:testCode , cascade:testCodeInOtherSystem , cascade:resultValueText , cascade:resultUnitText ,
-        cascade:resultClinicallyRelevantTime , cascade:resultClinicallyRelevantEndTime ;
+        cascade:resultClinicallyRelevantTime , cascade:resultClinicallyRelevantEndTime , cascade:component ;
+
+    sh:property [
+        sh:path cascade:component ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A component is a node of its version, <version>#component- and its content hash, one for each component the source gave, never words such as 120/80 mm[Hg]"@en ;
+        sh:severity sh:Violation
+    ] ;
 
     sh:property [
         sh:path cascade:testName ;
@@ -670,7 +677,15 @@ cascade:LaboratoryTestResultShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:referenceRange ;
         sh:nodeKind sh:IRI ;
-        sh:message "A lab result's reference range is a node of its version, <version>#reference-range- and its content hash, one for each range the source gave"@en ;
+        sh:message "A reference range is a node of the version or the component that states it, <version>#reference-range- or <component>-reference-range- and its content hash, one for each range the source gave"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path ( [ sh:inversePath prov:specializationOf ] obo:RO_0002351 ) ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A panel names each of its members by the member's record, its urn:uuid: record name: never a version, a node of the panel's own version or a list in it, since each member is a record of its own (FHIR's Observation.hasMember, a C-CDA Vital Signs Organizer's components)."@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -828,9 +843,44 @@ cascade:ObservationShape a sh:NodeShape ;
 
     sh:property [
         sh:path ( [ sh:inversePath prov:specializationOf ] cascade:resultValueKind ) ;
-        sh:in ( cascade:QuantityResultValue cascade:TextResultValue ) ;
-        sh:message "An observation's value is a number with a unit, cascade:QuantityResultValue, or words, cascade:TextResultValue"@en ;
+        sh:in ( cascade:QuantityResultValue cascade:RatioResultValue cascade:RangeResultValue cascade:CodedResultValue cascade:TextResultValue ) ;
+        sh:message "An observation's value is of one of the five kinds a lab result's is: a quantity, a ratio, a range, a coded answer or words"@en ;
         sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:ObservationValueShape ;
+        sh:message "An observation's version holds the value its kind says: a coded value at least one code of its answer, and a quantity its quantity node"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path ( [ sh:inversePath prov:specializationOf ] obo:RO_0002351 ) ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A panel names each of its members by the member's record, its urn:uuid: record name: never a version, a node of the panel's own version or a list in it, since each member is a record of its own (FHIR's Observation.hasMember, a C-CDA Vital Signs Organizer's components)."@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ObservationValueShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:component ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A coded value holds at least one code of its answer, cascade:resultValueCode: a value given only in words, or by codes of systems the vocabulary lists no IRI form for, is words, cascade:TextResultValue."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#resultValueKind> <https://ns.cascadeprotocol.org/cascade#CodedResultValue> .
+  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#resultValueCode> ?code }
+}"""
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "A quantity value holds its quantity, a node cascade:resultQuantity names: a number the typed forms refuse is words, cascade:TextResultValue."@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#resultValueKind> <https://ns.cascadeprotocol.org/cascade#QuantityResultValue> .
+  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#resultQuantity> ?quantity }
+}"""
     ] .
 
 # Procedures and medications

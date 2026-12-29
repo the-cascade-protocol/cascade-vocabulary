@@ -201,12 +201,48 @@ Feature: Priya Natarajan's pod
     No example: a nullFlavor is one field the C-CDA adapter maps, and its own tests show it; P10 shows what the missing
     start does here.
 
-  Rule: P14. A section no entry of which the adapter maps is a note
-    Each C-CDA's vital signs and social history sections are notes (cascade:ClinicalNoteOrDocument) holding their text,
-    never records of a blood pressure or a smoking status. A note is dated by the document that sends it, so a download
-    again sends each as a version dated anew, and a document that revises only those is still kept for its findings (A10).
+  Rule: P14. A vital signs organizer is a panel of observations, and a smoking status a coded observation
+    Kestrel Harbor's C-CDA sends its vital signs as a Vital Signs Organizer, KHC-VS-0327 (SNOMED CT 46680005, LOINC
+    74728-7), of two Vital Sign Observations at 2025-03-27 11:40 UTC: a systolic blood pressure of 148 mm[Hg],
+    KHC-VS-SYSTOLIC-0327 (LOINC 8480-6), and a diastolic of 92 mm[Hg], KHC-VS-DIASTOLIC-0327 (8462-4). Each observation is
+    a cascade:Observation record of its own, and the organizer is one too, a panel naming each by its record
+    (obo:RO_0002351). Its social history sends a Smoking Status, KHC-SH-SMOKING (LOINC 72166-2), a cascade:Observation
+    whose value is coded, its answer SNOMED CT 266919005, never smoked tobacco. Neither section is a note. Its download
+    again (E4) says the same in each of those entries, so, as P7 says of the others, it revises none of them, and the
+    document is kept though it revises nothing (A10).
 
-    Example: Kestrel Harbor's download again revises only its two notes, dated anew, and is kept for its findings
+    Example: Kestrel Harbor's vital signs organizer is a panel naming its two observations
+      When the pod is read as it stood after "E3"
+      And the query is:
+        """
+        PREFIX obo: <http://purl.obolibrary.org/obo/>
+        SELECT ?panel ?member ?code ?value ?unit WHERE {
+          ?panel a cascade:Observation .
+          ?panelVersion prov:specializationOf ?panel ; obo:RO_0002351 ?member .
+          ?memberVersion prov:specializationOf ?member ; cascade:testCode ?code ; cascade:resultQuantity ?quantity .
+          ?quantity cascade:writtenValue ?value ; cascade:ucumUnit ?unit .
+        }
+        """
+      Then it answers:
+        | panel       | member                | code                          | value | unit     |
+        | KHC-VS-0327 | KHC-VS-SYSTOLIC-0327  | <http://loinc.org/rdf/8480-6> | "148" | "mm[Hg]" |
+        | KHC-VS-0327 | KHC-VS-DIASTOLIC-0327 | <http://loinc.org/rdf/8462-4> | "92"  | "mm[Hg]" |
+
+    Example: Kestrel Harbor's smoking status is an observation whose value is coded
+      When the pod is read as it stood after "E3"
+      And the query is:
+        """
+        SELECT ?record ?kind ?answer WHERE {
+          ?version prov:specializationOf ?record ; cascade:testCode <http://loinc.org/rdf/72166-2> ;
+            cascade:resultValueKind ?kind ; cascade:resultValueCode ?answer .
+          ?record a cascade:Observation .
+        }
+        """
+      Then it answers:
+        | record         | kind                     | answer                            |
+        | KHC-SH-SMOKING | cascade:CodedResultValue | <http://snomed.info/id/266919005> |
+
+    Example: Kestrel Harbor's download again revises none of its entries, and is kept
       When the pod is read as it stood after "E4"
       And the query is:
         """
@@ -221,7 +257,7 @@ Feature: Priya Natarajan's pod
         """
       Then it answers:
         | revisions | documents |
-        | 2         | 1         |
+        | 0         | 1         |
 
   Rule: P15. A person joins what the matcher does not
     Priya enters loratadine she takes, APP-MED-LORATADINE (RxNorm 311372); Fernhill lists its brand, FFC-MED-CLARITIN

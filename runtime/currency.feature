@@ -156,6 +156,25 @@ Feature: Currency
     a-lone-high-range-is-no-row-range, a-range-for-a-population-is-no-row-range and a-type-in-words-is-not-normal show
     it, and queries/derivations/row-ranges.rq reads it.
 
+  Rule: C6d. A systolic and a diastolic blood pressure are shown as one only inside one observation or one panel, and paired by their own time where that holds more than one
+    A screen shows a systolic blood pressure (LOINC 8480-6) beside a diastolic (8462-4) as one blood pressure only when one
+    observation or one panel holds them both; the pod stores no pairing, and cascade:pairedDiastolic, of the systolic, is
+    read. FHIR R4 sends a blood pressure as one Observation (85354-9) with the two as its cascade:component nodes, and its
+    current version's one systolic and one diastolic component pair; a component has no time of its own, so a version
+    holding two systolics or two diastolics pairs none of them. C-CDA sends them as two Vital Sign Observations in one
+    Vital Signs Organizer, a panel naming each as a record (obo:RO_0002351), as FHIR's hasMember does: the panel's current
+    version's one systolic and one diastolic pair, and where it names more than one of either, a systolic and a diastolic
+    pair only when they are the panel's only systolic and diastolic whose own time (cascade:resultClinicallyRelevantTime,
+    of each one's current version) is the same as written. Otherwise each is shown alone: a systolic and a diastolic in no
+    common panel or observation are never paired, at one time or not, two systolics at one time in one panel pair with
+    no diastolic of that time, and a member two panels name is paired in neither.
+
+    No example here shows this rule: no scripted input holds a blood pressure a screen reads. The fixtures
+    tests/fixtures/a-blood-pressure-of-two-components-is-one-pair, a-systolic-and-a-diastolic-in-one-panel-are-one-pair,
+    two-blood-pressures-in-one-panel-pair-by-their-own-time, two-systolics-at-one-time-in-one-panel-are-each-alone,
+    a-systolic-and-a-diastolic-in-no-common-panel-are-each-alone and a-member-two-panels-name-is-paired-in-neither show it, and queries/derivations/blood-pressure-pairs.rq
+    reads it.
+
   Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a
     person, whose one member is an act, says the times its writer's clock gave are known wrong, usually in answer to a

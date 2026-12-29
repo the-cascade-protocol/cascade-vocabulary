@@ -1,0 +1,60 @@
+# A screen shows a systolic blood pressure (LOINC 8480-6) and a diastolic (LOINC 8462-4) as one blood pressure only
+# inside one observation or one panel, and the pod stores no pairing: this reads it (rule C6d).
+#
+# FHIR R4 sends a blood pressure as one Observation (85354-9) whose systolic and diastolic are its components, which
+# "share the same attributes" and "are always treated a part of a single observation (they are not separable)"
+# (Observation.component): the two components of one current version pair when its components hold exactly one
+# systolic and one diastolic. A component has no time of its own, so a version with two systolics or two diastolics
+# pairs none of them.
+#
+# C-CDA R2.1 sends them as two Vital Sign Observations in a Vital Signs Organizer, "a mechanism for grouping vital
+# signs" whose "effectiveTime may be a timestamp or an interval that spans the effectiveTimes of the contained vital
+# signs observations": one organizer can hold two blood pressures. Its observations are records the panel's current
+# version names by obo:RO_0002351, and FHIR's hasMember is the same link. The panel's one systolic and one diastolic
+# pair; where it names more than one systolic or more than one diastolic, a systolic and a diastolic pair only when
+# they are its only systolic and diastolic whose own time (cascade:resultClinicallyRelevantTime of each member's
+# current version) is the same as written, sameTerm. Where neither decides, each is shown alone, and a systolic and
+# a diastolic in no common panel or observation are never paired, by their time or otherwise. A member two panels
+# name is paired in neither: which panel's pairing holds would be a guess.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?systolic cascade:pairedDiastolic ?diastolic }
+WHERE {
+  {
+    ?record pav:hasCurrentVersion ?version .
+    ?version cascade:component ?systolic , ?diastolic .
+    ?systolic cascade:testCode <http://loinc.org/rdf/8480-6> .
+    ?diastolic cascade:testCode <http://loinc.org/rdf/8462-4> .
+    FILTER (?systolic != ?diastolic)
+    FILTER NOT EXISTS { ?version cascade:component ?other . ?other cascade:testCode <http://loinc.org/rdf/8480-6> .
+                        FILTER (?other != ?systolic) }
+    FILTER NOT EXISTS { ?version cascade:component ?other . ?other cascade:testCode <http://loinc.org/rdf/8462-4> .
+                        FILTER (?other != ?diastolic) }
+  }
+  UNION
+  {
+    ?panel pav:hasCurrentVersion ?panelVersion .
+    ?panelVersion obo:RO_0002351 ?systolic , ?diastolic .
+    ?systolic pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8480-6> .
+    ?diastolic pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8462-4> .
+    FILTER (?systolic != ?diastolic)
+    FILTER NOT EXISTS { ?otherPanel pav:hasCurrentVersion ?otherPanelVersion .
+                        { ?otherPanelVersion obo:RO_0002351 ?systolic } UNION { ?otherPanelVersion obo:RO_0002351 ?diastolic }
+                        FILTER (?otherPanelVersion != ?panelVersion) }
+    OPTIONAL { ?systolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?systolicTime }
+    OPTIONAL { ?diastolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?diastolicTime }
+    FILTER (
+      (NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8480-6> .
+                    FILTER (?other != ?systolic) }
+       && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8462-4> .
+                       FILTER (?other != ?diastolic) })
+      || (BOUND(?systolicTime) && BOUND(?diastolicTime) && sameTerm(?systolicTime, ?diastolicTime)
+          && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other .
+                          ?other pav:hasCurrentVersion ?otherVersion .
+                          ?otherVersion cascade:testCode ?code ; cascade:resultClinicallyRelevantTime ?otherTime .
+                          VALUES ?code { <http://loinc.org/rdf/8480-6> <http://loinc.org/rdf/8462-4> }
+                          FILTER (?other != ?systolic && ?other != ?diastolic && sameTerm(?otherTime, ?systolicTime)) }))
+  }
+}
