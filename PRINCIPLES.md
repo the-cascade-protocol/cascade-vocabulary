@@ -18,12 +18,12 @@ Take what sources already send, in the standards they already use. Add only what
 *Example:* [`runtime/pod-layout.ttl`](runtime/pod-layout.ttl) keeps the exact bytes a source sent, by hash, under `attachments/sha-256/` (`cascade:storesBytes true`), apart from the records made from them.
 
 - Does this need a source to change anything it does today?
-- Does it restate, in our own words, something a standard already says?
+- Does it restate, in our own words, something a standard already says ([CONSULTED-STANDARDS.md](CONSULTED-STANDARDS.md))?
 - Would someone who knows FHIR recognise this without a guide?
 - Does this keep the source's grouping? A group the standard states as one element (a backbone element, a C-CDA act) is one node of the version, even when there is at most one.
 
 ## 3. Reuse before you invent
-Before adding a term, look for one that already says it: first in a standard, then in our own vocabulary. Add a new one only with a written "looked here, and it failed because".
+Before adding a term, look for one that already says it: first in a standard (the ones we look to are in [CONSULTED-STANDARDS.md](CONSULTED-STANDARDS.md)), then in our own vocabulary. Add a new one only with a written "looked here, and it failed because".
 
 *Example:* `cascade:AuthorRole` is a term of ours because HL7's provenance participant type "author", which it names with `rdfs:seeAlso`, gives a code but no web address for the concept, as its comment says.
 
