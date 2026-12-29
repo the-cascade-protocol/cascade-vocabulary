@@ -260,9 +260,9 @@ WHERE {
         ?other cascade:recordKind "Medication" ; pav:hasCurrentVersion ?otherNow .
         ?aboutNow ?code ?shared . ?otherNow ?code ?shared .
         # A negative and a positive are not one (M26): the negatives a medication's version can state.
-        BIND (EXISTS { { ?aboutNow cascade:workflowStatus ?no . VALUES ?no { "not-done" "not-taken" "cancelled" } }
+        BIND (EXISTS { { ?aboutNow cascade:workflowStatus ?no . VALUES ?no { "not-done" "not-taken" "cancelled" "entered-in-error" } }
                        UNION { ?aboutNow cascade:doNotPerform true } } AS ?aboutSaysNo)
-        BIND (EXISTS { { ?otherNow cascade:workflowStatus ?no . VALUES ?no { "not-done" "not-taken" "cancelled" } }
+        BIND (EXISTS { { ?otherNow cascade:workflowStatus ?no . VALUES ?no { "not-done" "not-taken" "cancelled" "entered-in-error" } }
                        UNION { ?otherNow cascade:doNotPerform true } } AS ?otherSaysNo)
         FILTER (?aboutSaysNo = ?otherSaysNo)
         FILTER (STR(?about) < STR(?other))
