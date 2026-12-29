@@ -98,7 +98,7 @@ cascade:dateOfDeath a owl:DatatypeProperty ;
 cascade:AllergyOrIntolerance a owl:Class ;
     rdfs:label "allergy or intolerance"@en ;
     cascade:refKind "allergy" ;
-    rdfs:comment "A substance the person is allergic to or cannot tolerate, as FHIR's AllergyIntolerance or a C-CDA Allergy - Intolerance Observation: the substance, the reactions it causes, its type, category, criticality and severity, its clinical and verification status, and its onset."@en ;
+    rdfs:comment "A substance the person is allergic to or cannot tolerate, as FHIR's AllergyIntolerance or a C-CDA Allergy - Intolerance Observation: the substance, the reactions it causes, each its own node with its own severity, its type, category and criticality, its clinical and verification status, and its onset."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance> .
 
@@ -138,25 +138,77 @@ cascade:noneKnownCode a owl:ObjectProperty ;
         <https://hl7.org/fhir/us/ccda/ConceptMap-CF-NoKnownAllergies.html> ,
         <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ProblemObservation.html> .
 
+cascade:allergenCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "allergen code in another system"@en ;
+    rdfs:comment "Of a version of an allergy or intolerance, a code the source gave for the substance in a system the vocabulary lists no IRI form for, as a coding of FHIR's AllergyIntolerance.code or a C-CDA allergy's playingEntity code and its translations, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is: the code as its lexical form, and as its datatype the URI cascade:codingSystemUri would hold. One per coding, compared with sameTerm, never =. A code in a system the vocabulary does list one for, such as RxNorm, SNOMED CT or UNII, is a cascade:allergenCode IRI instead."@en ;
+    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.code> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:AllergyReaction a owl:Class ;
+    rdfs:label "allergy reaction"@en ;
+    rdfs:comment "One reaction of an allergy or intolerance, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#reaction- and the node's content hash, never its position in the source. FHIR R4's AllergyIntolerance.reaction is \"Details about each adverse reaction event linked to exposure to the identified substance.\" and a C-CDA Allergy - Intolerance Observation holds each in an entryRelationship of typeCode MFST (0..*) whose observation is a Reaction Observation, \"the response to an undesired symptom, finding, etc.\" A reaction holds its own manifestations, severity, onset, description and notes, so which sign belonged to which reaction is never lost. Two reactions of one version that say the same in every value are one node (#813, 2026-12-28)."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ReactionObservation.html> .
+
+cascade:reaction a owl:ObjectProperty ;
+    rdfs:label "reaction"@en ;
+    rdfs:comment "Of a version of an allergy or intolerance, one of its reactions, as FHIR's AllergyIntolerance.reaction or a C-CDA Reaction Observation: a cascade:AllergyReaction node of the version, one for each reaction the source gave."@en ;
+    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:range cascade:AllergyReaction ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction> .
+
 cascade:reactionManifestationText a owl:DatatypeProperty ;
     rdfs:label "reaction manifestation text"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance, a sign or symptom of a reaction to it as the source wrote it, as the text of FHIR's AllergyIntolerance.reaction.manifestation or a C-CDA Reaction Observation's value displayName, one for each manifestation of each reaction."@en ;
-    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:comment "Of a reaction, a sign or symptom of it as the source wrote it, as the text of FHIR's AllergyIntolerance.reaction.manifestation (\"Clinical symptoms and/or signs that are observed or associated with the adverse reaction event.\") or a C-CDA Reaction Observation's value, its original text or else its displayName: C-CDA on FHIR maps a coded value's originalText to the text of a CodeableConcept, \"a direct map\". One for each manifestation of the reaction: a FHIR reaction has one or more, a C-CDA Reaction Observation one."@en ;
+    rdfs:domain cascade:AllergyReaction ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.manifestation> .
 
 cascade:reactionManifestationCode a owl:ObjectProperty ;
     rdfs:label "reaction manifestation code"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance, a code for a sign or symptom of a reaction to it, as a SNOMED CT coding of FHIR's AllergyIntolerance.reaction.manifestation or a C-CDA Reaction Observation's value: a code IRI, one for each manifestation of each reaction."@en ;
-    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:comment "Of a reaction, a code for a sign or symptom of it, as a coding of FHIR's AllergyIntolerance.reaction.manifestation or a C-CDA Reaction Observation's value and its translations: a code IRI, one for each such coding in a system the vocabulary lists an IRI form for, such as SNOMED CT."@en ;
+    rdfs:domain cascade:AllergyReaction ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.manifestation> .
 
-cascade:allergySeverity a owl:DatatypeProperty ;
-    rdfs:label "allergy severity"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance, the most severe of the severities its source stated, for the allergy or for any of its reactions: mild, moderate or severe, as FHIR's AllergyIntolerance.reaction.severity, or a C-CDA Severity Observation's SNOMED CT code mapped into those codes. Where the source states a severity that cannot be ranked among the three, none is written unless one that can is severe, since the term can say nothing worse; so a version with no severity may have had none stated or one stated and not ranked, and an adapter reports each severity it does not write. This departs on purpose from HL7's C-CDA on FHIR mapping, \"If severity is assigned at both levels, the reaction level should be used\": a version holds one severity for the whole allergy, and one less severe than the source stated would understate a danger it warned of."@en ;
+cascade:reactionManifestationCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "reaction manifestation code in another system"@en ;
+    rdfs:comment "Of a reaction, a code the source gave for a sign or symptom of it in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:reactionManifestationCode IRI instead."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.manifestation> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:reactionSeverity a owl:DatatypeProperty ;
+    rdfs:label "reaction severity"@en ;
+    rdfs:comment "Of a reaction, its severity: mild, moderate or severe, as FHIR's AllergyIntolerance.reaction.severity (\"Clinical assessment of the severity of the reaction event as a whole, potentially considering multiple different manifestations.\"), or a C-CDA Severity Observation under a Reaction Observation, its SNOMED CT code mapped by C-CDA on FHIR's CF-Severity into those codes. At most one: C-CDA says \"each reaction observation can have only one severity observation associated with it\". A severity the source stated that the map has no word for is written only as cascade:reactionSeverityCode, so a reader can tell none was stated from one that could not be ranked."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.severity> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SeverityObservation.html> , <https://github.com/HL7/ccda-on-fhir/blob/2ecc324bb9225a76f321b2df01e6515dec9bcc3a/input/maps/ConceptMap-CF-Severity.xml> .
+
+cascade:reactionSeverityCode a owl:ObjectProperty ;
+    rdfs:label "reaction severity code"@en ;
+    rdfs:comment "Of a reaction, the code its source gave for its severity, beside the word cascade:reactionSeverity maps it to: from C-CDA, the value of a Severity Observation under a Reaction Observation (\"Severity\" value set 2.16.840.1.113883.3.88.12.3221.6.8, SNOMED CT), a code IRI at most one. FHIR's severity is a code of its own and states none. A reaction with this and no cascade:reactionSeverity states a severity that could not be ranked."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SeverityObservation.html> .
+
+cascade:reactionDescription a owl:DatatypeProperty ;
+    rdfs:label "reaction description"@en ;
+    rdfs:comment "Of a reaction, text about it as a whole, as FHIR's AllergyIntolerance.reaction.description (\"Text description about the reaction as a whole, including details of the manifestation if required.\") or the text of a C-CDA Reaction Observation (0..1 ED, the narrative of the reaction). It is not a manifestation's text, which is cascade:reactionManifestationText, a C-CDA value's original text, and not a note a person added, which is cascade:addedNoteText."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.description> .
+
+cascade:severityStatedForAllergy a owl:DatatypeProperty ;
+    rdfs:label "severity stated for the allergy"@en ;
+    rdfs:comment "Of a version of an allergy or intolerance, a severity its source stated of the allergy itself: mild, moderate or severe, from a C-CDA Severity Observation directly under the Allergy - Intolerance Observation, its SNOMED CT code mapped as for cascade:reactionSeverity. C-CDA's template says \"When the Severity Observation is associated directly with an allergy it characterizes the allergy\", and C-CDA on FHIR says \"CDA documents should not assign severity at the Allergy level. In cases where CDA assigns severity only to the Allergy rather than the reaction, map the severity to FHIR reaction severity, even if there are more than one. This means assuming that the same severity applies to all child reactions.\" That departs on purpose: the source did not say each reaction was that severe, and a reaction written with a severity its source never gave it would be a fact the source did not state (PRINCIPLES.md 4). It counts as a severity the source stated in the entry's most severe (cascade:topSeverity), which shows it as stated for the allergy, beside the reactions'."@en ;
     rdfs:domain cascade:AllergyOrIntolerance ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.severity> .
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SeverityObservation.html> , <https://github.com/HL7/ccda-on-fhir/blob/2ecc324bb9225a76f321b2df01e6515dec9bcc3a/input/pagecontent/CF-allergies.md> .
+
+cascade:severityCodeStatedForAllergy a owl:ObjectProperty ;
+    rdfs:label "severity code stated for the allergy"@en ;
+    rdfs:comment "Of a version of an allergy or intolerance, the code its source gave for a severity of the allergy itself, beside the word cascade:severityStatedForAllergy maps it to, as cascade:reactionSeverityCode is for a reaction: a SNOMED CT code IRI at most one. A version with this and no cascade:severityStatedForAllergy states a severity that could not be ranked."@en ;
+    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SeverityObservation.html> .
 
 cascade:allergyCategory a owl:DatatypeProperty ;
     rdfs:label "allergy category"@en ;
@@ -167,8 +219,8 @@ cascade:allergyCategory a owl:DatatypeProperty ;
 
 cascade:onsetDate a owl:DatatypeProperty ;
     rdfs:label "onset date"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance or of a condition, when it began, as FHIR's AllergyIntolerance.onsetDateTime or Condition.onsetDateTime, or a C-CDA observation's effectiveTime, its value or else its low, typed by the precision the source wrote it to. An onset given as an age, a period or a string is not held."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, or of a reaction of an allergy, when it began, as FHIR's AllergyIntolerance.onsetDateTime, AllergyIntolerance.reaction.onset (\"Record of the date and/or time of the onset of the Reaction.\") or Condition.onsetDateTime, or a C-CDA observation's effectiveTime, its value or else its low, a Reaction Observation's included, typed by the precision the source wrote it to. An onset given as an age, a period or a string is not held."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:AllergyReaction ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> .
 
@@ -181,8 +233,8 @@ cascade:recordedDate a owl:DatatypeProperty ;
 
 cascade:addedNoteText a owl:DatatypeProperty ;
     rdfs:label "added note text"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance, a condition, a vaccination or a lab result, the text of one note a person added to it, as FHIR's note, one for each note; an allergy's also each note a person added to one of its reactions, as FHIR's reaction note; the value does not say which reaction it is about. The text a source wrote for the record itself is cascade:narrativeText."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination ) ] ;
+    rdfs:comment "Of a version of an allergy or intolerance, a condition, a vaccination or a lab result, the text of one note a person added to it, as FHIR's note, one for each note; and of a reaction of an allergy, each note a person added to it, as FHIR's reaction note (\"Additional text about the adverse reaction event not captured in other fields.\"), on the reaction, so the value says which reaction it is about. The text a source wrote for the record itself is cascade:narrativeText."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination cascade:AllergyReaction ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.note> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.note> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.note> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.note> , <https://hl7.org/fhir/R4/observation-definitions.html#Observation.note> .
 
@@ -1788,6 +1840,16 @@ cascade:topCriticality a owl:DatatypeProperty ;
     rdfs:comment "Derived: the most severe criticality a member states."@en ;
     rdfs:range xsd:string .
 
+cascade:topSeverity a owl:DatatypeProperty ;
+    rdfs:label "top severity"@en ;
+    rdfs:comment "Derived: of an allergy entry, the most severe of the severities its members state (mild, then moderate, then severe), each member read from its current version: every reaction's cascade:reactionSeverity and the version's cascade:severityStatedForAllergy, which counts as a severity the source stated. A member that is negative (cascade:NegativeStatements) states none that counts. Left out when no member states a severity that ranks (queries/derivations/top-severities.rq)."@en ;
+    rdfs:range xsd:string .
+
+cascade:topSeverityNotRanked a owl:DatatypeProperty ;
+    rdfs:label "top severity not ranked"@en ;
+    rdfs:comment "Derived: true of an allergy entry when a member that is not negative states a severity that could not be ranked, a reaction with a cascade:reactionSeverityCode and no cascade:reactionSeverity or a version with a cascade:severityCodeStatedForAllergy and no cascade:severityStatedForAllergy, beside any cascade:topSeverity, so an entry reads \"mild, and one severity not ranked\" and never \"mild\"."@en ;
+    rdfs:range xsd:boolean .
+
 cascade:Placement a owl:Class ;
     rdfs:label "placement"@en ;
     rdfs:comment "One entry of a pod's layout: where a runtime files things. It names a file (solid:instance), a folder (solid:instanceContainer), or the property whose value's folder the thing goes in (cascade:filedWith). A thing is placed by cascade:filedWith first, then by an entry whose cascade:forSubjectsOf it states, then by its solid:forClass alone, so a retraction that used a release is filed with the retractions and an import, a cascade:DocumentImport, with the imports because it is one, never because it states prov:used."@en .
@@ -2035,11 +2097,11 @@ cascade:ValueAbsentForReason a owl:Class ;
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "Of a version, the node saying why it holds no value for one property, one for each such property."@en ;
+    rdfs:comment "Of a version or of an allergy's reaction, the node saying why it holds no value for one property, one for each such property."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
-        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation ) ] ;
+        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation cascade:AllergyReaction ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;
@@ -4019,7 +4081,7 @@ cascade:VersionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:NestedNodeNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "nested node naming rule"@en ;
-    rdfs:comment "A node of a version, such as a dosage, an attachment, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. A node states no rdf:type: its class is what the range of the link that reaches it says, and no writer states one, so its hash holds none. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
+    rdfs:comment "A node of a version, such as a dosage, an attachment, a reaction, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. A node states no rdf:type: its class is what the range of the link that reaches it says, and no writer states one, so its hash holds none. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc4648#section-5> , <https://www.w3.org/TR/rdf11-concepts/#section-skolemization> .
 
 cascade:RevisionNamingRule a owl:NamedIndividual , cascade:NamingRule ;

@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:717bd732-0fc9-5678-b36c-75b01071486d> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:717bd732-0fc9-5678-b36c-75b01071486d> ;
+    cascade:patient :patient ;
+    cascade:reaction :hives .
+
+:hives cascade:reactionManifestationCodeInOtherSystem "247472004"^^<http://snomed.info/sct> .

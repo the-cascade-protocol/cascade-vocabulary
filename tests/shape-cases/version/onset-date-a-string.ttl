@@ -3,6 +3,8 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+:record a cascade:AllergyOrIntolerance .
+
 :version prov:specializationOf :record ;
     cascade:patient :patient ;
     cascade:allergenName "Peanut" ;

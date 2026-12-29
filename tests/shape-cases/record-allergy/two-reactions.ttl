@@ -1,0 +1,25 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:73f8fb4d-4037-549d-b8ab-378d576ccf6b> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:73f8fb4d-4037-549d-b8ab-378d576ccf6b> ;
+    cascade:patient :patient ;
+    cascade:allergenName "Peanut" ;
+    cascade:severityStatedForAllergy "moderate" ;
+    cascade:severityCodeStatedForAllergy <http://snomed.info/id/6736007> ;
+    cascade:allergenCodeInOtherSystem "PEANUT"^^<https://example.org/allergens> ;
+    cascade:reaction :hives , :wheezing .
+
+# "hives, mild" and "wheezing, a severity the adapter cannot rank": two reactions, each with its own words and severity.
+:hives cascade:reactionManifestationText "Hives" ;
+    cascade:reactionManifestationCode <http://snomed.info/id/247472004> ;
+    cascade:reactionManifestationCodeInOtherSystem "HIVES"^^<https://example.org/reactions> ;
+    cascade:reactionSeverity "mild" ;
+    cascade:reactionSeverityCode <http://snomed.info/id/255604002> ;
+    cascade:reactionDescription "Itchy welts within minutes" ;
+    cascade:onsetDate "2024-03-02"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    cascade:addedNoteText "Settled with an antihistamine" .
+:wheezing cascade:reactionManifestationText "Wheezing" ;
+    cascade:reactionSeverityCode <http://snomed.info/id/371924009> .
