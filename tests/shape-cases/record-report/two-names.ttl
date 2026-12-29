@@ -20,7 +20,7 @@
     cascade:reportName "Cobalamin" ;
     cascade:reportCategory "LAB"^^<http://terminology.hl7.org/CodeSystem/v2-0074> ;
     cascade:narrativeText "Vitamin B12 180 pg/mL, low." ;
-    cascade:attachment <ni:///sha-256;report-two-names#attachment-1> ;
+    cascade:attachment <ni:///sha-256;report-two-names#attachment-Xt3kQ9wLmP2vRb7_> ;
     cascade:reportName "B12" .
-<ni:///sha-256;report-two-names#attachment-1> cascade:attachmentContentType "application/pdf" ; cascade:attachmentTitle "Vitamin B12 report" ;
+<ni:///sha-256;report-two-names#attachment-Xt3kQ9wLmP2vRb7_> cascade:attachmentContentType "application/pdf" ; cascade:attachmentTitle "Vitamin B12 report" ;
     cascade:attachmentUrl "Binary/b12"^^xsd:anyURI .

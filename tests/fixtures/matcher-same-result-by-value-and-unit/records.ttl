@@ -8,8 +8,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumWrittenVersion#value> .
-<urn:x:potassiumWrittenVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.10" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumWrittenVersion#result-quantity-JNahkM8s1e1yZ6ov> .
+<urn:x:potassiumWrittenVersion#result-quantity-JNahkM8s1e1yZ6ov> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.10" ; cascade:ucumUnit "mmol/L" .
 :potassiumWrittenRevision a cascade:Revision ; cascade:revisionOf :potassiumWritten ; cascade:version <urn:x:potassiumWrittenVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -18,8 +18,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T07:00:00-05:00"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumEasternVersion#value> .
-<urn:x:potassiumEasternVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumEasternVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
+<urn:x:potassiumEasternVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumEasternRevision a cascade:Revision ; cascade:revisionOf :potassiumEastern ; cascade:version <urn:x:potassiumEasternVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -28,8 +28,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumUnitTextVersion#value> .
-<urn:x:potassiumUnitTextVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:unitText "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumUnitTextVersion#result-quantity-T07RLLvoHDuvxnJw> .
+<urn:x:potassiumUnitTextVersion#result-quantity-T07RLLvoHDuvxnJw> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:unitText "mmol/L" .
 :potassiumUnitTextRevision a cascade:Revision ; cascade:revisionOf :potassiumUnitText ; cascade:version <urn:x:potassiumUnitTextVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -38,8 +38,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumLowerCaseVersion#value> .
-<urn:x:potassiumLowerCaseVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/l" .
+    cascade:resultQuantity <urn:x:potassiumLowerCaseVersion#result-quantity-moI27NGwFWdWZacp> .
+<urn:x:potassiumLowerCaseVersion#result-quantity-moI27NGwFWdWZacp> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/l" .
 :potassiumLowerCaseRevision a cascade:Revision ; cascade:revisionOf :potassiumLowerCase ; cascade:version <urn:x:potassiumLowerCaseVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -48,8 +48,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumMegaVersion#value> .
-<urn:x:potassiumMegaVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "Mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumMegaVersion#result-quantity-CYTc1ixYvbW2cE77> .
+<urn:x:potassiumMegaVersion#result-quantity-CYTc1ixYvbW2cE77> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "Mmol/L" .
 :potassiumMegaRevision a cascade:Revision ; cascade:revisionOf :potassiumMega ; cascade:version <urn:x:potassiumMegaVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -58,8 +58,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumOtherValueVersion#value> .
-<urn:x:potassiumOtherValueVersion#value> cascade:decimalValue "4.4"^^xsd:decimal ; cascade:writtenValue "4.4" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumOtherValueVersion#result-quantity-PWnqFX5y1I4l8vW9> .
+<urn:x:potassiumOtherValueVersion#result-quantity-PWnqFX5y1I4l8vW9> cascade:decimalValue "4.4"^^xsd:decimal ; cascade:writtenValue "4.4" ; cascade:ucumUnit "mmol/L" .
 :potassiumOtherValueRevision a cascade:Revision ; cascade:revisionOf :potassiumOtherValue ; cascade:version <urn:x:potassiumOtherValueVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -68,8 +68,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumBoundVersion#value> .
-<urn:x:potassiumBoundVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:quantityComparator "<" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumBoundVersion#result-quantity-Ekd-gsxmVPdJZXkN> .
+<urn:x:potassiumBoundVersion#result-quantity-Ekd-gsxmVPdJZXkN> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:quantityComparator "<" ; cascade:ucumUnit "mmol/L" .
 :potassiumBoundRevision a cascade:Revision ; cascade:revisionOf :potassiumBound ; cascade:version <urn:x:potassiumBoundVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -78,8 +78,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T13:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumOtherInstantVersion#value> .
-<urn:x:potassiumOtherInstantVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumOtherInstantVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
+<urn:x:potassiumOtherInstantVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumOtherInstantRevision a cascade:Revision ; cascade:revisionOf :potassiumOtherInstant ; cascade:version <urn:x:potassiumOtherInstantVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -88,8 +88,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumNoZoneAVersion#value> .
-<urn:x:potassiumNoZoneAVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumNoZoneAVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
+<urn:x:potassiumNoZoneAVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumNoZoneARevision a cascade:Revision ; cascade:revisionOf :potassiumNoZoneA ; cascade:version <urn:x:potassiumNoZoneAVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -98,8 +98,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumNoZoneBVersion#value> .
-<urn:x:potassiumNoZoneBVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.10" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumNoZoneBVersion#result-quantity-JNahkM8s1e1yZ6ov> .
+<urn:x:potassiumNoZoneBVersion#result-quantity-JNahkM8s1e1yZ6ov> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.10" ; cascade:ucumUnit "mmol/L" .
 :potassiumNoZoneBRevision a cascade:Revision ; cascade:revisionOf :potassiumNoZoneB ; cascade:version <urn:x:potassiumNoZoneBVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -108,8 +108,8 @@
     cascade:testCode <http://loinc.org/rdf/6690-2> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:leukocytesPlainVersion#value> .
-<urn:x:leukocytesPlainVersion#value> cascade:decimalValue "6.2"^^xsd:decimal ; cascade:writtenValue "6.2" ; cascade:ucumUnit "10*3/uL" .
+    cascade:resultQuantity <urn:x:leukocytesPlainVersion#result-quantity-vOWZ-xpo0PL9uPSe> .
+<urn:x:leukocytesPlainVersion#result-quantity-vOWZ-xpo0PL9uPSe> cascade:decimalValue "6.2"^^xsd:decimal ; cascade:writtenValue "6.2" ; cascade:ucumUnit "10*3/uL" .
 :leukocytesPlainRevision a cascade:Revision ; cascade:revisionOf :leukocytesPlain ; cascade:version <urn:x:leukocytesPlainVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -118,8 +118,8 @@
     cascade:testCode <http://loinc.org/rdf/6690-2> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:leukocytesAnnotatedVersion#value> .
-<urn:x:leukocytesAnnotatedVersion#value> cascade:decimalValue "6.2"^^xsd:decimal ; cascade:writtenValue "6.2" ; cascade:ucumUnit "10*3{cells}/uL" .
+    cascade:resultQuantity <urn:x:leukocytesAnnotatedVersion#result-quantity-N5PUb2Bu99vkFjvN> .
+<urn:x:leukocytesAnnotatedVersion#result-quantity-N5PUb2Bu99vkFjvN> cascade:decimalValue "6.2"^^xsd:decimal ; cascade:writtenValue "6.2" ; cascade:ucumUnit "10*3{cells}/uL" .
 :leukocytesAnnotatedRevision a cascade:Revision ; cascade:revisionOf :leukocytesAnnotated ; cascade:version <urn:x:leukocytesAnnotatedVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -128,10 +128,10 @@
     cascade:testCode <http://loinc.org/rdf/5048-4> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:RatioResultValue ;
-    cascade:resultRatioNumerator <urn:x:titreAVersion#numerator> ;
-    cascade:resultRatioDenominator <urn:x:titreAVersion#denominator> .
-<urn:x:titreAVersion#numerator> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" .
-<urn:x:titreAVersion#denominator> cascade:decimalValue "64"^^xsd:decimal ; cascade:writtenValue "64" .
+    cascade:resultRatioNumerator <urn:x:titreAVersion#result-ratio-numerator-BJIAQetrMHNnp1Bf> ;
+    cascade:resultRatioDenominator <urn:x:titreAVersion#result-ratio-denominator-EaQG-UxCCbx4SIGa> .
+<urn:x:titreAVersion#result-ratio-numerator-BJIAQetrMHNnp1Bf> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" .
+<urn:x:titreAVersion#result-ratio-denominator-EaQG-UxCCbx4SIGa> cascade:decimalValue "64"^^xsd:decimal ; cascade:writtenValue "64" .
 :titreARevision a cascade:Revision ; cascade:revisionOf :titreA ; cascade:version <urn:x:titreAVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -140,10 +140,10 @@
     cascade:testCode <http://loinc.org/rdf/5048-4> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:RatioResultValue ;
-    cascade:resultRatioNumerator <urn:x:titreBVersion#numerator> ;
-    cascade:resultRatioDenominator <urn:x:titreBVersion#denominator> .
-<urn:x:titreBVersion#numerator> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" .
-<urn:x:titreBVersion#denominator> cascade:decimalValue "64"^^xsd:decimal ; cascade:writtenValue "64.0" .
+    cascade:resultRatioNumerator <urn:x:titreBVersion#result-ratio-numerator-BJIAQetrMHNnp1Bf> ;
+    cascade:resultRatioDenominator <urn:x:titreBVersion#result-ratio-denominator-TzDZ0APejeQvreiz> .
+<urn:x:titreBVersion#result-ratio-numerator-BJIAQetrMHNnp1Bf> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" .
+<urn:x:titreBVersion#result-ratio-denominator-TzDZ0APejeQvreiz> cascade:decimalValue "64"^^xsd:decimal ; cascade:writtenValue "64.0" .
 :titreBRevision a cascade:Revision ; cascade:revisionOf :titreB ; cascade:version <urn:x:titreBVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -152,10 +152,10 @@
     cascade:testCode <http://loinc.org/rdf/5048-4> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:RatioResultValue ;
-    cascade:resultRatioNumerator <urn:x:titreOtherVersion#numerator> ;
-    cascade:resultRatioDenominator <urn:x:titreOtherVersion#denominator> .
-<urn:x:titreOtherVersion#numerator> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" .
-<urn:x:titreOtherVersion#denominator> cascade:decimalValue "128"^^xsd:decimal ; cascade:writtenValue "128" .
+    cascade:resultRatioNumerator <urn:x:titreOtherVersion#result-ratio-numerator-BJIAQetrMHNnp1Bf> ;
+    cascade:resultRatioDenominator <urn:x:titreOtherVersion#result-ratio-denominator-7OF1ThzaZI_wHGO2> .
+<urn:x:titreOtherVersion#result-ratio-numerator-BJIAQetrMHNnp1Bf> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" .
+<urn:x:titreOtherVersion#result-ratio-denominator-7OF1ThzaZI_wHGO2> cascade:decimalValue "128"^^xsd:decimal ; cascade:writtenValue "128" .
 :titreOtherRevision a cascade:Revision ; cascade:revisionOf :titreOther ; cascade:version <urn:x:titreOtherVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -164,10 +164,10 @@
     cascade:testCode <http://loinc.org/rdf/5821-4> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:RangeResultValue ;
-    cascade:resultValueRangeLow <urn:x:urineRangeAVersion#range-low> ;
-    cascade:resultValueRangeHigh <urn:x:urineRangeAVersion#range-high> .
-<urn:x:urineRangeAVersion#range-low> cascade:decimalValue "0"^^xsd:decimal ; cascade:writtenValue "0" ; cascade:ucumUnit "/[HPF]" .
-<urn:x:urineRangeAVersion#range-high> cascade:decimalValue "5"^^xsd:decimal ; cascade:writtenValue "5" ; cascade:ucumUnit "/[HPF]" .
+    cascade:resultValueRangeLow <urn:x:urineRangeAVersion#result-value-range-low-20vM7PZ-M509k7ro> ;
+    cascade:resultValueRangeHigh <urn:x:urineRangeAVersion#result-value-range-high-6D3MEPHBvMXiZnBi> .
+<urn:x:urineRangeAVersion#result-value-range-low-20vM7PZ-M509k7ro> cascade:decimalValue "0"^^xsd:decimal ; cascade:writtenValue "0" ; cascade:ucumUnit "/[HPF]" .
+<urn:x:urineRangeAVersion#result-value-range-high-6D3MEPHBvMXiZnBi> cascade:decimalValue "5"^^xsd:decimal ; cascade:writtenValue "5" ; cascade:ucumUnit "/[HPF]" .
 :urineRangeARevision a cascade:Revision ; cascade:revisionOf :urineRangeA ; cascade:version <urn:x:urineRangeAVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -176,10 +176,10 @@
     cascade:testCode <http://loinc.org/rdf/5821-4> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:RangeResultValue ;
-    cascade:resultValueRangeLow <urn:x:urineRangeBVersion#range-low> ;
-    cascade:resultValueRangeHigh <urn:x:urineRangeBVersion#range-high> .
-<urn:x:urineRangeBVersion#range-low> cascade:decimalValue "0"^^xsd:decimal ; cascade:writtenValue "0" ; cascade:ucumUnit "/[HPF]" .
-<urn:x:urineRangeBVersion#range-high> cascade:decimalValue "5"^^xsd:decimal ; cascade:writtenValue "5" ; cascade:ucumUnit "/[HPF]" .
+    cascade:resultValueRangeLow <urn:x:urineRangeBVersion#result-value-range-low-20vM7PZ-M509k7ro> ;
+    cascade:resultValueRangeHigh <urn:x:urineRangeBVersion#result-value-range-high-6D3MEPHBvMXiZnBi> .
+<urn:x:urineRangeBVersion#result-value-range-low-20vM7PZ-M509k7ro> cascade:decimalValue "0"^^xsd:decimal ; cascade:writtenValue "0" ; cascade:ucumUnit "/[HPF]" .
+<urn:x:urineRangeBVersion#result-value-range-high-6D3MEPHBvMXiZnBi> cascade:decimalValue "5"^^xsd:decimal ; cascade:writtenValue "5" ; cascade:ucumUnit "/[HPF]" .
 :urineRangeBRevision a cascade:Revision ; cascade:revisionOf :urineRangeB ; cascade:version <urn:x:urineRangeBVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -188,8 +188,8 @@
     cascade:testCode <http://loinc.org/rdf/5821-4> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:RangeResultValue ;
-    cascade:resultValueRangeHigh <urn:x:urineRangeHighOnlyVersion#range-high> .
-<urn:x:urineRangeHighOnlyVersion#range-high> cascade:decimalValue "5"^^xsd:decimal ; cascade:writtenValue "5" ; cascade:ucumUnit "/[HPF]" .
+    cascade:resultValueRangeHigh <urn:x:urineRangeHighOnlyVersion#result-value-range-high-6D3MEPHBvMXiZnBi> .
+<urn:x:urineRangeHighOnlyVersion#result-value-range-high-6D3MEPHBvMXiZnBi> cascade:decimalValue "5"^^xsd:decimal ; cascade:writtenValue "5" ; cascade:ucumUnit "/[HPF]" .
 :urineRangeHighOnlyRevision a cascade:Revision ; cascade:revisionOf :urineRangeHighOnly ; cascade:version <urn:x:urineRangeHighOnlyVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -198,10 +198,10 @@
     cascade:testCode <http://loinc.org/rdf/5821-4> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:RangeResultValue ;
-    cascade:resultValueRangeLow <urn:x:urineRangeOtherHighUnitVersion#range-low> ;
-    cascade:resultValueRangeHigh <urn:x:urineRangeOtherHighUnitVersion#range-high> .
-<urn:x:urineRangeOtherHighUnitVersion#range-low> cascade:decimalValue "0"^^xsd:decimal ; cascade:writtenValue "0" ; cascade:ucumUnit "/[HPF]" .
-<urn:x:urineRangeOtherHighUnitVersion#range-high> cascade:decimalValue "5"^^xsd:decimal ; cascade:writtenValue "5" ; cascade:ucumUnit "/[LPF]" .
+    cascade:resultValueRangeLow <urn:x:urineRangeOtherHighUnitVersion#result-value-range-low-20vM7PZ-M509k7ro> ;
+    cascade:resultValueRangeHigh <urn:x:urineRangeOtherHighUnitVersion#result-value-range-high-tduoWGt8zQmZTfFJ> .
+<urn:x:urineRangeOtherHighUnitVersion#result-value-range-low-20vM7PZ-M509k7ro> cascade:decimalValue "0"^^xsd:decimal ; cascade:writtenValue "0" ; cascade:ucumUnit "/[HPF]" .
+<urn:x:urineRangeOtherHighUnitVersion#result-value-range-high-tduoWGt8zQmZTfFJ> cascade:decimalValue "5"^^xsd:decimal ; cascade:writtenValue "5" ; cascade:ucumUnit "/[LPF]" .
 :urineRangeOtherHighUnitRevision a cascade:Revision ; cascade:revisionOf :urineRangeOtherHighUnit ; cascade:version <urn:x:urineRangeOtherHighUnitVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -273,8 +273,8 @@
     cascade:testCode <http://loinc.org/rdf/2345-7> ;
     cascade:resultClinicallyRelevantTime "2025-03-27"^^xsd:date ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:glucoseDayAVersion#value> .
-<urn:x:glucoseDayAVersion#value> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
+    cascade:resultQuantity <urn:x:glucoseDayAVersion#result-quantity-QkaHkYPOro0wXxJ5> .
+<urn:x:glucoseDayAVersion#result-quantity-QkaHkYPOro0wXxJ5> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
 :glucoseDayARevision a cascade:Revision ; cascade:revisionOf :glucoseDayA ; cascade:version <urn:x:glucoseDayAVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -283,8 +283,8 @@
     cascade:testCode <http://loinc.org/rdf/2345-7> ;
     cascade:resultClinicallyRelevantTime "2025-03-27"^^xsd:date ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:glucoseDayBVersion#value> .
-<urn:x:glucoseDayBVersion#value> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
+    cascade:resultQuantity <urn:x:glucoseDayBVersion#result-quantity-QkaHkYPOro0wXxJ5> .
+<urn:x:glucoseDayBVersion#result-quantity-QkaHkYPOro0wXxJ5> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
 :glucoseDayBRevision a cascade:Revision ; cascade:revisionOf :glucoseDayB ; cascade:version <urn:x:glucoseDayBVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -293,8 +293,8 @@
     cascade:testCode <http://loinc.org/rdf/2345-7> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T08:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:glucoseMorningVersion#value> .
-<urn:x:glucoseMorningVersion#value> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
+    cascade:resultQuantity <urn:x:glucoseMorningVersion#result-quantity-QkaHkYPOro0wXxJ5> .
+<urn:x:glucoseMorningVersion#result-quantity-QkaHkYPOro0wXxJ5> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
 :glucoseMorningRevision a cascade:Revision ; cascade:revisionOf :glucoseMorning ; cascade:version <urn:x:glucoseMorningVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -303,8 +303,8 @@
     cascade:testCode <http://loinc.org/rdf/2345-7> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T17:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:glucoseEveningVersion#value> .
-<urn:x:glucoseEveningVersion#value> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95.0" ; cascade:ucumUnit "mg/dL" .
+    cascade:resultQuantity <urn:x:glucoseEveningVersion#result-quantity-86wFJRUKvWuVuKq3> .
+<urn:x:glucoseEveningVersion#result-quantity-86wFJRUKvWuVuKq3> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95.0" ; cascade:ucumUnit "mg/dL" .
 :glucoseEveningRevision a cascade:Revision ; cascade:revisionOf :glucoseEvening ; cascade:version <urn:x:glucoseEveningVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -313,8 +313,8 @@
     cascade:testCode <http://loinc.org/rdf/2345-7> ;
     cascade:resultClinicallyRelevantTime "2025-03-28"^^xsd:date ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:glucoseOtherDayVersion#value> .
-<urn:x:glucoseOtherDayVersion#value> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
+    cascade:resultQuantity <urn:x:glucoseOtherDayVersion#result-quantity-QkaHkYPOro0wXxJ5> .
+<urn:x:glucoseOtherDayVersion#result-quantity-QkaHkYPOro0wXxJ5> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
 :glucoseOtherDayRevision a cascade:Revision ; cascade:revisionOf :glucoseOtherDay ; cascade:version <urn:x:glucoseOtherDayVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -324,8 +324,8 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T14:00:00"^^xsd:dateTime ;
     cascade:paddedDateTime <urn:x:sodiumPaddedAVersion#padded-resultClinicallyRelevantTime> ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:sodiumPaddedAVersion#value> .
-<urn:x:sodiumPaddedAVersion#value> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:sodiumPaddedAVersion#result-quantity-DypOWDVrvoh6aZq6> .
+<urn:x:sodiumPaddedAVersion#result-quantity-DypOWDVrvoh6aZq6> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "mmol/L" .
 <urn:x:sodiumPaddedAVersion#padded-resultClinicallyRelevantTime> cascade:paddedDateTimeProperty cascade:resultClinicallyRelevantTime ;
     cascade:timeAsWritten "2025032714" .
 :sodiumPaddedARevision a cascade:Revision ; cascade:revisionOf :sodiumPaddedA ; cascade:version <urn:x:sodiumPaddedAVersion> ;
@@ -337,8 +337,8 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T14:00:00"^^xsd:dateTime ;
     cascade:paddedDateTime <urn:x:sodiumPaddedBVersion#padded-resultClinicallyRelevantTime> ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:sodiumPaddedBVersion#value> .
-<urn:x:sodiumPaddedBVersion#value> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:sodiumPaddedBVersion#result-quantity-DypOWDVrvoh6aZq6> .
+<urn:x:sodiumPaddedBVersion#result-quantity-DypOWDVrvoh6aZq6> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "mmol/L" .
 <urn:x:sodiumPaddedBVersion#padded-resultClinicallyRelevantTime> cascade:paddedDateTimeProperty cascade:resultClinicallyRelevantTime ;
     cascade:timeAsWritten "2025032714" .
 :sodiumPaddedBRevision a cascade:Revision ; cascade:revisionOf :sodiumPaddedB ; cascade:version <urn:x:sodiumPaddedBVersion> ;
@@ -350,8 +350,8 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T14:00:00"^^xsd:dateTime ;
     cascade:paddedDateTime <urn:x:sodiumPaddedOtherValueVersion#padded-resultClinicallyRelevantTime> ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:sodiumPaddedOtherValueVersion#value> .
-<urn:x:sodiumPaddedOtherValueVersion#value> cascade:decimalValue "135"^^xsd:decimal ; cascade:writtenValue "135" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:sodiumPaddedOtherValueVersion#result-quantity-v2o2Go5D4QM0F1jb> .
+<urn:x:sodiumPaddedOtherValueVersion#result-quantity-v2o2Go5D4QM0F1jb> cascade:decimalValue "135"^^xsd:decimal ; cascade:writtenValue "135" ; cascade:ucumUnit "mmol/L" .
 <urn:x:sodiumPaddedOtherValueVersion#padded-resultClinicallyRelevantTime> cascade:paddedDateTimeProperty cascade:resultClinicallyRelevantTime ;
     cascade:timeAsWritten "2025032714" .
 :sodiumPaddedOtherValueRevision a cascade:Revision ; cascade:revisionOf :sodiumPaddedOtherValue ; cascade:version <urn:x:sodiumPaddedOtherValueVersion> ;
@@ -363,8 +363,8 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T14:00:00"^^xsd:dateTime ;
     cascade:paddedDateTime <urn:x:sodiumPaddedOtherUnitVersion#padded-resultClinicallyRelevantTime> ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:sodiumPaddedOtherUnitVersion#value> .
-<urn:x:sodiumPaddedOtherUnitVersion#value> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "meq/L" .
+    cascade:resultQuantity <urn:x:sodiumPaddedOtherUnitVersion#result-quantity-S7vfmMpgQA4wNhku> .
+<urn:x:sodiumPaddedOtherUnitVersion#result-quantity-S7vfmMpgQA4wNhku> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "meq/L" .
 <urn:x:sodiumPaddedOtherUnitVersion#padded-resultClinicallyRelevantTime> cascade:paddedDateTimeProperty cascade:resultClinicallyRelevantTime ;
     cascade:timeAsWritten "2025032714" .
 :sodiumPaddedOtherUnitRevision a cascade:Revision ; cascade:revisionOf :sodiumPaddedOtherUnit ; cascade:version <urn:x:sodiumPaddedOtherUnitVersion> ;
@@ -375,8 +375,8 @@
     cascade:testCode <http://loinc.org/rdf/2951-2> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T14:00:00"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:sodiumToTheSecondVersion#value> .
-<urn:x:sodiumToTheSecondVersion#value> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:sodiumToTheSecondVersion#result-quantity-DypOWDVrvoh6aZq6> .
+<urn:x:sodiumToTheSecondVersion#result-quantity-DypOWDVrvoh6aZq6> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "mmol/L" .
 :sodiumToTheSecondRevision a cascade:Revision ; cascade:revisionOf :sodiumToTheSecond ; cascade:version <urn:x:sodiumToTheSecondVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -385,8 +385,8 @@
     cascade:testCode <http://loinc.org/rdf/2951-2> ;
     cascade:resultClinicallyRelevantTime "2025"^^xsd:gYear ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:sodiumInAYearVersion#value> .
-<urn:x:sodiumInAYearVersion#value> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:sodiumInAYearVersion#result-quantity-DypOWDVrvoh6aZq6> .
+<urn:x:sodiumInAYearVersion#result-quantity-DypOWDVrvoh6aZq6> cascade:decimalValue "140"^^xsd:decimal ; cascade:writtenValue "140" ; cascade:ucumUnit "mmol/L" .
 :sodiumInAYearRevision a cascade:Revision ; cascade:revisionOf :sodiumInAYear ; cascade:version <urn:x:sodiumInAYearVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 

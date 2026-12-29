@@ -14,7 +14,7 @@
     cascade:dispenseHandedOverTime "2026-01-12T09:30:00Z"^^xsd:dateTime ;
     cascade:dispensePreparedTime "2026-01-11T16:00:00Z"^^xsd:dateTime ;
     cascade:authorizingPrescription "MedicationRequest/rx-1" ;
-    cascade:dispenseQuantity <ni:///sha-256;dispense-prescription-a-reference-string#dispense-quantity> ;
-    cascade:dispenseDaysSupply <ni:///sha-256;dispense-prescription-a-reference-string#dispense-days-supply> .
-<ni:///sha-256;dispense-prescription-a-reference-string#dispense-quantity> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:unitText "tablets" .
-<ni:///sha-256;dispense-prescription-a-reference-string#dispense-days-supply> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
+    cascade:dispenseQuantity <ni:///sha-256;dispense-prescription-a-reference-string#dispense-quantity-_a3FlncSHdhdtKmJ> ;
+    cascade:dispenseDaysSupply <ni:///sha-256;dispense-prescription-a-reference-string#dispense-days-supply-w0tlSuVGQeujObjk> .
+<ni:///sha-256;dispense-prescription-a-reference-string#dispense-quantity-_a3FlncSHdhdtKmJ> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:unitText "tablets" .
+<ni:///sha-256;dispense-prescription-a-reference-string#dispense-days-supply-w0tlSuVGQeujObjk> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .

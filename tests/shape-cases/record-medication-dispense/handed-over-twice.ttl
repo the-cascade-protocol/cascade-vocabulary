@@ -15,7 +15,7 @@
     cascade:dispenseHandedOverTime "2026-01-13T09:30:00Z"^^xsd:dateTime ;
     cascade:dispensePreparedTime "2026-01-11T16:00:00Z"^^xsd:dateTime ;
     cascade:authorizingPrescription <urn:uuid:2f4b6d8a-0c1e-8a3b-b5d7-9e1f3a5c7e92> ;
-    cascade:dispenseQuantity <ni:///sha-256;dispense-handed-over-twice#dispense-quantity> ;
-    cascade:dispenseDaysSupply <ni:///sha-256;dispense-handed-over-twice#dispense-days-supply> .
-<ni:///sha-256;dispense-handed-over-twice#dispense-quantity> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:unitText "tablets" .
-<ni:///sha-256;dispense-handed-over-twice#dispense-days-supply> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
+    cascade:dispenseQuantity <ni:///sha-256;dispense-handed-over-twice#dispense-quantity-_a3FlncSHdhdtKmJ> ;
+    cascade:dispenseDaysSupply <ni:///sha-256;dispense-handed-over-twice#dispense-days-supply-w0tlSuVGQeujObjk> .
+<ni:///sha-256;dispense-handed-over-twice#dispense-quantity-_a3FlncSHdhdtKmJ> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:unitText "tablets" .
+<ni:///sha-256;dispense-handed-over-twice#dispense-days-supply-w0tlSuVGQeujObjk> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .

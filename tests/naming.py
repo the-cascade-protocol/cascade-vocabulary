@@ -6,6 +6,7 @@ import hashlib
 import ipaddress
 import re
 import struct
+from dataclasses import dataclass
 
 from pyoxigraph import BlankNode, CanonicalizationAlgorithm, Dataset, NamedNode, Quad, RdfFormat, Triple, parse
 
@@ -19,7 +20,8 @@ RULES = {local: CASCADE + local for local in (
     "RecordFromCcdaWithoutIdNamingRule", "ContainedRecordNamingRule", "EnteredRecordNamingRule", "VersionNamingRule", "RevisionNamingRule",
     "DocumentNamingRule", "FindingNamingRule", "TableRowNamingRule", "TableVersionNamingRule",
     "SnapshotNamingRule", "ServerNamingRule", "OrganizationNamingRule", "MatcherJudgmentNamingRule",
-    "MatcherJudgmentAssertionNamingRule", "ReleaseRetractionNamingRule", "WriteAuditRecordNamingRule")}
+    "MatcherJudgmentAssertionNamingRule", "ReleaseRetractionNamingRule", "WriteAuditRecordNamingRule",
+    "NestedNodeNamingRule")}
 
 THIS_VERSION = NamedNode("urn:cascade:this-version")
 
@@ -392,6 +394,105 @@ def content_name(triples):
 def version_name(triples):
     """triples: the version's, its subject urn:cascade:this-version, prov:specializationOf its record among them."""
     return content_name(triples)
+
+
+@dataclass(frozen=True)
+class At:
+    """A node's place in the thing being written: "" is the node itself and each step down adds "-" and the step's
+    name, so -dosage-dose-quantity-Lm4c0V9QetB1xZ8s is a node two steps below."""
+    path: str
+
+
+PADDED_DATE_TIME = CASCADE + "paddedDateTime"
+PADDED_DATE_TIME_PROPERTY = CASCADE + "paddedDateTimeProperty"
+VALUE_ABSENT_FOR_REASON = CASCADE + "valueAbsentForReason"
+ABSENT_VALUE_PROPERTY = CASCADE + "absentValueProperty"
+NODE_HASH_LENGTH = 16
+
+
+def local_name(iri):
+    return re.sub(r"^.*[#/]", "", iri)
+
+
+def kebab(local):
+    """A link's local name in kebab case: a hyphen before each upper-case letter but a first one, every letter in
+    lower case."""
+    return re.sub(r"(?<=.)([A-Z])", r"-\1", local).lower()
+
+
+def _written(term, frame):
+    if isinstance(term, At):
+        return f"<urn:cascade:this-node{term.path}>" if frame == "node" else f"<{THIS_VERSION.value}#{term.path[1:]}>"
+    return canonical(term)
+
+
+def _lines(rows, frame):
+    return sorted({f"{_written(s, frame)} {_written(p, frame)} {_written(o, frame)} .\n" for s, p, o in rows})
+
+
+def node_hash(rows):
+    """The first 16 characters of the unpadded base64url SHA-256 of a node's rows, the node written
+    urn:cascade:this-node and each node under it by its path from there, one N-Triples line each, in code point order."""
+    text = "".join(_lines(rows, "node")).encode("utf-8")
+    return base64.urlsafe_b64encode(hashlib.sha256(text).digest()).decode("ascii").rstrip("=")[:NODE_HASH_LENGTH]
+
+
+def named_nodes(triples):
+    """cascade:NestedNodeNamingRule: the triples of a version whose nodes are blank nodes, the version written
+    urn:cascade:this-version, with each node given its name. A node's step is padded- or absent- and the local name of
+    the property it stands for (a padded time, a value absent for a reason), else its link's local name in kebab case,
+    a hyphen and the node's hash; its name is the version's IRI, #, and the steps from the version, a hyphen between
+    each. Children are named first. Two siblings that hash alike get one name, so their rows are written once."""
+    by_subject, parent, blanks = {}, {}, set()
+    for triple in triples:
+        by_subject.setdefault(triple.subject, []).append(triple)
+        if isinstance(triple.subject, BlankNode):
+            blanks.add(triple.subject)
+        if isinstance(triple.object, BlankNode):
+            if triple.object in parent:
+                raise ValueError("a blank node linked from two places: no two parents share a node")
+            if triple.subject != THIS_VERSION and not isinstance(triple.subject, BlankNode):
+                raise ValueError("a node is linked from the version or from another node")
+            parent[triple.object] = triple.subject
+    reached = set()
+
+    def gather(subject, written):
+        """The rows of one subject, written as `written`, with the rows of each node under it, each of those moved down
+        by its step; two siblings of one name are one, and are refused if they differ."""
+        rows, children = [], {}
+        for triple in by_subject.get(subject, ()):
+            if isinstance(triple.object, BlankNode):
+                step, below = settle(triple.object, triple.predicate)
+                if step in children and _lines(children[step], "node") != _lines(below, "node"):
+                    raise ValueError("two nodes of one name that differ")
+                children[step] = below
+                rows.append((written, triple.predicate, At("-" + step)))
+            else:
+                rows.append((written, triple.predicate, triple.object))
+        for step, below in children.items():
+            rows += [tuple(At(f"-{step}{term.path}") if isinstance(term, At) else term for term in row) for row in below]
+        return rows
+
+    def settle(node, link):
+        """The node's step and its rows, itself written At("") and each node under it by its path."""
+        reached.add(node)
+        rows = gather(node, At(""))
+        if link.value in (PADDED_DATE_TIME, VALUE_ABSENT_FOR_REASON):
+            padded = link.value == PADDED_DATE_TIME
+            props = [t.object for t in by_subject.get(node, ())
+                     if t.predicate.value == (PADDED_DATE_TIME_PROPERTY if padded else ABSENT_VALUE_PROPERTY)]
+            if len(props) != 1 or not isinstance(props[0], NamedNode):
+                raise ValueError("a padded time or an absent value that names no one property has no name")
+            return ("padded-" if padded else "absent-") + local_name(props[0].value), rows
+        return f"{kebab(local_name(link.value))}-{node_hash(rows)}", rows
+
+    rows = []
+    for subject in {t.subject for t in triples if not isinstance(t.subject, BlankNode)}:
+        rows += gather(subject, subject)
+    if blanks - reached:
+        raise ValueError("a node that no version links")
+    named = lambda term: NamedNode(f"{THIS_VERSION.value}#{term.path[1:]}") if isinstance(term, At) else term  # noqa: E731
+    return {Triple(*(named(term) for term in row)) for row in rows}
 
 
 def document_name(octets):

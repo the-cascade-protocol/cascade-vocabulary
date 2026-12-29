@@ -16,5 +16,5 @@
     cascade:workflowStatus "current" ;
     cascade:narrativeText "Lung nodule, 6 mm." ;
     prov:wasAttributedTo <urn:uuid:801785a3-066b-86fb-84c1-2119dc670fce> ;
-    cascade:attachment <ni:///sha-256;note-type-snomed-ct#attachment-1> .
-<ni:///sha-256;note-type-snomed-ct#attachment-1> cascade:attachmentContentType "text/plain" .
+    cascade:attachment <ni:///sha-256;note-type-snomed-ct#attachment-Xt3kQ9wLmP2vRb7_> .
+<ni:///sha-256;note-type-snomed-ct#attachment-Xt3kQ9wLmP2vRb7_> cascade:attachmentContentType "text/plain" .

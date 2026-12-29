@@ -8,8 +8,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00.1234567890123456789Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumFineVersion#value> .
-<urn:x:potassiumFineVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumFineVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
+<urn:x:potassiumFineVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumFineRevision a cascade:Revision ; cascade:revisionOf :potassiumFine ; cascade:version <urn:x:potassiumFineVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -18,8 +18,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00.1234567890123456789Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumFineCopyVersion#value> .
-<urn:x:potassiumFineCopyVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumFineCopyVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
+<urn:x:potassiumFineCopyVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumFineCopyRevision a cascade:Revision ; cascade:revisionOf :potassiumFineCopy ; cascade:version <urn:x:potassiumFineCopyVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -28,8 +28,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00.1234567890123456789Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumFineOtherValueVersion#value> .
-<urn:x:potassiumFineOtherValueVersion#value> cascade:decimalValue "5.2"^^xsd:decimal ; cascade:writtenValue "5.2" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumFineOtherValueVersion#result-quantity-64lzmW5o6ka_X7K2> .
+<urn:x:potassiumFineOtherValueVersion#result-quantity-64lzmW5o6ka_X7K2> cascade:decimalValue "5.2"^^xsd:decimal ; cascade:writtenValue "5.2" ; cascade:ucumUnit "mmol/L" .
 :potassiumFineOtherValueRevision a cascade:Revision ; cascade:revisionOf :potassiumFineOtherValue ; cascade:version <urn:x:potassiumFineOtherValueVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -38,8 +38,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00.1234567890123456789Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumFineOtherUnitVersion#value> .
-<urn:x:potassiumFineOtherUnitVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mg/dL" .
+    cascade:resultQuantity <urn:x:potassiumFineOtherUnitVersion#result-quantity-lqIWEGCCAFPkHO28> .
+<urn:x:potassiumFineOtherUnitVersion#result-quantity-lqIWEGCCAFPkHO28> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mg/dL" .
 :potassiumFineOtherUnitRevision a cascade:Revision ; cascade:revisionOf :potassiumFineOtherUnit ; cascade:version <urn:x:potassiumFineOtherUnitVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -48,8 +48,8 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00.2234567890123456789Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ;
-    cascade:resultQuantity <urn:x:potassiumFineOtherTimeVersion#value> .
-<urn:x:potassiumFineOtherTimeVersion#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
+    cascade:resultQuantity <urn:x:potassiumFineOtherTimeVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
+<urn:x:potassiumFineOtherTimeVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumFineOtherTimeRevision a cascade:Revision ; cascade:revisionOf :potassiumFineOtherTime ; cascade:version <urn:x:potassiumFineOtherTimeVersion> ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 

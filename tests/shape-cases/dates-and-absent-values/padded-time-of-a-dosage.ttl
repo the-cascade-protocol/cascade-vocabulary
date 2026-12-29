@@ -1,0 +1,10 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<ni:///sha-256;dates-padded-in-dosage> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-00000000000b> ;
+    cascade:structuredDosage <ni:///sha-256;dates-padded-in-dosage#structured-dosage-Xt3kQ9wLmP2vRb7_> .
+<ni:///sha-256;dates-padded-in-dosage#structured-dosage-Xt3kQ9wLmP2vRb7_> cascade:dosageBoundsPeriodStart "2026-03-06T14:00:00"^^xsd:dateTime ;
+    cascade:paddedDateTime <ni:///sha-256;dates-padded-in-dosage#structured-dosage-Xt3kQ9wLmP2vRb7_-padded-dosageBoundsPeriodStart> .
+<ni:///sha-256;dates-padded-in-dosage#structured-dosage-Xt3kQ9wLmP2vRb7_-padded-dosageBoundsPeriodStart> cascade:paddedDateTimeProperty cascade:dosageBoundsPeriodStart ;
+    cascade:timeAsWritten "2026030614" .

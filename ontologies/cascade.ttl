@@ -849,7 +849,7 @@ cascade:narrativeText a owl:DatatypeProperty ;
 
 cascade:Attachment a owl:Class ;
     rdfs:label "attachment"@en ;
-    rdfs:comment "One of the files a report or a note's source gave inline or by address, as FHIR's Attachment, a node of the version that states it, <version>#attachment-n, n its 1-based position in the source, hashed with the version. Its bytes stay in the kept document."@en ;
+    rdfs:comment "One of the files a report or a note's source gave inline or by address, as FHIR's Attachment, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#attachment- and the node's content hash, never its position in the source, and hashed with the version. Two attachments of one version that say the same in every value are one node. Its bytes stay in the kept document."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Attachment> .
 
 cascade:attachment a owl:ObjectProperty ;
@@ -911,14 +911,14 @@ cascade:dispenseHandedOverTime a owl:DatatypeProperty ;
 
 cascade:dispenseQuantity a owl:ObjectProperty ;
     rdfs:label "dispense quantity"@en ;
-    rdfs:comment "Of a version of a medication dispense, the amount of the medication dispensed, as FHIR's MedicationDispense.quantity: a cascade:Quantity <version>#dispense-quantity."@en ;
+    rdfs:comment "Of a version of a medication dispense, the amount of the medication dispensed, as FHIR's MedicationDispense.quantity: a cascade:Quantity <version>#dispense-quantity- and its content hash."@en ;
     rdfs:domain cascade:MedicationDispense ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.quantity> .
 
 cascade:dispenseDaysSupply a owl:ObjectProperty ;
     rdfs:label "dispense days supply"@en ;
-    rdfs:comment "Of a version of a medication dispense, how long the amount dispensed is expected to last, as FHIR's MedicationDispense.daysSupply: a cascade:Quantity <version>#dispense-days-supply whose unit is a UCUM unit of time."@en ;
+    rdfs:comment "Of a version of a medication dispense, how long the amount dispensed is expected to last, as FHIR's MedicationDispense.daysSupply: a cascade:Quantity <version>#dispense-days-supply- and its content hash, whose unit is a UCUM unit of time."@en ;
     rdfs:domain cascade:MedicationDispense ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.daysSupply> .
@@ -982,7 +982,7 @@ cascade:numberOfRepeatsAllowed a owl:DatatypeProperty ;
 
 cascade:expectedSupplyDuration a owl:ObjectProperty ;
     rdfs:label "expected supply duration"@en ;
-    rdfs:comment "Of a version of a prescribed medication, how long one fill is expected to last, as FHIR's MedicationRequest.dispenseRequest.expectedSupplyDuration (the days' supply): a cascade:Quantity <version>#expected-supply-duration whose unit is a UCUM unit of time."@en ;
+    rdfs:comment "Of a version of a prescribed medication, how long one fill is expected to last, as FHIR's MedicationRequest.dispenseRequest.expectedSupplyDuration (the days' supply): a cascade:Quantity <version>#expected-supply-duration- and its content hash, whose unit is a UCUM unit of time."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.expectedSupplyDuration> .
@@ -1009,7 +1009,7 @@ cascade:priorPrescription a owl:ObjectProperty ;
 
 cascade:StructuredDosage a owl:Class ;
     rdfs:label "structured dosage"@en ;
-    rdfs:comment "One of the dosages a medication's source gave as structured elements, as FHIR's Dosage, a node of the version that states it, <version>#dosage-n, n its 1-based position in the source, hashed with the version."@en ;
+    rdfs:comment "One of the dosages a medication's source gave as structured elements, as FHIR's Dosage, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#structured-dosage- and the node's content hash, never its position in the source, and hashed with the version, so the same dosages in another order are the same version. Two dosages that say the same in every value are one node."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage> .
 
 cascade:structuredDosage a owl:ObjectProperty ;
@@ -1021,7 +1021,7 @@ cascade:structuredDosage a owl:ObjectProperty ;
 
 cascade:dosageDoseQuantity a owl:ObjectProperty ;
     rdfs:label "dosage dose quantity"@en ;
-    rdfs:comment "Of a structured dosage, the amount of the medication per dose, as FHIR's Dosage.doseAndRate.doseQuantity: a cascade:Quantity <version>#dosage-n-dose-quantity. A dose given as a range is not carried."@en ;
+    rdfs:comment "Of a structured dosage, the amount of the medication per dose, as FHIR's Dosage.doseAndRate.doseQuantity: a cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-dose-quantity- and its own content hash (cascade:NestedNodeNamingRule). A dose given as a range is not carried."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.dose_x_> .
@@ -1660,7 +1660,7 @@ pim:ConfigurationFile a rdfs:Class ;
 
 cascade:Quantity a owl:Class ;
     rdfs:label "quantity"@en ;
-    rdfs:comment "A number a source stated, with its comparator and its unit, as a node of the version that states it, named by the version's IRI, # and its role (value, numerator, denominator, range-low, range-high, reference-low, reference-high) and hashed with it."@en ;
+    rdfs:comment "A number a source stated, with its comparator and its unit, as a node of the version that states it, named as every node of a version is, by cascade:NestedNodeNamingRule: the version's IRI, # and the kebab-case local name of the property that links it (result-quantity, result-ratio-numerator, result-ratio-denominator, result-value-range-low, result-value-range-high, reference-range-low, reference-range-high, dispense-quantity, dispense-days-supply, expected-supply-duration), a hyphen and its content hash."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes.html#Quantity> .
 
 cascade:decimalValue a owl:DatatypeProperty ;
@@ -1736,31 +1736,31 @@ cascade:TextResultValue a skos:Concept ;
 
 cascade:resultQuantity a owl:ObjectProperty ;
     rdfs:label "result quantity"@en ;
-    rdfs:comment "Of a lab result or an observation whose value is a quantity, that quantity, <version>#value."@en ;
+    rdfs:comment "Of a lab result or an observation whose value is a quantity, that quantity, <version>#result-quantity- and its content hash."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
     rdfs:range cascade:Quantity .
 
 cascade:resultRatioNumerator a owl:ObjectProperty ;
     rdfs:label "result ratio numerator"@en ;
-    rdfs:comment "Of a lab result whose value is a ratio, its numerator, <version>#numerator."@en ;
+    rdfs:comment "Of a lab result whose value is a ratio, its numerator, <version>#result-ratio-numerator- and its content hash."@en ;
     rdfs:domain cascade:LaboratoryTestResult ;
     rdfs:range cascade:Quantity .
 
 cascade:resultRatioDenominator a owl:ObjectProperty ;
     rdfs:label "result ratio denominator"@en ;
-    rdfs:comment "Of a lab result whose value is a ratio, its denominator, <version>#denominator."@en ;
+    rdfs:comment "Of a lab result whose value is a ratio, its denominator, <version>#result-ratio-denominator- and its content hash."@en ;
     rdfs:domain cascade:LaboratoryTestResult ;
     rdfs:range cascade:Quantity .
 
 cascade:resultValueRangeLow a owl:ObjectProperty ;
     rdfs:label "result value range low"@en ;
-    rdfs:comment "Of a lab result whose value is a range, its low bound, <version>#range-low."@en ;
+    rdfs:comment "Of a lab result whose value is a range, its low bound, <version>#result-value-range-low- and its content hash."@en ;
     rdfs:domain cascade:LaboratoryTestResult ;
     rdfs:range cascade:Quantity .
 
 cascade:resultValueRangeHigh a owl:ObjectProperty ;
     rdfs:label "result value range high"@en ;
-    rdfs:comment "Of a lab result whose value is a range, its high bound, <version>#range-high."@en ;
+    rdfs:comment "Of a lab result whose value is a range, its high bound, <version>#result-value-range-high- and its content hash."@en ;
     rdfs:domain cascade:LaboratoryTestResult ;
     rdfs:range cascade:Quantity .
 
@@ -1771,14 +1771,14 @@ cascade:resultValueCode a owl:ObjectProperty ;
 
 cascade:referenceRangeLow a owl:ObjectProperty ;
     rdfs:label "reference range low"@en ;
-    rdfs:comment "The low bound of the reference range cascade:referenceRangeText is written from, the one the source marks normal or its only one, <version>#reference-low; with no low bound the range is everything up to its high one."@en ;
+    rdfs:comment "The low bound of the reference range cascade:referenceRangeText is written from, the one the source marks normal or its only one, <version>#reference-range-low- and its content hash; with no low bound the range is everything up to its high one."@en ;
     rdfs:domain cascade:LaboratoryTestResult ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.low> .
 
 cascade:referenceRangeHigh a owl:ObjectProperty ;
     rdfs:label "reference range high"@en ;
-    rdfs:comment "The high bound of the reference range cascade:referenceRangeText is written from, the one the source marks normal or its only one, <version>#reference-high; with no high bound the range is everything from its low one."@en ;
+    rdfs:comment "The high bound of the reference range cascade:referenceRangeText is written from, the one the source marks normal or its only one, <version>#reference-range-high- and its content hash; with no high bound the range is everything from its low one."@en ;
     rdfs:domain cascade:LaboratoryTestResult ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.high> .
@@ -1793,7 +1793,7 @@ cascade:resultInterpretationCode a owl:ObjectProperty ;
 
 cascade:PaddedDateTime a owl:Class ;
     rdfs:label "padded date-time"@en ;
-    rdfs:comment "That one of a version's times was written by its source to the hour or the minute, and is held as an xsd:dateTime padded with zeros to the second, with no time zone where the source gave none: a node of the version, named by the version's IRI, #padded- and the local name of the property it is about, and hashed with it. The padded time sorts, compares and falls in a range as any xsd:dateTime does, and is never read as exact to the second: a query that needs its precision reads cascade:timeAsWritten. A year, a month or a day is no padded time, since its own type holds its precision."@en ;
+    rdfs:comment "That one of a version's times was written by its source to the hour or the minute, and is held as an xsd:dateTime padded with zeros to the second, with no time zone where the source gave none: a node of its subject, a version or a node of one, named by the subject's name, then #padded- where the subject is a version or -padded- where it is a node, and the local name of the property it is about, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. The padded time sorts, compares and falls in a range as any xsd:dateTime does, and is never read as exact to the second: a query that needs its precision reads cascade:timeAsWritten. A year, a month or a day is no padded time, since its own type holds its precision."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/us/ccda/en/mappingGuidance.html> .
 
 cascade:paddedDateTime a owl:ObjectProperty ;
@@ -1815,7 +1815,7 @@ cascade:timeAsWritten a owl:DatatypeProperty ;
 
 cascade:ValueAbsentForReason a owl:Class ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "That a version holds no value for one property because its source said why: a node of the version, named by the version's IRI, #absent- and the property's local name, and hashed with it. A version holds it only where it holds no value for that property. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
+    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/extension-data-absent-reason.html> , <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> .
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
@@ -3783,8 +3783,13 @@ cascade:EnteredRecordNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:VersionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "version naming rule"@en ;
-    rdfs:comment "A version is named ni:///sha-256; and the unpadded base64url SHA-256 of the RDFC-1.0 canonical N-Quads of exactly its triples, its subject written urn:cascade:this-version and its prov:specializationOf its record among them: each line once, in code point order, no blank node, a literal's lexical form as written and a language tag in lower case."@en ;
+    rdfs:comment "A version is named ni:///sha-256; and the unpadded base64url SHA-256 of the RDFC-1.0 canonical N-Quads of exactly its triples, its subject written urn:cascade:this-version and its prov:specializationOf its record among them: each line once, in code point order, no blank node, a literal's lexical form as written and a language tag in lower case. A node of the version is written by its name, and is named by cascade:NestedNodeNamingRule."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc6920> , <https://www.w3.org/TR/rdf-canon/> .
+
+cascade:NestedNodeNamingRule a owl:NamedIndividual , cascade:NamingRule ;
+    rdfs:label "nested node naming rule"@en ;
+    rdfs:comment "A node of a version, such as a dosage, an attachment, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc4648#section-5> , <https://www.w3.org/TR/rdf11-concepts/#section-skolemization> .
 
 cascade:RevisionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "revision naming rule"@en ;

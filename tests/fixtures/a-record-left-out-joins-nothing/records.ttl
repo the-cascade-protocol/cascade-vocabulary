@@ -34,15 +34,15 @@
 :glucose a cascade:LaboratoryTestResult .
 :glucoseVersion prov:specializationOf :glucose ; cascade:testName "Glucose" ;
     cascade:testCode <http://loinc.org/rdf/2345-7> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
-    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:glucoseVersion#value> .
-<urn:x:glucoseVersion#value> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:glucoseVersion#result-quantity-QkaHkYPOro0wXxJ5> .
+<urn:x:glucoseVersion#result-quantity-QkaHkYPOro0wXxJ5> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mg/dL" .
 :glucoseRevision a cascade:Revision ; cascade:revisionOf :glucose ; cascade:version :glucoseVersion ;
     prov:wasGeneratedBy :imported ; prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
 
 :subjectsGlucose a cascade:LaboratoryTestResult .
 :subjectsGlucoseVersion prov:specializationOf :subjectsGlucose ; cascade:patient :subject ; cascade:testName "Glucose" ;
     cascade:testCode <http://loinc.org/rdf/2345-7> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
-    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:subjectsGlucoseVersion#value> .
-<urn:x:subjectsGlucoseVersion#value> cascade:decimalValue "105"^^xsd:decimal ; cascade:writtenValue "105" ; cascade:ucumUnit "mg/dL" .
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:subjectsGlucoseVersion#result-quantity-JO8FxiUzFQDACyse> .
+<urn:x:subjectsGlucoseVersion#result-quantity-JO8FxiUzFQDACyse> cascade:decimalValue "105"^^xsd:decimal ; cascade:writtenValue "105" ; cascade:ucumUnit "mg/dL" .
 :subjectsGlucoseRevision a cascade:Revision ; cascade:revisionOf :subjectsGlucose ; cascade:version :subjectsGlucoseVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

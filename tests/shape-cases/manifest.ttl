@@ -993,6 +993,21 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:VersionWithPaddedDateTimeShape ] ] .
 
+<#dates-and-absent-values/padded-time-of-a-dosage> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-time-of-a-dosage.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/padded-time-of-a-dosage-named-as-a-versions> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-time-of-a-dosage-named-as-a-versions.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithPaddedDateTimeShape ] ] .
+
+<#dates-and-absent-values/padded-time-of-a-dosage-not-a-date-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-time-of-a-dosage-not-a-date-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithPaddedDateTimeShape ] ,
+                        [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageBoundsPeriodStart ] ] .
+
 <#dates-and-absent-values/absent-misnamed> a sht:Validate ;
   mf:action [ sht:dataGraph <dates-and-absent-values/absent-misnamed.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

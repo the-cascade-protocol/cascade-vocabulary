@@ -1,6 +1,8 @@
 """The naming vectors as the tests read them: the manifest under tests/vectors/naming/, each vector, the base addresses
 it holds, and the second, independent computation of a list rule's name."""
 
+import base64
+import re
 from dataclasses import dataclass
 from functools import cache
 
@@ -89,3 +91,39 @@ def v8_query(rule, count):
       BIND (IRI(CONCAT("urn:uuid:", SUBSTR(?hash, 1, 8), "-", SUBSTR(?hash, 9, 4), "-8", SUBSTR(?hash, 14, 3), "-",
                        ?variant, SUBSTR(?hash, 18, 3), "-", SUBSTR(?hash, 21, 12))) AS ?name)
     }}"""
+
+
+NODE_LINE = re.compile(r"<([^>]*)> <([^>]*)> (.*) \.\n")
+VERSION_FRAME = "urn:cascade:this-version"
+
+
+def named_node_problems(canonical_text, sha256_hex):
+    """The nodes of a named version's canonical lines that rule N3 does not name as they are, each as a sentence, found
+    from the lines alone and not from the reference implementation: a node's name is its parent's, `#` where the parent
+    is the version and a hyphen where it is a node, then `padded-` or `absent-` and the local name of its property, or
+    its link's local name in kebab case, a hyphen and the first 16 characters of the unpadded base64url SHA-256 of the
+    lines at it and below it, the node written urn:cascade:this-node. sha256_hex gives the SHA-256 of a text as hex."""
+    lines = canonical_text.splitlines(keepends=True)
+    parsed = [NODE_LINE.fullmatch(line).groups() for line in lines]
+    problems = []
+    for subject, link, node in parsed:
+        if not (node.startswith(f"<{VERSION_FRAME}#") and node.endswith(">")):
+            continue
+        node = node[1:-1]
+        parent = subject
+        joined = f"{parent}#" if parent == VERSION_FRAME else f"{parent}-"
+        local = re.sub(r"^.*[#/]", "", link)
+        own = [(p, o) for s, p, o in parsed if s == node]
+        prop = {"paddedDateTime": "paddedDateTimeProperty", "valueAbsentForReason": "absentValueProperty"}.get(local)
+        if prop:
+            [(_, target)] = [row for row in own if row[0].endswith("#" + prop)]
+            expected = joined + ("padded-" if local == "paddedDateTime" else "absent-") + re.sub(r"^.*[#/]", "", target[1:-1])
+        else:
+            below = sorted(line.replace(f"<{node}", "<urn:cascade:this-node") for line, (s, _, _) in zip(lines, parsed)
+                           if s == node or s.startswith(node + "-"))
+            digest = bytes.fromhex(sha256_hex("".join(below)))
+            kebab = re.sub(r"(?<=.)([A-Z])", r"-\1", local).lower()
+            expected = f"{joined}{kebab}-{base64.urlsafe_b64encode(digest).decode().rstrip('=')[:16]}"
+        if node != expected:
+            problems.append(f"{node} should be {expected}")
+    return problems
