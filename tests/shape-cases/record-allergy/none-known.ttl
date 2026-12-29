@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:d4cdc967-fe38-4944-af81-9aa7947dc28c> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:d4cdc967-fe38-4944-af81-9aa7947dc28c> ;
+    cascade:patient :patient ;
+    cascade:noneKnownCode <http://snomed.info/id/716186003> ;
+    cascade:clinicalStatus "active" ;
+    cascade:verificationStatus "confirmed" .

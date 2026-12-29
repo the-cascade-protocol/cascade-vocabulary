@@ -394,8 +394,8 @@ class TestKindsOfRecord:
             """names each reason in one derivation and in no other query
 
             For each declared reason, every query that names it, derivation or not, is listed; the test pins the one
-            derivation file each reason is named in, such as `derivations/excluded-at-source.rq` for both
-            `EnteredInErrorAtSource` and `RefutedAtSource`.
+            derivation file each reason is named in, such as `derivations/excluded-at-source.rq` for
+            `EnteredInErrorAtSource`.
             """
             declared = reasons()
             named = {short(reason): [] for reason in declared}
@@ -404,7 +404,6 @@ class TestKindsOfRecord:
                     named[short(reason)].append(relative)
             assert named == {
                 "EnteredInErrorAtSource": ["derivations/excluded-at-source.rq"],
-                "RefutedAtSource": ["derivations/excluded-at-source.rq"],
                 "JudgedErroneous": ["derivations/excluded-by-judgment.rq"],
                 "ImportJudgedErroneous": ["derivations/excluded-with-their-activity.rq"],
                 "PatientProfileNotClaimed": ["derivations/excluded-for-their-patient.rq"],

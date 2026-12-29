@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:80a58eba-4c08-4973-a5d5-965c0f1f8eaa> a cascade:MedicalProcedure .
+
+:version prov:specializationOf <urn:uuid:80a58eba-4c08-4973-a5d5-965c0f1f8eaa> ;
+    cascade:patient :patient ;
+    cascade:procedureName "Colonoscopy" ;
+    cascade:procedureCode <http://snomed.info/id/73761001> ;
+    cascade:planned "INT" .

@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:8ed69123-b5a3-4184-96f7-6cf206ac886d> a cascade:ProblemOrDiagnosis .
+
+:version prov:specializationOf <urn:uuid:8ed69123-b5a3-4184-96f7-6cf206ac886d> ;
+    cascade:patient :patient ;
+    cascade:noneKnownCode <http://snomed.info/id/55607006> ;
+    cascade:conditionCodeInOtherSystem "I10.X"^^<https://example.org/fhir/CodeSystem/local-problems> .
