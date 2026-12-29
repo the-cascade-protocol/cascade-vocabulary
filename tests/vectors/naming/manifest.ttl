@@ -74,6 +74,7 @@
     <#node-padded-time-under-a-dosage>
     <#node-three-levels-down>
     <#node-result-quantity>
+    <#node-literal-forms>
     <#revision>
     <#revision-with-selector>
     <#finding>
@@ -573,6 +574,13 @@
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-result-quantity.nt> ] ;
   mf:result [ bridge:expectedName <ni:///sha-256;na9ujkVesNJNjXATlX7_ebdpWCExeK51OkxTLtptKZo> ; bridge:canonicalContent <content/node-result-quantity.nq> ] .
+
+<#node-literal-forms> a bridge:NamingTest ;
+  mf:name "node-literal-forms" ;
+  rdfs:comment "Literals as RDFC-1.0 writes them, on a node and not on the version: a reaction holding a control character (U+0001 as \\u0001, U+007F as \\u007F, a tab as \\t), an astral character (U+1F95C) as itself and a language tag written in mixed case, which is hashed in lower case. The node's hash is over its lines, so the three forms are in its name as well as in the version's." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-literal-forms.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;M19BRHyUkKWCDH-Mm8Uo6ZqgbTdkIiCmO5ysRu8LPTs> ; bridge:canonicalContent <content/node-literal-forms.nq> ] .
 
 <#node-reordered-pair-in-order> a bridge:NamingTest ;
   mf:name "node-reordered-pair-in-order" ;

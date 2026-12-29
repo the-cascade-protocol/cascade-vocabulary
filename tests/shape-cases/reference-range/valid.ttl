@@ -1,0 +1,31 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:ed9ee7d7-7561-4d7a-a7d0-4426e2dcb030> a cascade:LaboratoryTestResult .
+
+:version prov:specializationOf <urn:uuid:ed9ee7d7-7561-4d7a-a7d0-4426e2dcb030> ;
+    cascade:patient :patient ;
+    cascade:testName "Potassium" ;
+    cascade:testCode <http://loinc.org/rdf/2823-3> ;
+    cascade:resultValueKind cascade:QuantityResultValue ;
+    cascade:resultQuantity :value ;
+    cascade:referenceRange :normal , :critical , :female .
+:value cascade:decimalValue "5.9"^^xsd:decimal ; cascade:writtenValue "5.9" ; cascade:ucumUnit "mmol/L" .
+:normal cascade:referenceRangeTypeCode <https://ns.cascadeprotocol.org/codes/referencerange-meaning/normal> ; cascade:referenceRangeText "3.5-5.1 mmol/L" ;
+    cascade:referenceRangeLow :low ; cascade:referenceRangeHigh :high .
+:low cascade:decimalValue "3.5"^^xsd:decimal ; cascade:writtenValue "3.5" ; cascade:ucumUnit "mmol/L" .
+:high cascade:decimalValue "5.1"^^xsd:decimal ; cascade:writtenValue "5.1" ; cascade:ucumUnit "mmol/L" .
+:critical cascade:referenceRangeTypeCode <https://ns.cascadeprotocol.org/codes/observationinterpretation/HH> ; cascade:referenceRangeLow :criticalLow .
+:criticalLow cascade:decimalValue "6"^^xsd:decimal ; cascade:writtenValue "6.0" ; cascade:ucumUnit "mmol/L" .
+:female cascade:referenceRangeAppliesToCode <http://snomed.info/id/248152002> ;
+    cascade:referenceRangeAppliesToCodeInOtherSystem "F"^^<https://example.org/populations> ;
+    cascade:referenceRangeAppliesToText "Female" ;
+    cascade:referenceRangeTypeCodeInOtherSystem "local-normal"^^<https://example.org/range-types> ;
+    cascade:referenceRangeTypeText "Normal for women" ;
+    cascade:referenceRangeAgeLow :ageLow ; cascade:referenceRangeAgeHigh :ageHigh ;
+    cascade:referenceRangeLow :femaleLow .
+:ageLow cascade:decimalValue "18"^^xsd:decimal ; cascade:writtenValue "18" ; cascade:ucumUnit "a" .
+:ageHigh cascade:decimalValue "65"^^xsd:decimal ; cascade:writtenValue "65" ; cascade:ucumUnit "a" .
+:femaleLow cascade:decimalValue "3.4"^^xsd:decimal ; cascade:writtenValue "3.4" ; cascade:ucumUnit "mmol/L" .

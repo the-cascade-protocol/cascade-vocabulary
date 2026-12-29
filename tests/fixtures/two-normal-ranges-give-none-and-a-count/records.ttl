@@ -1,0 +1,32 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:potassium a cascade:LaboratoryTestResult .
+:potassiumVersion prov:specializationOf :potassium ; cascade:patient :subject ; cascade:testName "Potassium" ;
+    cascade:testCode <http://loinc.org/rdf/2823-3> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "5.9" ; cascade:resultUnitText "mmol/L" .
+:potassiumRevision a cascade:Revision ; cascade:revisionOf :potassium ; cascade:version :potassiumVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+<urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B-reference-range-high-qCu3w6LSSKor3LLg> <https://ns.cascadeprotocol.org/cascade#decimalValue> "5.6"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+<urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B-reference-range-high-qCu3w6LSSKor3LLg> <https://ns.cascadeprotocol.org/cascade#ucumUnit> "mmol/L" .
+<urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B-reference-range-high-qCu3w6LSSKor3LLg> <https://ns.cascadeprotocol.org/cascade#writtenValue> "5.6" .
+<urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B-reference-range-low-9TQwrwwksCDKoRSO> <https://ns.cascadeprotocol.org/cascade#decimalValue> "3.4"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+<urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B-reference-range-low-9TQwrwwksCDKoRSO> <https://ns.cascadeprotocol.org/cascade#ucumUnit> "mmol/L" .
+<urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B-reference-range-low-9TQwrwwksCDKoRSO> <https://ns.cascadeprotocol.org/cascade#writtenValue> "3.4" .
+<urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B> <https://ns.cascadeprotocol.org/cascade#referenceRangeHigh> <urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B-reference-range-high-qCu3w6LSSKor3LLg> .
+<urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B> <https://ns.cascadeprotocol.org/cascade#referenceRangeLow> <urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B-reference-range-low-9TQwrwwksCDKoRSO> .
+<urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B> <https://ns.cascadeprotocol.org/cascade#referenceRangeTypeCode> <https://ns.cascadeprotocol.org/codes/observationinterpretation/N> .
+<urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv-reference-range-high-TEwwCEFdUkKyjSUc> <https://ns.cascadeprotocol.org/cascade#decimalValue> "5.1"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+<urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv-reference-range-high-TEwwCEFdUkKyjSUc> <https://ns.cascadeprotocol.org/cascade#ucumUnit> "mmol/L" .
+<urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv-reference-range-high-TEwwCEFdUkKyjSUc> <https://ns.cascadeprotocol.org/cascade#writtenValue> "5.1" .
+<urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv-reference-range-low-Pl00ZC4tk5jX7CBz> <https://ns.cascadeprotocol.org/cascade#decimalValue> "3.5"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+<urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv-reference-range-low-Pl00ZC4tk5jX7CBz> <https://ns.cascadeprotocol.org/cascade#ucumUnit> "mmol/L" .
+<urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv-reference-range-low-Pl00ZC4tk5jX7CBz> <https://ns.cascadeprotocol.org/cascade#writtenValue> "3.5" .
+<urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv> <https://ns.cascadeprotocol.org/cascade#referenceRangeHigh> <urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv-reference-range-high-TEwwCEFdUkKyjSUc> .
+<urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv> <https://ns.cascadeprotocol.org/cascade#referenceRangeLow> <urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv-reference-range-low-Pl00ZC4tk5jX7CBz> .
+<urn:x:potassiumVersion> <https://ns.cascadeprotocol.org/cascade#referenceRange> <urn:x:potassiumVersion#reference-range-ELCkvkit3Rqh584B> .
+<urn:x:potassiumVersion> <https://ns.cascadeprotocol.org/cascade#referenceRange> <urn:x:potassiumVersion#reference-range-P4ZGypFd06cEz5Fv> .

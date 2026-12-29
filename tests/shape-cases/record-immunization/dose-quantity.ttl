@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:d548f5fe-b6ec-4e1c-b515-4c3ad1b45a77> a cascade:Vaccination .
+
+:version prov:specializationOf <urn:uuid:d548f5fe-b6ec-4e1c-b515-4c3ad1b45a77> ;
+    cascade:patient :patient ;
+    cascade:vaccineName "Influenza, injectable, quadrivalent" ;
+    cascade:vaccineDoseQuantity :dose .
+:dose cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mL" ; cascade:unitText "mL" .

@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-type-in-words-is-not-normal" ;
+  rdfs:comment "A potassium whose one range, 3.5 to 5.1 mmol/L, has the type text Normal and no code, and a sodium whose one range, 135 to 145 mmol/L, has a type code in a system the vocabulary lists no IRI for." ;
+  mf:entries (
+    <#the-row-range>
+  ) .
+
+<#the-row-range> a mf:QueryEvaluationTest ;
+  mf:name "the-row-range" ;
+  rdfs:comment "Neither range is read as normal: a type in words alone and a code the vocabulary cannot read are types that were stated, so the rows show no range and a count of 1 each." ;
+  mf:action [ qt:query <the-row-range.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-row-range.tsv> .

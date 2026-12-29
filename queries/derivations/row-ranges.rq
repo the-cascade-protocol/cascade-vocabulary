@@ -1,0 +1,41 @@
+# A lab result entry's list row shows one reference range: the one normal range for everyone its lead's current version
+# states, and only when the source gave exactly one. A version states a node for each range its source gave
+# (cascade:referenceRange), each with its own type and population, and a row has room for one range's bounds and text. So
+# the row never picks among ranges: where the version states no range, the row shows none; where exactly one is the normal
+# range for everyone, that is its range (cascade:rowRange) and the other ranges, a critical one for instance, are not
+# counted against it; where it states ranges and not exactly one is that, the row shows no range and the number of ranges
+# the version states (cascade:rangeCount), so a page lists them all with their type and population.
+#
+# A range is the row's candidate when its source states no type, as FHIR's rule is that a range with no type is the normal
+# range (Observation.referenceRange.type: "If this element is not present then the normal range is assumed"), or states a
+# normal code: FHIR's referencerange-meaning normal, or HL7 v3 ObservationInterpretation's N, which a C-CDA observationRange's
+# interpretationCode carries; and it states no population and no age. FHIR's rule is the same for the population: a range
+# with no appliesTo is the normal population (Observation.referenceRange.appliesTo: "Codes to indicate the target
+# population this range applies to"), so a range for females, for pregnancy or for ages 1 to 17 is that population's range
+# and never the one shown for everyone (cascade:referenceRangeAppliesToCode, ...InOtherSystem, ...AppliesToText,
+# ...AgeLow, ...AgeHigh). A type in words alone (cascade:referenceRangeTypeText and no code) is a type that was stated, and
+# a type code in another system the vocabulary lists no IRI for is one the rule does not read: neither is normal.
+# Two ranges that say the same in every value are one node and count once (cascade:NestedNodeNamingRule).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?entry cascade:rowRange ?row . ?entry cascade:rangeCount ?count }
+WHERE {
+  { SELECT ?entry (COUNT(DISTINCT ?range) AS ?ranges)
+    WHERE { ?entry cascade:leadMember/pav:hasCurrentVersion/cascade:referenceRange ?range }
+    GROUP BY ?entry }
+  OPTIONAL {
+    { SELECT ?entry (COUNT(DISTINCT ?normal) AS ?normals) (SAMPLE(?normal) AS ?only)
+      WHERE {
+        ?entry cascade:leadMember/pav:hasCurrentVersion/cascade:referenceRange ?normal .
+        FILTER ((EXISTS { VALUES ?code { <https://ns.cascadeprotocol.org/codes/referencerange-meaning/normal>
+                                         <https://ns.cascadeprotocol.org/codes/observationinterpretation/N> }
+                          ?normal cascade:referenceRangeTypeCode ?code }
+                 || NOT EXISTS { ?normal cascade:referenceRangeTypeCode|cascade:referenceRangeTypeCodeInOtherSystem|cascade:referenceRangeTypeText ?stated })
+                && NOT EXISTS { ?normal cascade:referenceRangeAppliesToCode|cascade:referenceRangeAppliesToCodeInOtherSystem|cascade:referenceRangeAppliesToText|cascade:referenceRangeAgeLow|cascade:referenceRangeAgeHigh ?population })
+      }
+      GROUP BY ?entry }
+  }
+  BIND (IF(COALESCE(?normals, 0) = 1, ?only, ?none) AS ?row)
+  BIND (IF(COALESCE(?normals, 0) != 1, ?ranges, ?none) AS ?count)
+}

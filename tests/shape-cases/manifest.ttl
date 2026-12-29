@@ -1063,11 +1063,6 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .
 
-<#lab-result-value/bound-with-a-comparator> a sht:Validate ;
-  mf:action [ sht:dataGraph <lab-result-value/bound-with-a-comparator.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ; sh:resultPath cascade:referenceRangeHigh ] ] .
-
 <#lab-result-value/decimal-not-canonical> a sht:Validate ;
   mf:action [ sht:dataGraph <lab-result-value/decimal-not-canonical.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
@@ -2011,3 +2006,79 @@
   mf:action [ sht:dataGraph <record-medication/dosage-as-needed-true-with-a-reason-text.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:StructuredDosageShape  ] ] .
+
+<#reference-range/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#reference-range/type-text-only> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/type-text-only.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#reference-range/applies-to-text-only> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/applies-to-text-only.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#reference-range/type-code-a-number> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/type-code-a-number.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReferenceRangeShape ; sh:resultPath cascade:referenceRangeTypeCode ] ] .
+
+<#reference-range/type-code-a-meaning-hl7-does-not-list> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/type-code-a-meaning-hl7-does-not-list.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReferenceRangeShape ; sh:resultPath cascade:referenceRangeTypeCode ] ] .
+
+<#reference-range/type-code-in-another-system-of-a-listed-system> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/type-code-in-another-system-of-a-listed-system.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReferenceRangeShape ; sh:resultPath cascade:referenceRangeTypeCodeInOtherSystem ] ] .
+
+<#reference-range/type-text-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/type-text-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReferenceRangeShape ; sh:resultPath cascade:referenceRangeTypeText ] ] .
+
+<#reference-range/two-texts> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/two-texts.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReferenceRangeShape ; sh:resultPath cascade:referenceRangeText ] ] .
+
+<#reference-range/bound-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/bound-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReferenceRangeShape ; sh:resultPath cascade:referenceRangeHigh ] ] .
+
+<#reference-range/age-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/age-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReferenceRangeShape ; sh:resultPath cascade:referenceRangeAgeLow ] ] .
+
+<#reference-range/two-low-bounds> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/two-low-bounds.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReferenceRangeShape ; sh:resultPath cascade:referenceRangeLow ] ] .
+
+<#reference-range/range-as-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <reference-range/range-as-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath cascade:referenceRange ] ] .
+
+<#record-immunization/dose-quantity> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/dose-quantity.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-immunization/dose-quantity-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/dose-quantity-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-immunization/dose-quantity-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/dose-quantity-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-immunization/two-dose-quantities> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/two-dose-quantities.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .

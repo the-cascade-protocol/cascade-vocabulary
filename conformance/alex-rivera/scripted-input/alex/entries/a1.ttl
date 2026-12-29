@@ -14,5 +14,8 @@
   prov:specializationOf <urn:cascade:output-0> ;
   cascade:allergyCriticality "high" ;
   cascade:allergenName "Peanuts" ;
-  cascade:reactionManifestationText "Anaphylaxis" ;
+  cascade:reaction <urn:cascade:output-0-version#reaction-xuN6lUiKqoWALJ3a> ;
   cascade:patient <urn:uuid:5d0c8f3e-2b71-4c9a-8e44-7a1f0b9c3d26> .
+
+<urn:cascade:output-0-version#reaction-xuN6lUiKqoWALJ3a>
+  cascade:reactionManifestationText "Anaphylaxis" .

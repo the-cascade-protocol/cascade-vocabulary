@@ -118,9 +118,23 @@ Feature: The calls that write
     - for a property whose values are IRIs, a code's IRI or a record's full name, a reference, or
       { "system", "code" }: the code in the cascade:CodeSystem whose cascade:codingSystemUri is system, its IRI that
       system's void:uriSpace followed by the code encoded as cascade:CodeSystem says;
+    - for a property whose range is a node class, a nested value: an object, or a list of them, one for each node, whose
+      keys are the local names of the properties of that node's class and whose values are typed as these are, and may
+      hold nodes of their own. The classes that take it are cascade:StructuredDosage (a medication's structuredDosage),
+      cascade:AllergyReaction (an allergy's reaction), cascade:ReferenceRange (a lab result's referenceRange) and
+      cascade:Quantity (every property whose range it is: a dosage's doseQuantity, a range's referenceRangeLow, a
+      vaccination's vaccineDoseQuantity, a lab result's resultQuantity and the others). A node of any other class
+      (cascade:Attachment, a padded time, a value absent for a reason) is not entered. The runtime names each node from its content by N3, so two identical ones in one
+      list are one node, and of a reaction, a range or a quantity that merges the answer says nothing
+      (#813, 2026-12-28: "Other identical siblings (reactions, attachments) merge as ruled, without the report"). Of two
+      dosages that merge it does: never silently on a dose (2026-12-28), so the record's item in the answer holds
+      dosagesMerged, each dosage node that more than one value named and how many did;
     - a list of these for several values.
-    A key the vocabulary does not define as a property, a value its range cannot hold, a system no cascade:CodeSystem
-    names, and any other object, as a nested dosage or reference range, are refused. A medication's fields say whether
+    A key the vocabulary does not define as a property, a value its range cannot hold, a nested value for a property whose
+    range is no node class, a nested key that is no property of its node's class, a system no cascade:CodeSystem
+    names, and any other object, are refused. Among them, which the schema cannot tell from a node and the pod must: an
+    empty object `{}` given as a node, and a `{system, code}` object given as a node (a code is not a node of a range's
+    or a dosage's class). A medication's fields say whether
     it came from a prescription or a list (cascade:prescribedOrReported), the one content every version needs. Each
     version of a clinical record names the pod's subject as its cascade:patient unless its fields name one.
 
@@ -138,6 +152,9 @@ Feature: The calls that write
     matcher on the session's records (M1), and answers { "records": [{ "ref", "version", "entry" }] }, one item for
     each record in the body's order: the record (@r), its version (@v) and the entry that holds it after the match
     (@e), or, for a related person, { "ref" } with its person: reference.
+
+    No example here shows nested values: no scripted input enters one. tests/test_api_schemas.py shows what the schema
+    takes and refuses of them; what the pod refuses is its own rule's.
 
     Example: an allergy and a condition entered in one call are an entry's records, typed by their ranges, and the allergy joins the one of its code
       Given a new pod for Dev on 2026-04-01 at 09:00
@@ -226,7 +243,7 @@ Feature: The calls that write
         | of a kind the pod files nowhere                          | enter-a-kind-filed-nowhere        | true    |                   |                            |
         | of a medication that does not say where it came from     | enter-a-medication-from-nowhere   | true    |                   |                            |
         | with a code in a system the vocabulary gives no IRI form | enter-a-code-of-an-unknown-system | true    |                   |                            |
-        | with a nested value                                      | enter-a-nested-value              | true    |                   |                            |
+        | with a nested value for a scalar property                | enter-a-nested-value              | true    |                   |                            |
         | naming as its reason a condition the pod does not hold   | enter-a-reason-not-held           |         | "reasonCondition" | "condition@r:000000000000" |
         | with a relationship in a system the shape does not take  | enter-a-relationship-in-snomed    | true    |                   |                            |
 

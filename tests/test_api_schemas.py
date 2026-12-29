@@ -6,7 +6,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from rdflib import BNode
 from rdflib.collection import Collection
-from rdflib.namespace import OWL, RDF, SH
+from rdflib.namespace import OWL, RDF, RDFS, SH
 
 from api import API, BRINGING, CALLS, arms, documents, errors, followed, keys, lookup, registry, uri
 from contract import CASCADE, PROV, ROOT, crate_entities
@@ -516,8 +516,23 @@ PINNED["0.19.0"] = {
 PINNED["0.20.0"] = PINNED["0.19.0"]
 # So did one that added counts' by and fields on the from include.
 PINNED["0.21.0"] = PINNED["0.20.0"]
+# One that lets enter take a nested value and say the dosages it merged: an enter answer's records[] takes dosagesMerged.
+PINNED["0.22.0"] = {**PINNED["0.21.0"], "enter answer records[]<0>": "ref version entry | dosagesMerged",
+                    "enter answer records[]<0> dosagesMerged[]": "node count |"}
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
+NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
+    {"kind": "medication", "fields": {"drugName": "Prednisone", "prescribedOrReported": "prescribed", "structuredDosage": [
+        {"dosageText": "1 tablet daily", "dosageDoseQuantity": {"decimalValue": 1, "writtenValue": "1", "unitText": "tablet"}},
+        {"dosageText": "2 tablets daily", "dosageDoseQuantity": {"decimalValue": 2, "writtenValue": "2", "unitText": "tablet"}}]}},
+    {"kind": "allergy", "fields": {"allergenName": "Peanut", "reaction": [
+        {"reactionManifestationText": "Hives", "reactionSeverity": "mild"}, {"reactionManifestationText": "Wheezing"}]}},
+    {"kind": "lab-result", "fields": {"testName": "Potassium", "referenceRange": [
+        {"referenceRangeTypeCode": {"system": "http://terminology.hl7.org/CodeSystem/referencerange-meaning", "code": "normal"},
+         "referenceRangeLow": {"decimalValue": 3.5, "writtenValue": "3.5", "ucumUnit": "mmol/L"}},
+        {"referenceRangeTypeText": "Critical", "referenceRangeAgeLow": {"writtenValue": "18", "ucumUnit": "a"}}]}},
+    {"kind": "immunization", "fields": {"vaccineName": "Influenza", "vaccineDoseQuantity": {
+        "decimalValue": 0.5, "writtenValue": "0.5", "ucumUnit": "mL"}}}]}
 ENTER = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
          "records": [{"kind": "condition", "fields": {"conditionName": "Asthma", "onsetDate": "2019"}}]}
 JUDGE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "same",
@@ -539,16 +554,19 @@ BEFORE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "bef
 GIVEN_FOR = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "givenForLink",
              "from": "medication@r:3a850ad07e16", "to": ["condition@r:58858af9286c"]}
 IS_ABOUT = {**GIVEN_FOR, "verdict": "isAboutLink", "from": "annotation:359dcd3d3e76"}
-WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("judge", "request", BEFORE),
+WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("enter", "request", NESTED), ("judge", "request", BEFORE),
          ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED),
          ("import", "request", {**IMPORT, "sourceName": "Cascade North Portal \u2014 Kestrel " + "n" * 169,
                                 "receivedAt": "2026-10-06T12:00:00Z"}),
+         ("enter", "answer", {"records": [{"ref": "medication@r:25a4876c740b", "version": "medication@v:9a53f8337314",
+                                           "entry": "medication@e:41376997974d", "dosagesMerged": [
+                                               {"node": "urn:uuid:9b2f6d1e-7c4a-4e3b-8f5d-2a6c1e0b9d47", "count": 2}]}]}),
          ("judge", "answer", {"written": False, "invalid": [{"key": "subject", "ref": "person:ffffffffffff"},
                                                              {"key": "members", "ref": "person:ffffffffffff"}]})]
 # Bodies the runtime refuses by a rule, after its `invalid` check, and the schema takes: it leaves them to the pod.
 RULE_REFUSED = {
-    "an enter whose field holds a nested value": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
-        "allergenName": "Peanut", "reaction": {"text": "hives"}}}]}),
+    "an enter whose nested value names no property of its node": ("enter", {**ENTER, "records": [{
+        "kind": "allergy", "fields": {"allergenName": "Peanut", "reaction": {"text": "hives"}}}]}),
     "an enter whose field holds an empty list": ("enter", {**ENTER, "records": [{"kind": "allergy", "fields": {
         "allergenName": []}}]}),
     "a Same of one member twice": ("judge", {**JUDGE, "members": [JUDGE["members"][0]] * 2}),
@@ -587,6 +605,15 @@ BROKEN = {
     "a verdict written as its term": ("judge", "request", {**JUDGE, "verdict": "Same"}),
     "a record with no kind": ("enter", "request", {**ENTER, "records": [{"fields": {"conditionName": "Asthma"}}]}),
     "a record of a key more": ("enter", "request", {**ENTER, "records": [{**ENTER["records"][0], "id": "a"}]}),
+    "a scalar property holding a nested value": ("enter", "request", {**ENTER, "records": [{
+        "kind": "allergy", "fields": {"allergenName": {"reactionManifestationText": "Peanut"}}}]}),
+    "a node property holding a string": ("enter", "request", {**ENTER, "records": [{
+        "kind": "allergy", "fields": {"allergenName": "Peanut", "reaction": "hives"}}]}),
+    "a nested value holding a list of lists": ("enter", "request", {**ENTER, "records": [{
+        "kind": "allergy", "fields": {"allergenName": "Peanut", "reaction": [[{"reactionSeverity": "mild"}]]}}]}),
+    "dosages merged naming a count of one": ("enter", "answer", {"records": [{
+        "ref": "medication@r:25a4876c740b", "version": "medication@v:9a53f8337314", "entry": "medication@e:41376997974d",
+        "dosagesMerged": [{"node": "urn:uuid:9b2f6d1e-7c4a-4e3b-8f5d-2a6c1e0b9d47", "count": 1}]}]}),
     "fields that are no object": ("enter", "request", {**ENTER, "records": [{"kind": "allergy", "fields": ["Codeine"]}]}),
     "a drafting model with no label": ("judge", "request", {**JUDGE, "draftedByModel": {"iri": MODEL["iri"]}}),
     "a drafting model with no iri": ("enter", "request", {**ENTER, "draftedByModel": {"label": MODEL["label"]}}),
@@ -836,6 +863,24 @@ class TestApiSchemas:
                           for each in as_list(node["x-cascade-properties"])]
             assert [each for each in written if not is_declared(each)] == []
             assert [each for each in namespaces if each.split(":")[0] not in dict(terms().namespaces())] == []
+
+    class TestGivenTheNodeClassesTheVocabularyDefines:
+        def test_lists_in_enter_each_property_a_record_holds_a_node_in(self):
+            """lists in enter each property of a record kind whose range is a node class
+
+            `enter.schema.json`'s `fields.properties` names the keys that take a nested value. They are derived here from
+            `ontologies/cascade.ttl`: each property whose range is cascade:StructuredDosage, cascade:AllergyReaction,
+            cascade:ReferenceRange or cascade:Quantity and whose domain is a record kind, not one of those node classes
+            (a dosage's doseQuantity and a range's low bound are keys of the nested value, not of the record). A property
+            added for a new node-valued key that the list lacks fails here, not as a key that silently cannot be entered.
+            """
+            nodes = {CASCADE.StructuredDosage, CASCADE.AllergyReaction, CASCADE.ReferenceRange, CASCADE.Quantity}
+            holders = {each for each in terms().subjects(RDFS.range, None)
+                       if set(terms().objects(each, RDFS.range)) & nodes
+                       and set(terms().objects(each, RDFS.domain)) and not set(terms().objects(each, RDFS.domain)) & nodes}
+            derived = sorted(str(each).removeprefix(str(CASCADE)) for each in holders)
+            listed = sorted(documents()["enter.schema.json"]["$defs"]["record"]["properties"]["fields"]["properties"])
+            assert derived == listed
 
     class TestGivenTheReferenceVectors:
         """tests/vectors/references/vectors.json"""

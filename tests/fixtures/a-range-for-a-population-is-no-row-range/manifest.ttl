@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-range-for-a-population-is-no-row-range" ;
+  rdfs:comment "A potassium whose one range, with no type, is for females (a SNOMED CT code), a sodium whose one range, with no type, is for pregnancy in words only, and a chloride whose one range, with no type, states an age." ;
+  mf:entries (
+    <#the-row-range>
+  ) .
+
+<#the-row-range> a mf:QueryEvaluationTest ;
+  mf:name "the-row-range" ;
+  rdfs:comment "Each lab has one untyped range, and each range states a population or an age: FHIR\u0027s rule is that a range with no appliesTo is the normal population, so none is the row range and each row says 1 range." ;
+  mf:action [ qt:query <the-row-range.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-row-range.tsv> .
