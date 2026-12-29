@@ -1,0 +1,18 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a0000035> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a0000035> ;
+    cascade:patient :patient ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:structuredDosage :first , :second .
+
+:first cascade:dosageSiteText "left arm" ;
+    cascade:dosageSiteCode <http://snomed.info/id/368208006> ;
+    cascade:dosageSiteCodeInOtherSystem "LA"^^<http://terminology.hl7.org/CodeSystem/v3-ActSite> .
+:second cascade:dosageSiteText "right arm" ;
+    cascade:dosageSiteCode <http://snomed.info/id/368209003> ;
+    cascade:dosageSiteCodeInOtherSystem "RA"^^<http://terminology.hl7.org/CodeSystem/v3-ActSite> .

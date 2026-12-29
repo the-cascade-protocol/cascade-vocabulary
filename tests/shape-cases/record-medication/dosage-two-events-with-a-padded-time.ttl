@@ -1,0 +1,15 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a0000016> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a0000016> ;
+    cascade:patient :patient ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:structuredDosage :dosage .
+
+:dosage cascade:dosageEvent "2026-03-06T14:00:00"^^xsd:dateTime , "2026-03-07T14:00:00"^^xsd:dateTime ;
+    cascade:paddedDateTime :dosage-padded-dosageEvent .
+:dosage-padded-dosageEvent cascade:paddedDateTimeProperty cascade:dosageEvent ; cascade:timeAsWritten "2026030614" .

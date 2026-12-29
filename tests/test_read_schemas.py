@@ -52,10 +52,37 @@ LEAD = {"record": ID, "statements": [{"predicate": "cascade:displayName", "value
                                       "literal": False}]}
 HISTORY = {"lead": ID, "medication": "Metformin", "code": "6809", "status": "active", "lifecycle": "active",
            "started": "2020-01-01", "written": "2020-01-02", "ended": "2024-01-01"}
+# A dosage that states a value for every kind of term the vocabulary has for one, so each field of the schema is read.
+DOSAGE = {"sequence": "1", "text": "Take 1 tablet twice a day with meals", "asNeeded": False, "asNeededReasonCodes": ["http://snomed.info/id/22253000"],
+          "asNeededReasonCodesInOtherSystem": [{"system": "http://www.nlm.nih.gov/research/umls", "code": "C0030193"}],
+          "asNeededReasonText": "pain", "dose": "1", "doseComparator": ">=", "doseUnit": "{tbl}", "doseUnitText": "tablet",
+          "doseLow": "1", "doseLowUnit": "{tbl}", "doseLowUnitText": "tablet", "doseHigh": "2", "doseHighUnit": "{tbl}",
+          "rate": "100", "rateUnit": "mL/h", "rateNumerator": "500", "rateNumeratorComparator": "<", "rateNumeratorUnit": "mL",
+          "rateDenominator": "2", "rateDenominatorUnit": "h", "rateLow": "50", "rateLowUnit": "mL/h", "rateHigh": "100", "rateHighUnit": "mL/h",
+          "maxPerPeriodNumerator": "8", "maxPerPeriodNumeratorUnitText": "tablet", "maxPerPeriodDenominator": "1",
+          "maxPerPeriodDenominatorUnit": "d", "maxPerAdministration": "2", "maxPerAdministrationUnitText": "tablet",
+          "maxPerLifetime": "1000", "maxPerLifetimeUnit": "mg", "doseRateTypeCodes": ["http://snomed.info/id/229799001"],
+          "doseRateTypeCodesInOtherSystem": [{"system": "http://terminology.hl7.org/CodeSystem/dose-rate-type", "code": "ordered"}],
+          "timingCodes": ["http://snomed.info/id/229799001"], "timingCodesInOtherSystem": [
+              {"system": "http://terminology.hl7.org/CodeSystem/v3-GTSAbbreviation", "code": "BID"}], "timingCodeText": "BID",
+          "frequency": "1", "frequencyMax": "2", "period": "4", "periodMax": "6", "periodUnit": "h", "whens": ["AC"], "offset": "30",
+          "timesOfDay": ["08:00:00"], "daysOfWeek": ["mon", "fri"], "count": "5", "countMax": "7", "duration": "5", "durationMax": "10",
+          "durationUnit": "min", "events": ["2026-03-06", "2026-03"], "boundsStart": "2026-03-01", "boundsEnd": "2026-09-30",
+          "boundsDuration": "30", "boundsDurationComparator": ">", "boundsDurationUnit": "d", "boundsLow": "10", "boundsLowUnit": "d",
+          "boundsHigh": "14", "boundsHighUnit": "d", "routeCodes": ["http://snomed.info/id/26643006"],
+          "routeCodesInOtherSystem": [{"system": "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl", "code": "C38288"}],
+          "siteText": "left arm", "siteCodes": ["http://snomed.info/id/368208006"],
+          "siteCodesInOtherSystem": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActSite", "code": "LA"}],
+          "methodText": "Slow Push", "methodCodes": ["http://snomed.info/id/420287000"],
+          "methodCodesInOtherSystem": [{"system": "http://example.org/methods", "code": "IVP"}],
+          "additionalInstructionTexts": ["with meals", "may cause drowsiness"],
+          "additionalInstructionCodes": ["http://snomed.info/id/311504000"],
+          "additionalInstructionCodesInOtherSystem": [{"system": "http://example.org/instructions", "code": "WITHMEAL"}],
+          "patientInstructionText": "Do not overtake"}
 INCLUDED_MEMBER = {**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.org/cascade#onsetDate", "value": "2020-01-01"},
                                         {"field": "https://ns.cascadeprotocol.org/cascade#dose", "value": "5", "part": "dosage",
                                          "valueLabel": "Five", "node": NODE}],
-                   "from": FROM, "dosages": [{"dose": "5", "doseUnit": "mg", "frequency": "1", "period": "1", "periodUnit": "d"}]}
+                   "from": FROM, "dosages": [{"dose": "5", "doseUnit": "mg", "frequency": "1", "period": "1", "periodUnit": "d"}, DOSAGE]}
 REACTIONS = [{"node": f"{OTHER}#reaction-Xt3kQ9wLmP2vRb7_", "manifestationTexts": ["Hives"],
               "manifestationCodes": ["http://snomed.info/id/247472004"], "manifestationCodesInOtherSystem": ["HIVES"],
               "severity": "mild", "severityCode": "http://snomed.info/id/255604002", "onset": "2024-03-02",
@@ -357,6 +384,14 @@ BROKEN = {
         "name": "x", "members": [{**MEMBER, "reactions": [{**REACTIONS[0], "reaction": "x"}]}]}]}),
     "an entries row whose member holds an empty list of reactions": ("entries", "answer", {"items": [{
         "name": "x", "members": [{**MEMBER, "reactions": []}]}]}),
+    "an entries row whose member holds a dosage with a key it has not": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "dosages": [{"dosageInstructionText": "1 tablet daily"}]}]}]}),
+    "an entries row whose member holds a dosage of an empty list of codes": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "dosages": [{"siteCodes": []}]}]}]}),
+    "an entries row whose member holds a dosage with a code in another system and no system": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "dosages": [{"methodCodesInOtherSystem": [{"code": "IVP"}]}]}]}]}),
+    "an entry whose member holds a dosage as needed of a word": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "dosages": [{"asNeeded": "no"}]}]}),
     "an entries row whose included member has no lead": ("entries", "answer", {"items": [{
         "name": "x", "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}]}),
     "an entries row whose judgments of a record are no list": ("entries", "answer", {"items": [{

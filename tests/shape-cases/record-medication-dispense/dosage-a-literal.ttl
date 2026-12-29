@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:7a1d2c3e-1b0f-8d5e-9a41-0c6f2b8e4d22> a cascade:MedicationDispense .
+
+<ni:///sha-256;dispense-dosage-a-literal> prov:specializationOf <urn:uuid:7a1d2c3e-1b0f-8d5e-9a41-0c6f2b8e4d22> ;
+    cascade:patient :patient ;
+    cascade:structuredDosage :dosage .
+
+:dosage cascade:dosageSequence "first" .

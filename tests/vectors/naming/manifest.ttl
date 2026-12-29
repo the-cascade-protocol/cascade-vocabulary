@@ -75,6 +75,14 @@
     <#node-three-levels-down>
     <#node-result-quantity>
     <#node-literal-forms>
+    <#node-dosages-differing-only-in-site>
+    <#node-dosages-differing-only-in-method>
+    <#node-dosages-differing-only-in-max-dose-per-lifetime>
+    <#node-dosage-bounds-duration>
+    <#node-dosage-bounds-range-low>
+    <#node-dosage-bounds-range-high>
+    <#node-dosage-rate-range-low>
+    <#node-dosage-rate-range-high>
     <#revision>
     <#revision-with-selector>
     <#finding>
@@ -581,6 +589,62 @@
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-literal-forms.nt> ] ;
   mf:result [ bridge:expectedName <ni:///sha-256;M19BRHyUkKWCDH-Mm8Uo6ZqgbTdkIiCmO5ysRu8LPTs> ; bridge:canonicalContent <content/node-literal-forms.nq> ] .
+
+<#node-dosages-differing-only-in-site> a bridge:NamingTest ;
+  mf:name "node-dosages-differing-only-in-site" ;
+  rdfs:comment "Two dosages that differ only in their site, as text and as a code: two nodes, since no name holds less than every value of the node. The two are written alike in all else, and an adapter that did not carry the site would write them as one." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dosages-differing-only-in-site.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;wA8TO5ylZSl5KkxYl1RR7JPF_Sy62MPRtYOgeugG73Q> ; bridge:canonicalContent <content/node-dosages-differing-only-in-site.nq> ] .
+
+<#node-dosages-differing-only-in-method> a bridge:NamingTest ;
+  mf:name "node-dosages-differing-only-in-method" ;
+  rdfs:comment "Two dosages that differ only in their method: two nodes." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dosages-differing-only-in-method.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;x3oB9FyT0zLUI_P6tHn8c1_aH7HQlozAsMx_K7rSeXQ> ; bridge:canonicalContent <content/node-dosages-differing-only-in-method.nq> ] .
+
+<#node-dosages-differing-only-in-max-dose-per-lifetime> a bridge:NamingTest ;
+  mf:name "node-dosages-differing-only-in-max-dose-per-lifetime" ;
+  rdfs:comment "Two dosages that differ only in their maximum dose per lifetime, a quantity node of each: two nodes, each quantity named by its dosage's name, -dosage-max-dose-per-lifetime- and its hash." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dosages-differing-only-in-max-dose-per-lifetime.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;SiiLfUF4ZTdmh4ln_QbhzabMFkAm3F35JGkvY6F4VwU> ; bridge:canonicalContent <content/node-dosages-differing-only-in-max-dose-per-lifetime.nq> ] .
+
+<#node-dosage-bounds-duration> a bridge:NamingTest ;
+  mf:name "node-dosage-bounds-duration" ;
+  rdfs:comment "A dosage whose bounds are a duration of 30 days: the quantity is named by the dosage's name, -dosage-bounds-duration- and its hash." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dosage-bounds-duration.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;k6gW3Joz_xAwPw6DjZTEBdgMnHUfDH7Fh_PhgAE4Qzo> ; bridge:canonicalContent <content/node-dosage-bounds-duration.nq> ] .
+
+<#node-dosage-bounds-range-low> a bridge:NamingTest ;
+  mf:name "node-dosage-bounds-range-low" ;
+  rdfs:comment "A dosage whose bounds are a range, its low bound of 10 days: named -dosage-bounds-range-low- and its hash." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dosage-bounds-range-low.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;5hj5YLCwUjuzwUHE8uaQJsWFm91tr5CIVizbJnAog8I> ; bridge:canonicalContent <content/node-dosage-bounds-range-low.nq> ] .
+
+<#node-dosage-bounds-range-high> a bridge:NamingTest ;
+  mf:name "node-dosage-bounds-range-high" ;
+  rdfs:comment "A dosage whose bounds are a range, its high bound of 14 days: named -dosage-bounds-range-high- and its hash." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dosage-bounds-range-high.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;85-j4qYz3Iqx3_Y4AVNonHNKAqbLzvBkJ3GE1SV7gX4> ; bridge:canonicalContent <content/node-dosage-bounds-range-high.nq> ] .
+
+<#node-dosage-rate-range-low> a bridge:NamingTest ;
+  mf:name "node-dosage-rate-range-low" ;
+  rdfs:comment "A dosage whose rate is a range, its low bound of 50 mL/h: named -dosage-rate-range-low- and its hash." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dosage-rate-range-low.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;4pj0CxKn4GY7yf7UQu638sFcAtDC_QXnKix1caOZE3o> ; bridge:canonicalContent <content/node-dosage-rate-range-low.nq> ] .
+
+<#node-dosage-rate-range-high> a bridge:NamingTest ;
+  mf:name "node-dosage-rate-range-high" ;
+  rdfs:comment "A dosage whose rate is a range, its high bound of 100 mL/h: named -dosage-rate-range-high- and its hash." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dosage-rate-range-high.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;WzOQp9VgXUVBtr19KFZvQyH_1iFm8FxJVECO7nokHPo> ; bridge:canonicalContent <content/node-dosage-rate-range-high.nq> ] .
 
 <#node-reordered-pair-in-order> a bridge:NamingTest ;
   mf:name "node-reordered-pair-in-order" ;

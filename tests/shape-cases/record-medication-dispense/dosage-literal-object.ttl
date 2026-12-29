@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:7a1d2c3e-1b0f-8d5e-9a41-0c6f2b8e4df2> a cascade:MedicationDispense .
+
+<ni:///sha-256;dispense-dosage-literal-object> a cascade:MedicationDispense ;
+    prov:specializationOf <urn:uuid:7a1d2c3e-1b0f-8d5e-9a41-0c6f2b8e4df2> ;
+    cascade:patient :patient ;
+    cascade:drugName "metformin hydrochloride 500 MG Oral Tablet" ;
+    cascade:workflowStatus "completed" ;
+    cascade:structuredDosage "1 tablet daily" .

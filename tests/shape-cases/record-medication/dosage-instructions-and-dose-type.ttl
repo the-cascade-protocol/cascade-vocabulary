@@ -1,0 +1,30 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a0000038> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a0000038> ;
+    cascade:patient :patient ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:structuredDosage :dosage .
+
+:dosage cascade:dosageText "Take one tablet by mouth twice a day" ;
+    cascade:dosageAdditionalInstructionText "with meals" , "may cause drowsiness" ;
+    cascade:dosageAdditionalInstructionCode <http://snomed.info/id/311504000> , <http://snomed.info/id/421769005> ;
+    cascade:dosageAdditionalInstructionCodeInOtherSystem "WITHMEAL"^^<http://example.org/instructions> ;
+    cascade:dosagePatientInstructionText "Do not overtake" ;
+    cascade:dosageDoseRateTypeCode <http://snomed.info/id/229799001> ;
+    cascade:dosageDoseRateTypeCodeInOtherSystem "ordered"^^<http://terminology.hl7.org/CodeSystem/dose-rate-type> ;
+    cascade:dosageTimingCodeText "BID" ;
+    cascade:dosageCount "5"^^xsd:integer ;
+    cascade:dosageCountMax "7"^^xsd:integer ;
+    cascade:dosageDuration "5"^^xsd:decimal ;
+    cascade:dosageDurationUnit "min" ;
+    cascade:dosageDurationMax "10"^^xsd:decimal ;
+    cascade:dosageWhen "AC" ;
+    cascade:dosageOffset "30"^^xsd:integer ;
+    cascade:dosageEvent "2026-03"^^xsd:gYearMonth , "2026-03-06"^^xsd:date ;
+    cascade:dosageMethodText "Slow Push" ;
+    cascade:dosageSiteText "left arm" .
