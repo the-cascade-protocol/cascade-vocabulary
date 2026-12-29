@@ -7,12 +7,12 @@
 :subject a cascade:Subject .
 
 :morningVitals a cascade:Observation .
-:morningVitalsVersion prov:specializationOf :morningVitals ; cascade:patient :subject ; cascade:testCode <http://snomed.info/id/46680005> ;
+:morningVitalsVersion prov:specializationOf :morningVitals ; cascade:patient :subject ; cascade:testCode <http://snomed.info/id/46680005> ; cascade:testName "Vital signs" ;
     obo:RO_0002351 :systolic .
 :morningVitalsRevision a cascade:Revision ; cascade:revisionOf :morningVitals ; cascade:version :morningVitalsVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 :laterVitals a cascade:Observation .
-:laterVitalsVersion prov:specializationOf :laterVitals ; cascade:patient :subject ; cascade:testCode <http://snomed.info/id/46680005> ;
+:laterVitalsVersion prov:specializationOf :laterVitals ; cascade:patient :subject ; cascade:testCode <http://snomed.info/id/46680005> ; cascade:testName "Vital signs" ;
     obo:RO_0002351 :diastolic .
 :laterVitalsRevision a cascade:Revision ; cascade:revisionOf :laterVitals ; cascade:version :laterVitalsVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

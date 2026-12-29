@@ -7,7 +7,7 @@
 :subject a cascade:Subject .
 
 :vitals a cascade:DiagnosticReport .
-:vitalsVersion prov:specializationOf :vitals ; cascade:patient :subject ; cascade:testCode <http://snomed.info/id/46680005> ;
+:vitalsVersion prov:specializationOf :vitals ; cascade:patient :subject ; cascade:testCode <http://snomed.info/id/46680005> ; cascade:reportName "Vital signs" ;
     obo:RO_0002351 :systolic , :diastolic .
 :vitalsRevision a cascade:Revision ; cascade:revisionOf :vitals ; cascade:version :vitalsVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

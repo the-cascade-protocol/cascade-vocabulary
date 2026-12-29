@@ -166,7 +166,8 @@ Feature: Currency
     version's one systolic and one diastolic pair, and where it names more than one of either, a systolic and a diastolic
     pair only when they are the panel's only systolic and diastolic whose own time (cascade:resultClinicallyRelevantTime,
     of each one's current version) is the same instant, whatever offset or form it was written in (07:30:00Z and
-    07:30:00+00:00 are one). A panel is a cascade:Observation or a cascade:LaboratoryTestResult, never a report: a report
+    07:30:00+00:00 are one; a time with no offset never pairs with one that has an offset). A panel is a record whose current
+    version holds cascade:testName, never a report (which holds cascade:reportName): a report
     that names a systolic and a diastolic pairs nothing. Otherwise each is shown alone: a systolic and a diastolic in no
     common panel or observation are never paired, at one time or not, two systolics at one time in one panel pair with
     no diastolic of that time, and a member two panels name is paired in neither.
@@ -175,7 +176,8 @@ Feature: Currency
     does not derive (P14 shows the panel and its two observations, KHC-VS-0327, 148 over 92, not their pairing). The fixtures
     tests/fixtures/a-blood-pressure-of-two-components-is-one-pair, a-systolic-and-a-diastolic-in-one-panel-are-one-pair,
     two-blood-pressures-in-one-panel-pair-by-their-own-time, two-systolics-at-one-time-in-one-panel-are-each-alone,
-    a-systolic-and-a-diastolic-in-no-common-panel-are-each-alone and a-member-two-panels-name-is-paired-in-neither, two-offsets-of-one-instant-are-paired and
+    a-systolic-and-a-diastolic-in-no-common-panel-are-each-alone and a-member-two-panels-name-is-paired-in-neither, two-offsets-of-one-instant-are-paired,
+    an-offset-and-the-instant-it-names-are-paired and
     a-report-naming-a-systolic-and-a-diastolic-pairs-nothing show it, and queries/derivations/blood-pressure-pairs.rq
     reads it.
 
