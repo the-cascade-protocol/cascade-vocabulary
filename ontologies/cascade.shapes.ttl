@@ -220,14 +220,14 @@ cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
     sh:property [
         sh:path [ sh:inversePath prov:specializationOf ] ;
         sh:node cascade:AllergyVersionShape ;
-        sh:message "Every version of an allergy, whichever of its values it states, states an onset date as cascade:AllergyVersionShape says"@en ;
+        sh:message "Every version of an allergy, whichever of its values it states, states its onset date and verification status as cascade:AllergyVersionShape says"@en ;
         sh:severity sh:Violation
     ] ;
 
     sh:property [
         sh:path [ sh:inversePath prov:specializationOf ] ;
         sh:node cascade:AllergyVersionAdviceShape ;
-        sh:message "Every version of an allergy, whichever of its values it states, should state its statuses as cascade:AllergyVersionAdviceShape says"@en ;
+        sh:message "Every version of an allergy, whichever of its values it states, should state its clinical status as cascade:AllergyVersionAdviceShape says"@en ;
         sh:severity sh:Warning
     ] .
 
@@ -238,6 +238,15 @@ cascade:AllergyVersionShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:message "An onset date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
         sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:verificationStatus ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ("unconfirmed" "confirmed" "refuted" "entered-in-error") ;
+        sh:message "Allergy verification status should be one of the FHIR R4 AllergyIntolerance verification status codes: unconfirmed, confirmed, refuted, entered-in-error"@en ;
+        sh:severity sh:Violation
     ] .
 
 cascade:AllergyVersionAdviceShape a sh:NodeShape ;
@@ -247,15 +256,6 @@ cascade:AllergyVersionAdviceShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ("active" "inactive" "resolved") ;
         sh:message "Allergy clinical status should be one of the FHIR R4 AllergyIntolerance clinical status codes: active, inactive, resolved. A repudiated record is entered-in-error on cascade:verificationStatus, which is a different element"@en ;
-        sh:severity sh:Warning
-    ] ;
-
-    sh:property [
-        sh:path cascade:verificationStatus ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:in ("unconfirmed" "confirmed" "refuted" "entered-in-error") ;
-        sh:message "Allergy verification status should be one of the FHIR R4 AllergyIntolerance verification status codes: unconfirmed, confirmed, refuted, entered-in-error"@en ;
         sh:severity sh:Warning
     ] .
 
@@ -703,7 +703,7 @@ cascade:LaboratoryTestResultShape a sh:NodeShape ;
                 sh:maxCount 1 ;
                 sh:in ("registered" "preliminary" "final" "amended" "corrected" "cancelled" "entered-in-error" "unknown") ;
                 sh:message "Lab result status should be one of the ObservationStatus codes: registered, preliminary, final, amended, corrected, cancelled, entered-in-error, unknown"@en ;
-                sh:severity sh:Warning
+                sh:severity sh:Violation
             ] , [
                 sh:path prov:wasAttributedTo ;
                 sh:nodeKind sh:IRI ;
@@ -849,10 +849,64 @@ cascade:ObservationShape a sh:NodeShape ;
     ] ;
 
     sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node [
+            sh:property [
+                sh:path cascade:workflowStatus ;
+                sh:datatype xsd:string ;
+                sh:maxCount 1 ;
+                sh:in ("registered" "preliminary" "final" "amended" "corrected" "cancelled" "entered-in-error" "unknown") ;
+                sh:message "An observation's status is one of the ObservationStatus codes: registered, preliminary, final, amended, corrected, cancelled, entered-in-error, unknown"@en ;
+                sh:severity sh:Violation
+            ]
+        ] ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
         sh:path ( [ sh:inversePath prov:specializationOf ] obo:RO_0002351 ) ;
         sh:nodeKind sh:IRI ;
         sh:pattern "^urn:uuid:" ;
         sh:message "A panel names each of its members by the member's record, its urn:uuid: record name: never a version, a node of the panel's own version or a list in it, since each member is a record of its own (FHIR's Observation.hasMember, a C-CDA Vital Signs Organizer's components)."@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ObservationCategoryShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:observationCategory ;
+    sh:property [
+        sh:path cascade:observationCategory ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "An observation category is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:observationCategory ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "An observation category is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path prov:specializationOf ;
+        sh:class cascade:Observation ;
+        sh:message "A cascade:observationCategory is stated by a version of an observation"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:StatedAbsentShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:statedAbsent ;
+    sh:property [
+        sh:path cascade:statedAbsent ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:pattern "^(true|false)$" ;
+        sh:maxCount 1 ;
+        sh:message "A version states at most one statedAbsent, the boolean true or false: true where its source says the thing is absent"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:Observation ]
+                [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:GeneticVariantFinding ] ) ;
+        sh:message "A cascade:statedAbsent is stated by a version of an allergy or intolerance, a condition, an observation, a lab result or a genetic variant finding"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -958,7 +1012,7 @@ cascade:PlannedShape a sh:NodeShape ;
         sh:in ( true false ) ;
         sh:pattern "^(true|false)$" ;
         sh:maxCount 1 ;
-        sh:message "A vaccination or a procedure states at most one planned, the boolean true or false: true for a C-CDA act in INT mood"@en ;
+        sh:message "A vaccination or a procedure states at most one planned, the boolean true or false: true for a C-CDA act in a planned mood, INT, ARQ, PRMS, PRP, RQO or APT"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -975,6 +1029,33 @@ cascade:PlannedShape a sh:NodeShape ;
     ) ;
     sh:message "A planned version states no cascade:workflowStatus: where a plan stands is not an event status"@en .
 
+cascade:PlannedActTimeShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:planned ;
+    sh:or (
+        [ sh:path cascade:planned ; sh:hasValue false ]
+        [ sh:and (
+            [ sh:path cascade:procedureDate ; sh:maxCount 0 ]
+            [ sh:path cascade:procedureEndDate ; sh:maxCount 0 ]
+            [ sh:path cascade:vaccinationOccurrenceTime ; sh:maxCount 0 ]
+        ) ]
+    ) ;
+    sh:message "A planned version states no cascade:procedureDate, cascade:procedureEndDate or cascade:vaccinationOccurrenceTime: those are times of a done act, and its own is cascade:plannedTime"@en .
+
+cascade:PlannedTimeShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:plannedTime ;
+    sh:property [
+        sh:path cascade:plannedTime ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A planned time is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:planned ;
+        sh:hasValue true ;
+        sh:message "A cascade:plannedTime is stated by a version that states cascade:planned true"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:DoNotPerformShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:doNotPerform ;
 
@@ -982,6 +1063,23 @@ cascade:DoNotPerformShape a sh:NodeShape ;
         sh:path prov:specializationOf ;
         sh:class cascade:PrescribedOrReportedMedication ;
         sh:message "A cascade:doNotPerform is stated by a version of a medication request or statement, not of a dispense"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:PrimarySourceShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:primarySource ;
+    sh:property [
+        sh:path cascade:primarySource ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:pattern "^(true|false)$" ;
+        sh:maxCount 1 ;
+        sh:message "A version states at most one primarySource, the boolean true or false"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:Vaccination ] [ sh:class cascade:PrescribedOrReportedMedication ] ) ;
+        sh:message "A cascade:primarySource is stated by a version of a vaccination or a medication"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -1011,14 +1109,14 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
                 sh:maxCount 1
             ]
         ] ;
-        sh:message "Every version of a medication states once whether it came from a prescription or from a list of what the person takes"@en
+        sh:message "Every version of a medication states once whether it is a request for the medication or a report of its use"@en
     ] ;
 
     sh:property [
         sh:path cascade:prescribedOrReported ;
         sh:datatype xsd:string ;
         sh:in ("prescribed" "reportedUse") ;
-        sh:message "A medication's prescribedOrReported is \"prescribed\", from a prescription, or \"reportedUse\", from a list of what the person takes"@en
+        sh:message "A medication's prescribedOrReported is \"prescribed\", a request for the medication, self-prescribed included, or \"reportedUse\", a statement or a report of its use"@en
     ] ;
 
     sh:property [
@@ -1847,7 +1945,7 @@ cascade:GeneticVariantFindingShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ("registered" "preliminary" "final" "amended" "corrected" "cancelled" "entered-in-error" "unknown") ;
         sh:message "A genetic variant finding's status should be one of the FHIR R4 ObservationStatus codes: registered, preliminary, final, amended, corrected, cancelled, entered-in-error, unknown"@en ;
-        sh:severity sh:Warning
+        sh:severity sh:Violation
     ] ;
 
     sh:property [
@@ -1904,6 +2002,26 @@ cascade:GeneticVariantFindingShape a sh:NodeShape ;
         sh:message "A gene symbol is a non-empty string"@en
     ] .
 
+cascade:VariantPresenceShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:variantPresenceCode ;
+    sh:property [
+        sh:path cascade:variantPresenceCode ;
+        sh:in ( <http://loinc.org/rdf/LA9633-4> <http://loinc.org/rdf/LA9634-2> <http://loinc.org/rdf/LA18198-4> <http://loinc.org/rdf/LA11884-6> ) ;
+        sh:maxCount 1 ;
+        sh:message "A variant states at most one presence, a code IRI of LOINC's answer list LL1971-2: LA9633-4 Present, LA9634-2 Absent, LA18198-4 No call or LA11884-6 Indeterminate"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path prov:specializationOf ;
+        sh:class cascade:GeneticVariantFinding ;
+        sh:message "A cascade:variantPresenceCode is stated by a version of a genetic variant finding"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:or (
+        [ sh:not [ sh:path cascade:variantPresenceCode ; sh:hasValue <http://loinc.org/rdf/LA9634-2> ] ]
+        [ sh:path cascade:statedAbsent ; sh:hasValue true ]
+    ) ;
+    sh:message "A variant whose presence is Absent states cascade:statedAbsent true"@en .
+
 cascade:VariantInterpretationShape a sh:NodeShape ;
     sh:targetClass cascade:VariantInterpretation ;
     sh:targetSubjectsOf cascade:acmgClassification , cascade:subjectVariant , cascade:variantInterpretationDate ;
@@ -1914,7 +2032,7 @@ cascade:VariantInterpretationShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ("registered" "preliminary" "final" "amended" "corrected" "cancelled" "entered-in-error" "unknown") ;
         sh:message "A variant interpretation's status should be one of the FHIR R4 ObservationStatus codes: registered, preliminary, final, amended, corrected, cancelled, entered-in-error, unknown"@en ;
-        sh:severity sh:Warning
+        sh:severity sh:Violation
     ] ;
 
     sh:property [
@@ -2084,7 +2202,7 @@ cascade:DiagnosticReportShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ("registered" "partial" "preliminary" "final" "amended" "corrected" "appended" "cancelled" "entered-in-error" "unknown") ;
         sh:message "A report's status should be one of the FHIR R4 DiagnosticReportStatus codes: registered, partial, preliminary, final, amended, corrected, appended, cancelled, entered-in-error, unknown"@en ;
-        sh:severity sh:Warning
+        sh:severity sh:Violation
     ] , [
         sh:path prov:wasAttributedTo ;
         sh:nodeKind sh:IRI ;
@@ -2102,7 +2220,7 @@ cascade:DiagnosticReportShape a sh:NodeShape ;
 cascade:ClinicalNoteOrDocumentShape a sh:NodeShape ;
     sh:targetClass cascade:ClinicalNoteOrDocument ;
     sh:targetSubjectsOf cascade:noteOrDocumentTypeCode , cascade:noteOrDocumentTypeCodeInOtherSystem , cascade:noteOrDocumentTypeName ,
-        cascade:noteOrDocumentTitle , cascade:noteOrDocumentDate , cascade:noteOrDocumentContentStatus ,
+        cascade:noteOrDocumentTitle , cascade:noteOrDocumentDescription , cascade:noteOrDocumentDate , cascade:noteOrDocumentContentStatus ,
         cascade:noteOrDocumentMasterIdentifier ;
     sh:property [
         sh:path cascade:noteOrDocumentContentStatus ;
@@ -2110,7 +2228,7 @@ cascade:ClinicalNoteOrDocumentShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ("preliminary" "final" "amended" "entered-in-error") ;
         sh:message "A note or document's content status should be one of the FHIR R4 CompositionStatus codes: preliminary, final, amended, entered-in-error"@en ;
-        sh:severity sh:Warning
+        sh:severity sh:Violation
     ] , [
         sh:path cascade:noteOrDocumentTypeCode ;
         sh:nodeKind sh:IRI ;
@@ -2156,6 +2274,13 @@ cascade:ClinicalNoteOrDocumentShape a sh:NodeShape ;
         sh:message "A note or document states at most one non-empty title"@en ;
         sh:severity sh:Violation
     ] , [
+        sh:path cascade:noteOrDocumentDescription ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:minLength 1 ;
+        sh:message "A note or document states at most one non-empty description"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:noteOrDocumentDate ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
@@ -2167,7 +2292,7 @@ cascade:ClinicalNoteOrDocumentShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ("current" "superseded" "entered-in-error") ;
         sh:message "A note or document's status should be one of the FHIR R4 DocumentReferenceStatus codes: current, superseded, entered-in-error"@en ;
-        sh:severity sh:Warning
+        sh:severity sh:Violation
     ] , [
         sh:path prov:wasAttributedTo ;
         sh:nodeKind sh:IRI ;
@@ -2236,7 +2361,7 @@ cascade:MedicationDispenseShape a sh:NodeShape ;
         sh:path cascade:workflowStatus ;
         sh:in ("preparation" "in-progress" "cancelled" "on-hold" "completed" "entered-in-error" "stopped" "declined" "unknown") ;
         sh:message "A medication dispense's status should be a code of FHIR R4's MedicationDispense.status"@en ;
-        sh:severity sh:Warning
+        sh:severity sh:Violation
     ] , [
         sh:path cascade:authorizingPrescription ;
         sh:nodeKind sh:IRI ;
