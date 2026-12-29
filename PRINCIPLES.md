@@ -34,6 +34,8 @@ Before adding a term, look for one that already says it: first in a standard, th
 ## 4. Record what was said and who said it, and no more
 A pod holds claims and observations from many sources, each with its maker. Where two sources disagree, both stay. The pod never states a date, a precision, an absence or a certainty no source gave. Medical knowledge and clinical judgment belong to whoever reads the pod. This governs what is stored. A runtime may compute a date or a grouping from what is stored, and what it computes is never written back as something a source said.
 
+*Dates.* Each date is the source's own date for that thing, read from the element that means it: planned is not done, written is not started, recorded is not occurred. Where the pod needs a date the source did not give, such as which version is newer, it uses the time a live pull answered, and last the time of import, the least to be trusted, and says which it used.
+
 *Example:* `cascade:ValueAbsentForReason` is written only where a source said why a value is missing; a value left out with no reason gets nothing, since a missing triple says nothing was said.
 
 - If two sources disagree, does this keep both, each with its maker?
