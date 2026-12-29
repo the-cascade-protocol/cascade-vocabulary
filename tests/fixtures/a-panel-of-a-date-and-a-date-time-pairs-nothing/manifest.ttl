@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-panel-of-a-date-and-a-date-time-pairs-nothing" ;
-  rdfs:comment "A C-CDA Vital Signs Organizer naming a systolic (LOINC 8480-6) of 120 and a diastolic (8462-4) of 80 mm[Hg], the systolic timed 2026-03-02 as an xsd:date and the diastolic at 07:30 that day as an xsd:dateTime." ;
+  rdfs:comment "A C-CDA Vital Signs Organizer naming a systolic (LOINC 8480-6) of 120 and a diastolic (8462-4) of 80 mm[Hg], the systolic timed 2026-03-02 as an xsd:date and the diastolic at 07:30 that day as an xsd:dateTime, and a second systolic of 132 timed 2026-03-03." ;
   mf:entries (
     <#the-pairs>
   ) .
 
 <#the-pairs> a mf:QueryEvaluationTest ;
   mf:name "the-pairs" ;
-  rdfs:comment "Nothing is paired (rule C6d): the two times are not written to the same precision, so a date never pairs with a date and time." ;
+  rdfs:comment "Nothing is paired (rule C6d): the panel holds two systolics, so times are compared, and the two times are not written to the same precision, so a date never pairs with a date and time." ;
   mf:action [ qt:query <the-pairs.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-pairs.tsv> .

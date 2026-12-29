@@ -156,17 +156,17 @@ Feature: Currency
     a-lone-high-range-is-no-row-range, a-range-for-a-population-is-no-row-range and a-type-in-words-is-not-normal show
     it, and queries/derivations/row-ranges.rq reads it.
 
-  Rule: C6d. A systolic and a diastolic blood pressure are shown as one only inside one observation or one panel, and paired only where their own times agree
+  Rule: C6d. A systolic and a diastolic blood pressure are shown as one only inside one observation or one panel, and by their own times where a panel holds more than one of either
     A screen shows a systolic blood pressure (LOINC 8480-6) beside a diastolic (8462-4) as one blood pressure only when one
     observation or one panel holds them both; the pod stores no pairing, and cascade:pairedDiastolic, of the systolic, is
     read. FHIR R4 sends a blood pressure as one Observation (85354-9) with the two as its cascade:component nodes, and its
     current version's one systolic and one diastolic component pair; a component has no time of its own, so a version
     holding two systolics or two diastolics pairs none of them. C-CDA sends them as two Vital Sign Observations in one
     Vital Signs Organizer, a panel naming each as a record (obo:RO_0002351), as FHIR's hasMember does: the panel's current
-    version's one systolic and one diastolic pair, and where it names more than one of either, a systolic and a diastolic
-    pair only when they are the panel's only systolic and diastolic of that time. In a panel, the two must have the same
-    time (cascade:resultClinicallyRelevantTime, of each one's current version), written to the same precision, where
-    both state one: two xsd:dateTime at one instant, whatever offset or form it was written in (07:30:00Z and
+    version's one systolic and one diastolic pair, whatever their times. Where it names more than one of either, a
+    systolic and a diastolic pair only when they are the panel's only systolic and diastolic of one time: the two have
+    the same time (cascade:resultClinicallyRelevantTime, of each one's current version), written to the same precision:
+    two xsd:dateTime at one instant, whatever offset or form it was written in (07:30:00Z and
     07:30:00+00:00 are one; a time with no offset never pairs with one that has an offset), or two equal xsd:date,
     xsd:gYearMonth or xsd:gYear; a date never pairs with a dateTime. A panel is a record whose current
     version holds any of cascade:testName, cascade:testCode or cascade:testCodeInOtherSystem (a panel's name is not
@@ -185,7 +185,7 @@ Feature: Currency
     a-report-naming-a-systolic-and-a-diastolic-pairs-nothing, a-panel-with-only-a-test-code-pairs-its-systolic-and-diastolic,
     a-panel-with-only-a-test-code-in-another-system-pairs-its-systolic-and-diastolic,
     a-panel-of-readings-timed-by-one-date-is-one-pair, a-panel-of-a-date-and-a-date-time-pairs-nothing,
-    a-panel-of-readings-at-two-instants-pairs-nothing and two-dates-in-two-offsets-are-not-paired show it, and queries/derivations/blood-pressure-pairs.rq
+    a-panel-of-readings-at-two-instants-is-one-pair and two-dates-in-two-offsets-are-not-paired show it, and queries/derivations/blood-pressure-pairs.rq
     reads it.
 
   Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time

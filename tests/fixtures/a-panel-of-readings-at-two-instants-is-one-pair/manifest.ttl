@@ -4,7 +4,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 <> a mf:Manifest ;
-  rdfs:label "a-panel-of-readings-at-two-instants-pairs-nothing" ;
+  rdfs:label "a-panel-of-readings-at-two-instants-is-one-pair" ;
   rdfs:comment "A C-CDA Vital Signs Organizer naming a systolic (LOINC 8480-6) of 120 and a diastolic (8462-4) of 80 mm[Hg], the systolic at 07:30 and the diastolic at 07:45 on 2026-03-02." ;
   mf:entries (
     <#the-pairs>
@@ -12,7 +12,7 @@
 
 <#the-pairs> a mf:QueryEvaluationTest ;
   mf:name "the-pairs" ;
-  rdfs:comment "Nothing is paired (rule C6d): the pair's two times are not the same time, though the panel holds only one of each." ;
+  rdfs:comment "The panel's systolic is paired with its diastolic (rule C6d): it holds only one of each, so their times are not compared. One row, the two member records." ;
   mf:action [ qt:query <the-pairs.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-pairs.tsv> .

@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "two-dates-in-two-offsets-are-not-paired" ;
-  rdfs:comment "A C-CDA Vital Signs Organizer naming a systolic (LOINC 8480-6) of 120 and a diastolic (8462-4) of 80 mm[Hg], each timed 2026-03-02 as an xsd:date, the systolic at offset +05:00 and the diastolic at Z." ;
+  rdfs:comment "A C-CDA Vital Signs Organizer naming a systolic (LOINC 8480-6) of 120 and a diastolic (8462-4) of 80 mm[Hg], each timed 2026-03-02 as an xsd:date, the systolic at offset +05:00 and the diastolic at Z, and a second systolic of 132 timed 2026-03-03." ;
   mf:entries (
     <#the-pairs>
   ) .
 
 <#the-pairs> a mf:QueryEvaluationTest ;
   mf:name "the-pairs" ;
-  rdfs:comment "Nothing is paired (rule C6d): the two dates name days that begin five hours apart, so they are not the same value, in every engine." ;
+  rdfs:comment "Nothing is paired (rule C6d): the panel holds two systolics, so times are compared, and the two dates name days that begin five hours apart, so they are not the same value, in every engine." ;
   mf:action [ qt:query <the-pairs.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-pairs.tsv> .
