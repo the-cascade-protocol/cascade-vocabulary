@@ -1,6 +1,7 @@
 @prefix : <#> .
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <urn:uuid:4a7e2c91-5b3d-8f60-a1c4-7d2e9b8f3a15> a cascade:PrescribedOrReportedMedication .
@@ -10,3 +11,4 @@
     cascade:drugName "lisinopril 10 MG Oral Tablet" ;
     cascade:prescribedOrReported "prescribed" ;
     cascade:dispenseRequest :request .
+:request rdfs:comment "a request that states none of its terms" .

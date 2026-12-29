@@ -990,8 +990,7 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:drugName , cascade:rxNormCode , cascade:ndcCode , cascade:medicationCodeInOtherSystem , cascade:userSelectedCode ,
         cascade:prescribedOrReported , cascade:supplement , cascade:medicationUseStartDate , cascade:medicationUseEndDate ,
         cascade:prescriptionWrittenDate , cascade:medicationRequestIntent , cascade:courseOfTherapyType ,
-        cascade:numberOfRepeatsAllowed , cascade:expectedSupplyDuration , cascade:dispenseRequestValidityPeriodStart ,
-        cascade:dispenseRequestValidityPeriodEnd , cascade:structuredDosage , cascade:priorPrescription , cascade:doNotPerform ;
+        cascade:dispenseRequest , cascade:structuredDosage , cascade:priorPrescription , cascade:doNotPerform ;
 
     sh:property [
         sh:path cascade:doNotPerform ;
@@ -1128,36 +1127,45 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     ] ;
 
     sh:property [
-        sh:path cascade:numberOfRepeatsAllowed ;
-        sh:datatype xsd:integer ;
-        sh:minInclusive 0 ;
+        sh:path cascade:dispenseRequest ;
+        sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:message "A medication states at most one number of repeats allowed, an xsd:integer of 0 or more"@en ;
+        sh:message "A medication states at most one dispense request, a node of its version, <version>#dispense-request- and its content hash"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:dispenseRequestQuantity ;
+        sh:maxCount 0 ;
+        sh:message "A medication's version states no dispenseRequestQuantity of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:numberOfRepeatsAllowed ;
+        sh:maxCount 0 ;
+        sh:message "A medication's version states no numberOfRepeatsAllowed of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
         sh:severity sh:Violation
     ] ;
 
     sh:property [
         sh:path cascade:expectedSupplyDuration ;
-        sh:nodeKind sh:IRI ;
-        sh:maxCount 1 ;
-        sh:node cascade:DurationQuantityShape ;
-        sh:message "A medication states at most one expected supply duration, a quantity node of its version in a UCUM unit of time"@en ;
+        sh:maxCount 0 ;
+        sh:message "A medication's version states no expectedSupplyDuration of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
         sh:severity sh:Violation
     ] ;
 
     sh:property [
         sh:path cascade:dispenseRequestValidityPeriodStart ;
-        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
-        sh:maxCount 1 ;
-        sh:message "A medication states at most one start of its dispensing window, which is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:maxCount 0 ;
+        sh:message "A medication's version states no dispenseRequestValidityPeriodStart of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
         sh:severity sh:Violation
     ] ;
 
     sh:property [
         sh:path cascade:dispenseRequestValidityPeriodEnd ;
-        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
-        sh:maxCount 1 ;
-        sh:message "A medication states at most one end of its dispensing window, which is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:maxCount 0 ;
+        sh:message "A medication's version states no dispenseRequestValidityPeriodEnd of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -1180,6 +1188,62 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
         sh:path cascade:sourceRecordId ;
         sh:datatype xsd:string ;
         sh:maxCount 1
+    ] .
+
+cascade:DispenseRequestShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:dispenseRequest ;
+    sh:or (
+        [ sh:property [ sh:path cascade:dispenseRequestQuantity ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:numberOfRepeatsAllowed ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:expectedSupplyDuration ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodStart ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodEnd ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
+    ) ;
+    sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration and validity period, or the reason one is absent"@en ;
+    sh:severity sh:Violation ;
+
+    sh:property [
+        sh:path cascade:dispenseRequestQuantity ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A dispense request states at most one quantity to supply in a fill, a quantity node of its own with no comparator"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:numberOfRepeatsAllowed ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:maxCount 1 ;
+        sh:message "A dispense request states at most one number of repeats allowed, an xsd:integer of 0 or more"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:expectedSupplyDuration ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:DurationQuantityShape ;
+        sh:message "A dispense request states at most one expected supply duration, a quantity node of its own in a UCUM unit of time"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:dispenseRequestValidityPeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A dispense request states at most one start of its dispensing window, which is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:dispenseRequestValidityPeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A dispense request states at most one end of its dispensing window, which is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
     ] .
 
 cascade:StructuredDosageShape a sh:NodeShape ;

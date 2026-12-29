@@ -121,6 +121,7 @@ Feature: The calls that write
     - for a property whose range is a node class, a nested value: an object, or a list of them, one for each node, whose
       keys are the local names of the properties of that node's class and whose values are typed as these are, and may
       hold nodes of their own. The classes that take it are cascade:StructuredDosage (a medication's structuredDosage),
+      cascade:DispenseRequest (a medication's dispenseRequest),
       cascade:AllergyReaction (an allergy's reaction), cascade:ReferenceRange (a lab result's, an observation's or a
       component's referenceRange), cascade:ObservationComponent (a lab result's or an observation's component) and
       cascade:Quantity (every property whose range it is: a dosage's doseQuantity, a range's referenceRangeLow, a

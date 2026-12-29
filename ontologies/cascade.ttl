@@ -1107,31 +1107,50 @@ cascade:courseOfTherapyType a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.courseOfTherapyType> , <https://hl7.org/fhir/R4/codesystem-medicationrequest-course-of-therapy.html> .
 
+cascade:DispenseRequest a owl:Class ;
+    rdfs:label "dispense request"@en ;
+    rdfs:comment "What a prescription asks the pharmacy to hand over, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#dispense-request- and the node's content hash. FHIR R4's MedicationRequest.dispenseRequest (0..1) \"Indicates the specific details for the dispense or medication supply part of a medication request (also known as a Medication Prescription or Medication Order).\" and C-CDA R2.1 makes it its own act, the Medication Supply Order (2.16.840.1.113883.10.20.22.4.17): \"This template records the intent to supply a patient with medications.\" It holds what of these the source gave: its cascade:dispenseRequestQuantity, cascade:numberOfRepeatsAllowed, cascade:expectedSupplyDuration, cascade:dispenseRequestValidityPeriodStart and cascade:dispenseRequestValidityPeriodEnd, at least one of them or the reason one is absent, and the padded times of its own. It is what was asked for, never what was handed over, which is a cascade:MedicationDispense."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-MedicationSupplyOrder.html> .
+
+cascade:dispenseRequest a owl:ObjectProperty ;
+    rdfs:label "dispense request"@en ;
+    rdfs:comment "Of a version of a prescribed medication, what its prescription asks the pharmacy to hand over, as FHIR R4's MedicationRequest.dispenseRequest (0..1) \"Indicates the specific details for the dispense or medication supply part of a medication request (also known as a Medication Prescription or Medication Order).\" and C-CDA R2.1 makes it its own act, the Medication Supply Order (2.16.840.1.113883.10.20.22.4.17): \"This template records the intent to supply a patient with medications.\" A cascade:DispenseRequest node of the version, at most one."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:DispenseRequest ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-MedicationSupplyOrder.html> .
+
 cascade:numberOfRepeatsAllowed a owl:DatatypeProperty ;
     rdfs:label "number of repeats allowed"@en ;
-    rdfs:comment "Of a version of a prescribed medication, how many times it may be dispensed after the first, as FHIR's MedicationRequest.dispenseRequest.numberOfRepeatsAllowed (refills): 3 repeats is 4 fills, and 0 says no refill, which differs from none stated."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:comment "Of a dispense request, how many times it may be dispensed after the first, as FHIR's MedicationRequest.dispenseRequest.numberOfRepeatsAllowed (\"An integer indicating the number of times, in addition to the original dispense, (aka refills or repeats) that the patient can receive the prescribed medication.\"): 3 repeats is 4 fills, and 0 says no refill, which differs from none stated."@en ;
+    rdfs:domain cascade:DispenseRequest ;
     rdfs:range xsd:integer ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.numberOfRepeatsAllowed> .
 
 cascade:expectedSupplyDuration a owl:ObjectProperty ;
     rdfs:label "expected supply duration"@en ;
-    rdfs:comment "Of a version of a prescribed medication, how long one fill is expected to last, as FHIR's MedicationRequest.dispenseRequest.expectedSupplyDuration (the days' supply): a cascade:Quantity <version>#expected-supply-duration- and its content hash, whose unit is a UCUM unit of time."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:comment "Of a dispense request, how long one fill is expected to last, as FHIR's MedicationRequest.dispenseRequest.expectedSupplyDuration (the days' supply: \"Identifies the period time over which the supplied product is expected to be used, or the length of time the dispense is expected to last.\"): a cascade:Quantity node of the dispense request, named by the request's name, -expected-supply-duration- and its content hash, whose unit is a UCUM unit of time."@en ;
+    rdfs:domain cascade:DispenseRequest ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.expectedSupplyDuration> .
 
+cascade:dispenseRequestQuantity a owl:ObjectProperty ;
+    rdfs:label "dispense request quantity"@en ;
+    rdfs:comment "Of a dispense request, the amount to be supplied in one fill, as FHIR's MedicationRequest.dispenseRequest.quantity (\"The amount that is to be dispensed for one fill.\", a SimpleQuantity): a cascade:Quantity node of the dispense request, named by the request's name, -dispense-request-quantity- and its content hash, with no comparator, as FHIR's SimpleQuantity has none. What one fill holds, never what was dispensed, which is a dispense's cascade:dispenseQuantity."@en ;
+    rdfs:domain cascade:DispenseRequest ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.quantity> .
+
 cascade:dispenseRequestValidityPeriodStart a owl:DatatypeProperty ;
     rdfs:label "dispense request validity period start"@en ;
-    rdfs:comment "Of a version of a prescribed medication, the earliest the prescription may first be filled, the start of FHIR's MedicationRequest.dispenseRequest.validityPeriod; never the start of use."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:comment "Of a dispense request, the earliest the prescription may first be filled, the start of FHIR's MedicationRequest.dispenseRequest.validityPeriod; never the start of use."@en ;
+    rdfs:domain cascade:DispenseRequest ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.validityPeriod> .
 
 cascade:dispenseRequestValidityPeriodEnd a owl:DatatypeProperty ;
     rdfs:label "dispense request validity period end"@en ;
-    rdfs:comment "Of a version of a prescribed medication, the last the prescription may be filled, the end of FHIR's MedicationRequest.dispenseRequest.validityPeriod (its stale date); never the end of use."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:comment "Of a dispense request, the last the prescription may be filled, the end of FHIR's MedicationRequest.dispenseRequest.validityPeriod (its stale date); never the end of use."@en ;
+    rdfs:domain cascade:DispenseRequest ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.validityPeriod> .
 
@@ -2383,12 +2402,12 @@ cascade:ValueAbsentForReason a owl:Class ;
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "Of a version, of an allergy's reaction or of an observation's component, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
+    rdfs:comment "Of a version, of an allergy's reaction, of an observation's component or of a prescription's dispense request, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
         cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation cascade:AllergyReaction
-        cascade:ObservationComponent ) ] ;
+        cascade:ObservationComponent cascade:DispenseRequest ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;
