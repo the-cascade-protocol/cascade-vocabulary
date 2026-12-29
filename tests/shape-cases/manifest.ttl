@@ -2368,3 +2368,17 @@
   mf:action [ sht:dataGraph <record-medication-dispense/dosage-a-literal.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageSequence ] ] .
+
+<#record-medication/dosage-bounds-duration-in-milliseconds> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-bounds-duration-in-milliseconds.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/dosage-bounds-range-in-hours> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-bounds-range-in-hours.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication-dispense/dosage-literal-object> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/dosage-literal-object.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath cascade:structuredDosage ] ,
+                        [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:structuredDosage ] ] .

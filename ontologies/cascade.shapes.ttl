@@ -1412,21 +1412,21 @@ cascade:StructuredDosageShape a sh:NodeShape ;
         sh:path cascade:dosageBoundsDuration ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:DurationQuantityShape ;
-        sh:message "A dosage states at most one bounds duration, a quantity node of its version in a UCUM unit of time (FHIR's Duration, drt-1)"@en ;
+        sh:node cascade:UcumTimeQuantityShape ;
+        sh:message "A dosage states at most one bounds duration, a quantity node of its version in any UCUM unit of time (FHIR's Duration, drt-1)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:dosageBoundsRangeLow ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:DurationQuantityShape , cascade:SimpleQuantityShape ;
+        sh:node cascade:UcumTimeQuantityShape , cascade:SimpleQuantityShape ;
         sh:message "A dosage's bounds range has at most one low bound, a quantity node of its version in a UCUM unit of time with no comparator (FHIR's Range.low is a SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:dosageBoundsRangeHigh ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:DurationQuantityShape , cascade:SimpleQuantityShape ;
+        sh:node cascade:UcumTimeQuantityShape , cascade:SimpleQuantityShape ;
         sh:message "A dosage's bounds range has at most one high bound, a quantity node of its version in a UCUM unit of time with no comparator (FHIR's Range.high is a SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
@@ -1669,7 +1669,7 @@ cascade:StructuredDosageShape a sh:NodeShape ;
 }"""
     ] , [
         a sh:SPARQLConstraint ;
-        sh:message "A dosage with an offset has a when that is not C, CM, CD or CV (FHIR's tim-9): it holds {?offset} and {?when}"@en ;
+        sh:message "A dosage with an offset has a when, and each when it holds is not C, CM, CD or CV (FHIR's tim-9, \"If there's an offset, there must be a when (and not C, CM, CD, CV)\"): it holds {?offset} and {?when}"@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?offset ?when WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#dosageOffset> ?offset .
@@ -2093,6 +2093,11 @@ cascade:MedicationDispenseShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:node cascade:DurationQuantityShape , cascade:SimpleQuantityShape ;
         sh:message "A medication dispense states at most one days' supply, a quantity node of its version in a UCUM unit of time with no comparator"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:structuredDosage ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A medication dispense's structured dosage is a node of its version, <version>#structured-dosage- and its content hash"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -2581,6 +2586,18 @@ cascade:DurationQuantityShape a sh:NodeShape ;
         sh:minCount 1 ;
         sh:in ("s" "min" "h" "d" "wk" "mo" "a") ;
         sh:message "A duration's unit is one of the seven codes of FHIR Timing's UnitsOfTime, s, min, h, d, wk, mo or a, each a UCUM expression of time, as FHIR's Duration requires (drt-1)"@en ;
+        sh:severity sh:Violation
+    ] .
+
+# Any UCUM unit of time, the set the FHIR adapter's is_ucum_time accepts (cascade-bridge-adapter-fhir-r4#195, its SOURCES.md):
+# the second with any metric prefix (s, ms, us, ns, ks, ...) and min, h, d, wk, mo, a with the calendar variants mo_j, mo_g, mo_s, a_j, a_g, a_t.
+# FHIR's Duration requires "an expression of time" (drt-1); the seven of DurationQuantityShape are UnitsOfTime, the codes of Timing.repeat.durationUnit.
+cascade:UcumTimeQuantityShape a sh:NodeShape ;
+    sh:property [
+        sh:path cascade:ucumUnit ;
+        sh:minCount 1 ;
+        sh:pattern "^((Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?s|min|h|d|wk|mo|a|mo_j|mo_g|mo_s|a_j|a_g|a_t)$" ;
+        sh:message "A length of time's unit is a UCUM unit of time: the second with a metric prefix, or min, h, d, wk, mo, a, mo_j, mo_g, mo_s, a_j, a_g or a_t, as FHIR's Duration requires (drt-1)"@en ;
         sh:severity sh:Violation
     ] .
 

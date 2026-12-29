@@ -78,7 +78,7 @@ DOSAGE = {"sequence": "1", "text": "Take 1 tablet twice a day with meals", "asNe
           "additionalInstructionTexts": ["with meals", "may cause drowsiness"],
           "additionalInstructionCodes": ["http://snomed.info/id/311504000"],
           "additionalInstructionCodesInOtherSystem": [{"system": "http://example.org/instructions", "code": "WITHMEAL"}],
-          "patientInstruction": "Do not overtake"}
+          "patientInstructionText": "Do not overtake"}
 INCLUDED_MEMBER = {**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.org/cascade#onsetDate", "value": "2020-01-01"},
                                         {"field": "https://ns.cascadeprotocol.org/cascade#dose", "value": "5", "part": "dosage",
                                          "valueLabel": "Five", "node": NODE}],
