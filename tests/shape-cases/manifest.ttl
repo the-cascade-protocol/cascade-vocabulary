@@ -647,6 +647,7 @@
               sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestQuantity ] ,
                           [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:numberOfRepeatsAllowed ] ,
                           [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:expectedSupplyDuration ] ,
+                          [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:initialFillDuration ] ,
                           [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestValidityPeriodStart ] ,
                           [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestValidityPeriodEnd ] ] .
 
@@ -666,6 +667,7 @@
               sh:result [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestQuantity ] ,
                           [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:numberOfRepeatsAllowed ] ,
                           [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:expectedSupplyDuration ] ,
+                          [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:initialFillDuration ] ,
                           [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestValidityPeriodStart ] ,
                           [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestValidityPeriodEnd ] ] .
 

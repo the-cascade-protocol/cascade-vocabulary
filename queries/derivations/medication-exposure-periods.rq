@@ -1,16 +1,18 @@
 # Each medication record in an entry is given the span its current version's dates and supply cover: from its start of
-# use, else its one dosage's bounds' start, else the day its prescription was written, else the start of its dispensing
-# window; to its end of use, else its start plus its supply times one plus its repeats, less a day, in whole days, else
-# its one dosage's bounds' end, which is its planned end and never a day it was stopped. For a request this is the
-# order of the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod; that library reads no
-# statement. The span is never a claim that the medication was taken: every version has one, whatever its status, so the
+# use, else its one dosage's bounds' start, else the day its prescription was written; to its end of use, else its start
+# plus its first fill (its initial fill's duration where stated, else one supply) and one supply for each repeat, less a
+# day, in whole days, else its one dosage's bounds' end, which is its planned end and never a day it was stopped. For a
+# request this is the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod, but for two things:
+# that library falls back to the start of the dispensing window, which is when the prescription may first be filled and
+# never the start of use, so it is not read; and it reads no initial fill. That library reads no statement. The span is never a claim that the medication was taken: every version has one, whatever its status, so the
 # matcher can compare two copies that each say no, and a read of exposure leaves out a negative member and a proposal
 # (runtime rule L5).
 # A version with several dosages is read from its own dates and supply without any dosage's bounds, where the library's
 # `singleton from` raises an error and gives no period. A supply under a day ends on its start. A start given only to the
 # year or month is read as its last day and an end as its first, a time as its day, and a supply counted from the
 # start's first day, so exposure is never overstated; a supply that is a bound, or not in a UCUM unit of time, is not
-# read. The supply end is added twice because the two Oxigraph builds disagree on adding a computed duration to a date:
+# read. A first fill that is stated and cannot be read so, or a repeat with no supply to read, gives no supply end. The
+# supply end is added twice because the two Oxigraph builds disagree on adding a computed duration to a date:
 # pyoxigraph adds it only once bound to a variable, Oxigraph JS only written inline; rdflib adds both.
 # With no end, the exposure is ongoing when the record's own lifecycle is active, and is neither ended nor ongoing
 # otherwise. A record with no start, or whose end so read falls before its start, has no exposure, as the library gives
@@ -29,15 +31,17 @@ WHERE {
   OPTIONAL { ?version cascade:structuredDosage ?startDosage . ?startDosage cascade:dosageBoundsPeriodStart ?boundsStart
              FILTER NOT EXISTS { ?version cascade:structuredDosage ?otherStartDosage FILTER (!sameTerm(?otherStartDosage, ?startDosage)) } }
   OPTIONAL { ?version cascade:prescriptionWrittenDate ?written }
-  OPTIONAL { ?version cascade:dispenseRequest ?window . ?window cascade:dispenseRequestValidityPeriodStart ?validFrom }
   OPTIONAL { ?version cascade:medicationUseEndDate ?useEnd }
   OPTIONAL { ?version cascade:structuredDosage ?endDosage . ?endDosage cascade:dosageBoundsPeriodEnd ?boundsEnd
              FILTER NOT EXISTS { ?version cascade:structuredDosage ?otherEndDosage FILTER (!sameTerm(?otherEndDosage, ?endDosage)) } }
   OPTIONAL { ?version cascade:dispenseRequest ?supplying . ?supplying cascade:expectedSupplyDuration ?supply . ?supply cascade:decimalValue ?supplyValue ; cascade:ucumUnit ?supplyUnit
              FILTER NOT EXISTS { ?supply cascade:quantityComparator ?supplyComparator } }
   OPTIONAL { ?version cascade:dispenseRequest ?repeating . ?repeating cascade:numberOfRepeatsAllowed ?repeats }
+  OPTIONAL { ?version cascade:dispenseRequest ?filling . ?filling cascade:initialFillDuration ?initial
+             OPTIONAL { ?initial cascade:decimalValue ?initialValue ; cascade:ucumUnit ?initialUnit
+                        FILTER NOT EXISTS { ?initial cascade:quantityComparator ?initialComparator } } }
   OPTIONAL { ?record cascade:currentVersionStatusLifecycle ?lifecycle }
-  BIND (COALESCE(?useStart, ?boundsStart, ?written, ?validFrom) AS ?from)
+  BIND (COALESCE(?useStart, ?boundsStart, ?written) AS ?from)
   BIND (xsd:integer(SUBSTR(STR(?from), 1, 4)) AS ?year)
   BIND (SUBSTR(STR(?from), 6, 2) AS ?month)
   BIND (?year - 4 * FLOOR(?year / 4) = 0 && (?year - 100 * FLOOR(?year / 100) != 0 || ?year - 400 * FLOOR(?year / 400) = 0)
@@ -61,8 +65,17 @@ WHERE {
            IF(?supplyUnit = "h", ?supplyValue / 24, IF(?supplyUnit = "min", ?supplyValue / 1440,
            IF(?supplyUnit = "s", ?supplyValue / 86400, 1/0))))))),
            1/0) AS ?supplyDays)
-  BIND (IF(BOUND(?supplyDays),
-           xsd:integer(FLOOR(?supplyDays * (1 + IF(BOUND(?repeats), xsd:integer(STR(?repeats)), 0)))),
+  BIND (IF(BOUND(?initialValue),
+           IF(?initialUnit = "d", ?initialValue, IF(?initialUnit = "wk", ?initialValue * 7,
+           IF(?initialUnit = "mo", IF(?initialValue = 0, 0.0, ?initialValue * 30.4375),
+           IF(?initialUnit = "a", IF(?initialValue = 0, 0.0, ?initialValue * 365.25),
+           IF(?initialUnit = "h", ?initialValue / 24, IF(?initialUnit = "min", ?initialValue / 1440,
+           IF(?initialUnit = "s", ?initialValue / 86400, 1/0))))))),
+           1/0) AS ?initialDays)
+  BIND (IF(BOUND(?initial), ?initialDays, ?supplyDays) AS ?firstFillDays)
+  BIND (IF(BOUND(?repeats), xsd:integer(STR(?repeats)), 0) AS ?repeatCount)
+  BIND (IF(BOUND(?firstFillDays),
+           xsd:integer(FLOOR(IF(?repeatCount = 0, ?firstFillDays, ?firstFillDays + ?repeatCount * ?supplyDays))),
            1/0) AS ?suppliedDays)
   BIND (IF(BOUND(?suppliedDays), IF(?suppliedDays >= 1, ?suppliedDays - 1, 0), 1/0) AS ?daysAfterTheFirst)
   BIND (IF(BOUND(?daysAfterTheFirst), STRDT(CONCAT("P", STR(?daysAfterTheFirst), "D"), xsd:dayTimeDuration), 1/0)

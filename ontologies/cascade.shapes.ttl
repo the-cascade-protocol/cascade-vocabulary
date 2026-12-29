@@ -1156,6 +1156,13 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     ] ;
 
     sh:property [
+        sh:path cascade:initialFillDuration ;
+        sh:maxCount 0 ;
+        sh:message "A medication's version states no initialFillDuration of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
         sh:path cascade:dispenseRequestValidityPeriodStart ;
         sh:maxCount 0 ;
         sh:message "A medication's version states no dispenseRequestValidityPeriodStart of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
@@ -1193,16 +1200,17 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
 cascade:DispenseRequestShape a sh:NodeShape ;
     sh:targetObjectsOf cascade:dispenseRequest ;
     sh:targetSubjectsOf cascade:dispenseRequestQuantity , cascade:numberOfRepeatsAllowed , cascade:expectedSupplyDuration ,
-        cascade:dispenseRequestValidityPeriodStart , cascade:dispenseRequestValidityPeriodEnd ;
+        cascade:initialFillDuration , cascade:dispenseRequestValidityPeriodStart , cascade:dispenseRequestValidityPeriodEnd ;
     sh:or (
         [ sh:property [ sh:path cascade:dispenseRequestQuantity ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:numberOfRepeatsAllowed ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:expectedSupplyDuration ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:initialFillDuration ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodStart ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodEnd ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
     ) ;
-    sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration and validity period, or the reason one is absent"@en ;
+    sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration, initial fill duration and validity period, or the reason one is absent"@en ;
     sh:severity sh:Violation ;
 
     sh:property [
@@ -1236,6 +1244,15 @@ cascade:DispenseRequestShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:node cascade:DurationQuantityShape ;
         sh:message "A dispense request states at most one expected supply duration, a quantity node of its own in a UCUM unit of time"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:initialFillDuration ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:DurationQuantityShape ;
+        sh:message "A dispense request states at most one initial fill duration, a quantity node of its own in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] ;
 
