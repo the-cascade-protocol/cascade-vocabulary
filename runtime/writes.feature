@@ -124,15 +124,17 @@ Feature: The calls that write
       cascade:AllergyReaction (an allergy's reaction), cascade:ReferenceRange (a lab result's referenceRange) and
       cascade:Quantity (every property whose range it is: a dosage's doseQuantity, a range's referenceRangeLow, a
       vaccination's vaccineDoseQuantity, a lab result's resultQuantity and the others). A node of any other class
-      (cascade:Attachment, a padded time, a value absent for a reason) is not entered. The runtime names each node from its content by N3, so two identical ones, in one
-      list or under two keys, are one node, and of a reaction, a range or a quantity that merges the answer says nothing
+      (cascade:Attachment, a padded time, a value absent for a reason) is not entered. The runtime names each node from its content by N3, so two identical ones in one
+      list are one node, and of a reaction, a range or a quantity that merges the answer says nothing
       (#813, 2026-12-28: "Other identical siblings (reactions, attachments) merge as ruled, without the report"). Of two
       dosages that merge it does: never silently on a dose (2026-12-28), so the record's item in the answer holds
       dosagesMerged, each dosage node that more than one value named and how many did;
     - a list of these for several values.
     A key the vocabulary does not define as a property, a value its range cannot hold, a nested value for a property whose
     range is no node class, a nested key that is no property of its node's class, a system no cascade:CodeSystem
-    names, and any other object, are refused. A medication's fields say whether
+    names, and any other object, are refused. Among them, which the schema cannot tell from a node and the pod must: an
+    empty object `{}` given as a node, and a `{system, code}` object given as a node (a code is not a node of a range's
+    or a dosage's class). A medication's fields say whether
     it came from a prescription or a list (cascade:prescribedOrReported), the one content every version needs. Each
     version of a clinical record names the pod's subject as its cascade:patient unless its fields name one.
 

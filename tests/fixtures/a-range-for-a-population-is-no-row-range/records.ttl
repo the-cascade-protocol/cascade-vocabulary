@@ -1,0 +1,31 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:potassium a cascade:LaboratoryTestResult .
+:potassiumVersion prov:specializationOf :potassium ; cascade:patient :subject ; cascade:testName "Potassium" ;
+    cascade:testCode <http://loinc.org/rdf/2823-3> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "5.9" ; cascade:resultUnitText "mmol/L" .
+:potassiumRevision a cascade:Revision ; cascade:revisionOf :potassium ; cascade:version :potassiumVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:potassiumVersion cascade:referenceRange <urn:x:potassiumVersion#reference-range-potassiumRange0000> .
+<urn:x:potassiumVersion#reference-range-potassiumRange0000> cascade:referenceRangeAppliesToCode <http://snomed.info/id/248152002> .
+:sodium a cascade:LaboratoryTestResult .
+:sodiumVersion prov:specializationOf :sodium ; cascade:patient :subject ; cascade:testName "Sodium" ;
+    cascade:testCode <http://loinc.org/rdf/2951-2> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "150" ; cascade:resultUnitText "mmol/L" .
+:sodiumRevision a cascade:Revision ; cascade:revisionOf :sodium ; cascade:version :sodiumVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:sodiumVersion cascade:referenceRange <urn:x:sodiumVersion#reference-range-sodiumRange0000> .
+<urn:x:sodiumVersion#reference-range-sodiumRange0000> cascade:referenceRangeAppliesToText "Pregnant" .
+:chloride a cascade:LaboratoryTestResult .
+:chlorideVersion prov:specializationOf :chloride ; cascade:patient :subject ; cascade:testName "Chloride" ;
+    cascade:testCode <http://loinc.org/rdf/2075-0> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "110" ; cascade:resultUnitText "mmol/L" .
+:chlorideRevision a cascade:Revision ; cascade:revisionOf :chloride ; cascade:version :chlorideVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:chlorideVersion cascade:referenceRange <urn:x:chlorideVersion#reference-range-chlorideRange0000> .
+<urn:x:chlorideVersion#reference-range-chlorideRange0000> cascade:referenceRangeAgeLow <urn:x:chlorideVersion#reference-range-chlorideRange0000-reference-range-age-low-AgeLow00000000000> .
+<urn:x:chlorideVersion#reference-range-chlorideRange0000-reference-range-age-low-AgeLow00000000000> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:ucumUnit "a" .

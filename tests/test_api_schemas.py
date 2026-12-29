@@ -6,7 +6,7 @@ import pytest
 from jsonschema import Draft202012Validator
 from rdflib import BNode
 from rdflib.collection import Collection
-from rdflib.namespace import OWL, RDF, SH
+from rdflib.namespace import OWL, RDF, RDFS, SH
 
 from api import API, BRINGING, CALLS, arms, documents, errors, followed, keys, lookup, registry, uri
 from contract import CASCADE, PROV, ROOT, crate_entities
@@ -863,6 +863,24 @@ class TestApiSchemas:
                           for each in as_list(node["x-cascade-properties"])]
             assert [each for each in written if not is_declared(each)] == []
             assert [each for each in namespaces if each.split(":")[0] not in dict(terms().namespaces())] == []
+
+    class TestGivenTheNodeClassesTheVocabularyDefines:
+        def test_lists_in_enter_each_property_a_record_holds_a_node_in(self):
+            """lists in enter each property of a record kind whose range is a node class
+
+            `enter.schema.json`'s `fields.properties` names the keys that take a nested value. They are derived here from
+            `ontologies/cascade.ttl`: each property whose range is cascade:StructuredDosage, cascade:AllergyReaction,
+            cascade:ReferenceRange or cascade:Quantity and whose domain is a record kind, not one of those node classes
+            (a dosage's doseQuantity and a range's low bound are keys of the nested value, not of the record). A property
+            added for a new node-valued key that the list lacks fails here, not as a key that silently cannot be entered.
+            """
+            nodes = {CASCADE.StructuredDosage, CASCADE.AllergyReaction, CASCADE.ReferenceRange, CASCADE.Quantity}
+            holders = {each for each in terms().subjects(RDFS.range, None)
+                       if set(terms().objects(each, RDFS.range)) & nodes
+                       and set(terms().objects(each, RDFS.domain)) and not set(terms().objects(each, RDFS.domain)) & nodes}
+            derived = sorted(str(each).removeprefix(str(CASCADE)) for each in holders)
+            listed = sorted(documents()["enter.schema.json"]["$defs"]["record"]["properties"]["fields"]["properties"])
+            assert derived == listed
 
     class TestGivenTheReferenceVectors:
         """tests/vectors/references/vectors.json"""
