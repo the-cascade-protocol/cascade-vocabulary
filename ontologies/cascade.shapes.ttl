@@ -1335,14 +1335,8 @@ cascade:DocumentServicePeriodShape a sh:NodeShape ;
 cascade:DiagnosticReportShape a sh:NodeShape ;
     sh:targetClass cascade:DiagnosticReport ;
     sh:targetSubjectsOf cascade:reportCode , cascade:reportCodeInOtherSystem , cascade:reportName , cascade:reportCategory ,
-        cascade:reportEffectiveTime , cascade:reportEffectiveEndTime , cascade:reportIssuedTime , cascade:reportConclusion , cascade:reportConclusionCode ;
+        cascade:reportEffectiveTime , cascade:reportEffectiveEndTime , cascade:reportConclusion , cascade:reportConclusionCode ;
     sh:property [
-        sh:path cascade:reportIssuedTime ;
-        sh:datatype xsd:dateTime ;
-        sh:maxCount 1 ;
-        sh:message "A report states at most one time it was issued as cascade:reportIssuedTime, an xsd:dateTime, as FHIR's instant is; the term is deprecated, dct:issued holds it"@en ;
-        sh:severity sh:Violation
-    ] , [
         sh:path cascade:reportCode ;
         sh:nodeKind sh:IRI ;
         sh:or ( cascade:LoincCodeShape cascade:SnomedCtCodeShape ) ;
@@ -2132,7 +2126,7 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
         sh:in ( cascade:dateOfBirth cascade:dateOfDeath cascade:onsetDate cascade:abatementDate cascade:vaccinationOccurrenceTime cascade:resultClinicallyRelevantTime
                 cascade:procedureDate cascade:medicationUseStartDate cascade:medicationUseEndDate cascade:prescriptionWrittenDate
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd
-                cascade:reportEffectiveTime cascade:reportIssuedTime dct:issued cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
+                cascade:reportEffectiveTime dct:issued cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime cascade:reportEffectiveEndTime
                 cascade:relationshipToSubjectSince cascade:resultValueKind cascade:administrativeGender cascade:conditionCode cascade:procedureCode ) ;
         sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender or a condition's or a procedure's code."@en ;

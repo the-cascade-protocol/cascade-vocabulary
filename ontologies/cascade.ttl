@@ -792,15 +792,6 @@ cascade:reportEffectiveEndTime a owl:DatatypeProperty ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.effective_x_> .
 
-cascade:reportIssuedTime a owl:DatatypeProperty ;
-    rdfs:label "report issued time"@en ;
-    rdfs:comment "Deprecated: dct:issued holds this, for a report and for a result alike, with no alias. Of a version of a report, when its source made this version of it available, as FHIR's DiagnosticReport.issued, an instant; never the time its results are about. A C-CDA Result Organizer states none. Kept only until the runtime and the FHIR adapter write dct:issued; a pod written after that states none."@en ;
-    owl:deprecated true ;
-    dct:isReplacedBy dct:issued ;
-    rdfs:domain cascade:DiagnosticReport ;
-    rdfs:range xsd:dateTime ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.issued> .
-
 cascade:reportConclusion a owl:DatatypeProperty ;
     rdfs:label "report conclusion"@en ;
     rdfs:comment "Of a version of a report, its summary or interpretation as the source wrote it, as FHIR's DiagnosticReport.conclusion."@en ;
