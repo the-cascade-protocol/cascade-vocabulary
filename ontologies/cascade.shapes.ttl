@@ -106,7 +106,7 @@ cascade:PatientProfileShape a sh:NodeShape ;
 cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
     sh:targetClass cascade:AllergyOrIntolerance ;
     sh:targetSubjectsOf cascade:allergenName , cascade:allergenCode , cascade:reactionManifestationText , cascade:reactionManifestationCode ,
-        cascade:allergySeverity , cascade:allergyCategory , cascade:allergyType , cascade:allergyCriticality ;
+        cascade:allergySeverity , cascade:allergyCategory , cascade:allergyType , cascade:allergyCriticality , cascade:lastReactionDate ;
 
     sh:property [
         sh:path cascade:allergenName ;
@@ -146,6 +146,14 @@ cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
         sh:message "An onset date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:lastReactionDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A last reaction date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -414,7 +422,7 @@ cascade:VaccinationShape a sh:NodeShape ;
 
 cascade:ResultOfATestShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:testName , cascade:testCode , cascade:testCodeInOtherSystem , cascade:resultValueText , cascade:resultUnitText ,
-        cascade:resultClinicallyRelevantTime ;
+        cascade:resultClinicallyRelevantTime , cascade:resultClinicallyRelevantEndTime ;
 
     sh:property [
         sh:path cascade:testName ;
@@ -475,6 +483,14 @@ cascade:ResultOfATestShape a sh:NodeShape ;
     ] ;
 
     sh:property [
+        sh:path cascade:resultClinicallyRelevantEndTime ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A result's clinically relevant end time is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
         sh:path cascade:sourceRecordId ;
         sh:datatype xsd:string ;
         sh:maxCount 1
@@ -528,7 +544,7 @@ cascade:ObservationShape a sh:NodeShape ;
 
 cascade:MedicalProcedureShape a sh:NodeShape ;
     sh:targetClass cascade:MedicalProcedure ;
-    sh:targetSubjectsOf cascade:procedureName , cascade:procedureDate , cascade:procedureCode , cascade:procedureCodeInOtherSystem ;
+    sh:targetSubjectsOf cascade:procedureName , cascade:procedureDate , cascade:procedureEndDate , cascade:procedureCode , cascade:procedureCodeInOtherSystem ;
 
     sh:property [
         sh:path cascade:procedureName ;
@@ -543,6 +559,14 @@ cascade:MedicalProcedureShape a sh:NodeShape ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
         sh:message "A procedure date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en
+    ] ;
+
+    sh:property [
+        sh:path cascade:procedureEndDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A procedure end date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
     ] ;
 
     sh:property [
@@ -1251,17 +1275,72 @@ cascade:VariantInterpretationShape a sh:NodeShape ;
         sh:message "A variant interpretation's version is attributed to at most one lab, named by the IRI of its cascade:Organization record"@en
     ] .
 
+# Dates of a version and of a document, held beside the kind they belong to: issued, created, retrieved, the service period
+
+cascade:IssuedTimeShape a sh:NodeShape ;
+    sh:targetSubjectsOf dct:issued ;
+    sh:targetClass cascade:LaboratoryTestResult , cascade:Observation , cascade:DiagnosticReport , cascade:VariantInterpretation ;
+    sh:property [
+        sh:path dct:issued ;
+        sh:datatype xsd:dateTime ;
+        sh:maxCount 1 ;
+        sh:message "A report, a result or a variant interpretation states at most one time its source made this version of it available, dct:issued, an xsd:dateTime, as FHIR's instant is: never a year, a month or a day alone, an untyped literal or a time on another term"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:RecordedDateShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:recordedDate ;
+    sh:property [
+        sh:path cascade:recordedDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A condition, an allergy, a vaccination or a medication states at most one time its source first recorded it, cascade:recordedDate, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:DocumentSnapshotTimeShape a sh:NodeShape ;
+    sh:targetSubjectsOf dct:created , pav:retrievedBy ;
+    sh:property [
+        sh:path dct:created ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A document states at most one time its source made it, dct:created, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path pav:retrievedBy ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "A document of a live pull names the one runtime that retrieved it, pav:retrievedBy, by its IRI, never a literal"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:DocumentServicePeriodShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:documentServicePeriodStart , cascade:documentServicePeriodEnd ;
+    sh:property [
+        sh:path cascade:documentServicePeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A document's service period starts at most once, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:documentServicePeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A document's service period ends at most once, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] .
+
 # Reports, notes and documents
 
 cascade:DiagnosticReportShape a sh:NodeShape ;
     sh:targetClass cascade:DiagnosticReport ;
     sh:targetSubjectsOf cascade:reportCode , cascade:reportCodeInOtherSystem , cascade:reportName , cascade:reportCategory ,
-        cascade:reportEffectiveTime , cascade:reportIssuedTime , cascade:reportConclusion , cascade:reportConclusionCode ;
+        cascade:reportEffectiveTime , cascade:reportEffectiveEndTime , cascade:reportIssuedTime , cascade:reportConclusion , cascade:reportConclusionCode ;
     sh:property [
         sh:path cascade:reportIssuedTime ;
         sh:datatype xsd:dateTime ;
         sh:maxCount 1 ;
-        sh:message "A report states at most one time it was issued, an xsd:dateTime, as FHIR's instant is"@en ;
+        sh:message "A report states at most one time it was issued as cascade:reportIssuedTime, an xsd:dateTime, as FHIR's instant is; the term is deprecated, dct:issued holds it"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:reportCode ;
@@ -1304,6 +1383,12 @@ cascade:DiagnosticReportShape a sh:NodeShape ;
         sh:path cascade:reportCategory ;
         sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
         sh:message "A report category is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reportEffectiveEndTime ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A report's effective end time is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:reportEffectiveTime ;
@@ -2000,7 +2085,9 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:procedureDate cascade:medicationUseStartDate cascade:medicationUseEndDate cascade:prescriptionWrittenDate
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd cascade:dosageBoundsPeriodStart cascade:dosageBoundsPeriodEnd
                 cascade:reportEffectiveTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
-                cascade:relationshipToSubjectSince ) ;
+                cascade:relationshipToSubjectSince
+                cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime
+                cascade:reportEffectiveEndTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd dct:created ) ;
         sh:message "A padded time names the one property that holds it, a property whose value may be a time."@en ;
         sh:severity sh:Violation
     ] , [
@@ -2045,7 +2132,8 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
         sh:in ( cascade:dateOfBirth cascade:dateOfDeath cascade:onsetDate cascade:abatementDate cascade:vaccinationOccurrenceTime cascade:resultClinicallyRelevantTime
                 cascade:procedureDate cascade:medicationUseStartDate cascade:medicationUseEndDate cascade:prescriptionWrittenDate
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd
-                cascade:reportEffectiveTime cascade:reportIssuedTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
+                cascade:reportEffectiveTime cascade:reportIssuedTime dct:issued cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
+                cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime cascade:reportEffectiveEndTime
                 cascade:relationshipToSubjectSince cascade:resultValueKind cascade:administrativeGender cascade:conditionCode cascade:procedureCode ) ;
         sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender or a condition's or a procedure's code."@en ;
         sh:severity sh:Violation

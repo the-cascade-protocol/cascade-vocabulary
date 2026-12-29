@@ -335,10 +335,11 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             """is in the list of properties a value can be absent for
 
             Each property whose range is the union of the four date types is compared with the `sh:in` list of
-            `cascade:absentValueProperty`; one that the list leaves out fails, but the two bounds of a structured dosage,
-            which no adapter writes an absent reason for and nothing reads.
+            `cascade:absentValueProperty`; one that the list leaves out fails, but the two bounds of a structured dosage
+            and the two of a document's service period, which no adapter writes an absent reason for and nothing reads.
             """
-            dated = partial_date_properties() - {CASCADE_NS.dosageBoundsPeriodStart, CASCADE_NS.dosageBoundsPeriodEnd}
+            dated = partial_date_properties() - {CASCADE_NS.dosageBoundsPeriodStart, CASCADE_NS.dosageBoundsPeriodEnd,
+                                                 CASCADE_NS.documentServicePeriodStart, CASCADE_NS.documentServicePeriodEnd}
             assert dated and sorted(dated - listed_by_a_shape(CASCADE_NS.absentValueProperty)) == []
 
     class TestGivenAnyPropertyAValueCanBeAbsentFor:

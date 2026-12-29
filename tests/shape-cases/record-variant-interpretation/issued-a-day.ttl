@@ -1,0 +1,13 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix : <#> .
+
+<urn:uuid:52677bae-e6a9-81f5-a8aa-5c34960bd60e> a cascade:VariantInterpretation ;
+    cascade:sourceUrl <https://fhir.example/Observation/record-variant-interpretation-issued-a-day> .
+
+:version prov:specializationOf <urn:uuid:52677bae-e6a9-81f5-a8aa-5c34960bd60e> ;
+    cascade:patient :patient ;
+    cascade:acmgClassification cascade:LikelyPathogenic ;
+    dct:issued "2024-03-12"^^xsd:date .

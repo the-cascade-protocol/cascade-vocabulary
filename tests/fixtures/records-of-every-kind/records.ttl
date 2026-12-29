@@ -1,5 +1,6 @@
 @prefix : <urn:x:> .
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -54,6 +55,12 @@
 :interpretationVersion prov:specializationOf :interpretation ; cascade:acmgClassification cascade:LikelyPathogenic ;
     cascade:variantInterpretationDate "2024-03-12"^^xsd:date ; cascade:workflowStatus "final" .
 :interpretationRevision a cascade:Revision ; cascade:revisionOf :interpretation ; cascade:version :interpretationVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:interpretationIssued a cascade:VariantInterpretation .
+:interpretationIssuedVersion prov:specializationOf :interpretationIssued ; cascade:acmgClassification cascade:LikelyPathogenic ;
+    dct:issued "2024-03-12T09:30:00Z"^^xsd:dateTime ; cascade:variantInterpretationDate "2024-03-10"^^xsd:date ; cascade:workflowStatus "final" .
+:interpretationIssuedRevision a cascade:Revision ; cascade:revisionOf :interpretationIssued ; cascade:version :interpretationIssuedVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
 :report a cascade:DiagnosticReport .

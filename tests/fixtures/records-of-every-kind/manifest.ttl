@@ -21,7 +21,7 @@
 
 <#the-name-and-date-of-each-version> a mf:QueryEvaluationTest ;
   mf:name "the-name-and-date-of-each-version" ;
-  rdfs:comment "Each version gets cascade:displayName and cascade:displayDate from its kind's own properties; an allergy states no date, a prescription with no start of use is dated by the day it was written, and a dispense not yet handed over by the day it was prepared." ;
+  rdfs:comment "Each version gets cascade:displayName and cascade:displayDate from its kind's own properties; an allergy states no date, a prescription with no start of use is dated by the day it was written, and a dispense not yet handed over by the day it was prepared, and a variant interpretation by the time it was issued, else by the day it took effect." ;
   mf:action [ qt:query <the-name-and-date-of-each-version.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-name-and-date-of-each-version.tsv> .

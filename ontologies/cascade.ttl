@@ -172,6 +172,13 @@ cascade:onsetDate a owl:DatatypeProperty ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> .
 
+cascade:recordedDate a owl:DatatypeProperty ;
+    rdfs:label "recorded date"@en ;
+    rdfs:comment "Of a version of a condition, an allergy or intolerance, a vaccination or a medication statement, when its source first recorded the statement, not when the thing happened and not when the source last changed it (pav:lastUpdateOn): FHIR's Condition.recordedDate or AllergyIntolerance.recordedDate (\"when this particular ... record was created in the system\") Immunization.recorded (\"The date the occurrence of the immunization was first captured in the record\") or MedicationStatement.dateAsserted (\"The date when the medication statement was asserted by the information source\"). C-CDA has no source for it: an entry's author/time is a change time (#816, 2026-12-23). Typed by the precision the source wrote it to. Not pav:authoredOn, whose PAV definition is \"the last time of authoring\", and which FHIR's MedicationRequest.authoredOn would collide with."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination cascade:PrescribedOrReportedMedication ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.recordedDate> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.recordedDate> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.recorded> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.dateAsserted> .
+
 cascade:addedNoteText a owl:DatatypeProperty ;
     rdfs:label "added note text"@en ;
     rdfs:comment "Of a version of an allergy or intolerance, a condition, a vaccination or a lab result, the text of one note a person added to it, as FHIR's note, one for each note; an allergy's also each note a person added to one of its reactions, as FHIR's reaction note; the value does not say which reaction it is about. The text a source wrote for the record itself is cascade:narrativeText."@en ;
@@ -325,6 +332,13 @@ cascade:resultClinicallyRelevantTime a owl:DatatypeProperty ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.effective_x_> .
 
+cascade:resultClinicallyRelevantEndTime a owl:DatatypeProperty ;
+    rdfs:label "result clinically relevant end time"@en ;
+    rdfs:comment "Of a version of a lab result or an observation, when the period its value is about ended, as the end of FHIR's Observation.effectivePeriod (\"The time or time-period the observed value is asserted as being true\") or the high of a C-CDA Result Observation's effectiveTime, typed by the precision the source wrote it to. A result about one time has none: that time is cascade:resultClinicallyRelevantTime. Not when the result was issued (dct:issued)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.effective_x_> .
+
 # Procedures and medications
 
 cascade:MedicalProcedure a owl:Class ;
@@ -344,6 +358,13 @@ cascade:procedureName a owl:DatatypeProperty ;
 cascade:procedureDate a owl:DatatypeProperty ;
     rdfs:label "procedure date"@en ;
     rdfs:comment "Of a version of a procedure, when it was performed, as FHIR's Procedure.performedDateTime or else the start of its performedPeriod, or a C-CDA procedure's effectiveTime, its value or else its low, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performed_x_> .
+
+cascade:procedureEndDate a owl:DatatypeProperty ;
+    rdfs:label "procedure end date"@en ;
+    rdfs:comment "Of a version of a procedure, when it ended, as the end of FHIR's Procedure.performedPeriod (\"Allows a period to support complex procedures that span more than one date\") or the high of a C-CDA procedure's effectiveTime, typed by the precision the source wrote it to. A procedure performed at one time has none: that time is cascade:procedureDate."@en ;
     rdfs:domain cascade:MedicalProcedure ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performed_x_> .
@@ -577,6 +598,13 @@ cascade:allergyCriticality a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.criticality> .
 
+cascade:lastReactionDate a owl:DatatypeProperty ;
+    rdfs:label "last reaction date"@en ;
+    rdfs:comment "Of a version of an allergy or intolerance, when its last known reaction happened, as FHIR's AllergyIntolerance.lastOccurrence (\"the date and/or time of the last known occurrence of a reaction event\"), typed by the precision the source wrote it to. A C-CDA allergy states none: HL7's mapping gives it no source, and a Reaction Observation's effectiveTime is that reaction's onset, cascade:onsetDate."@en ;
+    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.lastOccurrence> .
+
 cascade:conditionCategory a owl:DatatypeProperty ;
     rdfs:label "condition category"@en ;
     rdfs:comment "Of a version of a condition, whether it is an item of the person's problem list, a diagnosis made at an encounter, or a health concern: problem-list-item or encounter-diagnosis, as the first of FHIR's Condition.category, or mapped from the code of the C-CDA section that holds it, or health-concern, as US Core's code for additional health concerns from other stakeholders."@en ;
@@ -709,10 +737,10 @@ cascade:acmgClassification a owl:ObjectProperty ;
 
 cascade:variantInterpretationDate a owl:DatatypeProperty ;
     rdfs:label "variant interpretation date"@en ;
-    rdfs:comment "Of a version of a variant interpretation, the day it was made, or the year or month where the source gives no day, with no time: as FHIR's Observation.issued or else its effective time. One at most."@en ;
+    rdfs:comment "Of a version of a variant interpretation, when its observation took effect, the day, or the year or month where the source gives no day, with no time: as FHIR's Observation.effective[x]. One at most. When the source made this version available is dct:issued, an instant, never this term. It holds the effective day only."@en ;
     rdfs:domain cascade:VariantInterpretation ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date ) ] ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.issued> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.effective_x_> , <https://hl7.org/fhir/R4/observation-definitions.html#Observation.issued> .
 
 # Reports, notes and documents
 
@@ -757,9 +785,18 @@ cascade:reportEffectiveTime a owl:DatatypeProperty ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.effective_x_> .
 
+cascade:reportEffectiveEndTime a owl:DatatypeProperty ;
+    rdfs:label "report effective end time"@en ;
+    rdfs:comment "Of a version of a report, when the period its results are about ended, as the end of FHIR's DiagnosticReport.effectivePeriod, typed by the precision the source wrote it to; never when it was issued (dct:issued). A report about one time has none: that time is cascade:reportEffectiveTime."@en ;
+    rdfs:domain cascade:DiagnosticReport ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.effective_x_> .
+
 cascade:reportIssuedTime a owl:DatatypeProperty ;
     rdfs:label "report issued time"@en ;
-    rdfs:comment "Of a version of a report, when its source made this version of it available, as FHIR's DiagnosticReport.issued, an instant; never the time its results are about. A C-CDA Result Organizer states none."@en ;
+    rdfs:comment "Deprecated: dct:issued holds this, for a report and for a result alike, with no alias. Of a version of a report, when its source made this version of it available, as FHIR's DiagnosticReport.issued, an instant; never the time its results are about. A C-CDA Result Organizer states none. Kept only until the runtime and the FHIR adapter write dct:issued; a pod written after that states none."@en ;
+    owl:deprecated true ;
+    dct:isReplacedBy dct:issued ;
     rdfs:domain cascade:DiagnosticReport ;
     rdfs:range xsd:dateTime ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.issued> .
@@ -824,6 +861,20 @@ cascade:noteOrDocumentDate a owl:DatatypeProperty ;
     rdfs:domain cascade:ClinicalNoteOrDocument ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.date> .
+
+cascade:documentServicePeriodStart a owl:DatatypeProperty ;
+    rdfs:label "document service period start"@en ;
+    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about began. Two subjects, one meaning: on the kept document, a C-CDA's documentationOf/serviceEvent/effectiveTime low (a US Realm Header's serviceEvent effectiveTime is 1..1 with its low 1..1); on a note's version, FHIR's DocumentReference.context.period start (\"The time period over which the service that is described by the document was provided\"). Typed by the precision the source wrote it to. Not when the document was made (dct:created) nor when a note was written (cascade:noteOrDocumentDate)."@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso dct:temporal , <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.context.period> .
+
+cascade:documentServicePeriodEnd a owl:DatatypeProperty ;
+    rdfs:label "document service period end"@en ;
+    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about ended: the high of a C-CDA's documentationOf/serviceEvent/effectiveTime on the kept document, or the end of FHIR's DocumentReference.context.period on a note's version. Typed by the precision the source wrote it to. A document about one moment has none."@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso dct:temporal , <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.context.period> .
 
 cascade:narrativeTextAsTrimmedLines a owl:DatatypeProperty ;
     rdfs:label "narrative text as trimmed lines"@en ;
@@ -1414,6 +1465,13 @@ pav:retrievedFrom a owl:ObjectProperty ;
     dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
     dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
 
+pav:retrievedBy a owl:ObjectProperty ;
+    rdfs:label "Retrieved by"@en ;
+    rdfs:isDefinedBy <http://purl.org/pav/> ;
+    rdfs:subPropertyOf prov:wasAttributedTo ;
+    dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
+
 pav:retrievedOn a owl:DatatypeProperty ;
     rdfs:label "Retrieved on"@en ;
     rdfs:isDefinedBy <http://purl.org/pav/> ;
@@ -1990,7 +2048,7 @@ cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
-        cascade:ClinicalNoteOrDocument cascade:RelatedPerson ) ] ;
+        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;
@@ -3316,6 +3374,22 @@ dct:identifier a owl:DatatypeProperty ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
     rdfs:range rdfs:Literal ;
     rdfs:subPropertyOf <http://purl.org/dc/elements/1.1/identifier> ;
+    dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> .
+
+dct:created a owl:DatatypeProperty ;
+    rdfs:label "Date Created"@en ;
+    rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
+    rdfs:range rdfs:Literal ;
+    rdfs:subPropertyOf <http://purl.org/dc/elements/1.1/date> , dct:date ;
+    dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> .
+
+dct:issued a owl:DatatypeProperty ;
+    rdfs:label "Date Issued"@en ;
+    rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
+    rdfs:range rdfs:Literal ;
+    rdfs:subPropertyOf <http://purl.org/dc/elements/1.1/date> , dct:date ;
     dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;
     dct:license <https://creativecommons.org/licenses/by/4.0/> .
 
