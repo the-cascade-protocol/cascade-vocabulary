@@ -55,8 +55,9 @@ Feature: Naming
       unpadded base64url SHA-256 of the lines of its statements and of every node under it, each line as RDFC-1.0
       canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each
       node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once,
-      in code point order. Its rdf:type is one of its statements. A quantity of a version is such a node: a result's
-      is #result-quantity- and its hash.
+      in code point order. A node states no rdf:type: its class is what the range of the link that reaches it says, and the
+      writers state none, so a hash holds none. A quantity of a version is such a node: a result's is #result-quantity-
+      and its hash.
     Children are named first, then their parent, so a node's name holds all of what is below it. Two siblings that hash
     alike are one node, one name with its lines written once; nodes that differ in anything are two. Two dose
     quantities of 1 tablet under two different dosages hash alike and are named apart, because each holds its parent's

@@ -1014,17 +1014,127 @@ cascade:StructuredDosage a owl:Class ;
 
 cascade:structuredDosage a owl:ObjectProperty ;
     rdfs:label "structured dosage"@en ;
-    rdfs:comment "Of a version of a medication, one dosage its source gave as structured elements, from FHIR's MedicationRequest.dosageInstruction or MedicationStatement.dosage, one per dosage; its text stays the version's cascade:dosageInstructionText."@en ;
+    rdfs:comment "Of a version of a medication, one dosage its source gave as structured elements, from FHIR's MedicationRequest.dosageInstruction or MedicationStatement.dosage, one per dosage; each dosage's own text is its cascade:dosageText, and the text of the first dosage stays the version's cascade:dosageInstructionText."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:StructuredDosage ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dosageInstruction> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.dosage> .
 
+cascade:dosageSequence a owl:DatatypeProperty ;
+    rdfs:label "dosage sequence"@en ;
+    rdfs:comment "Of a structured dosage, its place in the order of its medication's dosages, as FHIR's Dosage.sequence: \"Indicates the order in which the dosage instructions should be applied or interpreted.\" \"If the sequence number of multiple Dosages is the same, then it is implied that the instructions are to be treated as concurrent. If the sequence number is different, then the Dosages are intended to be sequential.\" A taper is told by it, and two dosages that differ in nothing else are two nodes."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:integer ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.sequence> .
+
+cascade:dosageText a owl:DatatypeProperty ;
+    rdfs:label "dosage text"@en ;
+    rdfs:comment "Of a structured dosage, its own instructions in words, as FHIR's Dosage.text: \"Free text dosage instructions e.g. SIG.\" It is the text of this dosage, one of several; the text of the medication's first dosage stays the version's cascade:dosageInstructionText."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.text> .
+
+cascade:dosageAsNeeded a owl:DatatypeProperty ;
+    rdfs:label "dosage as needed"@en ;
+    rdfs:comment "Of a structured dosage, whether it is taken only when needed, as FHIR's Dosage.asNeededBoolean: \"Indicates whether the Medication is only taken when needed within a specific dosing schedule (Boolean option)\". True is as needed; false is, in FHIR's words, \"the dose is given according to the schedule and is not \"prn\" or \"as needed\"\", a statement that a dosage with none does not make. A dosage that states a reason (cascade:dosageAsNeededReasonCode, cascade:dosageAsNeededReasonCodeInOtherSystem or cascade:dosageAsNeededReasonText) is as needed, as FHIR says (\"In this case the Boolean is assumed to be True\"), and states no cascade:dosageAsNeeded, true or false: asNeeded[x] is one of the Boolean and the CodeableConcept, never both, so a reason is the only way to say it."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.asNeeded_x_> .
+
+cascade:dosageAsNeededReasonCode a owl:ObjectProperty ;
+    rdfs:label "dosage as needed reason code"@en ;
+    rdfs:comment "Of a structured dosage, the precondition for taking it, as FHIR's Dosage.asNeededCodeableConcept: \"it indicates the precondition for taking the Medication (CodeableConcept)\", a SNOMED CT code IRI, one for each SNOMED CT coding the source gave (FHIR's example binding is SNOMED CT Medication As Needed Reason Codes). A dosage with one is as needed."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.asNeeded_x_> .
+
+cascade:dosageAsNeededReasonText a owl:DatatypeProperty ;
+    rdfs:label "dosage as needed reason text"@en ;
+    rdfs:comment "Of a structured dosage, the precondition for taking it in words, as the text of FHIR's Dosage.asNeededCodeableConcept (CodeableConcept.text: \"A human language representation of the concept as seen/selected/uttered by the user who entered the data\"), such as pain or nausea when the source gave no coding. At most one. A dosage with one is as needed."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.asNeeded_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
+
+cascade:dosageAsNeededReasonCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "dosage as needed reason code in another system"@en ;
+    rdfs:comment "Of a structured dosage, a precondition code the source gave in a system other than SNOMED CT, as a literal typed by its Coding.system URI, as cascade:dosageRouteCodeInOtherSystem is. A SNOMED CT code is a cascade:dosageAsNeededReasonCode IRI instead."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.asNeeded_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
 cascade:dosageDoseQuantity a owl:ObjectProperty ;
     rdfs:label "dosage dose quantity"@en ;
-    rdfs:comment "Of a structured dosage, the amount of the medication per dose, as FHIR's Dosage.doseAndRate.doseQuantity: a cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-dose-quantity- and its own content hash (cascade:NestedNodeNamingRule). A dose given as a range is not carried."@en ;
+    rdfs:comment "Of a structured dosage, the amount of the medication per dose, as FHIR's Dosage.doseAndRate.doseQuantity: a cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-dose-quantity- and its own content hash (cascade:NestedNodeNamingRule). A dose given as a range is cascade:dosageDoseRangeLow and cascade:dosageDoseRangeHigh instead, never both. FHIR's doseAndRate is 0..*; one is carried, the ordered one or the one with no type, and any other (a calculated dose, say) is not carried: an adapter reports each as a gap, never drops it silently."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.dose_x_> .
+
+cascade:dosageDoseRangeLow a owl:ObjectProperty ;
+    rdfs:label "dosage dose range low"@en ;
+    rdfs:comment "Of a structured dosage whose dose is a range, its low bound, as FHIR's Dosage.doseAndRate.doseRange.low (dose[x] is \"Range | SimpleQuantity\": \"Amount of medication per dose.\"): a cascade:Quantity with no comparator that is a node of the dosage, named by the dosage's name, -dosage-dose-range-low- and its own content hash (cascade:NestedNodeNamingRule). A range states a low bound, a high one or both."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.dose_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Range.low> .
+
+cascade:dosageDoseRangeHigh a owl:ObjectProperty ;
+    rdfs:label "dosage dose range high"@en ;
+    rdfs:comment "Of a structured dosage whose dose is a range, its high bound, as FHIR's Dosage.doseAndRate.doseRange.high: a cascade:Quantity with no comparator that is a node of the dosage, named by the dosage's name, -dosage-dose-range-high- and its own content hash (cascade:NestedNodeNamingRule)."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.dose_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Range.high> .
+
+cascade:dosageRateQuantity a owl:ObjectProperty ;
+    rdfs:label "dosage rate quantity"@en ;
+    rdfs:comment "Of a structured dosage whose rate is a quantity, the amount of medication per unit of time, as FHIR's Dosage.doseAndRate.rateQuantity (rate[x] is \"Ratio | Range | SimpleQuantity\": \"Amount of medication per unit of time.\"), such as 100 mL/h: a cascade:Quantity with no comparator that is a node of the dosage, named by the dosage's name, -dosage-rate-quantity- and its own content hash (cascade:NestedNodeNamingRule). A rate given as a ratio is cascade:dosageRateRatioNumerator and cascade:dosageRateRatioDenominator instead, never both. FHIR's doseAndRate is 0..*; one is carried, the ordered one or the one with no type, and any other is not carried: an adapter reports each as a gap, never drops it silently."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.rate_x_> .
+
+cascade:dosageRateRatioNumerator a owl:ObjectProperty ;
+    rdfs:label "dosage rate ratio numerator"@en ;
+    rdfs:comment "Of a structured dosage whose rate is a ratio, its numerator, as FHIR's Dosage.doseAndRate.rateRatio.numerator, such as the 500 mL of 500 mL over 2 hours: a cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-rate-ratio-numerator- and its own content hash (cascade:NestedNodeNamingRule). A ratio has both parts or neither, as FHIR's rat-1 says."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.rate_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Ratio.numerator> .
+
+cascade:dosageRateRatioDenominator a owl:ObjectProperty ;
+    rdfs:label "dosage rate ratio denominator"@en ;
+    rdfs:comment "Of a structured dosage whose rate is a ratio, its denominator, as FHIR's Dosage.doseAndRate.rateRatio.denominator, such as the 2 hours of 500 mL over 2 hours: a cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-rate-ratio-denominator- and its own content hash (cascade:NestedNodeNamingRule)."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.rate_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Ratio.denominator> .
+
+cascade:dosageMaxDosePerPeriodNumerator a owl:ObjectProperty ;
+    rdfs:label "dosage max dose per period numerator"@en ;
+    rdfs:comment "Of a structured dosage, the amount of the upper limit on the medication per unit of time, as the numerator of FHIR's Dosage.maxDosePerPeriod: \"Upper limit on medication per unit of time.\" 8 tablets in 1 day, for \"2 tablets every 4 hours to a maximum of 8/day\", has 8 tablets here: a cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-max-dose-per-period-numerator- and its own content hash (cascade:NestedNodeNamingRule). A ratio has both parts or neither."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.maxDosePerPeriod> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Ratio.numerator> .
+
+cascade:dosageMaxDosePerPeriodDenominator a owl:ObjectProperty ;
+    rdfs:label "dosage max dose per period denominator"@en ;
+    rdfs:comment "Of a structured dosage, the period of the upper limit on the medication per unit of time, as the denominator of FHIR's Dosage.maxDosePerPeriod: the 1 day of 8 tablets in 1 day. A cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-max-dose-per-period-denominator- and its own content hash (cascade:NestedNodeNamingRule)."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.maxDosePerPeriod> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Ratio.denominator> .
+
+cascade:dosageMaxDosePerAdministration a owl:ObjectProperty ;
+    rdfs:label "dosage max dose per administration"@en ;
+    rdfs:comment "Of a structured dosage, the upper limit on the medication per administration, as FHIR's Dosage.maxDosePerAdministration: \"Upper limit on medication per administration.\" A cascade:Quantity with no comparator (FHIR's SimpleQuantity) that is a node of the dosage, named by the dosage's name, -dosage-max-dose-per-administration- and its own content hash (cascade:NestedNodeNamingRule)."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.maxDosePerAdministration> .
+
+cascade:dosageTimingCode a owl:ObjectProperty ;
+    rdfs:label "dosage timing code"@en ;
+    rdfs:comment "Of a structured dosage, a code for its timing schedule, as FHIR's Dosage.timing.code: \"A code for the timing schedule (or just text in code.text).\" \"Some codes such as BID are ubiquitous, but many institutions define their own additional codes.\" A SNOMED CT code IRI, one for each SNOMED CT coding the source gave. A code in any other system, such as FHIR's preferred TimingAbbreviation (BID, TID, QID, QD, Q4H and the rest of http://terminology.hl7.org/CodeSystem/v3-GTSAbbreviation), is cascade:dosageTimingCodeInOtherSystem. A source that sends a timing as a code only states no repeat; a BID dosage and a TID one are two nodes."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.code> , <https://hl7.org/fhir/R4/valueset-timing-abbreviation.html> .
+
+cascade:dosageTimingCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "dosage timing code in another system"@en ;
+    rdfs:comment "Of a structured dosage, a timing code the source gave in a system other than SNOMED CT, such as BID in FHIR's TimingAbbreviation, as a literal typed by its Coding.system URI, as cascade:dosageRouteCodeInOtherSystem is. A SNOMED CT code is a cascade:dosageTimingCode IRI instead."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.code> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
 cascade:dosageRepeatFrequency a owl:DatatypeProperty ;
     rdfs:label "dosage repeat frequency"@en ;
@@ -1032,6 +1142,20 @@ cascade:dosageRepeatFrequency a owl:DatatypeProperty ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range xsd:integer ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.frequency> .
+
+cascade:dosageRepeatFrequencyMax a owl:DatatypeProperty ;
+    rdfs:label "dosage repeat frequency max"@en ;
+    rdfs:comment "Of a structured dosage, the upper end of a range of how many times it is taken within each period, as FHIR's Dosage.timing.repeat.frequencyMax: \"If present, indicates that the frequency is a range - so to repeat between [frequency] and [frequencyMax] times within the period or period range.\" An integer of 1 or more, as FHIR's positiveInt; cascade:dosageRepeatFrequency is its lower end."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:integer ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.frequencyMax> .
+
+cascade:dosageRepeatPeriodMax a owl:DatatypeProperty ;
+    rdfs:label "dosage repeat period max"@en ;
+    rdfs:comment "Of a structured dosage, the upper end of a range of the length of its period, in its cascade:dosageRepeatPeriodUnit, as FHIR's Dosage.timing.repeat.periodMax: \"If present, indicates that the period is a range from [period] to [periodMax]\". It has no unit of its own: it is in the unit of cascade:dosageRepeatPeriod, which is the lower end. \"Every 4-6 hours\" is a period of 4 and a period max of 6, in h. A dosage that states it states a period, as FHIR's tim-6 says (\"If there's a periodMax, there must be a period\")."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:decimal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.periodMax> .
 
 cascade:dosageRepeatPeriod a owl:DatatypeProperty ;
     rdfs:label "dosage repeat period"@en ;
@@ -1046,6 +1170,48 @@ cascade:dosageRepeatPeriodUnit a owl:DatatypeProperty ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.periodUnit> , <https://hl7.org/fhir/R4/valueset-units-of-time.html> .
+
+cascade:dosageWhen a owl:DatatypeProperty ;
+    rdfs:label "dosage when"@en ;
+    rdfs:comment "Of a structured dosage, an approximate time of the day, or an event of daily living, that it is taken at, as FHIR's Dosage.timing.repeat.when: \"An approximate time period during the day, potentially linked to an event of daily living that indicates when the action should occur.\" One of the 26 codes of FHIR's EventTiming (MORN, MORN.early, MORN.late, NOON, AFT, AFT.early, AFT.late, EVE, EVE.early, EVE.late, NIGHT, PHS, HS, WAKE, C, CM, CD, CV, AC, ACM, ACD, ACV, PC, PCM, PCD, PCV), one for each the source gave: \"When more than one event is listed, the event is tied to the union of the specified events.\" Its offset in minutes is not carried."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.when> , <https://hl7.org/fhir/R4/valueset-event-timing.html> .
+
+cascade:dosageTimeOfDay a owl:DatatypeProperty ;
+    rdfs:label "dosage time of day"@en ;
+    rdfs:comment "Of a structured dosage, a time of the day it is taken at, as FHIR's Dosage.timing.repeat.timeOfDay: \"Specified time of day for action to take place.\" An xsd:time written as FHIR's time is, hh:mm:ss with any fraction and no time zone, one for each the source gave. A dosage states times of day or events of daily living (cascade:dosageWhen), never both, as FHIR's tim-10 says."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:time ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.timeOfDay> , <https://hl7.org/fhir/R4/datatypes.html#time> .
+
+cascade:dosageDayOfWeek a owl:DatatypeProperty ;
+    rdfs:label "dosage day of week"@en ;
+    rdfs:comment "Of a structured dosage, a day of the week it is taken on, as FHIR's Dosage.timing.repeat.dayOfWeek: \"If one or more days of week is provided, then the action happens only on the specified day(s).\" One of the seven codes of FHIR's DaysOfWeek, mon, tue, wed, thu, fri, sat and sun, one for each the source gave."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.dayOfWeek> , <https://hl7.org/fhir/R4/valueset-days-of-week.html> .
+
+cascade:dosageCount a owl:DatatypeProperty ;
+    rdfs:label "dosage count"@en ;
+    rdfs:comment "Of a structured dosage, how many times it is taken in all, as FHIR's Dosage.timing.repeat.count: \"A total count of the desired number of repetitions across the duration of the entire timing specification.\" An integer of 1 or more, as FHIR's positiveInt. The upper end of a range of counts, FHIR's countMax, is not carried."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:integer ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.count> .
+
+cascade:dosageDuration a owl:DatatypeProperty ;
+    rdfs:label "dosage duration"@en ;
+    rdfs:comment "Of a structured dosage, how long one time of taking it lasts, in its cascade:dosageDurationUnit, as FHIR's Dosage.timing.repeat.duration: \"How long this thing happens for when it happens.\" Not negative, as FHIR's tim-4 says. The upper end of a range of durations, FHIR's durationMax, is not carried."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:decimal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.duration> .
+
+cascade:dosageDurationUnit a owl:DatatypeProperty ;
+    rdfs:label "dosage duration unit"@en ;
+    rdfs:comment "Of a structured dosage, the unit of its cascade:dosageDuration, as FHIR's Dosage.timing.repeat.durationUnit: \"The units of time for the duration, in UCUM units.\" One of the seven codes of FHIR's UnitsOfTime, s, min, h, d, wk, mo and a, each a UCUM unit of time. A duration has a unit, as FHIR's tim-1 says (\"if there's a duration, there needs to be duration units\"), and a unit has a duration, which it measures."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.durationUnit> , <https://hl7.org/fhir/R4/valueset-units-of-time.html> .
 
 cascade:dosageBoundsPeriodStart a owl:DatatypeProperty ;
     rdfs:label "dosage bounds period start"@en ;
@@ -1660,7 +1826,7 @@ pim:ConfigurationFile a rdfs:Class ;
 
 cascade:Quantity a owl:Class ;
     rdfs:label "quantity"@en ;
-    rdfs:comment "A number a source stated, with its comparator and its unit, as a node of the version that states it, named as every node of a version is, by cascade:NestedNodeNamingRule: the version's IRI, # and the kebab-case local name of the property that links it (result-quantity, result-ratio-numerator, result-ratio-denominator, result-value-range-low, result-value-range-high, reference-range-low, reference-range-high, dispense-quantity, dispense-days-supply, expected-supply-duration), a hyphen and its content hash."@en ;
+    rdfs:comment "A number a source stated, with its comparator and its unit, as a node of the version that states it, named as every node of a version is, by cascade:NestedNodeNamingRule: the version's IRI, # and the kebab-case local name of the property that links it (result-quantity, result-ratio-numerator, result-ratio-denominator, result-value-range-low, result-value-range-high, reference-range-low, reference-range-high, dispense-quantity, dispense-days-supply, expected-supply-duration; and under a dosage, after the dosage's name, dosage-dose-quantity, dosage-dose-range-low, dosage-dose-range-high, dosage-rate-quantity, dosage-rate-ratio-numerator, dosage-rate-ratio-denominator, dosage-max-dose-per-period-numerator, dosage-max-dose-per-period-denominator, dosage-max-dose-per-administration), a hyphen and its content hash."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes.html#Quantity> .
 
 cascade:decimalValue a owl:DatatypeProperty ;
@@ -3788,7 +3954,7 @@ cascade:VersionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:NestedNodeNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "nested node naming rule"@en ;
-    rdfs:comment "A node of a version, such as a dosage, an attachment, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
+    rdfs:comment "A node of a version, such as a dosage, an attachment, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. A node states no rdf:type: its class is what the range of the link that reaches it says, and no writer states one, so its hash holds none. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc4648#section-5> , <https://www.w3.org/TR/rdf11-concepts/#section-skolemization> .
 
 cascade:RevisionNamingRule a owl:NamedIndividual , cascade:NamingRule ;

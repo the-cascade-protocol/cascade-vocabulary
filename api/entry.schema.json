@@ -43,13 +43,13 @@
         "takingAnswer.answer", "takingAnswer.saidBy", "takingAnswer.at", "takingAnswer.judgment", "takingAnswers[].saidBy", "takingAnswers[].judgment",
         "ref", "kind", "name", "status", "criticality", "date", "sources", "codes[]", "statusFrom", "abatement",
         "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].lead", "members[].name", "members[].status",
-        "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].part", "fields[].valueLabel",
+        "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].node", "fields[].part", "fields[].valueLabel",
         "from.activities[]", "from.arrived", "from.documents[].id", "from.documents[].label", "from.documents[].retrieved", "from.documents[].retrievedFrom", "from.from[]", "from.label", "from.sessions[].id", "from.sessions[].kind", "from.sessions[].label", "from.writers[].id", "from.writers[].kind", "from.writers[].name",
         "history.code", "history.ended", "history.lead", "history.lifecycle", "history.medication", "history.started", "history.status", "history.written",
         "ingredientName",
         "judgments[].judgments[].at", "judgments[].judgments[].by", "judgments[].judgments[].earlier", "judgments[].judgments[].earlierRef", "judgments[].judgments[].from", "judgments[].judgments[].fromRef", "judgments[].judgments[].id", "judgments[].judgments[].members[]", "judgments[].judgments[].ref", "judgments[].judgments[].stands", "judgments[].judgments[].verdict", "judgments[].record", "judgments[].ref",
         "lead.record", "lead.statements[].literal", "lead.statements[].predicate", "lead.statements[].value",
-        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].fields[].field", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
+        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
         "takingAnswer.records[]",
         "takingAnswers[].records[]"
       ]
@@ -163,6 +163,7 @@
         "field": { "$ref": "common.schema.json#/$defs/fullName" },
         "value": { "type": "string" },
         "part": { "type": "string" },
+        "node": { "$ref": "#/$defs/node" },
         "valueLabel": { "type": "string" }
       },
       "required": ["field", "value"],
@@ -182,8 +183,12 @@
       },
       "additionalProperties": false
     },
+    "node": {
+      "description": "The node a value is on, by its full name: the node at the end of the last link `part` names, which holds the value as a property, not the node above it. For `structuredDosage 1/dosageDoseQuantity` it is the dose-quantity node, not the dosage. Two dosages of one version each hold a value for one field, and this tells whose each is.",
+      "$ref": "common.schema.json#/$defs/fullName"
+    },
     "fact": {
-      "description": "One value an entry shows: a statement of one member's current version, with the record and version that state it and whether that record is the entry's lead. A value on a node the version links to (a dosage, a reference bound) carries `part`, the local name of the link that reaches it.",
+      "description": "One value an entry shows: a statement of one member's current version, with the record and version that state it and whether that record is the entry's lead. A value on a node the version links to (a dosage, a reference bound) carries `part`, the local name of the link that reaches it, and `node`, its full name.",
       "type": "object",
       "properties": {
         "entry": { "$ref": "common.schema.json#/$defs/fullName" },
@@ -196,6 +201,7 @@
         "version": { "$ref": "common.schema.json#/$defs/fullName" },
         "lead": { "type": "boolean" },
         "part": { "type": "string" },
+        "node": { "$ref": "#/$defs/node" },
         "valueLabel": {
           "description": "The value's `rdfs:label`, as the pod states it, when the value is a thing the pod labels.",
           "type": "string"

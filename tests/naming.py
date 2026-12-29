@@ -415,9 +415,9 @@ def local_name(iri):
 
 
 def kebab(local):
-    """A link's local name in kebab case: a hyphen before each upper-case letter but a first one, every letter in
-    lower case."""
-    return re.sub(r"(?<=.)([A-Z])", r"-\1", local).lower()
+    """A link's local name in kebab case: a hyphen before each letter A to Z but a first one, every letter A to Z in
+    lower case. A letter outside A to Z (É, Σ) stays as it is."""
+    return re.sub(r"[A-Z]", lambda letter: letter.group().lower(), re.sub(r"(?<=.)([A-Z])", r"-\1", local))
 
 
 def _written(term, frame):

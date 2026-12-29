@@ -1,0 +1,58 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a00> a cascade:PrescribedOrReportedMedication .
+
+# "1 tablet daily" and "1-2 tablets daily as needed for pain, at most 8 a day, 2 at a time": two dosages that differ in
+# sequence, as-needed, dose range and maximum doses, and so two nodes, each stating every kind of term the shape types.
+:version prov:specializationOf <urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a00> ;
+    cascade:patient :patient ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:structuredDosage :first , :second .
+
+:first cascade:dosageSequence "1"^^xsd:integer ;
+    cascade:dosageText "1 tablet daily" ;
+    cascade:dosageTimingCode <http://snomed.info/id/229799001> ;
+    cascade:dosageTimingCodeInOtherSystem "BID"^^<http://terminology.hl7.org/CodeSystem/v3-GTSAbbreviation> ;
+    cascade:dosageDoseQuantity :firstDose ;
+    cascade:dosageRepeatFrequency "1"^^xsd:integer ;
+    cascade:dosageRepeatPeriod "1"^^xsd:decimal ;
+    cascade:dosageRepeatPeriodUnit "d" ;
+    cascade:dosageTimeOfDay "08:00:00"^^xsd:time , "20:30:00.5"^^xsd:time ;
+    cascade:dosageDayOfWeek "mon" , "fri" ;
+    cascade:dosageCount "30"^^xsd:integer ;
+    cascade:dosageDuration "5"^^xsd:decimal ;
+    cascade:dosageDurationUnit "min" ;
+    cascade:dosageAsNeeded "false"^^xsd:boolean ;
+    cascade:dosageRateQuantity :firstRate ;
+    cascade:dosageRouteCode <http://snomed.info/id/26643006> .
+:firstDose cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:ucumUnit "{tbl}" ; cascade:unitText "tablet" .
+:firstRate cascade:decimalValue "100"^^xsd:decimal ; cascade:writtenValue "100" ; cascade:ucumUnit "mL/h" .
+
+:second cascade:dosageSequence "2"^^xsd:integer ;
+    cascade:dosageText "1 to 2 tablets daily as needed for pain, at most 8 a day" ;
+    cascade:dosageDoseRangeLow :low ;
+    cascade:dosageDoseRangeHigh :high ;
+    cascade:dosageRepeatFrequency "1"^^xsd:integer ;
+    cascade:dosageRepeatPeriod "1"^^xsd:decimal ;
+    cascade:dosageRepeatPeriodUnit "d" ;
+    cascade:dosageRepeatFrequencyMax "2"^^xsd:integer ;
+    cascade:dosageRepeatPeriodMax "6"^^xsd:decimal ;
+    cascade:dosageWhen "MORN" , "AC" ;
+    cascade:dosageAsNeededReasonText "pain" ;
+    cascade:dosageAsNeededReasonCode <http://snomed.info/id/22253000> ;
+    cascade:dosageAsNeededReasonCodeInOtherSystem "C0030193"^^<http://www.nlm.nih.gov/research/umls> ;
+    cascade:dosageRateRatioNumerator :rateNumerator ;
+    cascade:dosageRateRatioDenominator :rateDenominator ;
+    cascade:dosageMaxDosePerPeriodNumerator :periodNumerator ;
+    cascade:dosageMaxDosePerPeriodDenominator :periodDenominator ;
+    cascade:dosageMaxDosePerAdministration :perAdministration .
+:low cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:high cascade:decimalValue "2"^^xsd:decimal ; cascade:writtenValue "2" ; cascade:unitText "tablet" .
+:rateNumerator cascade:decimalValue "500"^^xsd:decimal ; cascade:writtenValue "500" ; cascade:ucumUnit "mL" .
+:rateDenominator cascade:decimalValue "2"^^xsd:decimal ; cascade:writtenValue "2" ; cascade:ucumUnit "h" .
+:periodNumerator cascade:decimalValue "8"^^xsd:decimal ; cascade:writtenValue "8" ; cascade:unitText "tablet" .
+:periodDenominator cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:ucumUnit "d" .
+:perAdministration cascade:decimalValue "2"^^xsd:decimal ; cascade:writtenValue "2" ; cascade:unitText "tablet" .

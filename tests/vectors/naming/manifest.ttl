@@ -565,56 +565,56 @@
   rdfs:comment "A version with one dosage, which holds a dose quantity: the input has its nodes as blank nodes, the canonical content has each named by cascade:NestedNodeNamingRule, the dose quantity by its parent's name, - and its own link and hash, and the version named as cascade:VersionNamingRule names it." ;
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-one-dosage.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;TadsH8zMwZq6iz3DtEwbOGmadki4vBca-t0oYcnnsIQ> ; bridge:canonicalContent <content/node-one-dosage.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;jG67S8g226kocd6UShnacMHi13X1KAEz-1SLDyssbQM> ; bridge:canonicalContent <content/node-one-dosage.nq> ] .
 
 <#node-result-quantity> a bridge:NamingTest ;
   mf:name "node-result-quantity" ;
   rdfs:comment "A version with a result quantity, a node like any other: named by its link, cascade:resultQuantity in kebab case, a hyphen and its content hash (#result-quantity-<hash>), not by its role." ;
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-result-quantity.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;7u0KaiIdpENaKMC6wj-ckTTY45Yv4w9POJ0dbDVJXbQ> ; bridge:canonicalContent <content/node-result-quantity.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;na9ujkVesNJNjXATlX7_ebdpWCExeK51OkxTLtptKZo> ; bridge:canonicalContent <content/node-result-quantity.nq> ] .
 
 <#node-reordered-pair-in-order> a bridge:NamingTest ;
   mf:name "node-reordered-pair-in-order" ;
   rdfs:comment "Two dosages that differ, a taper, one listed after the other: the same version as when they are listed the other way round, since no name holds a position." ;
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-reordered-pair-in-order.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;w-8MshmM-kECitmWSQvWvimMpCvI-tXXdXaC4mELkq4> ; bridge:canonicalContent <content/node-reordered-pair.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;JVctdLUHXcGwBnmwANn6emWJ1tWNmv2d7bpPOTxadhQ> ; bridge:canonicalContent <content/node-reordered-pair.nq> ] .
 
 <#node-reordered-pair-reversed> a bridge:NamingTest ;
   mf:name "node-reordered-pair-reversed" ;
   rdfs:comment "The two dosages of node-reordered-pair-in-order listed the other way round, under other keys and in other lines: the same names, so the same version." ;
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-reordered-pair-reversed.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;w-8MshmM-kECitmWSQvWvimMpCvI-tXXdXaC4mELkq4> ; bridge:canonicalContent <content/node-reordered-pair.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;JVctdLUHXcGwBnmwANn6emWJ1tWNmv2d7bpPOTxadhQ> ; bridge:canonicalContent <content/node-reordered-pair.nq> ] .
 
 <#node-identical-siblings> a bridge:NamingTest ;
   mf:name "node-identical-siblings" ;
   rdfs:comment "One dosage listed twice under two keys, its dose quantity too: one node, so the version of node-one-dosage. An adapter reports the merge of two dosages as a gap; the name does not." ;
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-identical-siblings.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;TadsH8zMwZq6iz3DtEwbOGmadki4vBca-t0oYcnnsIQ> ; bridge:canonicalContent <content/node-one-dosage.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;jG67S8g226kocd6UShnacMHi13X1KAEz-1SLDyssbQM> ; bridge:canonicalContent <content/node-one-dosage.nq> ] .
 
 <#node-equal-children-under-two-parents> a bridge:NamingTest ;
   mf:name "node-equal-children-under-two-parents" ;
   rdfs:comment "Two dosages that differ in their frequency, each with a dose quantity of 1 tablet: the two quantities hash alike and are named apart, since each name holds its parent's." ;
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-equal-children-under-two-parents.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;sxpnG0sq-uFl12rDuE_SQYXm0Y4_BrB_P29EH-yPJ1U> ; bridge:canonicalContent <content/node-equal-children-under-two-parents.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;Gm98YvgcvdyIMbgWphuagRtDqBYo9WxtOWsL3fG5TE0> ; bridge:canonicalContent <content/node-equal-children-under-two-parents.nq> ] .
 
 <#node-padded-time-under-a-dosage> a bridge:NamingTest ;
   mf:name "node-padded-time-under-a-dosage" ;
   rdfs:comment "A dosage whose bounds start is padded from the hour: its padded node is named by its parent's name, -padded- and the property's local name, with no hash; under a version it is #padded-." ;
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-padded-time-under-a-dosage.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;-HqG_LYXHMQNUTZEfKrBqSPfKt7oa8fijSyNAfrUarY> ; bridge:canonicalContent <content/node-padded-time-under-a-dosage.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;Bv1RBETCFHMSx5bozPynYL4uLShZ7jZ35CK4jx2_MP4> ; bridge:canonicalContent <content/node-padded-time-under-a-dosage.nq> ] .
 
 <#node-three-levels-down> a bridge:NamingTest ;
   mf:name "node-three-levels-down" ;
   rdfs:comment "A node under a node under a node, a dose range and its low bound under a dosage: each name holds all the steps above it. The two links are made-up (https://example.org/made-up#), as no term of the vocabulary yet holds a range under a node; the rule reads only a link's local name." ;
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-three-levels-down.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;U_ATKd06dWO7kPUAr8RdST3e2_mpvwVkHYuXrUS3AvY> ; bridge:canonicalContent <content/node-three-levels-down.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;-YUpDwJouGW4DsHRtjqByLFr9uAawxqxxH-W44fNKDc> ; bridge:canonicalContent <content/node-three-levels-down.nq> ] .
 
 <#revision> a bridge:NamingTest ;
   mf:name "revision" ;
