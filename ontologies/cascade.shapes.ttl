@@ -1086,7 +1086,7 @@ cascade:PrimarySourceShape a sh:NodeShape ;
 cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     sh:targetClass cascade:PrescribedOrReportedMedication ;
     sh:targetSubjectsOf cascade:drugName , cascade:rxNormCode , cascade:ndcCode , cascade:medicationCodeInOtherSystem , cascade:userSelectedCode ,
-        cascade:prescribedOrReported , cascade:supplement , cascade:medicationUseStartDate , cascade:medicationUseEndDate ,
+        cascade:prescribedOrReported , cascade:supplement , cascade:medicationUseStartDate , cascade:medicationUseEndDate , cascade:medicationUseTime ,
         cascade:prescriptionWrittenDate , cascade:medicationRequestIntent , cascade:courseOfTherapyType ,
         cascade:dispenseRequest , cascade:structuredDosage , cascade:priorPrescription , cascade:doNotPerform ;
 
@@ -1190,6 +1190,13 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
         sh:message "A medication use start date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en
+    ] ;
+
+    sh:property [
+        sh:path cascade:medicationUseTime ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A medication use time is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en
     ] ;
 
     sh:property [
@@ -2087,6 +2094,16 @@ cascade:RecordedDateShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+cascade:AssertedDateShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:assertedDate ;
+    sh:property [
+        sh:path cascade:assertedDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A version states at most one time its information source asserted it, cascade:assertedDate, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:DocumentSnapshotTimeShape a sh:NodeShape ;
     sh:targetSubjectsOf dct:created , pav:retrievedBy ;
     sh:property [
@@ -2220,7 +2237,7 @@ cascade:DiagnosticReportShape a sh:NodeShape ;
 cascade:ClinicalNoteOrDocumentShape a sh:NodeShape ;
     sh:targetClass cascade:ClinicalNoteOrDocument ;
     sh:targetSubjectsOf cascade:noteOrDocumentTypeCode , cascade:noteOrDocumentTypeCodeInOtherSystem , cascade:noteOrDocumentTypeName ,
-        cascade:noteOrDocumentTitle , cascade:noteOrDocumentDescription , cascade:noteOrDocumentDate , cascade:noteOrDocumentContentStatus ,
+        cascade:noteOrDocumentTitle , cascade:noteOrDocumentDescription , cascade:noteOrDocumentDate , cascade:noteOrDocumentIndexedDate , cascade:noteOrDocumentContentStatus ,
         cascade:noteOrDocumentMasterIdentifier ;
     sh:property [
         sh:path cascade:noteOrDocumentContentStatus ;
@@ -2285,6 +2302,12 @@ cascade:ClinicalNoteOrDocumentShape a sh:NodeShape ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
         sh:message "A note or document's date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:noteOrDocumentIndexedDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A note or document's indexed date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:workflowStatus ;
@@ -2958,6 +2981,7 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ( cascade:dateOfBirth cascade:dateOfDeath cascade:onsetDate cascade:abatementDate cascade:vaccinationOccurrenceTime cascade:resultClinicallyRelevantTime
                 cascade:plannedTime cascade:procedureDate cascade:medicationUseStartDate cascade:medicationUseEndDate cascade:prescriptionWrittenDate
+                cascade:medicationUseTime cascade:assertedDate cascade:noteOrDocumentIndexedDate
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd cascade:dosageBoundsPeriodStart cascade:dosageBoundsPeriodEnd cascade:dosageEvent
                 cascade:reportEffectiveTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:relationshipToSubjectSince cascade:statusChangedTime
@@ -3006,6 +3030,7 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ( cascade:dateOfBirth cascade:dateOfDeath cascade:onsetDate cascade:abatementDate cascade:vaccinationOccurrenceTime cascade:resultClinicallyRelevantTime
                 cascade:plannedTime cascade:procedureDate cascade:medicationUseStartDate cascade:medicationUseEndDate cascade:prescriptionWrittenDate
+                cascade:medicationUseTime cascade:assertedDate cascade:noteOrDocumentIndexedDate
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd
                 cascade:reportEffectiveTime dct:issued cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime cascade:reportEffectiveEndTime

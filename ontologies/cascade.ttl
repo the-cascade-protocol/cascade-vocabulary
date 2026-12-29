@@ -219,17 +219,24 @@ cascade:allergyCategory a owl:DatatypeProperty ;
 
 cascade:onsetDate a owl:DatatypeProperty ;
     rdfs:label "onset date"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance or of a condition, or of a reaction of an allergy, when it began, as FHIR's AllergyIntolerance.onsetDateTime, AllergyIntolerance.reaction.onset (\"Record of the date and/or time of the onset of the Reaction.\") or Condition.onsetDateTime, or a C-CDA observation's effectiveTime, its value or else its low, a Reaction Observation's included, typed by the precision the source wrote it to. An onset given as an age, a period or a string is not held."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, or of a reaction of an allergy, its onset as its source means it, as FHIR's AllergyIntolerance.onsetDateTime, AllergyIntolerance.reaction.onset (\"Record of the date and/or time of the onset of the Reaction.\") or Condition.onsetDateTime, or a C-CDA observation's effectiveTime, its value or else its low, a Reaction Observation's included, typed by the precision the source wrote it to. It states one of two things, by what it is of: of a condition, when the condition began (FHIR's onset[x]: \"the condition began, in the opinion of the clinician\"; a Problem Observation's low \"asserts when the condition became biologically active\"); of an allergy, FHIR's \"when allergy or intolerance was identified\" or, from C-CDA, the Allergy - Intolerance Observation's low, \"the time at which the observation holds for the patient\", neither of which says when the reaction to the substance began. The matcher compares the one term. An onset given as an age, a period or a string is not held."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:AllergyReaction ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> .
 
 cascade:recordedDate a owl:DatatypeProperty ;
     rdfs:label "recorded date"@en ;
-    rdfs:comment "Of a version of a condition, an allergy or intolerance, a vaccination or a medication statement, when its source first recorded the statement, not when the thing happened and not when the source last changed it (pav:lastUpdateOn): FHIR's Condition.recordedDate or AllergyIntolerance.recordedDate (\"when this particular ... record was created in the system\") Immunization.recorded (\"The date the occurrence of the immunization was first captured in the record\") or MedicationStatement.dateAsserted (\"The date when the medication statement was asserted by the information source\"). C-CDA has no source for it: an entry's author/time is a change time (#816, 2026-12-23). Typed by the precision the source wrote it to. Not pav:authoredOn, whose PAV definition is \"the last time of authoring\", and which FHIR's MedicationRequest.authoredOn would collide with."@en ;
+    rdfs:comment "Of a version of a condition, an allergy or intolerance, a vaccination or a medication, when its source first recorded the statement: not when the thing happened, not when its information source asserted it (cascade:assertedDate) and not when the source last changed it (pav:lastUpdateOn). FHIR's Condition.recordedDate or AllergyIntolerance.recordedDate (\"when this particular ... record was created in the system\") or Immunization.recorded (\"The date the occurrence of the immunization was first captured in the record\"), or a C-CDA entry's earliest author/time, as HL7's C-CDA on FHIR maps it: for an allergy \"/author/time → .recordedDate: Only map earliest author/time\", for a problem \"Earliest, if more than one\", for an immunization \"/author/time | .recorded | Earliest, if more than one.\" An EVN Medication Activity's earliest author/time is the statement's recorded date in the same way. An author stated only on the concern act is read too, as CF-allergies and CF-problems both say \"it is recommended that those data be mapped\". Typed by the precision the source wrote it to. Not pav:authoredOn, whose PAV definition is \"the last time of authoring\", and which FHIR's MedicationRequest.authoredOn would collide with."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination cascade:PrescribedOrReportedMedication ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.recordedDate> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.recordedDate> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.recorded> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.dateAsserted> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.recordedDate> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.recordedDate> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.recorded> , <https://hl7.org/fhir/us/ccda/CF-allergies.html> , <https://hl7.org/fhir/us/ccda/CF-problems.html> , <https://hl7.org/fhir/us/ccda/CF-immunizations.html> .
+
+cascade:assertedDate a owl:DatatypeProperty ;
+    rdfs:label "asserted date"@en ;
+    rdfs:comment "Of a version of a medication or of a condition, when its information source asserted it: FHIR's MedicationStatement.dateAsserted (\"The date when the medication statement was asserted by the information source.\"), or a condition's assertedDate extension (\"The date on which the existence of the Condition was first asserted or acknowledged.\"), which C-CDA on FHIR's CF-problems also fills from a C-CDA Date of Diagnosis act (LOINC 77975-1), its effectiveTime. Not when a system recorded the statement (cascade:recordedDate), and not when the use or the condition began. Typed by the precision the source wrote it to."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:PrescribedOrReportedMedication ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.dateAsserted> , <https://hl7.org/fhir/R4/extension-condition-asserteddate.html> , <https://hl7.org/fhir/us/ccda/CF-problems.html> .
 
 cascade:addedNoteText a owl:DatatypeProperty ;
     rdfs:label "added note text"@en ;
@@ -782,13 +789,20 @@ cascade:supplement a owl:DatatypeProperty ;
 
 cascade:medicationUseStartDate a owl:DatatypeProperty ;
     rdfs:label "medication use start date"@en ;
-    rdfs:comment "Of a version of a medication, when the person started taking it, as FHIR's MedicationStatement.effectiveDateTime or effectivePeriod start, or the effectiveTime, its low or else its value, of a C-CDA Medication Activity in EVN mood (the template: \"the Medication activities in the 'EVN' mood would reflect actual use\"), typed by the precision the source wrote it to. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime low goes to cascade:dosageBoundsPeriodStart and not here. When a prescription was written is cascade:prescriptionWrittenDate."@en ;
+    rdfs:comment "Of a version of a medication, when the person started taking it, as the start of FHIR's MedicationStatement.effectivePeriod, or the low of the effectiveTime of a C-CDA Medication Activity in EVN mood (which \"indicates when medication started\"; the template: \"the Medication activities in the 'EVN' mood would reflect actual use\"), typed by the precision the source wrote it to. A time the source gives as a point and not a period is no start: it is cascade:medicationUseTime. On a version its source says was not taken, this is the start of the period it was not taken in. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime low goes to cascade:dosageBoundsPeriodStart and not here. When a prescription was written is cascade:prescriptionWrittenDate."@en ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.effective_x_> .
 
 cascade:medicationUseEndDate a owl:DatatypeProperty ;
     rdfs:label "medication use end date"@en ;
-    rdfs:comment "Of a version of a medication, when the person stopped or is to stop taking it, as FHIR's MedicationStatement.effectivePeriod end or the effectiveTime high of a C-CDA Medication Activity in EVN mood, typed by the precision the source wrote it to. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime high goes to cascade:dosageBoundsPeriodEnd and not here."@en ;
+    rdfs:comment "Of a version of a medication, when the person stopped or is to stop taking it, as FHIR's MedicationStatement.effectivePeriod end or the effectiveTime high of a C-CDA Medication Activity in EVN mood, typed by the precision the source wrote it to. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime high goes to cascade:dosageBoundsPeriodEnd and not here. On a version its source says was not taken, this is the end of the period it was not taken in."@en ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.effective_x_> .
+
+cascade:medicationUseTime a owl:DatatypeProperty ;
+    rdfs:label "medication use time"@en ;
+    rdfs:comment "Of a version of a medication, the time its statement is about, where its source gives a point and not a period: FHIR's MedicationStatement.effectiveDateTime (effective[x] is \"The interval of time during which it is being asserted that the patient is/was/will be taking the medication\"), or the effectiveTime/@value of a C-CDA Medication Activity in EVN mood, which \"indicates a single-administration timestamp\". A point is not a start, so it is never cascade:medicationUseStartDate. On a version its source says was not taken, this is when it was not taken. Typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.effective_x_> .
 
@@ -815,10 +829,8 @@ cascade:reasonCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:statusChangedTime a owl:DatatypeProperty ;
     rdfs:label "status changed time"@en ;
-    rdfs:comment "Of a version, when the status it states (cascade:workflowStatus) was changed, as FHIR R5's MedicationRequest.statusChanged (\"The date (and perhaps time) when the status was changed.\", 0..1 dateTime), typed by the precision the source wrote it to. FHIR R4 has no element for it: an R4 source sends it in HL7's cross-version extension for R5's MedicationRequest.statusChanged, and it is filled from nothing else. It says when the status changed, whatever it changed to, so it is not by itself the day use stopped (cascade:medicationUseEndDate), and it is never a dosage's planned end (cascade:dosageBoundsPeriodEnd). Absent when no source sends it, never worked out from another date."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure cascade:LaboratoryTestResult
-        cascade:PrescribedOrReportedMedication cascade:GeneticVariantFinding cascade:VariantInterpretation
-        cascade:DiagnosticReport cascade:ClinicalNoteOrDocument cascade:MedicationDispense ) ] ;
+    rdfs:comment "Of a version of a medication or of a medication dispense, when the status it states (cascade:workflowStatus) was changed, as FHIR R5's MedicationRequest.statusChanged (\"The date (and perhaps time) when the status was changed.\", 0..1 dateTime), typed by the precision the source wrote it to. FHIR R4 has no element for it: an R4 source sends it in HL7's cross-version extension for R5's MedicationRequest.statusChanged, and it is the only source an adapter reads, so it is filled from nothing else. R5's MedicationDispense has a statusChanged of its own. It says when the status changed, whatever it changed to, so it is not by itself the day use stopped (cascade:medicationUseEndDate), and it is never a dosage's planned end (cascade:dosageBoundsPeriodEnd). Absent when no source sends it, never worked out from another date."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R5/medicationrequest-definitions.html#MedicationRequest.statusChanged> .
 
@@ -878,7 +890,7 @@ cascade:variantPresenceCode a owl:ObjectProperty ;
 cascade:VariantInterpretation a owl:Class ;
     rdfs:label "variant interpretation"@en ;
     cascade:refKind "variant-interpretation" ;
-    rdfs:comment "A classification of what a genetic variant means for the person's health, by a lab's report, as a FHIR Observation coded diagnostic-implication: its ACMG/AMP class, the variant it interprets, the condition it is for, its evidence codes and when it was made. Two calls on one variant are two records; neither replaces the other."@en ;
+    rdfs:comment "A classification of what a genetic variant means for the person's health, by a lab's report, as a FHIR Observation coded diagnostic-implication: its ACMG/AMP class, the variant it interprets, the condition it is for, its evidence codes, when its source made it available (dct:issued, as FHIR's Observation.issued, when this version \"was made available to providers\") and when it took effect (cascade:variantInterpretationDate, as Observation.effective[x], the time the value \"is asserted as being true\"). The two are different dates: neither is ever read as the other. Two calls on one variant are two records; neither replaces the other."@en ;
     rdfs:subClassOf prov:Entity .
 
 cascade:subjectVariant a owl:ObjectProperty ;
@@ -939,14 +951,14 @@ cascade:reportCategory a owl:DatatypeProperty ;
 
 cascade:reportEffectiveTime a owl:DatatypeProperty ;
     rdfs:label "report effective time"@en ;
-    rdfs:comment "Of a version of a report, the time its results are about, as FHIR's DiagnosticReport.effective[x]: the effectiveDateTime, or the start of the effectivePeriod; never when it was issued."@en ;
+    rdfs:comment "Of a version of a report, the time its results are about, as FHIR's DiagnosticReport.effective[x]: the effectiveDateTime, or the start of the effectivePeriod, or, from C-CDA, a Result Organizer's effectiveTime, its value or else its low; never when it was issued."@en ;
     rdfs:domain cascade:DiagnosticReport ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.effective_x_> .
 
 cascade:reportEffectiveEndTime a owl:DatatypeProperty ;
     rdfs:label "report effective end time"@en ;
-    rdfs:comment "Of a version of a report, when the period its results are about ended, as the end of FHIR's DiagnosticReport.effectivePeriod, typed by the precision the source wrote it to; never when it was issued (dct:issued). A report about one time has none: that time is cascade:reportEffectiveTime."@en ;
+    rdfs:comment "Of a version of a report, when the period its results are about ended, as the end of FHIR's DiagnosticReport.effectivePeriod or the high of a C-CDA Result Organizer's effectiveTime, typed by the precision the source wrote it to; never when it was issued (dct:issued). A report about one time has none: that time is cascade:reportEffectiveTime."@en ;
     rdfs:domain cascade:DiagnosticReport ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.effective_x_> .
@@ -1014,21 +1026,28 @@ cascade:noteOrDocumentContentStatus a owl:DatatypeProperty ;
 
 cascade:noteOrDocumentDate a owl:DatatypeProperty ;
     rdfs:label "note or document date"@en ;
-    rdfs:comment "Of a version of a note or document, when it was written, as FHIR's DocumentReference.date, a C-CDA Note Activity's author time, or, for the text of a section that no entry references, its document's effectiveTime."@en ;
+    rdfs:comment "Of a version of a note or document, when it was written: FHIR's DocumentReference.content.attachment.creation (\"The date that the attachment was first created.\"), a C-CDA Note Activity's author/time, the earliest where it states several, or, for the text of a section that no entry references, its document's effectiveTime. C-CDA on FHIR's CF-notes maps a Note Activity's author/time to DocumentReference.date, which is cascade:noteOrDocumentIndexedDate here; it is the written date because the template says \"The precise timestamp of creation / updating should be conveyed in author/time\". Never when a note was indexed."@en ;
+    rdfs:domain cascade:ClinicalNoteOrDocument ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Attachment.creation> , <https://hl7.org/fhir/us/ccda/CF-notes.html> .
+
+cascade:noteOrDocumentIndexedDate a owl:DatatypeProperty ;
+    rdfs:label "note or document indexed date"@en ;
+    rdfs:comment "Of a version of a note or document, when its source's reference to it was created, as FHIR's DocumentReference.date (\"When the document reference was created.\"). It says when the note was indexed, not when it was written (cascade:noteOrDocumentDate), and it never fills that."@en ;
     rdfs:domain cascade:ClinicalNoteOrDocument ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.date> .
 
 cascade:documentServicePeriodStart a owl:DatatypeProperty ;
     rdfs:label "document service period start"@en ;
-    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about began. Two subjects, one meaning: on the kept document, a C-CDA's documentationOf/serviceEvent/effectiveTime low (a US Realm Header's serviceEvent effectiveTime is 1..1 with its low 1..1); on a note's version, FHIR's DocumentReference.context.period start (\"The time period over which the service that is described by the document was provided\"). Typed by the precision the source wrote it to. Not when the document was made (dct:created) nor when a note was written (cascade:noteOrDocumentDate)."@en ;
+    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about began. Two subjects, one meaning: on the kept document, a C-CDA's documentationOf/serviceEvent/effectiveTime low (a US Realm Header's serviceEvent effectiveTime is 1..1 with its low 1..1); on a note's version, FHIR's DocumentReference.context.period start (\"The time period over which the service that is described by the document was provided\"), or a C-CDA Note Activity's effectiveTime, its value or else its low (it \"represents the clinically relevant time of the note\"). Typed by the precision the source wrote it to. Not when the document was made (dct:created) nor when a note was written (cascade:noteOrDocumentDate)."@en ;
     rdfs:domain prov:Entity ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso dct:temporal , <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.context.period> .
 
 cascade:documentServicePeriodEnd a owl:DatatypeProperty ;
     rdfs:label "document service period end"@en ;
-    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about ended: the high of a C-CDA's documentationOf/serviceEvent/effectiveTime on the kept document, or the end of FHIR's DocumentReference.context.period on a note's version. Typed by the precision the source wrote it to. A document about one moment has none."@en ;
+    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about ended: the high of a C-CDA's documentationOf/serviceEvent/effectiveTime on the kept document, or, on a note's version, the end of FHIR's DocumentReference.context.period or the high of a C-CDA Note Activity's effectiveTime. Typed by the precision the source wrote it to. A document about one moment has none."@en ;
     rdfs:domain prov:Entity ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso dct:temporal , <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.context.period> .
@@ -1105,7 +1124,7 @@ cascade:authorizingPrescription a owl:ObjectProperty ;
 
 cascade:dispensePreparedTime a owl:DatatypeProperty ;
     rdfs:label "dispense prepared time"@en ;
-    rdfs:comment "Of a version of a medication dispense, when the dispensed product was packaged and reviewed, as FHIR's MedicationDispense.whenPrepared; never when it was handed over."@en ;
+    rdfs:comment "Of a version of a medication dispense, when the dispensed product was packaged and reviewed, as FHIR's MedicationDispense.whenPrepared; never when it was handed over. A dispense is not dated by it (cascade:displayDate)."@en ;
     rdfs:domain cascade:MedicationDispense ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.whenPrepared> .
@@ -1722,7 +1741,57 @@ cascade:displayName a owl:DatatypeProperty ;
 
 cascade:displayDate a owl:DatatypeProperty ;
     rdfs:label "display date"@en ;
-    rdfs:comment "Derived: the version's date, copied from the property its kind dates things with, if it has one."@en .
+    rdfs:comment "Derived: the version's date, copied from the property its kind dates things with, if it has one. A medication's is its start of use (cascade:medicationUseStartDate), else a time it is said to have been taken (cascade:medicationUseTime), else the day its prescription was written; a note's is when it was written, else when it was indexed; a planned vaccination's or procedure's is its cascade:plannedTime; a variant interpretation's is when it was issued, never when it took effect; a dispense's is when it was handed over, never when it was prepared. Where the date could be taken for another, cascade:displayDateBasis says which it is."@en .
+
+cascade:displayDateBasis a owl:ObjectProperty ;
+    rdfs:label "display date basis"@en ;
+    rdfs:comment "Derived: of a version with a cascade:displayDate, what that date was read from, a concept of cascade:DisplayDateBases, so a reader never takes one date for another: every medication's and note's date names one, and a planned act's. A date of a kind that is read from one property names none."@en ;
+    rdfs:range skos:Concept .
+
+cascade:displayIssuedTime a owl:DatatypeProperty ;
+    rdfs:label "display issued time"@en ;
+    rdfs:comment "Derived: of a version of a variant interpretation, when its source made it available (dct:issued). Never read from when it took effect."@en ;
+    rdfs:domain cascade:VariantInterpretation .
+
+cascade:displayEffectiveDate a owl:DatatypeProperty ;
+    rdfs:label "display effective date"@en ;
+    rdfs:comment "Derived: of a version of a variant interpretation, when it took effect (cascade:variantInterpretationDate). Never read from when it was issued."@en ;
+    rdfs:domain cascade:VariantInterpretation .
+
+cascade:DisplayDateBases a skos:ConceptScheme ;
+    rdfs:label "display date bases"@en ;
+    rdfs:comment "What a version's derived date was read from. Each concept's skos:notation is the word a read gives, and its skos:prefLabel what a reader calls the day. A word an exposure's start basis also gives means the same there."@en ;
+    skos:hasTopConcept cascade:DateFromUseStart , cascade:DateFromUseTime , cascade:DateFromWrittenDate , cascade:DateFromIndexedDate , cascade:DateFromPlannedTime .
+
+cascade:DateFromUseStart a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "start of use"@en ;
+    skos:notation "use-start" ;
+    skos:definition "The start of use the source states (cascade:medicationUseStartDate)."@en .
+
+cascade:DateFromUseTime a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "time of use"@en ;
+    skos:notation "use-time" ;
+    skos:definition "No start of use is stated: a time the statement is about (cascade:medicationUseTime), which does not say use began then."@en .
+
+cascade:DateFromWrittenDate a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "written date"@en ;
+    skos:notation "written-date" ;
+    skos:definition "When the thing was written: a prescription with no start or time of use stated (cascade:prescriptionWrittenDate), or a note (cascade:noteOrDocumentDate)."@en .
+
+cascade:DateFromIndexedDate a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "indexed date"@en ;
+    skos:notation "indexed-date" ;
+    skos:definition "A note states no date it was written: when its source's reference to it was created (cascade:noteOrDocumentIndexedDate)."@en .
+
+cascade:DateFromPlannedTime a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "planned time"@en ;
+    skos:notation "planned-time" ;
+    skos:definition "The act is planned, not given or done: the time it is intended to take place (cascade:plannedTime)."@en .
 
 cascade:currentRevision a owl:ObjectProperty ;
     rdfs:label "current revision"@en ;
@@ -2507,7 +2576,7 @@ cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
-        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:GeneticVariantFinding cascade:VariantInterpretation cascade:AllergyReaction
+        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation cascade:AllergyReaction
         cascade:ObservationComponent cascade:DispenseRequest ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
@@ -3989,7 +4058,7 @@ cascade:currentVersionStatusLifecycle a owl:ObjectProperty ;
 
 cascade:medicationExposureStart a owl:DatatypeProperty ;
     rdfs:label "medication exposure start"@en ;
-    rdfs:comment "Derived: of a medication record in an entry, the first day of the span its current version's dates and supply cover: its start of use (cascade:medicationUseStartDate, as a MedicationStatement's effective[x] or a C-CDA activity in EVN mood states it), else the start of its one structured dosage's planned course (Dosage.timing.repeat.boundsPeriod), else the day its prescription was written (MedicationRequest.authoredOn). For a request, which states no use, the last two are the order of the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod, without that library's further fallback to the dispensing window: when a prescription may first be filled is never the start of use (cascade:dispenseRequestValidityPeriodStart). That library reads no statement. The span is what the copy's dates cover whatever its status, never a claim that the medication was taken: a statement that it was not taken, a request cancelled or not to be given and a proposal each have one, which a read of exposure leaves out (runtime rule L5) and the matcher compares. Which of these days the start is, is its cascade:medicationExposureStartBasis. A start given only to the year or month is its last day, so exposure is never overstated. A record whose start is not known, or whose end falls before its start, has no exposure."@en ;
+    rdfs:comment "Derived: of a medication record in an entry, the first day of the span its current version's dates and supply cover: its start of use (cascade:medicationUseStartDate, as a MedicationStatement's effectivePeriod or a C-CDA activity in EVN mood states it), else a time its statement says it was being taken (cascade:medicationUseTime), else the start of its one structured dosage's planned course (Dosage.timing.repeat.boundsPeriod), else the day its prescription was written (MedicationRequest.authoredOn). For a request, which states no use, the planned start and the written date are the order of the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod, without that library's further fallback to the dispensing window: when a prescription may first be filled is never the start of use (cascade:dispenseRequestValidityPeriodStart). That library reads no statement. The span is what the copy's dates cover whatever its status, never a claim that the medication was taken: a statement that it was not taken, a request cancelled or not to be given and a proposal each have one, which a read of exposure leaves out (runtime rule L5) and the matcher compares. Which of these days the start is, is its cascade:medicationExposureStartBasis. A start given only to the year or month is its last day, so exposure is never overstated. A record whose start is not known, or whose end falls before its start, has no exposure."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:date ;
     rdfs:seeAlso <https://github.com/cqframework/ecqm-content-qicore-2024/blob/07c68e5e76d96d167627469f0face771c702023f/input/cql/CumulativeMedicationDuration.cql> ,
@@ -4028,7 +4097,7 @@ cascade:medicationExposureEndBasis a owl:ObjectProperty ;
 cascade:MedicationExposureStartBases a skos:ConceptScheme ;
     rdfs:label "medication exposure start bases"@en ;
     rdfs:comment "What a derived medication exposure's start is read from: the first of these that the record's current version states, in this order. Each concept's skos:notation is the word a read gives, and its skos:prefLabel what a reader calls the day."@en ;
-    skos:hasTopConcept cascade:ExposureFromUseStart , cascade:ExposureFromPlannedStart , cascade:ExposureFromWrittenDate .
+    skos:hasTopConcept cascade:ExposureFromUseStart , cascade:ExposureFromUseTime , cascade:ExposureFromPlannedStart , cascade:ExposureFromWrittenDate .
 
 cascade:ExposureFromUseStart a skos:Concept ;
     skos:inScheme cascade:MedicationExposureStartBases ;
@@ -4036,17 +4105,23 @@ cascade:ExposureFromUseStart a skos:Concept ;
     skos:notation "use-start" ;
     skos:definition "The start of use the source states (cascade:medicationUseStartDate)."@en .
 
+cascade:ExposureFromUseTime a skos:Concept ;
+    skos:inScheme cascade:MedicationExposureStartBases ;
+    skos:prefLabel "time of use"@en ;
+    skos:notation "use-time" ;
+    skos:definition "No start of use is stated: a time the statement says the medication was being taken (cascade:medicationUseTime), which does not say use began then."@en .
+
 cascade:ExposureFromPlannedStart a skos:Concept ;
     skos:inScheme cascade:MedicationExposureStartBases ;
     skos:prefLabel "planned start"@en ;
     skos:notation "planned-start" ;
-    skos:definition "No start of use is stated: the day the course of the version's one structured dosage was planned to start (cascade:dosageBoundsPeriodStart), which does not say use began."@en .
+    skos:definition "Neither a start nor a time of use is stated: the day the course of the version's one structured dosage was planned to start (cascade:dosageBoundsPeriodStart), which does not say use began."@en .
 
 cascade:ExposureFromWrittenDate a skos:Concept ;
     skos:inScheme cascade:MedicationExposureStartBases ;
     skos:prefLabel "written date"@en ;
     skos:notation "written-date" ;
-    skos:definition "Neither a start of use nor a planned start is read: the day the prescription was written (cascade:prescriptionWrittenDate), so the start is an estimate."@en .
+    skos:definition "No start of use, time of use or planned start is read: the day the prescription was written (cascade:prescriptionWrittenDate), so the start is an estimate."@en .
 
 cascade:MedicationExposureEndBases a skos:ConceptScheme ;
     rdfs:label "medication exposure end bases"@en ;
@@ -4348,7 +4423,7 @@ cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization a owl:NamedIndivi
 
 cascade:SameNoteTypeAndTextGrownWithinOneOrganization a owl:NamedIndividual ;
     rdfs:label "same note type and text grown within one organization"@en ;
-    rdfs:comment "Both notes carry one note type, a LOINC code, or a code of another system when neither has a LOINC code, documents they came from name one organization record, or two currently the same organization, as custodian or author, and the shorter one's text, of at least 200 characters, begins or ends the longer one's as whole lines, the longer dated no earlier, and no other note of the type and organization holding the shorter grew apart from the longer: one note its source sent again as it grew."@en ;
+    rdfs:comment "Both notes carry one note type, a LOINC code, or a code of another system when neither has a LOINC code, documents they came from name one organization record, or two currently the same organization, as custodian or author, and the shorter one's text, of at least 200 characters, begins or ends the longer one's as whole lines, the longer dated no earlier, written date compared with written date or indexed with indexed, never one with the other, and no other note of the type and organization holding the shorter grew apart from the longer: one note its source sent again as it grew."@en ;
     skos:broadMatch semapv:LexicalMatching .
 
 cascade:SameNoteTypeAndText a owl:NamedIndividual ;

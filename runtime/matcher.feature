@@ -1432,8 +1432,10 @@ Feature: The matcher's procedure
     when neither has a LOINC code, from documents naming one organization record, or two currently the same
     organization, as custodian or author, as R18 reads them, when the shorter one's text, read as lines with the white
     space in each line made one space and trimmed, and blank lines dropped, begins or ends the longer one's as whole
-    lines, and the longer one is dated no earlier (cascade:noteOrDocumentDate), by instant when both are times and by
-    day otherwise, when both are dated. A note grows at an end, after its last visit or before its first, newest first;
+    lines, and the longer one is dated no earlier: by when the two were written (cascade:noteOrDocumentDate), else by
+    when they were indexed (cascade:noteOrDocumentIndexedDate), never one by the first and the other by the second, so a
+    note that states only when it was written and one that states only when it was indexed are not joined; by instant
+    when both are times and by day otherwise. A note that states neither date is held to none. A note grows at an end, after its last visit or before its first, newest first;
     a text held in the middle of another is a template's, not a growth. Growth is a chain: a shorter note that two notes
     of its type and organization hold, dated no earlier, neither of which holds the other, joins neither, since two notes
     grown apart from one text are two visits written from one template. So the notes R19 joins into one entry are a

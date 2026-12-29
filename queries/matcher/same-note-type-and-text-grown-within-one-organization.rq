@@ -11,8 +11,11 @@
 # a template's, as is text with lines added at two points. Pairs are found by the first and the last 200 characters of
 # a text, so a table grown after its header is found by its header or its rows when either holds 200 characters. The shorter text holds at least 200 characters, since a short
 # plan such as "Return in 3 months." is held whole by many later notes it is not part of. The longer one is dated no
-# earlier, by instant when both are times and by day otherwise, when both are dated, since a note holding a later one
-# whole was cut down, not grown, and its lines would be hidden behind the later lead. Growth is a chain: a shorter note
+# earlier, since a note holding a later one whole was cut down, not grown, and its lines would be hidden behind the later
+# lead. The dates compared are when the two were written (cascade:noteOrDocumentDate), else, unless both state that, when
+# they were indexed (cascade:noteOrDocumentIndexedDate), never one with the other: a note that states only the first and
+# one that states only the second are not joined, and a note that states neither is held to no date. Dates are compared
+# by instant when both are times and by day otherwise. Growth is a chain: a shorter note
 # that another note of its type and organization also holds, dated no earlier, which neither holds the longer nor is
 # held by it, matches neither, since two notes growing apart from one text are two visits' plans written from one
 # template, and joining both to it would join them, the entry's lead hiding the other's lines. Two texts that are the
@@ -26,9 +29,9 @@ SELECT DISTINCT ?record ?other
 WHERE {
   { SELECT ?record ?other
     WHERE {
-      { SELECT ?record ?other ?type ?shorter ?shorterText ?longerText ?shorterDay ?shorterDate ?shorterStart ?shorterEnd
+      { SELECT ?record ?other ?type ?shorter ?shorterText ?longerText ?shorterDay ?shorterDate ?shorterIndexedDay ?shorterIndexed ?shorterStart ?shorterEnd
         WHERE {
-          { { SELECT ?record ?type ?text ?length ?start ?day ?date
+          { { SELECT ?record ?type ?text ?length ?start ?day ?date ?indexedDay ?indexed
               # bound: ?record
               WHERE {
                 ?record pav:hasCurrentVersion ?version .
@@ -36,12 +39,14 @@ WHERE {
                 FILTER (isIRI(?type) || NOT EXISTS { ?version cascade:noteOrDocumentTypeCode ?loincOfVersion })
                 ?version cascade:narrativeTextAsTrimmedLines ?text .
                 OPTIONAL { ?version cascade:noteOrDocumentDate ?date }
+                OPTIONAL { ?version cascade:noteOrDocumentIndexedDate ?indexed }
                 BIND (STRLEN(?text) AS ?length)
                 FILTER (?length >= 200)
                 BIND (COALESCE(SUBSTR(?text, 1, 200), "") AS ?start)
                 BIND (COALESCE(SUBSTR(STR(?date), 1, 10), "") AS ?day)
+                BIND (COALESCE(SUBSTR(STR(?indexed), 1, 10), "") AS ?indexedDay)
               } }
-            { SELECT ?other ?type ?otherText ?otherLength ?start ?otherDay ?otherDate
+            { SELECT ?other ?type ?otherText ?otherLength ?start ?otherDay ?otherDate ?otherIndexedDay ?otherIndexed
               WHERE {
                 { SELECT DISTINCT ?type
                   # bound: ?record
@@ -53,10 +58,12 @@ WHERE {
                 FILTER (isIRI(?type) || NOT EXISTS { ?otherVersion cascade:noteOrDocumentTypeCode ?loincOfOtherVersion })
                 ?otherVersion cascade:narrativeTextAsTrimmedLines ?otherText .
                 OPTIONAL { ?otherVersion cascade:noteOrDocumentDate ?otherDate }
+                OPTIONAL { ?otherVersion cascade:noteOrDocumentIndexedDate ?otherIndexed }
                 BIND (STRLEN(?otherText) AS ?otherLength)
                 FILTER (?otherLength >= 200)
                 BIND (COALESCE(SUBSTR(?otherText, 1, 200), "") AS ?start)
                 BIND (COALESCE(SUBSTR(STR(?otherDate), 1, 10), "") AS ?otherDay)
+                BIND (COALESCE(SUBSTR(STR(?otherIndexed), 1, 10), "") AS ?otherIndexedDay)
               } }
             FILTER (?other != ?record)
             BIND (?length < ?otherLength AS ?recordShorter)
@@ -67,6 +74,10 @@ WHERE {
             BIND (IF(?recordShorter, ?otherDay, ?day) AS ?longerDay)
             BIND (IF(?recordShorter, ?date, ?otherDate) AS ?shorterDate)
             BIND (IF(?recordShorter, ?otherDate, ?date) AS ?longerDate)
+            BIND (IF(?recordShorter, ?indexedDay, ?otherIndexedDay) AS ?shorterIndexedDay)
+            BIND (IF(?recordShorter, ?otherIndexedDay, ?indexedDay) AS ?longerIndexedDay)
+            BIND (IF(?recordShorter, ?indexed, ?otherIndexed) AS ?shorterIndexed)
+            BIND (IF(?recordShorter, ?otherIndexed, ?indexed) AS ?longerIndexed)
             BIND (COALESCE(SUBSTR(?shorterText, 1, 200), "") AS ?shorterStart)
             BIND (COALESCE(SUBSTR(?shorterText, STRLEN(?shorterText) - 199), "") AS ?shorterEnd)
             FILTER (?length != ?otherLength && (STRSTARTS(?longerText, CONCAT(?shorterText, "\n")) || STRENDS(?longerText, CONCAT("\n", ?shorterText))
@@ -74,10 +85,11 @@ WHERE {
                                     FILTER (STRLEN(?longerText) > STRLEN(?shorterText)
                                             && STRSTARTS(?longerText, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                             && STRENDS(?longerText, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                    && (!BOUND(?shorterDate) || !BOUND(?longerDate)
-                        || COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay))) }
+                    && COALESCE(IF(BOUND(?shorterDate) && BOUND(?longerDate), COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay), 1/0),
+                                IF(BOUND(?shorterIndexed) && BOUND(?longerIndexed), COALESCE(?longerIndexed >= ?shorterIndexed, ?longerIndexedDay >= ?shorterIndexedDay), 1/0),
+                                !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?longerDate) || BOUND(?longerIndexed)))) }
           UNION
-          { { SELECT ?record ?type ?text ?length ?end ?day ?date
+          { { SELECT ?record ?type ?text ?length ?end ?day ?date ?indexedDay ?indexed
               # bound: ?record
               WHERE {
                 ?record pav:hasCurrentVersion ?version .
@@ -85,12 +97,14 @@ WHERE {
                 FILTER (isIRI(?type) || NOT EXISTS { ?version cascade:noteOrDocumentTypeCode ?loincOfVersion })
                 ?version cascade:narrativeTextAsTrimmedLines ?text .
                 OPTIONAL { ?version cascade:noteOrDocumentDate ?date }
+                OPTIONAL { ?version cascade:noteOrDocumentIndexedDate ?indexed }
                 BIND (STRLEN(?text) AS ?length)
                 FILTER (?length >= 200)
                 BIND (COALESCE(SUBSTR(?text, ?length - 199), "") AS ?end)
                 BIND (COALESCE(SUBSTR(STR(?date), 1, 10), "") AS ?day)
+                BIND (COALESCE(SUBSTR(STR(?indexed), 1, 10), "") AS ?indexedDay)
               } }
-            { SELECT ?other ?type ?otherText ?otherLength ?end ?otherDay ?otherDate
+            { SELECT ?other ?type ?otherText ?otherLength ?end ?otherDay ?otherDate ?otherIndexedDay ?otherIndexed
               WHERE {
                 { SELECT DISTINCT ?type
                   # bound: ?record
@@ -102,10 +116,12 @@ WHERE {
                 FILTER (isIRI(?type) || NOT EXISTS { ?otherVersion cascade:noteOrDocumentTypeCode ?loincOfOtherVersion })
                 ?otherVersion cascade:narrativeTextAsTrimmedLines ?otherText .
                 OPTIONAL { ?otherVersion cascade:noteOrDocumentDate ?otherDate }
+                OPTIONAL { ?otherVersion cascade:noteOrDocumentIndexedDate ?otherIndexed }
                 BIND (STRLEN(?otherText) AS ?otherLength)
                 FILTER (?otherLength >= 200)
                 BIND (COALESCE(SUBSTR(?otherText, ?otherLength - 199), "") AS ?end)
                 BIND (COALESCE(SUBSTR(STR(?otherDate), 1, 10), "") AS ?otherDay)
+                BIND (COALESCE(SUBSTR(STR(?otherIndexed), 1, 10), "") AS ?otherIndexedDay)
               } }
             FILTER (?other != ?record)
             BIND (?length < ?otherLength AS ?recordShorter)
@@ -116,6 +132,10 @@ WHERE {
             BIND (IF(?recordShorter, ?otherDay, ?day) AS ?longerDay)
             BIND (IF(?recordShorter, ?date, ?otherDate) AS ?shorterDate)
             BIND (IF(?recordShorter, ?otherDate, ?date) AS ?longerDate)
+            BIND (IF(?recordShorter, ?indexedDay, ?otherIndexedDay) AS ?shorterIndexedDay)
+            BIND (IF(?recordShorter, ?otherIndexedDay, ?indexedDay) AS ?longerIndexedDay)
+            BIND (IF(?recordShorter, ?indexed, ?otherIndexed) AS ?shorterIndexed)
+            BIND (IF(?recordShorter, ?otherIndexed, ?indexed) AS ?longerIndexed)
             BIND (COALESCE(SUBSTR(?shorterText, 1, 200), "") AS ?shorterStart)
             BIND (COALESCE(SUBSTR(?shorterText, STRLEN(?shorterText) - 199), "") AS ?shorterEnd)
             FILTER (?length != ?otherLength && (STRSTARTS(?longerText, CONCAT(?shorterText, "\n")) || STRENDS(?longerText, CONCAT("\n", ?shorterText))
@@ -123,17 +143,18 @@ WHERE {
                                     FILTER (STRLEN(?longerText) > STRLEN(?shorterText)
                                             && STRSTARTS(?longerText, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                             && STRENDS(?longerText, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                    && (!BOUND(?shorterDate) || !BOUND(?longerDate)
-                        || COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay))) }
+                    && COALESCE(IF(BOUND(?shorterDate) && BOUND(?longerDate), COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay), 1/0),
+                                IF(BOUND(?shorterIndexed) && BOUND(?longerIndexed), COALESCE(?longerIndexed >= ?shorterIndexed, ?longerIndexedDay >= ?shorterIndexedDay), 1/0),
+                                !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?longerDate) || BOUND(?longerIndexed)))) }
         } }
       MINUS {
         { SELECT ?record ?other
           WHERE {
             { { SELECT ?record ?other ?shorter ?witness1
                 WHERE {
-                { SELECT ?record ?other ?type ?shorter ?shorterText ?longerText ?shorterDay ?shorterDate ?shorterStart ?shorterEnd
+                { SELECT ?record ?other ?type ?shorter ?shorterText ?longerText ?shorterDay ?shorterDate ?shorterIndexedDay ?shorterIndexed ?shorterStart ?shorterEnd
                   WHERE {
-                    { { SELECT ?record ?type ?text ?length ?start ?day ?date
+                    { { SELECT ?record ?type ?text ?length ?start ?day ?date ?indexedDay ?indexed
                         # bound: ?record
                         WHERE {
                           ?record pav:hasCurrentVersion ?version .
@@ -141,12 +162,14 @@ WHERE {
                           FILTER (isIRI(?type) || NOT EXISTS { ?version cascade:noteOrDocumentTypeCode ?loincOfVersion })
                           ?version cascade:narrativeTextAsTrimmedLines ?text .
                           OPTIONAL { ?version cascade:noteOrDocumentDate ?date }
+                          OPTIONAL { ?version cascade:noteOrDocumentIndexedDate ?indexed }
                           BIND (STRLEN(?text) AS ?length)
                           FILTER (?length >= 200)
                           BIND (COALESCE(SUBSTR(?text, 1, 200), "") AS ?start)
                           BIND (COALESCE(SUBSTR(STR(?date), 1, 10), "") AS ?day)
+                          BIND (COALESCE(SUBSTR(STR(?indexed), 1, 10), "") AS ?indexedDay)
                         } }
-                      { SELECT ?other ?type ?otherText ?otherLength ?start ?otherDay ?otherDate
+                      { SELECT ?other ?type ?otherText ?otherLength ?start ?otherDay ?otherDate ?otherIndexedDay ?otherIndexed
                         WHERE {
                           { SELECT DISTINCT ?type
                             # bound: ?record
@@ -158,10 +181,12 @@ WHERE {
                           FILTER (isIRI(?type) || NOT EXISTS { ?otherVersion cascade:noteOrDocumentTypeCode ?loincOfOtherVersion })
                           ?otherVersion cascade:narrativeTextAsTrimmedLines ?otherText .
                           OPTIONAL { ?otherVersion cascade:noteOrDocumentDate ?otherDate }
+                          OPTIONAL { ?otherVersion cascade:noteOrDocumentIndexedDate ?otherIndexed }
                           BIND (STRLEN(?otherText) AS ?otherLength)
                           FILTER (?otherLength >= 200)
                           BIND (COALESCE(SUBSTR(?otherText, 1, 200), "") AS ?start)
                           BIND (COALESCE(SUBSTR(STR(?otherDate), 1, 10), "") AS ?otherDay)
+                          BIND (COALESCE(SUBSTR(STR(?otherIndexed), 1, 10), "") AS ?otherIndexedDay)
                         } }
                       FILTER (?other != ?record)
                       BIND (?length < ?otherLength AS ?recordShorter)
@@ -172,6 +197,10 @@ WHERE {
                       BIND (IF(?recordShorter, ?otherDay, ?day) AS ?longerDay)
                       BIND (IF(?recordShorter, ?date, ?otherDate) AS ?shorterDate)
                       BIND (IF(?recordShorter, ?otherDate, ?date) AS ?longerDate)
+                      BIND (IF(?recordShorter, ?indexedDay, ?otherIndexedDay) AS ?shorterIndexedDay)
+                      BIND (IF(?recordShorter, ?otherIndexedDay, ?indexedDay) AS ?longerIndexedDay)
+                      BIND (IF(?recordShorter, ?indexed, ?otherIndexed) AS ?shorterIndexed)
+                      BIND (IF(?recordShorter, ?otherIndexed, ?indexed) AS ?longerIndexed)
                       BIND (COALESCE(SUBSTR(?shorterText, 1, 200), "") AS ?shorterStart)
                       BIND (COALESCE(SUBSTR(?shorterText, STRLEN(?shorterText) - 199), "") AS ?shorterEnd)
                       FILTER (?length != ?otherLength && (STRSTARTS(?longerText, CONCAT(?shorterText, "\n")) || STRENDS(?longerText, CONCAT("\n", ?shorterText))
@@ -179,10 +208,11 @@ WHERE {
                                     FILTER (STRLEN(?longerText) > STRLEN(?shorterText)
                                             && STRSTARTS(?longerText, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                             && STRENDS(?longerText, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                              && (!BOUND(?shorterDate) || !BOUND(?longerDate)
-                                  || COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay))) }
+                              && COALESCE(IF(BOUND(?shorterDate) && BOUND(?longerDate), COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay), 1/0),
+                                          IF(BOUND(?shorterIndexed) && BOUND(?longerIndexed), COALESCE(?longerIndexed >= ?shorterIndexed, ?longerIndexedDay >= ?shorterIndexedDay), 1/0),
+                                          !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?longerDate) || BOUND(?longerIndexed)))) }
                     UNION
-                    { { SELECT ?record ?type ?text ?length ?end ?day ?date
+                    { { SELECT ?record ?type ?text ?length ?end ?day ?date ?indexedDay ?indexed
                         # bound: ?record
                         WHERE {
                           ?record pav:hasCurrentVersion ?version .
@@ -190,12 +220,14 @@ WHERE {
                           FILTER (isIRI(?type) || NOT EXISTS { ?version cascade:noteOrDocumentTypeCode ?loincOfVersion })
                           ?version cascade:narrativeTextAsTrimmedLines ?text .
                           OPTIONAL { ?version cascade:noteOrDocumentDate ?date }
+                          OPTIONAL { ?version cascade:noteOrDocumentIndexedDate ?indexed }
                           BIND (STRLEN(?text) AS ?length)
                           FILTER (?length >= 200)
                           BIND (COALESCE(SUBSTR(?text, ?length - 199), "") AS ?end)
                           BIND (COALESCE(SUBSTR(STR(?date), 1, 10), "") AS ?day)
+                          BIND (COALESCE(SUBSTR(STR(?indexed), 1, 10), "") AS ?indexedDay)
                         } }
-                      { SELECT ?other ?type ?otherText ?otherLength ?end ?otherDay ?otherDate
+                      { SELECT ?other ?type ?otherText ?otherLength ?end ?otherDay ?otherDate ?otherIndexedDay ?otherIndexed
                         WHERE {
                           { SELECT DISTINCT ?type
                             # bound: ?record
@@ -207,10 +239,12 @@ WHERE {
                           FILTER (isIRI(?type) || NOT EXISTS { ?otherVersion cascade:noteOrDocumentTypeCode ?loincOfOtherVersion })
                           ?otherVersion cascade:narrativeTextAsTrimmedLines ?otherText .
                           OPTIONAL { ?otherVersion cascade:noteOrDocumentDate ?otherDate }
+                          OPTIONAL { ?otherVersion cascade:noteOrDocumentIndexedDate ?otherIndexed }
                           BIND (STRLEN(?otherText) AS ?otherLength)
                           FILTER (?otherLength >= 200)
                           BIND (COALESCE(SUBSTR(?otherText, ?otherLength - 199), "") AS ?end)
                           BIND (COALESCE(SUBSTR(STR(?otherDate), 1, 10), "") AS ?otherDay)
+                          BIND (COALESCE(SUBSTR(STR(?otherIndexed), 1, 10), "") AS ?otherIndexedDay)
                         } }
                       FILTER (?other != ?record)
                       BIND (?length < ?otherLength AS ?recordShorter)
@@ -221,6 +255,10 @@ WHERE {
                       BIND (IF(?recordShorter, ?otherDay, ?day) AS ?longerDay)
                       BIND (IF(?recordShorter, ?date, ?otherDate) AS ?shorterDate)
                       BIND (IF(?recordShorter, ?otherDate, ?date) AS ?longerDate)
+                      BIND (IF(?recordShorter, ?indexedDay, ?otherIndexedDay) AS ?shorterIndexedDay)
+                      BIND (IF(?recordShorter, ?otherIndexedDay, ?indexedDay) AS ?longerIndexedDay)
+                      BIND (IF(?recordShorter, ?indexed, ?otherIndexed) AS ?shorterIndexed)
+                      BIND (IF(?recordShorter, ?otherIndexed, ?indexed) AS ?longerIndexed)
                       BIND (COALESCE(SUBSTR(?shorterText, 1, 200), "") AS ?shorterStart)
                       BIND (COALESCE(SUBSTR(?shorterText, STRLEN(?shorterText) - 199), "") AS ?shorterEnd)
                       FILTER (?length != ?otherLength && (STRSTARTS(?longerText, CONCAT(?shorterText, "\n")) || STRENDS(?longerText, CONCAT("\n", ?shorterText))
@@ -228,10 +266,11 @@ WHERE {
                                     FILTER (STRLEN(?longerText) > STRLEN(?shorterText)
                                             && STRSTARTS(?longerText, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                             && STRENDS(?longerText, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                              && (!BOUND(?shorterDate) || !BOUND(?longerDate)
-                                  || COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay))) }
+                              && COALESCE(IF(BOUND(?shorterDate) && BOUND(?longerDate), COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay), 1/0),
+                                          IF(BOUND(?shorterIndexed) && BOUND(?longerIndexed), COALESCE(?longerIndexed >= ?shorterIndexed, ?longerIndexedDay >= ?shorterIndexedDay), 1/0),
+                                          !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?longerDate) || BOUND(?longerIndexed)))) }
                   } }
-                { SELECT ?witness1 ?type ?witness1Text ?witness1Length ?shorterStart ?witness1Day ?witness1Date
+                { SELECT ?witness1 ?type ?witness1Text ?witness1Length ?shorterStart ?witness1Day ?witness1Date ?witness1IndexedDay ?witness1Indexed
                   WHERE {
                     { SELECT DISTINCT ?type
                       # bound: ?record
@@ -243,10 +282,12 @@ WHERE {
                     FILTER (isIRI(?type) || NOT EXISTS { ?witness1Version cascade:noteOrDocumentTypeCode ?loincOfWitness1Version })
                     ?witness1Version cascade:narrativeTextAsTrimmedLines ?witness1Text .
                     OPTIONAL { ?witness1Version cascade:noteOrDocumentDate ?witness1Date }
+                    OPTIONAL { ?witness1Version cascade:noteOrDocumentIndexedDate ?witness1Indexed }
                     BIND (STRLEN(?witness1Text) AS ?witness1Length)
                     FILTER (?witness1Length >= 200)
                     BIND (COALESCE(SUBSTR(?witness1Text, 1, 200), "") AS ?shorterStart)
                     BIND (COALESCE(SUBSTR(STR(?witness1Date), 1, 10), "") AS ?witness1Day)
+                    BIND (COALESCE(SUBSTR(STR(?witness1Indexed), 1, 10), "") AS ?witness1IndexedDay)
                   } }
                 FILTER (?witness1Text != ?longerText
                         && (STRSTARTS(?witness1Text, CONCAT(?shorterText, "\n")) || STRENDS(?witness1Text, CONCAT("\n", ?shorterText))
@@ -254,8 +295,9 @@ WHERE {
                                         FILTER (STRLEN(?witness1Text) > STRLEN(?shorterText)
                                                 && STRSTARTS(?witness1Text, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                                 && STRENDS(?witness1Text, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                        && (!BOUND(?shorterDate) || !BOUND(?witness1Date)
-                              || COALESCE(?witness1Date >= ?shorterDate, ?witness1Day >= ?shorterDay))
+                        && COALESCE(IF(BOUND(?shorterDate) && BOUND(?witness1Date), COALESCE(?witness1Date >= ?shorterDate, ?witness1Day >= ?shorterDay), 1/0),
+                                    IF(BOUND(?shorterIndexed) && BOUND(?witness1Indexed), COALESCE(?witness1Indexed >= ?shorterIndexed, ?witness1IndexedDay >= ?shorterIndexedDay), 1/0),
+                                    !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?witness1Date) || BOUND(?witness1Indexed)))
                         && !(STRSTARTS(?longerText, CONCAT(?witness1Text, "\n")) || STRENDS(?longerText, CONCAT("\n", ?witness1Text))
                              || EXISTS { VALUES ?headerLines { 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 }
                                          FILTER (STRLEN(?longerText) > STRLEN(?witness1Text)
@@ -276,9 +318,9 @@ WHERE {
             UNION
             { { SELECT ?record ?other ?shorter ?witness2
                 WHERE {
-                { SELECT ?record ?other ?type ?shorter ?shorterText ?longerText ?shorterDay ?shorterDate ?shorterStart ?shorterEnd
+                { SELECT ?record ?other ?type ?shorter ?shorterText ?longerText ?shorterDay ?shorterDate ?shorterIndexedDay ?shorterIndexed ?shorterStart ?shorterEnd
                   WHERE {
-                    { { SELECT ?record ?type ?text ?length ?start ?day ?date
+                    { { SELECT ?record ?type ?text ?length ?start ?day ?date ?indexedDay ?indexed
                         # bound: ?record
                         WHERE {
                           ?record pav:hasCurrentVersion ?version .
@@ -286,12 +328,14 @@ WHERE {
                           FILTER (isIRI(?type) || NOT EXISTS { ?version cascade:noteOrDocumentTypeCode ?loincOfVersion })
                           ?version cascade:narrativeTextAsTrimmedLines ?text .
                           OPTIONAL { ?version cascade:noteOrDocumentDate ?date }
+                          OPTIONAL { ?version cascade:noteOrDocumentIndexedDate ?indexed }
                           BIND (STRLEN(?text) AS ?length)
                           FILTER (?length >= 200)
                           BIND (COALESCE(SUBSTR(?text, 1, 200), "") AS ?start)
                           BIND (COALESCE(SUBSTR(STR(?date), 1, 10), "") AS ?day)
+                          BIND (COALESCE(SUBSTR(STR(?indexed), 1, 10), "") AS ?indexedDay)
                         } }
-                      { SELECT ?other ?type ?otherText ?otherLength ?start ?otherDay ?otherDate
+                      { SELECT ?other ?type ?otherText ?otherLength ?start ?otherDay ?otherDate ?otherIndexedDay ?otherIndexed
                         WHERE {
                           { SELECT DISTINCT ?type
                             # bound: ?record
@@ -303,10 +347,12 @@ WHERE {
                           FILTER (isIRI(?type) || NOT EXISTS { ?otherVersion cascade:noteOrDocumentTypeCode ?loincOfOtherVersion })
                           ?otherVersion cascade:narrativeTextAsTrimmedLines ?otherText .
                           OPTIONAL { ?otherVersion cascade:noteOrDocumentDate ?otherDate }
+                          OPTIONAL { ?otherVersion cascade:noteOrDocumentIndexedDate ?otherIndexed }
                           BIND (STRLEN(?otherText) AS ?otherLength)
                           FILTER (?otherLength >= 200)
                           BIND (COALESCE(SUBSTR(?otherText, 1, 200), "") AS ?start)
                           BIND (COALESCE(SUBSTR(STR(?otherDate), 1, 10), "") AS ?otherDay)
+                          BIND (COALESCE(SUBSTR(STR(?otherIndexed), 1, 10), "") AS ?otherIndexedDay)
                         } }
                       FILTER (?other != ?record)
                       BIND (?length < ?otherLength AS ?recordShorter)
@@ -317,6 +363,10 @@ WHERE {
                       BIND (IF(?recordShorter, ?otherDay, ?day) AS ?longerDay)
                       BIND (IF(?recordShorter, ?date, ?otherDate) AS ?shorterDate)
                       BIND (IF(?recordShorter, ?otherDate, ?date) AS ?longerDate)
+                      BIND (IF(?recordShorter, ?indexedDay, ?otherIndexedDay) AS ?shorterIndexedDay)
+                      BIND (IF(?recordShorter, ?otherIndexedDay, ?indexedDay) AS ?longerIndexedDay)
+                      BIND (IF(?recordShorter, ?indexed, ?otherIndexed) AS ?shorterIndexed)
+                      BIND (IF(?recordShorter, ?otherIndexed, ?indexed) AS ?longerIndexed)
                       BIND (COALESCE(SUBSTR(?shorterText, 1, 200), "") AS ?shorterStart)
                       BIND (COALESCE(SUBSTR(?shorterText, STRLEN(?shorterText) - 199), "") AS ?shorterEnd)
                       FILTER (?length != ?otherLength && (STRSTARTS(?longerText, CONCAT(?shorterText, "\n")) || STRENDS(?longerText, CONCAT("\n", ?shorterText))
@@ -324,10 +374,11 @@ WHERE {
                                     FILTER (STRLEN(?longerText) > STRLEN(?shorterText)
                                             && STRSTARTS(?longerText, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                             && STRENDS(?longerText, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                              && (!BOUND(?shorterDate) || !BOUND(?longerDate)
-                                  || COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay))) }
+                              && COALESCE(IF(BOUND(?shorterDate) && BOUND(?longerDate), COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay), 1/0),
+                                          IF(BOUND(?shorterIndexed) && BOUND(?longerIndexed), COALESCE(?longerIndexed >= ?shorterIndexed, ?longerIndexedDay >= ?shorterIndexedDay), 1/0),
+                                          !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?longerDate) || BOUND(?longerIndexed)))) }
                     UNION
-                    { { SELECT ?record ?type ?text ?length ?end ?day ?date
+                    { { SELECT ?record ?type ?text ?length ?end ?day ?date ?indexedDay ?indexed
                         # bound: ?record
                         WHERE {
                           ?record pav:hasCurrentVersion ?version .
@@ -335,12 +386,14 @@ WHERE {
                           FILTER (isIRI(?type) || NOT EXISTS { ?version cascade:noteOrDocumentTypeCode ?loincOfVersion })
                           ?version cascade:narrativeTextAsTrimmedLines ?text .
                           OPTIONAL { ?version cascade:noteOrDocumentDate ?date }
+                          OPTIONAL { ?version cascade:noteOrDocumentIndexedDate ?indexed }
                           BIND (STRLEN(?text) AS ?length)
                           FILTER (?length >= 200)
                           BIND (COALESCE(SUBSTR(?text, ?length - 199), "") AS ?end)
                           BIND (COALESCE(SUBSTR(STR(?date), 1, 10), "") AS ?day)
+                          BIND (COALESCE(SUBSTR(STR(?indexed), 1, 10), "") AS ?indexedDay)
                         } }
-                      { SELECT ?other ?type ?otherText ?otherLength ?end ?otherDay ?otherDate
+                      { SELECT ?other ?type ?otherText ?otherLength ?end ?otherDay ?otherDate ?otherIndexedDay ?otherIndexed
                         WHERE {
                           { SELECT DISTINCT ?type
                             # bound: ?record
@@ -352,10 +405,12 @@ WHERE {
                           FILTER (isIRI(?type) || NOT EXISTS { ?otherVersion cascade:noteOrDocumentTypeCode ?loincOfOtherVersion })
                           ?otherVersion cascade:narrativeTextAsTrimmedLines ?otherText .
                           OPTIONAL { ?otherVersion cascade:noteOrDocumentDate ?otherDate }
+                          OPTIONAL { ?otherVersion cascade:noteOrDocumentIndexedDate ?otherIndexed }
                           BIND (STRLEN(?otherText) AS ?otherLength)
                           FILTER (?otherLength >= 200)
                           BIND (COALESCE(SUBSTR(?otherText, ?otherLength - 199), "") AS ?end)
                           BIND (COALESCE(SUBSTR(STR(?otherDate), 1, 10), "") AS ?otherDay)
+                          BIND (COALESCE(SUBSTR(STR(?otherIndexed), 1, 10), "") AS ?otherIndexedDay)
                         } }
                       FILTER (?other != ?record)
                       BIND (?length < ?otherLength AS ?recordShorter)
@@ -366,6 +421,10 @@ WHERE {
                       BIND (IF(?recordShorter, ?otherDay, ?day) AS ?longerDay)
                       BIND (IF(?recordShorter, ?date, ?otherDate) AS ?shorterDate)
                       BIND (IF(?recordShorter, ?otherDate, ?date) AS ?longerDate)
+                      BIND (IF(?recordShorter, ?indexedDay, ?otherIndexedDay) AS ?shorterIndexedDay)
+                      BIND (IF(?recordShorter, ?otherIndexedDay, ?indexedDay) AS ?longerIndexedDay)
+                      BIND (IF(?recordShorter, ?indexed, ?otherIndexed) AS ?shorterIndexed)
+                      BIND (IF(?recordShorter, ?otherIndexed, ?indexed) AS ?longerIndexed)
                       BIND (COALESCE(SUBSTR(?shorterText, 1, 200), "") AS ?shorterStart)
                       BIND (COALESCE(SUBSTR(?shorterText, STRLEN(?shorterText) - 199), "") AS ?shorterEnd)
                       FILTER (?length != ?otherLength && (STRSTARTS(?longerText, CONCAT(?shorterText, "\n")) || STRENDS(?longerText, CONCAT("\n", ?shorterText))
@@ -373,10 +432,11 @@ WHERE {
                                     FILTER (STRLEN(?longerText) > STRLEN(?shorterText)
                                             && STRSTARTS(?longerText, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                             && STRENDS(?longerText, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                              && (!BOUND(?shorterDate) || !BOUND(?longerDate)
-                                  || COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay))) }
+                              && COALESCE(IF(BOUND(?shorterDate) && BOUND(?longerDate), COALESCE(?longerDate >= ?shorterDate, ?longerDay >= ?shorterDay), 1/0),
+                                          IF(BOUND(?shorterIndexed) && BOUND(?longerIndexed), COALESCE(?longerIndexed >= ?shorterIndexed, ?longerIndexedDay >= ?shorterIndexedDay), 1/0),
+                                          !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?longerDate) || BOUND(?longerIndexed)))) }
                   } }
-                { SELECT ?witness2 ?type ?witness2Text ?witness2Length ?shorterEnd ?witness2Day ?witness2Date
+                { SELECT ?witness2 ?type ?witness2Text ?witness2Length ?shorterEnd ?witness2Day ?witness2Date ?witness2IndexedDay ?witness2Indexed
                   WHERE {
                     { SELECT DISTINCT ?type
                       # bound: ?record
@@ -388,10 +448,12 @@ WHERE {
                     FILTER (isIRI(?type) || NOT EXISTS { ?witness2Version cascade:noteOrDocumentTypeCode ?loincOfWitness2Version })
                     ?witness2Version cascade:narrativeTextAsTrimmedLines ?witness2Text .
                     OPTIONAL { ?witness2Version cascade:noteOrDocumentDate ?witness2Date }
+                    OPTIONAL { ?witness2Version cascade:noteOrDocumentIndexedDate ?witness2Indexed }
                     BIND (STRLEN(?witness2Text) AS ?witness2Length)
                     FILTER (?witness2Length >= 200)
                     BIND (COALESCE(SUBSTR(?witness2Text, ?witness2Length - 199), "") AS ?shorterEnd)
                     BIND (COALESCE(SUBSTR(STR(?witness2Date), 1, 10), "") AS ?witness2Day)
+                    BIND (COALESCE(SUBSTR(STR(?witness2Indexed), 1, 10), "") AS ?witness2IndexedDay)
                   } }
                 FILTER (?witness2Text != ?longerText
                         && (STRSTARTS(?witness2Text, CONCAT(?shorterText, "\n")) || STRENDS(?witness2Text, CONCAT("\n", ?shorterText))
@@ -399,8 +461,9 @@ WHERE {
                                         FILTER (STRLEN(?witness2Text) > STRLEN(?shorterText)
                                                 && STRSTARTS(?witness2Text, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                                 && STRENDS(?witness2Text, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                        && (!BOUND(?shorterDate) || !BOUND(?witness2Date)
-                              || COALESCE(?witness2Date >= ?shorterDate, ?witness2Day >= ?shorterDay))
+                        && COALESCE(IF(BOUND(?shorterDate) && BOUND(?witness2Date), COALESCE(?witness2Date >= ?shorterDate, ?witness2Day >= ?shorterDay), 1/0),
+                                    IF(BOUND(?shorterIndexed) && BOUND(?witness2Indexed), COALESCE(?witness2Indexed >= ?shorterIndexed, ?witness2IndexedDay >= ?shorterIndexedDay), 1/0),
+                                    !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?witness2Date) || BOUND(?witness2Indexed)))
                         && !(STRSTARTS(?longerText, CONCAT(?witness2Text, "\n")) || STRENDS(?longerText, CONCAT("\n", ?witness2Text))
                              || EXISTS { VALUES ?headerLines { 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 }
                                          FILTER (STRLEN(?longerText) > STRLEN(?witness2Text)

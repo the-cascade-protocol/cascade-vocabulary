@@ -182,8 +182,9 @@ Feature: Medication lifecycle
 
   Rule: L4. A medication entry's start and written day are those of the member it takes its date from, else the earliest start and the latest written day any of its members states
     An entry takes its date from the member queries/derivations/date-sources.rq picks, and a medication's date is its
-    start of use (cascade:medicationUseStartDate), else the day its prescription was written
-    (cascade:prescriptionWrittenDate). The entry's start is that member's start. A prescription states no start, so
+    start of use (cascade:medicationUseStartDate), else a time its statement is about (cascade:medicationUseTime, named
+    use-time), else the day its prescription was written (cascade:prescriptionWrittenDate). A point is no start, so the
+    entry's start is never read from it. The entry's start is that member's start. A prescription states no start, so
     when it is that member, the start is the earliest cascade:medicationUseStartDate any current version of its members
     states: the start of the medicine, not of the newest record of it. The entry's written day is that member's written
     day. A list of what the person takes states none, so when it is that member, the written day is the latest
@@ -230,7 +231,7 @@ Feature: Medication lifecycle
     cancelled, "withdrawn before any administrations have occurred", or words saying it was never started), or that is a
     proposal (cascade:medicationRequestIntent "proposal", FHIR R4's "a suggestion made by someone/something that doesn't
     have an intention to ensure it occurs and without providing an authorization to act"). The exposure it does give says
-    what each date was read from: startBasis is use-start, planned-start or written-date, and endBasis is use-end,
+    what each date was read from: startBasis is use-start, use-time, planned-start or written-date, and endBasis is use-end,
     supply-end or planned-end.
 
     Background:

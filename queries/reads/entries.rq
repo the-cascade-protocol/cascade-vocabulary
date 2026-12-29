@@ -11,7 +11,8 @@
 # content status (preliminary, final, amended) is a field of its version, never an entry's status.
 # Its date is the cascade:displayDate of the member queries/derivations/date-sources.rq picks among those that state one,
 # ranked as C7 ranks the members an entry takes its dates from; an allergy, which has no display date, takes its onset
-# date from the member picked the same way.
+# date from the member picked the same way. ?dateBasis is the word for what that member's date was read from
+# (cascade:displayDateBasis, by its concept's skos:notation), unbound where the date names none.
 #
 # Its taking answer is the answer to "are you taking this?" that a person's counting judgment of the verdict Taking,
 # StoppedTaking or NotSureIfTaking gives over any member of the entry, beside the status and never in it. Of the answers
@@ -28,7 +29,7 @@ PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
-SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?severity ?severityNotRanked ?date ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment
+SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?severity ?severityNotRanked ?date ?dateBasis ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment
 WHERE {
   VALUES (?kind ?wanted) { (UNDEF UNDEF) }
   ?entry cascade:leadMember ?lead .
@@ -52,7 +53,15 @@ WHERE {
   OPTIONAL { ?entry cascade:topCriticality ?criticality }
   OPTIONAL { ?entry cascade:topSeverity ?severity }
   OPTIONAL { ?entry cascade:topSeverityNotRanked ?severityNotRanked }
-  OPTIONAL { ?entry cascade:dateFrom/pav:hasCurrentVersion/cascade:displayDate ?displayed }
+  OPTIONAL {
+    ?entry cascade:dateFrom/pav:hasCurrentVersion ?dated .
+    ?dated cascade:displayDate ?displayed .
+    OPTIONAL {
+      ?dated cascade:displayDateBasis ?basis .
+      VALUES (?basis ?dateBasis) { (cascade:DateFromUseStart "use-start") (cascade:DateFromUseTime "use-time") (cascade:DateFromWrittenDate "written-date")
+                                   (cascade:DateFromIndexedDate "indexed-date") (cascade:DateFromPlannedTime "planned-time") }
+    }
+  }
   OPTIONAL { ?entry cascade:onsetDateFrom/pav:hasCurrentVersion/cascade:onsetDate ?onset }
   BIND (COALESCE(?displayed, ?onset) AS ?date)
   OPTIONAL {

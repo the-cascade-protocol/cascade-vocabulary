@@ -138,7 +138,7 @@
     cascade:justifiedAs cascade:SameNoteTypeAndTextGrownWithinOneOrganization ;
     cascade:appliesToClass cascade:ClinicalNoteOrDocument ;
     cascade:queryPath "matcher/same-note-type-and-text-grown-within-one-organization.rq" ;
-    cascade:queryHash <ni:///sha-256;pzg6DQDTyq9Ahqsnh4v3zknAo-lrPT3KX2hLE8VMhmQ> .
+    cascade:queryHash <ni:///sha-256;uFBcX-QuqkqxwqqTN0GcfP-aXLrUvI5stS7j7gHLohA> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameNoteTypeAndTextRule ;
