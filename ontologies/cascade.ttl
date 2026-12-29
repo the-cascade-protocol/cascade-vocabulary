@@ -2568,7 +2568,8 @@ cascade:CodeClasses a cascade:TableKind ;
     rdfs:comment "The class a code's publisher puts the code in (cascade:codeClass): for a LOINC code, its CLASSTYPE. A code with no row has a class the table does not give, so the answer is \"unknown\", never \"not a laboratory test\"."@en ;
     rdfs:seeAlso <https://build.fhir.org/ig/HL7/ccda-on-fhir/CF-results.html> ;
     cascade:rowShape cascade:CodeClassRowShape ;
-    cascade:foundBy cascade:RowSubject .
+    cascade:foundBy cascade:RowSubject ;
+    cascade:readByAppPages true .
 
 cascade:codeClass a owl:DatatypeProperty ;
     rdfs:label "code class"@en ;

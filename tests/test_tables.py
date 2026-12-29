@@ -438,15 +438,15 @@ class TestReferenceTables:
             assert {kind for kind in table_kinds() if not set(terms().objects(kind, CASCADE.foundBy))} == set()
 
     class TestGivenTheTableKindsTogether:
-        def test_marks_exactly_five_as_read_by_an_apps_pages(self):
-            """marks exactly five as read by an app's pages
+        def test_marks_exactly_six_as_read_by_an_apps_pages(self):
+            """marks exactly six as read by an app's pages
 
             The kinds marked `cascade:readByAppPages` are compared with code names, retired codes, variant classifications,
-            panel members and drug classes; they must be those five and no more.
+            panel members, drug classes and code classes; they must be those six and no more.
             """
             marked = {kind for kind in table_kinds() if (kind, CASCADE.readByAppPages, Literal(True)) in terms()}
             assert marked == {CASCADE.CodeNames, CASCADE.RetiredCodes, CASCADE.VariantClassifications, CASCADE.PanelMembers,
-                              CASCADE.DrugClasses}
+                              CASCADE.DrugClasses, CASCADE.CodeClasses}
 
         def test_leaves_no_kind_that_no_rule_list_names_and_no_page_reads(self):
             """leaves no kind that no rule list names and no page reads
