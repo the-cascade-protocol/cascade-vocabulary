@@ -1,3 +1,5 @@
-?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment
-<urn:cascade:entry:3e66385a56f8ca3b49df9142e6ac1b7c89a93d0e87fc563a6877bbe7498431ca>	<urn:x:peanutEntered>	"Peanut"					"2020-06-01"^^<http://www.w3.org/2001/XMLSchema#date>				
-<urn:cascade:entry:5c099f451a0a0db6f2750bad45eedfa3f60e15d24b7bd433b020d21e925393bf>	<urn:x:metformin>	"Metformin"	"active"				"2024-03-02"^^<http://www.w3.org/2001/XMLSchema#date>				
+?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?dateBasis	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment
+<urn:cascade:entry:3e66385a56f8ca3b49df9142e6ac1b7c89a93d0e87fc563a6877bbe7498431ca>	<urn:x:peanutEntered>	"Peanut"					"2020-06-01"^^<http://www.w3.org/2001/XMLSchema#date>					
+<urn:cascade:entry:5c099f451a0a0db6f2750bad45eedfa3f60e15d24b7bd433b020d21e925393bf>	<urn:x:metformin>	"Metformin"	"active"				"2024-03-02"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"				
+<urn:cascade:entry:f45614cc339fc85c15ea69ea45a31220079d716c1f26423e1b1ab351d5a0e2e4>	<urn:x:summary>	"Discharge summary"					"2025-08-09"^^<http://www.w3.org/2001/XMLSchema#date>	"indexed-date"				
+<urn:cascade:entry:c7ab0ed94c0e3929b8fe08ebf7b5e5c35926df942a706812a1f836194f8dea09>	<urn:x:booster>	"Tetanus"					"2027-01-15"^^<http://www.w3.org/2001/XMLSchema#date>	"planned-time"				

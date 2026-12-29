@@ -64,3 +64,10 @@
     cascade:prescribedOrReported "reportedUse" ; cascade:workflowStatus "active" .
 :noneRevision a cascade:Revision ; cascade:revisionOf :none ; cascade:version :noneVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:point a cascade:PrescribedOrReportedMedication .
+:pointVersion prov:specializationOf :point ; cascade:patient :subject ; cascade:drugName "dates: a time it was taken, still taken" ;
+    cascade:prescribedOrReported "reportedUse" ; cascade:workflowStatus "active" ;
+    cascade:medicationUseTime "2025-03-10"^^xsd:date .
+:pointRevision a cascade:Revision ; cascade:revisionOf :point ; cascade:version :pointVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

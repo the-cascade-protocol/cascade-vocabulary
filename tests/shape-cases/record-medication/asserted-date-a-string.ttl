@@ -1,0 +1,10 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000037> a cascade:PrescribedOrReportedMedication .
+
+<ni:///sha-256;asserted-date-a-string> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000037> ;
+    cascade:drugName "ibuprofen" ;
+    cascade:prescribedOrReported "reportedUse" ;
+    cascade:assertedDate "2025-07-20" .

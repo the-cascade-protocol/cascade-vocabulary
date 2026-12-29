@@ -2652,3 +2652,42 @@
 <#dates-and-absent-values/absent-planned-time> a sht:Validate ;
   mf:action [ sht:dataGraph <dates-and-absent-values/absent-planned-time.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/padded-asserted-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-asserted-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-asserted-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-asserted-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/padded-medication-use-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-medication-use-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-medication-use-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-medication-use-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/padded-note-indexed-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-note-indexed-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-note-indexed-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-note-indexed-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/asserted-date-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/asserted-date-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AssertedDateShape ; sh:resultPath cascade:assertedDate ] ] .
+
+<#record-medication/medication-use-time-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/medication-use-time-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:medicationUseTime ] ] .
+
+<#record-note-or-document/indexed-date-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-note-or-document/indexed-date-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ClinicalNoteOrDocumentShape ; sh:resultPath cascade:noteOrDocumentIndexedDate ] ] .

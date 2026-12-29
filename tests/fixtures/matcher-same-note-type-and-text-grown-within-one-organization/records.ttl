@@ -212,3 +212,41 @@
     prov:wasDerivedFrom :clinicJune ;
     prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T09:00:00-05:00"^^xsd:dateTime .
 
+
+# Discharge summaries dated only by when they were indexed, and one by when it was written.
+:summaryMay a cascade:ClinicalNoteOrDocument .
+<urn:x:summaryMayVersion> prov:specializationOf :summaryMay ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/34133-9> ;
+    cascade:narrativeText "Admitted with community acquired pneumonia and treated with intravenous ceftriaxone and oral azithromycin for five days. Oxygen was weaned on the third day. Discharged home with a completed course, afebrile and eating well.\nFollow up with the primary care physician in one week, with a repeat chest film in six weeks." ;
+    cascade:noteOrDocumentIndexedDate "2026-05-20"^^xsd:date .
+:summaryMayRevision a cascade:Revision ; cascade:revisionOf :summaryMay ; cascade:version <urn:x:summaryMayVersion> ;
+    prov:wasDerivedFrom :clinicMay ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:summaryAugust a cascade:ClinicalNoteOrDocument .
+<urn:x:summaryAugustVersion> prov:specializationOf :summaryAugust ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/34133-9> ;
+    cascade:narrativeText "Admitted with community acquired pneumonia and treated with intravenous ceftriaxone and oral azithromycin for five days. Oxygen was weaned on the third day. Discharged home with a completed course, afebrile and eating well.\nFollow up with the primary care physician in one week, with a repeat chest film in six weeks.\nThe repeat chest film showed the infiltrate had cleared." ;
+    cascade:noteOrDocumentIndexedDate "2026-08-12"^^xsd:date .
+:summaryAugustRevision a cascade:Revision ; cascade:revisionOf :summaryAugust ; cascade:version <urn:x:summaryAugustVersion> ;
+    prov:wasDerivedFrom :clinicAugust ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:summaryWritten a cascade:ClinicalNoteOrDocument .
+<urn:x:summaryWrittenVersion> prov:specializationOf :summaryWritten ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/34133-9> ;
+    cascade:narrativeText "Admitted with community acquired pneumonia and treated with intravenous ceftriaxone and oral azithromycin for five days. Oxygen was weaned on the third day. Discharged home with a completed course, afebrile and eating well.\nFollow up with the primary care physician in one week, with a repeat chest film in six weeks.\nThe repeat chest film showed the infiltrate had cleared.\nSpirometry was normal at the autumn visit." ;
+    cascade:noteOrDocumentDate "2026-09-01"^^xsd:date .
+:summaryWrittenRevision a cascade:Revision ; cascade:revisionOf :summaryWritten ; cascade:version <urn:x:summaryWrittenVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:summaryMarch a cascade:ClinicalNoteOrDocument .
+<urn:x:summaryMarchVersion> prov:specializationOf :summaryMarch ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/34133-9> ;
+    cascade:narrativeText "Admitted with community acquired pneumonia and treated with intravenous ceftriaxone and oral azithromycin for five days. Oxygen was weaned on the third day. Discharged home with a completed course, afebrile and eating well.\nFollow up with the primary care physician in one week, with a repeat chest film in six weeks.\nA pneumococcal vaccine was offered and declined." ;
+    cascade:noteOrDocumentIndexedDate "2026-03-02"^^xsd:date .
+:summaryMarchRevision a cascade:Revision ; cascade:revisionOf :summaryMarch ; cascade:version <urn:x:summaryMarchVersion> ;
+    prov:wasDerivedFrom :clinicMarch ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+

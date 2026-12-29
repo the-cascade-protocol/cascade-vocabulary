@@ -11,3 +11,5 @@
 <urn:x:planMay>	<urn:x:exchangePlan>
 <urn:x:planMay>	<urn:x:planAugust>
 <urn:x:planMay>	<urn:x:planAugustSentAgain>
+<urn:x:summaryAugust>	<urn:x:summaryMay>
+<urn:x:summaryMay>	<urn:x:summaryAugust>

@@ -247,6 +247,11 @@ Feature: Medication lifecycle
         | record                  | exposure                                |
         | medication "Sertraline" | from 2026-01-05 (written-date), ongoing |
 
+    Example: a statement that states only a time it was being taken says its start is read from that time
+      Then these records have these exposures:
+        | record                 | exposure                           |
+        | medication "Ibuprofen" | from 2026-01-05 (use-time), ongoing |
+
     Example: a statement that states its end of use says so
       Then these records have these exposures:
         | record                   | exposure                                          |

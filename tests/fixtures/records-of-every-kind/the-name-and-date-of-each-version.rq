@@ -1,4 +1,5 @@
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 
 SELECT ?version ?property ?value
-WHERE { VALUES ?property { cascade:displayName cascade:displayDate } ?version ?property ?value }
+WHERE { VALUES ?property { cascade:displayName cascade:displayDate cascade:displayDateBasis
+                             cascade:displayIssuedTime cascade:displayEffectiveDate } ?version ?property ?value }

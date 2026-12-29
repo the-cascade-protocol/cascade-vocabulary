@@ -196,6 +196,14 @@ VALID = {
                                   {"ref": "allergy@e:25a4876c740b", "name": "Shellfish", "severity": "severe"}]},
                        {"items": [{"ref": "observation@e:25a4876c740b", "name": "Blood pressure",
                                    "members": [OBSERVATION_MEMBER, PANEL_MEMBER]}]},
+                       # Each word a date's basis can be, beside its date, and a variant interpretation's two dates.
+                       {"items": [*[{"ref": "medication@e:25a4876c740b", "name": "Metformin", "date": "2025-07-04", "dateBasis": word}
+                                    for word in ("use-start", "use-time", "written-date", "indexed-date", "planned-time")],
+                                  {"ref": "variant-interpretation@e:25a4876c740b", "name": "x", "members": [
+                                      {**MEMBER, "ref": "variant-interpretation@r:25a4876c740b", "issued": "2024-03-12T09:30:00Z",
+                                       "effective": "2024-03-10"}]},
+                                  {"ref": "medication@e:25a4876c740b", "name": "x", "members": [
+                                      {**MEMBER, "exposure": {"start": "2025-03-10", "startBasis": "use-time"}}]}]},
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "lead": LEAD, "history": HISTORY,
                                    "from": FROM, "members": [INCLUDED_MEMBER, MEMBER], "judgments": JUDGED},
                                   {"ref": "medication@e:25a4876c740b", "name": "Bare", "lead": {"record": ID, "statements": []},
@@ -211,6 +219,7 @@ VALID = {
                      {**SHOWN, "ingredientName": ["amlodipine", "benazepril"],
                       "takingAnswer": {**TAKING, "records": [ID, OTHER]},
                       "takingAnswers": [{**TAKING, "records": [ID]}]},
+                     {**SHOWN, "date": "2025-07-04", "dateBasis": "use-time"},
                      {**SHOWN, "kind": "allergy", "ref": "allergy@e:25a4876c740b", "name": "Peanut", "severity": "mild",
                       "severityNotRanked": True, "members": [ALLERGY_MEMBER]},
                      {**SHOWN, "kind": "observation", "ref": "observation@e:25a4876c740b", "name": "Blood pressure",
@@ -441,6 +450,10 @@ BROKEN = {
         **MEMBER, "dosages": [{"asNeeded": "no"}]}]}),
     "an entry whose member holds an exposure that says it is not ongoing": ("entry", "answer", {**SHOWN, "members": [{
         **MEMBER, "exposure": {"start": "2026-03-01", "startBasis": "use-start", "ongoing": False}}]}),
+    "an entries row whose date basis is no basis": ("entries", "answer", {"items": [
+        {"name": "x", "date": "2025-07-04", "dateBasis": "written"}]}),
+    "an entries row whose date basis has no date": ("entries", "answer", {"items": [{"name": "x", "dateBasis": "use-time"}]}),
+    "an entry whose member holds an issue time that is a number": ("entry", "answer", {**SHOWN, "members": [{**MEMBER, "issued": 1}]}),
     "an entry whose member holds an exposure start with no basis": ("entry", "answer", {**SHOWN, "members": [{
         **MEMBER, "exposure": {"start": "2026-03-01"}}]}),
     "an entry whose member holds an exposure end with no basis": ("entry", "answer", {**SHOWN, "members": [{
@@ -861,11 +874,12 @@ class TestReadSchemas:
         @pytest.mark.parametrize("words, scheme", [("flagMeaning", "ResultFlagMeanings"),
                                                    ("conditionStatusGroup", "ConditionStatusGroups"),
                                                    ("exposureStartBasis", "MedicationExposureStartBases"),
-                                                   ("exposureEndBasis", "MedicationExposureEndBases")])
+                                                   ("exposureEndBasis", "MedicationExposureEndBases"),
+                                                   ("dateBasis", "DisplayDateBases")])
         def test_takes_the_words_of_the_vocabularys_groups(self, words, scheme):
             """takes the words of the vocabulary's groups
 
-            A row's `flagMeaning`, a request's `conditionStatus` and a member's exposure `startBasis` and `endBasis`
+            A row's `flagMeaning` and `dateBasis`, a request's `conditionStatus` and a member's exposure `startBasis` and `endBasis`
             take the `skos:notation` of each concept of the scheme that says what each means, and no other word, so a
             reader names no code.
             """

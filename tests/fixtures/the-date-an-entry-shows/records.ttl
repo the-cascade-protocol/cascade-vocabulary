@@ -30,3 +30,17 @@
 :metforminRevision a cascade:Revision ; cascade:revisionOf :metformin ; cascade:version :metforminVersion ;
     prov:wasDerivedFrom :januaryDocument ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+# A note that states only when it was indexed, and a planned vaccination.
+:summary a cascade:ClinicalNoteOrDocument .
+:summaryVersion prov:specializationOf :summary ; cascade:patient :subject ; cascade:noteOrDocumentTypeName "Discharge summary" ;
+    cascade:noteOrDocumentIndexedDate "2025-08-09"^^xsd:date .
+:summaryRevision a cascade:Revision ; cascade:revisionOf :summary ; cascade:version :summaryVersion ;
+    prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:booster a cascade:Vaccination .
+:boosterVersion prov:specializationOf :booster ; cascade:patient :subject ; cascade:vaccineName "Tetanus" ; cascade:planned true ;
+    cascade:plannedTime "2027-01-15"^^xsd:date .
+:boosterRevision a cascade:Revision ; cascade:revisionOf :booster ; cascade:version :boosterVersion ;
+    prov:wasDerivedFrom :januaryDocument ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

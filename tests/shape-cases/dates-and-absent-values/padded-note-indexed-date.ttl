@@ -1,0 +1,12 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000035> a cascade:ClinicalNoteOrDocument .
+
+<ni:///sha-256;dates-padded-note-indexed-date> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000035> ;
+    cascade:noteOrDocumentTypeName "Progress note" ;
+    cascade:noteOrDocumentIndexedDate "2026-11-06T14:00:00"^^xsd:dateTime ;
+    cascade:paddedDateTime <ni:///sha-256;dates-padded-note-indexed-date#padded-noteOrDocumentIndexedDate> .
+<ni:///sha-256;dates-padded-note-indexed-date#padded-noteOrDocumentIndexedDate> cascade:paddedDateTimeProperty cascade:noteOrDocumentIndexedDate ;
+    cascade:timeAsWritten "2026110614" .

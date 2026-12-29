@@ -7,3 +7,4 @@
 "dates: started after it was written"	"2024-08-01"^^<http://www.w3.org/2001/XMLSchema#date>	<https://ns.cascadeprotocol.org/cascade#ExposureFromUseStart>			"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
 "dates: ended within the month it started"					
 "dates: none, still taken"					
+"dates: a time it was taken, still taken"	"2025-03-10"^^<http://www.w3.org/2001/XMLSchema#date>	<https://ns.cascadeprotocol.org/cascade#ExposureFromUseTime>			"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
