@@ -101,6 +101,25 @@ REACTIONS = [{"node": f"{OTHER}#reaction-Xt3kQ9wLmP2vRb7_", "manifestationTexts"
 ALLERGY_MEMBER = {**MEMBER, "ref": "allergy@r:25a4876c740b", "versionRef": "allergy@v:25a4876c740b", "name": "Peanut",
                   "reactions": REACTIONS, "severityStatedForAllergy": "moderate",
                   "severityCodeStatedForAllergy": "http://snomed.info/id/6736007"}
+# A blood pressure of two components, the systolic paired with the diastolic (rule C6d), and a panel naming two members.
+COMPONENTS = [{"node": f"{OTHER}#component-Xt3kQ9wLmP2vRb7_", "name": "Systolic blood pressure",
+               "codes": ["http://loinc.org/rdf/8480-6"],
+               "codesInOtherSystem": [{"system": "http://example.org/vitals", "code": "SYS"}], "value": "120",
+               "unit": "mm[Hg]", "flag": "https://ns.cascadeprotocol.org/codes/observationinterpretation/N",
+               "ranges": [{"node": f"{OTHER}#component-Xt3kQ9wLmP2vRb7_-reference-range-Zt3kQ9wLmP2vRb7_", "high": "130",
+                           "highUnit": "mm[Hg]"}],
+               "pairedDiastolic": f"{OTHER}#component-Yt3kQ9wLmP2vRb7_"},
+              {"node": f"{OTHER}#component-Yt3kQ9wLmP2vRb7_", "name": "Diastolic blood pressure",
+               "codes": ["http://loinc.org/rdf/8462-4"], "value": "80", "unit": "mm[Hg]"},
+              {"node": f"{OTHER}#component-Wt3kQ9wLmP2vRb7_", "name": "Body position",
+               "valueCodes": ["http://snomed.info/id/33586001"], "value": "Sitting position",
+               "flag": ["https://ns.cascadeprotocol.org/codes/observationinterpretation/A",
+                        "https://ns.cascadeprotocol.org/codes/observationinterpretation/H"]}]
+OBSERVATION_MEMBER = {**MEMBER, "ref": "observation@r:25a4876c740b", "versionRef": "observation@v:25a4876c740b",
+                      "name": "Blood pressure", "components": COMPONENTS}
+PANEL_MEMBER = {**MEMBER, "ref": "observation@r:25a4876c740b", "versionRef": "observation@v:25a4876c740b",
+                "name": "Vital signs", "members": [{"record": ID, "ref": "observation@r:25a4876c740b", "pairedDiastolic": OTHER},
+                                                   {"record": OTHER}]}
 JUDGED = [{"record": ID, "ref": "medication@r:25a4876c740b",
            "judgments": [{**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Same", "members": ["medication@r:25a4876c740b"]},
                          {**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Before", "earlier": ID}]},
@@ -174,6 +193,8 @@ VALID = {
                                    "severity": "mild", "severityNotRanked": True, "members": [ALLERGY_MEMBER]},
                                   {"ref": "allergy@e:25a4876c740b", "name": "Latex", "severityNotRanked": True},
                                   {"ref": "allergy@e:25a4876c740b", "name": "Shellfish", "severity": "severe"}]},
+                       {"items": [{"ref": "observation@e:25a4876c740b", "name": "Blood pressure",
+                                   "members": [OBSERVATION_MEMBER, PANEL_MEMBER]}]},
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "lead": LEAD, "history": HISTORY,
                                    "from": FROM, "members": [INCLUDED_MEMBER, MEMBER], "judgments": JUDGED},
                                   {"ref": "medication@e:25a4876c740b", "name": "Bare", "lead": {"record": ID, "statements": []},
@@ -191,6 +212,8 @@ VALID = {
                       "takingAnswers": [{**TAKING, "records": [ID]}]},
                      {**SHOWN, "kind": "allergy", "ref": "allergy@e:25a4876c740b", "name": "Peanut", "severity": "mild",
                       "severityNotRanked": True, "members": [ALLERGY_MEMBER]},
+                     {**SHOWN, "kind": "observation", "ref": "observation@e:25a4876c740b", "name": "Blood pressure",
+                      "members": [OBSERVATION_MEMBER, PANEL_MEMBER]},
                      {**SHOWN, "kind": "dispense", "ref": "dispense@e:25a4876c740b", "members": [DISPENSE_MEMBER]}],
     "record request": [{"record": "medication@r:25a4876c740b", "history": True}],
     "record answer": [None, RECORD,
@@ -393,6 +416,18 @@ BROKEN = {
         "name": "x", "members": [{**MEMBER, "reactions": [{**REACTIONS[0], "severity": "bad"}]}]}]}),
     "an entries row whose member holds a reaction with a key it has not": ("entries", "answer", {"items": [{
         "name": "x", "members": [{**MEMBER, "reactions": [{**REACTIONS[0], "reaction": "x"}]}]}]}),
+    "an entries row whose member holds a component with no node": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "components": [{"value": "120"}]}]}]}),
+    "an entries row whose member holds a component with a key it has not": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "components": [{**COMPONENTS[1], "component": "x"}]}]}]}),
+    "an entries row whose member holds an empty list of components": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "components": []}]}]}),
+    "an entry whose member holds a component's range with no node": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "components": [{**COMPONENTS[1], "ranges": [{"high": "130"}]}]}]}),
+    "an entry whose member holds a panel member with no record": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "members": [{"ref": "observation@r:25a4876c740b"}]}]}),
+    "an entry whose member holds a panel member named by a version reference": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "members": [{"record": ID, "ref": "observation@v:25a4876c740b"}]}]}),
     "an entries row whose member holds an empty list of reactions": ("entries", "answer", {"items": [{
         "name": "x", "members": [{**MEMBER, "reactions": []}]}]}),
     "an entries row whose member holds a dosage with a key it has not": ("entries", "answer", {"items": [{

@@ -1,0 +1,82 @@
+# A screen shows a systolic blood pressure (LOINC 8480-6) and a diastolic (LOINC 8462-4) as one blood pressure only
+# inside one observation or one panel, and the pod stores no pairing: this reads it (rule C6d).
+#
+# FHIR R4 sends a blood pressure as one Observation (85354-9) whose systolic and diastolic are its components, which
+# "share the same attributes" and "are always treated a part of a single observation (they are not separable)"
+# (Observation.component): the two components of one current version pair when its components hold exactly one
+# systolic and one diastolic. A component has no time of its own, so a version with two systolics or two diastolics
+# pairs none of them.
+#
+# C-CDA R2.1 sends them as two Vital Sign Observations in a Vital Signs Organizer, "a mechanism for grouping vital
+# signs" whose "effectiveTime may be a timestamp or an interval that spans the effectiveTimes of the contained vital
+# signs observations": one organizer can hold two blood pressures. Its observations are records the panel's current
+# version names by obo:RO_0002351, and FHIR's hasMember is the same link. The panel's one systolic and one diastolic
+# pair, whatever their times; where it names more than one systolic or more than one diastolic, a systolic and a
+# diastolic pair only when they are its only systolic and diastolic whose own time
+# (cascade:resultClinicallyRelevantTime of each member's current version) is the same time, written to the same
+# precision (below). Where neither decides, each is shown alone, and a systolic and a diastolic in no common panel or
+# observation are never paired, by their time or otherwise. A member two panels name is paired in neither: which
+# panel's pairing holds would be a guess. A
+# panel is a record whose current version holds any of cascade:testName, cascade:testCode or
+# cascade:testCodeInOtherSystem, the terms both an Observation and a LaboratoryTestResult carry (the records
+# derivation's table), so no record type is named, and none is required alone: C-CDA R2.1 needs no displayName on an
+# organizer's code, and a FHIR code may have no display or text, so a panel may hold a code and no name. A report holds
+# reportName, reportCode or reportCodeInOtherSystem and none of these: a DiagnosticReport that names a systolic and a
+# diastolic pairs nothing, and does not unpair a member of a panel.
+#
+# Where the panel names more than one of either, a pair's two times are the same time, written to the same precision:
+# the two have one datatype and are equal. Two xsd:dateTime are compared with `=`, by instant, so 07:30:00Z,
+# 07:30:00+00:00 and 02:30:00-05:00 are one time in every engine, and a time with no offset never pairs with one that has
+# an offset (`=` errors and the filter is false). Two xsd:date, two xsd:gYearMonth or two xsd:gYear (a C-CDA
+# effectiveTime to the day, the month or the year) must also be written alike: rdflib's `=` ignores a date's offset and
+# Oxigraph's does not. A date never pairs with a dateTime, and a member that states no time pairs with none. A component
+# stating both 8480-6 and 8462-4 pairs with nothing (`?systolic != ?diastolic`).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?systolic cascade:pairedDiastolic ?diastolic }
+WHERE {
+  {
+    ?record pav:hasCurrentVersion ?version .
+    ?version cascade:component ?systolic , ?diastolic .
+    ?systolic cascade:testCode <http://loinc.org/rdf/8480-6> .
+    ?diastolic cascade:testCode <http://loinc.org/rdf/8462-4> .
+    FILTER (?systolic != ?diastolic)
+    FILTER NOT EXISTS { ?version cascade:component ?other . ?other cascade:testCode <http://loinc.org/rdf/8480-6> .
+                        FILTER (?other != ?systolic) }
+    FILTER NOT EXISTS { ?version cascade:component ?other . ?other cascade:testCode <http://loinc.org/rdf/8462-4> .
+                        FILTER (?other != ?diastolic) }
+  }
+  UNION
+  {
+    ?panel pav:hasCurrentVersion ?panelVersion .
+    ?panelVersion (cascade:testName|cascade:testCode|cascade:testCodeInOtherSystem) ?panelName .
+    ?panelVersion obo:RO_0002351 ?systolic , ?diastolic .
+    ?systolic pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8480-6> .
+    ?diastolic pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8462-4> .
+    FILTER (?systolic != ?diastolic)
+    FILTER NOT EXISTS { ?otherPanel pav:hasCurrentVersion ?otherPanelVersion .
+                        ?otherPanelVersion (cascade:testName|cascade:testCode|cascade:testCodeInOtherSystem) ?otherPanelName .
+                        { ?otherPanelVersion obo:RO_0002351 ?systolic } UNION { ?otherPanelVersion obo:RO_0002351 ?diastolic }
+                        FILTER (?otherPanelVersion != ?panelVersion) }
+    OPTIONAL { ?systolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?systolicTime }
+    OPTIONAL { ?diastolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?diastolicTime }
+    FILTER (
+      (NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8480-6> .
+                    FILTER (?other != ?systolic) }
+       && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8462-4> .
+                       FILTER (?other != ?diastolic) })
+      || (BOUND(?systolicTime) && BOUND(?diastolicTime)
+          && datatype(?systolicTime) = datatype(?diastolicTime) && ?systolicTime = ?diastolicTime
+          && (datatype(?systolicTime) = xsd:dateTime || str(?systolicTime) = str(?diastolicTime))
+          && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other .
+                          ?other pav:hasCurrentVersion ?otherVersion .
+                          ?otherVersion cascade:testCode ?code ; cascade:resultClinicallyRelevantTime ?otherTime .
+                          VALUES ?code { <http://loinc.org/rdf/8480-6> <http://loinc.org/rdf/8462-4> }
+                          FILTER (?other != ?systolic && ?other != ?diastolic
+                                  && datatype(?otherTime) = datatype(?systolicTime) && ?otherTime = ?systolicTime
+                                  && (datatype(?otherTime) = xsd:dateTime || str(?otherTime) = str(?systolicTime))) }))
+  }
+}

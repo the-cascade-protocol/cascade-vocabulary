@@ -325,48 +325,62 @@ cascade:vaccinationBodySiteText a owl:DatatypeProperty ;
 cascade:LaboratoryTestResult a owl:Class ;
     rdfs:label "laboratory test result"@en ;
     cascade:refKind "lab-result" ;
-    rdfs:comment "One result of a laboratory test, as a FHIR Observation in the laboratory category, or with no category and a LOINC code that is not a vital sign's, or a C-CDA Result Observation inside a Result Organizer: the test's name and codes, its value and unit, its reference range, the time it is about and its status. A vital sign is not one."@en ;
+    rdfs:comment "One result of a laboratory test, as a FHIR Observation in the laboratory category, or with no category and a LOINC code that is not a vital sign's, or a C-CDA Result Observation inside a Result Organizer: the test's name and codes, its value and unit, its reference ranges, the time it is about and its status. A vital sign is not one. A laboratory panel, a FHIR Observation in the laboratory category whose hasMember names its tests (\"This observation is a group observation (e.g. a battery, a panel of tests, a set of vital sign measurements)\"), is a lab result too, with no value where its source gave none, naming each member by obo:RO_0002351: its kind follows its category, never the link (2026-12-29)."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> .
 
 cascade:Observation a owl:Class ;
     rdfs:label "observation"@en ;
     cascade:refKind "observation" ;
-    rdfs:comment "Something someone measured or noticed that is not a laboratory test result, whoever made it: a temperature a parent took at home, a limp noticed after practice, a hospital's vital sign, a watch's heart rate, as a FHIR Observation whose category is not laboratory, or a C-CDA Vital Sign Observation. What was observed is named by cascade:testName and its codes, and its value is a number with a unit (cascade:QuantityResultValue) or words (cascade:TextResultValue), as a lab result's is."@en ;
+    rdfs:comment "Something someone measured or noticed that is not a laboratory test result, whoever made it: a temperature a parent took at home, a limp noticed after practice, a hospital's vital sign, a watch's heart rate, a smoking status. As FHIR R4 sends one, an Observation in the vital-signs category (\"Clinical observations measure the body's basic functions such as blood pressure, heart rate, respiratory rate\" and the rest, the vital signs profile's), in the social-history category (\"Social History Observations define the patient's occupational, personal (e.g., lifestyle), social, familial\" and environmental history, as US Core's smoking status, LOINC 72166-2, is), or in no category that is laboratory; a survey (\"Assessment tool/survey instrument observations\") is part 9's and not one yet. As C-CDA R2.1 sends one, a Vital Sign Observation (2.16.840.1.113883.10.20.22.4.27), a Smoking Status - Meaningful Use observation (...4.78) or a Tobacco Use observation (...4.85), each a record of its own. What was observed is named by cascade:testName and its codes, and its value is of one of the five kinds of cascade:ResultValueKinds, as a lab result's is: a smoking status is coded, its answer a SNOMED CT code. A blood pressure as FHIR sends it (85354-9) is one observation whose systolic and diastolic are its cascade:component nodes. A panel is an observation of its own that names its members, records of observations or of lab results, by obo:RO_0002351: a FHIR Observation's hasMember, or a C-CDA Vital Signs Organizer (...4.26), \"a mechanism for grouping vital signs\", whose Vital Sign Observations are each a member; a vital-signs panel is a cascade:Observation and a laboratory panel a cascade:LaboratoryTestResult (2026-12-29)."@en ;
     rdfs:subClassOf prov:Entity ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> , <https://hl7.org/fhir/R4/observation-vitalsigns.html> ,
+        <https://hl7.org/fhir/R4/codesystem-observation-category.html> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-VitalSignsOrganizer.html> ,
+        <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SmokingStatusMeaningfulUse.html> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-TobaccoUse.html> .
+
+cascade:ObservationComponent a owl:Class ;
+    rdfs:label "observation component"@en ;
+    rdfs:comment "One component of a lab result's or an observation's version, as FHIR R4's Observation.component: \"Some observations have multiple component observations. These component observations are expressed as separate code value pairs that share the same attributes.\" A node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#component- and the node's content hash, never its position in the source (FHIR gives a component no order: Observation.component has no orderMeaning, \"If absent, it means that the order of the element has no meaning.\"). A component holds its own code (cascade:testName, cascade:testCode, cascade:testCodeInOtherSystem), its value of one of cascade:ResultValueKinds, its value absent for a reason (cascade:valueAbsentForReason, as FHIR's component.dataAbsentReason, of cascade:resultValueKind), its interpretation (cascade:resultInterpretationCode) and its reference ranges (cascade:referenceRange, nodes under it): \"the reference range for the primary observation value is not inherited by the component values and is required when appropriate for each component observation.\" Nothing else: its time, its status and who made it are its observation's, since \"Component observations share the same attributes in the Observation resource as the primary observation and are always treated a part of a single observation (they are not separable).\" A blood pressure's systolic (LOINC 8480-6) and diastolic (8462-4) are two components of one observation (85354-9). Two components of one version that say the same in every value are one node, silently (\"nodes differing in anything are two\", 2026-12-23): no merge of components is reported. C-CDA has no component: its two blood pressures are two Vital Sign Observations in a Vital Signs Organizer, a panel."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.component> , <https://hl7.org/fhir/R4/observation-vitalsigns.html> .
+
+cascade:component a owl:ObjectProperty ;
+    rdfs:label "component"@en ;
+    rdfs:comment "Of a version of a lab result or an observation, one of its components, as FHIR R4's Observation.component: a cascade:ObservationComponent node of the version, one for each component the source gave."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:range cascade:ObservationComponent ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.component> .
 
 cascade:testName a owl:DatatypeProperty ;
     rdfs:label "test name"@en ;
-    rdfs:comment "Of a version of a lab result or an observation, the test's or the thing observed's name as the source wrote it, as FHIR's Observation.code, its text or else its first coding's display, or a C-CDA Result Observation's code, its original text or its displayName; as a person wrote it where one entered it."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Of a version of a lab result or an observation, or of a component of one, the test's or the thing observed's name as the source wrote it, as FHIR's Observation.code, its text or else its first coding's display, or a C-CDA Result Observation's code, its original text or its displayName; as a person wrote it where one entered it."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.code> .
 
 cascade:testCode a owl:ObjectProperty ;
     rdfs:label "test code"@en ;
-    rdfs:comment "Of a version of a lab result or an observation, a LOINC or SNOMED CT code for its test or for what was observed, as a coding of FHIR's Observation.code or a C-CDA Result Observation's code and its translations: a code IRI, one for each. A code in another system is a cascade:testCodeInOtherSystem."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Of a version of a lab result or an observation, or of a component of one, a LOINC or SNOMED CT code for its test or for what was observed, as a coding of FHIR's Observation.code or a C-CDA Result Observation's code and its translations: a code IRI, one for each. A code in another system is a cascade:testCodeInOtherSystem."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.code> .
 
 cascade:testCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:label "test code in another system"@en ;
-    rdfs:comment "Of a version of a lab result or an observation, a code the source gave for its test or for what was observed in a system this kind has no property of its own for, as a literal typed by its Coding.system URI: the code as its lexical form, and as its datatype the URI cascade:codingSystemUri would hold, HL7 Terminology's preferred one where it registers one, else urn:oid: and the OID. One per coding, compared with sameTerm, never =. A LOINC or SNOMED CT code is a cascade:testCode IRI instead."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Of a version of a lab result or an observation, or of a component of one, a code the source gave for its test or for what was observed in a system this kind has no property of its own for, as a literal typed by its Coding.system URI: the code as its lexical form, and as its datatype the URI cascade:codingSystemUri would hold, HL7 Terminology's preferred one where it registers one, else urn:oid: and the OID. One per coding, compared with sameTerm, never =. A LOINC or SNOMED CT code is a cascade:testCode IRI instead."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.code> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
 cascade:resultValueText a owl:DatatypeProperty ;
     rdfs:label "result value text"@en ;
-    rdfs:comment "Of a version of a lab result or an observation, its value as one string, written only for a value that is words or a number the typed forms refuse: from FHIR, Observation.valueString or a valueCodeableConcept's text or first display, or the refused number written out; from C-CDA, a Result Observation's first value where it is an ST or a coded value, or the refused number as the document wrote it; the words a person entered. A number the typed forms hold has no cascade:resultValueText: it is on the cascade:Quantity nodes cascade:resultValueKind says hold it."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Of a version of a lab result or an observation, or of a component of one, its value as one string, written for a value that is words, a number the typed forms refuse, or a coded value's own text: from FHIR, Observation.valueString or a valueCodeableConcept's text or first display, or the refused number written out; from C-CDA, a Result Observation's first value where it is an ST or a coded value, or the refused number as the document wrote it; the words a person entered. A number the typed forms hold has no cascade:resultValueText: it is on the cascade:Quantity nodes cascade:resultValueKind says hold it."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.value_x_> .
 
 cascade:resultUnitText a owl:DatatypeProperty ;
     rdfs:label "result unit text"@en ;
-    rdfs:comment "Of a version of a lab result or an observation, the unit of a number the typed forms refuse, as the source wrote it, beside that number in its cascade:resultValueText, and written only then: from FHIR, a valueQuantity's unit or else its code; from C-CDA, a PQ's or one-bound IVL_PQ's unit. A number the typed forms hold has no cascade:resultUnitText: its unit is its cascade:ucumUnit and cascade:unitText."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Of a version of a lab result or an observation, or of a component of one, the unit of a number the typed forms refuse, as the source wrote it, beside that number in its cascade:resultValueText, and written only then: from FHIR, a valueQuantity's unit or else its code; from C-CDA, a PQ's or one-bound IVL_PQ's unit. A number the typed forms hold has no cascade:resultUnitText: its unit is its cascade:ucumUnit and cascade:unitText."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.value_x_> .
 
@@ -2038,6 +2052,11 @@ cascade:rowRange a owl:ObjectProperty ;
     rdfs:comment "Derived: of a lab result entry, the one normal reference range for everyone of its lead's current version, the cascade:ReferenceRange node a list row shows the bounds and text of: written only when the version states exactly one range that is normal (no type, or a normal type code) and states no population and no age (no cascade:referenceRangeAppliesToCode, ...CodeInOtherSystem, ...AppliesToText, cascade:referenceRangeAgeLow or ...AgeHigh), as queries/derivations/row-ranges.rq reads them (rule C6c). FHIR's rule is that a range with no appliesTo is the normal population, so a range for females, for pregnancy or for an age is a population's and is never shown for everyone. A range of any other type is never it either, so a lone range typed high is carried as a range of its type and shown by the page that lists them all."@en ;
     rdfs:range cascade:ReferenceRange .
 
+cascade:pairedDiastolic a owl:ObjectProperty ;
+    rdfs:label "paired diastolic"@en ;
+    rdfs:comment "Derived: of a systolic blood pressure (LOINC 8480-6), a component or a record, the diastolic (LOINC 8462-4) a screen shows beside it as one blood pressure, read by queries/derivations/blood-pressure-pairs.rq (rule C6d): the other component of the same current version, when the version's components hold exactly one systolic and one diastolic; or another member of the same panel's current version (a panel is a record whose version holds any of cascade:testName, cascade:testCode or cascade:testCodeInOtherSystem, as a name is not guaranteed; a report holds none), when the panel names exactly one systolic and one diastolic, whatever their times, or else when the two are the panel's only systolic and diastolic of one time. Where a panel names more than one of either, the two must have the same time, written to the same precision: two xsd:dateTime at one instant, whatever offset or form it was written in (a time with no offset never pairs with one that has an offset), or two equal xsd:date, xsd:gYearMonth or xsd:gYear; a date never pairs with a dateTime. Any other systolic or diastolic is shown alone: two in no common panel or observation are never paired by their time alone, and a member two panels name is paired in neither. The pod stores no pairing."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-vitalsigns.html> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-VitalSignsOrganizer.html> .
+
 cascade:rangeCount a owl:DatatypeProperty ;
     rdfs:label "range count"@en ;
     rdfs:comment "Derived: of a lab result entry that has reference ranges and no cascade:rowRange, how many reference ranges its lead's current version states, because not exactly one of them is normal for everyone, so a list row says \"3 ranges\" and a page lists them all with their type. Left out of an entry that has a cascade:rowRange or no range (queries/derivations/row-ranges.rq, rule C6c)."@en ;
@@ -2130,7 +2149,7 @@ pim:ConfigurationFile a rdfs:Class ;
 
 cascade:Quantity a owl:Class ;
     rdfs:label "quantity"@en ;
-    rdfs:comment "A number a source stated, with its comparator and its unit, as a node of the version that states it, named as every node of a version is, by cascade:NestedNodeNamingRule: the version's IRI, # and the kebab-case local name of the property that links it (result-quantity, result-ratio-numerator, result-ratio-denominator, result-value-range-low, result-value-range-high, vaccine-dose-quantity, dispense-quantity, dispense-days-supply, expected-supply-duration; under a reference range, after the range's name, reference-range-low, reference-range-high, reference-range-age-low, reference-range-age-high; and under a dosage, after the dosage's name, dosage-dose-quantity, dosage-dose-range-low, dosage-dose-range-high, dosage-rate-quantity, dosage-rate-ratio-numerator, dosage-rate-ratio-denominator, dosage-rate-range-low, dosage-rate-range-high, dosage-max-dose-per-period-numerator, dosage-max-dose-per-period-denominator, dosage-max-dose-per-administration, dosage-max-dose-per-lifetime, dosage-bounds-duration, dosage-bounds-range-low, dosage-bounds-range-high), a hyphen and its content hash."@en ;
+    rdfs:comment "A number a source stated, with its comparator and its unit, as a node of the version that states it, named as every node of a version is, by cascade:NestedNodeNamingRule: the version's IRI, # and the kebab-case local name of the property that links it (result-quantity, result-ratio-numerator, result-ratio-denominator, result-value-range-low, result-value-range-high, vaccine-dose-quantity, dispense-quantity, dispense-days-supply, expected-supply-duration; under a component, after the component's name, the same five of its value; under a reference range, after the range's name, reference-range-low, reference-range-high, reference-range-age-low, reference-range-age-high; and under a dosage, after the dosage's name, dosage-dose-quantity, dosage-dose-range-low, dosage-dose-range-high, dosage-rate-quantity, dosage-rate-ratio-numerator, dosage-rate-ratio-denominator, dosage-rate-range-low, dosage-rate-range-high, dosage-max-dose-per-period-numerator, dosage-max-dose-per-period-denominator, dosage-max-dose-per-administration, dosage-max-dose-per-lifetime, dosage-bounds-duration, dosage-bounds-range-low, dosage-bounds-range-high), a hyphen and its content hash."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes.html#Quantity> .
 
 cascade:decimalValue a owl:DatatypeProperty ;
@@ -2169,13 +2188,13 @@ cascade:unitText a owl:DatatypeProperty ;
 
 cascade:resultValueKind a owl:ObjectProperty ;
     rdfs:label "result value kind"@en ;
-    rdfs:comment "Which of the kinds in cascade:ResultValueKinds a lab result's or an observation's value is, and so which properties hold it. An observation's is a cascade:QuantityResultValue or a cascade:TextResultValue."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Which of the kinds in cascade:ResultValueKinds a lab result's, an observation's or a component's value is, and so which properties hold it. All five are an observation's and a component's as they are a lab result's: FHIR's Observation.value[x] and component.value[x] are the same choice."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range skos:Concept .
 
 cascade:ResultValueKinds a skos:ConceptScheme ;
     rdfs:label "result value kinds"@en ;
-    rdfs:comment "The five kinds of value a lab result has, the set FHIR's Observation.value[x], CDA's data types and openEHR's DV_ types agree on. A value a source left out for a reason is no kind."@en ;
+    rdfs:comment "The five kinds of value a lab result, an observation or a component of either has, the set FHIR's Observation.value[x] and Observation.component.value[x], CDA's data types and openEHR's DV_ types agree on. A value a source left out for a reason is no kind."@en ;
     skos:hasTopConcept cascade:QuantityResultValue , cascade:RatioResultValue , cascade:RangeResultValue , cascade:CodedResultValue ,
         cascade:TextResultValue .
 
@@ -2206,48 +2225,49 @@ cascade:TextResultValue a skos:Concept ;
 
 cascade:resultQuantity a owl:ObjectProperty ;
     rdfs:label "result quantity"@en ;
-    rdfs:comment "Of a lab result or an observation whose value is a quantity, that quantity, <version>#result-quantity- and its content hash."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Of a lab result, an observation or a component whose value is a quantity, that quantity, <version>#result-quantity- and its content hash, or under a component <component>-result-quantity- and its own."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range cascade:Quantity .
 
 cascade:resultRatioNumerator a owl:ObjectProperty ;
     rdfs:label "result ratio numerator"@en ;
-    rdfs:comment "Of a lab result whose value is a ratio, its numerator, <version>#result-ratio-numerator- and its content hash."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a lab result, an observation or a component whose value is a ratio, its numerator, <version>#result-ratio-numerator- and its content hash."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range cascade:Quantity .
 
 cascade:resultRatioDenominator a owl:ObjectProperty ;
     rdfs:label "result ratio denominator"@en ;
-    rdfs:comment "Of a lab result whose value is a ratio, its denominator, <version>#result-ratio-denominator- and its content hash."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a lab result, an observation or a component whose value is a ratio, its denominator, <version>#result-ratio-denominator- and its content hash."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range cascade:Quantity .
 
 cascade:resultValueRangeLow a owl:ObjectProperty ;
     rdfs:label "result value range low"@en ;
-    rdfs:comment "Of a lab result whose value is a range, its low bound, <version>#result-value-range-low- and its content hash."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a lab result, an observation or a component whose value is a range, its low bound, <version>#result-value-range-low- and its content hash."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range cascade:Quantity .
 
 cascade:resultValueRangeHigh a owl:ObjectProperty ;
     rdfs:label "result value range high"@en ;
-    rdfs:comment "Of a lab result whose value is a range, its high bound, <version>#result-value-range-high- and its content hash."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a lab result, an observation or a component whose value is a range, its high bound, <version>#result-value-range-high- and its content hash."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range cascade:Quantity .
 
 cascade:resultValueCode a owl:ObjectProperty ;
     rdfs:label "result value code"@en ;
-    rdfs:comment "Of a lab result whose value is coded, the answer's code IRI, one for each coding the source gave in a code system cascade:CodeSystem names."@en ;
-    rdfs:domain cascade:LaboratoryTestResult .
+    rdfs:comment "Of a lab result, an observation or a component whose value is coded, the answer's code IRI, one for each coding the source gave in a code system cascade:CodeSystem names, as FHIR's valueCodeableConcept or a C-CDA value of type CD: a smoking status's SNOMED CT answer, 266919005 for never smoked tobacco. A coded value keeps its words in cascade:resultValueText, as FHIR's \"A CodeableConcept with just a text would be used instead of a string if the field was usually coded\" says, and may hold no code at all or only codes of systems the vocabulary lists no IRI form for (the adapter reports those)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.value_x_> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SmokingStatusMeaningfulUse.html> .
 
 cascade:ReferenceRange a owl:Class ;
     rdfs:label "reference range"@en ;
-    rdfs:comment "One reference range of a lab result, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#reference-range- and the node's content hash, never its position in the source. FHIR R4's Observation.referenceRange is \"Guidance on how to interpret the value by comparison to a normal or recommended range. Multiple reference ranges are interpreted as an \"OR\". In other words, to represent two distinct target populations, two referenceRange elements would be used.\" and a C-CDA Result Observation holds each as a referenceRange/observationRange (0..*). A range holds its own bounds, text, type and population, so which bound belonged to which range is never lost; a version states one node for each range its source gave, whether or not one is the normal range. Two ranges of one version that say the same in every value are one node (#813, 2026-12-28)."@en ;
+    rdfs:comment "One reference range of a lab result, an observation or a component of either, a node of the version that states it, or of the component, named by cascade:NestedNodeNamingRule: <version>#reference-range- or <component>-reference-range- and the node's content hash, never its position in the source; it is never inherited: FHIR's \"the reference range for the primary observation value is not inherited by the component values\". FHIR R4's Observation.referenceRange is \"Guidance on how to interpret the value by comparison to a normal or recommended range. Multiple reference ranges are interpreted as an \"OR\". In other words, to represent two distinct target populations, two referenceRange elements would be used.\" and a C-CDA Result Observation holds each as a referenceRange/observationRange (0..*). A range holds its own bounds, text, type and population, so which bound belonged to which range is never lost; a version states one node for each range its source gave, whether or not one is the normal range. Two ranges of one version that say the same in every value are one node (#813, 2026-12-28)."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange> , <https://hl7.org/cda/stds/core/StructureDefinition-ObservationRange.html> .
 
 cascade:referenceRange a owl:ObjectProperty ;
     rdfs:label "reference range"@en ;
-    rdfs:comment "Of a version of a lab result, one of its reference ranges, as FHIR's Observation.referenceRange or a C-CDA referenceRange/observationRange: a cascade:ReferenceRange node of the version, one for each range the source gave, of every type. Which range a list row shows is not the version's to say: it is the one normal range, read by queries/derivations/row-ranges.rq (rule C6c)."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a version of a lab result or an observation, or of a component of one, one of its reference ranges, as FHIR's Observation.referenceRange or Observation.component.referenceRange, or a C-CDA referenceRange/observationRange: a cascade:ReferenceRange node of the version or of the component, one for each range the source gave, of every type, a pediatric blood pressure's normal range and its high one among them. Which range a list row shows is not the version's to say: it is the one normal range, read by queries/derivations/row-ranges.rq (rule C6c)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range cascade:ReferenceRange ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange> .
 
@@ -2328,8 +2348,8 @@ cascade:referenceRangeAgeHigh a owl:ObjectProperty ;
 
 cascade:resultInterpretationCode a owl:ObjectProperty ;
     rdfs:label "result interpretation code"@en ;
-    rdfs:comment "Of a lab result, a flag its source gave it, such as high, low or abnormal, as a code IRI of cascade:ObservationInterpretation: one for each such coding the source gave, so a result flagged both H and A holds both. It is the source's flag, never one inferred from the value and the reference range."@en ;
-    rdfs:domain cascade:LaboratoryTestResult ;
+    rdfs:comment "Of a lab result, an observation or a component of either, a flag its source gave it, as FHIR's Observation.interpretation or Observation.component.interpretation (\"A categorical assessment of an observation value. For example, high, low, normal.\"; \"Historically used for laboratory results (known as 'abnormal flag' ), its use extends to other use cases where coded interpretations are relevant.\"), such as high, low or abnormal, as a code IRI of cascade:ObservationInterpretation: one for each such coding the source gave, so a result flagged both H and A holds both. It is the source's flag, never one inferred from the value and the reference range."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.interpretation> .
 
 # A time written short of the second, and a value absent for a stated reason
@@ -2363,16 +2383,17 @@ cascade:ValueAbsentForReason a owl:Class ;
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "Of a version or of an allergy's reaction, the node saying why it holds no value for one property, one for each such property."@en ;
+    rdfs:comment "Of a version, of an allergy's reaction or of an observation's component, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
-        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation cascade:AllergyReaction ) ] ;
+        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation cascade:AllergyReaction
+        cascade:ObservationComponent ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;
     rdfs:label "absent value property"@en ;
-    rdfs:comment "The property the version holds no value for. A lab result's value, of whatever kind, is cascade:resultValueKind's: with no value there is no kind."@en ;
+    rdfs:comment "The property the version holds no value for. A lab result's, an observation's or a component's value, of whatever kind, is cascade:resultValueKind's: with no value there is no kind."@en ;
     rdfs:domain cascade:ValueAbsentForReason ;
     rdfs:range rdf:Property .
 
@@ -3637,6 +3658,7 @@ obo:RO_0002350 a owl:ObjectProperty ;
 
 obo:RO_0002351 a owl:ObjectProperty ;
     rdfs:label "has member"@en ;
+    rdfs:comment "Of a version of a report, its results; of a version of a panel, a lab result or an observation, each of its members: a record of an observation or of a lab result in the same pod, named by its record's IRI, never a version, a node of the panel's version or a list in it. A panel is a record of its own, as FHIR R4's Observation.hasMember says (\"This observation is a group observation (e.g. a battery, a panel of tests, a set of vital sign measurements) that includes the target as a member of the group.\"), and so is a C-CDA Vital Signs Organizer, each Vital Sign Observation of whose components is a member. A panel's value, if its source gave one, is its own (\"an observation will typically have either a value or a set of related resources, although both may be present in some cases\"), never its members'. Its members are in no order: a C-CDA component's sequenceNumber, which the HL7 RIM gives \"the relative sequential or temporal ordering of this relationship among other like-types relationships having the same source Act\" and CDA and C-CDA give no further meaning, is not carried, and its adapter reports it. The pod stores no pairing of its members: which systolic a screen shows beside which diastolic is cascade:pairedDiastolic, derived."@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.hasMember> ;
     dct:source <http://purl.obolibrary.org/obo/ro/releases/2026-09-04/ro.owl> ;
@@ -4354,7 +4376,7 @@ cascade:VersionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:NestedNodeNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "nested node naming rule"@en ;
-    rdfs:comment "A node of a version, such as a dosage, an attachment, a reaction, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. A node states no rdf:type: its class is what the range of the link that reaches it says, and no writer states one, so its hash holds none. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
+    rdfs:comment "A node of a version, such as a dosage, an attachment, a reaction, a component, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. A node states no rdf:type: its class is what the range of the link that reaches it says, and no writer states one, so its hash holds none. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc4648#section-5> , <https://www.w3.org/TR/rdf11-concepts/#section-skolemization> .
 
 cascade:RevisionNamingRule a owl:NamedIndividual , cascade:NamingRule ;

@@ -121,11 +121,12 @@ Feature: The calls that write
     - for a property whose range is a node class, a nested value: an object, or a list of them, one for each node, whose
       keys are the local names of the properties of that node's class and whose values are typed as these are, and may
       hold nodes of their own. The classes that take it are cascade:StructuredDosage (a medication's structuredDosage),
-      cascade:AllergyReaction (an allergy's reaction), cascade:ReferenceRange (a lab result's referenceRange) and
+      cascade:AllergyReaction (an allergy's reaction), cascade:ReferenceRange (a lab result's, an observation's or a
+      component's referenceRange), cascade:ObservationComponent (a lab result's or an observation's component) and
       cascade:Quantity (every property whose range it is: a dosage's doseQuantity, a range's referenceRangeLow, a
       vaccination's vaccineDoseQuantity, a lab result's resultQuantity and the others). A node of any other class
       (cascade:Attachment, a padded time, a value absent for a reason) is not entered. The runtime names each node from its content by N3, so two identical ones in one
-      list are one node, and of a reaction, a range or a quantity that merges the answer says nothing
+      list are one node, and of a reaction, a component, a range or a quantity that merges the answer says nothing
       (#813, 2026-12-28: "Other identical siblings (reactions, attachments) merge as ruled, without the report"). Of two
       dosages that merge it does: never silently on a dose (2026-12-28), so the record's item in the answer holds
       dosagesMerged, each dosage node that more than one value named and how many did;

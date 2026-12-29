@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:0a201d52-bbaf-44c4-b665-0bbdeb4e8d3e> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:0a201d52-bbaf-44c4-b665-0bbdeb4e8d3e> ;
+    cascade:patient :patient ;
+    cascade:testName "Body temperature" ;
+    cascade:resultValueKind cascade:QuantityResultValue ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime .

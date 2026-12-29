@@ -83,6 +83,8 @@
     <#node-dosage-bounds-range-high>
     <#node-dosage-rate-range-low>
     <#node-dosage-rate-range-high>
+    <#node-components-of-a-blood-pressure>
+    <#node-identical-components>
     <#revision>
     <#revision-with-selector>
     <#finding>
@@ -1089,3 +1091,17 @@
   rdfs:comment "80 is http's default, not https's: under https it is kept after an IP-literal." ;
   mf:action [ cascade:serverBaseUrl "https://[::1]:80/r4" ] ;
   mf:result [ cascade:serverBaseUrl "https://[::1]:80/r4" ] .
+
+<#node-components-of-a-blood-pressure> a bridge:NamingTest ;
+  mf:name "node-components-of-a-blood-pressure" ;
+  rdfs:comment "A blood pressure of 120 over 80 as FHIR R4 sends it, one observation (LOINC 85354-9) whose two components are a systolic (8480-6) and a diastolic (8462-4): each component a node of the version named by its link, cascade:component in kebab case, a hyphen and its content hash (#component-<hash>), and its quantity a node under it (-result-quantity-<hash>)." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-components-of-a-blood-pressure.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;91NXrKpGdPwrXDoMtPDG4R6X0_LYGfPtd3Bd5goh7TY> ; bridge:canonicalContent <content/node-components-of-a-blood-pressure.nq> ] .
+
+<#node-identical-components> a bridge:NamingTest ;
+  mf:name "node-identical-components" ;
+  rdfs:comment "The same blood pressure with its systolic component listed twice, identical in every value, its quantity too: one node, silently, so the version of node-components-of-a-blood-pressure (\"nodes differing in anything are two\", 2026-12-23); unlike two dosages, the merge of two components is no gap." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-identical-components.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;91NXrKpGdPwrXDoMtPDG4R6X0_LYGfPtd3Bd5goh7TY> ; bridge:canonicalContent <content/node-components-of-a-blood-pressure.nq> ] .

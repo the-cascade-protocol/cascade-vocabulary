@@ -49,7 +49,7 @@
         "ingredientName",
         "judgments[].judgments[].at", "judgments[].judgments[].by", "judgments[].judgments[].earlier", "judgments[].judgments[].earlierRef", "judgments[].judgments[].from", "judgments[].judgments[].fromRef", "judgments[].judgments[].id", "judgments[].judgments[].members[]", "judgments[].judgments[].ref", "judgments[].judgments[].stands", "judgments[].judgments[].verdict", "judgments[].record", "judgments[].ref",
         "lead.record", "lead.statements[].literal", "lead.statements[].predicate", "lead.statements[].value",
-        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].dosages[].sequence", "members[].dosages[].text", "members[].dosages[].asNeeded", "members[].dosages[].asNeededReasonCodes[]", "members[].dosages[].asNeededReasonCodesInOtherSystem[].system", "members[].dosages[].asNeededReasonCodesInOtherSystem[].code", "members[].dosages[].asNeededReasonText", "members[].dosages[].doseLow", "members[].dosages[].doseLowUnit", "members[].dosages[].doseLowUnitText", "members[].dosages[].doseHigh", "members[].dosages[].doseHighUnit", "members[].dosages[].doseHighUnitText", "members[].dosages[].rate", "members[].dosages[].rateUnit", "members[].dosages[].rateUnitText", "members[].dosages[].rateNumerator", "members[].dosages[].rateNumeratorComparator", "members[].dosages[].rateNumeratorUnit", "members[].dosages[].rateNumeratorUnitText", "members[].dosages[].rateDenominator", "members[].dosages[].rateDenominatorComparator", "members[].dosages[].rateDenominatorUnit", "members[].dosages[].rateDenominatorUnitText", "members[].dosages[].rateLow", "members[].dosages[].rateLowUnit", "members[].dosages[].rateLowUnitText", "members[].dosages[].rateHigh", "members[].dosages[].rateHighUnit", "members[].dosages[].rateHighUnitText", "members[].dosages[].maxPerPeriodNumerator", "members[].dosages[].maxPerPeriodNumeratorComparator", "members[].dosages[].maxPerPeriodNumeratorUnit", "members[].dosages[].maxPerPeriodNumeratorUnitText", "members[].dosages[].maxPerPeriodDenominator", "members[].dosages[].maxPerPeriodDenominatorComparator", "members[].dosages[].maxPerPeriodDenominatorUnit", "members[].dosages[].maxPerPeriodDenominatorUnitText", "members[].dosages[].maxPerAdministration", "members[].dosages[].maxPerAdministrationUnit", "members[].dosages[].maxPerAdministrationUnitText", "members[].dosages[].maxPerLifetime", "members[].dosages[].maxPerLifetimeUnit", "members[].dosages[].maxPerLifetimeUnitText", "members[].dosages[].doseRateTypeCodes[]", "members[].dosages[].doseRateTypeCodesInOtherSystem[].system", "members[].dosages[].doseRateTypeCodesInOtherSystem[].code", "members[].dosages[].timingCodes[]", "members[].dosages[].timingCodesInOtherSystem[].system", "members[].dosages[].timingCodesInOtherSystem[].code", "members[].dosages[].timingCodeText", "members[].dosages[].frequencyMax", "members[].dosages[].periodMax", "members[].dosages[].whens[]", "members[].dosages[].offset", "members[].dosages[].timesOfDay[]", "members[].dosages[].daysOfWeek[]", "members[].dosages[].count", "members[].dosages[].countMax", "members[].dosages[].duration", "members[].dosages[].durationMax", "members[].dosages[].durationUnit", "members[].dosages[].events[]", "members[].dosages[].boundsStart", "members[].dosages[].boundsEnd", "members[].dosages[].boundsDuration", "members[].dosages[].boundsDurationComparator", "members[].dosages[].boundsDurationUnit", "members[].dosages[].boundsDurationUnitText", "members[].dosages[].boundsLow", "members[].dosages[].boundsLowUnit", "members[].dosages[].boundsLowUnitText", "members[].dosages[].boundsHigh", "members[].dosages[].boundsHighUnit", "members[].dosages[].boundsHighUnitText", "members[].dosages[].routeCodes[]", "members[].dosages[].routeCodesInOtherSystem[].system", "members[].dosages[].routeCodesInOtherSystem[].code", "members[].dosages[].siteText", "members[].dosages[].siteCodes[]", "members[].dosages[].siteCodesInOtherSystem[].system", "members[].dosages[].siteCodesInOtherSystem[].code", "members[].dosages[].methodText", "members[].dosages[].methodCodes[]", "members[].dosages[].methodCodesInOtherSystem[].system", "members[].dosages[].methodCodesInOtherSystem[].code", "members[].dosages[].additionalInstructionTexts[]", "members[].dosages[].additionalInstructionCodes[]", "members[].dosages[].additionalInstructionCodesInOtherSystem[].system", "members[].dosages[].additionalInstructionCodesInOtherSystem[].code", "members[].dosages[].patientInstructionText", "members[].ranges[].node", "members[].ranges[].row", "members[].ranges[].text", "members[].ranges[].low", "members[].ranges[].lowUnit", "members[].ranges[].high", "members[].ranges[].highUnit", "members[].ranges[].typeCodes[]", "members[].ranges[].typeCodesInOtherSystem[].system", "members[].ranges[].typeCodesInOtherSystem[].code", "members[].ranges[].typeText", "members[].ranges[].appliesToCodes[]", "members[].ranges[].appliesToCodesInOtherSystem[].system", "members[].ranges[].appliesToCodesInOtherSystem[].code", "members[].ranges[].appliesToTexts[]", "members[].ranges[].ageLow", "members[].ranges[].ageLowUnit", "members[].ranges[].ageHigh", "members[].ranges[].ageHighUnit", "members[].reactions[].node", "members[].reactions[].manifestationTexts[]", "members[].reactions[].manifestationCodes[]", "members[].reactions[].manifestationCodesInOtherSystem[]", "members[].reactions[].severity", "members[].reactions[].severityCode", "members[].reactions[].onset", "members[].reactions[].description", "members[].reactions[].notes[]", "members[].severityStatedForAllergy", "members[].severityCodeStatedForAllergy", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
+        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].dosages[].sequence", "members[].dosages[].text", "members[].dosages[].asNeeded", "members[].dosages[].asNeededReasonCodes[]", "members[].dosages[].asNeededReasonCodesInOtherSystem[].system", "members[].dosages[].asNeededReasonCodesInOtherSystem[].code", "members[].dosages[].asNeededReasonText", "members[].dosages[].doseLow", "members[].dosages[].doseLowUnit", "members[].dosages[].doseLowUnitText", "members[].dosages[].doseHigh", "members[].dosages[].doseHighUnit", "members[].dosages[].doseHighUnitText", "members[].dosages[].rate", "members[].dosages[].rateUnit", "members[].dosages[].rateUnitText", "members[].dosages[].rateNumerator", "members[].dosages[].rateNumeratorComparator", "members[].dosages[].rateNumeratorUnit", "members[].dosages[].rateNumeratorUnitText", "members[].dosages[].rateDenominator", "members[].dosages[].rateDenominatorComparator", "members[].dosages[].rateDenominatorUnit", "members[].dosages[].rateDenominatorUnitText", "members[].dosages[].rateLow", "members[].dosages[].rateLowUnit", "members[].dosages[].rateLowUnitText", "members[].dosages[].rateHigh", "members[].dosages[].rateHighUnit", "members[].dosages[].rateHighUnitText", "members[].dosages[].maxPerPeriodNumerator", "members[].dosages[].maxPerPeriodNumeratorComparator", "members[].dosages[].maxPerPeriodNumeratorUnit", "members[].dosages[].maxPerPeriodNumeratorUnitText", "members[].dosages[].maxPerPeriodDenominator", "members[].dosages[].maxPerPeriodDenominatorComparator", "members[].dosages[].maxPerPeriodDenominatorUnit", "members[].dosages[].maxPerPeriodDenominatorUnitText", "members[].dosages[].maxPerAdministration", "members[].dosages[].maxPerAdministrationUnit", "members[].dosages[].maxPerAdministrationUnitText", "members[].dosages[].maxPerLifetime", "members[].dosages[].maxPerLifetimeUnit", "members[].dosages[].maxPerLifetimeUnitText", "members[].dosages[].doseRateTypeCodes[]", "members[].dosages[].doseRateTypeCodesInOtherSystem[].system", "members[].dosages[].doseRateTypeCodesInOtherSystem[].code", "members[].dosages[].timingCodes[]", "members[].dosages[].timingCodesInOtherSystem[].system", "members[].dosages[].timingCodesInOtherSystem[].code", "members[].dosages[].timingCodeText", "members[].dosages[].frequencyMax", "members[].dosages[].periodMax", "members[].dosages[].whens[]", "members[].dosages[].offset", "members[].dosages[].timesOfDay[]", "members[].dosages[].daysOfWeek[]", "members[].dosages[].count", "members[].dosages[].countMax", "members[].dosages[].duration", "members[].dosages[].durationMax", "members[].dosages[].durationUnit", "members[].dosages[].events[]", "members[].dosages[].boundsStart", "members[].dosages[].boundsEnd", "members[].dosages[].boundsDuration", "members[].dosages[].boundsDurationComparator", "members[].dosages[].boundsDurationUnit", "members[].dosages[].boundsDurationUnitText", "members[].dosages[].boundsLow", "members[].dosages[].boundsLowUnit", "members[].dosages[].boundsLowUnitText", "members[].dosages[].boundsHigh", "members[].dosages[].boundsHighUnit", "members[].dosages[].boundsHighUnitText", "members[].dosages[].routeCodes[]", "members[].dosages[].routeCodesInOtherSystem[].system", "members[].dosages[].routeCodesInOtherSystem[].code", "members[].dosages[].siteText", "members[].dosages[].siteCodes[]", "members[].dosages[].siteCodesInOtherSystem[].system", "members[].dosages[].siteCodesInOtherSystem[].code", "members[].dosages[].methodText", "members[].dosages[].methodCodes[]", "members[].dosages[].methodCodesInOtherSystem[].system", "members[].dosages[].methodCodesInOtherSystem[].code", "members[].dosages[].additionalInstructionTexts[]", "members[].dosages[].additionalInstructionCodes[]", "members[].dosages[].additionalInstructionCodesInOtherSystem[].system", "members[].dosages[].additionalInstructionCodesInOtherSystem[].code", "members[].dosages[].patientInstructionText", "members[].components[].node", "members[].components[].name", "members[].components[].codes[]", "members[].components[].codesInOtherSystem[].system", "members[].components[].codesInOtherSystem[].code", "members[].components[].value", "members[].components[].unit", "members[].components[].valueCodes[]", "members[].components[].flag", "members[].components[].ranges[].node", "members[].components[].ranges[].row", "members[].components[].ranges[].text", "members[].components[].ranges[].low", "members[].components[].ranges[].lowUnit", "members[].components[].ranges[].high", "members[].components[].ranges[].highUnit", "members[].components[].ranges[].typeCodes[]", "members[].components[].ranges[].typeCodesInOtherSystem[].system", "members[].components[].ranges[].typeCodesInOtherSystem[].code", "members[].components[].ranges[].typeText", "members[].components[].ranges[].appliesToCodes[]", "members[].components[].ranges[].appliesToCodesInOtherSystem[].system", "members[].components[].ranges[].appliesToCodesInOtherSystem[].code", "members[].components[].ranges[].appliesToTexts[]", "members[].components[].ranges[].ageLow", "members[].components[].ranges[].ageLowUnit", "members[].components[].ranges[].ageHigh", "members[].components[].ranges[].ageHighUnit", "members[].components[].pairedDiastolic", "members[].members[].record", "members[].members[].ref", "members[].members[].pairedDiastolic", "members[].ranges[].node", "members[].ranges[].row", "members[].ranges[].text", "members[].ranges[].low", "members[].ranges[].lowUnit", "members[].ranges[].high", "members[].ranges[].highUnit", "members[].ranges[].typeCodes[]", "members[].ranges[].typeCodesInOtherSystem[].system", "members[].ranges[].typeCodesInOtherSystem[].code", "members[].ranges[].typeText", "members[].ranges[].appliesToCodes[]", "members[].ranges[].appliesToCodesInOtherSystem[].system", "members[].ranges[].appliesToCodesInOtherSystem[].code", "members[].ranges[].appliesToTexts[]", "members[].ranges[].ageLow", "members[].ranges[].ageLowUnit", "members[].ranges[].ageHigh", "members[].ranges[].ageHighUnit", "members[].reactions[].node", "members[].reactions[].manifestationTexts[]", "members[].reactions[].manifestationCodes[]", "members[].reactions[].manifestationCodesInOtherSystem[]", "members[].reactions[].severity", "members[].reactions[].severityCode", "members[].reactions[].onset", "members[].reactions[].description", "members[].reactions[].notes[]", "members[].severityStatedForAllergy", "members[].severityCodeStatedForAllergy", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
         "takingAnswer.records[]",
         "takingAnswers[].records[]"
       ]
@@ -183,6 +183,18 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/range" }
+        },
+        "components": {
+          "description": "With `include: [\"members\"]`: a lab result's or an observation's components (cascade:component), each with its own code, value, flag and ranges, in the order of their nodes' names; left out when it states none. A blood pressure as FHIR sends it is one observation whose systolic and diastolic are two of them.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/component" }
+        },
+        "members": {
+          "description": "With `include: [\"members\"]`: a panel's members, the records its version names by obo:RO_0002351, in the order of their names; left out when it names none. Each is a record of its own, in an entry of its own: a C-CDA Vital Signs Organizer's observations, a FHIR Observation's hasMember.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/panelMember" }
         },
         "severityStatedForAllergy": {
           "description": "With `include: [\"members\"]`: an allergy's severity as its source stated it of the allergy itself (cascade:severityStatedForAllergy), shown as stated for the allergy beside its reactions' own; left out when it states none.",
@@ -443,6 +455,70 @@
           "items": { "$ref": "#/$defs/codeInOtherSystem" }
         }
       },
+      "additionalProperties": false
+    },
+    "component": {
+      "description": "One component of a lab result's or an observation's version: its code, its value and its flags as the row of an observation shows them, and its own reference ranges (a component's are its own, never its observation's), each left out when it states none.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "name": { "description": "What the component observed, as the source wrote it (cascade:testName).", "type": "string" },
+        "codes": {
+          "description": "Its codes, their IRIs (cascade:testCode): LOINC 8480-6 for a systolic blood pressure.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codesInOtherSystem": {
+          "description": "Its codes in a system with no IRI form, each as the literal the version states: its code, and its system, the literal's datatype IRI.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/codeInOtherSystem" }
+        },
+        "value": { "description": "Its value, as an observation's row gives one.", "type": "string" },
+        "unit": { "description": "The unit of its value.", "type": "string" },
+        "valueCodes": {
+          "description": "The codes of a coded value's answer, their IRIs (cascade:resultValueCode).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "flag": {
+          "description": "Its interpretation code, or its codes when it states more than one, as a row's flag.",
+          "anyOf": [
+            { "type": "string" },
+            { "type": "array", "minItems": 2, "items": { "type": "string" } }
+          ]
+        },
+        "ranges": {
+          "description": "Its own reference ranges, every one it states, in the order of their nodes' names; no range of a component is its row's, so none says `row`.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/range" }
+        },
+        "pairedDiastolic": {
+          "description": "Of a systolic component, the diastolic component of the same version shown beside it as one blood pressure (cascade:pairedDiastolic, rule C6d), by its node's full name; left out of every other component.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "panelMember": {
+      "description": "One member of a panel: the record its version names.",
+      "type": "object",
+      "properties": {
+        "record": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": {
+          "description": "The member's short reference; left out when the pod holds no such record.",
+          "$ref": "common.schema.json#/$defs/recordReference"
+        },
+        "pairedDiastolic": {
+          "description": "Of a systolic member, the diastolic member of the same panel shown beside it as one blood pressure (cascade:pairedDiastolic, rule C6d), by its record's full name; left out of every other member.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        }
+      },
+      "required": ["record"],
       "additionalProperties": false
     },
     "codeInOtherSystem": {

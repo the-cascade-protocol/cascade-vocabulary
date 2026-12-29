@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "two-blood-pressures-in-one-panel-pair-by-their-own-time" ;
+  rdfs:comment "One Vital Signs Organizer holding two blood pressures, as C-CDA allows (its effectiveTime \"may be a timestamp or an interval that spans the effectiveTimes of the contained vital signs observations\"): 150 over 95 at 07:30 and 132 over 84 at 07:45, each a member record with its own time." ;
+  mf:entries (
+    <#the-pairs>
+  ) .
+
+<#the-pairs> a mf:QueryEvaluationTest ;
+  mf:name "the-pairs" ;
+  rdfs:comment "Each systolic is paired with the one diastolic whose own time is the same instant (rule C6d): 150 with 95 and 132 with 84, never 150 with 84." ;
+  mf:action [ qt:query <the-pairs.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-pairs.tsv> .

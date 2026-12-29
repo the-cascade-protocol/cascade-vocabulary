@@ -1,0 +1,25 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:d64f6b21-2075-436c-b634-6ae408381380> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:d64f6b21-2075-436c-b634-6ae408381380> ;
+    cascade:patient :patient ;
+    cascade:testName "Systolic blood pressure" ;
+    cascade:testCode <http://loinc.org/rdf/8480-6> ;
+    cascade:resultValueKind cascade:QuantityResultValue ;
+    cascade:resultQuantity :value ;
+    cascade:resultInterpretationCode <https://ns.cascadeprotocol.org/codes/observationinterpretation/H> ;
+    cascade:referenceRange :normal , :high .
+:value cascade:decimalValue "118"^^xsd:decimal ; cascade:writtenValue "118" ; cascade:ucumUnit "mm[Hg]" .
+:normal cascade:referenceRangeTypeCode <https://ns.cascadeprotocol.org/codes/referencerange-meaning/normal> ;
+    cascade:referenceRangeHigh :normalHigh ; cascade:referenceRangeAgeLow :ageLow ; cascade:referenceRangeAgeHigh :ageHigh .
+:normalHigh cascade:decimalValue "110"^^xsd:decimal ; cascade:writtenValue "110" ; cascade:ucumUnit "mm[Hg]" .
+:ageLow cascade:decimalValue "6"^^xsd:decimal ; cascade:writtenValue "6" ; cascade:ucumUnit "a" .
+:ageHigh cascade:decimalValue "9"^^xsd:decimal ; cascade:writtenValue "9" ; cascade:ucumUnit "a" .
+:high cascade:referenceRangeTypeCode <https://ns.cascadeprotocol.org/codes/observationinterpretation/H> ;
+    cascade:referenceRangeLow :highLow ; cascade:referenceRangeText ">=115 mm[Hg]" .
+:highLow cascade:decimalValue "115"^^xsd:decimal ; cascade:writtenValue "115" ; cascade:ucumUnit "mm[Hg]" .

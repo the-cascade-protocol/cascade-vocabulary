@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "two-systolics-at-one-time-in-one-panel-are-each-alone" ;
+  rdfs:comment "One panel holding two systolics, 150 and 132, and one diastolic, 84, all three at 07:30." ;
+  mf:entries (
+    <#the-pairs>
+  ) .
+
+<#the-pairs> a mf:QueryEvaluationTest ;
+  mf:name "the-pairs" ;
+  rdfs:comment "No pair (rule C6d): the panel holds more than one systolic, and their time does not tell which goes with the diastolic, so each is shown alone; the answer is no row." ;
+  mf:action [ qt:query <the-pairs.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-pairs.tsv> .

@@ -475,6 +475,54 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             domains = set(vocabulary().objects(CASCADE_NS[term], RDFS.domain))
             assert domains == {CASCADE_NS.ReferenceRange}
 
+    class TestGivenATermAnObservationComponentReuses:
+        """given a term an observation's component reuses
+
+        FHIR R4's Observation.component is "separate code value pairs that share the same attributes": each has its own
+        code, value, data absent reason, interpretation and reference ranges, and nothing else.
+        """
+
+        @pytest.mark.parametrize("term", [
+            "testName", "testCode", "testCodeInOtherSystem", "resultValueKind", "resultValueText", "resultUnitText",
+            "resultQuantity", "resultRatioNumerator", "resultRatioDenominator", "resultValueRangeLow",
+            "resultValueRangeHigh", "resultValueCode", "resultInterpretationCode", "referenceRange",
+            "valueAbsentForReason"])
+        def test_is_declared_of_a_lab_result_an_observation_and_a_component(self, term):
+            """is declared of a lab result, an observation and a component
+
+            Its domain holds `cascade:LaboratoryTestResult`, `cascade:Observation` and `cascade:ObservationComponent`:
+            the value kinds, the interpretation and the ranges a lab result's alone once were are an observation's and a
+            component's too, so a vital sign's coded value or its range is a term's and not refused for its class.
+            """
+            graph = vocabulary()
+            domains = {c for domain in graph.objects(CASCADE_NS[term], RDFS.domain) for c in members(graph, domain)}
+            assert {CASCADE_NS.LaboratoryTestResult, CASCADE_NS.Observation, CASCADE_NS.ObservationComponent} <= domains
+
+        @pytest.mark.parametrize("term", ["resultClinicallyRelevantTime", "resultClinicallyRelevantEndTime"])
+        def test_is_never_a_time_of_a_component_of_its_own(self, term):
+            """is never a time of the component's own
+
+            The case is a time of an observation: a component shares its observation's (FHIR: "Component observations
+            share the same attributes in the Observation resource as the primary observation"), so the term's domain
+            does not hold `cascade:ObservationComponent`.
+            """
+            graph = vocabulary()
+            domains = {c for domain in graph.objects(CASCADE_NS[term], RDFS.domain) for c in members(graph, domain)}
+            assert CASCADE_NS.Observation in domains and CASCADE_NS.ObservationComponent not in domains
+
+        def test_links_its_component_node_class_named_by_the_nested_node_rule(self):
+            """is reached by `cascade:component`, whose range is a node class named by the nested node rule
+
+            `cascade:component` links a lab result's or an observation's version to a `cascade:ObservationComponent`,
+            and the class's comment names `cascade:NestedNodeNamingRule`, the word a runtime reads to tell a node class
+            a person states (cascade-vocabulary#846 will replace that).
+            """
+            graph = vocabulary()
+            domains = {c for domain in graph.objects(CASCADE_NS.component, RDFS.domain) for c in members(graph, domain)}
+            assert (set(graph.objects(CASCADE_NS.component, RDFS.range)), domains) == (
+                {CASCADE_NS.ObservationComponent}, {CASCADE_NS.LaboratoryTestResult, CASCADE_NS.Observation})
+            assert "NestedNodeNamingRule" in str(graph.value(CASCADE_NS.ObservationComponent, RDFS.comment))
+
     class TestGivenARemovedTerm:
         """given a term the vocabulary removed, with no alias"""
 

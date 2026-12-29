@@ -1,0 +1,17 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:7c2e9a44-1d3b-4f68-b0a5-9e8d6c1f2a37> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:7c2e9a44-1d3b-4f68-b0a5-9e8d6c1f2a37> ;
+    cascade:patient :patient ;
+    cascade:testName "Blood pressure" ;
+    cascade:component :component-systolic00000000 .
+:component-systolic00000000 cascade:testName "Systolic blood pressure" ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "120" ;
+    cascade:component :component-systolic00000000-component-inner0000000 .
+:component-systolic00000000-component-inner0000000 cascade:testName "Inner" ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "x" .

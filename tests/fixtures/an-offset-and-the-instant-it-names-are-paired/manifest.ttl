@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "an-offset-and-the-instant-it-names-are-paired" ;
+  rdfs:comment "One Vital Signs Organizer holding two blood pressures: 150 over 95 at 02:30:00-05:00 and 07:30:00Z (one instant, written with a non-zero offset), and 132 over 84 at 08:00:00 with no offset and 08:00:00Z (xsd:dateTime compares a time with no offset to one with an offset as unknown, so `=` errors and they are never the same time)." ;
+  mf:entries (
+    <#the-pairs>
+  ) .
+
+<#the-pairs> a mf:QueryEvaluationTest ;
+  mf:name "the-pairs" ;
+  rdfs:comment "A time with an offset pairs with the instant it names (02:30:00-05:00 is 07:30:00Z): 150 with 95. A time with no offset never pairs with one that has an offset (rule C6d), the same in every SPARQL engine: 132 and 84 are each alone." ;
+  mf:action [ qt:query <the-pairs.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-pairs.tsv> .

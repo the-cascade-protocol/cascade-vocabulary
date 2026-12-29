@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-panel-with-only-a-test-code-pairs-its-systolic-and-diastolic" ;
+  rdfs:comment "A blood pressure of 120 over 80 whose panel (SNOMED CT 46680005) has a code and no name, as a C-CDA Vital Signs Organizer sends it (R2.1 needs no displayName): a panel record naming by obo:RO_0002351 two records of their own, a systolic (LOINC 8480-6) of 120 and a diastolic (8462-4) of 80 mm[Hg], both at 07:30." ;
+  mf:entries (
+    <#the-pairs>
+  ) .
+
+<#the-pairs> a mf:QueryEvaluationTest ;
+  mf:name "the-pairs" ;
+  rdfs:comment "The panel's one systolic is paired with its one diastolic (rule C6d): one row, the two member records." ;
+  mf:action [ qt:query <the-pairs.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-pairs.tsv> .

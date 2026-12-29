@@ -1,0 +1,14 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:7ddc9b78-8da6-45a7-bf70-b2d3a4334297> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:7ddc9b78-8da6-45a7-bf70-b2d3a4334297> ;
+    cascade:patient :patient ;
+    cascade:testName "Vital signs" ;
+    cascade:testCode <http://snomed.info/id/46680005> ;
+    obo:RO_0002351 :version-member-systolic .
+:version-member-systolic cascade:testCode <http://loinc.org/rdf/8480-6> .

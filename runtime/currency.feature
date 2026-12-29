@@ -156,6 +156,38 @@ Feature: Currency
     a-lone-high-range-is-no-row-range, a-range-for-a-population-is-no-row-range and a-type-in-words-is-not-normal show
     it, and queries/derivations/row-ranges.rq reads it.
 
+  Rule: C6d. A systolic and a diastolic blood pressure are shown as one only inside one observation or one panel, and by their own times where a panel holds more than one of either
+    A screen shows a systolic blood pressure (LOINC 8480-6) beside a diastolic (8462-4) as one blood pressure only when one
+    observation or one panel holds them both; the pod stores no pairing, and cascade:pairedDiastolic, of the systolic, is
+    read. FHIR R4 sends a blood pressure as one Observation (85354-9) with the two as its cascade:component nodes, and its
+    current version's one systolic and one diastolic component pair; a component has no time of its own, so a version
+    holding two systolics or two diastolics pairs none of them. C-CDA sends them as two Vital Sign Observations in one
+    Vital Signs Organizer, a panel naming each as a record (obo:RO_0002351), as FHIR's hasMember does: the panel's current
+    version's one systolic and one diastolic pair, whatever their times. Where it names more than one of either, a
+    systolic and a diastolic pair only when they are the panel's only systolic and diastolic of one time: the two have
+    the same time (cascade:resultClinicallyRelevantTime, of each one's current version), written to the same precision:
+    two xsd:dateTime at one instant, whatever offset or form it was written in (07:30:00Z and
+    07:30:00+00:00 are one; a time with no offset never pairs with one that has an offset), or two equal xsd:date,
+    xsd:gYearMonth or xsd:gYear; a date never pairs with a dateTime. A panel is a record whose current
+    version holds any of cascade:testName, cascade:testCode or cascade:testCodeInOtherSystem (a panel's name is not
+    guaranteed: C-CDA R2.1 needs no displayName, and a FHIR code may have no display or text), never a report (which holds
+    cascade:reportName, cascade:reportCode or cascade:reportCodeInOtherSystem and none of those): a report
+    that names a systolic and a diastolic pairs nothing. Otherwise each is shown alone: a systolic and a diastolic in no
+    common panel or observation are never paired, at one time or not, two systolics at one time in one panel pair with
+    no diastolic of that time, and a member two panels name is paired in neither.
+
+    No example here shows this rule: it reads cascade:pairedDiastolic, which the vocabulary's derivations give and a kit's replay
+    does not derive (P14 shows the panel and its two observations, KHC-VS-0327, 148 over 92, not their pairing). The fixtures
+    tests/fixtures/a-blood-pressure-of-two-components-is-one-pair, a-systolic-and-a-diastolic-in-one-panel-are-one-pair,
+    two-blood-pressures-in-one-panel-pair-by-their-own-time, two-systolics-at-one-time-in-one-panel-are-each-alone,
+    a-systolic-and-a-diastolic-in-no-common-panel-are-each-alone and a-member-two-panels-name-is-paired-in-neither, two-offsets-of-one-instant-are-paired,
+    an-offset-and-the-instant-it-names-are-paired and
+    a-report-naming-a-systolic-and-a-diastolic-pairs-nothing, a-panel-with-only-a-test-code-pairs-its-systolic-and-diastolic,
+    a-panel-with-only-a-test-code-in-another-system-pairs-its-systolic-and-diastolic,
+    a-panel-of-readings-timed-by-one-date-is-one-pair, a-panel-of-a-date-and-a-date-time-pairs-nothing,
+    a-panel-of-readings-at-two-instants-is-one-pair and two-dates-in-two-offsets-are-not-paired show it, and queries/derivations/blood-pressure-pairs.rq
+    reads it.
+
   Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a
     person, whose one member is an act, says the times its writer's clock gave are known wrong, usually in answer to a
