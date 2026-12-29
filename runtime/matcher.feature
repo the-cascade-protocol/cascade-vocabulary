@@ -1521,6 +1521,13 @@ Feature: The matcher's procedure
       And the matcher runs on the records of that entry on 2026-04-02 at 09:05
 
     Example: an allergy its source refutes and an active one of one code are two entries, and two refuted are one
+      Given the export "negatives-export" is imported on 2026-04-03 at 09:00
+      And Dev files the judgment "about-the-hospital" on 2026-04-03 at 09:01
+      And the matcher runs on the records of that import on 2026-04-03 at 09:05 (match-active)
+      And the export "negatives-export-ruled-out" is imported on 2026-04-04 at 09:00
+      And the matcher runs on the records of that import on 2026-04-04 at 09:05 (match-ruled-out)
+      And the export "negatives-export-ruled-out-again" is imported on 2026-04-05 at 09:00
+      And the matcher runs on the records of that import on 2026-04-05 at 09:05 (match-ruled-out-again)
       Then the matcher's judgments holding allergy RxNorm 10180 "Sulfamethoxazole", allergy RxNorm 10180 "Sulfamethoxazole, ruled out" and allergy RxNorm 10180 "Sulfamethoxazole, ruled out again" are:
         | justification | members                                                                                                      |
         | same code     | allergy RxNorm 10180 "Sulfamethoxazole, ruled out", allergy RxNorm 10180 "Sulfamethoxazole, ruled out again" |
@@ -1539,3 +1546,10 @@ Feature: The matcher's procedure
         | record                                    | status    |
         | immunization CVX 150 "Fluzone"            | completed |
         | immunization CVX 150 "Fluzone, not given" | not-done  |
+
+    Example: a flu shot that is planned never joins one given that day of its code, and joins a negative one that day
+      Given Dev enters "negatives-planned" on 2026-04-03 at 09:00
+      And the matcher runs on the records of that entry on 2026-04-03 at 09:05 (match-planned)
+      Then the matcher's judgments holding immunization CVX 150 "Fluzone", immunization CVX 150 "Fluzone, not given" and immunization CVX 150 "Fluzone, planned" are:
+        | justification      | members                                                                            |
+        | same code and date | immunization CVX 150 "Fluzone, not given", immunization CVX 150 "Fluzone, planned" |
