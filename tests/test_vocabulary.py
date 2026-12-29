@@ -412,10 +412,12 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             The case is a kind's code property, which its shape holds to `cascade:CodeInAListedSystemShape`. The stems
             that shape's pattern allows are compared with the `void:uriSpace` of every `cascade:CodeSystem`; a system
             listed and not allowed, or allowed and not listed, fails, and the property must be declared with its kind
-            as its domain.
+            as its domain. A shape that forbids the property (`sh:maxCount 0`, as `cascade:NoneKnownShape` forbids a
+            condition code) holds it to nothing.
             """
             graph, shapes = vocabulary(), shape_graphs()
-            held_to = {shapes.value(shape, SH.node) for shape in shapes.subjects(SH.path, property)}
+            held_to = {shapes.value(shape, SH.node) for shape in shapes.subjects(SH.path, property)
+                       if shapes.value(shape, SH.maxCount) != Literal(0)}
             assert held_to == {CASCADE_NS.CodeInAListedSystemShape}
             pattern = str(shapes.value(CASCADE_NS.CodeInAListedSystemShape, SH.pattern))
             allowed = set(re.fullmatch(r"\^\((.*)\)\.\+\$", pattern).group(1).replace("\\.", ".").split("|"))

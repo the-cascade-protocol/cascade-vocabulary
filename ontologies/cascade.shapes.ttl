@@ -299,6 +299,37 @@ cascade:ProblemOrDiagnosisShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+cascade:NoneKnownShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:noneKnownCode ;
+
+    sh:property [
+        sh:path cascade:noneKnownCode ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A version says none known by a code IRI, one for each coding its source gave, as http://snomed.info/id/716186003 No known allergy"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:allergenCode ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no allergy is known names no allergen: it states a cascade:noneKnownCode or a cascade:allergenCode, never both"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:conditionCode ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no condition is known names no condition: it states a cascade:noneKnownCode or a condition code, never both"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:conditionCodeInOtherSystem ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no condition is known names no condition: it states a cascade:noneKnownCode or a condition code, never both"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:VaccinationShape a sh:NodeShape ;
     sh:targetClass cascade:Vaccination ;
     sh:targetSubjectsOf cascade:vaccineName , cascade:vaccineCode , cascade:vaccinationOccurrenceTime , cascade:vaccineLotNumber ,
@@ -549,13 +580,32 @@ cascade:MedicalProcedureShape a sh:NodeShape ;
         sh:maxCount 1
     ] .
 
+cascade:PlannedShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:planned ;
+
+    sh:property [
+        sh:path cascade:planned ;
+        sh:datatype xsd:boolean ;
+        sh:maxCount 1 ;
+        sh:message "A vaccination or a procedure states at most one planned, a boolean: true for a C-CDA act in INT mood"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     sh:targetClass cascade:PrescribedOrReportedMedication ;
     sh:targetSubjectsOf cascade:drugName , cascade:rxNormCode , cascade:ndcCode , cascade:medicationCodeInOtherSystem , cascade:userSelectedCode ,
         cascade:prescribedOrReported , cascade:supplement , cascade:dosageInstructionText , cascade:medicationUseStartDate , cascade:medicationUseEndDate ,
         cascade:prescriptionWrittenDate , cascade:medicationRequestIntent , cascade:courseOfTherapyType ,
         cascade:numberOfRepeatsAllowed , cascade:expectedSupplyDuration , cascade:dispenseRequestValidityPeriodStart ,
-        cascade:dispenseRequestValidityPeriodEnd , cascade:structuredDosage , cascade:priorPrescription ;
+        cascade:dispenseRequestValidityPeriodEnd , cascade:structuredDosage , cascade:priorPrescription , cascade:doNotPerform ;
+
+    sh:property [
+        sh:path cascade:doNotPerform ;
+        sh:datatype xsd:boolean ;
+        sh:maxCount 1 ;
+        sh:message "A medication states at most one doNotPerform, a boolean, as FHIR's MedicationRequest.doNotPerform"@en ;
+        sh:severity sh:Violation
+    ] ;
 
     sh:property [
         sh:path [ sh:inversePath prov:specializationOf ] ;

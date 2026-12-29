@@ -6,4 +6,4 @@
 
 :version prov:specializationOf <urn:uuid:2bf7c054-ad00-433b-ae27-b60bc18be718> ;
     cascade:patient :patient ;
-    cascade:noneKnownCode <http://snomed.info/id/91936005> .
+    cascade:noneKnownCode "716186003" .

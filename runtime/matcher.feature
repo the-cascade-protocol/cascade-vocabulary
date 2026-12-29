@@ -3,7 +3,8 @@ Feature: The matcher's procedure
 
   Each pod starts empty, at https://pod.example/, with one person as its subject (scripted-input/people.ttl). Cleo
   claims her hospital profile with an About, imports five allergies, enters ten more by hand, and judges some herself.
-  Dev enters pairs of allergies, procedures and flu shots for the matcher to compare, and later two more allergies.
+  Dev enters pairs of allergies, procedures and flu shots for the matcher to compare, and later two more allergies, and
+  in a pod of his own three allergies of one code, two of them refuted, and two flu shots of one day, one not given.
   Eve enters twelve allergies whose codes the product ingredients table gives one ingredient, and three shots of one
   day. Finn brings exports and entries a runtime must refuse, and two allergies of one code under a rule list of his
   own, and, with the rule list of an app, connects to a hospital's server at its address and again at a new path or a new host.
@@ -353,7 +354,8 @@ Feature: The matcher's procedure
     the run compares (M1), over the pod, its derived state under the everyday lens, and, for a row naming a table kind
     (cascade:tableKind), the rows of the current version of every series of that kind (M13). A row (record, other) of
     its answer, with the version whose rows joined it as ?origin when the rule reads a table, is a match when the
-    record's class is one the row applies to (cascade:appliesToClass). A recheck and an open run it with ?record unbound.
+    record's class is one the row applies to (cascade:appliesToClass), and both are negative or neither is (M26). A
+    recheck and an open run it with ?record unbound.
 
     Background:
       Given a new pod for Dev on 2026-04-01 at 09:00
@@ -1497,3 +1499,42 @@ Feature: The matcher's procedure
       Then the matcher's judgments holding medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025", medication RxNorm 197361 "amlodipine 5 MG, 2023" and medication RxNorm 308135 "amlodipine 10 MG, after the renewal" are:
         | justification                            | members                                                                                                                      | used                                                                                                                                                                                                 |
         | same product code and prior prescription | medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025" | Drug products table version 1, version 1 of medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", version 1 of medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025" |
+
+  Rule: M26. A negative record is never the same as one that is not
+    cascade-vocabulary#820, the ruling of 2026-12-28: a record that says no is kept with its status, never dropped, and
+    a negative never joins a positive. A version is negative when it states one of the statements
+    cascade:NegativeStatements lists: its cascade:negativeProperty with its cascade:negativeValue, or with any value where
+    the statement gives none. They are a verification status refuted or entered-in-error, a workflow status
+    entered-in-error, not-done or not-taken, cascade:doNotPerform true, and any cascade:noneKnownCode. A record is
+    negative when its current version is. A row (record, other) of a comparison (M4) is a match only when both are
+    negative or neither is, so the matcher writes no judgment that holds a negative and a record that is not, whatever
+    rule would join them, and two negatives a rule joins, as two allergies of one code that their sources each refute,
+    are the same. The comparisons are unchanged, so a rule list names the same queries by the same hashes (M11). The
+    rule is the matcher's alone: a person may judge a negative and a positive the same. Whether a matcher's Same filed
+    before a member's newer version made it negative still counts is currency's to say, and cascade-vocabulary#820 has
+    not said it.
+
+    Background:
+      Given a new pod for Dev on 2026-04-01 at 09:00
+      And Dev enters "negatives" on 2026-04-02 at 09:00
+      And the matcher runs on the records of that entry on 2026-04-02 at 09:05
+
+    Example: an allergy its source refutes and an active one of one code are two entries, and two refuted are one
+      Then the matcher's judgments holding allergy RxNorm 10180 "Sulfamethoxazole", allergy RxNorm 10180 "Sulfamethoxazole, ruled out" and allergy RxNorm 10180 "Sulfamethoxazole, ruled out again" are:
+        | justification | members                                                                                                      |
+        | same code     | allergy RxNorm 10180 "Sulfamethoxazole, ruled out", allergy RxNorm 10180 "Sulfamethoxazole, ruled out again" |
+      And the allergy entries include these:
+        | members                                                                                                      |
+        | allergy RxNorm 10180 "Sulfamethoxazole"                                                                      |
+        | allergy RxNorm 10180 "Sulfamethoxazole, ruled out", allergy RxNorm 10180 "Sulfamethoxazole, ruled out again" |
+      And these entries have these statuses:
+        | record                                             | status  |
+        | allergy RxNorm 10180 "Sulfamethoxazole"            | active  |
+        | allergy RxNorm 10180 "Sulfamethoxazole, ruled out" | refuted |
+
+    Example: a flu shot its source says was not given and one given that day, of one code, are two entries
+      Then the matcher has no judgment holding immunization CVX 150 "Fluzone" and immunization CVX 150 "Fluzone, not given"
+      And these entries have these statuses:
+        | record                                    | status    |
+        | immunization CVX 150 "Fluzone"            | completed |
+        | immunization CVX 150 "Fluzone, not given" | not-done  |

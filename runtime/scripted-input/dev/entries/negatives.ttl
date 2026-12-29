@@ -1,0 +1,46 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+
+<urn:uuid:b4c52697-cfef-4177-8878-2b896357439e> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:91c4e7b2-6d38-4a5f-b1e9-8d2a6c4f7e13> ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+
+<urn:cascade:output-0> a <https://ns.cascadeprotocol.org/cascade#AllergyOrIntolerance> .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  <https://ns.cascadeprotocol.org/cascade#allergenName> "Sulfamethoxazole" ;
+  <https://ns.cascadeprotocol.org/cascade#allergenCode> <https://ns.cascadeprotocol.org/codes/rxnorm/10180> ;
+  <https://ns.cascadeprotocol.org/cascade#clinicalStatus> "active" ;
+  <https://ns.cascadeprotocol.org/cascade#verificationStatus> "confirmed" ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:91c4e7b2-6d38-4a5f-b1e9-8d2a6c4f7e13> .
+<urn:cascade:output-1> a <https://ns.cascadeprotocol.org/cascade#AllergyOrIntolerance> .
+<urn:cascade:output-1-version> prov:specializationOf <urn:cascade:output-1> ;
+  <https://ns.cascadeprotocol.org/cascade#allergenName> "Sulfamethoxazole, ruled out" ;
+  <https://ns.cascadeprotocol.org/cascade#allergenCode> <https://ns.cascadeprotocol.org/codes/rxnorm/10180> ;
+  <https://ns.cascadeprotocol.org/cascade#clinicalStatus> "inactive" ;
+  <https://ns.cascadeprotocol.org/cascade#verificationStatus> "refuted" ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:91c4e7b2-6d38-4a5f-b1e9-8d2a6c4f7e13> .
+<urn:cascade:output-2> a <https://ns.cascadeprotocol.org/cascade#AllergyOrIntolerance> .
+<urn:cascade:output-2-version> prov:specializationOf <urn:cascade:output-2> ;
+  <https://ns.cascadeprotocol.org/cascade#allergenName> "Sulfamethoxazole, ruled out again" ;
+  <https://ns.cascadeprotocol.org/cascade#allergenCode> <https://ns.cascadeprotocol.org/codes/rxnorm/10180> ;
+  <https://ns.cascadeprotocol.org/cascade#clinicalStatus> "inactive" ;
+  <https://ns.cascadeprotocol.org/cascade#verificationStatus> "refuted" ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:91c4e7b2-6d38-4a5f-b1e9-8d2a6c4f7e13> .
+<urn:cascade:output-3> a <https://ns.cascadeprotocol.org/cascade#Vaccination> .
+<urn:cascade:output-3-version> prov:specializationOf <urn:cascade:output-3> ;
+  <https://ns.cascadeprotocol.org/cascade#vaccineName> "Fluzone" ;
+  <https://ns.cascadeprotocol.org/cascade#vaccineCode> <https://ns.cascadeprotocol.org/codes/cvx/150> ;
+  <https://ns.cascadeprotocol.org/cascade#vaccinationOccurrenceTime> "2025-10-01"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#workflowStatus> "completed" ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:91c4e7b2-6d38-4a5f-b1e9-8d2a6c4f7e13> .
+<urn:cascade:output-4> a <https://ns.cascadeprotocol.org/cascade#Vaccination> .
+<urn:cascade:output-4-version> prov:specializationOf <urn:cascade:output-4> ;
+  <https://ns.cascadeprotocol.org/cascade#vaccineName> "Fluzone, not given" ;
+  <https://ns.cascadeprotocol.org/cascade#vaccineCode> <https://ns.cascadeprotocol.org/codes/cvx/150> ;
+  <https://ns.cascadeprotocol.org/cascade#vaccinationOccurrenceTime> "2025-10-01"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#workflowStatus> "not-done" ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:91c4e7b2-6d38-4a5f-b1e9-8d2a6c4f7e13> .
