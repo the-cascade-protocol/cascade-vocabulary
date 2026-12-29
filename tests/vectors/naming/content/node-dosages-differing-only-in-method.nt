@@ -1,0 +1,11 @@
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:7d3b2c1a-5e4f-8a60-9b7c-2f1e0d9c8b42> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#structuredDosage> _:first .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#structuredDosage> _:second .
+_:first <https://ns.cascadeprotocol.org/cascade#dosageRepeatFrequency> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+_:first <https://ns.cascadeprotocol.org/cascade#dosageRepeatPeriod> "1"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+_:first <https://ns.cascadeprotocol.org/cascade#dosageRepeatPeriodUnit> "d" .
+_:second <https://ns.cascadeprotocol.org/cascade#dosageRepeatFrequency> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+_:second <https://ns.cascadeprotocol.org/cascade#dosageRepeatPeriod> "1"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+_:second <https://ns.cascadeprotocol.org/cascade#dosageRepeatPeriodUnit> "d" .
+_:first <https://ns.cascadeprotocol.org/cascade#dosageMethodText> "Slow Push" .
+_:second <https://ns.cascadeprotocol.org/cascade#dosageMethodText> "Deep IV" .

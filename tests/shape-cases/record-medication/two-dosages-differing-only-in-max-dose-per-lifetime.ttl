@@ -1,0 +1,16 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a0000037> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:5b1f0c2e-7a64-4d19-8e3a-7a07a0000037> ;
+    cascade:patient :patient ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:structuredDosage :first , :second .
+
+:first cascade:dosageMaxDosePerLifetime :firstMax .
+:firstMax cascade:decimalValue "1000"^^xsd:decimal ; cascade:writtenValue "1000" ; cascade:ucumUnit "mg" .
+:second cascade:dosageMaxDosePerLifetime :secondMax .
+:secondMax cascade:decimalValue "2000"^^xsd:decimal ; cascade:writtenValue "2000" ; cascade:ucumUnit "mg" .

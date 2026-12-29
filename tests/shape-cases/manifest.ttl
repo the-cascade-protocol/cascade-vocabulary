@@ -2082,3 +2082,289 @@
   mf:action [ sht:dataGraph <record-immunization/two-dose-quantities.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:VaccinationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-medication/dosage-count-max-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-count-max-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageCountMax ] ] .
+
+<#record-medication/dosage-count-max-zero> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-count-max-zero.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageCountMax ] ] .
+
+<#record-medication/dosage-count-max-without-a-count> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-count-max-without-a-count.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-duration-max-negative> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-duration-max-negative.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageDurationMax ] ] .
+
+<#record-medication/dosage-duration-max-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-duration-max-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageDurationMax ] ] .
+
+<#record-medication/dosage-duration-max-without-a-duration> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-duration-max-without-a-duration.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-offset-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-offset-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageOffset ] ] .
+
+<#record-medication/dosage-offset-negative> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-offset-negative.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageOffset ] ] .
+
+<#record-medication/dosage-offset-without-a-when> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-offset-without-a-when.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-offset-with-a-when-of-no-offset> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-offset-with-a-when-of-no-offset.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-period-negative> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-period-negative.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageRepeatPeriod ] ] .
+
+<#record-medication/dosage-period-max-negative> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-period-max-negative.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageRepeatPeriodMax ] ] .
+
+<#record-medication/dosage-period-zero> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-period-zero.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/dosage-bounds-duration-in-tablets> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-bounds-duration-in-tablets.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageBoundsDuration ] ] .
+
+<#record-medication/dosage-bounds-duration-without-a-unit> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-bounds-duration-without-a-unit.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageBoundsDuration ] ] .
+
+<#record-medication/dosage-bounds-range-low-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-bounds-range-low-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageBoundsRangeLow ] ] .
+
+<#record-medication/dosage-bounds-range-high-in-tablets> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-bounds-range-high-in-tablets.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageBoundsRangeHigh ] ] .
+
+<#record-medication/dosage-bounds-period-and-duration> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-bounds-period-and-duration.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-bounds-duration-and-range> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-bounds-duration-and-range.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-bounds-range> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-bounds-range.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/dosage-event-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-event-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageEvent ] ] .
+
+<#record-medication/dosage-two-events-with-a-padded-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-two-events-with-a-padded-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-one-event-with-a-padded-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-one-event-with-a-padded-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/dosage-timing-code-text-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-timing-code-text-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageTimingCodeText ] ] .
+
+<#record-medication/dosage-timing-code-text-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-timing-code-text-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageTimingCodeText ] ] .
+
+<#record-medication/dosage-rate-range-low-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-rate-range-low-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageRateRangeLow ] ] .
+
+<#record-medication/dosage-rate-range-high-a-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-rate-range-high-a-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageRateRangeHigh ] ] .
+
+<#record-medication/dosage-rate-quantity-and-rate-range> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-rate-quantity-and-rate-range.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-rate-ratio-and-rate-range> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-rate-ratio-and-rate-range.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-rate-range> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-rate-range.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/dosage-max-dose-per-lifetime-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-max-dose-per-lifetime-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageMaxDosePerLifetime ] ] .
+
+<#record-medication/dosage-max-dose-per-lifetime-a-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-max-dose-per-lifetime-a-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageMaxDosePerLifetime ] ] .
+
+<#record-medication/dosage-site-text-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-site-text-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageSiteText ] ] .
+
+<#record-medication/dosage-site-text-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-site-text-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageSiteText ] ] .
+
+<#record-medication/dosage-method-text-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-method-text-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageMethodText ] ] .
+
+<#record-medication/dosage-method-text-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-method-text-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageMethodText ] ] .
+
+<#record-medication/dosage-additional-instruction-text-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-additional-instruction-text-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageAdditionalInstructionText ] ] .
+
+<#record-medication/dosage-additional-instruction-text-an-integer> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-additional-instruction-text-an-integer.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageAdditionalInstructionText ] ] .
+
+<#record-medication/dosage-patient-instruction-text-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-patient-instruction-text-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosagePatientInstructionText ] ] .
+
+<#record-medication/dosage-patient-instruction-text-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-patient-instruction-text-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosagePatientInstructionText ] ] .
+
+<#record-medication/dosage-dose-rate-type-code-not-snomed-ct> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-dose-rate-type-code-not-snomed-ct.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageDoseRateTypeCode ] ] .
+
+<#record-medication/dosage-dose-rate-type-code-snomed-ct-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-dose-rate-type-code-snomed-ct-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageDoseRateTypeCodeInOtherSystem ] ] .
+
+<#record-medication/dosage-dose-rate-type-code-other-system-a-plain-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-dose-rate-type-code-other-system-a-plain-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageDoseRateTypeCodeInOtherSystem ] ] .
+
+<#record-medication/dosage-site-code-not-snomed-ct> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-site-code-not-snomed-ct.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageSiteCode ] ] .
+
+<#record-medication/dosage-site-code-snomed-ct-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-site-code-snomed-ct-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageSiteCodeInOtherSystem ] ] .
+
+<#record-medication/dosage-site-code-other-system-a-plain-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-site-code-other-system-a-plain-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageSiteCodeInOtherSystem ] ] .
+
+<#record-medication/dosage-method-code-not-snomed-ct> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-method-code-not-snomed-ct.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageMethodCode ] ] .
+
+<#record-medication/dosage-method-code-snomed-ct-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-method-code-snomed-ct-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageMethodCodeInOtherSystem ] ] .
+
+<#record-medication/dosage-method-code-other-system-a-plain-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-method-code-other-system-a-plain-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageMethodCodeInOtherSystem ] ] .
+
+<#record-medication/dosage-additional-instruction-code-not-snomed-ct> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-additional-instruction-code-not-snomed-ct.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageAdditionalInstructionCode ] ] .
+
+<#record-medication/dosage-additional-instruction-code-snomed-ct-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-additional-instruction-code-snomed-ct-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageAdditionalInstructionCodeInOtherSystem ] ] .
+
+<#record-medication/dosage-additional-instruction-code-other-system-a-plain-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-additional-instruction-code-other-system-a-plain-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageAdditionalInstructionCodeInOtherSystem ] ] .
+
+<#record-medication/two-dosages-differing-only-in-site> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/two-dosages-differing-only-in-site.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/two-dosages-differing-only-in-method> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/two-dosages-differing-only-in-method.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/two-dosages-differing-only-in-max-dose-per-lifetime> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/two-dosages-differing-only-in-max-dose-per-lifetime.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/dosage-instructions-and-dose-type> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-instructions-and-dose-type.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication-dispense/dosage> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/dosage.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication-dispense/dosage-count-zero> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/dosage-count-zero.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageCount ] ] .
+
+<#record-medication-dispense/dosage-a-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/dosage-a-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageSequence ] ] .

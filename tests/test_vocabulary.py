@@ -29,7 +29,7 @@ BOUND_IN_CASCADE = dict(
 PARTIAL_DATE = {XSD.gYear, XSD.gYearMonth, XSD.date, XSD.dateTime}
 EVERY_LISTED_SYSTEM = object()
 RE_MINTED = {
-    "notes": "addedNoteText", "dosage": "dosageInstructionText", "resultValue": "resultValueText",
+    "notes": "addedNoteText", "resultValue": "resultValueText",
     "resultUnit": "resultUnitText", "doseQuantity": "vaccineDoseQuantity",
     "interpretedDate": "variantInterpretationDate", "snomedCode": "conditionCode", "icd10Code": "conditionCode",
     "cptCode": "procedureCode", "allergen": "allergenName", "writtenDate": "timeAsWritten",
@@ -54,6 +54,10 @@ HELD_AS_CODE_IRIS = {
     CASCADE_NS.dosageRouteCodeInOtherSystem: {CASCADE_NS.dosageRouteCode: (CASCADE_NS.SNOMEDCT,)},
     CASCADE_NS.dosageAsNeededReasonCodeInOtherSystem: {CASCADE_NS.dosageAsNeededReasonCode: (CASCADE_NS.SNOMEDCT,)},
     CASCADE_NS.dosageTimingCodeInOtherSystem: {CASCADE_NS.dosageTimingCode: (CASCADE_NS.SNOMEDCT,)},
+    CASCADE_NS.dosageDoseRateTypeCodeInOtherSystem: {CASCADE_NS.dosageDoseRateTypeCode: (CASCADE_NS.SNOMEDCT,)},
+    CASCADE_NS.dosageSiteCodeInOtherSystem: {CASCADE_NS.dosageSiteCode: (CASCADE_NS.SNOMEDCT,)},
+    CASCADE_NS.dosageMethodCodeInOtherSystem: {CASCADE_NS.dosageMethodCode: (CASCADE_NS.SNOMEDCT,)},
+    CASCADE_NS.dosageAdditionalInstructionCodeInOtherSystem: {CASCADE_NS.dosageAdditionalInstructionCode: (CASCADE_NS.SNOMEDCT,)},
     CASCADE_NS.reportCodeInOtherSystem: {CASCADE_NS.reportCode: (CASCADE_NS.LOINC, CASCADE_NS.SNOMEDCT)},
     CASCADE_NS.noteOrDocumentTypeCodeInOtherSystem: {CASCADE_NS.noteOrDocumentTypeCode: (CASCADE_NS.LOINC,)},
     CASCADE_NS.reasonCodeInOtherSystem: {CASCADE_NS.reasonCode: EVERY_LISTED_SYSTEM},
@@ -339,10 +343,11 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             """is in the list of properties a value can be absent for
 
             Each property whose range is the union of the four date types is compared with the `sh:in` list of
-            `cascade:absentValueProperty`; one that the list leaves out fails, but the two bounds of a structured dosage
-            and the two of a document's service period, which no adapter writes an absent reason for and nothing reads.
+            `cascade:absentValueProperty`; one that the list leaves out fails, but the two bounds and the events of a structured
+            dosage and the two of a document's service period, which no adapter writes an absent reason for and nothing reads.
             """
             dated = partial_date_properties() - {CASCADE_NS.dosageBoundsPeriodStart, CASCADE_NS.dosageBoundsPeriodEnd,
+                                                 CASCADE_NS.dosageEvent,
                                                  CASCADE_NS.documentServicePeriodStart, CASCADE_NS.documentServicePeriodEnd}
             assert dated and sorted(dated - listed_by_a_shape(CASCADE_NS.absentValueProperty)) == []
 
@@ -380,6 +385,10 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.dosageRouteCodeInOtherSystem, id="dosage route"),
             pytest.param(CASCADE_NS.dosageAsNeededReasonCodeInOtherSystem, id="dosage as needed reason"),
             pytest.param(CASCADE_NS.dosageTimingCodeInOtherSystem, id="dosage timing"),
+            pytest.param(CASCADE_NS.dosageDoseRateTypeCodeInOtherSystem, id="dosage dose and rate type"),
+            pytest.param(CASCADE_NS.dosageSiteCodeInOtherSystem, id="dosage site"),
+            pytest.param(CASCADE_NS.dosageMethodCodeInOtherSystem, id="dosage method"),
+            pytest.param(CASCADE_NS.dosageAdditionalInstructionCodeInOtherSystem, id="dosage additional instruction"),
             pytest.param(CASCADE_NS.reportCodeInOtherSystem, id="report"),
             pytest.param(CASCADE_NS.noteOrDocumentTypeCodeInOtherSystem, id="note or document type"),
             pytest.param(CASCADE_NS.reasonCodeInOtherSystem, id="reason"),
@@ -469,14 +478,15 @@ class TestTermsTheShapesAndOntologyAgreeOn:
     class TestGivenARemovedTerm:
         """given a term the vocabulary removed, with no alias"""
 
-        @pytest.mark.parametrize("old", ["allergySeverity", "vaccineDoseQuantityText"])
+        @pytest.mark.parametrize("old", ["allergySeverity", "vaccineDoseQuantityText", "dosageInstructionText"])
         def test_is_declared_no_more(self, old):
             """is declared no more
 
             The case is a term removed for good: `cascade:allergySeverity`, which held one severity for a whole allergy,
             is two terms now, a reaction's own (`cascade:reactionSeverity`) and the one stated of the allergy
             (`cascade:severityStatedForAllergy`); `cascade:vaccineDoseQuantityText`, a dose as one string, is the quantity
-            node `cascade:vaccineDoseQuantity`. No statement of the ontology says anything of the old name, as an
+            node `cascade:vaccineDoseQuantity`; `cascade:dosageInstructionText`, the text of a medication's first
+            dosage, is the `cascade:dosageText` of each dosage, which the adapter used to summarise at import. No statement of the ontology says anything of the old name, as an
             alias or otherwise. A record kind's shape is not closed, so a shape case cannot show its absence.
             """
             assert (CASCADE_NS[old], None, None) not in vocabulary()
