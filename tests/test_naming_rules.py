@@ -9,12 +9,14 @@ from pyoxigraph import parse, serialize
 
 import naming
 from contract import ROOT
-from naming_vectors import VECTORS, base_urls, flattened, refused_base_urls, v8_query, vectors
+from naming_vectors import VECTORS, base_urls, flattened, named_node_problems, refused_base_urls, v8_query, vectors
 
 NO_QUERY = {"VersionNamingRule", "RevisionNamingRule", "FindingNamingRule", "TableVersionNamingRule",
-            "DocumentNamingRule", "MatcherJudgmentNamingRule", "SnapshotNamingRule"}
+            "DocumentNamingRule", "MatcherJudgmentNamingRule", "SnapshotNamingRule", "NestedNodeNamingRule"}
 REFUSED = dict(refused_base_urls())
-CONTENT_VECTORS = [v for v in vectors() if v.input is not None]
+PADDED = "https://ns.cascadeprotocol.org/cascade#paddedDateTime"
+NODE_VECTORS = [v for v in vectors() if v.rule == "NestedNodeNamingRule"]
+CONTENT_VECTORS = [v for v in vectors() if v.input is not None and v.rule != "NestedNodeNamingRule"]
 NAME_SHAPES = [r"urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}",
                r"ni:///sha-256;[A-Za-z0-9_-]{43}", r"[a-z/-]+\.ttl#[0-9a-f]{64}"]
 
@@ -22,6 +24,8 @@ NAME_SHAPES = [r"urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}
 def reference_name(vector):
     if vector.rule == "DocumentNamingRule":
         return naming.document_name(vector.input.read_bytes())
+    if vector.rule == "NestedNodeNamingRule":
+        return naming.version_name(naming.named_nodes(naming.content(vector.input.read_text(encoding="utf-8"))))
     if vector.input is not None:
         return naming.content_name(naming.content(vector.input.read_text(encoding="utf-8")))
     return naming.named(vector.rule, list(vector.inputs))
@@ -59,11 +63,11 @@ class TestNamingVectors:
             """
             assert {vector.rule for vector in vectors()} == set(naming.RULES)
 
-        def test_holds_a_query_for_every_rule_but_the_seven_that_sparql_cannot_compute(self):
-            """holds a query for every rule but the seven that SPARQL cannot compute
+        def test_holds_a_query_for_every_rule_but_the_eight_that_sparql_cannot_compute(self):
+            """holds a query for every rule but the eight that SPARQL cannot compute
 
             The rules that have a vector with a query are compared with the rules the reference implementation names
-            less the seven that SPARQL cannot compute, and the `.rq` files in the folder are compared with those rules,
+            less the eight that SPARQL cannot compute, and the `.rq` files in the folder are compared with those rules,
             so a query that no vector uses fails too.
             """
             with_query = {vector.rule for vector in vectors() if vector.query is not None}
@@ -144,6 +148,84 @@ class TestNamingVectors:
                     serialize(dataset, format=RdfFormat.N_QUADS).decode("utf-8").splitlines(keepends=True)))
                 assert text == vector.canonical.read_text(encoding="utf-8")
             assert ni_from_hex(sparql_sha256(text)) == vector.expected
+
+    class TestGivenANestedNodeVector:
+        """given a vector of `cascade:NestedNodeNamingRule`
+
+        Its input is a version whose nodes are blank nodes, as an adapter gives them to the converter; its canonical
+        content is the same version with each node named, and its name is the version's, as `VersionNamingRule` makes it.
+        """
+
+        @pytest.mark.parametrize("vector", NODE_VECTORS, ids=str)
+        def test_is_the_version_the_reference_implementation_names_and_whose_every_node_is_named_as_the_rule_says(
+                self, vector):
+            """is the version the reference implementation names, and every node of it is named as the rule says
+
+            The reference implementation names the nodes of the input, and the canonical N-Quads it writes are compared
+            with the canonical file the vector holds. Apart from it, Oxigraph's SHA-256 of that file is compared with the
+            vector's name, and each node's name in the file is worked out again from the file's own lines: its link, its
+            parent's name, and the SHA-256 of the lines at and below it, the node written `urn:cascade:this-node`.
+            """
+            named = vector.canonical.read_text(encoding="utf-8")
+            assert naming.canonical_nquads(
+                naming.named_nodes(naming.content(vector.input.read_text(encoding="utf-8")))) == named
+            assert ni_from_hex(sparql_sha256(named)) == vector.expected
+            assert named_node_problems(named, sparql_sha256) == []
+
+        def test_names_a_reordered_pair_of_dosages_as_one_version(self):
+            """names a reordered pair of dosages as one version
+
+            Two vectors list the same two different dosages in the other order, under other keys and in other lines. They
+            hold one name and one canonical file, and each dosage keeps the name it has in the other.
+            """
+            by_name = {vector.name: vector for vector in NODE_VECTORS}
+            one, other = by_name["node-reordered-pair-in-order"], by_name["node-reordered-pair-reversed"]
+            assert one.input.read_text(encoding="utf-8") != other.input.read_text(encoding="utf-8")
+            assert one.expected == other.expected and one.canonical == other.canonical
+            assert len(re.findall(r"#structuredDosage> <", one.canonical.read_text(encoding="utf-8"))) == 2
+
+        def test_names_two_identical_siblings_as_one_node(self):
+            """names two identical siblings as one node
+
+            A vector lists one dosage twice, each with its own key. Its input holds two dosage nodes, and its name, its
+            canonical file and its one `cascade:structuredDosage` line are those of the vector with the dosage once.
+            """
+            by_name = {vector.name: vector for vector in NODE_VECTORS}
+            twice, once = by_name["node-identical-siblings"], by_name["node-one-dosage"]
+            assert twice.input.read_text(encoding="utf-8").count("#StructuredDosage>") == 2
+            assert twice.expected == once.expected and twice.canonical == once.canonical
+            assert once.canonical.read_text(encoding="utf-8").count("#structuredDosage> <") == 1
+
+        def test_names_equal_children_of_two_parents_apart(self):
+            """names equal children of two parents apart
+
+            Two dosages that differ each hold a dose quantity of 1 tablet. The two quantities end in one hash, and their
+            names differ, as each holds its parent's.
+            """
+            by_name = {vector.name: vector for vector in NODE_VECTORS}
+            text = by_name["node-equal-children-under-two-parents"].canonical.read_text(encoding="utf-8")
+            quantities = set(re.findall(r"<(urn:cascade:this-version#structured-dosage-[A-Za-z0-9_-]{16}"
+                                        r"-dosage-dose-quantity-[A-Za-z0-9_-]{16})>", text))
+            assert len(quantities) == 2 and len({name[-16:] for name in quantities}) == 1
+
+        def test_names_a_padded_time_under_a_dosage_by_its_parent_and_its_property(self):
+            """names a padded time under a dosage by its parent's name, `-padded-` and its property, with no hash"""
+            by_name = {vector.name: vector for vector in NODE_VECTORS}
+            text = by_name["node-padded-time-under-a-dosage"].canonical.read_text(encoding="utf-8")
+            [dosage] = set(re.findall(r"<(urn:cascade:this-version#structured-dosage-[A-Za-z0-9_-]{16})> <[^>]*#paddedDateTime>",
+                                      text))
+            assert f"<{dosage}> <https://ns.cascadeprotocol.org/cascade#paddedDateTime> <{dosage}-padded-dosageBoundsPeriodStart> ." in text
+
+        def test_names_a_node_three_levels_down_by_every_step_above_it(self):
+            """names a node three levels down by every step above it
+
+            A dosage, a range under it and a bound under the range are named dosage, dosage and range, dosage, range and
+            bound, each with its own hash.
+            """
+            by_name = {vector.name: vector for vector in NODE_VECTORS}
+            text = by_name["node-three-levels-down"].canonical.read_text(encoding="utf-8")
+            assert re.search(r"<urn:cascade:this-version#structured-dosage-[A-Za-z0-9_-]{16}-dose-range-[A-Za-z0-9_-]{16}"
+                             r"-range-low-bound-[A-Za-z0-9_-]{16}> ", text)
 
     class TestGivenAnyContentVectorThatIsNotADocument:
         def test_has_the_canonical_n_quads_the_reference_implementation_gives_its_input(self):
@@ -321,6 +403,62 @@ class TestReferenceImplementation:
             """
             with pytest.raises(ValueError, match="blank node"):
                 naming.version_name({Triple(BlankNode(), NamedNode("urn:x:p"), NamedNode("urn:x:o"))})
+
+    class TestNamedNodes:
+        """`named_nodes()`"""
+
+        def test_names_a_padded_time_and_an_absent_value_of_a_version_as_the_vector_of_both_does(self):
+            """names a padded time and an absent value of a version as the vector of both does
+
+            The vector `version-padded-and-absent` has its two nodes named `#padded-` and `#absent-`. The same input with
+            both written as blank nodes is given to the function, and the canonical N-Quads it gives are those of the
+            vector.
+            """
+            text = (VECTORS / "content" / "version-padded-and-absent.nt").read_text(encoding="utf-8")
+            blank = text.replace("<urn:cascade:this-version#padded-abatementDate>", "_:padded").replace(
+                "<urn:cascade:this-version#absent-onsetDate>", "_:absent")
+            assert "_:padded" in blank and "_:absent" in blank
+            assert naming.canonical_nquads(naming.named_nodes(naming.content(blank))) == (
+                VECTORS / "content" / "version-padded-and-absent.nq").read_text(encoding="utf-8")
+
+        def test_names_an_absent_value_under_a_node_by_its_parent_and_its_property(self):
+            """names an absent value under a node by its parent's name, `-absent-` and its property"""
+            cascade = "https://ns.cascadeprotocol.org/cascade#"
+            text = (f"<urn:cascade:this-version> <{cascade}structuredDosage> _:d .\n"
+                    f"_:d <{cascade}valueAbsentForReason> _:a .\n_:a <{cascade}absentValueProperty> <{cascade}dosageBoundsPeriodEnd> .\n")
+            named = {t.object.value for t in naming.named_nodes(naming.content(text))
+                     if t.predicate.value == cascade + "valueAbsentForReason"}
+            [absent] = named
+            assert re.fullmatch(r"urn:cascade:this-version#structured-dosage-[A-Za-z0-9_-]{16}-absent-dosageBoundsPeriodEnd", absent)
+
+        @pytest.mark.parametrize("text", [
+            "<urn:cascade:this-version> <urn:x:p> _:a .\n<urn:cascade:this-version> <urn:x:q> _:a .\n",
+            "<urn:cascade:this-version> <urn:x:p> _:a .\n_:orphan <urn:x:q> \"1\" .\n",
+            "<urn:cascade:this-version> <urn:x:p> \"1\" .\n_:a <urn:x:p> _:b .\n_:b <urn:x:p> _:a .\n",
+            "<urn:x:other> <urn:x:p> _:a .\n",
+            f"<urn:cascade:this-version> <{PADDED}> _:a .\n",
+            f"<urn:cascade:this-version> <{PADDED}> _:a .\n<urn:cascade:this-version> <{PADDED}> _:b .\n"
+            f"_:a <{PADDED}Property> <urn:x:t> .\n_:a <urn:x:w> \"1\" .\n"
+            f"_:b <{PADDED}Property> <urn:x:t> .\n_:b <urn:x:w> \"2\" .\n",
+        ], ids=["two parents", "a node no version links", "a ring of nodes", "a node linked from another named thing",
+                "a padded time of no property", "two padded times of one property that differ"])
+        def test_refuses(self, text):
+            """refuses a version whose nodes cannot be named
+
+            A node with two parents, one no version links, a ring of nodes, one linked from a named thing other than the
+            version, a padded time that names no property, and two padded times of one property that differ, each raise
+            a `ValueError`: naming any of them would give two things one name or one thing two.
+            """
+            with pytest.raises(ValueError):
+                naming.named_nodes(naming.content(text))
+
+        def test_writes_the_link_of_a_node_in_kebab_case(self):
+            """writes the link of a node in kebab case
+
+            A hyphen goes before each upper-case letter but a first one, and every letter is lower case.
+            """
+            assert [naming.kebab(local) for local in ("attachment", "structuredDosage", "dosageDoseQuantity", "Quantity")] == [
+                "attachment", "structured-dosage", "dosage-dose-quantity", "quantity"]
 
     class TestContent:
         """`content()`"""
