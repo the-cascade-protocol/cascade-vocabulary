@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:1a377257-ffd1-422b-8573-b05facaf464d> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:1a377257-ffd1-422b-8573-b05facaf464d> ;
+    cascade:patient :patient ;
+    cascade:drugName "aspirin 81 MG Oral Tablet" ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:workflowStatus "stopped" ;
+    cascade:statusChangedTime "2025-09"^^xsd:gYearMonth .

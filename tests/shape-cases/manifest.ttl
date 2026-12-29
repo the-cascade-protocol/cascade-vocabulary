@@ -618,6 +618,15 @@
   mf:action [ sht:dataGraph <record-medication/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#record-medication/status-changed-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/status-changed-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/status-changed-time-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/status-changed-time-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatusChangedTimeShape ; sh:resultPath cascade:statusChangedTime ] ] .
+
 <#record-medication/do-not-perform> a sht:Validate ;
   mf:action [ sht:dataGraph <record-medication/do-not-perform.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
@@ -638,6 +647,7 @@
               sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestQuantity ] ,
                           [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:numberOfRepeatsAllowed ] ,
                           [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:expectedSupplyDuration ] ,
+                          [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:initialFillDuration ] ,
                           [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestValidityPeriodStart ] ,
                           [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:dispenseRequestValidityPeriodEnd ] ] .
 
@@ -657,6 +667,7 @@
               sh:result [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestQuantity ] ,
                           [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:numberOfRepeatsAllowed ] ,
                           [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:expectedSupplyDuration ] ,
+                          [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:initialFillDuration ] ,
                           [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestValidityPeriodStart ] ,
                           [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:dispenseRequestValidityPeriodEnd ] ] .
 

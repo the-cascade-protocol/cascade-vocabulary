@@ -1156,6 +1156,13 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     ] ;
 
     sh:property [
+        sh:path cascade:initialFillDuration ;
+        sh:maxCount 0 ;
+        sh:message "A medication's version states no initialFillDuration of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
         sh:path cascade:dispenseRequestValidityPeriodStart ;
         sh:maxCount 0 ;
         sh:message "A medication's version states no dispenseRequestValidityPeriodStart of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
@@ -1193,16 +1200,17 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
 cascade:DispenseRequestShape a sh:NodeShape ;
     sh:targetObjectsOf cascade:dispenseRequest ;
     sh:targetSubjectsOf cascade:dispenseRequestQuantity , cascade:numberOfRepeatsAllowed , cascade:expectedSupplyDuration ,
-        cascade:dispenseRequestValidityPeriodStart , cascade:dispenseRequestValidityPeriodEnd ;
+        cascade:initialFillDuration , cascade:dispenseRequestValidityPeriodStart , cascade:dispenseRequestValidityPeriodEnd ;
     sh:or (
         [ sh:property [ sh:path cascade:dispenseRequestQuantity ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:numberOfRepeatsAllowed ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:expectedSupplyDuration ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:initialFillDuration ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodStart ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodEnd ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
     ) ;
-    sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration and validity period, or the reason one is absent"@en ;
+    sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration, initial fill duration and validity period, or the reason one is absent"@en ;
     sh:severity sh:Violation ;
 
     sh:property [
@@ -1236,6 +1244,15 @@ cascade:DispenseRequestShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:node cascade:DurationQuantityShape ;
         sh:message "A dispense request states at most one expected supply duration, a quantity node of its own in a UCUM unit of time"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:initialFillDuration ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:DurationQuantityShape ;
+        sh:message "A dispense request states at most one initial fill duration, a quantity node of its own in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -2798,6 +2815,16 @@ cascade:SimpleQuantityShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+cascade:StatusChangedTimeShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:statusChangedTime ;
+    sh:property [
+        sh:path cascade:statusChangedTime ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A version states at most one time its status was changed, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date."@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:PaddedDateTimeShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:paddedDateTimeProperty , cascade:timeAsWritten ;
     sh:property [
@@ -2808,7 +2835,7 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:procedureDate cascade:medicationUseStartDate cascade:medicationUseEndDate cascade:prescriptionWrittenDate
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd cascade:dosageBoundsPeriodStart cascade:dosageBoundsPeriodEnd cascade:dosageEvent
                 cascade:reportEffectiveTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
-                cascade:relationshipToSubjectSince
+                cascade:relationshipToSubjectSince cascade:statusChangedTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime
                 cascade:reportEffectiveEndTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd dct:created ) ;
         sh:message "A padded time names the one property that holds it, a property whose value may be a time."@en ;
@@ -2857,7 +2884,7 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd
                 cascade:reportEffectiveTime dct:issued cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime cascade:reportEffectiveEndTime
-                cascade:relationshipToSubjectSince cascade:resultValueKind cascade:administrativeGender cascade:conditionCode cascade:procedureCode ) ;
+                cascade:relationshipToSubjectSince cascade:statusChangedTime cascade:resultValueKind cascade:administrativeGender cascade:conditionCode cascade:procedureCode ) ;
         sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender or a condition's or a procedure's code."@en ;
         sh:severity sh:Violation
     ] , [

@@ -12,6 +12,7 @@
     cascade:dispenseRequestQuantity :fill ;
     cascade:numberOfRepeatsAllowed "2"^^xsd:integer ;
     cascade:expectedSupplyDuration :supply ;
+    cascade:initialFillDuration :supply ;
     cascade:dispenseRequestValidityPeriodStart "2026-03-02"^^xsd:date ;
     cascade:dispenseRequestValidityPeriodEnd "2026-09-02"^^xsd:date .
 :fill cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:unitText "tablets" .

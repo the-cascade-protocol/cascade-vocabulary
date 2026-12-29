@@ -91,7 +91,8 @@ INCLUDED_MEMBER = {**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.or
                                         {"field": "https://ns.cascadeprotocol.org/cascade#dose", "value": "5", "part": "dosage",
                                          "valueLabel": "Five", "node": NODE}],
                    "from": FROM, "dosages": [{"dose": "5", "doseUnit": "mg", "frequency": "1", "period": "1", "periodUnit": "d"}, DOSAGE],
-                   "statusReason": STATUS_REASON}
+                   "statusReason": STATUS_REASON, "exposure": {"start": "2026-03-01", "startBasis": "written-date",
+                                                               "end": "2026-09-30", "endBasis": "supply-end", "ongoing": True}}
 REACTIONS = [{"node": f"{OTHER}#reaction-Xt3kQ9wLmP2vRb7_", "manifestationTexts": ["Hives"],
               "manifestationCodes": ["http://snomed.info/id/247472004"], "manifestationCodesInOtherSystem": ["HIVES"],
               "severity": "mild", "severityCode": "http://snomed.info/id/255604002", "onset": "2024-03-02",
@@ -438,6 +439,14 @@ BROKEN = {
         "name": "x", "members": [{**MEMBER, "dosages": [{"methodCodesInOtherSystem": [{"code": "IVP"}]}]}]}]}),
     "an entry whose member holds a dosage as needed of a word": ("entry", "answer", {**SHOWN, "members": [{
         **MEMBER, "dosages": [{"asNeeded": "no"}]}]}),
+    "an entry whose member holds an exposure that says it is not ongoing": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "exposure": {"start": "2026-03-01", "startBasis": "use-start", "ongoing": False}}]}),
+    "an entry whose member holds an exposure start with no basis": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "exposure": {"start": "2026-03-01"}}]}),
+    "an entry whose member holds an exposure end with no basis": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "exposure": {"start": "2026-03-01", "startBasis": "use-start", "end": "2026-09-30"}}]}),
+    "an entry whose member holds an exposure basis of an end it has not": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "exposure": {"start": "2026-03-01", "startBasis": "use-start", "endBasis": "use-end"}}]}),
     "an entries row whose member holds a status reason with a key it has not": ("entries", "answer", {"items": [{
         "name": "x", "members": [{**MEMBER, "statusReason": {"texts": ["x"], "stoppedOn": "2025-09"}}]}]}),
     "an entries row whose member holds a status reason of an empty list of texts": ("entries", "answer", {"items": [{
@@ -850,12 +859,15 @@ class TestReadSchemas:
             assert (row, asked, every) == ({"$ref": f"#/$defs/{words}"}, sorted(defs[words]["enum"]), union)
 
         @pytest.mark.parametrize("words, scheme", [("flagMeaning", "ResultFlagMeanings"),
-                                                   ("conditionStatusGroup", "ConditionStatusGroups")])
+                                                   ("conditionStatusGroup", "ConditionStatusGroups"),
+                                                   ("exposureStartBasis", "MedicationExposureStartBases"),
+                                                   ("exposureEndBasis", "MedicationExposureEndBases")])
         def test_takes_the_words_of_the_vocabularys_groups(self, words, scheme):
             """takes the words of the vocabulary's groups
 
-            A row's `flagMeaning` and a request's `conditionStatus` take the `skos:notation` of each concept of the
-            scheme that says what each means, and no other word, so a reader names no code.
+            A row's `flagMeaning`, a request's `conditionStatus` and a member's exposure `startBasis` and `endBasis`
+            take the `skos:notation` of each concept of the scheme that says what each means, and no other word, so a
+            reader names no code.
             """
             defs = documents()["entries.schema.json"]["$defs"]
             notations = sorted(str(terms().value(concept, SKOS.notation))
