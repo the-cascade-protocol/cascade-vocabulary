@@ -9,6 +9,7 @@ from rdflib.collection import Collection
 from rdflib.namespace import RDF, SH, SKOS
 
 from contract import CASCADE, ROOT
+from engines import literals_as_written
 from manifests import MF, path
 from naming_vectors import VECTORS, vectors
 
@@ -18,7 +19,9 @@ CASES = ROOT / "tests" / "shape-cases"
 
 @cache
 def parsed(file):
-    return Graph().parse(file, format="turtle")
+    """A file's graph with its literals as written, so `"1"^^xsd:boolean` stays that and is not read as true."""
+    with literals_as_written():
+        return Graph().parse(file, format="turtle")
 
 
 @cache
@@ -310,7 +313,8 @@ CONDITION_STATUSES = [
 
 class TestHl7Hierarchies:
     """The meanings of the HL7 codes a shape lists · cascade:ObservationInterpretation, cascade:ConditionClinicalStatuses,
-    cascade:ConditionVerificationStatuses, cascade:ResultFlagMeanings, cascade:ConditionStatusGroups
+    cascade:ConditionVerificationStatuses, cascade:ResultFlagMeanings, cascade:ConditionStatusGroups,
+    cascade:NegativeStatements
 
     A code a shape lists is a concept with HL7's display and HL7's own parents, copied from the code system under
     `tests/terminology/hl7-terminology/`, so a reader groups codes by HL7's hierarchy and names no code itself. A group a
@@ -412,3 +416,24 @@ class TestHl7Hierarchies:
             assert groups == {"current": {"exactMatch": ["active"]}, "past": {"exactMatch": ["inactive"]},
                               "refuted": {"narrowMatch": ["entered-in-error", "refuted"]},
                               "unstated": {"takesTheRest": [True]}}
+
+        def test_lists_as_negative_refuted_entered_in_error_not_done_not_taken_do_not_perform_none_known_and_planned(self):
+            """lists as negative refuted, entered in error, not done, not taken, do not perform, none known and planned
+
+            `cascade:NegativeStatements` holds one concept for each statement that makes a version say "no": its
+            `cascade:negativeProperty` and, but for none known, which any value states, its `cascade:negativeValue`. A
+            verification status refuted or entered-in-error; a workflow status entered-in-error, not-done or
+            not-taken; `cascade:doNotPerform` true; `cascade:planned` true; and any `cascade:noneKnownCode`. A value
+            is the RDF literal itself, so `"1"^^xsd:boolean` is not `true`. Each property it names is one a shape
+            holds a version to.
+            """
+            graph = ontology()
+            listed = {(str(graph.value(c, CASCADE.negativeProperty)).rsplit("#", 1)[1],
+                       graph.value(c, CASCADE.negativeValue))
+                      for c in graph.subjects(SKOS.inScheme, CASCADE.NegativeStatements)}
+            held = set(shapes().objects(None, SH.path))
+            assert (listed, {p for p, _ in listed if CASCADE[p] not in held}) == (
+                {("verificationStatus", Literal("refuted")), ("verificationStatus", Literal("entered-in-error")),
+                 ("workflowStatus", Literal("entered-in-error")), ("workflowStatus", Literal("not-done")),
+                 ("workflowStatus", Literal("not-taken")), ("doNotPerform", Literal(True)),
+                 ("planned", Literal(True)), ("noneKnownCode", None)}, set())

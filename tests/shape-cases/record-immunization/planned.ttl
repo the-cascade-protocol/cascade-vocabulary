@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:06919d31-f205-4b53-8b0d-798989516331> a cascade:Vaccination .
+
+:version prov:specializationOf <urn:uuid:06919d31-f205-4b53-8b0d-798989516331> ;
+    cascade:patient :patient ;
+    cascade:vaccineName "Influenza, injectable, quadrivalent" ;
+    cascade:vaccineCode <https://ns.cascadeprotocol.org/codes/cvx/150> ;
+    cascade:vaccinationOccurrenceTime "2026-10-01"^^xsd:date ;
+    cascade:planned true .

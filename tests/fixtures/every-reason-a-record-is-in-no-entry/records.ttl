@@ -48,12 +48,6 @@
 :medicationInErrorRevision a cascade:Revision ; cascade:revisionOf :medicationInError ; cascade:version :medicationInErrorVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
-:refuted a cascade:AllergyOrIntolerance .
-:refutedVersion prov:specializationOf :refuted ; cascade:patient :subject ; cascade:allergenName "Latex" ;
-    cascade:verificationStatus "refuted" .
-:refutedRevision a cascade:Revision ; cascade:revisionOf :refuted ; cascade:version :refutedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
-
 :judged a cascade:AllergyOrIntolerance .
 :judgedVersion prov:specializationOf :judged ; cascade:patient :subject ; cascade:allergenName "Egg" .
 :judgedRevision a cascade:Revision ; cascade:revisionOf :judged ; cascade:version :judgedVersion ;

@@ -129,6 +129,15 @@ cascade:allergenCode a owl:ObjectProperty ;
     rdfs:domain cascade:AllergyOrIntolerance ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.code> .
 
+cascade:noneKnownCode a owl:ObjectProperty ;
+    rdfs:label "none known code"@en ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, the code by which its source says the person has none known, of any kind or of one kind: a version that states it records no allergy and no condition, so it states no cascade:allergenCode, cascade:conditionCode or cascade:conditionCodeInOtherSystem. A code IRI, one for each coding the source gave of it. From FHIR, a coding of AllergyIntolerance.code, \"Code for an allergy or intolerance statement (either a positive or a negated/excluded statement)\", that is a SNOMED CT no-known-allergy situation: 716186003 No known allergy, 409137002 No known drug allergy, 429625007 No known food allergy, 428607008 No known environmental allergy. US Core 6.1: \"If a patient has been asked, but has indicated they have no known allergies, this would be represented as: AllergyIntolerance.code = \"716186003\" (No known allergy (situation)) AllergyIntolerance.verificationStatus = \"confirmed\"\". From C-CDA, of an Allergy - Intolerance Observation its entry negates with no allergen (\"Use negationInd=\"true\" to indicate that the allergy was not observed\"), the code C-CDA on FHIR's ConceptMap CF-NoKnownAllergies maps its value to: 419199007 Allergy to substance to 716186003, 416098002 Allergy to drug to 409137002, 414285001 Allergy to food to 429625007. Of a Problem Observation its entry negates whose value is SNOMED CT 64572001 Disease or 55607006 Problem, that value: C-CDA R2.1 says \"A negationInd of \"true\" coupled with an observation/value of SNOMED code 64572001 \"Disease (disorder)\" indicates that the patient has no known conditions\", and sources write 55607006 Problem so (cascade-bridge-adapter-ccda#58). Every status the source gives stays on its own term. A version that states it is negative (cascade:NegativeStatements)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.code> ,
+        <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-allergyintolerance.html> ,
+        <https://hl7.org/fhir/us/ccda/ConceptMap-CF-NoKnownAllergies.html> ,
+        <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ProblemObservation.html> .
+
 cascade:reactionManifestationText a owl:DatatypeProperty ;
     rdfs:label "reaction manifestation text"@en ;
     rdfs:comment "Of a version of an allergy or intolerance, a sign or symptom of a reaction to it as the source wrote it, as the text of FHIR's AllergyIntolerance.reaction.manifestation or a C-CDA Reaction Observation's value displayName, one for each manifestation of each reaction."@en ;
@@ -186,7 +195,7 @@ cascade:clinicalStatus a owl:DatatypeProperty ;
 
 cascade:workflowStatus a owl:DatatypeProperty ;
     rdfs:label "workflow status"@en ;
-    rdfs:comment "Of a version, where the act or statement it records stands, as the status code FHIR gives the resource it is: Immunization.status, Procedure.status, Observation.status, MedicationRequest.status, MedicationStatement.status, MedicationDispense.status, DiagnosticReport.status or DocumentReference.status. Each kind's shape lists its codes. From C-CDA, an entry's statusCode mapped into them, or not-done for a vaccination or procedure the entry negates."@en ;
+    rdfs:comment "Of a version, where the act or statement it records stands, as the status code FHIR gives the resource it is: Immunization.status, Procedure.status, Observation.status, MedicationRequest.status, MedicationStatement.status, MedicationDispense.status, DiagnosticReport.status or DocumentReference.status. Each kind's shape lists its codes. From C-CDA, an entry's statusCode mapped into them, or not-done for a vaccination or procedure the entry negates; a vaccination or procedure in INT mood states cascade:planned instead, since its statusCode says where the plan stands, which no FHIR status of a done act names. Those of cascade:NegativeStatements make a version negative: entered-in-error, not-done and not-taken."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure cascade:LaboratoryTestResult
         cascade:PrescribedOrReportedMedication cascade:GeneticVariantFinding cascade:VariantInterpretation
         cascade:DiagnosticReport cascade:ClinicalNoteOrDocument cascade:MedicationDispense ) ] ;
@@ -352,9 +361,18 @@ cascade:procedureCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.code> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
+cascade:planned a owl:DatatypeProperty ;
+    rdfs:label "planned"@en ;
+    rdfs:comment "Of a version of a vaccination or a procedure, true when its source records the act as planned, not as given or done: from C-CDA, an Immunization Activity whose moodCode is INT, which C-CDA R2.1 calls \"reflections of immunizations a clinician intends a patient to receive\", or a procedure whose moodCode is INT, as a Planned Procedure, which \"represents planned alterations of the patient's physical condition\". FHIR holds neither as an Immunization or a Procedure (C-CDA on FHIR: \"Mapping is from @moodCode=\"EVN\" (i.e. historical) immunizations, not INT (future / planned) immunizations\"), so a FHIR version states none. A planned version states no cascade:workflowStatus. False, or none stated, records the act itself. A version that states it true is negative (cascade:NegativeStatements): a planned act is never counted as given or done, and never joins a record of the act itself."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure ) ] ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ImmunizationActivity.html> ,
+        <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-PlannedProcedure.html> ,
+        <https://hl7.org/fhir/us/ccda/CF-immunizations.html> .
+
 cascade:verificationStatus a owl:DatatypeProperty ;
     rdfs:label "verification status"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance or of a condition, how certain the source is that it is real, as the code of FHIR's AllergyIntolerance.verificationStatus or Condition.verificationStatus, such as unconfirmed, confirmed or refuted. From C-CDA, refuted for a Problem Observation the entry negates, and otherwise absent."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, how certain the source is that it is real, as the code of FHIR's AllergyIntolerance.verificationStatus or Condition.verificationStatus, such as unconfirmed, confirmed or refuted. From C-CDA, refuted for a Problem Observation or an Allergy - Intolerance Observation the entry negates, and otherwise absent; one that names no particular condition or allergen states a cascade:noneKnownCode only, and no refuted, since its negation says none is known and no condition or allergen was ruled out, as C-CDA on FHIR CF-problems gives one or the other for a negation: \"set .verificationStatus=\"refuted\" or adjust .code for negated concept\". Refuted and entered-in-error make a version negative (cascade:NegativeStatements), and a refuted record is kept with its status in an entry of its own kind."@en ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.verificationStatus> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.verificationStatus> .
 
@@ -475,6 +493,77 @@ cascade:takesTheRest a owl:AnnotationProperty ;
     rdfs:label "takes the rest"@en ;
     rdfs:comment "Of a concept of a scheme of groups, true when the group takes every item no other group of its scheme takes, one that states nothing to group by included, so a reader puts each item in some group without naming a code. At most one group of a scheme takes the rest, and it matches no code itself."@en ;
     rdfs:range xsd:boolean .
+
+cascade:NegativeStatements a skos:ConceptScheme ;
+    rdfs:label "negative statements"@en ;
+    rdfs:comment "The statements by which a version says no: that the person does not have the allergy or the condition, that the act was not done, that the medication was not taken or is not to be given, that none is known, that the act is only planned, or that the record should never have been. Each is a concept naming the version's property, by cascade:negativeProperty, and its value, by cascade:negativeValue; one with no value is stated by any value of the property. A version is negative when it states one of them, and a record when its current version is. The record is kept with its status, never dropped; a matcher never joins a negative record with one that is not (runtime/matcher.feature, M26); and a read of what the person has, takes or was given counts none (cascade-vocabulary#820). A reader takes the statements from this scheme and names no status code."@en ;
+    skos:hasTopConcept cascade:RefutedStatement , cascade:EnteredInErrorVerificationStatement ,
+        cascade:EnteredInErrorWorkflowStatement , cascade:NotDoneStatement , cascade:NotTakenStatement ,
+        cascade:DoNotPerformStatement , cascade:NoneKnownStatement , cascade:PlannedStatement .
+
+cascade:RefutedStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "refuted"@en ;
+    skos:definition "A verification status of refuted. FHIR R4, of an allergy: \"A propensity for a reaction to the identified substance has been disputed or disproven with a sufficient level of clinical certainty to justify invalidating the assertion.\" Of a condition: \"This condition has been ruled out by diagnostic and clinical evidence.\""@en ;
+    cascade:negativeProperty cascade:verificationStatus ;
+    cascade:negativeValue "refuted" .
+
+cascade:EnteredInErrorVerificationStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "verification status entered in error"@en ;
+    skos:definition "A verification status of entered-in-error, of an allergy or a condition: \"The statement was entered in error and is not valid.\""@en ;
+    cascade:negativeProperty cascade:verificationStatus ;
+    cascade:negativeValue "entered-in-error" .
+
+cascade:EnteredInErrorWorkflowStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "status entered in error"@en ;
+    skos:definition "A workflow status of entered-in-error, as each kind's FHIR status codes define it; FHIR R4's EventStatus, of an immunization or a procedure: \"This electronic record should never have existed, though it is possible that real-world decisions were based on it.\""@en ;
+    cascade:negativeProperty cascade:workflowStatus ;
+    cascade:negativeValue "entered-in-error" .
+
+cascade:NotDoneStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "not done"@en ;
+    skos:definition "A workflow status of not-done, of an immunization or a procedure. FHIR R4's EventStatus: \"The event was terminated prior to any activity beyond preparation. I.e. The 'main' activity has not yet begun.\" From C-CDA, an Immunization Activity or a procedure its entry negates: \"Use negationInd=\"true\" to indicate that the immunization was not given.\""@en ;
+    cascade:negativeProperty cascade:workflowStatus ;
+    cascade:negativeValue "not-done" .
+
+cascade:NotTakenStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "not taken"@en ;
+    skos:definition "A workflow status of not-taken, of a medication. FHIR R4's MedicationStatement.status: \"The medication was not consumed by the patient\"."@en ;
+    cascade:negativeProperty cascade:workflowStatus ;
+    cascade:negativeValue "not-taken" .
+
+cascade:DoNotPerformStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "do not perform"@en ;
+    skos:definition "cascade:doNotPerform true, of a medication. FHIR R4's MedicationRequest.doNotPerform: \"If true indicates that the provider is asking for the medication request not to occur.\""@en ;
+    cascade:negativeProperty cascade:doNotPerform ;
+    cascade:negativeValue true .
+
+cascade:NoneKnownStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "none known"@en ;
+    skos:definition "Any cascade:noneKnownCode, of an allergy or a condition: the source says the person has none known, as US Core 6.1's no known allergy, AllergyIntolerance.code 716186003, or C-CDA's \"negationInd of \"true\" coupled with an observation/value of SNOMED code 64572001\"."@en ;
+    cascade:negativeProperty cascade:noneKnownCode .
+
+cascade:PlannedStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "planned"@en ;
+    skos:definition "cascade:planned true, of a vaccination or a procedure: the source records the act as planned, not as given or done. C-CDA R2.1 Immunization Activity: \"Immunization Activities in \"INT\" mood are reflections of immunizations a clinician intends a patient to receive.\" Planned Procedure: \"This template represents planned alterations of the patient's physical condition.\""@en ;
+    cascade:negativeProperty cascade:planned ;
+    cascade:negativeValue true .
+
+cascade:negativeProperty a owl:AnnotationProperty ;
+    rdfs:label "negative property"@en ;
+    rdfs:comment "Of a concept of cascade:NegativeStatements, the property of a version that states it."@en ;
+    rdfs:range rdf:Property .
+
+cascade:negativeValue a owl:AnnotationProperty ;
+    rdfs:label "negative value"@en ;
+    rdfs:comment "Of a concept of cascade:NegativeStatements, the value its cascade:negativeProperty holds when a version states it. A concept with none is stated by any value."@en .
 
 cascade:allergyType a owl:DatatypeProperty ;
     rdfs:label "allergy type"@en ;
@@ -869,6 +958,13 @@ cascade:medicationRequestIntent a owl:DatatypeProperty ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.intent> , <https://hl7.org/fhir/R4/valueset-medicationrequest-intent.html> .
+
+cascade:doNotPerform a owl:DatatypeProperty ;
+    rdfs:label "do not perform"@en ;
+    rdfs:comment "Of a version of a medication, true when its source asks that the medication not be given or taken, as FHIR's MedicationRequest.doNotPerform: \"If true indicates that the provider is asking for the medication request not to occur.\" From C-CDA, true for a Medication Activity in INT mood that its entry negates, as C-CDA on FHIR maps it: \"/@negationInd=\"true\" set .doNotPerform=true\". False, or none stated, is a request to give it: \"If do not perform is not specified, the request is a positive request e.g. 'do perform'.\" That the person did not take a medication is a cascade:workflowStatus of not-taken, MedicationStatement.status's \"The medication was not consumed by the patient\"; so is a negated Medication Activity in EVN mood, for which C-CDA on FHIR gives no mapping (\"For mapping histories of medication use from CDA, no consensus was established\"). A version that states it true is negative (cascade:NegativeStatements)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.doNotPerform> , <https://hl7.org/fhir/us/ccda/CF-medications.html> .
 
 cascade:courseOfTherapyType a owl:DatatypeProperty ;
     rdfs:label "course of therapy type"@en ;
@@ -1415,10 +1511,6 @@ cascade:leftOutBecauseOf a owl:ObjectProperty ;
 cascade:EnteredInErrorAtSource a skos:Concept ;
     skos:inScheme cascade:LeftOutReasons ;
     skos:prefLabel "entered-in-error at its source"@en .
-
-cascade:RefutedAtSource a skos:Concept ;
-    skos:inScheme cascade:LeftOutReasons ;
-    skos:prefLabel "refuted at its source"@en .
 
 cascade:JudgedErroneous a skos:Concept ;
     skos:inScheme cascade:LeftOutReasons ;
