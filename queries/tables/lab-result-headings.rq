@@ -1,0 +1,28 @@
+# The heading each of the person's lab results is shown under, by the rows of the lab headings tables an app holds. It
+# reads each entry by its lead's current version, and the rows inside GRAPH ?origin, as a rule's query does. A lab result
+# entry is one whose lead is a cascade:LaboratoryTestResult; ?code is a test code its lead's current version states.
+#
+# ?heading is the concept of cascade:LabResultHeadings the row for ?code in the lab headings version ?origin gives;
+# its label and its place among the headings are the vocabulary's (skos:prefLabel, cascade:headingOrder). Every lab
+# result entry is a row: one that states a code no row names has ?heading unbound, and one that states no test code has
+# ?code unbound too. A page shows both under cascade:LabHeadingOther. An entry whose lead states two codes is a row for
+# each. Nothing here groups results into a panel or says anything of a value.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT DISTINCT ?entry ?code ?heading ?origin
+WHERE {
+  ?entry cascade:leadMember ?lead .
+  ?lead a cascade:LaboratoryTestResult ; pav:hasCurrentVersion ?version .
+  OPTIONAL {
+    ?version cascade:testCode ?code .
+    OPTIONAL {
+      ?origin prov:specializationOf/cascade:tableKind ?kind .
+      FILTER (?kind = cascade:LabHeadings)
+      GRAPH ?origin { ?row owl:annotatedSource ?code ; owl:annotatedTarget ?heading }
+    }
+  }
+}
+ORDER BY ?entry ?code ?heading

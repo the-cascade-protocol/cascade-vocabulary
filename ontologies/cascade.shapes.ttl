@@ -1901,7 +1901,7 @@ cascade:ReferenceSeriesShape a sh:NodeShape ;
         sh:severity sh:Violation
     ], [
         sh:path cascade:tableKind ;
-        sh:in ( cascade:VaccineGroups cascade:CodeNames cascade:RetiredCodes cascade:ProductIngredients cascade:BrandGenerics cascade:DrugProducts cascade:CodeConversions cascade:VariantClassifications cascade:PanelMembers cascade:DrugClasses ) ;
+        sh:in ( cascade:VaccineGroups cascade:CodeNames cascade:RetiredCodes cascade:ProductIngredients cascade:BrandGenerics cascade:DrugProducts cascade:CodeConversions cascade:VariantClassifications cascade:PanelMembers cascade:DrugClasses cascade:LabHeadings ) ;
         sh:maxCount 1 ;
         sh:message "A reference series is of at most one table kind, one the vocabulary declares."@en ;
         sh:severity sh:Violation
@@ -2044,6 +2044,103 @@ cascade:PanelMemberRowShape a sh:NodeShape ;
         sh:message "A panel member row has at most one requirement, a non-empty plain string as LOINC writes it."@en ;
         sh:severity sh:Violation
     ] .
+
+cascade:LabHeadingRowShape a sh:NodeShape ;
+    sh:node cascade:MappingRowShape ;
+    sh:property [
+        sh:path owl:annotatedSource ;
+        sh:node cascade:LoincCodeShape ;
+        sh:message "A lab heading row maps a LOINC code."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path owl:annotatedProperty ;
+        sh:hasValue obo:RO_0002350 ;
+        sh:message "A lab heading row puts its code under its heading with obo:RO_0002350, member of."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path owl:annotatedTarget ;
+        sh:in ( cascade:LabHeadingCholesterol cascade:LabHeadingBloodCount cascade:LabHeadingBloodClotting cascade:LabHeadingVitaminsAndIron
+                cascade:LabHeadingBloodSugar cascade:LabHeadingKidney cascade:LabHeadingSaltsAndMinerals cascade:LabHeadingLiver
+                cascade:LabHeadingHeartAndMuscle cascade:LabHeadingThyroid cascade:LabHeadingLungs cascade:LabHeadingUrine
+                cascade:LabHeadingInfectionsAndScreening ) ;
+        sh:message "A lab heading row maps to a heading of cascade:LabResultHeadings other than Other."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path sssom:mapping_justification ;
+        sh:hasValue semapv:ManualMappingCuration ;
+        sh:message "A lab heading row is justified as the vocabulary's curated row, its map applied."@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:LabHeadingRuleShape a sh:NodeShape ;
+    sh:targetClass cascade:LabHeadingRule ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type ) ;
+    sh:message "A lab heading rule holds only its step, the values it keys on and its heading."@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path cascade:headingStep ;
+        sh:datatype xsd:integer ;
+        sh:in ( 1 2 3 4 5 6 ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A lab heading rule has one step, an xsd:integer from 1 to 6."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:givesHeading ;
+        sh:in ( cascade:LabHeadingCholesterol cascade:LabHeadingBloodCount cascade:LabHeadingBloodClotting cascade:LabHeadingVitaminsAndIron
+                cascade:LabHeadingBloodSugar cascade:LabHeadingKidney cascade:LabHeadingSaltsAndMinerals cascade:LabHeadingLiver
+                cascade:LabHeadingHeartAndMuscle cascade:LabHeadingThyroid cascade:LabHeadingLungs cascade:LabHeadingUrine
+                cascade:LabHeadingInfectionsAndScreening cascade:LabHeadingOther ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A lab heading rule gives one heading of cascade:LabResultHeadings."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:whenCode ;
+        sh:node cascade:LoincCodeShape ;
+        sh:maxCount 1 ;
+        sh:message "A lab heading rule keys on at most one code, a LOINC code."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:whenClass ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A lab heading rule keys on at most one CLASS, a non-empty plain string."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:whenComponent ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A lab heading rule keys on at most one COMPONENT, a non-empty plain string."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:whenSystem ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A lab heading rule keys on at most one SYSTEM, a non-empty plain string."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:xone (
+        [ sh:property [ sh:path cascade:headingStep ; sh:hasValue 1 ] , [ sh:path cascade:whenCode ; sh:minCount 1 ] ,
+                      [ sh:path cascade:whenClass ; sh:maxCount 0 ] , [ sh:path cascade:whenComponent ; sh:maxCount 0 ] ,
+                      [ sh:path cascade:whenSystem ; sh:maxCount 0 ] ]
+        [ sh:property [ sh:path cascade:headingStep ; sh:hasValue 2 ] , [ sh:path cascade:whenCode ; sh:maxCount 0 ] ,
+                      [ sh:path cascade:whenClass ; sh:maxCount 0 ] , [ sh:path cascade:whenComponent ; sh:minCount 1 ] ,
+                      [ sh:path cascade:whenSystem ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:headingStep ; sh:hasValue 3 ] , [ sh:path cascade:whenCode ; sh:maxCount 0 ] ,
+                      [ sh:path cascade:whenClass ; sh:maxCount 0 ] , [ sh:path cascade:whenComponent ; sh:maxCount 0 ] ,
+                      [ sh:path cascade:whenSystem ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:headingStep ; sh:in ( 4 6 ) ] , [ sh:path cascade:whenCode ; sh:maxCount 0 ] ,
+                      [ sh:path cascade:whenClass ; sh:minCount 1 ] , [ sh:path cascade:whenComponent ; sh:maxCount 0 ] ,
+                      [ sh:path cascade:whenSystem ; sh:maxCount 0 ] ]
+        [ sh:property [ sh:path cascade:headingStep ; sh:hasValue 5 ] , [ sh:path cascade:whenCode ; sh:maxCount 0 ] ,
+                      [ sh:path cascade:whenClass ; sh:maxCount 0 ] , [ sh:path cascade:whenComponent ; sh:minCount 1 ] ,
+                      [ sh:path cascade:whenSystem ; sh:maxCount 0 ] ]
+    ) .
 
 cascade:DrugClassRowShape a sh:NodeShape ;
     sh:node cascade:MappingRowShape , cascade:DrugClassFormShape ;

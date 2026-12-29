@@ -12,5 +12,14 @@ superclasses, renamed into the namespace https://ns.cascadeprotocol.org/cascade#
 written here; some types and labels changed on merit, as cascade:vaccineCode became a property
 whose values are code IRIs.
 
+maps/lab-headings.ttl holds LOINC codes and values of the LOINC Table's CLASS, COMPONENT and SYSTEM fields, from
+LOINC 2.83. Those codes and values are LOINC's, under the LOINC licence (https://loinc.org/license/); the rules and the
+headings they give are this vocabulary's, under Apache-2.0, a field added beside each code, and no LOINC field is
+changed.
+
+This material contains content from LOINC (http://loinc.org). LOINC is copyright © Regenstrief Institute, Inc. and the
+Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at
+http://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
+
 The Cascade name and the domain cascadeprotocol.org are used with the permission of their owner,
 Cascade Agentic Labs LLC.

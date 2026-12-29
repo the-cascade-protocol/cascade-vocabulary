@@ -1,0 +1,11 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+:headings a cascade:ReferenceSeries ; rdfs:label "Lab headings" ; cascade:tableKind cascade:LabHeadings .
+:headings-1 prov:specializationOf :headings ; pav:version "1" .
+
+:names a cascade:ReferenceSeries ; rdfs:label "Code names" ; cascade:tableKind cascade:CodeNames .
+:names-1 prov:specializationOf :names ; pav:version "1" .

@@ -1,0 +1,41 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:cholesterol a cascade:LaboratoryTestResult .
+:cholesterolVersion prov:specializationOf :cholesterol ; cascade:patient :subject ; cascade:testName "Total cholesterol" ;
+    cascade:testCode <http://loinc.org/rdf/2093-3> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "168" ; cascade:resultUnitText "mg/dL" ;
+    cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-08-12T09:10:00Z"^^xsd:dateTime .
+:cholesterolRevision a cascade:Revision ; cascade:revisionOf :cholesterol ; cascade:version :cholesterolVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:potassium a cascade:LaboratoryTestResult .
+:potassiumVersion prov:specializationOf :potassium ; cascade:patient :subject ; cascade:testName "Potassium" ;
+    cascade:testCode <http://loinc.org/rdf/2823-3> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "4.1" ; cascade:resultUnitText "mmol/L" ;
+    cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime .
+:potassiumRevision a cascade:Revision ; cascade:revisionOf :potassium ; cascade:version :potassiumVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:hemoglobin a cascade:LaboratoryTestResult .
+:hemoglobinVersion prov:specializationOf :hemoglobin ; cascade:patient :subject ; cascade:testName "Hemoglobin" ;
+    cascade:testCode <http://loinc.org/rdf/718-7> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "13.1" ; cascade:resultUnitText "g/dL" ;
+    cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-08-12T09:10:00Z"^^xsd:dateTime .
+:hemoglobinRevision a cascade:Revision ; cascade:revisionOf :hemoglobin ; cascade:version :hemoglobinVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:gravity a cascade:LaboratoryTestResult .
+:gravityVersion prov:specializationOf :gravity ; cascade:patient :subject ; cascade:testName "Specific gravity" ;
+    cascade:testCode <http://loinc.org/rdf/5811-5> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1.015" ;
+    cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-08-12T09:10:00Z"^^xsd:dateTime .
+:gravityRevision a cascade:Revision ; cascade:revisionOf :gravity ; cascade:version :gravityVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:sugar a cascade:LaboratoryTestResult .
+:sugarVersion prov:specializationOf :sugar ; cascade:patient :subject ; cascade:testName "Glucose, fasting" ;
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "92" ; cascade:resultUnitText "mg/dL" ;
+    cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-08-12T09:10:00Z"^^xsd:dateTime .
+:sugarRevision a cascade:Revision ; cascade:revisionOf :sugar ; cascade:version :sugarVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
