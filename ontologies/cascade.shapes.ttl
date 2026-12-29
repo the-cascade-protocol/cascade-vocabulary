@@ -944,7 +944,7 @@ cascade:DoNotPerformShape a sh:NodeShape ;
 cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     sh:targetClass cascade:PrescribedOrReportedMedication ;
     sh:targetSubjectsOf cascade:drugName , cascade:rxNormCode , cascade:ndcCode , cascade:medicationCodeInOtherSystem , cascade:userSelectedCode ,
-        cascade:prescribedOrReported , cascade:supplement , cascade:dosageInstructionText , cascade:medicationUseStartDate , cascade:medicationUseEndDate ,
+        cascade:prescribedOrReported , cascade:supplement , cascade:medicationUseStartDate , cascade:medicationUseEndDate ,
         cascade:prescriptionWrittenDate , cascade:medicationRequestIntent , cascade:courseOfTherapyType ,
         cascade:numberOfRepeatsAllowed , cascade:expectedSupplyDuration , cascade:dispenseRequestValidityPeriodStart ,
         cascade:dispenseRequestValidityPeriodEnd , cascade:structuredDosage , cascade:priorPrescription , cascade:doNotPerform ;
@@ -1036,12 +1036,6 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
         sh:message "A medication marks at most one code as the one its source chose"@en
-    ] ;
-
-    sh:property [
-        sh:path cascade:dosageInstructionText ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1
     ] ;
 
     sh:property [
@@ -1270,14 +1264,16 @@ cascade:StructuredDosageShape a sh:NodeShape ;
     ] , [
         sh:path cascade:dosageRepeatPeriod ;
         sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
         sh:maxCount 1 ;
-        sh:message "A dosage states at most one period, an xsd:decimal"@en ;
+        sh:message "A dosage states at most one period, an xsd:decimal that is not negative (FHIR's tim-5)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:dosageRepeatPeriodMax ;
         sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
         sh:maxCount 1 ;
-        sh:message "A dosage states at most one period max, an xsd:decimal, in the unit of its period"@en ;
+        sh:message "A dosage states at most one period max, an xsd:decimal that is not negative, in the unit of its period"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:dosageRepeatPeriodUnit ;
@@ -1384,6 +1380,201 @@ cascade:StructuredDosageShape a sh:NodeShape ;
         sh:not [ sh:or ( [ sh:datatype <http://snomed.info/sct> ] ) ] ;
         sh:message "A SNOMED CT route code is a cascade:dosageRouteCode IRI, never a literal typed by http://snomed.info/sct"@en ;
         sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageTimingCodeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one timing code text, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageRateRangeLow ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A dosage's rate range has at most one low bound, a quantity node of its version with no comparator (FHIR's Range.low is a SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageRateRangeHigh ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A dosage's rate range has at most one high bound, a quantity node of its version with no comparator (FHIR's Range.high is a SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageMaxDosePerLifetime ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A dosage states at most one maximum dose per lifetime, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageBoundsDuration ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:DurationQuantityShape ;
+        sh:message "A dosage states at most one bounds duration, a quantity node of its version in a UCUM unit of time (FHIR's Duration, drt-1)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageBoundsRangeLow ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:DurationQuantityShape , cascade:SimpleQuantityShape ;
+        sh:message "A dosage's bounds range has at most one low bound, a quantity node of its version in a UCUM unit of time with no comparator (FHIR's Range.low is a SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageBoundsRangeHigh ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:DurationQuantityShape , cascade:SimpleQuantityShape ;
+        sh:message "A dosage's bounds range has at most one high bound, a quantity node of its version in a UCUM unit of time with no comparator (FHIR's Range.high is a SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageCountMax ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one count max, an xsd:integer of 1 or more (FHIR's positiveInt)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageDurationMax ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one duration max, an xsd:decimal that is not negative, in the unit of its duration"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageOffset ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:maxInclusive 2147483647 ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one offset, an xsd:integer from 0 to 2147483647 (FHIR's unsignedInt), in minutes"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageEvent ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:message "A dosage's event is an xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, one for each the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageDoseRateTypeCode ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SnomedCtCodeShape ;
+        sh:message "A dosage's dose and rate type code is a SNOMED CT code IRI, http://snomed.info/id/ and the concept id"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageDoseRateTypeCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A dose and rate type code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageDoseRateTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A dose and rate type code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageDoseRateTypeCodeInOtherSystem ;
+        sh:not [ sh:or ( [ sh:datatype <http://snomed.info/sct> ] ) ] ;
+        sh:message "A SNOMED CT dose and rate type code is a cascade:dosageDoseRateTypeCode IRI, never a literal typed by http://snomed.info/sct"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageSiteText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one site text, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageSiteCode ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SnomedCtCodeShape ;
+        sh:message "A dosage's site code is a SNOMED CT code IRI, http://snomed.info/id/ and the concept id"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageSiteCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A site code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageSiteCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A site code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageSiteCodeInOtherSystem ;
+        sh:not [ sh:or ( [ sh:datatype <http://snomed.info/sct> ] ) ] ;
+        sh:message "A SNOMED CT site code is a cascade:dosageSiteCode IRI, never a literal typed by http://snomed.info/sct"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageMethodText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one method text, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageMethodCode ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SnomedCtCodeShape ;
+        sh:message "A dosage's method code is a SNOMED CT code IRI, http://snomed.info/id/ and the concept id"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageMethodCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A method code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageMethodCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A method code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageMethodCodeInOtherSystem ;
+        sh:not [ sh:or ( [ sh:datatype <http://snomed.info/sct> ] ) ] ;
+        sh:message "A SNOMED CT method code is a cascade:dosageMethodCode IRI, never a literal typed by http://snomed.info/sct"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageAdditionalInstructionCode ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SnomedCtCodeShape ;
+        sh:message "A dosage's additional instruction code is a SNOMED CT code IRI, http://snomed.info/id/ and the concept id"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageAdditionalInstructionCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A additional instruction code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageAdditionalInstructionCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A additional instruction code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageAdditionalInstructionCodeInOtherSystem ;
+        sh:not [ sh:or ( [ sh:datatype <http://snomed.info/sct> ] ) ] ;
+        sh:message "A SNOMED CT additional instruction code is a cascade:dosageAdditionalInstructionCode IRI, never a literal typed by http://snomed.info/sct"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageAdditionalInstructionText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A dosage's additional instruction text is a non-empty xsd:string, one for each the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosagePatientInstructionText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one patient instruction text, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -1396,12 +1587,17 @@ cascade:StructuredDosageShape a sh:NodeShape ;
 }"""
     ] , [
         a sh:SPARQLConstraint ;
-        sh:message "A dosage states its rate as a quantity or as a ratio, never both (FHIR's Dosage.doseAndRate.rate[x] is one of them): it holds {?quantity} and {?part}"@en ;
+        sh:message "A dosage states its rate as a quantity, a ratio or a range, never more than one (FHIR's Dosage.doseAndRate.rate[x] is one of them): it holds {?first} and {?second}"@en ;
         sh:severity sh:Violation ;
-        sh:select """SELECT $this ?quantity ?part WHERE {
-  $this <https://ns.cascadeprotocol.org/cascade#dosageRateQuantity> ?quantity .
-  $this ?ratio ?part FILTER (?ratio IN (<https://ns.cascadeprotocol.org/cascade#dosageRateRatioNumerator>,
-                                        <https://ns.cascadeprotocol.org/cascade#dosageRateRatioDenominator>))
+        sh:select """SELECT $this ?first ?second WHERE {
+  { $this ?property ?first FILTER (?property IN (<https://ns.cascadeprotocol.org/cascade#dosageRateQuantity>))
+    $this ?other ?second FILTER (?other IN (<https://ns.cascadeprotocol.org/cascade#dosageRateRatioNumerator>, <https://ns.cascadeprotocol.org/cascade#dosageRateRatioDenominator>)) }
+  UNION
+  { $this ?property ?first FILTER (?property IN (<https://ns.cascadeprotocol.org/cascade#dosageRateQuantity>))
+    $this ?other ?second FILTER (?other IN (<https://ns.cascadeprotocol.org/cascade#dosageRateRangeLow>, <https://ns.cascadeprotocol.org/cascade#dosageRateRangeHigh>)) }
+  UNION
+  { $this ?property ?first FILTER (?property IN (<https://ns.cascadeprotocol.org/cascade#dosageRateRatioNumerator>, <https://ns.cascadeprotocol.org/cascade#dosageRateRatioDenominator>))
+    $this ?other ?second FILTER (?other IN (<https://ns.cascadeprotocol.org/cascade#dosageRateRangeLow>, <https://ns.cascadeprotocol.org/cascade#dosageRateRangeHigh>)) }
 }"""
     ] , [
         a sh:SPARQLConstraint ;
@@ -1454,6 +1650,54 @@ cascade:StructuredDosageShape a sh:NodeShape ;
         sh:select """SELECT $this ?max WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#dosageRepeatPeriodMax> ?max .
   FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#dosageRepeatPeriod> ?period }
+}"""
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "A dosage with a count max has a count (FHIR's tim-8): it holds {?max} and no cascade:dosageCount"@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?max WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#dosageCountMax> ?max .
+  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#dosageCount> ?lower }
+}"""
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "A dosage with a duration max has a duration (FHIR's tim-7): it holds {?max} and no cascade:dosageDuration"@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?max WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#dosageDurationMax> ?max .
+  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#dosageDuration> ?lower }
+}"""
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "A dosage with an offset has a when that is not C, CM, CD or CV (FHIR's tim-9): it holds {?offset} and {?when}"@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?offset ?when WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#dosageOffset> ?offset .
+  OPTIONAL { $this <https://ns.cascadeprotocol.org/cascade#dosageWhen> ?when }
+  FILTER (!BOUND(?when) || STR(?when) IN ("C", "CM", "CD", "CV"))
+}"""
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "A dosage states one form of bounds, a period, a duration or a range, never more than one (FHIR's Dosage.timing.repeat.bounds[x] is one of them): it holds {?first} and {?second}"@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?first ?second WHERE {
+  { $this ?property ?first FILTER (?property IN (<https://ns.cascadeprotocol.org/cascade#dosageBoundsPeriodStart>, <https://ns.cascadeprotocol.org/cascade#dosageBoundsPeriodEnd>))
+    $this ?other ?second FILTER (?other IN (<https://ns.cascadeprotocol.org/cascade#dosageBoundsDuration>)) }
+  UNION
+  { $this ?property ?first FILTER (?property IN (<https://ns.cascadeprotocol.org/cascade#dosageBoundsPeriodStart>, <https://ns.cascadeprotocol.org/cascade#dosageBoundsPeriodEnd>))
+    $this ?other ?second FILTER (?other IN (<https://ns.cascadeprotocol.org/cascade#dosageBoundsRangeLow>, <https://ns.cascadeprotocol.org/cascade#dosageBoundsRangeHigh>)) }
+  UNION
+  { $this ?property ?first FILTER (?property IN (<https://ns.cascadeprotocol.org/cascade#dosageBoundsDuration>))
+    $this ?other ?second FILTER (?other IN (<https://ns.cascadeprotocol.org/cascade#dosageBoundsRangeLow>, <https://ns.cascadeprotocol.org/cascade#dosageBoundsRangeHigh>)) }
+}"""
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "A dosage that states more than one event has no padded time of its events, since a padded time names the property and not one of its values: it holds {?padded} and {?event} and {?other}"@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?padded ?event ?other WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#paddedDateTime> ?padded .
+  ?padded <https://ns.cascadeprotocol.org/cascade#paddedDateTimeProperty> <https://ns.cascadeprotocol.org/cascade#dosageEvent> .
+  $this <https://ns.cascadeprotocol.org/cascade#dosageEvent> ?event , ?other FILTER (STR(?event) < STR(?other))
 }"""
     ] .
 
@@ -2356,7 +2600,7 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ( cascade:dateOfBirth cascade:dateOfDeath cascade:onsetDate cascade:abatementDate cascade:vaccinationOccurrenceTime cascade:resultClinicallyRelevantTime
                 cascade:procedureDate cascade:medicationUseStartDate cascade:medicationUseEndDate cascade:prescriptionWrittenDate
-                cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd cascade:dosageBoundsPeriodStart cascade:dosageBoundsPeriodEnd
+                cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd cascade:dosageBoundsPeriodStart cascade:dosageBoundsPeriodEnd cascade:dosageEvent
                 cascade:reportEffectiveTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:relationshipToSubjectSince
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime
