@@ -1,13 +1,14 @@
 """The status codes are HL7's CodeSystems for FHIR R4, pinned under tests/terminology/hl7-fhir-r4/ (CC0)."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
 from rdflib import Literal, URIRef
 from rdflib.namespace import RDF
 
-from contract import query
+from contract import QUERIES, query
 from engines import ENGINES
 
 CODE_SYSTEMS = Path(__file__).parent / "terminology" / "hl7-fhir-r4"
@@ -25,29 +26,46 @@ DISPENSE_CLASSES = {
 }
 
 
-def codes(file):
+def code_system(file):
+    """The CodeSystem's address and the codes it lists."""
     def walk(concepts):
         for concept in concepts:
             yield concept["code"]
             yield from walk(concept.get("concept", []))
 
-    return set(walk(json.loads((CODE_SYSTEMS / file).read_text(encoding="utf-8"))["concept"]))
+    listed = json.loads((CODE_SYSTEMS / file).read_text(encoding="utf-8"))
+    return listed["url"], set(walk(listed["concept"]))
 
 
-FHIR_CODES = sorted(codes("codesystem-medicationrequest-status.json") | codes("codesystem-medication-statement-status.json"))
+def codes(file):
+    return code_system(file)[1]
+
+
+LISTS = {"request": "codesystem-medicationrequest-status.json",
+         "statement": "codesystem-medication-statement-status.json"}
 STEP_3_CLASSES = {
-    "active": "MedicationActive",
-    "completed": "MedicationStopped", "stopped": "MedicationStopped", "cancelled": "MedicationStopped",
-    "not-taken": "MedicationStopped",
-    "on-hold": "MedicationPaused",
-    "draft": "MedicationUnknown", "intended": "MedicationUnknown", "unknown": "MedicationUnknown",
-    "entered-in-error": "MedicationEnteredInError",
+    "request": {
+        "active": "MedicationActive", "on-hold": "MedicationPaused", "stopped": "MedicationStopped",
+        "cancelled": "MedicationNotTaken", "completed": "MedicationUnknown", "draft": "MedicationUnknown",
+        "unknown": "MedicationUnknown", "entered-in-error": "MedicationEnteredInError",
+    },
+    "statement": {
+        "active": "MedicationActive", "on-hold": "MedicationPaused", "stopped": "MedicationStopped",
+        "not-taken": "MedicationNotTaken", "completed": "MedicationStopped", "intended": "MedicationUnknown",
+        "unknown": "MedicationUnknown", "entered-in-error": "MedicationEnteredInError",
+    },
 }
+# What a version states for its record to be read as a request, by rule L1, or as a statement.
+INTENT = (("medicationRequestIntent", "order"), ("prescribedOrReported", "prescribed"))
+REPORTED_REQUEST = (("medicationRequestIntent", "order"), ("prescribedOrReported", "reportedUse"))
+ACTIVITY_IN_INT_MOOD = (("prescribedOrReported", "prescribed"),)
+STATEMENT = (("prescribedOrReported", "reportedUse"),)
+AS_LIST = {"request": INTENT, "statement": STATEMENT}
 
 
-def derived(engine, record_class, derivation, statuses):
-    """What the derivation gives a record of the class that states each status (None: states none), alone in an entry of
-    its own, by the local name of the property."""
+def derived(engine, record_class, derivation, statuses, stated=()):
+    """What the derivation gives a record of the class that states each status (None: states none) and each of `stated`,
+    by the local name of its property, alone in an entry of its own, by the local name of the property."""
     store = ENGINES[engine]()
     triples = set()
     for number, status in enumerate(statuses):
@@ -56,15 +74,16 @@ def derived(engine, record_class, derivation, statuses):
                     (record, URIRef(PAV + "hasCurrentVersion"), version)}
         if status is not None:
             triples.add((version, URIRef(CASCADE + "workflowStatus"), Literal(status)))
+        triples |= {(version, URIRef(CASCADE + name), Literal(value)) for name, value in stated}
     store.add(triples)
     found = store.construct(query(derivation))
     return {status: {p.removeprefix(CASCADE): o for s, p, o in found if s == URIRef(f"urn:x:record{number}")}
             for number, status in enumerate(statuses)}
 
 
-def medication_lifecycles(engine, statuses):
+def medication_lifecycles(engine, statuses, stated=STATEMENT):
     """The class the medication derivation gives each status, by its local name."""
-    found = derived(engine, "PrescribedOrReportedMedication", DERIVATION, statuses)
+    found = derived(engine, "PrescribedOrReportedMedication", DERIVATION, statuses, stated)
     return {status: found[status]["currentVersionStatusLifecycle"].removeprefix(CASCADE) for status in statuses}
 
 
@@ -78,8 +97,8 @@ class TestMedicationStatusCodes:
     """Medication status codes the lifecycle derivations class · queries/derivations/medication-lifecycles.rq,
     queries/derivations/medication-dispense-lifecycles.rq
 
-    A medication's status is classed as active, stopped, paused, unknown or entered in error, and a pharmacy's dispense
-    by a table of its own. HL7 publishes the status codes a FHIR server may send; these derivations class every one of
+    A medication's status is classed as active, stopped, not taken, paused, unknown or entered in error, and a
+    pharmacy's dispense by a table of its own. HL7 publishes the status codes a FHIR server may send; these derivations class every one of
     them by name, so none falls through to unknown.
 
     @rule lifecycle L1
@@ -90,14 +109,63 @@ class TestMedicationStatusCodes:
         """given a medication that states each code of HL7's two medication status lists"""
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
-        def test_classes_every_code_as_the_third_step_of_l1_names_it(self, engine):
-            """classes every code as the third step of L1 names it
+        @pytest.mark.parametrize("listed", sorted(LISTS))
+        def test_classes_every_code_of_its_own_list_as_the_third_step_of_l1_names_it(self, engine, listed):
+            """classes every code of its own list as the third step of L1 names it
 
-            One medication states each code of the two lists, `MedicationRequest.status` and `MedicationStatement.status`.
-            The class the derivation gives it is compared with the class L1's third step names for that code, and the codes
-            with the ones that step names, so a code HL7 adds, or one falling through to a later step, fails here.
+            A request states each code of `MedicationRequest.status`, and a statement each code of
+            `MedicationStatement.status`. The class the derivation gives it is compared with the class L1's third step
+            names for that code in that list, and the codes with the ones HL7 lists, so a code HL7 adds, or one falling
+            through to a later step, fails here.
             """
-            assert medication_lifecycles(engine, FHIR_CODES) == STEP_3_CLASSES
+            _, listed_codes = code_system(LISTS[listed])
+            assert medication_lifecycles(engine, sorted(listed_codes), AS_LIST[listed]) == STEP_3_CLASSES[listed]
+
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        @pytest.mark.parametrize("stated, completed", [
+            (INTENT, "MedicationUnknown"), (REPORTED_REQUEST, "MedicationUnknown"),
+            (ACTIVITY_IN_INT_MOOD, "MedicationUnknown"), (STATEMENT, "MedicationStopped"),
+        ], ids=["request", "reported-request", "int-mood-activity", "statement"])
+        def test_reads_completed_by_what_the_record_is(self, engine, stated, completed):
+            """reads completed by what the record is
+
+            A record that states completed is a request when it states a request intent, reported or not, or is a
+            C-CDA activity in INT mood, which the pod records as prescribed with no intent: its course may go on, so
+            its class is unknown. Any other is a statement, which is no longer being taken. Free text containing
+            completed is read the same way.
+            """
+            assert medication_lifecycles(engine, ["completed", "course completed"], stated) == {
+                "completed": completed, "course completed": completed}
+
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        @pytest.mark.parametrize("listed, other", [("request", "statement"), ("statement", "request")])
+        def test_reads_a_code_only_the_other_list_holds_as_that_list_does(self, engine, listed, other):
+            """reads a code only the other list holds as that list does
+
+            A source that is not FHIR may write either list's code of any record, so a code one list alone holds has
+            that list's class of either kind of record.
+            """
+            only = sorted(codes(LISTS[other]) - codes(LISTS[listed]))
+            assert only
+            assert medication_lifecycles(engine, only, AS_LIST[listed]) == {
+                code: STEP_3_CLASSES[other][code] for code in only}
+
+    class TestGivenTheDerivationsRowsForHl7sCodes:
+        def test_keys_each_by_its_code_system_and_has_one_for_every_code_of_each_list(self):
+            """keys each by its CodeSystem and has one for every code of each list
+
+            Each row of L1's third step names the CodeSystem its code is of, and each list's codes each have a row for
+            that list, so one list's meaning of a code is never taken for the other's.
+            """
+            text = (QUERIES / DERIVATION).read_text(encoding="utf-8")
+            rows = re.findall(r'\(3 +(<[^>]*>|UNDEF) +"([^"]*)" +cascade:\w+\)', text)
+            assert rows
+            found = {}
+            for system, code in rows:
+                found.setdefault(system.strip("<>"), []).append(code)
+            expected = {url: sorted(re.sub("[^a-z0-9]+", " ", code) for code in listed)
+                        for url, listed in (code_system(file) for file in LISTS.values())}
+            assert {system: sorted(listed) for system, listed in found.items()} == expected
 
     class TestGivenAMedicationThatStatesNoCode:
         @pytest.mark.parametrize("engine", sorted(ENGINES))

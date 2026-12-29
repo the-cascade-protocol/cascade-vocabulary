@@ -1,0 +1,4 @@
+?medication	?start	?end	?ongoing
+"metformin, a statement it was not taken"	"2026-01-05"^^<http://www.w3.org/2001/XMLSchema#date>		
+"aspirin, a request not to give it"	"2026-02-10"^^<http://www.w3.org/2001/XMLSchema#date>		"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+"atorvastatin, a proposal"	"2026-03-15"^^<http://www.w3.org/2001/XMLSchema#date>		"true"^^<http://www.w3.org/2001/XMLSchema#boolean>

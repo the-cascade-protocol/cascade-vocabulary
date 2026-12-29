@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "exposure-of-a-negative-or-a-proposal" ;
+  rdfs:comment "Medications each alone in its entry: a statement that one was not taken, a request not to give one, and a proposal." ;
+  mf:entries (
+    <#each-copys-exposure>
+  ) .
+
+<#each-copys-exposure> a mf:QueryEvaluationTest ;
+  mf:name "each-copys-exposure" ;
+  rdfs:comment "The derivation gives each a span from its dates, ongoing where its status is active, whatever it says: the matcher compares these spans, so two copies that each say no can still be joined. A read of exposure leaves all three out, by runtime rule L5." ;
+  mf:action [ qt:query <each-copys-exposure.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <each-copys-exposure.tsv> .

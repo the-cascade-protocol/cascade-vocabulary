@@ -1,0 +1,27 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:notTaken a cascade:PrescribedOrReportedMedication .
+:notTakenVersion prov:specializationOf :notTaken ; cascade:patient :subject ; cascade:drugName "metformin, a statement it was not taken" ;
+    cascade:prescribedOrReported "reportedUse" ; cascade:workflowStatus "not-taken" ;
+    cascade:medicationUseStartDate "2026-01-05"^^xsd:date .
+:notTakenRevision a cascade:Revision ; cascade:revisionOf :notTaken ; cascade:version :notTakenVersion ;
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+
+:doNotPerform a cascade:PrescribedOrReportedMedication .
+:doNotPerformVersion prov:specializationOf :doNotPerform ; cascade:patient :subject ; cascade:drugName "aspirin, a request not to give it" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ;
+    cascade:doNotPerform true ; cascade:prescriptionWrittenDate "2026-02-10"^^xsd:date .
+:doNotPerformRevision a cascade:Revision ; cascade:revisionOf :doNotPerform ; cascade:version :doNotPerformVersion ;
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+
+:proposal a cascade:PrescribedOrReportedMedication .
+:proposalVersion prov:specializationOf :proposal ; cascade:patient :subject ; cascade:drugName "atorvastatin, a proposal" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "proposal" ; cascade:workflowStatus "active" ;
+    cascade:prescriptionWrittenDate "2026-03-15"^^xsd:date .
+:proposalRevision a cascade:Revision ; cascade:revisionOf :proposal ; cascade:version :proposalVersion ;
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
