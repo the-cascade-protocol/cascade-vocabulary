@@ -174,10 +174,10 @@ cascade:onsetDate a owl:DatatypeProperty ;
 
 cascade:recordedDate a owl:DatatypeProperty ;
     rdfs:label "recorded date"@en ;
-    rdfs:comment "Of a version of a condition, an allergy or intolerance or a vaccination, when its source first recorded the statement, not when the thing happened and not when the source last changed it (pav:lastUpdateOn): FHIR's Condition.recordedDate or AllergyIntolerance.recordedDate (\"when this particular ... record was created in the system\") or Immunization.recorded (\"The date the occurrence of the immunization was first captured in the record\"); from C-CDA, the earliest author/time of the entry, as the HL7 C-CDA on FHIR mappings say (\"Only map earliest author/time\" for allergies, \"Earliest, if more than one\" for problems), so that earliest is this term's meaning, not a choice an adapter makes. Typed by the precision the source wrote it to. Not pav:authoredOn, whose PAV definition is \"the last time of authoring\", and which FHIR's MedicationRequest.authoredOn would collide with."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination ) ] ;
+    rdfs:comment "Of a version of a condition, an allergy or intolerance, a vaccination or a medication statement, when its source first recorded the statement, not when the thing happened and not when the source last changed it (pav:lastUpdateOn): FHIR's Condition.recordedDate or AllergyIntolerance.recordedDate (\"when this particular ... record was created in the system\") Immunization.recorded (\"The date the occurrence of the immunization was first captured in the record\") or MedicationStatement.dateAsserted (\"The date when the medication statement was asserted by the information source\"). C-CDA has no source for it: an entry's author/time is a change time (#816, 2026-12-23). Typed by the precision the source wrote it to. Not pav:authoredOn, whose PAV definition is \"the last time of authoring\", and which FHIR's MedicationRequest.authoredOn would collide with."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination cascade:PrescribedOrReportedMedication ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.recordedDate> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.recordedDate> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.recorded> , <https://hl7.org/fhir/us/ccda/CF-allergies.html> , <https://hl7.org/fhir/us/ccda/CF-problems.html> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.recordedDate> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.recordedDate> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.recorded> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.dateAsserted> .
 
 cascade:addedNoteText a owl:DatatypeProperty ;
     rdfs:label "added note text"@en ;
@@ -737,7 +737,7 @@ cascade:acmgClassification a owl:ObjectProperty ;
 
 cascade:variantInterpretationDate a owl:DatatypeProperty ;
     rdfs:label "variant interpretation date"@en ;
-    rdfs:comment "Of a version of a variant interpretation, when its observation took effect, the day, or the year or month where the source gives no day, with no time: as FHIR's Observation.effective[x]. One at most. When the source made this version available is dct:issued, an instant, never this term. Until the FHIR adapter writes dct:issued it also holds the day of Observation.issued where the source gave that and no effective time, as before."@en ;
+    rdfs:comment "Of a version of a variant interpretation, when its observation took effect, the day, or the year or month where the source gives no day, with no time: as FHIR's Observation.effective[x]. One at most. When the source made this version available is dct:issued, an instant, never this term. It holds the effective day only."@en ;
     rdfs:domain cascade:VariantInterpretation ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.effective_x_> , <https://hl7.org/fhir/R4/observation-definitions.html#Observation.issued> .
@@ -3388,7 +3388,6 @@ dct:created a owl:DatatypeProperty ;
 dct:issued a owl:DatatypeProperty ;
     rdfs:label "Date Issued"@en ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport cascade:VariantInterpretation ) ] ;
     rdfs:range rdfs:Literal ;
     rdfs:subPropertyOf <http://purl.org/dc/elements/1.1/date> , dct:date ;
     dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;

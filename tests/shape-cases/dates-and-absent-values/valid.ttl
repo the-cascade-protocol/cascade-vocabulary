@@ -56,3 +56,6 @@
     cascade:timeAsWritten "20240517" .
 <ni:///sha-256;dates-valid-allergy#absent-recordedDate> cascade:absentValueProperty cascade:recordedDate ;
     cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> .
+
+<ni:///sha-256;dates-valid-medication> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-00000000000c> ;
+    cascade:recordedDate "2024-01-09T10:00:00Z"^^xsd:dateTime .

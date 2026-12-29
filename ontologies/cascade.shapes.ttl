@@ -1279,6 +1279,7 @@ cascade:VariantInterpretationShape a sh:NodeShape ;
 
 cascade:IssuedTimeShape a sh:NodeShape ;
     sh:targetSubjectsOf dct:issued ;
+    sh:targetClass cascade:LaboratoryTestResult , cascade:Observation , cascade:DiagnosticReport , cascade:VariantInterpretation ;
     sh:property [
         sh:path dct:issued ;
         sh:datatype xsd:dateTime ;
@@ -1293,7 +1294,7 @@ cascade:RecordedDateShape a sh:NodeShape ;
         sh:path cascade:recordedDate ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a vaccination states at most one time its source first recorded it, cascade:recordedDate, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:message "A condition, an allergy, a vaccination or a medication states at most one time its source first recorded it, cascade:recordedDate, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
         sh:severity sh:Violation
     ] .
 

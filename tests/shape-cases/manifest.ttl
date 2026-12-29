@@ -1113,6 +1113,11 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:RecordedDateShape ; sh:resultPath cascade:recordedDate ] ] .
 
+<#record-medication/recorded-date-soon> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/recorded-date-soon.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RecordedDateShape ; sh:resultPath cascade:recordedDate ] ] .
+
 <#document/created> a sht:Validate ;
   mf:action [ sht:dataGraph <document/created.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
