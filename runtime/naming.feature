@@ -42,6 +42,29 @@ Feature: Naming
     cascade:VersionNamingRule, as tests/vectors/naming/ shows. An entry's versions are named by the
     same rule, with a reference to a draft record replaced by that record's name.
 
+    A node of a version, such as a dosage, an attachment, a dose quantity, a padded time or a value absent for a reason,
+    is named by cascade:NestedNodeNamingRule from what it says, never from its place in the source. Its name is its path
+    from its version, one step for each link down:
+    - A node the version links is the version's name, then #, then its step. A node under a node is its parent's name,
+      then a hyphen, then its step.
+    - A node that stands for one property of its parent, a padded time or a value absent for a reason, has the step
+      padded- or absent- and that property's local name: #padded-abatementDate under a version, and
+      -padded-dosageBoundsPeriodStart under a dosage.
+    - Every other node has its link's local name in kebab case (structuredDosage is structured-dosage), a hyphen and its
+      content hash: the first 16 characters of the unpadded base64url SHA-256 of the N-Triples lines of its statements
+      and of every node under it, the node written urn:cascade:this-node and each node under it by its path from there
+      (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order. Its rdf:type is
+      one of its statements.
+    Children are named first, then their parent, so a node's name holds all of what is below it. Two siblings that hash
+    alike are one node, one name with its lines written once; nodes that differ in anything are two. Two dose
+    quantities of 1 tablet under two different dosages hash alike and are named apart, because each holds its parent's
+    name. So a taper's dosages listed in the other order are the same version.
+
+    No example here names a node: no runtime writes one yet, as entering takes no nested value, and the node-* vectors
+    under tests/vectors/naming/ name them: a reordered pair, one dosage listed twice, equal children of two parents, a
+    padded time under a dosage and a node three levels down. A source's two identical dosages are one node, and the
+    adapter that reads them reports that two were kept as one.
+
     Example: an entry's versions are named from their content, a draft's reference replaced by its record's name
       Given a new pod for Ben on 2026-02-01 at 08:00
       When Ben enters "entry" on 2026-02-01 at 08:30

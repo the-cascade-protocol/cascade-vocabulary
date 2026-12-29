@@ -817,7 +817,7 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:structuredDosage ;
         sh:nodeKind sh:IRI ;
-        sh:message "A medication's structured dosage is a node of its version, <version>#dosage-n"@en ;
+        sh:message "A medication's structured dosage is a node of its version, <version>#structured-dosage- and its content hash"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -1097,8 +1097,8 @@ cascade:DiagnosticReportShape a sh:NodeShape ;
     ] , [
         sh:path cascade:attachment ;
         sh:nodeKind sh:IRI ;
-        sh:pattern "#attachment-[1-9][0-9]*$" ;
-        sh:message "A report's attachment is the node <version>#attachment-n of its version, n its 1-based position in the source"@en ;
+        sh:pattern "#attachment-[A-Za-z0-9_-]{16}$" ;
+        sh:message "A report's attachment is the node <version>#attachment- and its content hash, 16 characters, of its version"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -1180,8 +1180,8 @@ cascade:ClinicalNoteOrDocumentShape a sh:NodeShape ;
     ] , [
         sh:path cascade:attachment ;
         sh:nodeKind sh:IRI ;
-        sh:pattern "#attachment-[1-9][0-9]*$" ;
-        sh:message "A note or document's attachment is the node <version>#attachment-n of its version, n its 1-based position in the source"@en ;
+        sh:pattern "#attachment-[A-Za-z0-9_-]{16}$" ;
+        sh:message "A note or document's attachment is the node <version>#attachment- and its content hash, 16 characters, of its version"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -1771,18 +1771,18 @@ cascade:VersionWithPaddedDateTimeShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:paddedDateTime ;
         sh:nodeKind sh:IRI ;
-        sh:message "A version's padded time is a node of the version."@en ;
+        sh:message "A padded time is a node of a version or of a node of one."@en ;
         sh:severity sh:Violation
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "A padded time is the node <version>#padded- and its property's local name, and its subject holds one xsd:dateTime under that property: {?node} is not."@en ;
+        sh:message "A padded time is the node <version>#padded- and its property's local name, or, of a node whose IRI has a fragment already, <node>-padded- and the local name; and its subject holds one xsd:dateTime under that property: {?node} is not."@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?node WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#paddedDateTime> ?node .
   OPTIONAL { ?node <https://ns.cascadeprotocol.org/cascade#paddedDateTimeProperty> ?property }
   FILTER (!BOUND(?property)
-          || STR(?node) != CONCAT(STR($this), "#padded-", REPLACE(STR(?property), "^.*[#/]", ""))
+          || STR(?node) != CONCAT(STR($this), IF(CONTAINS(STR($this), "#"), "-padded-", "#padded-"), REPLACE(STR(?property), "^.*[#/]", ""))
           || NOT EXISTS { $this ?property ?time .
                           FILTER (isLiteral(?time) && DATATYPE(?time) = <http://www.w3.org/2001/XMLSchema#dateTime>) })
 }"""
@@ -1815,7 +1815,7 @@ cascade:VersionWithValueAbsentForReasonShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:valueAbsentForReason ;
         sh:nodeKind sh:IRI ;
-        sh:message "A version's value absent for a reason is a node of the version."@en ;
+        sh:message "A value absent for a reason is a node of a version or of a node of one."@en ;
         sh:severity sh:Violation
     ] ;
     sh:sparql [

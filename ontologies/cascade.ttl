@@ -849,7 +849,7 @@ cascade:narrativeText a owl:DatatypeProperty ;
 
 cascade:Attachment a owl:Class ;
     rdfs:label "attachment"@en ;
-    rdfs:comment "One of the files a report or a note's source gave inline or by address, as FHIR's Attachment, a node of the version that states it, <version>#attachment-n, n its 1-based position in the source, hashed with the version. Its bytes stay in the kept document."@en ;
+    rdfs:comment "One of the files a report or a note's source gave inline or by address, as FHIR's Attachment, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#attachment- and the node's content hash, never its position in the source, and hashed with the version. Two attachments of one version that say the same in every value are one node. Its bytes stay in the kept document."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Attachment> .
 
 cascade:attachment a owl:ObjectProperty ;
@@ -1009,7 +1009,7 @@ cascade:priorPrescription a owl:ObjectProperty ;
 
 cascade:StructuredDosage a owl:Class ;
     rdfs:label "structured dosage"@en ;
-    rdfs:comment "One of the dosages a medication's source gave as structured elements, as FHIR's Dosage, a node of the version that states it, <version>#dosage-n, n its 1-based position in the source, hashed with the version."@en ;
+    rdfs:comment "One of the dosages a medication's source gave as structured elements, as FHIR's Dosage, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#structured-dosage- and the node's content hash, never its position in the source, and hashed with the version, so the same dosages in another order are the same version. Two dosages that say the same in every value are one node."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage> .
 
 cascade:structuredDosage a owl:ObjectProperty ;
@@ -1021,7 +1021,7 @@ cascade:structuredDosage a owl:ObjectProperty ;
 
 cascade:dosageDoseQuantity a owl:ObjectProperty ;
     rdfs:label "dosage dose quantity"@en ;
-    rdfs:comment "Of a structured dosage, the amount of the medication per dose, as FHIR's Dosage.doseAndRate.doseQuantity: a cascade:Quantity <version>#dosage-n-dose-quantity. A dose given as a range is not carried."@en ;
+    rdfs:comment "Of a structured dosage, the amount of the medication per dose, as FHIR's Dosage.doseAndRate.doseQuantity: a cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-dose-quantity- and its own content hash (cascade:NestedNodeNamingRule). A dose given as a range is not carried."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.dose_x_> .
@@ -1793,7 +1793,7 @@ cascade:resultInterpretationCode a owl:ObjectProperty ;
 
 cascade:PaddedDateTime a owl:Class ;
     rdfs:label "padded date-time"@en ;
-    rdfs:comment "That one of a version's times was written by its source to the hour or the minute, and is held as an xsd:dateTime padded with zeros to the second, with no time zone where the source gave none: a node of the version, named by the version's IRI, #padded- and the local name of the property it is about, and hashed with it. The padded time sorts, compares and falls in a range as any xsd:dateTime does, and is never read as exact to the second: a query that needs its precision reads cascade:timeAsWritten. A year, a month or a day is no padded time, since its own type holds its precision."@en ;
+    rdfs:comment "That one of a version's times was written by its source to the hour or the minute, and is held as an xsd:dateTime padded with zeros to the second, with no time zone where the source gave none: a node of its subject, a version or a node of one, named by the subject's name, then #padded- where the subject is a version or -padded- where it is a node, and the local name of the property it is about, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. The padded time sorts, compares and falls in a range as any xsd:dateTime does, and is never read as exact to the second: a query that needs its precision reads cascade:timeAsWritten. A year, a month or a day is no padded time, since its own type holds its precision."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/us/ccda/en/mappingGuidance.html> .
 
 cascade:paddedDateTime a owl:ObjectProperty ;
@@ -1815,7 +1815,7 @@ cascade:timeAsWritten a owl:DatatypeProperty ;
 
 cascade:ValueAbsentForReason a owl:Class ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "That a version holds no value for one property because its source said why: a node of the version, named by the version's IRI, #absent- and the property's local name, and hashed with it. A version holds it only where it holds no value for that property. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
+    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/extension-data-absent-reason.html> , <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> .
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
@@ -3783,8 +3783,13 @@ cascade:EnteredRecordNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:VersionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "version naming rule"@en ;
-    rdfs:comment "A version is named ni:///sha-256; and the unpadded base64url SHA-256 of the RDFC-1.0 canonical N-Quads of exactly its triples, its subject written urn:cascade:this-version and its prov:specializationOf its record among them: each line once, in code point order, no blank node, a literal's lexical form as written and a language tag in lower case."@en ;
+    rdfs:comment "A version is named ni:///sha-256; and the unpadded base64url SHA-256 of the RDFC-1.0 canonical N-Quads of exactly its triples, its subject written urn:cascade:this-version and its prov:specializationOf its record among them: each line once, in code point order, no blank node, a literal's lexical form as written and a language tag in lower case. A node of the version is written by its name, and is named by cascade:NestedNodeNamingRule."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc6920> , <https://www.w3.org/TR/rdf-canon/> .
+
+cascade:NestedNodeNamingRule a owl:NamedIndividual , cascade:NamingRule ;
+    rdfs:label "nested node naming rule"@en ;
+    rdfs:comment "A node of a version, such as a dosage, an attachment, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each upper-case letter but a first one, every letter in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the N-Triples lines of the node's statements and of those of every node under it, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc4648#section-5> , <https://www.w3.org/TR/rdf11-concepts/#section-skolemization> .
 
 cascade:RevisionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "revision naming rule"@en ;
