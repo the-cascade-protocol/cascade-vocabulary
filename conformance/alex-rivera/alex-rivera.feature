@@ -62,13 +62,16 @@ Feature: Alex Rivera's pod
 
   Rule: P2. A record revised between two exports
     H1-ALG-LATEX and H1-ALG-SULFA, E2 then E6: a new version and a revision after the first; the new version current.
+    A column that names a path, here `reaction / reaction manifestation text`, reads the value on the node each link
+    reaches: a reaction is a node of its version (cascade:reaction), and holds its own manifestation texts. Here the
+    source's one reaction has two manifestations, Rash and Itching, and the cell shows both, sorted.
 
     Example: the sulfa allergy, revised between two exports, gets a second version after its first
       When the pod is read as it stood after "M7"
       Then H1-ALG-SULFA has these revisions:
-        | arrived                | version | reaction manifestation text | after                  |
-        | 2026-09-01 at 10:00:04 | 1       | Rash                        |                        |
-        | 2026-11-20 at 09:00:04 | 2       | Itching, Rash               | 2026-09-01 at 10:00:04 |
+        | arrived                | version | reaction / reaction manifestation text | after                  |
+        | 2026-09-01 at 10:00:04 | 1       | Rash                                   |                        |
+        | 2026-11-20 at 09:00:04 | 2       | Itching, Rash                          | 2026-09-01 at 10:00:04 |
 
   Rule: P3. A condition resolved
     H1-CON-BRONCH, E6: its second version is resolved and current, and its entry shows it resolved.

@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:81b22f2f-344e-5494-bc8b-e9dee5a11d1c> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:81b22f2f-344e-5494-bc8b-e9dee5a11d1c> ;
+    cascade:patient :patient ;
+    cascade:allergenCodeInOtherSystem "7980"^^<http://www.nlm.nih.gov/research/umls/rxnorm> .

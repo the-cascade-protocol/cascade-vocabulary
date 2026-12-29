@@ -39,7 +39,7 @@ NODE = f"{OTHER}#structured-dosage-Xt3kQ9wLmP2vRb7_"
 FACT = {"entry": ID, "field": "https://ns.cascadeprotocol.org/cascade#onsetDate", "value": "2020-01-01", "record": ID,
         "version": OTHER, "lead": True}
 SHOWN = {"id": ID, "ref": "medication@e:25a4876c740b", "kind": "medication", "name": "Metformin", "status": None,
-         "criticality": None, "date": None, "sources": 2, "codes": [], "statusFrom": None, "abatement": None,
+         "criticality": None, "severity": None, "severityNotRanked": False, "date": None, "sources": 2, "codes": [], "statusFrom": None, "abatement": None,
          "members": [MEMBER, {**MEMBER, "revision": None, "version": None, "documents": [], "lead": False}],
          "takingAnswer": TAKING, "takingAnswers": [TAKING, {**TAKING, "answer": "taking"}],
          "fields": [FACT, {**FACT, "part": "dosage", "valueLabel": "Daily"},
@@ -56,6 +56,15 @@ INCLUDED_MEMBER = {**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.or
                                         {"field": "https://ns.cascadeprotocol.org/cascade#dose", "value": "5", "part": "dosage",
                                          "valueLabel": "Five", "node": NODE}],
                    "from": FROM, "dosages": [{"dose": "5", "doseUnit": "mg", "frequency": "1", "period": "1", "periodUnit": "d"}]}
+REACTIONS = [{"node": f"{OTHER}#reaction-Xt3kQ9wLmP2vRb7_", "manifestationTexts": ["Hives"],
+              "manifestationCodes": ["http://snomed.info/id/247472004"], "manifestationCodesInOtherSystem": ["HIVES"],
+              "severity": "mild", "severityCode": "http://snomed.info/id/255604002", "onset": "2024-03-02",
+              "description": "Itchy welts within minutes", "notes": ["Settled with an antihistamine"]},
+             {"node": f"{OTHER}#reaction-Yt3kQ9wLmP2vRb7_", "manifestationTexts": ["Wheezing"],
+              "severityCode": "http://snomed.info/id/371924009"}]
+ALLERGY_MEMBER = {**MEMBER, "ref": "allergy@r:25a4876c740b", "versionRef": "allergy@v:25a4876c740b", "name": "Peanut",
+                  "reactions": REACTIONS, "severityStatedForAllergy": "moderate",
+                  "severityCodeStatedForAllergy": "http://snomed.info/id/6736007"}
 JUDGED = [{"record": ID, "ref": "medication@r:25a4876c740b",
            "judgments": [{**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Same", "members": ["medication@r:25a4876c740b"]},
                          {**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Before", "earlier": ID}]},
@@ -125,6 +134,10 @@ VALID = {
                                   {"ref": "medication@e:25a4876c740b", "name": "Lotrel",
                                    "ingredientName": ["amlodipine", "benazepril"],
                                    "takingAnswer": {**TAKING, "records": [ID, OTHER]}}]},
+                       {"items": [{"ref": "allergy@e:25a4876c740b", "name": "Peanut", "status": "active", "criticality": "high",
+                                   "severity": "mild", "severityNotRanked": True, "members": [ALLERGY_MEMBER]},
+                                  {"ref": "allergy@e:25a4876c740b", "name": "Latex", "severityNotRanked": True},
+                                  {"ref": "allergy@e:25a4876c740b", "name": "Shellfish", "severity": "severe"}]},
                        {"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin", "lead": LEAD, "history": HISTORY,
                                    "from": FROM, "members": [INCLUDED_MEMBER, MEMBER], "judgments": JUDGED},
                                   {"ref": "medication@e:25a4876c740b", "name": "Bare", "lead": {"record": ID, "statements": []},
@@ -138,7 +151,9 @@ VALID = {
                       "members": [INCLUDED_MEMBER], "judgments": JUDGED},
                      {**SHOWN, "ingredientName": ["amlodipine", "benazepril"],
                       "takingAnswer": {**TAKING, "records": [ID, OTHER]},
-                      "takingAnswers": [{**TAKING, "records": [ID]}]}],
+                      "takingAnswers": [{**TAKING, "records": [ID]}]},
+                     {**SHOWN, "kind": "allergy", "ref": "allergy@e:25a4876c740b", "name": "Peanut", "severity": "mild",
+                      "severityNotRanked": True, "members": [ALLERGY_MEMBER]}],
     "record request": [{"record": "medication@r:25a4876c740b", "history": True}],
     "record answer": [None, RECORD,
                       {**RECORD, "ref": "medication@r:25a4876c740b", "entryRef": "medication@e:25a4876c740b", "entry": ID,
@@ -328,6 +343,20 @@ BROKEN = {
     "an entries row whose included member has a fact whose node is a number": ("entries", "answer", {"items": [{
         "name": "x", "members": [{**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.org/cascade#dose", "value": "5",
                                                           "node": 7}]}]}]}),
+    "an entries row whose severity is a word outside the three": ("entries", "answer", {"items": [{
+        "name": "x", "severity": "bad"}]}),
+    "an entries row whose severity is not ranked, as false": ("entries", "answer", {"items": [{
+        "name": "x", "severityNotRanked": False}]}),
+    "an entry whose severity is a word outside the three": ("entry", "answer", {**SHOWN, "severity": "bad"}),
+    "an entry with no severity flag": ("entry", "answer", {k: v for k, v in SHOWN.items() if k != "severityNotRanked"}),
+    "an entries row whose member holds a reaction with no node": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "reactions": [{"severity": "mild"}]}]}]}),
+    "an entries row whose member holds a reaction of a severity outside the three": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "reactions": [{**REACTIONS[0], "severity": "bad"}]}]}]}),
+    "an entries row whose member holds a reaction with a key it has not": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "reactions": [{**REACTIONS[0], "reaction": "x"}]}]}]}),
+    "an entries row whose member holds an empty list of reactions": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "reactions": []}]}]}),
     "an entries row whose included member has no lead": ("entries", "answer", {"items": [{
         "name": "x", "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}]}),
     "an entries row whose judgments of a record are no list": ("entries", "answer", {"items": [{

@@ -24,6 +24,7 @@
         "different-result-values",
         "different-result-units",
         "criticality-disagrees",
+        "severity-disagrees",
         "judged-different-still-joined",
         "dates-cannot-tell",
         "joined-on-one-day",

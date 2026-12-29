@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:076ff9c2-6bf5-5ed6-ada7-6417063fee38> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:076ff9c2-6bf5-5ed6-ada7-6417063fee38> ;
+    cascade:patient :patient ;
+    cascade:reaction :hives .
+
+:hives cascade:onsetDate "last spring" .

@@ -57,6 +57,8 @@ HELD_AS_CODE_IRIS = {
     CASCADE_NS.reportCodeInOtherSystem: {CASCADE_NS.reportCode: (CASCADE_NS.LOINC, CASCADE_NS.SNOMEDCT)},
     CASCADE_NS.noteOrDocumentTypeCodeInOtherSystem: {CASCADE_NS.noteOrDocumentTypeCode: (CASCADE_NS.LOINC,)},
     CASCADE_NS.reasonCodeInOtherSystem: {CASCADE_NS.reasonCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.allergenCodeInOtherSystem: {CASCADE_NS.allergenCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.reactionManifestationCodeInOtherSystem: {CASCADE_NS.reactionManifestationCode: EVERY_LISTED_SYSTEM},
 }
 
 
@@ -379,6 +381,8 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.reportCodeInOtherSystem, id="report"),
             pytest.param(CASCADE_NS.noteOrDocumentTypeCodeInOtherSystem, id="note or document type"),
             pytest.param(CASCADE_NS.reasonCodeInOtherSystem, id="reason"),
+            pytest.param(CASCADE_NS.allergenCodeInOtherSystem, id="allergen"),
+            pytest.param(CASCADE_NS.reactionManifestationCodeInOtherSystem, id="reaction manifestation"),
         ])
         def test_refuses_exactly_the_system_uris_its_kind_holds(self, path):
             """refuses exactly the system URIs its kind already holds as code IRIs
@@ -443,6 +447,21 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             """
             graph = vocabulary()
             assert (CASCADE_NS[new], RDF.type, None) in graph and (CASCADE_NS[old], None, None) not in graph
+
+    class TestGivenARemovedTerm:
+        """given a term the vocabulary removed, with no alias"""
+
+        @pytest.mark.parametrize("old", ["allergySeverity"])
+        def test_is_declared_no_more(self, old):
+            """is declared no more
+
+            The case is a term removed for good: `cascade:allergySeverity`, which held one severity for a whole allergy,
+            is two terms now, a reaction's own (`cascade:reactionSeverity`) and the one stated of the allergy
+            (`cascade:severityStatedForAllergy`). No statement of the ontology says anything of the old name, as an
+            alias or otherwise. A record kind's shape is not closed, so a shape case cannot show its absence.
+            """
+            assert (CASCADE_NS[old], None, None) not in vocabulary()
+            assert (None, None, CASCADE_NS[old]) not in vocabulary()
 
     class TestGivenAnyTermInCascade:
         def test_says_what_it_is_in_a_comment(self):

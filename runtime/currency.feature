@@ -105,6 +105,30 @@ Feature: Currency
     No example here shows this rule: no scripted input but a kit's joins a record the person entered to an imported
     one. Priya's kit shows it, P15 and P11, and tests/fixtures/the-lead-member shows the rest.
 
+  Rule: C6b. An allergy entry shows the most severe severity any member states, and says when one could not be ranked
+    An allergy states a severity on each of its reactions (cascade:reactionSeverity) and may state one for the allergy
+    itself (cascade:severityStatedForAllergy, a Severity Observation C-CDA places directly under the allergy). Each
+    member is read from its current version, and the entry's cascade:topSeverity is the most severe of what they state:
+    severe over moderate over mild. A severity stated for the allergy is one the source stated, so it counts, and the
+    entry shows it as stated for the allergy beside the reactions' own. A reaction is never given the allergy's severity,
+    nor one reaction another's. Where one version states a severity for the allergy and on a reaction, the entry keeps
+    the most severe of both: C-CDA on FHIR's CF-allergies says "If severity is assigned at both levels, the reaction
+    level should be used", and this rule departs from that sentence, because both are severities the source stated and
+    the pod does not pick a winner between them (PRINCIPLES.md 4).
+
+    A severity the source stated that no word ranks, a cascade:reactionSeverityCode or cascade:severityCodeStatedForAllergy
+    with no word beside it, is never dropped and never read as mild: the entry has cascade:topSeverityNotRanked, and shows
+    "mild, and one severity not ranked", or no severity and "one severity not ranked" where nothing else was stated.
+
+    A negative member states none that counts (M26 and cascade-vocabulary#820): a member its source refutes, or one that
+    says none is known, never raises the entry's severity, however severe a reaction it holds. The review lists an entry
+    whose members state severities of more than one rank (severity-disagrees), naming each member that stated a less severe
+    one, so the person sees which source said less, as criticality-disagrees does.
+
+    No example here shows this rule: no scripted input holds an allergy whose reactions differ in severity. The fixtures
+    tests/fixtures/the-most-severe-reaction, a-severity-that-cannot-be-ranked, a-refuted-allergys-severity-is-not-counted,
+    severity-stated-for-the-allergy-counts and severity-at-both-levels-in-one-version show it.
+
   Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a
     person, whose one member is an act, says the times its writer's clock gave are known wrong, usually in answer to a

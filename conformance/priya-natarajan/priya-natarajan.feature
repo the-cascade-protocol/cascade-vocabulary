@@ -130,14 +130,15 @@ Feature: Priya Natarajan's pod
 
   Rule: P8. A download again with one entry changed adds one version of that record
     kestrel-harbor-health-summary-3.xml (E5) is the second download with the aspirin reaction's severity moderate, not
-    mild.
+    mild. The severity is the reaction's own, as the Severity Observation under the Reaction Observation says it, so the
+    column names a path: the reaction a version links (cascade:reaction), then its severity.
 
     Example: the aspirin allergy, its reaction's severity changed in the third download, gets a second version after its first
       When the pod is read as it stood after "M4"
       Then the records have these revisions:
-        | record          | arrived                | version | allergy severity | after                  |
-        | KHC-ALG-ASPIRIN | 2025-04-03 at 09:20:04 | 1       | mild             |                        |
-        | KHC-ALG-ASPIRIN | 2025-05-05 at 17:45:04 | 2       | moderate         | 2025-04-03 at 09:20:04 |
+        | record          | arrived                | version | reaction / reaction severity | after                  |
+        | KHC-ALG-ASPIRIN | 2025-04-03 at 09:20:04 | 1       | mild                         |                        |
+        | KHC-ALG-ASPIRIN | 2025-05-05 at 17:45:04 | 2       | moderate                     | 2025-04-03 at 09:20:04 |
 
   Rule: P9. An entry with no id, downloaded twice, keeps its name
     Fernhill's flu shot has <id nullFlavor="NI"/>: it is named from a key of its fields, the same in both downloads.

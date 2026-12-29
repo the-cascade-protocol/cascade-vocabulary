@@ -1,0 +1,46 @@
+# An allergy entry shows the most severe severity any member states: severe over moderate over mild, as C6 shows the
+# highest criticality. A member states a severity on each of its reactions (cascade:reactionSeverity) and one for the
+# allergy itself (cascade:severityStatedForAllergy, a Severity Observation C-CDA places directly under the allergy):
+# both are severities the source stated and both count. Each member is read from its current version, and a member that
+# is negative states none that counts (M26 and cascade-vocabulary#820): one its source refutes, or one that says none is
+# known. A reaction is never given the severity of the allergy, and the severity of one reaction never goes to another.
+#
+# Why two negatives and no more: M26 names cascade:NegativeStatements, and for an allergy a refuted verificationStatus and
+# a noneKnownCode are the two that count here; an entered-in-error record is excluded at source (excluded-at-source.rq)
+# and is in no entry, and no other negative statement is written on an allergy. Add one here when one is.
+#
+# A severity the source stated that could not be ranked is a code with no word (cascade:reactionSeverityCode and no
+# cascade:reactionSeverity on a reaction, or cascade:severityCodeStatedForAllergy and no cascade:severityStatedForAllergy
+# on the version). The entry says so with cascade:topSeverityNotRanked, beside its cascade:topSeverity or alone, so a
+# reader shows "mild, and one severity not ranked" and never "mild".
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?entry cascade:topSeverity ?top . ?entry cascade:topSeverityNotRanked ?notRanked }
+WHERE {
+  { { SELECT ?entry (MAX(?rank) AS ?topRank)
+    WHERE {
+      ?r cascade:inEntry ?entry ;
+         pav:hasCurrentVersion ?version .
+      FILTER NOT EXISTS { ?version cascade:verificationStatus "refuted" }
+      FILTER NOT EXISTS { ?version cascade:noneKnownCode ?none }
+      { ?version cascade:reaction/cascade:reactionSeverity ?word } UNION { ?version cascade:severityStatedForAllergy ?word }
+      VALUES (?word ?rank) { ("mild" 1) ("moderate" 2) ("severe" 3) }
+    }
+    GROUP BY ?entry }
+  BIND (IF(?topRank = 3, "severe", IF(?topRank = 2, "moderate", "mild")) AS ?top) }
+  UNION
+  { SELECT DISTINCT ?entry (true AS ?notRanked)
+  WHERE {
+    ?r cascade:inEntry ?entry ;
+       pav:hasCurrentVersion ?version .
+    FILTER NOT EXISTS { ?version cascade:verificationStatus "refuted" }
+    FILTER NOT EXISTS { ?version cascade:noneKnownCode ?none }
+    { ?version cascade:reaction ?reaction .
+      ?reaction cascade:reactionSeverityCode ?code .
+      FILTER NOT EXISTS { ?reaction cascade:reactionSeverity ?word } }
+    UNION
+    { ?version cascade:severityCodeStatedForAllergy ?code .
+      FILTER NOT EXISTS { ?version cascade:severityStatedForAllergy ?word } }
+  } }
+}

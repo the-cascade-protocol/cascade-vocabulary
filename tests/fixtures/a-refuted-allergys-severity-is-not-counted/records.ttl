@@ -1,0 +1,37 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:active a cascade:AllergyOrIntolerance .
+:activeVersion prov:specializationOf :active ; cascade:patient :subject ;
+    cascade:allergenName "Penicillin" ;
+    cascade:reaction :rash .
+:activeRevision a cascade:Revision ; cascade:revisionOf :active ; cascade:version :activeVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:refuted a cascade:AllergyOrIntolerance .
+:refutedVersion prov:specializationOf :refuted ; cascade:patient :subject ;
+    cascade:allergenName "Penicillin" ;
+    cascade:verificationStatus "refuted" ;
+    cascade:reaction :anaphylaxis .
+:refutedRevision a cascade:Revision ; cascade:revisionOf :refuted ; cascade:version :refutedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:nothing a cascade:AllergyOrIntolerance .
+:nothingVersion prov:specializationOf :nothing ; cascade:patient :subject ;
+    cascade:noneKnownCode <http://snomed.info/id/716186003> ;
+    cascade:reaction :hives .
+:nothingRevision a cascade:Revision ; cascade:revisionOf :nothing ; cascade:version :nothingVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:lone a cascade:AllergyOrIntolerance .
+:loneVersion prov:specializationOf :lone ; cascade:patient :subject ;
+    cascade:allergenName "Sulfa" ;
+    cascade:verificationStatus "refuted" ;
+    cascade:reaction :shock .
+:loneRevision a cascade:Revision ; cascade:revisionOf :lone ; cascade:version :loneVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:rash cascade:reactionManifestationText "Rash" ; cascade:reactionSeverity "mild" .
+:anaphylaxis cascade:reactionManifestationText "Anaphylaxis" ; cascade:reactionSeverity "severe" .
+:shock cascade:reactionManifestationText "Shock" ; cascade:reactionSeverity "severe" .
+:hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "severe" .

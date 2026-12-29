@@ -1,0 +1,24 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:peanut a cascade:AllergyOrIntolerance .
+:peanutVersion prov:specializationOf :peanut ; cascade:patient :subject ;
+    cascade:allergenName "Peanut" ;
+    cascade:reaction :hives , :wheezing .
+:peanutRevision a cascade:Revision ; cascade:revisionOf :peanut ; cascade:version :peanutVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:latex a cascade:AllergyOrIntolerance .
+:latexVersion prov:specializationOf :latex ; cascade:patient :subject ;
+    cascade:allergenName "Latex" ;
+    cascade:reaction :itching .
+:latexRevision a cascade:Revision ; cascade:revisionOf :latex ; cascade:version :latexVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+# Hives, mild, and wheezing, a severity the adapter cannot rank: only its code, 371924009 Moderate to severe, is written.
+:hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "mild" ; cascade:reactionSeverityCode <http://snomed.info/id/255604002> .
+:wheezing cascade:reactionManifestationText "Wheezing" ; cascade:reactionSeverityCode <http://snomed.info/id/371924009> .
+# A latex allergy whose one reaction states a severity that cannot be ranked, and nothing else.
+:itching cascade:reactionManifestationText "Itching" ; cascade:reactionSeverityCode <http://snomed.info/id/371924009> .

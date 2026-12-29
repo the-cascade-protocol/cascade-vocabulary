@@ -39,6 +39,90 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:noneKnownCode ] ] .
 
+<#record-allergy/none-known-beside-allergen-code-in-another-system> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-beside-allergen-code-in-another-system.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:allergenCodeInOtherSystem ] ] .
+
+<#record-allergy/none-known-beside-a-reaction> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-beside-a-reaction.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:reaction ] ] .
+
+<#record-allergy/none-known-beside-severity-stated-for-the-allergy> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-beside-severity-stated-for-the-allergy.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:severityStatedForAllergy ] ] .
+
+<#record-allergy/none-known-beside-severity-code-stated-for-the-allergy> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-beside-severity-code-stated-for-the-allergy.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:severityCodeStatedForAllergy ] ] .
+
+<#record-allergy/two-reactions> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/two-reactions.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-allergy/reaction-severity-a-word-outside-the-three> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/reaction-severity-a-word-outside-the-three.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyReactionShape ; sh:resultPath cascade:reactionSeverity ] ] .
+
+<#record-allergy/reaction-two-severities> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/reaction-two-severities.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyReactionShape ; sh:resultPath cascade:reactionSeverity ] ] .
+
+<#record-allergy/reaction-severity-code-not-snomed-ct> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/reaction-severity-code-not-snomed-ct.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyReactionShape ; sh:resultPath cascade:reactionSeverityCode ] ] .
+
+<#record-allergy/reaction-description-empty> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/reaction-description-empty.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyReactionShape ; sh:resultPath cascade:reactionDescription ] ] .
+
+<#record-allergy/reaction-onset-date-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/reaction-onset-date-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyReactionShape ; sh:resultPath cascade:onsetDate ] ] .
+
+<#record-allergy/reaction-manifestation-code-in-another-system-a-plain-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/reaction-manifestation-code-in-another-system-a-plain-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyReactionShape ; sh:resultPath cascade:reactionManifestationCodeInOtherSystem ] ] .
+
+<#record-allergy/reaction-manifestation-code-in-another-system-snomed-ct> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/reaction-manifestation-code-in-another-system-snomed-ct.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyReactionShape ; sh:resultPath cascade:reactionManifestationCodeInOtherSystem ] ] .
+
+<#record-allergy/onset-date-soon> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/onset-date-soon.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyOrIntoleranceShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-allergy/severity-stated-for-the-allergy-a-word-outside-the-three> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/severity-stated-for-the-allergy-a-word-outside-the-three.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyOrIntoleranceShape ; sh:resultPath cascade:severityStatedForAllergy ] ] .
+
+<#record-allergy/severity-stated-for-the-allergy-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/severity-stated-for-the-allergy-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyOrIntoleranceShape ; sh:resultPath cascade:severityStatedForAllergy ] ] .
+
+<#record-allergy/allergen-code-in-another-system-rxnorm> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/allergen-code-in-another-system-rxnorm.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyOrIntoleranceShape ; sh:resultPath cascade:allergenCodeInOtherSystem ] ] .
+
+<#record-allergy/clinical-status-alone-a-word-outside-the-three> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/clinical-status-alone-a-word-outside-the-three.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyOrIntoleranceShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ; sh:resultSeverity sh:Warning ] ] .
+
 <#record-condition/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <record-condition/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
@@ -154,7 +238,7 @@
 <#version/onset-date-a-string> a sht:Validate ;
   mf:action [ sht:dataGraph <version/onset-date-a-string.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:AllergyOrIntoleranceShape ; sh:resultPath cascade:onsetDate ] ] .
+              sh:result [ sh:sourceShape cascade:AllergyOrIntoleranceShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
 
 <#revision/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <revision/valid.ttl> ] ;

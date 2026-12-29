@@ -105,8 +105,16 @@ cascade:PatientProfileShape a sh:NodeShape ;
 
 cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
     sh:targetClass cascade:AllergyOrIntolerance ;
-    sh:targetSubjectsOf cascade:allergenName , cascade:allergenCode , cascade:reactionManifestationText , cascade:reactionManifestationCode ,
-        cascade:allergySeverity , cascade:allergyCategory , cascade:allergyType , cascade:allergyCriticality , cascade:lastReactionDate ;
+    sh:targetSubjectsOf cascade:allergenName , cascade:allergenCode , cascade:allergenCodeInOtherSystem , cascade:reaction ,
+        cascade:severityStatedForAllergy , cascade:severityCodeStatedForAllergy , cascade:allergyCategory , cascade:allergyType ,
+        cascade:allergyCriticality , cascade:lastReactionDate ;
+
+    sh:property [
+        sh:path cascade:sourceRecordId ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:severity sh:Violation
+    ] ;
 
     sh:property [
         sh:path cascade:allergenName ;
@@ -114,21 +122,6 @@ cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:minLength 1 ;
         sh:message "An allergy states at most one non-empty allergenName"@en ;
-        sh:severity sh:Violation
-    ] ;
-
-    sh:property [
-        sh:path cascade:reactionManifestationText ;
-        sh:datatype xsd:string ;
-        sh:severity sh:Violation
-    ] ;
-
-    sh:property [
-        sh:path cascade:allergySeverity ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:in ("mild" "moderate" "severe") ;
-        sh:message "Allergy severity must be one of the FHIR R4 AllergyIntoleranceSeverity codes: mild, moderate, severe"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -142,14 +135,6 @@ cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
     ] ;
 
     sh:property [
-        sh:path cascade:onsetDate ;
-        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
-        sh:maxCount 1 ;
-        sh:message "An onset date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
-        sh:severity sh:Violation
-    ] ;
-
-    sh:property [
         sh:path cascade:lastReactionDate ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
@@ -158,41 +143,57 @@ cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
     ] ;
 
     sh:property [
-        sh:path cascade:sourceRecordId ;
+        sh:path cascade:severityStatedForAllergy ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
+        sh:in ("mild" "moderate" "severe") ;
+        sh:message "A severity stated for the allergy must be one of the FHIR R4 AllergyIntoleranceSeverity codes: mild, moderate, severe, and at most one: C-CDA allows a Severity Observation once under an allergy"@en ;
         sh:severity sh:Violation
     ] ;
 
     sh:property [
-        sh:path cascade:clinicalStatus ;
-        sh:datatype xsd:string ;
+        sh:path cascade:severityCodeStatedForAllergy ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SnomedCtCodeShape ;
         sh:maxCount 1 ;
-        sh:in ("active" "inactive" "resolved") ;
-        sh:message "Allergy clinical status should be one of the FHIR R4 AllergyIntolerance clinical status codes: active, inactive, resolved. A repudiated record is entered-in-error on cascade:verificationStatus, which is a different element"@en ;
-        sh:severity sh:Warning
+        sh:message "The code of a severity stated for the allergy is at most one SNOMED CT code IRI, http://snomed.info/id/ and the concept id"@en ;
+        sh:severity sh:Violation
     ] ;
 
     sh:property [
-        sh:path cascade:verificationStatus ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:in ("unconfirmed" "confirmed" "refuted" "entered-in-error") ;
-        sh:message "Allergy verification status should be one of the FHIR R4 AllergyIntolerance verification status codes: unconfirmed, confirmed, refuted, entered-in-error"@en ;
-        sh:severity sh:Warning
+        sh:path cascade:allergenCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "An allergen code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:allergenCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "An allergen code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:allergenCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "An allergen code in a system the vocabulary lists a code IRI form for is a cascade:allergenCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:reaction ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An allergy's reaction is a node of its version, <version>#reaction- and its content hash"@en ;
+        sh:severity sh:Violation
     ] ;
 
     sh:property [
         sh:path cascade:allergenCode ;
         sh:nodeKind sh:IRI ;
         sh:message "Allergen code should be an IRI in the code system's own IRI space (for example http://snomed.info/id/373270004 or https://ns.cascadeprotocol.org/codes/rxnorm/7980), carrying one FHIR R4 AllergyIntolerance.code.coding per value. The IPS value set is allergies-intolerances-uv-ips"@en ;
-        sh:severity sh:Warning
-    ] ;
-
-    sh:property [
-        sh:path cascade:reactionManifestationCode ;
-        sh:nodeKind sh:IRI ;
-        sh:message "Manifestation code should be an IRI in the code system's own IRI space (for example http://snomed.info/id/247472004 for hives), carrying one FHIR R4 AllergyIntolerance.reaction.manifestation.coding per value. The IPS value set is allergy-reaction-uv-ips"@en ;
         sh:severity sh:Warning
     ] ;
 
@@ -210,8 +211,134 @@ cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
         sh:in ("low" "high" "unable-to-assess") ;
-        sh:message "Allergy criticality should be one of the FHIR R4 AllergyIntoleranceCriticality codes: low, high, unable-to-assess. An observed reaction's severity is a different element and belongs on cascade:allergySeverity"@en ;
+        sh:message "Allergy criticality should be one of the FHIR R4 AllergyIntoleranceCriticality codes: low, high, unable-to-assess. An observed reaction's severity is a different element and belongs on cascade:reactionSeverity"@en ;
         sh:severity sh:Warning
+    ] ;
+
+    # The values a condition's version states too, whose terms no allergy-only target reaches: a version that states
+    # only one of them is checked through its record (audit B1).
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:AllergyVersionShape ;
+        sh:message "Every version of an allergy, whichever of its values it states, states an onset date as cascade:AllergyVersionShape says"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:AllergyVersionAdviceShape ;
+        sh:message "Every version of an allergy, whichever of its values it states, should state its statuses as cascade:AllergyVersionAdviceShape says"@en ;
+        sh:severity sh:Warning
+    ] .
+
+cascade:AllergyVersionShape a sh:NodeShape ;
+    sh:property [
+        sh:path cascade:onsetDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "An onset date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:AllergyVersionAdviceShape a sh:NodeShape ;
+    sh:property [
+        sh:path cascade:clinicalStatus ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ("active" "inactive" "resolved") ;
+        sh:message "Allergy clinical status should be one of the FHIR R4 AllergyIntolerance clinical status codes: active, inactive, resolved. A repudiated record is entered-in-error on cascade:verificationStatus, which is a different element"@en ;
+        sh:severity sh:Warning
+    ] ;
+
+    sh:property [
+        sh:path cascade:verificationStatus ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ("unconfirmed" "confirmed" "refuted" "entered-in-error") ;
+        sh:message "Allergy verification status should be one of the FHIR R4 AllergyIntolerance verification status codes: unconfirmed, confirmed, refuted, entered-in-error"@en ;
+        sh:severity sh:Warning
+    ] .
+
+cascade:AllergyReactionShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:reaction ;
+
+    sh:property [
+        sh:path cascade:reactionManifestationText ;
+        sh:datatype xsd:string ;
+        sh:message "A reaction's manifestation text is a plain string, one for each manifestation"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:reactionManifestationCode ;
+        sh:nodeKind sh:IRI ;
+        sh:message "Manifestation code should be an IRI in the code system's own IRI space (for example http://snomed.info/id/247472004 for hives), carrying one FHIR R4 AllergyIntolerance.reaction.manifestation.coding per value. The IPS value set is allergy-reaction-uv-ips"@en ;
+        sh:severity sh:Warning
+    ] ;
+
+    sh:property [
+        sh:path cascade:reactionManifestationCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A manifestation code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:reactionManifestationCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A manifestation code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:reactionManifestationCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A manifestation code in a system the vocabulary lists a code IRI form for is a cascade:reactionManifestationCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:reactionSeverity ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ("mild" "moderate" "severe") ;
+        sh:message "A reaction's severity must be one of the FHIR R4 AllergyIntoleranceSeverity codes: mild, moderate, severe, and at most one, as FHIR's reaction.severity is 0..1 and C-CDA allows one Severity Observation to a Reaction Observation"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:reactionSeverityCode ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SnomedCtCodeShape ;
+        sh:maxCount 1 ;
+        sh:message "The code of a reaction's severity is at most one SNOMED CT code IRI, http://snomed.info/id/ and the concept id"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:reactionDescription ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A reaction states at most one description, a non-empty xsd:string, as FHIR's reaction.description is 0..1"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:onsetDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A reaction's onset date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:addedNoteText ;
+        sh:datatype xsd:string ;
+        sh:message "A reaction's note is a plain string, one for each note"@en ;
+        sh:severity sh:Violation
     ] .
 
 cascade:ProblemOrDiagnosisShape a sh:NodeShape ;
@@ -329,6 +456,34 @@ cascade:NoneKnownShape a sh:NodeShape ;
         sh:path cascade:allergenCode ;
         sh:maxCount 0 ;
         sh:message "A version that says no allergy is known names no allergen: it states a cascade:noneKnownCode or a cascade:allergenCode, never both"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:allergenCodeInOtherSystem ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no allergy is known names no allergen: it states a cascade:noneKnownCode or a cascade:allergenCodeInOtherSystem, never both"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:reaction ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no allergy is known has no reaction: it states a cascade:noneKnownCode or a cascade:reaction, never both (M26)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:severityStatedForAllergy ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no allergy is known states no severity: it states a cascade:noneKnownCode or a cascade:severityStatedForAllergy, never both (M26)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:severityCodeStatedForAllergy ;
+        sh:maxCount 0 ;
+        sh:message "A version that says no allergy is known states no severity: it states a cascade:noneKnownCode or a cascade:severityCodeStatedForAllergy, never both (M26)"@en ;
         sh:severity sh:Violation
     ] ;
 
