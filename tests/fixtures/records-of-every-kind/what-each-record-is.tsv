@@ -6,6 +6,7 @@
 <urn:x:condition>	"Condition"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:x:procedure>	"Procedure"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:x:interpretation>	"Variant interpretation"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:interpretationIssued>	"Variant interpretation"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:x:variant>	"Variant"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:x:prescription>	"Medication"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:x:report>	"Report"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>

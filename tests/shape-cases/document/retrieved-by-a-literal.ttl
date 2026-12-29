@@ -1,0 +1,4 @@
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<ni:///sha-256;document-retrieved-by-a-literal> a prov:Entity ; pav:retrievedBy "the runtime" .

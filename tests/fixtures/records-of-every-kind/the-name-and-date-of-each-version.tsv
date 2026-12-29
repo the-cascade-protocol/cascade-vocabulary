@@ -9,6 +9,7 @@
 <urn:x:medicationVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2023-06-15"^^<http://www.w3.org/2001/XMLSchema#date>
 <urn:x:immunizationVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-10-01"^^<http://www.w3.org/2001/XMLSchema#date>
 <urn:x:interpretationVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2024-03-12"^^<http://www.w3.org/2001/XMLSchema#date>
+<urn:x:interpretationIssuedVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2024-03-12T09:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
 <urn:x:labResultVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
 <urn:x:procedureVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2024-03-01"^^<http://www.w3.org/2001/XMLSchema#date>
 <urn:x:conditionVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2020-05-01"^^<http://www.w3.org/2001/XMLSchema#date>

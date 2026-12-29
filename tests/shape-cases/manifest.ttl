@@ -1108,6 +1108,44 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:AcknowledgedShape ] ] .
 
+<#record-condition/recorded-date-soon> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/recorded-date-soon.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RecordedDateShape ; sh:resultPath cascade:recordedDate ] ] .
+
+<#document/created> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/created.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#document/created-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/created-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentSnapshotTimeShape ; sh:resultPath dct:created ] ] .
+
+<#document/created-twice> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/created-twice.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentSnapshotTimeShape ; sh:resultPath dct:created ] ] .
+
+<#document/retrieved-by-a-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/retrieved-by-a-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentSnapshotTimeShape ; sh:resultPath pav:retrievedBy ] ] .
+
+<#document/service-period-start-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/service-period-start-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentServicePeriodShape ; sh:resultPath cascade:documentServicePeriodStart ] ] .
+
+<#record-variant-interpretation/issued-beside-effective> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant-interpretation/issued-beside-effective.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-variant-interpretation/issued-a-day> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant-interpretation/issued-a-day.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:IssuedTimeShape ; sh:resultPath dct:issued ] ] .
+
 <#dates-and-absent-values/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <dates-and-absent-values/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
@@ -1248,7 +1286,11 @@
 <#record-report/issued-twice> a sht:Validate ;
   mf:action [ sht:dataGraph <record-report/issued-twice.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:DiagnosticReportShape ; sh:resultPath cascade:reportIssuedTime ] ] .
+              sh:result [ sh:sourceShape cascade:IssuedTimeShape ; sh:resultPath dct:issued ] ] .
+
+<#record-report/deprecated-issued-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/deprecated-issued-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
 <#record-note-or-document/content-status-a-guess> a sht:Validate ;
   mf:action [ sht:dataGraph <record-note-or-document/content-status-a-guess.ttl> ] ;

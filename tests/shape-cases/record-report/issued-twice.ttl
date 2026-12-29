@@ -1,5 +1,6 @@
 @prefix : <#> .
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
 @prefix obo: <http://purl.obolibrary.org/obo/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -12,7 +13,7 @@
     cascade:reportCode <http://loinc.org/rdf/2132-9> ;
     cascade:reportCodeInOtherSystem "B12-SER"^^<urn:oid:2.16.840.1.113883.19.5.99999.7> ;
     cascade:reportEffectiveTime "2025-03-01T08:00:00Z"^^xsd:dateTime ;
-    cascade:reportIssuedTime "2025-03-01T14:00:00Z"^^xsd:dateTime , "2025-03-02T09:00:00Z"^^xsd:dateTime ;
+    dct:issued "2025-03-01T14:00:00Z"^^xsd:dateTime , "2025-03-02T09:00:00Z"^^xsd:dateTime ;
     cascade:reportConclusion "Low." ;
     cascade:reportConclusionCode <http://snomed.info/id/190634004> ;
     cascade:workflowStatus "final" ;

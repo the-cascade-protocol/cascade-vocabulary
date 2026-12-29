@@ -1,16 +1,20 @@
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <ni:///sha-256;dates-valid-condition> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000001> ;
     cascade:valueAbsentForReason <ni:///sha-256;dates-valid-condition#absent-conditionCode> ;
     cascade:onsetDate "2019"^^xsd:gYear ;
+    cascade:recordedDate "2019-02"^^xsd:gYearMonth ;
     cascade:abatementDate "2023-05-31T14:00:00"^^xsd:dateTime ;
     cascade:paddedDateTime <ni:///sha-256;dates-valid-condition#padded-abatementDate> .
 <ni:///sha-256;dates-valid-condition#padded-abatementDate> cascade:paddedDateTimeProperty cascade:abatementDate ;
     cascade:timeAsWritten "2023053114" .
 
 <ni:///sha-256;dates-valid-procedure> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000008> ;
+    cascade:procedureEndDate "2024-03-02"^^xsd:date ;
     cascade:valueAbsentForReason <ni:///sha-256;dates-valid-procedure#absent-procedureDate> , <ni:///sha-256;dates-valid-procedure#absent-procedureCode> .
 <ni:///sha-256;dates-valid-procedure#absent-procedureCode> cascade:absentValueProperty cascade:procedureCode ;
     cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
@@ -22,6 +26,33 @@
 <ni:///sha-256;dates-valid-lab> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000002> ;
     cascade:testCode <http://loinc.org/rdf/2823-3> ;
     cascade:resultClinicallyRelevantTime "2019-06"^^xsd:gYearMonth ;
+    cascade:resultClinicallyRelevantEndTime "2019-06-30"^^xsd:date ;
+    dct:issued "2019-07-01T08:15:00Z"^^xsd:dateTime ;
     cascade:valueAbsentForReason <ni:///sha-256;dates-valid-lab#absent-resultValueKind> .
 <ni:///sha-256;dates-valid-lab#absent-resultValueKind> cascade:absentValueProperty cascade:resultValueKind ;
     cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/asked-declined> .
+
+<ni:///sha-256;dates-valid-allergy> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-00000000000a> ;
+    cascade:lastReactionDate "2021"^^xsd:gYear ;
+    cascade:valueAbsentForReason <ni:///sha-256;dates-valid-allergy#absent-recordedDate> .
+
+<ni:///sha-256;dates-valid-report> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-00000000000b> ;
+    cascade:reportEffectiveTime "2025-03-01"^^xsd:date ;
+    cascade:reportEffectiveEndTime "2025-03-02"^^xsd:date ;
+    cascade:valueAbsentForReason <ni:///sha-256;dates-valid-report#absent-issued> .
+<ni:///sha-256;dates-valid-report#absent-issued> cascade:absentValueProperty dct:issued ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+<ni:///sha-256;dates-valid-document> a prov:Entity ;
+    dct:created "2024-05-17T11:30:00Z"^^xsd:dateTime ;
+    pav:retrievedBy <urn:x:the-runtime> ;
+    cascade:documentServicePeriodStart "2024-05-01"^^xsd:date ;
+    cascade:documentServicePeriodEnd "2024-05-17"^^xsd:date .
+
+<ni:///sha-256;dates-valid-document-padded> a prov:Entity ;
+    dct:created "2024-05-17T00:00:00Z"^^xsd:dateTime ;
+    cascade:paddedDateTime <ni:///sha-256;dates-valid-document-padded#padded-created> .
+<ni:///sha-256;dates-valid-document-padded#padded-created> cascade:paddedDateTimeProperty dct:created ;
+    cascade:timeAsWritten "20240517" .
+<ni:///sha-256;dates-valid-allergy#absent-recordedDate> cascade:absentValueProperty cascade:recordedDate ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> .

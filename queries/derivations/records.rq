@@ -3,8 +3,10 @@
 # and date. A thing of one of those types the pod holds a revision or a version of becomes a cascade:Record, and
 # every version of one gets cascade:displayName and cascade:displayDate, so later steps read any record alike. A
 # medication's date is its start of use, else the day its prescription was written, and a dispense's the time it was
-# handed over, else the time it was prepared.
+# handed over, else the time it was prepared, and a variant interpretation's the time it was issued, else the day it took
+# effect.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT {
@@ -53,7 +55,7 @@ WHERE {
       (cascade:PrescribedOrReportedMedication cascade:medicationUseStartDate)
       (cascade:LaboratoryTestResult           cascade:resultClinicallyRelevantTime)
       (cascade:Observation                    cascade:resultClinicallyRelevantTime)
-      (cascade:VariantInterpretation          cascade:variantInterpretationDate)
+      (cascade:VariantInterpretation          dct:issued)
       (cascade:DiagnosticReport               cascade:reportEffectiveTime)
       (cascade:ClinicalNoteOrDocument         cascade:noteOrDocumentDate)
       (cascade:MedicationDispense             cascade:dispenseHandedOverTime)
@@ -64,6 +66,7 @@ WHERE {
     VALUES (?type ?dateProperty ?fallbackDateProperty) {
       (cascade:PrescribedOrReportedMedication cascade:medicationUseStartDate cascade:prescriptionWrittenDate)
       (cascade:MedicationDispense             cascade:dispenseHandedOverTime cascade:dispensePreparedTime)
+      (cascade:VariantInterpretation          dct:issued cascade:variantInterpretationDate)
     }
     ?record a ?type .
     ?version prov:specializationOf ?record ; ?fallbackDateProperty ?date .

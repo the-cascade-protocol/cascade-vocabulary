@@ -24,6 +24,7 @@ def vector(name):
 def shape_messages(data):
     """The messages the genomics shapes give about the data."""
     prefixes = ("@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .\n"
+                "@prefix dct: <http://purl.org/dc/terms/> .\n"
                 "@prefix prov: <http://www.w3.org/ns/prov#> .\n"
                 "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n")
     _, report, _ = validate(Graph().parse(data=prefixes + data, format="turtle"), shacl_graph=shapes())
@@ -70,6 +71,12 @@ STATEMENTS = [
                  id="an interpreted date with a time"),
     pytest.param('<urn:x:i> cascade:variantInterpretationDate "2024-01-05" .', "xsd:gYearMonth or xsd:date",
                  id="an interpreted date with no datatype"),
+    pytest.param('<urn:x:i> dct:issued "2024-01-05T10:00:00Z"^^xsd:dateTime ; cascade:variantInterpretationDate "2024-01-03"^^xsd:date .', None,
+                 id="an issued time beside an effective day"),
+    pytest.param('<urn:x:i> dct:issued "2024-01-05"^^xsd:date .', "dct:issued, an xsd:dateTime",
+                 id="an issued time that is only a day"),
+    pytest.param('<urn:x:i> dct:issued "2024-01-05T10:00:00Z"^^xsd:dateTime , "2024-01-06T10:00:00Z"^^xsd:dateTime .', "dct:issued, an xsd:dateTime",
+                 id="two issued times"),
     pytest.param('<urn:x:i> cascade:acmgClassification cascade:LikelyPathogenic .', None,
                  id="an ACMG class"),
     pytest.param('<urn:x:i> cascade:acmgClassification <urn:x:other> .', "at most one ACMG",
