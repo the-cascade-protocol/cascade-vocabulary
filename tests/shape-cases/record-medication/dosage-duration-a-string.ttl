@@ -1,0 +1,14 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a0f> a cascade:PrescribedOrReportedMedication ;
+    cascade:sourceUrl <https://fhir.example/MedicationRequest/record-medication-dosage-duration-a-string> .
+
+:version prov:specializationOf <urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a0f> ;
+    cascade:patient :patient ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:structuredDosage :dosage .
+
+:dosage cascade:dosageDuration "10" ; cascade:dosageDurationUnit "d" .

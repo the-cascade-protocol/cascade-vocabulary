@@ -35,13 +35,15 @@ TAKING = {"answer": "stoppedTaking", "saidBy": "person:7c2d9e415a8b", "at": "202
 MEMBER = {"record": ID, "ref": "medication@r:25a4876c740b", "revision": OTHER, "version": OTHER,
           "versionRef": "medication@v:25a4876c740b", "documents": [DOCUMENT], "documentRefs": ["doc:2bde9d43b34c"],
           "lead": True, "name": "Metformin", "status": "active"}
+NODE = f"{OTHER}#structured-dosage-Xt3kQ9wLmP2vRb7_"
 FACT = {"entry": ID, "field": "https://ns.cascadeprotocol.org/cascade#onsetDate", "value": "2020-01-01", "record": ID,
         "version": OTHER, "lead": True}
 SHOWN = {"id": ID, "ref": "medication@e:25a4876c740b", "kind": "medication", "name": "Metformin", "status": None,
          "criticality": None, "date": None, "sources": 2, "codes": [], "statusFrom": None, "abatement": None,
          "members": [MEMBER, {**MEMBER, "revision": None, "version": None, "documents": [], "lead": False}],
          "takingAnswer": TAKING, "takingAnswers": [TAKING, {**TAKING, "answer": "taking"}],
-         "fields": [FACT, {**FACT, "part": "dosage", "valueLabel": "Daily"}]}
+         "fields": [FACT, {**FACT, "part": "dosage", "valueLabel": "Daily"},
+                    {**FACT, "part": "dosage", "node": NODE}]}
 FROM = {"label": "Clinic export", "from": [OTHER], "arrived": "2025-03-04T10:00:00Z", "writers": [AGENT],
         "documents": [{"id": DOCUMENT, "label": "Visit", "retrieved": "2025-03-01", "retrievedFrom": "https://clinic.example/"}],
         "activities": ["Pull"], "sessions": [{"id": ID, "kind": "import", "label": None}]}
@@ -52,7 +54,7 @@ HISTORY = {"lead": ID, "medication": "Metformin", "code": "6809", "status": "act
            "started": "2020-01-01", "written": "2020-01-02", "ended": "2024-01-01"}
 INCLUDED_MEMBER = {**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.org/cascade#onsetDate", "value": "2020-01-01"},
                                         {"field": "https://ns.cascadeprotocol.org/cascade#dose", "value": "5", "part": "dosage",
-                                         "valueLabel": "Five"}],
+                                         "valueLabel": "Five", "node": NODE}],
                    "from": FROM, "dosages": [{"dose": "5", "doseUnit": "mg", "frequency": "1", "period": "1", "periodUnit": "d"}]}
 JUDGED = [{"record": ID, "ref": "medication@r:25a4876c740b",
            "judgments": [{**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Same", "members": ["medication@r:25a4876c740b"]},
@@ -319,6 +321,13 @@ BROKEN = {
         "name": "x", "members": [{**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.org/cascade#onsetDate"}]}]}]}),
     "an entries row whose included member has a fact naming its record": ("entries", "answer", {"items": [{
         "name": "x", "members": [{**MEMBER, "fields": [{**FACT, "part": "dosage"}]}]}]}),
+    "an entry whose fact names its node by a short reference": ("entry", "answer", {
+        **SHOWN, "fields": [{**FACT, "part": "dosage", "node": "medication@v:25a4876c740b"}]}),
+    "an entry whose fact names its node by something that is no name": ("entry", "answer", {
+        **SHOWN, "fields": [{**FACT, "part": "dosage", "node": "a dosage\"><"}]}),
+    "an entries row whose included member has a fact whose node is a number": ("entries", "answer", {"items": [{
+        "name": "x", "members": [{**MEMBER, "fields": [{"field": "https://ns.cascadeprotocol.org/cascade#dose", "value": "5",
+                                                          "node": 7}]}]}]}),
     "an entries row whose included member has no lead": ("entries", "answer", {"items": [{
         "name": "x", "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}]}),
     "an entries row whose judgments of a record are no list": ("entries", "answer", {"items": [{

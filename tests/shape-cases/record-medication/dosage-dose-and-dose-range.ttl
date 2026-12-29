@@ -1,0 +1,16 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a15> a cascade:PrescribedOrReportedMedication ;
+    cascade:sourceUrl <https://fhir.example/MedicationRequest/record-medication-dosage-dose-and-dose-range> .
+
+:version prov:specializationOf <urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a15> ;
+    cascade:patient :patient ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:structuredDosage :dosage .
+
+:dosage cascade:dosageDoseQuantity :dose ; cascade:dosageDoseRangeLow :low .
+:dose cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:low cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .

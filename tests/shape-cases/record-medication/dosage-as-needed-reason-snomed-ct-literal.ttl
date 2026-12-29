@@ -1,0 +1,14 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a07> a cascade:PrescribedOrReportedMedication ;
+    cascade:sourceUrl <https://fhir.example/MedicationRequest/record-medication-dosage-as-needed-reason-snomed-ct-literal> .
+
+:version prov:specializationOf <urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a07> ;
+    cascade:patient :patient ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:structuredDosage :dosage .
+
+:dosage cascade:dosageAsNeededReasonCodeInOtherSystem "49727002"^^<http://snomed.info/sct> .

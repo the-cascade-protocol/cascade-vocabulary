@@ -184,6 +184,17 @@ class TestNamingVectors:
             assert one.expected == other.expected and one.canonical == other.canonical
             assert len(re.findall(r"#structuredDosage> <", one.canonical.read_text(encoding="utf-8"))) == 2
 
+        def test_states_no_rdf_type_for_a_node(self):
+            """states no rdf:type for a node
+
+            A node's class follows from the range of the link that reaches it, and no writer states it: so no node vector
+            states an `rdf:type` of a node, in its input or in its canonical file, and a node's hash holds none.
+            """
+            typed = [vector.name for vector in NODE_VECTORS
+                     for text in (vector.input.read_text(encoding="utf-8"), vector.canonical.read_text(encoding="utf-8"))
+                     if "22-rdf-syntax-ns#type>" in text]
+            assert NODE_VECTORS and typed == []
+
         def test_names_two_identical_siblings_as_one_node(self):
             """names two identical siblings as one node
 
@@ -192,7 +203,7 @@ class TestNamingVectors:
             """
             by_name = {vector.name: vector for vector in NODE_VECTORS}
             twice, once = by_name["node-identical-siblings"], by_name["node-one-dosage"]
-            assert twice.input.read_text(encoding="utf-8").count("#StructuredDosage>") == 2
+            assert twice.input.read_text(encoding="utf-8").count("#structuredDosage> _:") == 2
             assert twice.expected == once.expected and twice.canonical == once.canonical
             assert once.canonical.read_text(encoding="utf-8").count("#structuredDosage> <") == 1
 
@@ -459,6 +470,15 @@ class TestReferenceImplementation:
             """
             assert [naming.kebab(local) for local in ("attachment", "structuredDosage", "dosageDoseQuantity", "Quantity")] == [
                 "attachment", "structured-dosage", "dosage-dose-quantity", "quantity"]
+
+        def test_lowers_only_the_letters_a_to_z(self):
+            """lowers only the letters A to Z
+
+            N3 says every letter A to Z in lower case, and a hyphen before each one but a first. A letter outside A to Z
+            (É, İ, Σ) is no step of the rule: it stays as it is, and puts no hyphen before it.
+            """
+            assert [naming.kebab(local) for local in ("fooÉBar", "fooİBar", "fooΣBar", "ÉFoo")] == [
+                "fooÉ-bar", "fooİ-bar", "fooΣ-bar", "É-foo"]
 
     class TestContent:
         """`content()`"""
