@@ -1,6 +1,6 @@
 # Each class of each medication record in an entry, whatever its lifecycle: the three steps of
 # medication-classes-through-precise-ingredients.rq over the codes of the record's current version, so a medication
-# stopped, paused or entered in error is classed as an active one is, and an entry joining two records gives each its own
+# stopped, not taken, paused or entered in error is classed as an active one is, and an entry joining two records gives each its own
 # rows. ?record is the record, ?entry the entry it is in, and the rest are as in that query: ?class, ?relation, ?origin,
 # ?through and ?stated. The codes are the RxNorm codes the version states, the one the source selected and each it
 # carries, a literal read as the IRI of that code. A record in no entry (one excluded) is not asked, as no entry shows
