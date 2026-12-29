@@ -763,6 +763,16 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:StructuredDosageShape ; sh:resultPath cascade:dosageMaxDosePerAdministration ] ] .
 
+<#record-medication/dosage-as-needed-false-with-a-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-as-needed-false-with-a-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
+<#record-medication/dosage-time-of-day-and-when> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dosage-time-of-day-and-when.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StructuredDosageShape ] ] .
+
 <#record-lab-result/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <record-lab-result/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .

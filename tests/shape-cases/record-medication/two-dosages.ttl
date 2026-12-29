@@ -3,8 +3,7 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a00> a cascade:PrescribedOrReportedMedication ;
-    cascade:sourceUrl <https://fhir.example/MedicationRequest/record-medication-two-dosages> .
+<urn:uuid:5b1f0c2e-7a64-4d19-8e3a-1c9d2f4b6a00> a cascade:PrescribedOrReportedMedication .
 
 # "1 tablet daily" and "1-2 tablets daily as needed for pain, at most 8 a day, 2 at a time": two dosages that differ in
 # sequence, as-needed, dose range and maximum doses, and so two nodes, each stating every kind of term the shape types.
@@ -19,8 +18,7 @@
     cascade:dosageRepeatFrequency "1"^^xsd:integer ;
     cascade:dosageRepeatPeriod "1"^^xsd:decimal ;
     cascade:dosageRepeatPeriodUnit "d" ;
-    cascade:dosageWhen "MORN" , "AC" ;
-    cascade:dosageTimeOfDay "08:00:00" , "20:30:00.5" ;
+    cascade:dosageTimeOfDay "08:00:00"^^xsd:time , "20:30:00.5"^^xsd:time ;
     cascade:dosageDayOfWeek "mon" , "fri" ;
     cascade:dosageCount "30"^^xsd:integer ;
     cascade:dosageDuration "5"^^xsd:decimal ;
@@ -38,6 +36,7 @@
     cascade:dosageRepeatFrequency "1"^^xsd:integer ;
     cascade:dosageRepeatPeriod "1"^^xsd:decimal ;
     cascade:dosageRepeatPeriodUnit "d" ;
+    cascade:dosageWhen "MORN" , "AC" ;
     cascade:dosageAsNeeded "true"^^xsd:boolean ;
     cascade:dosageAsNeededReasonCode <http://snomed.info/id/22253000> ;
     cascade:dosageAsNeededReasonCodeInOtherSystem "C0030193"^^<http://www.nlm.nih.gov/research/umls> ;
