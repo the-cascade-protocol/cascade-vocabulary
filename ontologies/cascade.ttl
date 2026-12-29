@@ -363,7 +363,7 @@ cascade:procedureCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:planned a owl:DatatypeProperty ;
     rdfs:label "planned"@en ;
-    rdfs:comment "Of a version of a vaccination or a procedure, true when its source records the act as planned, not as given or done: from C-CDA, an Immunization Activity whose moodCode is INT, which C-CDA R2.1 calls \"reflections of immunizations a clinician intends a patient to receive\", or a procedure whose moodCode is INT, as a Planned Procedure, which \"represents planned alterations of the patient's physical condition\". FHIR holds neither as an Immunization or a Procedure (C-CDA on FHIR: \"Mapping is from @moodCode=\"EVN\" (i.e. historical) immunizations, not INT (future / planned) immunizations\"), so a FHIR version states none. A planned version states no cascade:workflowStatus. False, or none stated, records the act itself."@en ;
+    rdfs:comment "Of a version of a vaccination or a procedure, true when its source records the act as planned, not as given or done: from C-CDA, an Immunization Activity whose moodCode is INT, which C-CDA R2.1 calls \"reflections of immunizations a clinician intends a patient to receive\", or a procedure whose moodCode is INT, as a Planned Procedure, which \"represents planned alterations of the patient's physical condition\". FHIR holds neither as an Immunization or a Procedure (C-CDA on FHIR: \"Mapping is from @moodCode=\"EVN\" (i.e. historical) immunizations, not INT (future / planned) immunizations\"), so a FHIR version states none. A planned version states no cascade:workflowStatus. False, or none stated, records the act itself. A version that states it true is negative (cascade:NegativeStatements): a planned act is never counted as given or done, and never joins a record of the act itself."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure ) ] ;
     rdfs:range xsd:boolean ;
     rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ImmunizationActivity.html> ,
@@ -372,7 +372,7 @@ cascade:planned a owl:DatatypeProperty ;
 
 cascade:verificationStatus a owl:DatatypeProperty ;
     rdfs:label "verification status"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance or of a condition, how certain the source is that it is real, as the code of FHIR's AllergyIntolerance.verificationStatus or Condition.verificationStatus, such as unconfirmed, confirmed or refuted. From C-CDA, refuted for a Problem Observation or an Allergy - Intolerance Observation the entry negates, and otherwise absent; one that names no particular condition or allergen also states a cascade:noneKnownCode. Refuted and entered-in-error make a version negative (cascade:NegativeStatements), and a refuted record is kept with its status in an entry of its own kind."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, how certain the source is that it is real, as the code of FHIR's AllergyIntolerance.verificationStatus or Condition.verificationStatus, such as unconfirmed, confirmed or refuted. From C-CDA, refuted for a Problem Observation or an Allergy - Intolerance Observation the entry negates, and otherwise absent; one that names no particular condition or allergen states a cascade:noneKnownCode only, and no refuted, since its negation says none is known and no condition or allergen was ruled out, as C-CDA on FHIR CF-problems gives one or the other for a negation: \"set .verificationStatus=\"refuted\" or adjust .code for negated concept\". Refuted and entered-in-error make a version negative (cascade:NegativeStatements), and a refuted record is kept with its status in an entry of its own kind."@en ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.verificationStatus> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.verificationStatus> .
 
@@ -496,10 +496,10 @@ cascade:takesTheRest a owl:AnnotationProperty ;
 
 cascade:NegativeStatements a skos:ConceptScheme ;
     rdfs:label "negative statements"@en ;
-    rdfs:comment "The statements by which a version says no: that the person does not have the allergy or the condition, that the act was not done, that the medication was not taken or is not to be given, that none is known, or that the record should never have been. Each is a concept naming the version's property, by cascade:negativeProperty, and its value, by cascade:negativeValue; one with no value is stated by any value of the property. A version is negative when it states one of them, and a record when its current version is. The record is kept with its status, never dropped; a matcher never joins a negative record with one that is not (runtime/matcher.feature, M26); and a read of what the person has, takes or was given counts none (cascade-vocabulary#820). A reader takes the statements from this scheme and names no status code."@en ;
+    rdfs:comment "The statements by which a version says no: that the person does not have the allergy or the condition, that the act was not done, that the medication was not taken or is not to be given, that none is known, that the act is only planned, or that the record should never have been. Each is a concept naming the version's property, by cascade:negativeProperty, and its value, by cascade:negativeValue; one with no value is stated by any value of the property. A version is negative when it states one of them, and a record when its current version is. The record is kept with its status, never dropped; a matcher never joins a negative record with one that is not (runtime/matcher.feature, M26); and a read of what the person has, takes or was given counts none (cascade-vocabulary#820). A reader takes the statements from this scheme and names no status code."@en ;
     skos:hasTopConcept cascade:RefutedStatement , cascade:EnteredInErrorVerificationStatement ,
         cascade:EnteredInErrorWorkflowStatement , cascade:NotDoneStatement , cascade:NotTakenStatement ,
-        cascade:DoNotPerformStatement , cascade:NoneKnownStatement .
+        cascade:DoNotPerformStatement , cascade:NoneKnownStatement , cascade:PlannedStatement .
 
 cascade:RefutedStatement a skos:Concept ;
     skos:inScheme cascade:NegativeStatements ;
@@ -548,6 +548,13 @@ cascade:NoneKnownStatement a skos:Concept ;
     skos:prefLabel "none known"@en ;
     skos:definition "Any cascade:noneKnownCode, of an allergy or a condition: the source says the person has none known, as US Core 6.1's no known allergy, AllergyIntolerance.code 716186003, or C-CDA's \"negationInd of \"true\" coupled with an observation/value of SNOMED code 64572001\"."@en ;
     cascade:negativeProperty cascade:noneKnownCode .
+
+cascade:PlannedStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "planned"@en ;
+    skos:definition "cascade:planned true, of a vaccination or a procedure: the source records the act as planned, not as given or done. C-CDA R2.1 Immunization Activity: \"Immunization Activities in \"INT\" mood are reflections of immunizations a clinician intends a patient to receive.\" Planned Procedure: \"This template represents planned alterations of the patient's physical condition.\""@en ;
+    cascade:negativeProperty cascade:planned ;
+    cascade:negativeValue true .
 
 cascade:negativeProperty a owl:AnnotationProperty ;
     rdfs:label "negative property"@en ;

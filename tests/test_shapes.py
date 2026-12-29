@@ -9,6 +9,7 @@ from rdflib.collection import Collection
 from rdflib.namespace import RDF, SH, SKOS
 
 from contract import CASCADE, ROOT
+from engines import literals_as_written
 from manifests import MF, path
 from naming_vectors import VECTORS, vectors
 
@@ -18,7 +19,9 @@ CASES = ROOT / "tests" / "shape-cases"
 
 @cache
 def parsed(file):
-    return Graph().parse(file, format="turtle")
+    """A file's graph with its literals as written, so `"1"^^xsd:boolean` stays that and is not read as true."""
+    with literals_as_written():
+        return Graph().parse(file, format="turtle")
 
 
 @cache
@@ -414,22 +417,23 @@ class TestHl7Hierarchies:
                               "refuted": {"narrowMatch": ["entered-in-error", "refuted"]},
                               "unstated": {"takesTheRest": [True]}}
 
-        def test_lists_as_negative_refuted_entered_in_error_not_done_not_taken_do_not_perform_and_none_known(self):
-            """lists as negative refuted, entered in error, not done, not taken, do not perform and none known
+        def test_lists_as_negative_refuted_entered_in_error_not_done_not_taken_do_not_perform_none_known_and_planned(self):
+            """lists as negative refuted, entered in error, not done, not taken, do not perform, none known and planned
 
             `cascade:NegativeStatements` holds one concept for each statement that makes a version say "no": its
             `cascade:negativeProperty` and, but for none known, which any value states, its `cascade:negativeValue`. A
             verification status refuted or entered-in-error; a workflow status entered-in-error, not-done or
-            not-taken; `cascade:doNotPerform` true; and any `cascade:noneKnownCode`. Each property it names is one a
-            shape holds a version to.
+            not-taken; `cascade:doNotPerform` true; `cascade:planned` true; and any `cascade:noneKnownCode`. A value
+            is the RDF literal itself, so `"1"^^xsd:boolean` is not `true`. Each property it names is one a shape
+            holds a version to.
             """
             graph = ontology()
             listed = {(str(graph.value(c, CASCADE.negativeProperty)).rsplit("#", 1)[1],
-                       None if graph.value(c, CASCADE.negativeValue) is None
-                       else graph.value(c, CASCADE.negativeValue).toPython())
+                       graph.value(c, CASCADE.negativeValue))
                       for c in graph.subjects(SKOS.inScheme, CASCADE.NegativeStatements)}
             held = set(shapes().objects(None, SH.path))
             assert (listed, {p for p, _ in listed if CASCADE[p] not in held}) == (
-                {("verificationStatus", "refuted"), ("verificationStatus", "entered-in-error"),
-                 ("workflowStatus", "entered-in-error"), ("workflowStatus", "not-done"),
-                 ("workflowStatus", "not-taken"), ("doNotPerform", True), ("noneKnownCode", None)}, set())
+                {("verificationStatus", Literal("refuted")), ("verificationStatus", Literal("entered-in-error")),
+                 ("workflowStatus", Literal("entered-in-error")), ("workflowStatus", Literal("not-done")),
+                 ("workflowStatus", Literal("not-taken")), ("doNotPerform", Literal(True)),
+                 ("planned", Literal(True)), ("noneKnownCode", None)}, set())

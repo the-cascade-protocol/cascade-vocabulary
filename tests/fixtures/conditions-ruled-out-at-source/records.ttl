@@ -14,7 +14,7 @@
 
 :negated a cascade:ProblemOrDiagnosis .
 :negatedVersion prov:specializationOf :negated ; cascade:patient :subject ; cascade:conditionName "No known problems" ;
-    cascade:noneKnownCode <http://snomed.info/id/55607006> ; cascade:verificationStatus "refuted" .
+    cascade:noneKnownCode <http://snomed.info/id/55607006> .
 :negatedRevision a cascade:Revision ; cascade:revisionOf :negated ; cascade:version :negatedVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 

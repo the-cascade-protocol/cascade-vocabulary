@@ -1505,14 +1505,15 @@ Feature: The matcher's procedure
     a negative never joins a positive. A version is negative when it states one of the statements
     cascade:NegativeStatements lists: its cascade:negativeProperty with its cascade:negativeValue, or with any value where
     the statement gives none. They are a verification status refuted or entered-in-error, a workflow status
-    entered-in-error, not-done or not-taken, cascade:doNotPerform true, and any cascade:noneKnownCode. A record is
+    entered-in-error, not-done or not-taken, cascade:doNotPerform true, cascade:planned true, and any cascade:noneKnownCode. A record is
     negative when its current version is. A row (record, other) of a comparison (M4) is a match only when both are
     negative or neither is, so the matcher writes no judgment that holds a negative and a record that is not, whatever
     rule would join them, and two negatives a rule joins, as two allergies of one code that their sources each refute,
-    are the same. The comparisons are unchanged, so a rule list names the same queries by the same hashes (M11). The
-    rule is the matcher's alone: a person may judge a negative and a positive the same. Whether a matcher's Same filed
-    before a member's newer version made it negative still counts is currency's to say, and cascade-vocabulary#820 has
-    not said it.
+    are the same. A planned vaccination or procedure is negative: it never joins a record of the act itself, and a
+    read of what was given counts it not. The comparisons are unchanged, so a rule list names the same queries by the
+    same hashes (M11). Whether a person may judge a negative and a positive the same, and whether a matcher's Same
+    filed before a member's newer version made it negative still counts (currency's to say), are open questions
+    parked on cascade-vocabulary#820, not stated here.
 
     Background:
       Given a new pod for Dev on 2026-04-01 at 09:00

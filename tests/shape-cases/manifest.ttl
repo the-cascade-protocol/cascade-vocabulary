@@ -1624,3 +1624,39 @@
   mf:action [ sht:dataGraph <write-audit-record/action-an-act-not-a-call.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:WriteAuditRecordShape ; sh:resultPath cascade:auditAction ] ] .
+
+<#record-medication/do-not-perform-one> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/do-not-perform-one.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:doNotPerform ] ] .
+
+<#record-medication/do-not-perform-on-a-dispense> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/do-not-perform-on-a-dispense.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DoNotPerformShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-immunization/planned-one> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/planned-one.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedShape ; sh:resultPath cascade:planned ] ] .
+
+<#record-immunization/planned-with-a-workflow-status> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/planned-with-a-workflow-status.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedShape ] ] .
+
+<#record-medication/planned-on-a-medication> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/planned-on-a-medication.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedShape ; sh:resultPath prov:specializationOf ] ;
+              sh:result [ sh:sourceShape cascade:PlannedShape ] ] .
+
+<#record-immunization/none-known-on-a-vaccination> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/none-known-on-a-vaccination.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-allergy/none-known-a-code-outside-the-listed-systems> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-a-code-outside-the-listed-systems.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:noneKnownCode ] ] .

@@ -305,7 +305,15 @@ cascade:NoneKnownShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:noneKnownCode ;
         sh:nodeKind sh:IRI ;
+        sh:node cascade:CodeInAListedSystemShape ;
         sh:message "A version says none known by a code IRI, one for each coding its source gave, as http://snomed.info/id/716186003 No known allergy"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] ) ;
+        sh:message "A cascade:noneKnownCode is stated by a version of an allergy or intolerance or of a condition"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -586,8 +594,33 @@ cascade:PlannedShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:planned ;
         sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:pattern "^(true|false)$" ;
         sh:maxCount 1 ;
-        sh:message "A vaccination or a procedure states at most one planned, a boolean: true for a C-CDA act in INT mood"@en ;
+        sh:message "A vaccination or a procedure states at most one planned, the boolean true or false: true for a C-CDA act in INT mood"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] ) ;
+        sh:message "A cascade:planned is stated by a version of a vaccination or a procedure"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:or (
+        [ sh:path cascade:planned ; sh:hasValue false ]
+        [ sh:path cascade:workflowStatus ; sh:maxCount 0 ]
+    ) ;
+    sh:message "A planned version states no cascade:workflowStatus: where a plan stands is not an event status"@en .
+
+cascade:DoNotPerformShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:doNotPerform ;
+
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:PrescribedOrReportedMedication ;
+        sh:message "A cascade:doNotPerform is stated by a version of a medication request or statement, not of a dispense"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -602,8 +635,10 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:doNotPerform ;
         sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:pattern "^(true|false)$" ;
         sh:maxCount 1 ;
-        sh:message "A medication states at most one doNotPerform, a boolean, as FHIR's MedicationRequest.doNotPerform"@en ;
+        sh:message "A medication states at most one doNotPerform, the boolean true or false, as FHIR's MedicationRequest.doNotPerform"@en ;
         sh:severity sh:Violation
     ] ;
 
