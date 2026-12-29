@@ -42,7 +42,7 @@
       "x-cascade-runtime-adds": [
         "takingAnswer.answer", "takingAnswer.saidBy", "takingAnswer.at", "takingAnswer.judgment", "takingAnswers[].saidBy", "takingAnswers[].judgment",
         "ref", "kind", "name", "status", "criticality", "severity", "severityNotRanked", "date", "sources", "codes[]", "statusFrom", "abatement",
-        "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].lead", "members[].name", "members[].status",
+        "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].statusReason.texts[]", "members[].statusReason.codes[]", "members[].statusReason.codesInOtherSystem[].system", "members[].statusReason.codesInOtherSystem[].code", "members[].dispenseType.text", "members[].dispenseType.codes[]", "members[].dispenseType.codesInOtherSystem[].system", "members[].dispenseType.codesInOtherSystem[].code", "members[].performer", "members[].lead", "members[].name", "members[].status",
         "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].node", "fields[].part", "fields[].valueLabel",
         "from.activities[]", "from.arrived", "from.documents[].id", "from.documents[].label", "from.documents[].retrieved", "from.documents[].retrievedFrom", "from.from[]", "from.label", "from.sessions[].id", "from.sessions[].kind", "from.sessions[].label", "from.writers[].id", "from.writers[].kind", "from.writers[].name",
         "history.code", "history.ended", "history.lead", "history.lifecycle", "history.medication", "history.started", "history.status", "history.written",
@@ -159,6 +159,18 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/dosage" }
+        },
+        "statusReason": {
+          "description": "With `include: [\"members\"]`: the reason for the status the member's version states, a medication's or a dispense's (FHIR's statusReason); left out when it states none.",
+          "$ref": "#/$defs/statusReason"
+        },
+        "dispenseType": {
+          "description": "With `include: [\"members\"]`: a dispense's type, the kind of dispensing event (FHIR's MedicationDispense.type: a partial fill, a trial fill, an emergency fill); left out when it states none.",
+          "$ref": "#/$defs/dispenseType"
+        },
+        "performer": {
+          "description": "With `include: [\"members\"]`: the organization that performed a dispense, the full name of its organization record (the version's prov:wasAttributedTo); left out when it states none. A performer's function is not carried.",
+          "$ref": "common.schema.json#/$defs/fullName"
         },
         "reactions": {
           "description": "With `include: [\"members\"]`: an allergy's reactions, in the order of their nodes' names; left out when it states none. Each holds its own manifestations and severity: no reaction is given another's, nor the allergy's.",
@@ -386,6 +398,51 @@
         "ageHighUnit": { "type": "string" }
       },
       "required": ["node"],
+      "additionalProperties": false
+    },
+    "statusReason": {
+      "description": "The reason a version states for its status, each part as the version states it, left out when it states none: one text for each statusReason the source gave, the codes of its codings.",
+      "type": "object",
+      "properties": {
+        "texts": {
+          "description": "The words the source gave for the reason, one for each.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codes": {
+          "description": "The codes the source gave for the reason, their IRIs.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codesInOtherSystem": {
+          "description": "The reason codes the source gave in a system with no IRI form, each as the literal the version states: its code, and its system, the literal's datatype IRI.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/codeInOtherSystem" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "dispenseType": {
+      "description": "A dispense's type, each part as the version states it, left out when it states none.",
+      "type": "object",
+      "properties": {
+        "text": { "description": "The words the source gave for the type.", "type": "string" },
+        "codes": {
+          "description": "The codes the source gave for the type, their IRIs.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codesInOtherSystem": {
+          "description": "The type codes the source gave in a system with no IRI form, such as HL7 v3 ActPharmacySupplyType, each as the literal the version states: its code, and its system, the literal's datatype IRI.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/codeInOtherSystem" }
+        }
+      },
       "additionalProperties": false
     },
     "codeInOtherSystem": {
