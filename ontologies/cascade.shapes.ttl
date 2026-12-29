@@ -3079,7 +3079,7 @@ cascade:ReferenceSeriesShape a sh:NodeShape ;
         sh:severity sh:Violation
     ], [
         sh:path cascade:tableKind ;
-        sh:in ( cascade:VaccineGroups cascade:CodeNames cascade:RetiredCodes cascade:ProductIngredients cascade:BrandGenerics cascade:DrugProducts cascade:CodeConversions cascade:VariantClassifications cascade:PanelMembers cascade:DrugClasses ) ;
+        sh:in ( cascade:VaccineGroups cascade:CodeNames cascade:RetiredCodes cascade:ProductIngredients cascade:BrandGenerics cascade:DrugProducts cascade:CodeClasses cascade:CodeConversions cascade:VariantClassifications cascade:PanelMembers cascade:DrugClasses ) ;
         sh:maxCount 1 ;
         sh:message "A reference series is of at most one table kind, one the vocabulary declares."@en ;
         sh:severity sh:Violation
@@ -3555,6 +3555,25 @@ cascade:DrugProductRowShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:in ( "SCD" "SBD" "GPCK" "BPCK" ) ;
         sh:message "A drug product's term type is one of SCD, SBD, GPCK or BPCK."@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:CodeClassRowShape a sh:NodeShape ;
+    sh:node cascade:LoincCodeShape ;
+    sh:closed true ;
+    sh:message "A code classes row is a LOINC code with its class, and holds nothing else."@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path cascade:codeClass ;
+        sh:datatype xsd:string ;
+        sh:in ( "1" "2" "3" "4" ) ;
+        sh:message "A code's class is one of 1, 2, 3 or 4, the CLASSTYPE as LOINC writes it."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:codeClass ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A code has one class."@en ;
         sh:severity sh:Violation
     ] .
 
