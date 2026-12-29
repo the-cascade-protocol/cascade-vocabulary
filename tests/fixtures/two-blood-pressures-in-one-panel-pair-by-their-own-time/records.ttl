@@ -1,0 +1,41 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:vitals a cascade:Observation .
+:vitalsVersion prov:specializationOf :vitals ; cascade:patient :subject ; cascade:testCode <http://snomed.info/id/46680005> ;
+    obo:RO_0002351 :morningSystolic , :morningDiastolic , :laterSystolic , :laterDiastolic .
+:vitalsRevision a cascade:Revision ; cascade:revisionOf :vitals ; cascade:version :vitalsVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:morningSystolic a cascade:Observation .
+:morningSystolicVersion prov:specializationOf :morningSystolic ; cascade:patient :subject ; cascade:testCode <http://loinc.org/rdf/8480-6> ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:morningSystolicVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime .
+<urn:x:morningSystolicVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "150"^^xsd:decimal ; cascade:writtenValue "150" ; cascade:ucumUnit "mm[Hg]" .
+:morningSystolicRevision a cascade:Revision ; cascade:revisionOf :morningSystolic ; cascade:version :morningSystolicVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:morningDiastolic a cascade:Observation .
+:morningDiastolicVersion prov:specializationOf :morningDiastolic ; cascade:patient :subject ; cascade:testCode <http://loinc.org/rdf/8462-4> ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:morningDiastolicVersion#result-quantity-BBBBBBBBBBBBBBBB> ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime .
+<urn:x:morningDiastolicVersion#result-quantity-BBBBBBBBBBBBBBBB> cascade:decimalValue "95"^^xsd:decimal ; cascade:writtenValue "95" ; cascade:ucumUnit "mm[Hg]" .
+:morningDiastolicRevision a cascade:Revision ; cascade:revisionOf :morningDiastolic ; cascade:version :morningDiastolicVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:laterSystolic a cascade:Observation .
+:laterSystolicVersion prov:specializationOf :laterSystolic ; cascade:patient :subject ; cascade:testCode <http://loinc.org/rdf/8480-6> ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:laterSystolicVersion#result-quantity-CCCCCCCCCCCCCCCC> ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:45:00Z"^^xsd:dateTime .
+<urn:x:laterSystolicVersion#result-quantity-CCCCCCCCCCCCCCCC> cascade:decimalValue "132"^^xsd:decimal ; cascade:writtenValue "132" ; cascade:ucumUnit "mm[Hg]" .
+:laterSystolicRevision a cascade:Revision ; cascade:revisionOf :laterSystolic ; cascade:version :laterSystolicVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+:laterDiastolic a cascade:Observation .
+:laterDiastolicVersion prov:specializationOf :laterDiastolic ; cascade:patient :subject ; cascade:testCode <http://loinc.org/rdf/8462-4> ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:laterDiastolicVersion#result-quantity-DDDDDDDDDDDDDDDD> ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:45:00Z"^^xsd:dateTime .
+<urn:x:laterDiastolicVersion#result-quantity-DDDDDDDDDDDDDDDD> cascade:decimalValue "84"^^xsd:decimal ; cascade:writtenValue "84" ; cascade:ucumUnit "mm[Hg]" .
+:laterDiastolicRevision a cascade:Revision ; cascade:revisionOf :laterDiastolic ; cascade:version :laterDiastolicVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

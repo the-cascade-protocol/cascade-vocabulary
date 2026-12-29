@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:34657c14-7bf2-4c8f-98d0-b7a25a5da188> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:34657c14-7bf2-4c8f-98d0-b7a25a5da188> ;
+    cascade:patient :patient ;
+    cascade:testName "Blood pressure" ;
+    cascade:testCode <http://loinc.org/rdf/85354-9> ;
+    cascade:component "120/80 mm[Hg]" .

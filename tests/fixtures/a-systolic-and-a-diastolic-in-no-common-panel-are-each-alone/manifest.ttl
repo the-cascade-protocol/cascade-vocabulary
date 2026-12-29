@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-systolic-and-a-diastolic-in-no-common-panel-are-each-alone" ;
+  rdfs:comment "A systolic of 120 in one panel and a diastolic of 80 at the same time in another, and a systolic of 118 and a diastolic of 76 at 07:45 in no panel at all." ;
+  mf:entries (
+    <#the-pairs>
+  ) .
+
+<#the-pairs> a mf:QueryEvaluationTest ;
+  mf:name "the-pairs" ;
+  rdfs:comment "No pair (rule C6d): a systolic and a diastolic pair only inside one panel or one observation, never across two, nor by their time alone; the answer is no row." ;
+  mf:action [ qt:query <the-pairs.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-pairs.tsv> .

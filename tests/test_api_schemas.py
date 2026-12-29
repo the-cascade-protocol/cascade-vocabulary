@@ -534,7 +534,14 @@ NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
          "referenceRangeLow": {"decimalValue": 3.5, "writtenValue": "3.5", "ucumUnit": "mmol/L"}},
         {"referenceRangeTypeText": "Critical", "referenceRangeAgeLow": {"writtenValue": "18", "ucumUnit": "a"}}]}},
     {"kind": "immunization", "fields": {"vaccineName": "Influenza", "vaccineDoseQuantity": {
-        "decimalValue": 0.5, "writtenValue": "0.5", "ucumUnit": "mL"}}}]}
+        "decimalValue": 0.5, "writtenValue": "0.5", "ucumUnit": "mL"}}},
+    {"kind": "observation", "fields": {"testName": "Blood pressure", "testCode": {"system": "http://loinc.org", "code": "85354-9"},
+        "component": [
+            {"testCode": {"system": "http://loinc.org", "code": "8480-6"}, "resultValueKind": "https://ns.cascadeprotocol.org/cascade#QuantityResultValue",
+             "resultQuantity": {"decimalValue": 120, "writtenValue": "120", "ucumUnit": "mm[Hg]"},
+             "referenceRange": {"referenceRangeHigh": {"decimalValue": 130, "writtenValue": "130", "ucumUnit": "mm[Hg]"}}},
+            {"testCode": {"system": "http://loinc.org", "code": "8462-4"}, "resultValueKind": "https://ns.cascadeprotocol.org/cascade#QuantityResultValue",
+             "resultQuantity": {"decimalValue": 80, "writtenValue": "80", "ucumUnit": "mm[Hg]"}}]}}]}
 ENTER = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20",
          "records": [{"kind": "condition", "fields": {"conditionName": "Asthma", "onsetDate": "2019"}}]}
 JUDGE = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "same",
@@ -872,11 +879,12 @@ class TestApiSchemas:
 
             `enter.schema.json`'s `fields.properties` names the keys that take a nested value. They are derived here from
             `ontologies/cascade.ttl`: each property whose range is cascade:StructuredDosage, cascade:AllergyReaction,
-            cascade:ReferenceRange or cascade:Quantity and whose domain is a record kind, not one of those node classes
+            cascade:ReferenceRange, cascade:ObservationComponent or cascade:Quantity and whose domain is a record kind, not one of those node classes
             (a dosage's doseQuantity and a range's low bound are keys of the nested value, not of the record). A property
             added for a new node-valued key that the list lacks fails here, not as a key that silently cannot be entered.
             """
-            nodes = {CASCADE.StructuredDosage, CASCADE.AllergyReaction, CASCADE.ReferenceRange, CASCADE.Quantity}
+            nodes = {CASCADE.StructuredDosage, CASCADE.AllergyReaction, CASCADE.ReferenceRange, CASCADE.Quantity,
+                     CASCADE.ObservationComponent}
             holders = {each for each in terms().subjects(RDFS.range, None)
                        if set(terms().objects(each, RDFS.range)) & nodes
                        and set(terms().objects(each, RDFS.domain)) and not set(terms().objects(each, RDFS.domain)) & nodes}

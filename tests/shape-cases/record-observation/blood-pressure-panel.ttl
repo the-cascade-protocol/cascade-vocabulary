@@ -1,0 +1,36 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:aea44ec8-6e05-495a-98b2-e532e004b034> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:aea44ec8-6e05-495a-98b2-e532e004b034> ;
+    cascade:patient :patient ;
+    cascade:testName "Vital signs" ;
+    cascade:testCode <http://snomed.info/id/46680005> , <http://loinc.org/rdf/74728-7> ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime ;
+    obo:RO_0002351 <urn:uuid:481e3b47-1639-40df-8284-240d7265a4db> , <urn:uuid:96221d3e-8fe6-456f-85c9-e9257be6db77> .
+
+<urn:uuid:481e3b47-1639-40df-8284-240d7265a4db> a cascade:Observation .
+
+:systolic prov:specializationOf <urn:uuid:481e3b47-1639-40df-8284-240d7265a4db> ;
+    cascade:patient :patient ;
+    cascade:testName "Systolic blood pressure" ;
+    cascade:testCode <http://loinc.org/rdf/8480-6> ;
+    cascade:resultValueKind cascade:QuantityResultValue ;
+    cascade:resultQuantity :systolic-result-quantity-AAAAAAAAAAAAAAAA ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime .
+:systolic-result-quantity-AAAAAAAAAAAAAAAA cascade:decimalValue "120"^^xsd:decimal ; cascade:writtenValue "120" ; cascade:ucumUnit "mm[Hg]" .
+
+<urn:uuid:96221d3e-8fe6-456f-85c9-e9257be6db77> a cascade:Observation .
+
+:diastolic prov:specializationOf <urn:uuid:96221d3e-8fe6-456f-85c9-e9257be6db77> ;
+    cascade:patient :patient ;
+    cascade:testName "Diastolic blood pressure" ;
+    cascade:testCode <http://loinc.org/rdf/8462-4> ;
+    cascade:resultValueKind cascade:QuantityResultValue ;
+    cascade:resultQuantity :diastolic-result-quantity-BBBBBBBBBBBBBBBB ;
+    cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime .
+:diastolic-result-quantity-BBBBBBBBBBBBBBBB cascade:decimalValue "80"^^xsd:decimal ; cascade:writtenValue "80" ; cascade:ucumUnit "mm[Hg]" .

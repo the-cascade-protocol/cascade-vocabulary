@@ -1704,9 +1704,73 @@
 
 <#record-observation/value-a-ratio> a sht:Validate ;
   mf:action [ sht:dataGraph <record-observation/value-a-ratio.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/blood-pressure-of-two-components> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/blood-pressure-of-two-components.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/blood-pressure-panel> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/blood-pressure-panel.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/panel-member-a-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/panel-member-a-version.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:ObservationShape ;
-                          sh:resultPath ( [ sh:inversePath prov:specializationOf ] cascade:resultValueKind ) ] ] .
+                          sh:resultPath ( [ sh:inversePath prov:specializationOf ] <http://purl.obolibrary.org/obo/RO_0002351> ) ] ] .
+
+<#record-observation/panel-members-a-list> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/panel-members-a-list.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationShape ;
+                          sh:resultPath ( [ sh:inversePath prov:specializationOf ] <http://purl.obolibrary.org/obo/RO_0002351> ) ] ] .
+
+<#record-observation/panel-member-a-node-of-its-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/panel-member-a-node-of-its-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationShape ;
+                          sh:resultPath ( [ sh:inversePath prov:specializationOf ] <http://purl.obolibrary.org/obo/RO_0002351> ) ] ] .
+
+<#record-observation/component-coded-without-a-code> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/component-coded-without-a-code.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationValueShape ] ] .
+
+<#record-observation/component-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/component-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ResultOfATestShape ; sh:resultPath cascade:component ] ] .
+
+<#record-observation/smoking-status-coded> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/smoking-status-coded.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/smoking-status-coded-as-text> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/smoking-status-coded-as-text.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationShape ;
+                          sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-observation/quantity-without-a-quantity> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/quantity-without-a-quantity.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationShape ;
+                          sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-observation/vital-sign-with-a-normal-and-an-abnormal-range> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/vital-sign-with-a-normal-and-an-abnormal-range.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-lab-result/panel-with-no-value> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-lab-result/panel-with-no-value.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-lab-result/panel-member-a-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-lab-result/panel-member-a-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ;
+                          sh:resultPath ( [ sh:inversePath prov:specializationOf ] <http://purl.obolibrary.org/obo/RO_0002351> ) ] ] .
 
 <#record-observation/attributed-to-two-people> a sht:Validate ;
   mf:action [ sht:dataGraph <record-observation/attributed-to-two-people.ttl> ] ;

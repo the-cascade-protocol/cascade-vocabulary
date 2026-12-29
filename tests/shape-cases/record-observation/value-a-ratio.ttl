@@ -3,9 +3,9 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<urn:uuid:3c5e7a91-2b4d-8f60-a1c3-5d7e9f1b3a52> a cascade:Observation .
+<urn:uuid:4e28dee5-9330-4235-8c55-ac81a450527e> a cascade:Observation .
 
-:version prov:specializationOf <urn:uuid:3c5e7a91-2b4d-8f60-a1c3-5d7e9f1b3a52> ;
+:version prov:specializationOf <urn:uuid:4e28dee5-9330-4235-8c55-ac81a450527e> ;
     cascade:patient :patient ;
     cascade:testName "Blood pressure" ;
     cascade:resultValueKind cascade:RatioResultValue ;
