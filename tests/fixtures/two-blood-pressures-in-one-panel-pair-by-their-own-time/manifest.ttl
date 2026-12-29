@@ -12,7 +12,7 @@
 
 <#the-pairs> a mf:QueryEvaluationTest ;
   mf:name "the-pairs" ;
-  rdfs:comment "Each systolic is paired with the one diastolic whose own time is the same as written (rule C6d): 150 with 95 and 132 with 84, never 150 with 84." ;
+  rdfs:comment "Each systolic is paired with the one diastolic whose own time is the same instant (rule C6d): 150 with 95 and 132 with 84, never 150 with 84." ;
   mf:action [ qt:query <the-pairs.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-pairs.tsv> .

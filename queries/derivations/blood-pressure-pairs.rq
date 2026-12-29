@@ -13,9 +13,12 @@
 # version names by obo:RO_0002351, and FHIR's hasMember is the same link. The panel's one systolic and one diastolic
 # pair; where it names more than one systolic or more than one diastolic, a systolic and a diastolic pair only when
 # they are its only systolic and diastolic whose own time (cascade:resultClinicallyRelevantTime of each member's
-# current version) is the same as written, sameTerm. Where neither decides, each is shown alone, and a systolic and
+# current version) is the same instant, compared with `=` as xsd:dateTime values, so 07:30:00Z, 07:30:00+00:00 and
+# 02:30:00-05:00 are one time in every engine (sameTerm would tell them apart in one engine and not in another). Where neither decides, each is shown alone, and a systolic and
 # a diastolic in no common panel or observation are never paired, by their time or otherwise. A member two panels
-# name is paired in neither: which panel's pairing holds would be a guess.
+# name is paired in neither: which panel's pairing holds would be a guess. A panel is a cascade:Observation or a
+# cascade:LaboratoryTestResult, never a report: a DiagnosticReport that names a systolic and a diastolic pairs nothing, and
+# does not unpair a member of a panel.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX obo: <http://purl.obolibrary.org/obo/>
 PREFIX pav: <http://purl.org/pav/>
@@ -35,12 +38,15 @@ WHERE {
   }
   UNION
   {
+    ?panel a ?panelClass .
+    VALUES ?panelClass { cascade:Observation cascade:LaboratoryTestResult }
     ?panel pav:hasCurrentVersion ?panelVersion .
     ?panelVersion obo:RO_0002351 ?systolic , ?diastolic .
     ?systolic pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8480-6> .
     ?diastolic pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8462-4> .
     FILTER (?systolic != ?diastolic)
-    FILTER NOT EXISTS { ?otherPanel pav:hasCurrentVersion ?otherPanelVersion .
+    FILTER NOT EXISTS { ?otherPanel a ?otherPanelClass . VALUES ?otherPanelClass { cascade:Observation cascade:LaboratoryTestResult }
+                        ?otherPanel pav:hasCurrentVersion ?otherPanelVersion .
                         { ?otherPanelVersion obo:RO_0002351 ?systolic } UNION { ?otherPanelVersion obo:RO_0002351 ?diastolic }
                         FILTER (?otherPanelVersion != ?panelVersion) }
     OPTIONAL { ?systolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?systolicTime }
@@ -50,11 +56,11 @@ WHERE {
                     FILTER (?other != ?systolic) }
        && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8462-4> .
                        FILTER (?other != ?diastolic) })
-      || (BOUND(?systolicTime) && BOUND(?diastolicTime) && sameTerm(?systolicTime, ?diastolicTime)
+      || (BOUND(?systolicTime) && BOUND(?diastolicTime) && ?systolicTime = ?diastolicTime
           && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other .
                           ?other pav:hasCurrentVersion ?otherVersion .
                           ?otherVersion cascade:testCode ?code ; cascade:resultClinicallyRelevantTime ?otherTime .
                           VALUES ?code { <http://loinc.org/rdf/8480-6> <http://loinc.org/rdf/8462-4> }
-                          FILTER (?other != ?systolic && ?other != ?diastolic && sameTerm(?otherTime, ?systolicTime)) }))
+                          FILTER (?other != ?systolic && ?other != ?diastolic && ?otherTime = ?systolicTime) }))
   }
 }

@@ -849,13 +849,6 @@ cascade:ObservationShape a sh:NodeShape ;
     ] ;
 
     sh:property [
-        sh:path [ sh:inversePath prov:specializationOf ] ;
-        sh:node cascade:ObservationValueShape ;
-        sh:message "An observation's version holds the value its kind says: a coded value at least one code of its answer, and a quantity its quantity node"@en ;
-        sh:severity sh:Violation
-    ] ;
-
-    sh:property [
         sh:path ( [ sh:inversePath prov:specializationOf ] obo:RO_0002351 ) ;
         sh:nodeKind sh:IRI ;
         sh:pattern "^urn:uuid:" ;
@@ -865,22 +858,23 @@ cascade:ObservationShape a sh:NodeShape ;
 
 cascade:ObservationValueShape a sh:NodeShape ;
     sh:targetObjectsOf cascade:component ;
-    sh:sparql [
-        a sh:SPARQLConstraint ;
-        sh:message "A coded value holds at least one code of its answer, cascade:resultValueCode: a value given only in words, or by codes of systems the vocabulary lists no IRI form for, is words, cascade:TextResultValue."@en ;
-        sh:severity sh:Violation ;
-        sh:select """SELECT $this WHERE {
-  $this <https://ns.cascadeprotocol.org/cascade#resultValueKind> <https://ns.cascadeprotocol.org/cascade#CodedResultValue> .
-  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#resultValueCode> ?code }
-}"""
-    ] , [
-        a sh:SPARQLConstraint ;
-        sh:message "A quantity value holds its quantity, a node cascade:resultQuantity names: a number the typed forms refuse is words, cascade:TextResultValue."@en ;
-        sh:severity sh:Violation ;
-        sh:select """SELECT $this WHERE {
-  $this <https://ns.cascadeprotocol.org/cascade#resultValueKind> <https://ns.cascadeprotocol.org/cascade#QuantityResultValue> .
-  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#resultQuantity> ?quantity }
-}"""
+    sh:property [
+        sh:path cascade:resultClinicallyRelevantTime ;
+        sh:maxCount 0 ;
+        sh:message "A component has no time of its own: it shares its observation's (FHIR: component observations \"share the same attributes in the Observation resource as the primary observation\")"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:resultClinicallyRelevantEndTime ;
+        sh:maxCount 0 ;
+        sh:message "A component has no end time of its own: it shares its observation's"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:component ;
+        sh:maxCount 0 ;
+        sh:message "A component holds no component: FHIR's Observation.component has none of its own"@en ;
+        sh:severity sh:Violation
     ] .
 
 # Procedures and medications

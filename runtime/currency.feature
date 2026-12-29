@@ -165,14 +165,18 @@ Feature: Currency
     Vital Signs Organizer, a panel naming each as a record (obo:RO_0002351), as FHIR's hasMember does: the panel's current
     version's one systolic and one diastolic pair, and where it names more than one of either, a systolic and a diastolic
     pair only when they are the panel's only systolic and diastolic whose own time (cascade:resultClinicallyRelevantTime,
-    of each one's current version) is the same as written. Otherwise each is shown alone: a systolic and a diastolic in no
+    of each one's current version) is the same instant, whatever offset or form it was written in (07:30:00Z and
+    07:30:00+00:00 are one). A panel is a cascade:Observation or a cascade:LaboratoryTestResult, never a report: a report
+    that names a systolic and a diastolic pairs nothing. Otherwise each is shown alone: a systolic and a diastolic in no
     common panel or observation are never paired, at one time or not, two systolics at one time in one panel pair with
     no diastolic of that time, and a member two panels name is paired in neither.
 
-    No example here shows this rule: no scripted input holds a blood pressure a screen reads. The fixtures
+    No example here shows this rule: it reads cascade:pairedDiastolic, which the vocabulary's derivations give and a kit's replay
+    does not derive (P14 shows the panel and its two observations, KHC-VS-0327, 148 over 92, not their pairing). The fixtures
     tests/fixtures/a-blood-pressure-of-two-components-is-one-pair, a-systolic-and-a-diastolic-in-one-panel-are-one-pair,
     two-blood-pressures-in-one-panel-pair-by-their-own-time, two-systolics-at-one-time-in-one-panel-are-each-alone,
-    a-systolic-and-a-diastolic-in-no-common-panel-are-each-alone and a-member-two-panels-name-is-paired-in-neither show it, and queries/derivations/blood-pressure-pairs.rq
+    a-systolic-and-a-diastolic-in-no-common-panel-are-each-alone and a-member-two-panels-name-is-paired-in-neither, two-offsets-of-one-instant-are-paired and
+    a-report-naming-a-systolic-and-a-diastolic-pairs-nothing show it, and queries/derivations/blood-pressure-pairs.rq
     reads it.
 
   Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time

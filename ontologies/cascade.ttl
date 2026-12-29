@@ -372,7 +372,7 @@ cascade:testCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:resultValueText a owl:DatatypeProperty ;
     rdfs:label "result value text"@en ;
-    rdfs:comment "Of a version of a lab result or an observation, or of a component of one, its value as one string, written only for a value that is words or a number the typed forms refuse: from FHIR, Observation.valueString or a valueCodeableConcept's text or first display, or the refused number written out; from C-CDA, a Result Observation's first value where it is an ST or a coded value, or the refused number as the document wrote it; the words a person entered. A number the typed forms hold has no cascade:resultValueText: it is on the cascade:Quantity nodes cascade:resultValueKind says hold it."@en ;
+    rdfs:comment "Of a version of a lab result or an observation, or of a component of one, its value as one string, written for a value that is words, a number the typed forms refuse, or a coded value's own text: from FHIR, Observation.valueString or a valueCodeableConcept's text or first display, or the refused number written out; from C-CDA, a Result Observation's first value where it is an ST or a coded value, or the refused number as the document wrote it; the words a person entered. A number the typed forms hold has no cascade:resultValueText: it is on the cascade:Quantity nodes cascade:resultValueKind says hold it."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.value_x_> .
@@ -2054,7 +2054,7 @@ cascade:rowRange a owl:ObjectProperty ;
 
 cascade:pairedDiastolic a owl:ObjectProperty ;
     rdfs:label "paired diastolic"@en ;
-    rdfs:comment "Derived: of a systolic blood pressure (LOINC 8480-6), a component or a record, the diastolic (LOINC 8462-4) a screen shows beside it as one blood pressure, read by queries/derivations/blood-pressure-pairs.rq (rule C6d): the other component of the same current version, when the version's components hold exactly one systolic and one diastolic; or another member of the same panel's current version, when the panel names exactly one systolic and one diastolic, or else when the two are the panel's only systolic and diastolic whose own time is the same as written. Any other systolic or diastolic is shown alone: two in no common panel or observation are never paired by their time alone, and a member two panels name is paired in neither. The pod stores no pairing."@en ;
+    rdfs:comment "Derived: of a systolic blood pressure (LOINC 8480-6), a component or a record, the diastolic (LOINC 8462-4) a screen shows beside it as one blood pressure, read by queries/derivations/blood-pressure-pairs.rq (rule C6d): the other component of the same current version, when the version's components hold exactly one systolic and one diastolic; or another member of the same panel's current version, when the panel names exactly one systolic and one diastolic, or else when the two are the panel's only systolic and diastolic whose own time is the same instant, whatever offset or form it was written in. Any other systolic or diastolic is shown alone: two in no common panel or observation are never paired by their time alone, and a member two panels name is paired in neither. The pod stores no pairing."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-vitalsigns.html> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-VitalSignsOrganizer.html> .
 
 cascade:rangeCount a owl:DatatypeProperty ;
@@ -2225,7 +2225,7 @@ cascade:TextResultValue a skos:Concept ;
 
 cascade:resultQuantity a owl:ObjectProperty ;
     rdfs:label "result quantity"@en ;
-    rdfs:comment "Of a lab result, an observation or a component whose value is a quantity, that quantity, <version>#result-quantity- and its content hash, or under a component <component>-result-quantity- and its own. An observation's or a component's quantity value has one: a number the typed forms refuse is a cascade:TextResultValue."@en ;
+    rdfs:comment "Of a lab result, an observation or a component whose value is a quantity, that quantity, <version>#result-quantity- and its content hash, or under a component <component>-result-quantity- and its own."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:range cascade:Quantity .
 
@@ -2255,7 +2255,7 @@ cascade:resultValueRangeHigh a owl:ObjectProperty ;
 
 cascade:resultValueCode a owl:ObjectProperty ;
     rdfs:label "result value code"@en ;
-    rdfs:comment "Of a lab result, an observation or a component whose value is coded, the answer's code IRI, one for each coding the source gave in a code system cascade:CodeSystem names, as FHIR's valueCodeableConcept or a C-CDA value of type CD: a smoking status's SNOMED CT answer, 266919005 for never smoked tobacco. An observation's or a component's coded value holds at least one: a coded value whose codings are all in systems the vocabulary lists no IRI form for is a cascade:TextResultValue, its words in cascade:resultValueText, and its adapter reports the code."@en ;
+    rdfs:comment "Of a lab result, an observation or a component whose value is coded, the answer's code IRI, one for each coding the source gave in a code system cascade:CodeSystem names, as FHIR's valueCodeableConcept or a C-CDA value of type CD: a smoking status's SNOMED CT answer, 266919005 for never smoked tobacco. A coded value keeps its words in cascade:resultValueText, as FHIR's \"A CodeableConcept with just a text would be used instead of a string if the field was usually coded\" says, and may hold no code at all or only codes of systems the vocabulary lists no IRI form for (the adapter reports those)."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ObservationComponent ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.value_x_> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SmokingStatusMeaningfulUse.html> .
 

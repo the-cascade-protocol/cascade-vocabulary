@@ -1732,10 +1732,9 @@
               sh:result [ sh:sourceShape cascade:ObservationShape ;
                           sh:resultPath ( [ sh:inversePath prov:specializationOf ] <http://purl.obolibrary.org/obo/RO_0002351> ) ] ] .
 
-<#record-observation/component-coded-without-a-code> a sht:Validate ;
-  mf:action [ sht:dataGraph <record-observation/component-coded-without-a-code.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:ObservationValueShape ] ] .
+<#record-observation/component-coded-with-only-its-text> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/component-coded-with-only-its-text.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
 <#record-observation/component-a-string> a sht:Validate ;
   mf:action [ sht:dataGraph <record-observation/component-a-string.ttl> ] ;
@@ -1746,17 +1745,23 @@
   mf:action [ sht:dataGraph <record-observation/smoking-status-coded.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
-<#record-observation/smoking-status-coded-as-text> a sht:Validate ;
-  mf:action [ sht:dataGraph <record-observation/smoking-status-coded-as-text.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:ObservationShape ;
-                          sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+<#record-observation/smoking-status-coded-with-only-its-text> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/smoking-status-coded-with-only-its-text.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
-<#record-observation/quantity-without-a-quantity> a sht:Validate ;
-  mf:action [ sht:dataGraph <record-observation/quantity-without-a-quantity.ttl> ] ;
+<#record-observation/quantity-kind-without-a-quantity-node> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/quantity-kind-without-a-quantity-node.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/component-with-a-time-of-its-own> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/component-with-a-time-of-its-own.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:ObservationShape ;
-                          sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+              sh:result [ sh:sourceShape cascade:ObservationValueShape ; sh:resultPath cascade:resultClinicallyRelevantTime ] ] .
+
+<#record-observation/component-with-a-component> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/component-with-a-component.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationValueShape ; sh:resultPath cascade:component ] ] .
 
 <#record-observation/vital-sign-with-a-normal-and-an-abnormal-range> a sht:Validate ;
   mf:action [ sht:dataGraph <record-observation/vital-sign-with-a-normal-and-an-abnormal-range.ttl> ] ;
