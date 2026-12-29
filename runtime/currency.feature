@@ -167,7 +167,9 @@ Feature: Currency
     pair only when they are the panel's only systolic and diastolic whose own time (cascade:resultClinicallyRelevantTime,
     of each one's current version) is the same instant, whatever offset or form it was written in (07:30:00Z and
     07:30:00+00:00 are one; a time with no offset never pairs with one that has an offset). A panel is a record whose current
-    version holds cascade:testName, never a report (which holds cascade:reportName): a report
+    version holds any of cascade:testName, cascade:testCode or cascade:testCodeInOtherSystem (a panel's name is not
+    guaranteed: C-CDA R2.1 needs no displayName, and a FHIR code may have no display or text), never a report (which holds
+    cascade:reportName, cascade:reportCode or cascade:reportCodeInOtherSystem and none of those): a report
     that names a systolic and a diastolic pairs nothing. Otherwise each is shown alone: a systolic and a diastolic in no
     common panel or observation are never paired, at one time or not, two systolics at one time in one panel pair with
     no diastolic of that time, and a member two panels name is paired in neither.
@@ -178,7 +180,8 @@ Feature: Currency
     two-blood-pressures-in-one-panel-pair-by-their-own-time, two-systolics-at-one-time-in-one-panel-are-each-alone,
     a-systolic-and-a-diastolic-in-no-common-panel-are-each-alone and a-member-two-panels-name-is-paired-in-neither, two-offsets-of-one-instant-are-paired,
     an-offset-and-the-instant-it-names-are-paired and
-    a-report-naming-a-systolic-and-a-diastolic-pairs-nothing show it, and queries/derivations/blood-pressure-pairs.rq
+    a-report-naming-a-systolic-and-a-diastolic-pairs-nothing, a-panel-with-only-a-test-code-pairs-its-systolic-and-diastolic and
+    a-panel-with-only-a-test-code-in-another-system-pairs-its-systolic-and-diastolic show it, and queries/derivations/blood-pressure-pairs.rq
     reads it.
 
   Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time
