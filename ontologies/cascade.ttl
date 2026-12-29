@@ -2563,6 +2563,20 @@ cascade:termType a owl:DatatypeProperty ;
     rdfs:comment "Of a code, its term type as its publisher writes it; for RxNorm, the TTY of RXNCONSO."@en ;
     rdfs:range xsd:string .
 
+cascade:CodeClasses a cascade:TableKind ;
+    rdfs:label "code classes"@en ;
+    rdfs:comment "The class a code's publisher puts the code in (cascade:codeClass): for a LOINC code, its CLASSTYPE. A code with no row has a class the table does not give, so the answer is \"unknown\", never \"not a laboratory test\"."@en ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/ccda-on-fhir/CF-results.html> ;
+    cascade:rowShape cascade:CodeClassRowShape ;
+    cascade:foundBy cascade:RowSubject ;
+    cascade:readByAppPages true .
+
+cascade:codeClass a owl:DatatypeProperty ;
+    rdfs:label "code class"@en ;
+    rdfs:comment "Of a code, the class its publisher puts it in, as the publisher writes it: LOINC's CLASSTYPE as LOINC states it. C-CDA on FHIR (CF-results) reads the values so: \"1=Laboratory class (laboratory); 2=Clinical class (clinical-test); 3=Claims attachments (not mapped); 4=Surveys (survey)\"."@en ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/loinc.html> , <https://build.fhir.org/ig/HL7/ccda-on-fhir/CF-results.html> .
+
 cascade:CodeConversions a cascade:TableKind ;
     rdfs:label "code conversions"@en ;
     rdfs:comment "An SSSOM mapping kind: a retired code and each code in effect its publisher converts its data to, one dct:isReplacedBy row each, with its cardinality. The cardinality is counted along each conversion on the way, not over the table as SSSOM counts it: n:… when, at any step of the path from the retired code to the code in effect, the publisher gives the step's code anything but the step's own predecessor as a previous code, …:n when any code on the path before the end converts into more than one code, so a pure chain A to B to C is published as A to C as 1:1. A row of the earlier form, skos:exactMatch with no cardinality, is still read."@en ;

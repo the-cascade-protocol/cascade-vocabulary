@@ -1,0 +1,5 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+
+<http://loinc.org/rdf/2160-0> cascade:codeClass "1" .
+<http://loinc.org/rdf/8480-6> cascade:codeClass "2" .
+<http://loinc.org/rdf/72109-2> cascade:codeClass "4" .

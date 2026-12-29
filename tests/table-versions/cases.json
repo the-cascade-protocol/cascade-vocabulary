@@ -47,5 +47,12 @@
     "revises": null,
     "rows": "retired-codes-1.ttl",
     "name": "ni:///sha-256;Ga0yZfqHP2VE7tmT7XWkky5LJC9z6nawC2iL9rc6NjM"
+  },
+  {
+    "series": "urn:uuid:2ca63f4a-1c52-4d8b-81f0-2ac95f4b3c26",
+    "kind": "CodeClasses",
+    "revises": null,
+    "rows": "code-classes-1.ttl",
+    "name": "ni:///sha-256;KPPAD1i2pAVln0oWQdHLVsmeLvThaUL8_CPxD0PchTE"
   }
 ]
