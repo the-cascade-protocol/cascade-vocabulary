@@ -46,11 +46,11 @@
   cascade:testName "Potassium, at two" ;
   cascade:testCode <http://loinc.org/rdf/2823-3> ;
   cascade:resultValueKind cascade:QuantityResultValue ;
-  cascade:resultQuantity <urn:cascade:output-5-version#value> ;
+  cascade:resultQuantity <urn:cascade:output-5-version#result-quantity-i5G6KVx_Lbs8wNxU> ;
   cascade:resultClinicallyRelevantTime "2025-03-27T14:00:00"^^xsd:dateTime ;
   cascade:paddedDateTime <urn:cascade:output-5-version#padded-resultClinicallyRelevantTime> ;
   cascade:patient <urn:uuid:d38f350d-38bf-47c9-b61f-bd106f649ca4> .
-<urn:cascade:output-5-version#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
+<urn:cascade:output-5-version#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 <urn:cascade:output-5-version#padded-resultClinicallyRelevantTime> cascade:paddedDateTimeProperty cascade:resultClinicallyRelevantTime ;
   cascade:timeAsWritten "2025032714" .
 <urn:cascade:output-6> a cascade:LaboratoryTestResult .
@@ -58,11 +58,11 @@
   cascade:testName "Potassium, other lab at two" ;
   cascade:testCode <http://loinc.org/rdf/2823-3> ;
   cascade:resultValueKind cascade:QuantityResultValue ;
-  cascade:resultQuantity <urn:cascade:output-6-version#value> ;
+  cascade:resultQuantity <urn:cascade:output-6-version#result-quantity-JNahkM8s1e1yZ6ov> ;
   cascade:resultClinicallyRelevantTime "2025-03-27T14:00:00"^^xsd:dateTime ;
   cascade:paddedDateTime <urn:cascade:output-6-version#padded-resultClinicallyRelevantTime> ;
   cascade:patient <urn:uuid:d38f350d-38bf-47c9-b61f-bd106f649ca4> .
-<urn:cascade:output-6-version#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.10" ; cascade:ucumUnit "mmol/L" .
+<urn:cascade:output-6-version#result-quantity-JNahkM8s1e1yZ6ov> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.10" ; cascade:ucumUnit "mmol/L" .
 <urn:cascade:output-6-version#padded-resultClinicallyRelevantTime> cascade:paddedDateTimeProperty cascade:resultClinicallyRelevantTime ;
   cascade:timeAsWritten "2025032714" .
 <urn:cascade:output-7> a cascade:LaboratoryTestResult .
@@ -70,10 +70,10 @@
   cascade:testName "Potassium, in 2025" ;
   cascade:testCode <http://loinc.org/rdf/2823-3> ;
   cascade:resultValueKind cascade:QuantityResultValue ;
-  cascade:resultQuantity <urn:cascade:output-7-version#value> ;
+  cascade:resultQuantity <urn:cascade:output-7-version#result-quantity-i5G6KVx_Lbs8wNxU> ;
   cascade:resultClinicallyRelevantTime "2025"^^xsd:gYear ;
   cascade:patient <urn:uuid:d38f350d-38bf-47c9-b61f-bd106f649ca4> .
-<urn:cascade:output-7-version#value> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
+<urn:cascade:output-7-version#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 <urn:cascade:output-8> a cascade:LaboratoryTestResult .
 <urn:cascade:output-8-version> prov:specializationOf <urn:cascade:output-8> ;
   cascade:testName "Potassium, not reported" ;

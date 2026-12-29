@@ -73,6 +73,7 @@
     <#node-equal-children-under-two-parents>
     <#node-padded-time-under-a-dosage>
     <#node-three-levels-down>
+    <#node-result-quantity>
     <#revision>
     <#revision-with-selector>
     <#finding>
@@ -519,7 +520,7 @@
 
 <#version-nested-identifiers> a bridge:NamingTest ;
   mf:name "version-nested-identifiers" ;
-  rdfs:comment "Business identifiers nested on fragments of the placeholder, inside the version's content." ;
+  rdfs:comment "Business identifiers nested on fragments of the placeholder, inside the version's content. Tests only the version rule, over content whose nodes are already named; the node names here (#identifier-1) are not N3's form, which NestedNodeNamingRule gives." ;
   bridge:namingRule cascade:VersionNamingRule ;
   mf:action [ bridge:input <content/version-nested-identifiers.nt> ] ;
   mf:result [ bridge:expectedName <ni:///sha-256;gkWPOhhx-iL9n-kacVGKd6sZ4ASM0I_qEHUUN1aIw6E> ; bridge:canonicalContent <content/version-nested-identifiers.nq> ] .
@@ -565,6 +566,13 @@
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-one-dosage.nt> ] ;
   mf:result [ bridge:expectedName <ni:///sha-256;TadsH8zMwZq6iz3DtEwbOGmadki4vBca-t0oYcnnsIQ> ; bridge:canonicalContent <content/node-one-dosage.nq> ] .
+
+<#node-result-quantity> a bridge:NamingTest ;
+  mf:name "node-result-quantity" ;
+  rdfs:comment "A version with a result quantity, a node like any other: named by its link, cascade:resultQuantity in kebab case, a hyphen and its content hash (#result-quantity-<hash>), not by its role." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-result-quantity.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;7u0KaiIdpENaKMC6wj-ckTTY45Yv4w9POJ0dbDVJXbQ> ; bridge:canonicalContent <content/node-result-quantity.nq> ] .
 
 <#node-reordered-pair-in-order> a bridge:NamingTest ;
   mf:name "node-reordered-pair-in-order" ;

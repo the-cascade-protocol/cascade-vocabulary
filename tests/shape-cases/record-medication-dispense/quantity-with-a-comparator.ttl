@@ -14,5 +14,5 @@
     cascade:dispenseHandedOverTime "2026-01-12T09:30:00Z"^^xsd:dateTime ;
     cascade:dispensePreparedTime "2026-01-11T16:00:00Z"^^xsd:dateTime ;
     cascade:authorizingPrescription <urn:uuid:2f4b6d8a-0c1e-8a3b-b5d7-9e1f3a5c7e91> ;
-    cascade:dispenseQuantity <ni:///sha-256;dispense-quantity-with-a-comparator#dispense-quantity> .
-<ni:///sha-256;dispense-quantity-with-a-comparator#dispense-quantity> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:quantityComparator ">=" ; cascade:unitText "tablets" .
+    cascade:dispenseQuantity <ni:///sha-256;dispense-quantity-with-a-comparator#dispense-quantity-WSqpY5pSh4Nzn52U> .
+<ni:///sha-256;dispense-quantity-with-a-comparator#dispense-quantity-WSqpY5pSh4Nzn52U> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:quantityComparator ">=" ; cascade:unitText "tablets" .

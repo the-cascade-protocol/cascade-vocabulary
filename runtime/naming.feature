@@ -50,11 +50,13 @@ Feature: Naming
     - A node that stands for one property of its parent, a padded time or a value absent for a reason, has the step
       padded- or absent- and that property's local name: #padded-abatementDate under a version, and
       -padded-dosageBoundsPeriodStart under a dosage.
-    - Every other node has its link's local name in kebab case (structuredDosage is structured-dosage), a hyphen and its
-      content hash: the first 16 characters of the unpadded base64url SHA-256 of the N-Triples lines of its statements
-      and of every node under it, the node written urn:cascade:this-node and each node under it by its path from there
-      (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order. Its rdf:type is
-      one of its statements.
+    - Every other node has its link's local name in kebab case (structuredDosage is structured-dosage; a hyphen goes
+      before each letter A to Z but a first one), a hyphen and its content hash: the first 16 characters of the
+      unpadded base64url SHA-256 of the lines of its statements and of every node under it, each line as RDFC-1.0
+      canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each
+      node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once,
+      in code point order. Its rdf:type is one of its statements. A quantity of a version is such a node: a result's
+      is #result-quantity- and its hash.
     Children are named first, then their parent, so a node's name holds all of what is below it. Two siblings that hash
     alike are one node, one name with its lines written once; nodes that differ in anything are two. Two dose
     quantities of 1 tablet under two different dosages hash alike and are named apart, because each holds its parent's
