@@ -9,4 +9,8 @@
 "supply: 12 hours, under a day"	"2025-08-01"^^<http://www.w3.org/2001/XMLSchema#date>	"2025-08-01"^^<http://www.w3.org/2001/XMLSchema#date>	
 "supply: 1 year, across a leap day"	"2024-03-01"^^<http://www.w3.org/2001/XMLSchema#date>	"2025-02-28"^^<http://www.w3.org/2001/XMLSchema#date>	
 "supply: 90 days, written only to the year"			
-"supply: 30 tablets, 2 repeats, 30 days, from the start of its window"	"2026-03-02"^^<http://www.w3.org/2001/XMLSchema#date>	"2026-05-30"^^<http://www.w3.org/2001/XMLSchema#date>	
+"supply: 30 tablets, 2 repeats, 30 days, with only a dispensing window"			
+"first fill: 14 days, then 2 repeats of 30 days"	"2026-03-01"^^<http://www.w3.org/2001/XMLSchema#date>	"2026-05-13"^^<http://www.w3.org/2001/XMLSchema#date>	
+"first fill: 14 days, no repeats"	"2026-03-01"^^<http://www.w3.org/2001/XMLSchema#date>	"2026-03-14"^^<http://www.w3.org/2001/XMLSchema#date>	
+"first fill: 14 days, 2 repeats of no stated supply"	"2026-03-01"^^<http://www.w3.org/2001/XMLSchema#date>		"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+"first fill: a bound, then 2 repeats of 30 days"	"2026-03-01"^^<http://www.w3.org/2001/XMLSchema#date>		"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
