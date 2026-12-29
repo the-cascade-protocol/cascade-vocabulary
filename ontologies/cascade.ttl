@@ -1014,7 +1014,7 @@ cascade:StructuredDosage a owl:Class ;
 
 cascade:structuredDosage a owl:ObjectProperty ;
     rdfs:label "structured dosage"@en ;
-    rdfs:comment "Of a version of a medication, one dosage its source gave as structured elements, from FHIR's MedicationRequest.dosageInstruction or MedicationStatement.dosage, one per dosage; its text stays the version's cascade:dosageInstructionText."@en ;
+    rdfs:comment "Of a version of a medication, one dosage its source gave as structured elements, from FHIR's MedicationRequest.dosageInstruction or MedicationStatement.dosage, one per dosage; each dosage's own text is its cascade:dosageText, and the text of the first dosage stays the version's cascade:dosageInstructionText."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:StructuredDosage ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dosageInstruction> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.dosage> .
@@ -1035,7 +1035,7 @@ cascade:dosageText a owl:DatatypeProperty ;
 
 cascade:dosageAsNeeded a owl:DatatypeProperty ;
     rdfs:label "dosage as needed"@en ;
-    rdfs:comment "Of a structured dosage, whether it is taken only when needed, as FHIR's Dosage.asNeededBoolean: \"Indicates whether the Medication is only taken when needed within a specific dosing schedule (Boolean option)\". True is as needed; false is, in FHIR's words, \"the dose is given according to the schedule and is not \"prn\" or \"as needed\"\", a statement that a dosage with none does not make. A dosage that states a reason (cascade:dosageAsNeededReasonCode) is as needed, as FHIR says (\"In this case the Boolean is assumed to be True\"), and states no false."@en ;
+    rdfs:comment "Of a structured dosage, whether it is taken only when needed, as FHIR's Dosage.asNeededBoolean: \"Indicates whether the Medication is only taken when needed within a specific dosing schedule (Boolean option)\". True is as needed; false is, in FHIR's words, \"the dose is given according to the schedule and is not \"prn\" or \"as needed\"\", a statement that a dosage with none does not make. A dosage that states a reason (cascade:dosageAsNeededReasonCode, cascade:dosageAsNeededReasonCodeInOtherSystem or cascade:dosageAsNeededReasonText) is as needed, as FHIR says (\"In this case the Boolean is assumed to be True\"), and states no cascade:dosageAsNeeded, true or false: asNeeded[x] is one of the Boolean and the CodeableConcept, never both, so a reason is the only way to say it."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range xsd:boolean ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.asNeeded_x_> .
@@ -1046,6 +1046,13 @@ cascade:dosageAsNeededReasonCode a owl:ObjectProperty ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.asNeeded_x_> .
 
+cascade:dosageAsNeededReasonText a owl:DatatypeProperty ;
+    rdfs:label "dosage as needed reason text"@en ;
+    rdfs:comment "Of a structured dosage, the precondition for taking it in words, as the text of FHIR's Dosage.asNeededCodeableConcept (CodeableConcept.text: \"A human language representation of the concept as seen/selected/uttered by the user who entered the data\"), such as pain or nausea when the source gave no coding. At most one. A dosage with one is as needed."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.asNeeded_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
+
 cascade:dosageAsNeededReasonCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:label "dosage as needed reason code in another system"@en ;
     rdfs:comment "Of a structured dosage, a precondition code the source gave in a system other than SNOMED CT, as a literal typed by its Coding.system URI, as cascade:dosageRouteCodeInOtherSystem is. A SNOMED CT code is a cascade:dosageAsNeededReasonCode IRI instead."@en ;
@@ -1055,7 +1062,7 @@ cascade:dosageAsNeededReasonCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:dosageDoseQuantity a owl:ObjectProperty ;
     rdfs:label "dosage dose quantity"@en ;
-    rdfs:comment "Of a structured dosage, the amount of the medication per dose, as FHIR's Dosage.doseAndRate.doseQuantity: a cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-dose-quantity- and its own content hash (cascade:NestedNodeNamingRule). A dose given as a range is cascade:dosageDoseRangeLow and cascade:dosageDoseRangeHigh instead, never both."@en ;
+    rdfs:comment "Of a structured dosage, the amount of the medication per dose, as FHIR's Dosage.doseAndRate.doseQuantity: a cascade:Quantity that is a node of the dosage, named by the dosage's name, -dosage-dose-quantity- and its own content hash (cascade:NestedNodeNamingRule). A dose given as a range is cascade:dosageDoseRangeLow and cascade:dosageDoseRangeHigh instead, never both. FHIR's doseAndRate is 0..*; one is carried, the ordered one or the one with no type, and any other (a calculated dose, say) is not carried: an adapter reports each as a gap, never drops it silently."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.dose_x_> .
@@ -1076,7 +1083,7 @@ cascade:dosageDoseRangeHigh a owl:ObjectProperty ;
 
 cascade:dosageRateQuantity a owl:ObjectProperty ;
     rdfs:label "dosage rate quantity"@en ;
-    rdfs:comment "Of a structured dosage whose rate is a quantity, the amount of medication per unit of time, as FHIR's Dosage.doseAndRate.rateQuantity (rate[x] is \"Ratio | Range | SimpleQuantity\": \"Amount of medication per unit of time.\"), such as 100 mL/h: a cascade:Quantity with no comparator that is a node of the dosage, named by the dosage's name, -dosage-rate-quantity- and its own content hash (cascade:NestedNodeNamingRule). A rate given as a ratio is cascade:dosageRateRatioNumerator and cascade:dosageRateRatioDenominator instead, never both."@en ;
+    rdfs:comment "Of a structured dosage whose rate is a quantity, the amount of medication per unit of time, as FHIR's Dosage.doseAndRate.rateQuantity (rate[x] is \"Ratio | Range | SimpleQuantity\": \"Amount of medication per unit of time.\"), such as 100 mL/h: a cascade:Quantity with no comparator that is a node of the dosage, named by the dosage's name, -dosage-rate-quantity- and its own content hash (cascade:NestedNodeNamingRule). A rate given as a ratio is cascade:dosageRateRatioNumerator and cascade:dosageRateRatioDenominator instead, never both. FHIR's doseAndRate is 0..*; one is carried, the ordered one or the one with no type, and any other is not carried: an adapter reports each as a gap, never drops it silently."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.doseAndRate.rate_x_> .
@@ -1116,12 +1123,39 @@ cascade:dosageMaxDosePerAdministration a owl:ObjectProperty ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/dosage-definitions.html#Dosage.maxDosePerAdministration> .
 
+cascade:dosageTimingCode a owl:ObjectProperty ;
+    rdfs:label "dosage timing code"@en ;
+    rdfs:comment "Of a structured dosage, a code for its timing schedule, as FHIR's Dosage.timing.code: \"A code for the timing schedule (or just text in code.text).\" \"Some codes such as BID are ubiquitous, but many institutions define their own additional codes.\" A SNOMED CT code IRI, one for each SNOMED CT coding the source gave. A code in any other system, such as FHIR's preferred TimingAbbreviation (BID, TID, QID, QD, Q4H and the rest of http://terminology.hl7.org/CodeSystem/v3-GTSAbbreviation), is cascade:dosageTimingCodeInOtherSystem. A source that sends a timing as a code only states no repeat; a BID dosage and a TID one are two nodes."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.code> , <https://hl7.org/fhir/R4/valueset-timing-abbreviation.html> .
+
+cascade:dosageTimingCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "dosage timing code in another system"@en ;
+    rdfs:comment "Of a structured dosage, a timing code the source gave in a system other than SNOMED CT, such as BID in FHIR's TimingAbbreviation, as a literal typed by its Coding.system URI, as cascade:dosageRouteCodeInOtherSystem is. A SNOMED CT code is a cascade:dosageTimingCode IRI instead."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.code> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
 cascade:dosageRepeatFrequency a owl:DatatypeProperty ;
     rdfs:label "dosage repeat frequency"@en ;
     rdfs:comment "Of a structured dosage, how many times it is taken within each cascade:dosageRepeatPeriod, as FHIR's Dosage.timing.repeat.frequency: 3 in 1 day is three times a day."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range xsd:integer ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.frequency> .
+
+cascade:dosageRepeatFrequencyMax a owl:DatatypeProperty ;
+    rdfs:label "dosage repeat frequency max"@en ;
+    rdfs:comment "Of a structured dosage, the upper end of a range of how many times it is taken within each period, as FHIR's Dosage.timing.repeat.frequencyMax: \"If present, indicates that the frequency is a range - so to repeat between [frequency] and [frequencyMax] times within the period or period range.\" An integer of 1 or more, as FHIR's positiveInt; cascade:dosageRepeatFrequency is its lower end."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:integer ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.frequencyMax> .
+
+cascade:dosageRepeatPeriodMax a owl:DatatypeProperty ;
+    rdfs:label "dosage repeat period max"@en ;
+    rdfs:comment "Of a structured dosage, the upper end of a range of the length of its period, in its cascade:dosageRepeatPeriodUnit, as FHIR's Dosage.timing.repeat.periodMax: \"If present, indicates that the period is a range from [period] to [periodMax]\". It has no unit of its own: it is in the unit of cascade:dosageRepeatPeriod, which is the lower end. \"Every 4-6 hours\" is a period of 4 and a period max of 6, in h. A dosage that states it states a period, as FHIR's tim-6 says (\"If there's a periodMax, there must be a period\")."@en ;
+    rdfs:domain cascade:StructuredDosage ;
+    rdfs:range xsd:decimal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.periodMax> .
 
 cascade:dosageRepeatPeriod a owl:DatatypeProperty ;
     rdfs:label "dosage repeat period"@en ;

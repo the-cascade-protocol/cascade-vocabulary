@@ -14,6 +14,8 @@
 
 :first cascade:dosageSequence "1"^^xsd:integer ;
     cascade:dosageText "1 tablet daily" ;
+    cascade:dosageTimingCode <http://snomed.info/id/229799001> ;
+    cascade:dosageTimingCodeInOtherSystem "BID"^^<http://terminology.hl7.org/CodeSystem/v3-GTSAbbreviation> ;
     cascade:dosageDoseQuantity :firstDose ;
     cascade:dosageRepeatFrequency "1"^^xsd:integer ;
     cascade:dosageRepeatPeriod "1"^^xsd:decimal ;
@@ -36,8 +38,10 @@
     cascade:dosageRepeatFrequency "1"^^xsd:integer ;
     cascade:dosageRepeatPeriod "1"^^xsd:decimal ;
     cascade:dosageRepeatPeriodUnit "d" ;
+    cascade:dosageRepeatFrequencyMax "2"^^xsd:integer ;
+    cascade:dosageRepeatPeriodMax "6"^^xsd:decimal ;
     cascade:dosageWhen "MORN" , "AC" ;
-    cascade:dosageAsNeeded "true"^^xsd:boolean ;
+    cascade:dosageAsNeededReasonText "pain" ;
     cascade:dosageAsNeededReasonCode <http://snomed.info/id/22253000> ;
     cascade:dosageAsNeededReasonCodeInOtherSystem "C0030193"^^<http://www.nlm.nih.gov/research/umls> ;
     cascade:dosageRateRatioNumerator :rateNumerator ;

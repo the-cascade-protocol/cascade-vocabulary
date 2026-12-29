@@ -184,7 +184,7 @@
       "additionalProperties": false
     },
     "node": {
-      "description": "The node a value is on, by its full name: the dosage or the reference bound that `part` names the link to. Two dosages of one version each hold a value for one field, and this tells whose each is.",
+      "description": "The node a value is on, by its full name: the node at the end of the last link `part` names, which holds the value as a property, not the node above it. For `structuredDosage 1/dosageDoseQuantity` it is the dose-quantity node, not the dosage. Two dosages of one version each hold a value for one field, and this tells whose each is.",
       "$ref": "common.schema.json#/$defs/fullName"
     },
     "fact": {

@@ -849,6 +849,13 @@ cascade:StructuredDosageShape a sh:NodeShape ;
         sh:message "A dosage states at most one as-needed, an xsd:boolean"@en ;
         sh:severity sh:Violation
     ] , [
+        sh:path cascade:dosageAsNeededReasonText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one as-needed reason text, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:dosageAsNeededReasonCode ;
         sh:nodeKind sh:IRI ;
         sh:node cascade:SnomedCtCodeShape ;
@@ -937,10 +944,23 @@ cascade:StructuredDosageShape a sh:NodeShape ;
         sh:message "A dosage states at most one frequency, an xsd:integer of 1 or more"@en ;
         sh:severity sh:Violation
     ] , [
+        sh:path cascade:dosageRepeatFrequencyMax ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one frequency max, an xsd:integer of 1 or more (FHIR's positiveInt)"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:dosageRepeatPeriod ;
         sh:datatype xsd:decimal ;
         sh:maxCount 1 ;
         sh:message "A dosage states at most one period, an xsd:decimal"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageRepeatPeriodMax ;
+        sh:datatype xsd:decimal ;
+        sh:maxCount 1 ;
+        sh:message "A dosage states at most one period max, an xsd:decimal, in the unit of its period"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:dosageRepeatPeriodUnit ;
@@ -1000,6 +1020,29 @@ cascade:StructuredDosageShape a sh:NodeShape ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
         sh:message "A dosage states at most one end of its bounds, which is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageTimingCode ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SnomedCtCodeShape ;
+        sh:message "A dosage's timing code is a SNOMED CT code IRI, http://snomed.info/id/ and the concept id"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageTimingCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A timing code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageTimingCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A timing code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:dosageTimingCodeInOtherSystem ;
+        sh:not [ sh:or ( [ sh:datatype <http://snomed.info/sct> ] ) ] ;
+        sh:message "A SNOMED CT timing code is a cascade:dosageTimingCode IRI, never a literal typed by http://snomed.info/sct"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:dosageRouteCode ;
@@ -1079,12 +1122,21 @@ cascade:StructuredDosageShape a sh:NodeShape ;
 }"""
     ] , [
         a sh:SPARQLConstraint ;
-        sh:message "A dosage with an as-needed reason is as needed (FHIR: \"In this case the Boolean is assumed to be True\"), and states no cascade:dosageAsNeeded false: it holds {?reason}"@en ;
+        sh:message "A dosage with an as-needed reason is as needed (FHIR: \"In this case the Boolean is assumed to be True\"), and states no cascade:dosageAsNeeded, true or false, as FHIR's asNeeded[x] is one of the Boolean and the CodeableConcept, never both: it holds {?reason}"@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?reason WHERE {
-  $this <https://ns.cascadeprotocol.org/cascade#dosageAsNeeded> ?asNeeded FILTER (?asNeeded = false)
+  $this <https://ns.cascadeprotocol.org/cascade#dosageAsNeeded> ?asNeeded .
   $this ?code ?reason FILTER (?code IN (<https://ns.cascadeprotocol.org/cascade#dosageAsNeededReasonCode>,
-                                        <https://ns.cascadeprotocol.org/cascade#dosageAsNeededReasonCodeInOtherSystem>))
+                                        <https://ns.cascadeprotocol.org/cascade#dosageAsNeededReasonCodeInOtherSystem>,
+                                        <https://ns.cascadeprotocol.org/cascade#dosageAsNeededReasonText>))
+}"""
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "A dosage with a period max has a period (FHIR's tim-6): it holds {?max} and no cascade:dosageRepeatPeriod"@en ;
+        sh:severity sh:Violation ;
+        sh:select """SELECT $this ?max WHERE {
+  $this <https://ns.cascadeprotocol.org/cascade#dosageRepeatPeriodMax> ?max .
+  FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#dosageRepeatPeriod> ?period }
 }"""
     ] .
 
