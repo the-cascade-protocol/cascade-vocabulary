@@ -1,9 +1,12 @@
-# Each medication record in an entry is given the exposure its own current version shows, as the eCQM library
-# CumulativeMedicationDuration 4.1.000 gives a medication's period: from its start of use, else its one dosage's
-# bounds' start, else the day its prescription was written, else the start of its dispensing window; to its end of use,
-# else its start plus its supply times one plus its repeats, less a day, in whole days, else its one dosage's bounds' end
-# (the library reads what the copy states, and a rule filters intent and status, as the library's callers do). A
-# version with several dosages is read from its own dates and supply without any dosage's bounds, where the library's
+# Each medication record in an entry is given the span its current version's dates and supply cover: from its start of
+# use, else its one dosage's bounds' start, else the day its prescription was written, else the start of its dispensing
+# window; to its end of use, else its start plus its supply times one plus its repeats, less a day, in whole days, else
+# its one dosage's bounds' end, which is its planned end and never a day it was stopped. For a request this is the
+# order of the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod; that library reads no
+# statement. The span is never a claim that the medication was taken: every version has one, whatever its status, so the
+# matcher can compare two copies that each say no, and a read of exposure leaves out a negative member and a proposal
+# (runtime rule L5).
+# A version with several dosages is read from its own dates and supply without any dosage's bounds, where the library's
 # `singleton from` raises an error and gives no period. A supply under a day ends on its start. A start given only to the
 # year or month is read as its last day and an end as its first, a time as its day, and a supply counted from the
 # start's first day, so exposure is never overstated; a supply that is a bound, or not in a UCUM unit of time, is not

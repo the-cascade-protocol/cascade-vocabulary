@@ -527,6 +527,8 @@ PINNED["0.24.0"] = PINNED["0.23.0"]
 PINNED["0.25.0"] = PINNED["0.24.0"]
 # So did one that moved a prescription's supply, repeats and dispensing window, in enter, under its dispense request.
 PINNED["0.26.0"] = PINNED["0.25.0"]
+# So did one that added what a medication member shows of its exposure.
+PINNED["0.27.0"] = PINNED["0.26.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [

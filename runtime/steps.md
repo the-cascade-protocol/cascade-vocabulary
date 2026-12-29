@@ -489,6 +489,15 @@ written, and `judgment` as the judgment is named in a table's cell. With `only`,
 
 The entry holding each record shows that status, as `the entry of {record} shows:` reads its `status`.
 
+### `these records have these exposures:`
+
+| record | exposure |
+|---|---|
+
+The exposure a read that shows a person a record's exposure gives each record (lifecycle L5), as the record's member
+carries it under `include: ["members"]`: `none` where the member has none, else `from` and its start, then ` to ` and
+its end when it has one, then `, ongoing` when it is ongoing, each day `YYYY-MM-DD`.
+
 ### `the review lists:`, `the review lists nothing`, `the review lists no {name}`
 
 | needs | records |

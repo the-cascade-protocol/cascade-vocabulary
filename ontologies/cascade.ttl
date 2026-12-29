@@ -742,6 +742,17 @@ cascade:reasonCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reasonCode> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
+cascade:statusChangedTime a owl:DatatypeProperty ;
+    rdfs:label "status changed time"@en ;
+    rdfs:comment "Of a version, when the status it states (cascade:workflowStatus) was changed, as FHIR R5's MedicationRequest.statusChanged (\"The date (and perhaps time) when the status was changed.\", 0..1 dateTime), typed by the precision the source wrote it to. FHIR R4 states it only in history: MedicationRequest.eventHistory links Provenance records \"that identify key state transitions or updates that are likely to be relevant to a user looking at the current version of the resource\", though never the Provenance of the current version itself, and a Provenance's occurred[x] is \"The period during which the activity occurred.\". It is filled only from a time with that meaning: R5's statusChanged, sent by an R4 source in its cross-version extension, or the single time a Provenance of the change to this status says it occurred. A period is not a time, and Provenance.recorded, \"The instant of time at which the activity was recorded\", is when it was written down: neither is carried here. It says when the status changed, whatever it changed to, so it is not by itself the day use stopped (cascade:medicationUseEndDate), and it is never a dosage's planned end (cascade:dosageBoundsPeriodEnd). Absent where the source states none, never worked out from another date."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure cascade:LaboratoryTestResult
+        cascade:PrescribedOrReportedMedication cascade:GeneticVariantFinding cascade:VariantInterpretation
+        cascade:DiagnosticReport cascade:ClinicalNoteOrDocument cascade:MedicationDispense ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R5/medicationrequest-definitions.html#MedicationRequest.statusChanged> ,
+        <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.eventHistory> ,
+        <https://hl7.org/fhir/R4/provenance-definitions.html#Provenance.occurred_x_> .
+
 cascade:statusReasonText a owl:DatatypeProperty ;
     rdfs:label "status reason text"@en ;
     rdfs:comment "Of a version of a medication or of a medication dispense, the reason for the status the version states, in words, as the text of FHIR's statusReason (CodeableConcept.text: \"A human language representation of the concept as seen/selected/uttered by the user who entered the data\"): MedicationRequest.statusReason (\"Captures the reason for the current state of the MedicationRequest\", 0..1), MedicationStatement.statusReason (\"Captures the reason for the current state of the MedicationStatement\", 0..*) and MedicationDispense.statusReasonCodeableConcept (\"Indicates the reason why a dispense was not performed\", 0..1). Zero or more, one for each statusReason the source gave, since a statement's is a list. It says why the status is what it is, which FHIR says \"is generally only used for \"exception\" statuses such as \"not-taken\", \"on-hold\", \"cancelled\" or \"entered-in-error\"\" (MedicationStatement.statusReason); why the medication was given at all is cascade:reasonCode or cascade:reasonCondition. It names no stop day: none is written. A dispense's statusReasonReference, a DetectedIssue, is no code and no text, and nothing is written for it: an adapter reports it. A later step widens the domain to a vaccination and a procedure (Immunization.statusReason, Procedure.statusReason)."@en ;
@@ -1088,7 +1099,7 @@ cascade:prescriptionWrittenDate a owl:DatatypeProperty ;
 
 cascade:medicationRequestIntent a owl:DatatypeProperty ;
     rdfs:label "medication request intent"@en ;
-    rdfs:comment "Of a version of a medication that comes from a MedicationRequest, prescribed or reported, how far the source's request goes, as FHIR's MedicationRequest.intent: one of proposal, plan, order, original-order, reflex-order, filler-order, instance-order, option. Absent where the source gave none, as every C-CDA source and every MedicationStatement does."@en ;
+    rdfs:comment "Of a version of a medication that comes from a MedicationRequest, prescribed or reported, how far the source's request goes, as FHIR's MedicationRequest.intent: one of proposal, plan, order, original-order, reflex-order, filler-order, instance-order, option. Absent where the source gave none, as every C-CDA source and every MedicationStatement does. A version that states it is read as a request by runtime rule L1."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.intent> , <https://hl7.org/fhir/R4/valueset-medicationrequest-intent.html> .
@@ -1437,7 +1448,7 @@ cascade:dosageBoundsPeriodStart a owl:DatatypeProperty ;
 
 cascade:dosageBoundsPeriodEnd a owl:DatatypeProperty ;
     rdfs:label "dosage bounds period end"@en ;
-    rdfs:comment "Of a structured dosage, the planned end of the course, the end of FHIR's Dosage.timing.repeat.boundsPeriod, \"outer bounds for start and/or end limits of the timing schedule\": the last day its schedule is planned to run, as in \"planned through Sep 30\". In #816's ruling (R2, 9): \"a dosage's `boundsPeriod` end is the **planned** end of the course, \"planned through Sep 30\", never a stop date\". A medication that was stopped says so by its status and by cascade:medicationUseEndDate, not by this. It is also the effectiveTime high of a C-CDA Medication Activity in INT mood (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), which C-CDA on FHIR maps so: \"If it contains <low> and/or <high> timestamps, this represents the .timing.repeat.boundsPeriod information of MedicationRequest.dosageInstruction.\" An activity in EVN mood states use: its high goes to cascade:medicationUseEndDate, never here. A dosage states one form of bounds, as cascade:dosageBoundsPeriodStart says."@en ;
+    rdfs:comment "Of a structured dosage, the planned end of the course, the end of FHIR's Dosage.timing.repeat.boundsPeriod, \"outer bounds for start and/or end limits of the timing schedule\": the last day its schedule is planned to run, as in \"planned through Sep 30\". It is never a stop date: a medication that was stopped says so by its status, when that status changed by cascade:statusChangedTime where its source states it, and when use ended by cascade:medicationUseEndDate. It is also the effectiveTime high of a C-CDA Medication Activity in INT mood (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), which C-CDA on FHIR maps so: \"If it contains <low> and/or <high> timestamps, this represents the .timing.repeat.boundsPeriod information of MedicationRequest.dosageInstruction.\" An activity in EVN mood states use: its high goes to cascade:medicationUseEndDate, never here. A dosage states one form of bounds, as cascade:dosageBoundsPeriodStart says."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.bounds_x_> .
@@ -2406,7 +2417,7 @@ cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
-        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation cascade:AllergyReaction
+        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:GeneticVariantFinding cascade:VariantInterpretation cascade:AllergyReaction
         cascade:ObservationComponent cascade:DispenseRequest ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
@@ -3874,7 +3885,7 @@ cascade:currentVersionStatusLifecycle a owl:ObjectProperty ;
 
 cascade:medicationExposureStart a owl:DatatypeProperty ;
     rdfs:label "medication exposure start"@en ;
-    rdfs:comment "Derived: of a medication record in an entry, the first day its current version shows the medication taken, as the eCQM library CumulativeMedicationDuration starts a period: its start of use (MedicationStatement.effective[x]), else the start of its one structured dosage's bounds (Dosage.timing.repeat.boundsPeriod), else the day its prescription was written (MedicationRequest.authoredOn), else the start of its dispensing window (MedicationRequest.dispenseRequest.validityPeriod), as the derivation reads what the copy states: a rule filters cascade:medicationRequestIntent (a proposal or a plan is not an order) and status, as the library's callers do. A start given only to the year or month is its last day, so exposure is never overstated. A record whose start is not known, or whose end falls before its start, has no exposure."@en ;
+    rdfs:comment "Derived: of a medication record in an entry, the first day of the span its current version's dates and supply cover: its start of use (cascade:medicationUseStartDate, as a MedicationStatement's effective[x] or a C-CDA activity in EVN mood states it), else the start of its one structured dosage's planned course (Dosage.timing.repeat.boundsPeriod), else the day its prescription was written (MedicationRequest.authoredOn), else the start of its dispensing window (MedicationRequest.dispenseRequest.validityPeriod). For a request, which states no use, the last three are the order of the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod; that library reads no statement. The span is what the copy's dates cover whatever its status, never a claim that the medication was taken: a statement that it was not taken, a request not to give it and a proposal each have one, which a read of exposure leaves out (runtime rule L5) and the matcher compares. A start given only to the year or month is its last day, so exposure is never overstated. A record whose start is not known, or whose end falls before its start, has no exposure."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:date ;
     rdfs:seeAlso <https://github.com/cqframework/ecqm-content-qicore-2024/blob/07c68e5e76d96d167627469f0face771c702023f/input/cql/CumulativeMedicationDuration.cql> ,
@@ -3883,7 +3894,7 @@ cascade:medicationExposureStart a owl:DatatypeProperty ;
 
 cascade:medicationExposureEnd a owl:DatatypeProperty ;
     rdfs:label "medication exposure end"@en ;
-    rdfs:comment "Derived: of a medication record with a cascade:medicationExposureStart, the last day its current version shows the medication taken: its end of use (MedicationStatement.effective[x]), else, as CumulativeMedicationDuration ends a request's period, its start plus its expected supply duration times one plus its number of repeats allowed, less a day, in whole days, counted from the first day its start may be, else the end of its one structured dosage's bounds; a supply under a day ends on its start. An end given only to the year or month is its first day, so exposure is never overstated. A supply end is an inner bound, as a partial date is: the supply covers the days to it, and the medication may be taken past it, so a rule asking about absence reads the record's own lifecycle and its current revision's cascade:observedAsOf, never this end."@en ;
+    rdfs:comment "Derived: of a medication record with a cascade:medicationExposureStart, the last day of the span its current version's dates and supply cover, never a claim that the medication was taken to it: its end of use (cascade:medicationUseEndDate, as a MedicationStatement's effectivePeriod or a C-CDA activity in EVN mood states it), else, as CumulativeMedicationDuration's MedicationRequestPeriod ends a request's period, its start plus its expected supply duration times one plus its number of repeats allowed, less a day, in whole days, counted from the first day its start may be, else the planned end of its one structured dosage's course (cascade:dosageBoundsPeriodEnd), never a day it was stopped; a supply under a day ends on its start. An end given only to the year or month is its first day, so exposure is never overstated. A supply end is an inner bound, as a partial date is: the supply covers the days to it, and the medication may be taken past it, so a rule asking about absence reads the record's own lifecycle and its current revision's cascade:observedAsOf, never this end."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:date ;
     rdfs:seeAlso <https://github.com/cqframework/ecqm-content-qicore-2024/blob/07c68e5e76d96d167627469f0face771c702023f/input/cql/CumulativeMedicationDuration.cql> ,
@@ -3899,11 +3910,11 @@ cascade:medicationExposureOngoing a owl:DatatypeProperty ;
 
 cascade:MedicationLifecycle a skos:ConceptScheme ;
     rdfs:label "medication lifecycle"@en ;
-    rdfs:comment "Whether a medication is still being taken, however its source states a status. The classes are cascade-knowledge's medication-status-lifecycle, the codes of FHIR R4's MedicationRequest.status and MedicationStatement.status each in one, so an absent status is unknown rather than ended. The form follows a FHIR ConceptMap, a table of source codes to target codes published with a specification; the rows are in derivations/medication-lifecycles.rq, because they change only with this vocabulary."@en ;
+    rdfs:comment "Whether a medication is still being taken, however its source states a status. The classes are cascade-knowledge's medication-status-lifecycle, with not taken apart from stopped, the codes of FHIR R4's MedicationRequest.status and MedicationStatement.status each in one, so an absent status is unknown rather than ended. A code is read by the list of what its record is, a request or a statement, since completed means a different thing in each (runtime rule L1). The form follows a FHIR ConceptMap, a table of source codes to target codes published with a specification; the rows are in derivations/medication-lifecycles.rq, because they change only with this vocabulary."@en ;
     dct:source <https://hl7.org/fhir/R4/valueset-medicationrequest-status.html> , <https://hl7.org/fhir/R4/valueset-medication-statement-status.html> ,
         <https://hl7.org/fhir/us/ccda/ConceptMap-CF-MedicationStatus.html> ;
-    skos:hasTopConcept cascade:MedicationActive , cascade:MedicationStopped , cascade:MedicationPaused , cascade:MedicationUnknown ,
-        cascade:MedicationEnteredInError .
+    skos:hasTopConcept cascade:MedicationActive , cascade:MedicationStopped , cascade:MedicationNotTaken ,
+        cascade:MedicationPaused , cascade:MedicationUnknown , cascade:MedicationEnteredInError .
 
 cascade:MedicationActive a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;
@@ -3913,7 +3924,12 @@ cascade:MedicationActive a skos:Concept ;
 cascade:MedicationStopped a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;
     skos:prefLabel "stopped" ;
-    skos:definition "The source states the medication is not being taken: it ended, was withdrawn before use, or was never taken."@en .
+    skos:definition "The source states that taking the medication ended: it was permanently halted (stopped), a statement's completed (\"The medication is no longer being taken.\"), or words saying so, as discontinued or no longer taking. A medication the source says was never taken is cascade:MedicationNotTaken, and a request's completed, which says its actions are done and not that taking ended, is cascade:MedicationUnknown."@en .
+
+cascade:MedicationNotTaken a skos:Concept ;
+    skos:inScheme cascade:MedicationLifecycle ;
+    skos:prefLabel "not-taken" ;
+    skos:definition "The source states the medication was not taken, with no claim that taking it ever began: a statement's not-taken (\"The medication was not consumed by the patient\"), a request's cancelled (\"The prescription has been withdrawn before any administrations have occurred\"), or words saying it was never started or is not being taken. It is not stopped, which says taking began and ended."@en .
 
 cascade:MedicationPaused a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;
@@ -3923,7 +3939,7 @@ cascade:MedicationPaused a skos:Concept ;
 cascade:MedicationUnknown a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;
     skos:prefLabel "unknown" ;
-    skos:definition "The source states neither: the status is absent, unknown, or describes an order or intention that has not started. Not evidence either way."@en .
+    skos:definition "The source states neither: the status is absent, unknown, describes an order or intention that has not started, or is a request's completed (\"All actions that are implied by the prescription have occurred.\"), after which the medication may still be taken. Not evidence either way."@en .
 
 cascade:MedicationEnteredInError a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;

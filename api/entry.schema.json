@@ -42,7 +42,7 @@
       "x-cascade-runtime-adds": [
         "takingAnswer.answer", "takingAnswer.saidBy", "takingAnswer.at", "takingAnswer.judgment", "takingAnswers[].saidBy", "takingAnswers[].judgment",
         "ref", "kind", "name", "status", "criticality", "severity", "severityNotRanked", "date", "sources", "codes[]", "statusFrom", "abatement",
-        "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].statusReason.texts[]", "members[].statusReason.codes[]", "members[].statusReason.codesInOtherSystem[].system", "members[].statusReason.codesInOtherSystem[].code", "members[].dispenseType.text", "members[].dispenseType.codes[]", "members[].dispenseType.codesInOtherSystem[].system", "members[].dispenseType.codesInOtherSystem[].code", "members[].performer", "members[].lead", "members[].name", "members[].status",
+        "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].exposure.start", "members[].exposure.end", "members[].exposure.ongoing", "members[].statusReason.texts[]", "members[].statusReason.codes[]", "members[].statusReason.codesInOtherSystem[].system", "members[].statusReason.codesInOtherSystem[].code", "members[].dispenseType.text", "members[].dispenseType.codes[]", "members[].dispenseType.codesInOtherSystem[].system", "members[].dispenseType.codesInOtherSystem[].code", "members[].performer", "members[].lead", "members[].name", "members[].status",
         "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].node", "fields[].part", "fields[].valueLabel",
         "from.activities[]", "from.arrived", "from.documents[].id", "from.documents[].label", "from.documents[].retrieved", "from.documents[].retrievedFrom", "from.from[]", "from.label", "from.sessions[].id", "from.sessions[].kind", "from.sessions[].label", "from.writers[].id", "from.writers[].kind", "from.writers[].name",
         "history.code", "history.ended", "history.lead", "history.lifecycle", "history.medication", "history.started", "history.status", "history.written",
@@ -159,6 +159,17 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/dosage" }
+        },
+        "exposure": {
+          "description": "With `include: [\"members\"]`: the span a medication member's dates and supply cover, its cascade:medicationExposureStart, cascade:medicationExposureEnd and cascade:medicationExposureOngoing, derived from the member's own current version, never a claim that it was taken; left out when the start is not known, and for a negative member or a proposal (runtime rule L5).",
+          "type": "object",
+          "properties": {
+            "start": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+            "end": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+            "ongoing": { "type": "boolean", "const": true }
+          },
+          "required": ["start"],
+          "additionalProperties": false
         },
         "statusReason": {
           "description": "With `include: [\"members\"]`: the reason for the status the member's version states, a medication's or a dispense's (FHIR's statusReason); left out when it states none.",
