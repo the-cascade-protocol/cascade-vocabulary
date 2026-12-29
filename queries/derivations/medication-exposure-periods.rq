@@ -5,8 +5,11 @@
 # request this is the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod, but for two things:
 # that library falls back to the start of the dispensing window, which is when the prescription may first be filled and
 # never the start of use, so it is not read; and it reads no initial fill. That library reads no statement. The span is never a claim that the medication was taken: every version has one, whatever its status, so the
-# matcher can compare two copies that each say no, and a read of exposure leaves out a negative member and a proposal
-# (runtime rule L5).
+# matcher can compare two copies that each say no, and a read of exposure leaves out a negative member, one not taken and
+# a proposal (runtime rule L5).
+# Each date says what it was read from, so a reader can word it: the start's cascade:medicationExposureStartBasis is the
+# start of use, the dosage's planned start or the written date, and the end's cascade:medicationExposureEndBasis is the
+# end of use, the end of the supply or the dosage's planned end.
 # A version with several dosages is read from its own dates and supply without any dosage's bounds, where the library's
 # `singleton from` raises an error and gives no period. A supply under a day ends on its start. A start given only to the
 # year or month is read as its last day and an end as its first, a time as its day, and a supply counted from the
@@ -22,7 +25,8 @@ PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT {
-  ?record cascade:medicationExposureStart ?start ; cascade:medicationExposureEnd ?end ;
+  ?record cascade:medicationExposureStart ?start ; cascade:medicationExposureStartBasis ?startBasis ;
+          cascade:medicationExposureEnd ?end ; cascade:medicationExposureEndBasis ?endBasis ;
           cascade:medicationExposureOngoing ?ongoing .
 }
 WHERE {
@@ -42,6 +46,8 @@ WHERE {
                         FILTER NOT EXISTS { ?initial cascade:quantityComparator ?initialComparator } } }
   OPTIONAL { ?record cascade:currentVersionStatusLifecycle ?lifecycle }
   BIND (COALESCE(?useStart, ?boundsStart, ?written) AS ?from)
+  BIND (IF(BOUND(?useStart), cascade:ExposureFromUseStart,
+           IF(BOUND(?boundsStart), cascade:ExposureFromPlannedStart, cascade:ExposureFromWrittenDate)) AS ?startBasis)
   BIND (xsd:integer(SUBSTR(STR(?from), 1, 4)) AS ?year)
   BIND (SUBSTR(STR(?from), 6, 2) AS ?month)
   BIND (?year - 4 * FLOOR(?year / 4) = 0 && (?year - 100 * FLOOR(?year / 100) != 0 || ?year - 400 * FLOOR(?year / 400) = 0)
@@ -90,5 +96,9 @@ WHERE {
                     SUBSTR(STR(?statedEnd), 1, 10))), xsd:date),
            IF(BOUND(?supplyEnd), ?supplyEnd, 1/0)) AS ?end)
   FILTER (BOUND(?start) && (!BOUND(?end) || ?end >= ?start))
+  BIND (IF(BOUND(?end),
+           IF(BOUND(?useEnd), cascade:ExposureToUseEnd,
+              IF(BOUND(?supplyEnd), cascade:ExposureToSupplyEnd, cascade:ExposureToPlannedEnd)),
+           1/0) AS ?endBasis)
   BIND (IF(!BOUND(?end) && sameTerm(?lifecycle, cascade:MedicationActive), true, 1/0) AS ?ongoing)
 }

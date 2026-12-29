@@ -495,8 +495,9 @@ The entry holding each record shows that status, as `the entry of {record} shows
 |---|---|
 
 The exposure a read that shows a person a record's exposure gives each record (lifecycle L5), as the record's member
-carries it under `include: ["members"]`: `none` where the member has none, else `from` and its start, then ` to ` and
-its end when it has one, then `, ongoing` when it is ongoing, each day `YYYY-MM-DD`.
+carries it under `include: ["members"]`: `none` where the member has none, else `from`, its `start` and in brackets its
+`startBasis`, then ` to `, its `end` and in brackets its `endBasis` when it has one, then `, ongoing` when it is
+ongoing, each day `YYYY-MM-DD`: `from 2026-01-05 (use-start) to 2026-01-15 (use-end)`.
 
 ### `the review lists:`, `the review lists nothing`, `the review lists no {name}`
 

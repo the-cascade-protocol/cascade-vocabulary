@@ -138,6 +138,19 @@ class TestMedicationStatusCodes:
                 "completed": completed, "course completed": completed}
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
+        @pytest.mark.parametrize("stated, expired", [
+            (INTENT, "MedicationUnknown"), (ACTIVITY_IN_INT_MOOD, "MedicationUnknown"),
+            (STATEMENT, "MedicationStopped"),
+        ], ids=["request", "int-mood-activity", "statement"])
+        def test_reads_expired_by_what_the_record_is(self, engine, stated, expired):
+            """reads expired by what the record is
+
+            An expired prescription is past its validity period, which limits dispensing and says nothing of use, so a
+            request's class is unknown; a statement that says expired is stopped.
+            """
+            assert medication_lifecycles(engine, ["expired"], stated) == {"expired": expired}
+
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
         @pytest.mark.parametrize("listed, other", [("request", "statement"), ("statement", "request")])
         def test_reads_a_code_only_the_other_list_holds_as_that_list_does(self, engine, listed, other):
             """reads a code only the other list holds as that list does

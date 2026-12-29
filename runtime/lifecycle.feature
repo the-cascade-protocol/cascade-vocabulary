@@ -4,7 +4,7 @@ Feature: Medication lifecycle
   enters nineteen medications, each named by the status it states: a FHIR code in capitals, an abbreviation, none, a
   blank one, FHIR codes, the HL7 v3 ActStatus codes a C-CDA medication activity carries, a synonym, phrases, run-together text and text
   nothing matches, and as requests a completed one and an active one. He also enters five dispenses, each named by the
-  status it states, and four medications whose exposure L5 reads. Gus enters the medications whose dates L4 reads.
+  status it states, and eight medications whose exposure L5 reads. Gus enters the medications whose dates L4 reads.
 
   Rule: L1. A medication record's status, and so its entry's, is classed active, stopped, not-taken, paused, unknown or entered-in-error by the first step of this order that holds
     Each record in an entry is classed by the status of its own current version, derived as
@@ -36,7 +36,9 @@ Feature: Medication lifecycle
        completed and nullified to entered-in-error; held, new, cancelled, normal and obsolete it leaves unmapped, but held
        is a synonym of on-hold, cancelled is FHIR's own code, and the rest are step 6.
     5. A key that contains fragments has the most conservative class among them, in the order entered-in-error, stopped,
-       paused, not-taken, unknown, active. A completed fragment of a request is unknown, as its code is. The fragments
+       paused, not-taken, unknown, active. A completed fragment of a request is unknown, as its code is. An expired
+       request is unknown too: its validity period is about filling it ("Dispenses must not be made against the
+       prescription outside of this period"), not about use ending; an expired statement is stopped. The fragments
        that say a medication was never taken or is not being taken (never started, never taken, not started, did not
        start, not taking, cancel) are not-taken; one that says taking ended, as no longer or discontinu, is stopped.
     6. Any other status is unknown.
@@ -219,14 +221,17 @@ Feature: Medication lifecycle
         | start date   | 2025-09-16                                                       |
         | written date | 2025-10-14                                                       |
 
-  Rule: L5. A read of exposure leaves out a negative member and a proposal
+  Rule: L5. A read of exposure leaves out a negative member, one not taken and a proposal
     Every medication record with a start has an exposure, the span its current version's dates and supply cover
     (queries/derivations/medication-exposure-periods.rq), whatever the version says, and the matcher compares those spans
     (M15). The span is never a claim that the medication was taken. A read that shows a person a record's exposure gives
     none for a record whose current version is negative (cascade:NegativeStatements, M26: a workflow status not-taken,
-    not-done or entered-in-error, or cascade:doNotPerform true) or a proposal (cascade:medicationRequestIntent
-    "proposal", FHIR R4's "a suggestion made by someone/something that doesn't have an intention to ensure it occurs
-    and without providing an authorization to act").
+    not-done or entered-in-error, or cascade:doNotPerform true), whose lifecycle is not-taken (L1, as a request's
+    cancelled, "withdrawn before any administrations have occurred", or words saying it was never started), or that is a
+    proposal (cascade:medicationRequestIntent "proposal", FHIR R4's "a suggestion made by someone/something that doesn't
+    have an intention to ensure it occurs and without providing an authorization to act"). The exposure it does give says
+    what each date was read from: startBasis is use-start, planned-start or written-date, and endBasis is use-end,
+    supply-end or planned-end.
 
     Background:
       Given a new pod for Ben on 2026-02-01 at 08:00
@@ -234,8 +239,18 @@ Feature: Medication lifecycle
 
     Example: an active statement's exposure is its span, ongoing
       Then these records have these exposures:
-        | record                 | exposure                 |
-        | medication "Metformin" | from 2026-01-05, ongoing |
+        | record                 | exposure                             |
+        | medication "Metformin" | from 2026-01-05 (use-start), ongoing |
+
+    Example: a prescription with no start of use says its start is read from the written date
+      Then these records have these exposures:
+        | record                  | exposure                                |
+        | medication "Sertraline" | from 2026-01-05 (written-date), ongoing |
+
+    Example: a statement that states its end of use says so
+      Then these records have these exposures:
+        | record                   | exposure                                          |
+        | medication "Amoxicillin" | from 2026-01-05 (use-start) to 2026-01-15 (use-end) |
 
     Example: a statement that it was not taken, a request not to give it and a proposal have no exposure
       Then these records have these exposures:
@@ -243,3 +258,9 @@ Feature: Medication lifecycle
         | medication "Lisinopril"   | none     |
         | medication "Aspirin"      | none     |
         | medication "Atorvastatin" | none     |
+
+    Example: a cancelled request and a statement that it was never started have no exposure
+      Then these records have these exposures:
+        | record                   | exposure |
+        | medication "Simvastatin" | none     |
+        | medication "Omeprazole"  | none     |

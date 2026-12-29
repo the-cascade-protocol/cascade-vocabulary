@@ -134,6 +134,19 @@
 :notTakingRevision a cascade:Revision ; cascade:revisionOf :notTaking ; cascade:version :notTakingVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
+:requestExpired a cascade:PrescribedOrReportedMedication .
+:requestExpiredVersion prov:specializationOf :requestExpired ; cascade:patient :subject ; cascade:drugName "request: expired" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ;
+    cascade:workflowStatus "expired" .
+:requestExpiredRevision a cascade:Revision ; cascade:revisionOf :requestExpired ; cascade:version :requestExpiredVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:statementExpired a cascade:PrescribedOrReportedMedication .
+:statementExpiredVersion prov:specializationOf :statementExpired ; cascade:patient :subject ; cascade:drugName "statement: expired" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "expired" .
+:statementExpiredRevision a cascade:Revision ; cascade:revisionOf :statementExpired ; cascade:version :statementExpiredVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
 :dispenseInProgress a cascade:MedicationDispense .
 :dispenseInProgressVersion prov:specializationOf :dispenseInProgress ; cascade:patient :subject ; cascade:drugName "dispense: in-progress" ;
     cascade:workflowStatus "in-progress" .

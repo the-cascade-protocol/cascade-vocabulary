@@ -20,5 +20,7 @@
 <urn:cascade:entry:d7ee9c5faaecf458d662eac2c37c2613ec607c12e9cdee60fdb6707474dea408>	<urn:x:statementNotTaken>	"statement: not-taken"	"not-taken"								
 <urn:cascade:entry:16601e606661b1d213a8db21c6e0ba4f7d7f8a756cea437816ee58ce7dc384c9>	<urn:x:neverStarted>	"status: never started"	"not-taken"								
 <urn:cascade:entry:1920e6a963f46bb840af02c8ccd6dcc527813d41a498e1abed6b19adadb49b2e>	<urn:x:notTaking>	"status: not taking"	"not-taken"								
+<urn:cascade:entry:09e2016e34f2a4a1ee2cbada069fa17e0dcabe698038cec45b27621644e7b247>	<urn:x:requestExpired>	"request: expired"	"unknown"								
+<urn:cascade:entry:af3a4d84a54039f1df5e54d12e77ca76e02b81f20dae36af82a3cd7c459818e3>	<urn:x:statementExpired>	"statement: expired"	"stopped"								
 <urn:cascade:entry:9fbb8fe310e2670d63a9d4e8484c533bc647e5e7fcf5946214dab9c8d0da339d>	<urn:x:dispenseInProgress>	"dispense: in-progress"	"in-progress"								
 <urn:cascade:entry:3c3c207b215dc1f5bad9de904063e4ae3f219c45fa84241cf94456884d655add>	<urn:x:dispenseCompleted>	"dispense: completed"	"completed"								
