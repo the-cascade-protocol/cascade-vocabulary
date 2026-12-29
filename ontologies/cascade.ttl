@@ -711,13 +711,13 @@ cascade:supplement a owl:DatatypeProperty ;
 
 cascade:medicationUseStartDate a owl:DatatypeProperty ;
     rdfs:label "medication use start date"@en ;
-    rdfs:comment "Of a version of a medication, when the person started taking it, as FHIR's MedicationStatement.effectiveDateTime or effectivePeriod start, or a C-CDA Medication Activity's effectiveTime, its low or else its value, typed by the precision the source wrote it to. A C-CDA Medication Activity's effectiveTime low goes here and to no dosage property: cascade:dosageBoundsPeriodStart comes from a FHIR boundsPeriod only. When a prescription was written is cascade:prescriptionWrittenDate."@en ;
+    rdfs:comment "Of a version of a medication, when the person started taking it, as FHIR's MedicationStatement.effectiveDateTime or effectivePeriod start, or the effectiveTime, its low or else its value, of a C-CDA Medication Activity in EVN mood (the template: \"the Medication activities in the 'EVN' mood would reflect actual use\"), typed by the precision the source wrote it to. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime low goes to cascade:dosageBoundsPeriodStart and not here. When a prescription was written is cascade:prescriptionWrittenDate."@en ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.effective_x_> .
 
 cascade:medicationUseEndDate a owl:DatatypeProperty ;
     rdfs:label "medication use end date"@en ;
-    rdfs:comment "Of a version of a medication, when the person stopped or is to stop taking it, as FHIR's MedicationStatement.effectivePeriod end or the high of a C-CDA Medication Activity's effectiveTime, typed by the precision the source wrote it to. A C-CDA Medication Activity's effectiveTime high goes here and to no dosage property, whatever the activity's status: the template glosses the effectiveTime as \"indicates when medication stopped\", and cascade:dosageBoundsPeriodEnd, the planned end of a course, comes from a FHIR boundsPeriod only."@en ;
+    rdfs:comment "Of a version of a medication, when the person stopped or is to stop taking it, as FHIR's MedicationStatement.effectivePeriod end or the effectiveTime high of a C-CDA Medication Activity in EVN mood, typed by the precision the source wrote it to. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime high goes to cascade:dosageBoundsPeriodEnd and not here."@en ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.effective_x_> .
 
@@ -1121,7 +1121,7 @@ cascade:dispenseRequest a owl:ObjectProperty ;
 
 cascade:numberOfRepeatsAllowed a owl:DatatypeProperty ;
     rdfs:label "number of repeats allowed"@en ;
-    rdfs:comment "Of a dispense request, how many times it may be dispensed after the first, as FHIR's MedicationRequest.dispenseRequest.numberOfRepeatsAllowed (\"An integer indicating the number of times, in addition to the original dispense, (aka refills or repeats) that the patient can receive the prescribed medication.\"): 3 repeats is 4 fills, and 0 says no refill, which differs from none stated."@en ;
+    rdfs:comment "Of a dispense request, how many times it may be dispensed after the first, as FHIR's MedicationRequest.dispenseRequest.numberOfRepeatsAllowed (\"An integer indicating the number of times, in addition to the original dispense, (aka refills or repeats) that the patient can receive the prescribed medication.\"): 3 repeats is 4 fills, and 0 says no refill, which differs from none stated. C-CDA counts every supply instead: of its Supply Order's repeatNumber, \"In 'INT' (intent) mood, the repeatNumber defines the number of allowed supplies. For example, a repeatNumber of '3' means that the substance can be supplied up to 3 times.\" A C-CDA source's value here is its repeatNumber minus one."@en ;
     rdfs:domain cascade:DispenseRequest ;
     rdfs:range xsd:integer ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.numberOfRepeatsAllowed> .
@@ -1142,14 +1142,14 @@ cascade:dispenseRequestQuantity a owl:ObjectProperty ;
 
 cascade:dispenseRequestValidityPeriodStart a owl:DatatypeProperty ;
     rdfs:label "dispense request validity period start"@en ;
-    rdfs:comment "Of a dispense request, the earliest the prescription may first be filled, the start of FHIR's MedicationRequest.dispenseRequest.validityPeriod; never the start of use."@en ;
+    rdfs:comment "Of a dispense request, the earliest the prescription may first be filled, the start of FHIR's MedicationRequest.dispenseRequest.validityPeriod (\"This indicates the validity period of a prescription (stale dating the Prescription).\"); never the start of use."@en ;
     rdfs:domain cascade:DispenseRequest ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.validityPeriod> .
 
 cascade:dispenseRequestValidityPeriodEnd a owl:DatatypeProperty ;
     rdfs:label "dispense request validity period end"@en ;
-    rdfs:comment "Of a dispense request, the last the prescription may be filled, the end of FHIR's MedicationRequest.dispenseRequest.validityPeriod (its stale date); never the end of use."@en ;
+    rdfs:comment "Of a dispense request, the last the prescription may be filled, the end of FHIR's MedicationRequest.dispenseRequest.validityPeriod, its stale date (\"This indicates the validity period of a prescription (stale dating the Prescription).\" and \"Dispenses must not be made against the prescription outside of this period.\"); never the end of use."@en ;
     rdfs:domain cascade:DispenseRequest ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.validityPeriod> .
@@ -1430,14 +1430,14 @@ cascade:dosageDurationUnit a owl:DatatypeProperty ;
 
 cascade:dosageBoundsPeriodStart a owl:DatatypeProperty ;
     rdfs:label "dosage bounds period start"@en ;
-    rdfs:comment "Of a structured dosage, the first day its schedule runs, the start of FHIR's Dosage.timing.repeat.boundsPeriod (bounds[x] is \"Either a duration for the length of the timing schedule, a range of possible length, or outer bounds for start and/or end limits of the timing schedule.\", a Duration, a Range or a Period). It comes from a FHIR boundsPeriod only: a C-CDA Medication Activity's effectiveTime low goes to cascade:medicationUseStartDate, never here. A dosage states one form of bounds: a period, as this and cascade:dosageBoundsPeriodEnd, a duration (cascade:dosageBoundsDuration) or a range (cascade:dosageBoundsRangeLow and cascade:dosageBoundsRangeHigh), never more than one."@en ;
+    rdfs:comment "Of a structured dosage, the first day its schedule runs, the start of FHIR's Dosage.timing.repeat.boundsPeriod (bounds[x] is \"Either a duration for the length of the timing schedule, a range of possible length, or outer bounds for start and/or end limits of the timing schedule.\", a Duration, a Range or a Period). It is also the effectiveTime low of a C-CDA Medication Activity in INT mood (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), which C-CDA on FHIR maps so: \"If it contains <low> and/or <high> timestamps, this represents the .timing.repeat.boundsPeriod information of MedicationRequest.dosageInstruction.\" An activity in EVN mood states use: its low goes to cascade:medicationUseStartDate, never here. A dosage states one form of bounds: a period, as this and cascade:dosageBoundsPeriodEnd, a duration (cascade:dosageBoundsDuration) or a range (cascade:dosageBoundsRangeLow and cascade:dosageBoundsRangeHigh), never more than one."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.bounds_x_> .
 
 cascade:dosageBoundsPeriodEnd a owl:DatatypeProperty ;
     rdfs:label "dosage bounds period end"@en ;
-    rdfs:comment "Of a structured dosage, the planned end of the course, the end of FHIR's Dosage.timing.repeat.boundsPeriod, \"outer bounds for start and/or end limits of the timing schedule\": the last day its schedule is planned to run, as in \"planned through Sep 30\". In #816's ruling (R2, 9): \"a dosage's `boundsPeriod` end is the **planned** end of the course, \"planned through Sep 30\", never a stop date\". A medication that was stopped says so by its status and by cascade:medicationUseEndDate, not by this. Only a FHIR boundsPeriod writes this and cascade:dosageBoundsPeriodStart: a C-CDA Medication Activity's effectiveTime low and high go to cascade:medicationUseStartDate and cascade:medicationUseEndDate only, as the activity's effectiveTime \"indicates when medication stopped\", never to these. A dosage states one form of bounds, as cascade:dosageBoundsPeriodStart says."@en ;
+    rdfs:comment "Of a structured dosage, the planned end of the course, the end of FHIR's Dosage.timing.repeat.boundsPeriod, \"outer bounds for start and/or end limits of the timing schedule\": the last day its schedule is planned to run, as in \"planned through Sep 30\". In #816's ruling (R2, 9): \"a dosage's `boundsPeriod` end is the **planned** end of the course, \"planned through Sep 30\", never a stop date\". A medication that was stopped says so by its status and by cascade:medicationUseEndDate, not by this. It is also the effectiveTime high of a C-CDA Medication Activity in INT mood (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), which C-CDA on FHIR maps so: \"If it contains <low> and/or <high> timestamps, this represents the .timing.repeat.boundsPeriod information of MedicationRequest.dosageInstruction.\" An activity in EVN mood states use: its high goes to cascade:medicationUseEndDate, never here. A dosage states one form of bounds, as cascade:dosageBoundsPeriodStart says."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.bounds_x_> .

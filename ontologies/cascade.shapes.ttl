@@ -1192,6 +1192,8 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
 
 cascade:DispenseRequestShape a sh:NodeShape ;
     sh:targetObjectsOf cascade:dispenseRequest ;
+    sh:targetSubjectsOf cascade:dispenseRequestQuantity , cascade:numberOfRepeatsAllowed , cascade:expectedSupplyDuration ,
+        cascade:dispenseRequestValidityPeriodStart , cascade:dispenseRequestValidityPeriodEnd ;
     sh:or (
         [ sh:property [ sh:path cascade:dispenseRequestQuantity ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:numberOfRepeatsAllowed ; sh:minCount 1 ] ]
@@ -1202,6 +1204,13 @@ cascade:DispenseRequestShape a sh:NodeShape ;
     ) ;
     sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration and validity period, or the reason one is absent"@en ;
     sh:severity sh:Violation ;
+
+    sh:property [
+        sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ;
+        sh:in ( cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd ) ;
+        sh:message "A dispense request gives a reason for the absence of its own validity period's start or end only"@en ;
+        sh:severity sh:Violation
+    ] ;
 
     sh:property [
         sh:path cascade:dispenseRequestQuantity ;

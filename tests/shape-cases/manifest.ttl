@@ -664,6 +664,17 @@
   mf:action [ sht:dataGraph <record-medication/dispense-request-with-only-an-absent-time.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#record-medication/dispense-request-with-only-an-absent-birth-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dispense-request-with-only-an-absent-birth-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath ( cascade:valueAbsentForReason cascade:absentValueProperty ) ] ] .
+
+<#record-medication/dispense-terms-on-a-dosage> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/dispense-terms-on-a-dosage.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:numberOfRepeatsAllowed ] ,
+                          [ sh:sourceShape cascade:DispenseRequestShape ; sh:resultPath cascade:expectedSupplyDuration ] ] .
+
 <#record-medication/given-for-a-condition> a sht:Validate ;
   mf:action [ sht:dataGraph <record-medication/given-for-a-condition.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
