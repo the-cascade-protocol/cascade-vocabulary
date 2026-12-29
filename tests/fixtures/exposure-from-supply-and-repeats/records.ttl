@@ -9,9 +9,9 @@
 :repeatsVersion prov:specializationOf :repeats ; cascade:patient :subject ; cascade:drugName "supply: 90 days and 3 repeats, written only" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2025-01-15"^^xsd:date ;
-    cascade:expectedSupplyDuration <urn:x:repeatsVersion#expected-supply-duration-BXOMI05KyomXCAB6> ;
-    cascade:numberOfRepeatsAllowed "3"^^xsd:integer .
-<urn:x:repeatsVersion#expected-supply-duration-BXOMI05KyomXCAB6> cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "d" .
+    cascade:dispenseRequest <urn:x:repeatsVersion#dispense-request-8cTo63omcAAjIOgQ> .
+<urn:x:repeatsVersion#dispense-request-8cTo63omcAAjIOgQ> cascade:expectedSupplyDuration <urn:x:repeatsVersion#dispense-request-8cTo63omcAAjIOgQ-expected-supply-duration-BXOMI05KyomXCAB6> ; cascade:numberOfRepeatsAllowed "3"^^xsd:integer .
+<urn:x:repeatsVersion#dispense-request-8cTo63omcAAjIOgQ-expected-supply-duration-BXOMI05KyomXCAB6> cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "d" .
 :repeatsRevision a cascade:Revision ; cascade:revisionOf :repeats ; cascade:version :repeatsVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -19,8 +19,9 @@
 :noRepeatsVersion prov:specializationOf :noRepeats ; cascade:patient :subject ; cascade:drugName "supply: 30 days, no repeats stated" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2025-03-01"^^xsd:date ;
-    cascade:expectedSupplyDuration <urn:x:noRepeatsVersion#expected-supply-duration-w0tlSuVGQeujObjk> .
-<urn:x:noRepeatsVersion#expected-supply-duration-w0tlSuVGQeujObjk> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
+    cascade:dispenseRequest <urn:x:noRepeatsVersion#dispense-request-ym0bqSjEX3WKEGAV> .
+<urn:x:noRepeatsVersion#dispense-request-ym0bqSjEX3WKEGAV> cascade:expectedSupplyDuration <urn:x:noRepeatsVersion#dispense-request-ym0bqSjEX3WKEGAV-expected-supply-duration-w0tlSuVGQeujObjk> .
+<urn:x:noRepeatsVersion#dispense-request-ym0bqSjEX3WKEGAV-expected-supply-duration-w0tlSuVGQeujObjk> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
 :noRepeatsRevision a cascade:Revision ; cascade:revisionOf :noRepeats ; cascade:version :noRepeatsVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -28,9 +29,9 @@
 :weeksVersion prov:specializationOf :weeks ; cascade:patient :subject ; cascade:drugName "supply: 4 weeks and no repeats, written to the second" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2025-06-10T09:30:00-04:00"^^xsd:dateTime ;
-    cascade:expectedSupplyDuration <urn:x:weeksVersion#expected-supply-duration-RHoab2KoPWs6l2hq> ;
-    cascade:numberOfRepeatsAllowed "0"^^xsd:integer .
-<urn:x:weeksVersion#expected-supply-duration-RHoab2KoPWs6l2hq> cascade:decimalValue "4"^^xsd:decimal ; cascade:writtenValue "4" ; cascade:ucumUnit "wk" .
+    cascade:dispenseRequest <urn:x:weeksVersion#dispense-request-v1039p_L3-OOi5NR> .
+<urn:x:weeksVersion#dispense-request-v1039p_L3-OOi5NR> cascade:expectedSupplyDuration <urn:x:weeksVersion#dispense-request-v1039p_L3-OOi5NR-expected-supply-duration-RHoab2KoPWs6l2hq> ; cascade:numberOfRepeatsAllowed "0"^^xsd:integer .
+<urn:x:weeksVersion#dispense-request-v1039p_L3-OOi5NR-expected-supply-duration-RHoab2KoPWs6l2hq> cascade:decimalValue "4"^^xsd:decimal ; cascade:writtenValue "4" ; cascade:ucumUnit "wk" .
 :weeksRevision a cascade:Revision ; cascade:revisionOf :weeks ; cascade:version :weeksVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -38,9 +39,9 @@
 :monthsVersion prov:specializationOf :months ; cascade:patient :subject ; cascade:drugName "supply: 3 months and 1 repeat, to the whole day" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "completed" ;
     cascade:prescriptionWrittenDate "2024-01-31"^^xsd:date ;
-    cascade:expectedSupplyDuration <urn:x:monthsVersion#expected-supply-duration-fR-w1LcvWXH2e-Bj> ;
-    cascade:numberOfRepeatsAllowed "1"^^xsd:integer .
-<urn:x:monthsVersion#expected-supply-duration-fR-w1LcvWXH2e-Bj> cascade:decimalValue "3"^^xsd:decimal ; cascade:writtenValue "3" ; cascade:ucumUnit "mo" .
+    cascade:dispenseRequest <urn:x:monthsVersion#dispense-request-v0b8lnqu8R-LIykm> .
+<urn:x:monthsVersion#dispense-request-v0b8lnqu8R-LIykm> cascade:expectedSupplyDuration <urn:x:monthsVersion#dispense-request-v0b8lnqu8R-LIykm-expected-supply-duration-fR-w1LcvWXH2e-Bj> ; cascade:numberOfRepeatsAllowed "1"^^xsd:integer .
+<urn:x:monthsVersion#dispense-request-v0b8lnqu8R-LIykm-expected-supply-duration-fR-w1LcvWXH2e-Bj> cascade:decimalValue "3"^^xsd:decimal ; cascade:writtenValue "3" ; cascade:ucumUnit "mo" .
 :monthsRevision a cascade:Revision ; cascade:revisionOf :months ; cascade:version :monthsVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -49,8 +50,9 @@
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "completed" ;
     cascade:prescriptionWrittenDate "2025-01-01"^^xsd:date ;
     cascade:medicationUseEndDate "2025-02-15"^^xsd:date ;
-    cascade:expectedSupplyDuration <urn:x:statedEndVersion#expected-supply-duration-BXOMI05KyomXCAB6> .
-<urn:x:statedEndVersion#expected-supply-duration-BXOMI05KyomXCAB6> cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "d" .
+    cascade:dispenseRequest <urn:x:statedEndVersion#dispense-request-ljUxnVlgyfe8o2hM> .
+<urn:x:statedEndVersion#dispense-request-ljUxnVlgyfe8o2hM> cascade:expectedSupplyDuration <urn:x:statedEndVersion#dispense-request-ljUxnVlgyfe8o2hM-expected-supply-duration-BXOMI05KyomXCAB6> .
+<urn:x:statedEndVersion#dispense-request-ljUxnVlgyfe8o2hM-expected-supply-duration-BXOMI05KyomXCAB6> cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "d" .
 :statedEndRevision a cascade:Revision ; cascade:revisionOf :statedEnd ; cascade:version :statedEndVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -58,8 +60,9 @@
 :writtenMonthVersion prov:specializationOf :writtenMonth ; cascade:patient :subject ; cascade:drugName "supply: 60 days, written to the month" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2025-04"^^xsd:gYearMonth ;
-    cascade:expectedSupplyDuration <urn:x:writtenMonthVersion#expected-supply-duration-ljOpgBXGV7-Sq-4L> .
-<urn:x:writtenMonthVersion#expected-supply-duration-ljOpgBXGV7-Sq-4L> cascade:decimalValue "60"^^xsd:decimal ; cascade:writtenValue "60" ; cascade:ucumUnit "d" .
+    cascade:dispenseRequest <urn:x:writtenMonthVersion#dispense-request-6IpdU6BxYqzzf_2M> .
+<urn:x:writtenMonthVersion#dispense-request-6IpdU6BxYqzzf_2M> cascade:expectedSupplyDuration <urn:x:writtenMonthVersion#dispense-request-6IpdU6BxYqzzf_2M-expected-supply-duration-ljOpgBXGV7-Sq-4L> .
+<urn:x:writtenMonthVersion#dispense-request-6IpdU6BxYqzzf_2M-expected-supply-duration-ljOpgBXGV7-Sq-4L> cascade:decimalValue "60"^^xsd:decimal ; cascade:writtenValue "60" ; cascade:ucumUnit "d" .
 :writtenMonthRevision a cascade:Revision ; cascade:revisionOf :writtenMonth ; cascade:version :writtenMonthVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -67,9 +70,9 @@
 :boundVersion prov:specializationOf :bound ; cascade:patient :subject ; cascade:drugName "supply: less than 90 days, still taken" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2025-05-01"^^xsd:date ;
-    cascade:expectedSupplyDuration <urn:x:boundVersion#expected-supply-duration-349NSOyUHjyt7bSY> .
-<urn:x:boundVersion#expected-supply-duration-349NSOyUHjyt7bSY> cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:quantityComparator "<" ;
-    cascade:ucumUnit "d" .
+    cascade:dispenseRequest <urn:x:boundVersion#dispense-request-EpdHPcU1z1Ws1RhD> .
+<urn:x:boundVersion#dispense-request-EpdHPcU1z1Ws1RhD> cascade:expectedSupplyDuration <urn:x:boundVersion#dispense-request-EpdHPcU1z1Ws1RhD-expected-supply-duration-349NSOyUHjyt7bSY> .
+<urn:x:boundVersion#dispense-request-EpdHPcU1z1Ws1RhD-expected-supply-duration-349NSOyUHjyt7bSY> cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:quantityComparator "<" ; cascade:ucumUnit "d" .
 :boundRevision a cascade:Revision ; cascade:revisionOf :bound ; cascade:version :boundVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -77,8 +80,9 @@
 :hoursVersion prov:specializationOf :hours ; cascade:patient :subject ; cascade:drugName "supply: 12 hours, under a day" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2025-08-01"^^xsd:date ;
-    cascade:expectedSupplyDuration <urn:x:hoursVersion#expected-supply-duration-cZL7fc3klT43nwjC> .
-<urn:x:hoursVersion#expected-supply-duration-cZL7fc3klT43nwjC> cascade:decimalValue "12"^^xsd:decimal ; cascade:writtenValue "12" ; cascade:ucumUnit "h" .
+    cascade:dispenseRequest <urn:x:hoursVersion#dispense-request-JYaY_6_AeAmVE4Bb> .
+<urn:x:hoursVersion#dispense-request-JYaY_6_AeAmVE4Bb> cascade:expectedSupplyDuration <urn:x:hoursVersion#dispense-request-JYaY_6_AeAmVE4Bb-expected-supply-duration-cZL7fc3klT43nwjC> .
+<urn:x:hoursVersion#dispense-request-JYaY_6_AeAmVE4Bb-expected-supply-duration-cZL7fc3klT43nwjC> cascade:decimalValue "12"^^xsd:decimal ; cascade:writtenValue "12" ; cascade:ucumUnit "h" .
 :hoursRevision a cascade:Revision ; cascade:revisionOf :hours ; cascade:version :hoursVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -86,8 +90,9 @@
 :yearVersion prov:specializationOf :year ; cascade:patient :subject ; cascade:drugName "supply: 1 year, across a leap day" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2024-03-01"^^xsd:date ;
-    cascade:expectedSupplyDuration <urn:x:yearVersion#expected-supply-duration-a1YR3_NK1bB8picw> .
-<urn:x:yearVersion#expected-supply-duration-a1YR3_NK1bB8picw> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:ucumUnit "a" .
+    cascade:dispenseRequest <urn:x:yearVersion#dispense-request-yuNcBXxsQKhzUzrl> .
+<urn:x:yearVersion#dispense-request-yuNcBXxsQKhzUzrl> cascade:expectedSupplyDuration <urn:x:yearVersion#dispense-request-yuNcBXxsQKhzUzrl-expected-supply-duration-a1YR3_NK1bB8picw> .
+<urn:x:yearVersion#dispense-request-yuNcBXxsQKhzUzrl-expected-supply-duration-a1YR3_NK1bB8picw> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:ucumUnit "a" .
 :yearRevision a cascade:Revision ; cascade:revisionOf :year ; cascade:version :yearVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
@@ -95,7 +100,18 @@
 :writtenYearVersion prov:specializationOf :writtenYear ; cascade:patient :subject ; cascade:drugName "supply: 90 days, written only to the year" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2024"^^xsd:gYear ;
-    cascade:expectedSupplyDuration <urn:x:writtenYearVersion#expected-supply-duration-BXOMI05KyomXCAB6> .
-<urn:x:writtenYearVersion#expected-supply-duration-BXOMI05KyomXCAB6> cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "d" .
+    cascade:dispenseRequest <urn:x:writtenYearVersion#dispense-request-ljUxnVlgyfe8o2hM> .
+<urn:x:writtenYearVersion#dispense-request-ljUxnVlgyfe8o2hM> cascade:expectedSupplyDuration <urn:x:writtenYearVersion#dispense-request-ljUxnVlgyfe8o2hM-expected-supply-duration-BXOMI05KyomXCAB6> .
+<urn:x:writtenYearVersion#dispense-request-ljUxnVlgyfe8o2hM-expected-supply-duration-BXOMI05KyomXCAB6> cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "d" .
 :writtenYearRevision a cascade:Revision ; cascade:revisionOf :writtenYear ; cascade:version :writtenYearVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:allFour a cascade:PrescribedOrReportedMedication .
+:allFourVersion prov:specializationOf :allFour ; cascade:patient :subject ; cascade:drugName "supply: 30 tablets, 2 repeats, 30 days, from the start of its window" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
+    cascade:dispenseRequest <urn:x:allFourVersion#dispense-request-7j7GimlTbLq1ECfE> .
+<urn:x:allFourVersion#dispense-request-7j7GimlTbLq1ECfE> cascade:dispenseRequestQuantity <urn:x:allFourVersion#dispense-request-7j7GimlTbLq1ECfE-dispense-request-quantity-_a3FlncSHdhdtKmJ> ; cascade:numberOfRepeatsAllowed "2"^^xsd:integer ; cascade:expectedSupplyDuration <urn:x:allFourVersion#dispense-request-7j7GimlTbLq1ECfE-expected-supply-duration-w0tlSuVGQeujObjk> ; cascade:dispenseRequestValidityPeriodStart "2026-03-02"^^xsd:date .
+<urn:x:allFourVersion#dispense-request-7j7GimlTbLq1ECfE-dispense-request-quantity-_a3FlncSHdhdtKmJ> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:unitText "tablets" .
+<urn:x:allFourVersion#dispense-request-7j7GimlTbLq1ECfE-expected-supply-duration-w0tlSuVGQeujObjk> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
+:allFourRevision a cascade:Revision ; cascade:revisionOf :allFour ; cascade:version :allFourVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

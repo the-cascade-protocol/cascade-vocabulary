@@ -465,15 +465,19 @@ class TestTermsTheShapesAndOntologyAgreeOn:
     class TestGivenATermMovedOntoANode:
         """given a term that moved from a version onto a node of it"""
 
-        @pytest.mark.parametrize("term", ["referenceRangeText", "referenceRangeLow", "referenceRangeHigh"])
-        def test_is_read_on_the_node_and_no_more_on_the_version(self, term):
+        @pytest.mark.parametrize("term, node", [
+            *((term, "ReferenceRange") for term in ("referenceRangeText", "referenceRangeLow", "referenceRangeHigh")),
+            *((term, "DispenseRequest") for term in (
+                "dispenseRequestQuantity", "numberOfRepeatsAllowed", "expectedSupplyDuration",
+                "dispenseRequestValidityPeriodStart", "dispenseRequestValidityPeriodEnd"))])
+        def test_is_read_on_the_node_and_no_more_on_the_version(self, term, node):
             """is read on the node and no more on the version
 
-            The case is a term of a lab result's reference range, which a version once stated for the one range it
-            carried. It is declared with `cascade:ReferenceRange` as its domain, never `cascade:LaboratoryTestResult`.
+            The case is a term of a lab result's reference range or of a prescription's dispense request, which a version
+            once stated itself. It is declared with the node's class as its domain, never the record's.
             """
             domains = set(vocabulary().objects(CASCADE_NS[term], RDFS.domain))
-            assert domains == {CASCADE_NS.ReferenceRange}
+            assert domains == {CASCADE_NS[node]}
 
     class TestGivenATermAnObservationComponentReuses:
         """given a term an observation's component reuses

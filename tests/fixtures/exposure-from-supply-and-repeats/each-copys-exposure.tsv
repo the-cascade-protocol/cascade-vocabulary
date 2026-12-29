@@ -9,3 +9,4 @@
 "supply: 12 hours, under a day"	"2025-08-01"^^<http://www.w3.org/2001/XMLSchema#date>	"2025-08-01"^^<http://www.w3.org/2001/XMLSchema#date>	
 "supply: 1 year, across a leap day"	"2024-03-01"^^<http://www.w3.org/2001/XMLSchema#date>	"2025-02-28"^^<http://www.w3.org/2001/XMLSchema#date>	
 "supply: 90 days, written only to the year"			
+"supply: 30 tablets, 2 repeats, 30 days, from the start of its window"	"2026-03-02"^^<http://www.w3.org/2001/XMLSchema#date>	"2026-05-30"^^<http://www.w3.org/2001/XMLSchema#date>	

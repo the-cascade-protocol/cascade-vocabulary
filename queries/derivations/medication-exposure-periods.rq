@@ -26,13 +26,13 @@ WHERE {
   OPTIONAL { ?version cascade:structuredDosage ?startDosage . ?startDosage cascade:dosageBoundsPeriodStart ?boundsStart
              FILTER NOT EXISTS { ?version cascade:structuredDosage ?otherStartDosage FILTER (!sameTerm(?otherStartDosage, ?startDosage)) } }
   OPTIONAL { ?version cascade:prescriptionWrittenDate ?written }
-  OPTIONAL { ?version cascade:dispenseRequestValidityPeriodStart ?validFrom }
+  OPTIONAL { ?version cascade:dispenseRequest ?window . ?window cascade:dispenseRequestValidityPeriodStart ?validFrom }
   OPTIONAL { ?version cascade:medicationUseEndDate ?useEnd }
   OPTIONAL { ?version cascade:structuredDosage ?endDosage . ?endDosage cascade:dosageBoundsPeriodEnd ?boundsEnd
              FILTER NOT EXISTS { ?version cascade:structuredDosage ?otherEndDosage FILTER (!sameTerm(?otherEndDosage, ?endDosage)) } }
-  OPTIONAL { ?version cascade:expectedSupplyDuration ?supply . ?supply cascade:decimalValue ?supplyValue ; cascade:ucumUnit ?supplyUnit
+  OPTIONAL { ?version cascade:dispenseRequest ?supplying . ?supplying cascade:expectedSupplyDuration ?supply . ?supply cascade:decimalValue ?supplyValue ; cascade:ucumUnit ?supplyUnit
              FILTER NOT EXISTS { ?supply cascade:quantityComparator ?supplyComparator } }
-  OPTIONAL { ?version cascade:numberOfRepeatsAllowed ?repeats }
+  OPTIONAL { ?version cascade:dispenseRequest ?repeating . ?repeating cascade:numberOfRepeatsAllowed ?repeats }
   OPTIONAL { ?record cascade:currentVersionStatusLifecycle ?lifecycle }
   BIND (COALESCE(?useStart, ?boundsStart, ?written, ?validFrom) AS ?from)
   BIND (xsd:integer(SUBSTR(STR(?from), 1, 4)) AS ?year)

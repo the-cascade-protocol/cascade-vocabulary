@@ -67,6 +67,7 @@
     <#version-code-point-order>
     <#version-repeated-triple>
     <#node-one-dosage>
+    <#node-dispense-request>
     <#node-reordered-pair-in-order>
     <#node-reordered-pair-reversed>
     <#node-identical-siblings>
@@ -577,6 +578,13 @@
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-one-dosage.nt> ] ;
   mf:result [ bridge:expectedName <ni:///sha-256;jG67S8g226kocd6UShnacMHi13X1KAEz-1SLDyssbQM> ; bridge:canonicalContent <content/node-one-dosage.nq> ] .
+
+<#node-dispense-request> a bridge:NamingTest ;
+  mf:name "node-dispense-request" ;
+  rdfs:comment "A prescription's dispense request, 30 tablets, 2 repeats, a 30-day supply and a validity start written to the hour: one node of the version (#dispense-request-<hash>), its two quantities nodes under it (-dispense-request-quantity-<hash>, -expected-supply-duration-<hash>) and the padded start's node its own (-padded-dispenseRequestValidityPeriodStart)." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dispense-request.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;Ohv071dNGSUCQHbE1BM9CAZlJzUcZJxp4q1L_yoDHho> ; bridge:canonicalContent <content/node-dispense-request.nq> ] .
 
 <#node-result-quantity> a bridge:NamingTest ;
   mf:name "node-result-quantity" ;

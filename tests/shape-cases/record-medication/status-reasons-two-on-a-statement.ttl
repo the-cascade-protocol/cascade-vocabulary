@@ -15,14 +15,15 @@
     cascade:workflowStatus "not-taken" ;
     cascade:medicationUseStartDate "2023-06-15"^^xsd:date ;
     cascade:courseOfTherapyType "continuous" ;
-    cascade:numberOfRepeatsAllowed "3"^^xsd:integer ;
-    cascade:expectedSupplyDuration :supply ;
-    cascade:dispenseRequestValidityPeriodStart "2023-06-15"^^xsd:date ;
-    cascade:dispenseRequestValidityPeriodEnd "2024-06"^^xsd:gYearMonth ;
+    cascade:dispenseRequest :request ;
     cascade:structuredDosage :dosage ;
     cascade:statusReasonText "Changed to sertraline" , "Drug not taken - side-effects" ;
     cascade:statusReasonCode <http://snomed.info/id/182868002> , <http://snomed.info/id/182864000> ;
     cascade:statusReasonCodeInOtherSystem "CHG-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.9> .
+:request cascade:numberOfRepeatsAllowed "3"^^xsd:integer ;
+    cascade:expectedSupplyDuration :supply ;
+    cascade:dispenseRequestValidityPeriodStart "2023-06-15"^^xsd:date ;
+    cascade:dispenseRequestValidityPeriodEnd "2024-06"^^xsd:gYearMonth .
 :supply cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "d" ; cascade:unitText "days" .
 :dosage cascade:dosageDoseQuantity :dose ;
     cascade:dosageRepeatFrequency "1"^^xsd:integer ;
