@@ -1293,10 +1293,6 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:IssuedTimeShape ; sh:resultPath dct:issued ] ] .
 
-<#record-report/deprecated-issued-time> a sht:Validate ;
-  mf:action [ sht:dataGraph <record-report/deprecated-issued-time.ttl> ] ;
-  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
-
 <#record-note-or-document/content-status-a-guess> a sht:Validate ;
   mf:action [ sht:dataGraph <record-note-or-document/content-status-a-guess.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
