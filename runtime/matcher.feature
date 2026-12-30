@@ -1377,8 +1377,7 @@ Feature: The matcher's procedure
         | different result units at one instant  | lab result LOINC 2823-3 "Potassium repeat", lab result LOINC 2823-3 "Potassium, other lab" |
 
     Example: a potassium its source calls a vital sign, of the same code, instant, value and unit, joins neither the lab result nor the observation with no category
-      Then the matcher has no judgment holding lab result LOINC 2823-3 "Potassium" and observation LOINC 2823-3 "Potassium, at the bedside"
-      And the matcher has no judgment holding observation LOINC 2823-3 "Serum potassium" and observation LOINC 2823-3 "Potassium, at the bedside"
+      Then the matcher has no judgment holding observation LOINC 2823-3 "Potassium, at the bedside"
 
   Rule: M22. Two lab results of one business identifier and one code, from documents of one organization, are the same result for certain
     R18 joins two lab results whose
