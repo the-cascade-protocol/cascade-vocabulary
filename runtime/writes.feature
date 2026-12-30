@@ -108,7 +108,7 @@ Feature: The calls that write
     runtime's API names a kind of record by (allergy, condition, medication, lab-result, related-person) or its class's
     IRI; a kind the pod files nowhere is refused (A14). fields holds the version's content, each key the name of a
     property the vocabulary defines in its namespace (conditionName, onsetDate), or, of a related person only, name for
-    foaf:name (no other FOAF key, and no other kind's name, is taken), and each value:
+    foaf:name (no other FOAF key is taken; a patient profile's name is cascade:name, a node), and each value:
     - for a property whose values are literals, a JSON string, number or boolean, typed by the property's declared
       range: a string for xsd:string, rdfs:Literal or no range, a whole number for xsd:integer, a number for
       xsd:decimal, true or false for xsd:boolean. A date or a time takes, of the range's types, the one its form shows:
@@ -127,10 +127,17 @@ Feature: The calls that write
       cascade:SampledData (a lab result's, an observation's or a component's sampledData), cascade:ReportMedia (a
       report's media), cascade:ConditionStage and cascade:ConditionEvidence (a condition's stage and evidence),
       cascade:VaccinationProtocol and cascade:VaccinationReaction (a vaccination's protocolApplied and
-      vaccinationReaction), cascade:FocalDevice (a procedure's focalDevice) and
+      vaccinationReaction), cascade:FocalDevice (a procedure's focalDevice), cascade:Address and cascade:ContactPoint
+      (a related person's, an organization's, a patient profile's or a contact party's address and contactPoint),
+      cascade:PersonName (a patient profile's or a contact party's name), cascade:Communication, cascade:Race,
+      cascade:Ethnicity, cascade:TribalAffiliation and cascade:ContactParty (a patient profile's communication, race,
+      ethnicity, tribalAffiliation and contactParty) and
       cascade:Quantity (every property whose range it is: a dosage's doseQuantity, a range's referenceRangeLow, a
       vaccination's vaccineDoseQuantity, a lab result's resultQuantity, an ageAtOnset and the others). A node of any other class
-      (cascade:Attachment, a padded time, a value absent for a reason) is not entered. The runtime names each node from its content by N3, so two identical ones in one
+      (cascade:Attachment, a padded time, a value absent for a reason) is not entered. Three classes hold properties of
+      another vocabulary, whose keys are their local names too: of a name, givenName, familyName and name (FOAF); of an
+      address, street-address, locality, region, postal-code and country-name (vCard); of a communication, language
+      (dct:language). The runtime names each node from its content by N3, so two identical ones in one
       list are one node, and of a reaction, a component, a range or a quantity that merges the answer says nothing
       (#813, 2026-12-28: "Other identical siblings (reactions, attachments) merge as ruled, without the report"). Of two
       dosages that merge it does: never silently on a dose (2026-12-28), so the record's item in the answer holds
@@ -146,7 +153,7 @@ Feature: The calls that write
     version of a clinical record names the pod's subject as its cascade:patient unless its fields name one.
 
     A related person is a record of kind related-person, or of the full name of cascade:RelatedPerson, whose own fields are
-    name, relationshipToSubject, relationshipToSubjectText and relationshipToSubjectSince, none of them needed; as for
+    name, relationshipToSubject, relationshipToSubjectText, relationshipToSubjectSince, address and contactPoint, none of them needed; as for
     every kind, any other cascade: property is taken and left to the shapes. It is filed as every other record is, in the entry the session writes (A12); its version names no cascade:patient. The
     shape of a related person takes the relationship as a code of HL7 v3 RoleCode or of HL7 v2 table 0131 and no
     other, and refuses the entry when it is in another system. The person is answered by its person: reference alone,

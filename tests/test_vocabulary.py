@@ -23,7 +23,7 @@ SEMAPV = Namespace("https://w3id.org/semapv/vocab/")
 NOT_COPIED = (CASCADE, str(RDF), str(RDFS), str(OWL), str(XSD), str(SH))
 BINDS_A_PREFIX = re.compile(r"(?:@prefix|PREFIX)[ \t]+([A-Za-z][\w-]*):[ \t]*<([^<>\s]*)>", re.IGNORECASE)
 AN_IRI = re.compile(r"<[^<>\s]*>")
-A_PREFIXED_NAME = re.compile(r"(?<![\w:#-])([A-Za-z][\w-]*):([A-Za-z]\w*)\b")
+A_PREFIXED_NAME = re.compile(r"(?<![\w:#-])([A-Za-z][\w-]*):([A-Za-z]\w*(?:-\w+)*)\b")
 BOUND_IN_CASCADE = dict(
     Graph(bind_namespaces="none").parse(ROOT / "ontologies/cascade.ttl").namespaces())
 PARTIAL_DATE = {XSD.gYear, XSD.gYearMonth, XSD.date, XSD.dateTime}
@@ -85,6 +85,9 @@ HELD_AS_CODE_IRIS = {
     CASCADE_NS.procedureMethodCodeInOtherSystem: {CASCADE_NS.procedureMethodCode: EVERY_LISTED_SYSTEM},
     CASCADE_NS.procedureUsedCodeInOtherSystem: {CASCADE_NS.procedureUsedCode: EVERY_LISTED_SYSTEM},
     CASCADE_NS.focalDeviceActionCodeInOtherSystem: {CASCADE_NS.focalDeviceActionCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.maritalStatusCodeInOtherSystem: {CASCADE_NS.maritalStatusCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.tribalAffiliationCodeInOtherSystem: {CASCADE_NS.tribalAffiliationCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.organizationTypeCodeInOtherSystem: {CASCADE_NS.organizationTypeCode: EVERY_LISTED_SYSTEM},
 }
 
 
@@ -437,6 +440,9 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.procedureMethodCodeInOtherSystem, id="procedure method"),
             pytest.param(CASCADE_NS.procedureUsedCodeInOtherSystem, id="procedure used item"),
             pytest.param(CASCADE_NS.focalDeviceActionCodeInOtherSystem, id="focal device action"),
+            pytest.param(CASCADE_NS.maritalStatusCodeInOtherSystem, id="marital status"),
+            pytest.param(CASCADE_NS.tribalAffiliationCodeInOtherSystem, id="tribal affiliation"),
+            pytest.param(CASCADE_NS.organizationTypeCodeInOtherSystem, id="organization type"),
         ])
         def test_refuses_exactly_the_system_uris_its_kind_holds(self, path):
             """refuses exactly the system URIs its kind already holds as code IRIs
@@ -489,6 +495,9 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.procedureMethodCode, id="procedure method"),
             pytest.param(CASCADE_NS.procedureUsedCode, id="procedure used item"),
             pytest.param(CASCADE_NS.focalDeviceActionCode, id="focal device action"),
+            pytest.param(CASCADE_NS.maritalStatusCode, id="marital status"),
+            pytest.param(CASCADE_NS.tribalAffiliationCode, id="tribal affiliation"),
+            pytest.param(CASCADE_NS.organizationTypeCode, id="organization type"),
         ])
         def test_takes_the_code_iri_of_every_system_the_vocabulary_lists_a_stem_for(self, property):
             """takes the code IRI of every system the vocabulary lists a stem for
@@ -597,7 +606,15 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param("evidence", "ConditionEvidence", {"ProblemOrDiagnosis"}, id="a condition's evidence"),
             pytest.param("protocolApplied", "VaccinationProtocol", {"Vaccination"}, id="a vaccination's protocol"),
             pytest.param("vaccinationReaction", "VaccinationReaction", {"Vaccination"}, id="a vaccination's reaction"),
-            pytest.param("focalDevice", "FocalDevice", {"MedicalProcedure"}, id="a procedure's focal device")])
+            pytest.param("focalDevice", "FocalDevice", {"MedicalProcedure"}, id="a procedure's focal device"),
+            pytest.param("name", "PersonName", {"PatientProfile", "ContactParty"}, id="a person's name"),
+            pytest.param("address", "Address", {"PatientProfile", "Organization", "RelatedPerson", "ContactParty"}, id="an address"),
+            pytest.param("contactPoint", "ContactPoint", {"PatientProfile", "Organization", "RelatedPerson", "ContactParty"}, id="a contact point"),
+            pytest.param("communication", "Communication", {"PatientProfile"}, id="a patient's language"),
+            pytest.param("race", "Race", {"PatientProfile"}, id="a patient's race"),
+            pytest.param("ethnicity", "Ethnicity", {"PatientProfile"}, id="a patient's ethnicity"),
+            pytest.param("tribalAffiliation", "TribalAffiliation", {"PatientProfile"}, id="a patient's tribal affiliation"),
+            pytest.param("contactParty", "ContactParty", {"PatientProfile"}, id="a patient's contact party")])
         def test_is_the_range_of_its_link_and_named_by_the_nested_node_rule(self, link, node, stated_by):
             """is the range of its link, which the kinds that state it have, and is named by the nested node rule
 
@@ -608,6 +625,37 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             assert (set(graph.objects(CASCADE_NS[link], RDFS.range)), domains) == (
                 {CASCADE_NS[node]}, {CASCADE_NS[name] for name in stated_by})
             assert "NestedNodeNamingRule" in str(graph.value(CASCADE_NS[node], RDFS.comment))
+
+    class TestGivenAPatientElementUsCoreAsksFor:
+        @pytest.mark.parametrize("element, terms", [
+            pytest.param(element, terms, id=element) for element, terms in {
+                "identifier": ["dct:identifier"],
+                "name.family": ["foaf:familyName"], "name.given": ["foaf:givenName", "cascade:otherGivenNames"],
+                "name.suffix": ["cascade:nameSuffix"], "name.use": ["cascade:nameUse"],
+                "name.period": ["cascade:namePeriodStart", "cascade:namePeriodEnd"],
+                "telecom.system": ["cascade:contactPointSystem"], "telecom.value": ["cascade:contactPointValue"],
+                "telecom.use": ["cascade:contactPointUse"], "gender": ["cascade:administrativeGender"],
+                "birthDate": ["cascade:dateOfBirth"], "deceased": ["cascade:deceased", "cascade:dateOfDeath"],
+                "address.line": ["vcard:street-address"], "address.city": ["vcard:locality"],
+                "address.state": ["vcard:region"], "address.postalCode": ["vcard:postal-code"],
+                "address.use": ["cascade:addressUse"],
+                "address.period": ["cascade:addressPeriodStart", "cascade:addressPeriodEnd"],
+                "communication.language": ["dct:language"], "race": ["cascade:raceCode", "cascade:raceText"],
+                "ethnicity": ["cascade:ethnicityCode", "cascade:ethnicityText"],
+                "tribalAffiliation": ["cascade:tribalAffiliationCode", "cascade:tribalAffiliationCodeInOtherSystem",
+                                      "cascade:tribalAffiliationText", "cascade:tribalEnrolled"],
+                "birthsex": ["cascade:birthSex"], "sex": ["cascade:sex"],
+                "genderIdentity": ["cascade:genderIdentity", "cascade:genderIdentityText"]}.items()])
+        def test_has_a_term_the_ontology_declares_and_a_shape_holds_to_a_form(self, element, terms):
+            """has a term the ontology declares and a shape holds to a form
+
+            The case is an element of US Core 6.1's patient profile, one it marks must support or lists for USCDI. Each of
+            its terms is a datatype or an object property of an ontology file, and the path of a property shape.
+            """
+            graph, shapes = vocabulary(), shape_graphs()
+            named = [URIRef(BOUND_IN_CASCADE.get(term.split(":")[0], "unbound:") + term.split(":")[1]) for term in terms]
+            assert [term for term in named if not {OWL.DatatypeProperty, OWL.ObjectProperty} & set(graph.objects(term, RDF.type))
+                    or (None, SH.path, term) not in shapes] == []
 
     class TestGivenResultValueKinds:
         """given `cascade:ResultValueKinds`"""
@@ -628,7 +676,8 @@ class TestTermsTheShapesAndOntologyAgreeOn:
     class TestGivenARemovedTerm:
         """given a term the vocabulary removed, with no alias"""
 
-        @pytest.mark.parametrize("old", ["allergySeverity", "vaccineDoseQuantityText", "dosageInstructionText", "vaccinationBodySiteText"])
+        @pytest.mark.parametrize("old", ["allergySeverity", "vaccineDoseQuantityText", "dosageInstructionText", "vaccinationBodySiteText",
+                                         "organizationAddress"])
         def test_is_declared_no_more(self, old):
             """is declared no more
 
@@ -637,7 +686,8 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             (`cascade:severityStatedForAllergy`); `cascade:vaccineDoseQuantityText`, a dose as one string, is the quantity
             node `cascade:vaccineDoseQuantity`; `cascade:dosageInstructionText`, the text of a medication's first
             dosage, is the `cascade:dosageText` of each dosage, which the adapter used to summarise at import;
-            `cascade:vaccinationBodySiteText` is `cascade:bodySiteText`, as every other kind's site is. No statement of the
+            `cascade:vaccinationBodySiteText` is `cascade:bodySiteText`, as every other kind's site is; `cascade:organizationAddress`, an address as
+            one string, is the node `cascade:address`. No statement of the
             ontology says anything of the old name, as an alias or otherwise. A record kind's shape is not closed, so a shape case cannot show its absence.
             """
             assert (CASCADE_NS[old], None, None) not in vocabulary()

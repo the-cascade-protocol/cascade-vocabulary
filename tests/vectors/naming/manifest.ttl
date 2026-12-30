@@ -93,6 +93,8 @@
     <#node-media-of-a-report>
     <#node-components-of-a-blood-pressure>
     <#node-identical-components>
+    <#node-contact-parties>
+    <#node-patient-profile>
     <#revision>
     <#revision-with-selector>
     <#finding>
@@ -1134,6 +1136,20 @@
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-identical-components.nt> ] ;
   mf:result [ bridge:expectedName <ni:///sha-256;91NXrKpGdPwrXDoMtPDG4R6X0_LYGfPtd3Bd5goh7TY> ; bridge:canonicalContent <content/node-components-of-a-blood-pressure.nq> ] .
+
+<#node-patient-profile> a bridge:NamingTest ;
+  mf:name "node-patient-profile" ;
+  rdfs:comment "A patient profile's version with each of its nodes: two names, #name-<hash>, the old one's end a CDA time to the hour padded under it (-padded-namePeriodEnd); an address, #address-<hash>; a contact point, #contact-point-<hash>; a language, #communication-<hash>; a race of two codes and one text, #race-<hash>; an ethnicity asked but not known, #ethnicity-<hash> with the absence under it (-absent-ethnicityCode); and a tribal affiliation, #tribal-affiliation-<hash>." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-patient-profile.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;AKQRw_LOAXgQT2MooECo2QJGzQ07VapSASVvMm0leBA> ; bridge:canonicalContent <content/node-patient-profile.nq> ] .
+
+<#node-contact-parties> a bridge:NamingTest ;
+  mf:name "node-contact-parties" ;
+  rdfs:comment "A patient's two contact parties, #contact-party-<hash>, each with a name, an address and a contact point under it (-name-<hash>, -address-<hash>, -contact-point-<hash>): the two share one address and one telephone number, which are nodes of one hash under two parents, so of two names." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-contact-parties.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;KLmviRj70iuWfojppkstOANhVxu6xZUr0CrNS3DFDo4> ; bridge:canonicalContent <content/node-contact-parties.nq> ] .
 
 <#node-condition-stage> a bridge:NamingTest ;
   mf:name "node-condition-stage" ;

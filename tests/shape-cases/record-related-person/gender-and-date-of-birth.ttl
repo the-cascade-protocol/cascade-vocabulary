@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:801298e1-9ea3-8267-9aa9-ff8be789e317> a cascade:RelatedPerson .
+
+:version prov:specializationOf <urn:uuid:801298e1-9ea3-8267-9aa9-ff8be789e317> ;
+    cascade:administrativeGender "female" ;
+    cascade:dateOfBirth "1990-01-01"^^xsd:date .

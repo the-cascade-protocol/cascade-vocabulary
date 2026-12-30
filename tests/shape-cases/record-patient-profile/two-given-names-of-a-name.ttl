@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:5783dea3-c2bd-80d2-a4a7-17647f08fabf> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:5783dea3-c2bd-80d2-a4a7-17647f08fabf> ;
+    cascade:name :version-name .
+:version-name foaf:givenName "Amy" , "Rose" .

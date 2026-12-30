@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix org: <http://www.w3.org/ns/org#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:6628ff51-b7cd-87e2-9ab8-e0808bd8f27c> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:6628ff51-b7cd-87e2-9ab8-e0808bd8f27c> ;
+    org:identifier "1234567893"^^<http://hl7.org/fhir/sid/us-npi> .

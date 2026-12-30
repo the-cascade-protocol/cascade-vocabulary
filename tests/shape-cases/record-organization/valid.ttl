@@ -10,5 +10,6 @@
 
 :version prov:specializationOf <urn:uuid:acd386f3-5b6b-81c9-8837-ec90e9fa1c26> ;
     foaf:name "Example Clinic" ;
-    cascade:organizationAddress "1 Main Street\nSpringfield\nIL\n62701" ;
+    cascade:address :version-address ;
     org:identifier "1234567893"^^<http://hl7.org/fhir/sid/us-npi> .
+:version-address cascade:addressText "1 Main Street, Springfield, IL 62701" .

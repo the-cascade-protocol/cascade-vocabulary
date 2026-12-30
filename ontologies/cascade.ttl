@@ -21,6 +21,7 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix solid: <http://www.w3.org/ns/solid/terms#> .
 @prefix sssom: <https://w3id.org/sssom/> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
 @prefix void: <http://rdfs.org/ns/void#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -33,14 +34,14 @@
 cascade:PatientProfile a owl:Class ;
     rdfs:label "patient profile"@en ;
     cascade:refKind "patient-profile" ;
-    rdfs:comment "The person a pod is about, as one source describes them, as FHIR's Patient or a C-CDA document's recordTarget/patientRole: each version holds that source's name, date of birth, administrative gender and death."@en ;
+    rdfs:comment "The person a pod is about, as one source describes them, as FHIR's Patient or a C-CDA document's recordTarget/patientRole: each version holds what that source says of them: names, addresses, contact points, identifiers (dct:identifier, each typed by its system), date of birth, sex, gender, race, ethnicity, tribal affiliation, languages, marital status, birth order, death, and whom to contact."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient> .
 
 cascade:dateOfBirth a owl:DatatypeProperty ;
     rdfs:label "date of birth"@en ;
-    rdfs:comment "Of a version of a patient profile, the person's date of birth, as FHIR's Patient.birthDate or C-CDA's patient/birthTime, typed by the precision the source wrote it to: a year an xsd:gYear, a year and month an xsd:gYearMonth, a day an xsd:date, a time an xsd:dateTime."@en ;
-    rdfs:domain cascade:PatientProfile ;
+    rdfs:comment "Of a version of a patient profile or a related person, the person's date of birth, as FHIR's Patient.birthDate or RelatedPerson.birthDate or C-CDA's patient/birthTime, typed by the precision the source wrote it to: a year an xsd:gYear, a year and month an xsd:gYearMonth, a day an xsd:date, a time an xsd:dateTime."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:RelatedPerson ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.birthDate> .
 
@@ -56,16 +57,19 @@ cascade:PodManifest a owl:Class ;
     rdfs:subClassOf dcat:Dataset , prov:Entity .
 
 foaf:givenName a owl:DatatypeProperty ;
+    rdfs:comment "Of a cascade:PersonName, the first given name its source gave; each other one is in cascade:otherGivenNames."@en ;
     rdfs:isDefinedBy <http://xmlns.com/foaf/0.1/> ;
     dct:source <http://xmlns.com/foaf/spec/20140114.rdf> ;
     dct:license <http://creativecommons.org/licenses/by/1.0/> .
 
 foaf:familyName a owl:DatatypeProperty ;
+    rdfs:comment "Of a cascade:PersonName, the family name, as FHIR's HumanName.family (\"The part of a name that links to the genealogy.\")."@en ;
     rdfs:isDefinedBy <http://xmlns.com/foaf/0.1/> ;
     dct:source <http://xmlns.com/foaf/spec/20140114.rdf> ;
     dct:license <http://creativecommons.org/licenses/by/1.0/> .
 
 foaf:name a owl:DatatypeProperty ;
+    rdfs:comment "Of a cascade:PersonName, the entire name as its source displays it, as FHIR's HumanName.text. Of a version of an organization, a related person or a practitioner, its name as written."@en ;
     rdfs:isDefinedBy <http://xmlns.com/foaf/0.1/> ;
     dct:source <http://xmlns.com/foaf/spec/20140114.rdf> ;
     dct:license <http://creativecommons.org/licenses/by/1.0/> .
@@ -74,8 +78,8 @@ foaf:name a owl:DatatypeProperty ;
 
 cascade:administrativeGender a owl:DatatypeProperty ;
     rdfs:label "administrative gender"@en ;
-    rdfs:comment "Of a version of a patient profile, the gender the person is considered to have for administration and record keeping, as FHIR's Patient.gender holds it, or a C-CDA administrativeGenderCode as C-CDA on FHIR's concept map maps it into FHIR's codes. It is not the person's sex, which no term holds yet."@en ;
-    rdfs:domain cascade:PatientProfile ;
+    rdfs:comment "Of a version of a patient profile or a related person, the gender the person is considered to have for administration and record keeping, as FHIR's Patient.gender or RelatedPerson.gender holds it, or a C-CDA administrativeGenderCode as C-CDA on FHIR's concept map maps it into FHIR's codes. It is not the person's sex, which cascade:sex holds, nor their cascade:birthSex or cascade:genderIdentity."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:RelatedPerson ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.gender> .
 
@@ -92,6 +96,415 @@ cascade:dateOfDeath a owl:DatatypeProperty ;
     rdfs:domain cascade:PatientProfile ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.deceased_x_> .
+
+# A person's names, and the addresses and contact points of a person or an organization
+
+cascade:name a owl:ObjectProperty ;
+    rdfs:label "name"@en ;
+    rdfs:comment "Of a version of a patient profile, one name of the person, as FHIR's Patient.name (\"A name associated with the individual.\"); of a contact party, its name, as FHIR's Patient.contact.name: a cascade:PersonName node. Every name a source gives is kept, one node for each, previous names too. Which one is the person's is read by its cascade:nameUse and cascade:namePeriodEnd: never an old, anonymous or ended one; of the others official, else usual, else one with no use, else any other, and two of the winning rank that differ leave none (queries/reads/subject.rq). An organization, a related person and a practitioner have their name as foaf:name on their version, as written."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:ContactParty ) ] ;
+    rdfs:range cascade:PersonName ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.name> , <https://hl7.org/fhir/R4/patient-definitions.html#Patient.contact.name> .
+
+cascade:PersonName a owl:Class ;
+    rdfs:label "person's name"@en ;
+    rdfs:comment "One name of a person, as FHIR's HumanName, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#name- and the node's content hash, never its position in the source. A contact party's is a node under its own, <contact party>-name- and the hash. It holds the parts its source gave: foaf:givenName, the first given name; cascade:otherGivenNames, the rest; foaf:familyName; cascade:namePrefix; cascade:nameSuffix; and foaf:name, the entire name as FHIR's HumanName.text (\"Specifies the entire name as it should be displayed e.g. on an application UI.\"). The text is never built from the parts, nor a part from the text. Two nodes of one version that say the same in every value are one."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#HumanName> .
+
+cascade:otherGivenNames a owl:DatatypeProperty ;
+    rdfs:label "other given names"@en ;
+    rdfs:comment "Of a person's name, each given name after the first, as FHIR's HumanName.given (\"Given names (not always 'first'). Includes middle names\"), as one string in the source's order, a space between. Initials are kept as written."@en ;
+    rdfs:domain cascade:PersonName ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#HumanName.given> .
+
+cascade:namePrefix a owl:DatatypeProperty ;
+    rdfs:label "name prefix"@en ;
+    rdfs:comment "Of a person's name, the \"Part of the name that is acquired as a title due to academic, legal, employment or nobility status, etc. and that appears at the start of the name.\", as FHIR's HumanName.prefix: one string, where the source gave several in its order, a space between."@en ;
+    rdfs:domain cascade:PersonName ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#HumanName.prefix> .
+
+cascade:nameSuffix a owl:DatatypeProperty ;
+    rdfs:label "name suffix"@en ;
+    rdfs:comment "Of a person's name, the \"Part of the name that is acquired as a title due to academic, legal, employment or nobility status, etc. and that appears at the end of the name.\", as FHIR's HumanName.suffix: one string, where the source gave several in its order, a space between."@en ;
+    rdfs:domain cascade:PersonName ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#HumanName.suffix> .
+
+cascade:nameUse a owl:DatatypeProperty ;
+    rdfs:label "name use"@en ;
+    rdfs:comment "Of a person's name, \"the purpose for this name\", as a code of FHIR's HumanName.use: usual, official, temp, nickname, anonymous, old or maiden; or a C-CDA name's use as C-CDA on FHIR's concept map maps it into them. Absent where the source states none. \"Applications can assume that a name is current unless it explicitly says that it is temporary or old.\""@en ;
+    rdfs:domain cascade:PersonName ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#HumanName.use> , <https://hl7.org/fhir/R4/valueset-name-use.html> .
+
+cascade:namePeriodStart a owl:DatatypeProperty ;
+    rdfs:label "name period start"@en ;
+    rdfs:comment "Of a person's name, \"the period of time when this name was valid for the named person\" (FHIR's HumanName.period), the start of that period, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:PersonName ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#HumanName.period> .
+
+cascade:namePeriodEnd a owl:DatatypeProperty ;
+    rdfs:label "name period end"@en ;
+    rdfs:comment "Of a person's name, \"the period of time when this name was valid for the named person\" (FHIR's HumanName.period), the end of that period, typed by the precision the source wrote it to. A name that has one is a previous name, as US Core says: \"Previous name is represented by setting Patient.name.use to 'old' or providing an end date in Patient.name.period or doing both.\" No read compares the end with today: a name whose end is still to come is read as a previous one."@en ;
+    rdfs:domain cascade:PersonName ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#HumanName.period> .
+
+cascade:address a owl:ObjectProperty ;
+    rdfs:label "address"@en ;
+    rdfs:comment "Of a version of a patient profile, an organization or a related person, or of a contact party, one address, as FHIR's Patient.address, Organization.address, RelatedPerson.address or Patient.contact.address, or an addr of a C-CDA role: a cascade:Address node, one for each address the source gave."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:Organization cascade:RelatedPerson cascade:ContactParty ) ] ;
+    rdfs:range cascade:Address ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.address> , <https://hl7.org/fhir/R4/organization-definitions.html#Organization.address> , <https://hl7.org/fhir/R4/relatedperson-definitions.html#RelatedPerson.address> .
+
+cascade:Address a owl:Class ;
+    rdfs:label "address"@en ;
+    rdfs:comment "\"An address expressed using postal conventions (as opposed to GPS or other location definition formats).\", as FHIR's Address, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#address- and the node's content hash, never its position in the source. A contact party's is a node under its own, <contact party>-address- and the hash. Its parts are vCard's where vCard defines them: vcard:street-address (FHIR's line, every line in the source's order as one string, a line feed between), vcard:locality (city), vcard:region (state), vcard:postal-code and vcard:country-name (country), each as written. cascade:addressText is never built from the parts, nor a part from the text. Two nodes of one version that say the same in every value are one."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Address> , <https://www.w3.org/TR/2014/NOTE-vcard-rdf-20140522/> .
+
+cascade:addressDistrict a owl:DatatypeProperty ;
+    rdfs:label "address district"@en ;
+    rdfs:comment "Of an address, \"The name of the administrative area (county).\", as FHIR's Address.district, or a C-CDA address's county. vCard has no term for it."@en ;
+    rdfs:domain cascade:Address ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Address.district> .
+
+cascade:addressText a owl:DatatypeProperty ;
+    rdfs:label "address text"@en ;
+    rdfs:comment "Of an address, \"the entire address as it should be displayed e.g. on a postal label\", as FHIR's Address.text, or the text of a C-CDA address its source gave no parts of: as written, never built from the parts."@en ;
+    rdfs:domain cascade:Address ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Address.text> .
+
+cascade:addressUse a owl:DatatypeProperty ;
+    rdfs:label "address use"@en ;
+    rdfs:comment "Of an address, \"The purpose of this address.\", as a code of FHIR's Address.use: home, work, temp, old or billing; or a C-CDA address's use as C-CDA on FHIR's concept map maps it into them. Absent where the source states none. \"Applications can assume that an address is current unless it explicitly says that it is temporary or old.\""@en ;
+    rdfs:domain cascade:Address ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Address.use> , <https://hl7.org/fhir/R4/valueset-address-use.html> .
+
+cascade:addressType a owl:DatatypeProperty ;
+    rdfs:label "address type"@en ;
+    rdfs:comment "Of an address, what \"Distinguishes between physical addresses (those you can visit) and mailing addresses (e.g. PO Boxes and care-of addresses).\", as a code of FHIR's Address.type: postal, physical or both."@en ;
+    rdfs:domain cascade:Address ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Address.type> , <https://hl7.org/fhir/R4/valueset-address-type.html> .
+
+cascade:addressPeriodStart a owl:DatatypeProperty ;
+    rdfs:label "address period start"@en ;
+    rdfs:comment "Of an address, the \"Time period when address was/is in use.\" (FHIR's Address.period), the start of that period, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:Address ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Address.period> .
+
+cascade:addressPeriodEnd a owl:DatatypeProperty ;
+    rdfs:label "address period end"@en ;
+    rdfs:comment "Of an address, the \"Time period when address was/is in use.\" (FHIR's Address.period), the end of that period, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:Address ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Address.period> .
+
+cascade:contactPoint a owl:ObjectProperty ;
+    rdfs:label "contact point"@en ;
+    rdfs:comment "Of a version of a patient profile, an organization or a related person, or of a contact party, one way to reach them, as FHIR's Patient.telecom, Organization.telecom, RelatedPerson.telecom or Patient.contact.telecom, or a telecom of a C-CDA role: a cascade:ContactPoint node, one for each the source gave."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:Organization cascade:RelatedPerson cascade:ContactParty ) ] ;
+    rdfs:range cascade:ContactPoint ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.telecom> , <https://hl7.org/fhir/R4/organization-definitions.html#Organization.telecom> , <https://hl7.org/fhir/R4/relatedperson-definitions.html#RelatedPerson.telecom> .
+
+cascade:ContactPoint a owl:Class ;
+    rdfs:label "contact point"@en ;
+    rdfs:comment "\"Details for all kinds of technology mediated contact points for a person or organization, including telephone, email, etc.\", as FHIR's ContactPoint, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#contact-point- and the node's content hash, never its position in the source. A contact party's is a node under its own, <contact party>-contact-point- and the hash. One that holds a cascade:contactPointValue holds its cascade:contactPointSystem (FHIR's cpt-2, \"A system is required if a value is provided.\"). Two nodes of one version that say the same in every value are one."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint> .
+
+cascade:contactPointSystem a owl:DatatypeProperty ;
+    rdfs:label "contact point system"@en ;
+    rdfs:comment "Of a contact point, the \"Telecommunications form for contact point - what communications system is required to make use of the contact.\", as a code of FHIR's ContactPoint.system: phone, fax, email, pager, url, sms or other. A C-CDA telecom's is read from its URL scheme as C-CDA on FHIR says."@en ;
+    rdfs:domain cascade:ContactPoint ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint.system> , <https://hl7.org/fhir/R4/valueset-contact-point-system.html> .
+
+cascade:contactPointValue a owl:DatatypeProperty ;
+    rdfs:label "contact point value"@en ;
+    rdfs:comment "Of a contact point, \"The actual contact point details, in a form that is meaningful to the designated communication system (i.e. phone number or email address).\", as FHIR's ContactPoint.value: as written, so a phone number keeps the spaces and punctuation it was written with."@en ;
+    rdfs:domain cascade:ContactPoint ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint.value> .
+
+cascade:contactPointUse a owl:DatatypeProperty ;
+    rdfs:label "contact point use"@en ;
+    rdfs:comment "Of a contact point, \"the purpose for the contact point\", as a code of FHIR's ContactPoint.use: home, work, temp, old or mobile; or a C-CDA telecom's use as C-CDA on FHIR's concept map maps it into them. Absent where the source states none. \"Applications can assume that a contact is current unless it explicitly says that it is temporary or old.\""@en ;
+    rdfs:domain cascade:ContactPoint ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint.use> , <https://hl7.org/fhir/R4/valueset-contact-point-use.html> .
+
+cascade:contactPointRank a owl:DatatypeProperty ;
+    rdfs:label "contact point rank"@en ;
+    rdfs:comment "Of a contact point, \"a preferred order in which to use a set of contacts. ContactPoints with lower rank values are more preferred than those with higher rank values.\", as FHIR's ContactPoint.rank: a whole number from 1."@en ;
+    rdfs:domain cascade:ContactPoint ;
+    rdfs:range xsd:integer ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint.rank> .
+
+cascade:contactPointPeriodStart a owl:DatatypeProperty ;
+    rdfs:label "contact point period start"@en ;
+    rdfs:comment "Of a contact point, the \"Time period when the contact point was/is in use.\" (FHIR's ContactPoint.period), the start of that period, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:ContactPoint ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint.period> .
+
+cascade:contactPointPeriodEnd a owl:DatatypeProperty ;
+    rdfs:label "contact point period end"@en ;
+    rdfs:comment "Of a contact point, the \"Time period when the contact point was/is in use.\" (FHIR's ContactPoint.period), the end of that period, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:ContactPoint ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#ContactPoint.period> .
+
+# What a patient's version says of the person
+
+cascade:communication a owl:ObjectProperty ;
+    rdfs:label "communication"@en ;
+    rdfs:comment "Of a version of a patient profile, \"A language which may be used to communicate with the patient about his or her health.\", as FHIR's Patient.communication or a C-CDA patient's languageCommunication: a cascade:Communication node, one for each."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range cascade:Communication ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.communication> , <https://hl7.org/fhir/us/ccda/CF-patient.html> .
+
+cascade:Communication a owl:Class ;
+    rdfs:label "communication"@en ;
+    rdfs:comment "One language a person can be spoken with in, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#communication- and the node's content hash, never its position in the source. It holds the language, dct:language, a BCP 47 language tag as a plain literal, as es-MX, and whether the person prefers it."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.communication> , <https://www.rfc-editor.org/info/bcp47> .
+
+cascade:languagePreferred a owl:DatatypeProperty ;
+    rdfs:label "language preferred"@en ;
+    rdfs:comment "Of a communication, \"whether or not the patient prefers this language (over other languages he masters up a certain level)\", as FHIR's Patient.communication.preferred or a C-CDA languageCommunication's preferenceInd. Absent, the source says nothing either way."@en ;
+    rdfs:domain cascade:Communication ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.communication.preferred> , <https://hl7.org/fhir/us/ccda/CF-patient.html> .
+
+cascade:race a owl:ObjectProperty ;
+    rdfs:label "race"@en ;
+    rdfs:comment "Of a version of a patient profile, the person's race as its source states it, as US Core's race extension or a C-CDA patient's raceCode and sdtc:raceCode: a cascade:Race node."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range cascade:Race ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-race.html> , <https://hl7.org/fhir/us/ccda/CF-patient.html> .
+
+cascade:Race a owl:Class ;
+    rdfs:label "race"@en ;
+    rdfs:comment "\"Concepts classifying the person into a named category of humans sharing common history, traits, geographical origin or nationality.\", as US Core's race extension, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#race- and the node's content hash, never its position in the source. It holds every code and the text its source gave, exactly as given: none is derived from another, grouped or rolled up. Where the source says the race is not known, it holds a cascade:ValueAbsentForReason of cascade:raceCode."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-race.html> .
+
+cascade:raceCode a owl:DatatypeProperty ;
+    rdfs:label "race code"@en ;
+    rdfs:comment "Of a race, one code its source gave, a category code (American Indian or Alaska Native, Asian, Black or African American, Native Hawaiian or Other Pacific Islander, White) or a more detailed one alike, as US Core's ombCategory and detailed: the code as a literal whose datatype is its system's URI, as \"2106-3\"^^<urn:oid:2.16.840.1.113883.6.238> of the CDC Race and Ethnicity Code Set. UNK, ASKU and any other null flavor are no code: each is the reason of a cascade:ValueAbsentForReason, which may stand beside a detailed code."@en ;
+    rdfs:domain cascade:Race ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-race.html> .
+
+cascade:raceText a owl:DatatypeProperty ;
+    rdfs:label "race text"@en ;
+    rdfs:comment "Of a race, the \"Plain text representation of the race concept(s).\", as the text of US Core's race extension. At most one."@en ;
+    rdfs:domain cascade:Race ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-race.html> .
+
+cascade:ethnicity a owl:ObjectProperty ;
+    rdfs:label "ethnicity"@en ;
+    rdfs:comment "Of a version of a patient profile, the person's ethnicity as its source states it, as US Core's ethnicity extension or a C-CDA patient's ethnicGroupCode and sdtc:ethnicGroupCode: a cascade:Ethnicity node."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range cascade:Ethnicity ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-ethnicity.html> , <https://hl7.org/fhir/us/ccda/CF-patient.html> .
+
+cascade:Ethnicity a owl:Class ;
+    rdfs:label "ethnicity"@en ;
+    rdfs:comment "\"Concepts classifying the person into a named category of humans sharing common history, traits, geographical origin or nationality.\", as US Core's ethnicity extension, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#ethnicity- and the node's content hash, never its position in the source. It holds every code and the text its source gave, exactly as given: none is derived from another, grouped or rolled up. Where the source says the ethnicity is not known, it holds a cascade:ValueAbsentForReason of cascade:ethnicityCode."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-ethnicity.html> .
+
+cascade:ethnicityCode a owl:DatatypeProperty ;
+    rdfs:label "ethnicity code"@en ;
+    rdfs:comment "Of an ethnicity, one code its source gave, a category code (Hispanic or Latino, Not Hispanic or Latino) or a more detailed one alike, as US Core's ombCategory and detailed: the code as a literal whose datatype is its system's URI, as \"2135-2\"^^<urn:oid:2.16.840.1.113883.6.238> of the CDC Race and Ethnicity Code Set. UNK, ASKU and any other null flavor are no code: each is the reason of a cascade:ValueAbsentForReason, which may stand beside a detailed code."@en ;
+    rdfs:domain cascade:Ethnicity ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-ethnicity.html> .
+
+cascade:ethnicityText a owl:DatatypeProperty ;
+    rdfs:label "ethnicity text"@en ;
+    rdfs:comment "Of an ethnicity, the \"Plain text representation of the ethnicity concept(s).\", as the text of US Core's ethnicity extension. At most one."@en ;
+    rdfs:domain cascade:Ethnicity ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-ethnicity.html> .
+
+cascade:tribalAffiliation a owl:ObjectProperty ;
+    rdfs:label "tribal affiliation"@en ;
+    rdfs:comment "Of a version of a patient profile, \"A tribe or band with which a person associates whether or not they are an enrolled member.\", as US Core's tribal affiliation extension or a C-CDA Tribal Affiliation Observation: a cascade:TribalAffiliation node, one for each."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range cascade:TribalAffiliation ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-tribal-affiliation.html> .
+
+cascade:TribalAffiliation a owl:Class ;
+    rdfs:label "tribal affiliation"@en ;
+    rdfs:comment "One tribe or band a person associates with, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#tribal-affiliation- and the node's content hash, never its position in the source. It holds the tribe's or band's name and codes and whether the person is enrolled."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-tribal-affiliation.html> .
+
+cascade:tribalAffiliationText a owl:DatatypeProperty ;
+    rdfs:label "tribal affiliation text"@en ;
+    rdfs:comment "Of a tribal affiliation, the affiliated tribe or band, in the source's words, as the text of US Core's tribalAffiliation (\"Affiliated tribe or band name\"). At most one."@en ;
+    rdfs:domain cascade:TribalAffiliation ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-tribal-affiliation.html> .
+
+cascade:tribalAffiliationCode a owl:ObjectProperty ;
+    rdfs:label "tribal affiliation code"@en ;
+    rdfs:comment "Of a tribal affiliation, a code for the affiliated tribe or band, as a coding of US Core's tribalAffiliation: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:tribalAffiliationCodeInOtherSystem."@en ;
+    rdfs:domain cascade:TribalAffiliation ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-tribal-affiliation.html> .
+
+cascade:tribalAffiliationCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "tribal affiliation code in another system"@en ;
+    rdfs:comment "Of a tribal affiliation, a code for the affiliated tribe or band, as a coding of US Core's tribalAffiliation in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:tribalAffiliationCode IRI instead."@en ;
+    rdfs:domain cascade:TribalAffiliation ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-tribal-affiliation.html> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:tribalEnrolled a owl:DatatypeProperty ;
+    rdfs:label "tribal enrolled"@en ;
+    rdfs:comment "Of a tribal affiliation, \"Whether the individual is an enrolled tribe member\", as US Core's isEnrolled. Absent, the source says nothing either way."@en ;
+    rdfs:domain cascade:TribalAffiliation ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-tribal-affiliation.html> .
+
+cascade:sex a owl:DatatypeProperty ;
+    rdfs:label "sex"@en ;
+    rdfs:comment "Of a version of a patient profile, the person's sex as their source documents it, \"a sex value that is not characterized as sex assigned at birth or birth sex\", as US Core's sex extension or a C-CDA Sex Observation (LOINC 46098-0), one literal for each code the source gave, typed by its system's URI, as \"248152002\"^^<http://snomed.info/sct>. US Core's extension is a valueCode, which carries no system, so the system is the one its value set (2.16.840.1.113762.1.4.1240.3) gives the code: 248153007 \"Male\", 248152002 \"Female\", 184115007 \"Patient sex unknown\" and, in the value set's 20230628 expansion beside the four US Core 6.1 names, 33791000087105 \"Identifies as nonbinary gender\", all of http://snomed.info/sct; asked-declined \"Asked But Declined\" of http://terminology.hl7.org/CodeSystem/data-absent-reason. \"Patient sex unknown\" is a code of the value set and stays a sex code as sent; asked-declined is a data absent reason, so a cascade:ValueAbsentForReason of this term, as is a null flavor. It is never read from cascade:administrativeGender, nor from cascade:birthSex."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-sex.html> .
+
+cascade:birthSex a owl:DatatypeProperty ;
+    rdfs:label "birth sex"@en ;
+    rdfs:comment "Of a version of a patient profile, \"A code classifying the person's sex assigned at birth\", as US Core's birth sex extension or a C-CDA Birth Sex Observation (LOINC 76689-9), one literal for each code the source gave, typed by its system's URI, as \"F\"^^<http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender>. US Core's extension is a valueCode, which carries no system, so the system is the one its value set (http://hl7.org/fhir/us/core/ValueSet/birthsex) gives the code: F \"Female\" and M \"Male\" of http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender; ASKU \"asked but unknown\", OTH \"other\" and UNK \"unknown\" of http://terminology.hl7.org/CodeSystem/v3-NullFlavor, which are null flavors, so a cascade:ValueAbsentForReason of this term. It is never read from cascade:administrativeGender, nor from cascade:sex."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-birthsex.html> .
+
+cascade:genderIdentity a owl:DatatypeProperty ;
+    rdfs:label "gender identity"@en ;
+    rdfs:comment "Of a version of a patient profile, \"An individual's personal sense of being a man, woman, boy, girl, nonbinary, or something else.\", as US Core's gender identity extension or a C-CDA Gender Identity Observation (LOINC 76691-5), one literal for each code the source gave, typed by its system's URI, as \"446141000124107\"^^<http://snomed.info/sct>. It is never read from cascade:administrativeGender. A source that says it is not known has a cascade:ValueAbsentForReason of this term."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-genderIdentity.html> .
+
+cascade:genderIdentityText a owl:DatatypeProperty ;
+    rdfs:label "gender identity text"@en ;
+    rdfs:comment "Of a version of a patient profile, the person's gender identity in the source's words, as the text of US Core's gender identity extension, beside its codes or alone, one for each the source gave."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-genderIdentity.html> .
+
+cascade:maritalStatusText a owl:DatatypeProperty ;
+    rdfs:label "marital status text"@en ;
+    rdfs:comment "Of a version of a patient profile, the person's \"most recent marital (civil) status\", in the source's words, as the text of FHIR's Patient.maritalStatus. At most one."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.maritalStatus> .
+
+cascade:maritalStatusCode a owl:ObjectProperty ;
+    rdfs:label "marital status code"@en ;
+    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital (civil) status\", as a coding of FHIR's Patient.maritalStatus: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:maritalStatusCodeInOtherSystem."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.maritalStatus> .
+
+cascade:maritalStatusCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "marital status code in another system"@en ;
+    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital (civil) status\", as a coding of FHIR's Patient.maritalStatus in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:maritalStatusCode IRI instead."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.maritalStatus> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:multipleBirth a owl:DatatypeProperty ;
+    rdfs:label "multiple birth"@en ;
+    rdfs:comment "Of a version of a patient profile, \"whether the patient is part of a multiple\", as the boolean of FHIR's Patient.multipleBirth[x] or a C-CDA patient's sdtc:multipleBirthInd. A source that gives a birth order alone states no more than cascade:birthOrder."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.multipleBirth_x_> .
+
+cascade:birthOrder a owl:DatatypeProperty ;
+    rdfs:label "birth order"@en ;
+    rdfs:comment "Of a version of a patient profile, \"the actual birth order\" in a multiple birth, as the integer of FHIR's Patient.multipleBirth[x] (\"the number is the birth number in the sequence\") or a C-CDA patient's sdtc:multipleBirthOrderNumber: a whole number from 1."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range xsd:integer ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.multipleBirth_x_> .
+
+cascade:contactParty a owl:ObjectProperty ;
+    rdfs:label "contact party"@en ;
+    rdfs:comment "Of a version of a patient profile, \"A contact party (e.g. guardian, partner, friend) for the patient.\", as FHIR's Patient.contact or a C-CDA patient's guardian: a cascade:ContactParty node, one for each."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range cascade:ContactParty ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.contact> , <https://hl7.org/fhir/us/ccda/CF-patient.html> .
+
+cascade:ContactParty a owl:Class ;
+    rdfs:label "contact party"@en ;
+    rdfs:comment "One person or organization to contact about the patient, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#contact-party- and the node's content hash, never its position in the source. It is what the patient's record says of the contact, so no cascade:RelatedPerson, even where the source gives it an id. It holds cascade:relationshipToSubject and cascade:relationshipToSubjectText, one for each the source gave, and a cascade:name, cascade:address and cascade:contactPoint node for each it gave, nodes under its own."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.contact> .
+
+cascade:contactPartyPeriodStart a owl:DatatypeProperty ;
+    rdfs:label "contact party period start"@en ;
+    rdfs:comment "Of a contact party, \"The period during which this contact person or organization is valid to be contacted relating to this patient\" (FHIR's Patient.contact.period), the start of that period, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:ContactParty ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.contact.period> .
+
+cascade:contactPartyPeriodEnd a owl:DatatypeProperty ;
+    rdfs:label "contact party period end"@en ;
+    rdfs:comment "Of a contact party, \"The period during which this contact person or organization is valid to be contacted relating to this patient\" (FHIR's Patient.contact.period), the end of that period, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:ContactParty ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.contact.period> .
+
+# The vCard parts of an address, and the language of a communication
+
+vcard:street-address a owl:DatatypeProperty ;
+    rdfs:label "street address"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/2006/vcard/ns> ;
+    rdfs:range xsd:string ;
+    dct:source <https://www.w3.org/TR/2014/NOTE-vcard-rdf-20140522/> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
+vcard:locality a owl:DatatypeProperty ;
+    rdfs:label "locality"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/2006/vcard/ns> ;
+    rdfs:range xsd:string ;
+    dct:source <https://www.w3.org/TR/2014/NOTE-vcard-rdf-20140522/> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
+vcard:region a owl:DatatypeProperty ;
+    rdfs:label "region"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/2006/vcard/ns> ;
+    rdfs:range xsd:string ;
+    dct:source <https://www.w3.org/TR/2014/NOTE-vcard-rdf-20140522/> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
+vcard:postal-code a owl:DatatypeProperty ;
+    rdfs:label "postal code"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/2006/vcard/ns> ;
+    rdfs:range xsd:string ;
+    dct:source <https://www.w3.org/TR/2014/NOTE-vcard-rdf-20140522/> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
+vcard:country-name a owl:DatatypeProperty ;
+    rdfs:label "country name"@en ;
+    rdfs:isDefinedBy <http://www.w3.org/2006/vcard/ns> ;
+    rdfs:range xsd:string ;
+    dct:source <https://www.w3.org/TR/2014/NOTE-vcard-rdf-20140522/> ;
+    dct:license <https://www.w3.org/Consortium/Legal/copyright-documents> .
+
+dct:language a owl:DatatypeProperty ;
+    rdfs:label "Language"@en ;
+    rdfs:comment "Of a cascade:Communication, the language, a BCP 47 language tag as a plain literal, as es-MX: as written, never a language's name."@en ;
+    rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
+    rdfs:subPropertyOf <http://purl.org/dc/elements/1.1/language> ;
+    dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;
+    dct:license <https://creativecommons.org/licenses/by/4.0/> .
 
 # Allergies, conditions, vaccinations and lab results
 
@@ -3477,18 +3890,20 @@ cascade:timeAsWritten a owl:DatatypeProperty ;
 
 cascade:ValueAbsentForReason a owl:Class ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
+    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property, but for a property whose codes a source states one by one (cascade:raceCode, cascade:ethnicityCode and cascade:genderIdentity), where one place of the source may give a code and another say that it is not known: both are kept. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/extension-data-absent-reason.html> , <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> .
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "Of a version, of an allergy's or a vaccination's reaction, of an observation's component, of a prescription's dispense request, of a condition's stage or evidence, of a vaccination protocol or of a focal device, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
+    rdfs:comment "Of a version, of an allergy's or a vaccination's reaction, of an observation's component, of a prescription's dispense request, of a condition's stage or evidence, of a vaccination protocol, of a focal device, of a person's name, of an address, of a contact point, of a communication, of a race, of an ethnicity, of a tribal affiliation or of a contact party, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
         cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation cascade:AllergyReaction
         cascade:ObservationComponent cascade:DispenseRequest cascade:Specimen
-        cascade:ConditionStage cascade:ConditionEvidence cascade:VaccinationProtocol cascade:VaccinationReaction cascade:FocalDevice ) ] ;
+        cascade:ConditionStage cascade:ConditionEvidence cascade:VaccinationProtocol cascade:VaccinationReaction cascade:FocalDevice
+        cascade:Organization cascade:PersonName cascade:Address cascade:ContactPoint cascade:Communication
+        cascade:Race cascade:Ethnicity cascade:TribalAffiliation cascade:ContactParty ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;
@@ -3499,7 +3914,7 @@ cascade:absentValueProperty a owl:ObjectProperty ;
 
 cascade:absentReasonCode a owl:ObjectProperty ;
     rdfs:label "absent reason code"@en ;
-    rdfs:comment "Why the value is absent, as the source said it: the code's IRI in cascade:DataAbsentReason, as FHIR's dataAbsentReason or data-absent-reason extension gives it, or in cascade:NullFlavor, as CDA's nullFlavor gives it, one for each such coding the source gave. It is never mapped from one system into the other when written: an app that needs one list maps at read, and shows the source's own code where HL7's map has none."@en ;
+    rdfs:comment "Why the value is absent, as the source said it: the code's IRI in cascade:DataAbsentReason, as FHIR's dataAbsentReason or data-absent-reason extension gives it, or in cascade:NullFlavor, as CDA's nullFlavor gives it, one for each such coding the source gave. A null flavor means what HL7 says it does: ASKU is \"Information was sought but not found\", never that the person declined. It is never mapped from one system into the other when written: an app that needs one list maps at read, and shows the source's own code where HL7's map has none."@en ;
     rdfs:domain cascade:ValueAbsentForReason .
 
 # Reference tables and the matcher's rule list, as a runtime is given them; none of these is written to a pod
@@ -5560,7 +5975,7 @@ cascade:VersionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:NestedNodeNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "nested node naming rule"@en ;
-    rdfs:comment "A node of a version, such as a dosage, an attachment, a reaction, a component, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. A node states no rdf:type: its class is what the range of the link that reaches it says, and no writer states one, so its hash holds none. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
+    rdfs:comment "A node of a version, such as a dosage, an attachment, a reaction, a component, a person's name, an address, a contact point, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. A node states no rdf:type: its class is what the range of the link that reaches it says, and no writer states one, so its hash holds none. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc4648#section-5> , <https://www.w3.org/TR/rdf11-concepts/#section-skolemization> .
 
 cascade:RevisionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
@@ -5840,27 +6255,27 @@ cascade:connectClientId a owl:DatatypeProperty ;
 cascade:Organization a owl:Class ;
     rdfs:label "organization"@en ;
     rdfs:subClassOf prov:Organization , org:Organization , prov:Entity ;
-    rdfs:comment "An organization as a record named by cascade:OrganizationNamingRule: a provider, a custodian, a payer. Its name, addresses and identifiers are on its versions."@en ;
+    rdfs:comment "An organization as a record named by cascade:OrganizationNamingRule: a provider, a custodian, a payer. Its name, addresses, contact points, types, identifiers and the organization it is part of are on its versions."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/organization.html> .
 
 cascade:RelatedPerson a owl:Class ;
     rdfs:label "related person"@en ;
     cascade:refKind "person" ;
     rdfs:subClassOf prov:Person , prov:Entity ;
-    rdfs:comment "A person other than the subject, as a record an entry made (cascade:EnteredRecordNamingRule): a parent, a carer, a coach. Their name, their relationship to the subject and since when it has held are on its versions, each stated by an act with its maker, and they act in the pod under the record's IRI."@en ;
+    rdfs:comment "A person other than the subject, as a record an entry made (cascade:EnteredRecordNamingRule): a parent, a carer, a coach. Their name, addresses, contact points, their relationship to the subject and since when it has held are on its versions, each stated by an act with its maker, and they act in the pod under the record's IRI."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/relatedperson.html> .
 
 cascade:relationshipToSubject a owl:DatatypeProperty ;
     rdfs:label "relationship to subject"@en ;
-    rdfs:comment "Of a version of a related person, what they are to the subject, as FHIR's RelatedPerson.relationship codes it: the code as a literal whose datatype is its system's URI, a personal relationship of HL7 v3 RoleCode, as MTH for mother, or a code of HL7 v2 table 0131, as O for other, the two systems FHIR R4's relationship value set draws on."@en ;
-    rdfs:domain cascade:RelatedPerson ;
+    rdfs:comment "Of a version of a related person, what they are to the subject, as FHIR's RelatedPerson.relationship codes it: the code as a literal whose datatype is its system's URI, a personal relationship of HL7 v3 RoleCode, as MTH for mother, or a code of HL7 v2 table 0131, as O for other, the two systems FHIR R4's relationship value set draws on. Of a contact party, \"The nature of the relationship between the patient and the contact person.\", as a coding of FHIR's Patient.contact.relationship or a C-CDA guardian's code, typed by its system, one for each the source gave."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:RelatedPerson cascade:ContactParty ) ] ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/valueset-relatedperson-relationshiptype.html> .
 
 cascade:relationshipToSubjectText a owl:DatatypeProperty ;
     rdfs:label "relationship to subject text"@en ;
-    rdfs:comment "Of a version of a related person, their relationship to the subject in the words of whoever stated it, as a FHIR CodeableConcept's text: what other means, as football coach."@en ;
-    rdfs:domain cascade:RelatedPerson ;
+    rdfs:comment "Of a version of a related person, their relationship to the subject in the words of whoever stated it, as a FHIR CodeableConcept's text: what other means, as football coach. Of a contact party, the text of a relationship, one for each the source gave."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:RelatedPerson cascade:ContactParty ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
 
@@ -5871,12 +6286,25 @@ cascade:relationshipToSubjectSince a owl:DatatypeProperty ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/relatedperson-definitions.html#RelatedPerson.period> .
 
-cascade:organizationAddress a owl:DatatypeProperty ;
-    rdfs:label "organization address"@en ;
-    rdfs:comment "Of a version of an organization, one postal address as one string: FHIR Address.text when the source gives one, else the address lines, then city, state, postal code and country, each present part on its own line, separated by line feeds as a vCard label is."@en ;
+cascade:organizationTypeText a owl:DatatypeProperty ;
+    rdfs:label "organization type text"@en ;
+    rdfs:comment "Of a version of an organization, what kind of organization it is (\"The kind(s) of organization that this is.\"), in the source's words, as the text of FHIR's Organization.type, one for each."@en ;
     rdfs:domain cascade:Organization ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/organization-definitions.html#Organization.address> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/organization-definitions.html#Organization.type> .
+
+cascade:organizationTypeCode a owl:ObjectProperty ;
+    rdfs:label "organization type code"@en ;
+    rdfs:comment "Of a version of an organization, a code for what kind of organization it is, as a coding of FHIR's Organization.type: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:organizationTypeCodeInOtherSystem."@en ;
+    rdfs:domain cascade:Organization ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/organization-definitions.html#Organization.type> .
+
+cascade:organizationTypeCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "organization type code in another system"@en ;
+    rdfs:comment "Of a version of an organization, a code for what kind of organization it is, as a coding of FHIR's Organization.type in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:organizationTypeCode IRI instead."@en ;
+    rdfs:domain cascade:Organization ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/organization-definitions.html#Organization.type> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
 org:identifier a owl:DatatypeProperty ;
     rdfs:label "identifier"@en ;
@@ -6041,7 +6469,7 @@ cascade:ConversationMessage a owl:Class ;
 
 dct:isPartOf a rdf:Property ;
     rdfs:label "Is Part Of"@en ;
-    rdfs:comment "Of a cascade:ConversationMessage, the conversation it is a message of: an IRI its messages share."@en ;
+    rdfs:comment "Of a cascade:ConversationMessage, the conversation it is a message of: an IRI its messages share. Of a version of a cascade:Organization, \"The organization of which this organization forms a part.\", as FHIR's Organization.partOf: that organization's record. At most one."@en ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
     rdfs:subPropertyOf dct:relation ;
     dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;

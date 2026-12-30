@@ -1,0 +1,8 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:ac61d446-7b58-8d29-9b47-49fc4b0e99f4> a cascade:RelatedPerson .
+
+:version prov:specializationOf <urn:uuid:ac61d446-7b58-8d29-9b47-49fc4b0e99f4> ;
+    cascade:birthSex "F"^^<http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender> .

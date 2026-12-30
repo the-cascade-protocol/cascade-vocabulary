@@ -1,0 +1,88 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:85a51804-875b-8730-ad99-ea82e8e7d4b5> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:85a51804-875b-8730-ad99-ea82e8e7d4b5> ;
+    dct:identifier "N-0090102"^^<https://cascade-north.demo.invalid/mrn> , "998991"^^<urn:oid:2.16.840.1.113883.19.5> ;
+    cascade:name :version-name , :version-old-name , :version-text-name ;
+    cascade:address :version-address , :version-old-address ;
+    cascade:contactPoint :version-phone , :version-email ;
+    cascade:communication :version-spanish , :version-english ;
+    cascade:race :version-race ;
+    cascade:ethnicity :version-ethnicity ;
+    cascade:tribalAffiliation :version-tribe ;
+    cascade:administrativeGender "female" ;
+    cascade:sex "248152002"^^<http://snomed.info/sct> ;
+    cascade:birthSex "F"^^<http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender> ;
+    cascade:genderIdentity "446141000124107"^^<http://snomed.info/sct> ;
+    cascade:genderIdentityText "Woman" ;
+    cascade:maritalStatusText "Married" ;
+    cascade:maritalStatusCodeInOtherSystem "M"^^<http://terminology.hl7.org/CodeSystem/v3-MaritalStatus> ;
+    cascade:multipleBirth true ;
+    cascade:birthOrder 2 ;
+    cascade:contactParty :version-mother .
+:version-name cascade:nameUse "official" ;
+    foaf:givenName "Amy" ;
+    cascade:otherGivenNames "V. Rose" ;
+    foaf:familyName "Baxter" ;
+    cascade:namePrefix "Dr." ;
+    cascade:nameSuffix "PharmD MPH" ;
+    foaf:name "Dr. Amy V. Rose Baxter, PharmD, MPH" ;
+    cascade:namePeriodStart "2020-07-22"^^xsd:date .
+:version-old-name cascade:nameUse "old" ;
+    foaf:givenName "Amy" ;
+    foaf:familyName "Shaw" ;
+    cascade:namePeriodStart "2016-12"^^xsd:gYearMonth ;
+    cascade:namePeriodEnd "2020-07-22T14:00:00"^^xsd:dateTime ;
+    cascade:paddedDateTime :version-old-name-padded-namePeriodEnd .
+:version-old-name-padded-namePeriodEnd cascade:paddedDateTimeProperty cascade:namePeriodEnd ;
+    cascade:timeAsWritten "2020072214" .
+:version-text-name foaf:name "Amy Baxter" .
+:version-address cascade:addressUse "home" ;
+    cascade:addressType "both" ;
+    vcard:street-address "49 Meadow St\nApt 2" ;
+    vcard:locality "Mounds" ;
+    cascade:addressDistrict "Creek" ;
+    vcard:region "OK" ;
+    vcard:postal-code "74047" ;
+    vcard:country-name "US" ;
+    cascade:addressText "49 Meadow St, Apt 2, Mounds OK 74047" ;
+    cascade:addressPeriodStart "2020-07-22"^^xsd:date .
+:version-old-address cascade:addressUse "old" ;
+    vcard:locality "Mounds" ;
+    cascade:addressPeriodEnd "2020"^^xsd:gYear .
+:version-phone cascade:contactPointSystem "phone" ;
+    cascade:contactPointValue "(555) 555-0148" ;
+    cascade:contactPointUse "mobile" ;
+    cascade:contactPointRank 1 ;
+    cascade:contactPointPeriodStart "2020-07-22"^^xsd:date .
+:version-email cascade:contactPointSystem "email" ;
+    cascade:contactPointValue "amy@example.com" ;
+    cascade:contactPointPeriodEnd "2024"^^xsd:gYear .
+:version-spanish dct:language "es-MX" ;
+    cascade:languagePreferred true .
+:version-english dct:language "en" .
+:version-race cascade:raceCode "2106-3"^^<urn:oid:2.16.840.1.113883.6.238> , "2108-9"^^<urn:oid:2.16.840.1.113883.6.238> ;
+    cascade:raceText "White, European" .
+:version-ethnicity cascade:ethnicityCode "2135-2"^^<urn:oid:2.16.840.1.113883.6.238> , "2148-5"^^<urn:oid:2.16.840.1.113883.6.238> ;
+    cascade:ethnicityText "Hispanic or Latino" .
+:version-tribe cascade:tribalAffiliationText "Cherokee Nation, Oklahoma" ;
+    cascade:tribalAffiliationCodeInOtherSystem "39"^^<http://terminology.hl7.org/CodeSystem/v3-TribalEntityUS> ;
+    cascade:tribalEnrolled false .
+:version-mother cascade:relationshipToSubject "GUARD"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> , "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> ;
+    cascade:relationshipToSubjectText "Mother" ;
+    cascade:name :version-mother-name ;
+    cascade:address :version-mother-address ;
+    cascade:contactPoint :version-mother-phone ;
+    cascade:contactPartyPeriodStart "2012"^^xsd:gYear ;
+    cascade:contactPartyPeriodEnd "2026-01"^^xsd:gYearMonth .
+:version-mother-name foaf:name "Rosa Shaw" .
+:version-mother-address cascade:addressText "1 Elm St, Mounds OK" .
+:version-mother-phone cascade:contactPointSystem "phone" ;
+    cascade:contactPointValue "+1 555-555-0149" .

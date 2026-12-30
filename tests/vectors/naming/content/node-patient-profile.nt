@@ -1,0 +1,39 @@
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:5f0c7e21-9a4b-8d36-b2e8-6c1d3a9f7054> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#name> _:now .
+_:now <https://ns.cascadeprotocol.org/cascade#nameUse> "official" .
+_:now <http://xmlns.com/foaf/0.1/givenName> "Amy" .
+_:now <https://ns.cascadeprotocol.org/cascade#otherGivenNames> "V. Rose" .
+_:now <http://xmlns.com/foaf/0.1/familyName> "Baxter" .
+_:now <https://ns.cascadeprotocol.org/cascade#nameSuffix> "PharmD" .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#name> _:old .
+_:old <https://ns.cascadeprotocol.org/cascade#nameUse> "old" .
+_:old <http://xmlns.com/foaf/0.1/givenName> "Amy" .
+_:old <http://xmlns.com/foaf/0.1/familyName> "Shaw" .
+_:old <https://ns.cascadeprotocol.org/cascade#namePeriodEnd> "2020-07-22T14:00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+_:old <https://ns.cascadeprotocol.org/cascade#paddedDateTime> _:padded .
+_:padded <https://ns.cascadeprotocol.org/cascade#paddedDateTimeProperty> <https://ns.cascadeprotocol.org/cascade#namePeriodEnd> .
+_:padded <https://ns.cascadeprotocol.org/cascade#timeAsWritten> "2020072214" .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#address> _:home .
+_:home <https://ns.cascadeprotocol.org/cascade#addressUse> "home" .
+_:home <http://www.w3.org/2006/vcard/ns#street-address> "49 Meadow St\nApt 2" .
+_:home <http://www.w3.org/2006/vcard/ns#locality> "Mounds" .
+_:home <http://www.w3.org/2006/vcard/ns#region> "OK" .
+_:home <http://www.w3.org/2006/vcard/ns#postal-code> "74047" .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#contactPoint> _:phone .
+_:phone <https://ns.cascadeprotocol.org/cascade#contactPointSystem> "phone" .
+_:phone <https://ns.cascadeprotocol.org/cascade#contactPointValue> "(555) 555-0148" .
+_:phone <https://ns.cascadeprotocol.org/cascade#contactPointRank> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#communication> _:spanish .
+_:spanish <http://purl.org/dc/terms/language> "es-MX" .
+_:spanish <https://ns.cascadeprotocol.org/cascade#languagePreferred> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#race> _:race .
+_:race <https://ns.cascadeprotocol.org/cascade#raceCode> "2106-3"^^<urn:oid:2.16.840.1.113883.6.238> .
+_:race <https://ns.cascadeprotocol.org/cascade#raceCode> "2108-9"^^<urn:oid:2.16.840.1.113883.6.238> .
+_:race <https://ns.cascadeprotocol.org/cascade#raceText> "White, European" .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#ethnicity> _:ethnicity .
+_:ethnicity <https://ns.cascadeprotocol.org/cascade#valueAbsentForReason> _:absent .
+_:absent <https://ns.cascadeprotocol.org/cascade#absentValueProperty> <https://ns.cascadeprotocol.org/cascade#ethnicityCode> .
+_:absent <https://ns.cascadeprotocol.org/cascade#absentReasonCode> <https://ns.cascadeprotocol.org/codes/nullflavor/ASKU> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#tribalAffiliation> _:tribe .
+_:tribe <https://ns.cascadeprotocol.org/cascade#tribalAffiliationText> "Cherokee Nation, Oklahoma" .
+_:tribe <https://ns.cascadeprotocol.org/cascade#tribalEnrolled> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .

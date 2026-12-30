@@ -1,0 +1,8 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:4557ee33-3eca-88ae-9743-69acd8714d64> a cascade:RelatedPerson .
+
+:version prov:specializationOf <urn:uuid:4557ee33-3eca-88ae-9743-69acd8714d64> ;
+    cascade:deceased true .

@@ -1,0 +1,8 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:a8f1085a-5fb4-86ec-aef8-6987723dde3d> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:a8f1085a-5fb4-86ec-aef8-6987723dde3d> ;
+    cascade:birthOrder 0 .

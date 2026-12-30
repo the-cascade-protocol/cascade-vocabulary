@@ -1,0 +1,8 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:7ae98d44-f0a5-8ae7-adc5-f174041955f1> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:7ae98d44-f0a5-8ae7-adc5-f174041955f1> ;
+    cascade:sex "female" .

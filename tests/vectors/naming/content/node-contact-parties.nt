@@ -1,0 +1,21 @@
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:5f0c7e21-9a4b-8d36-b2e8-6c1d3a9f7054> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#contactParty> _:mother .
+_:mother <https://ns.cascadeprotocol.org/cascade#relationshipToSubject> "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> .
+_:mother <https://ns.cascadeprotocol.org/cascade#name> _:motherName .
+_:motherName <http://xmlns.com/foaf/0.1/givenName> "Rosa" .
+_:motherName <http://xmlns.com/foaf/0.1/familyName> "Shaw" .
+_:mother <https://ns.cascadeprotocol.org/cascade#address> _:motherHome .
+_:motherHome <https://ns.cascadeprotocol.org/cascade#addressText> "1 Elm St, Mounds OK" .
+_:mother <https://ns.cascadeprotocol.org/cascade#contactPoint> _:motherPhone .
+_:motherPhone <https://ns.cascadeprotocol.org/cascade#contactPointSystem> "phone" .
+_:motherPhone <https://ns.cascadeprotocol.org/cascade#contactPointValue> "555-555-0149" .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#contactParty> _:father .
+_:father <https://ns.cascadeprotocol.org/cascade#relationshipToSubject> "FTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> .
+_:father <https://ns.cascadeprotocol.org/cascade#name> _:fatherName .
+_:fatherName <http://xmlns.com/foaf/0.1/givenName> "Luis" .
+_:fatherName <http://xmlns.com/foaf/0.1/familyName> "Shaw" .
+_:father <https://ns.cascadeprotocol.org/cascade#address> _:fatherHome .
+_:fatherHome <https://ns.cascadeprotocol.org/cascade#addressText> "1 Elm St, Mounds OK" .
+_:father <https://ns.cascadeprotocol.org/cascade#contactPoint> _:fatherPhone .
+_:fatherPhone <https://ns.cascadeprotocol.org/cascade#contactPointSystem> "phone" .
+_:fatherPhone <https://ns.cascadeprotocol.org/cascade#contactPointValue> "555-555-0149" .

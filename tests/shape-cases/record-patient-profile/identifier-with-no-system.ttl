@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:4c540ab7-9994-8a08-afbc-762caefc7a0b> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:4c540ab7-9994-8a08-afbc-762caefc7a0b> ;
+    dct:identifier "998991" .

@@ -8,29 +8,151 @@
 :subject a cascade:Subject .
 
 :hospital a cascade:PatientProfile .
-:hospitalVersion prov:specializationOf :hospital ; foaf:givenName "Gus" ; foaf:familyName "Lindqvist" ;
-    foaf:name "Gus E. Lindqvist" ; cascade:dateOfBirth "1971-03-18"^^xsd:date .
+:hospitalVersion prov:specializationOf :hospital ; cascade:name :hospitalVersion-name ;
+    cascade:dateOfBirth "1971-03-18"^^xsd:date .
+:hospitalVersion-name foaf:givenName "Gus" ; foaf:familyName "Lindqvist" ; foaf:name "Gus E. Lindqvist" .
 :hospitalRevision a cascade:Revision ; cascade:revisionOf :hospital ; cascade:version :hospitalVersion ;
     prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :portal a cascade:PatientProfile .
-:portalVersion prov:specializationOf :portal ; foaf:name "Gus Lindqvist" ; cascade:dateOfBirth "1971"^^xsd:gYear .
+:portalVersion prov:specializationOf :portal ; cascade:name :portalVersion-name ; cascade:dateOfBirth "1971"^^xsd:gYear .
+:portalVersion-name foaf:name "Gus Lindqvist" .
 :portalRevision a cascade:Revision ; cascade:revisionOf :portal ; cascade:version :portalVersion ;
     prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :lab a cascade:PatientProfile .
-:labVersion prov:specializationOf :lab ; foaf:familyName "Lindqvist" .
+:labVersion prov:specializationOf :lab ; cascade:name :labVersion-name .
+:labVersion-name foaf:familyName "Lindqvist" .
 :labRevision a cascade:Revision ; cascade:revisionOf :lab ; cascade:version :labVersion ;
     prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :clinic a cascade:PatientProfile .
-:clinicEarlier prov:specializationOf :clinic ; foaf:givenName "Gustav" ; foaf:familyName "Lindqvist" ;
+:clinicEarlier prov:specializationOf :clinic ; cascade:name :clinicEarlier-name ;
     cascade:dateOfBirth "1971-03-18"^^xsd:date .
+:clinicEarlier-name foaf:givenName "Gustav" ; foaf:familyName "Lindqvist" .
 :clinicEarlierRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicEarlier ;
     pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
     prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
-:clinicLater prov:specializationOf :clinic ; foaf:givenName "Gus" ; foaf:familyName "Lindqvist" ;
+:clinicLater prov:specializationOf :clinic ; cascade:name :clinicLater-name ;
     cascade:dateOfBirth "1971-03"^^xsd:gYearMonth .
+:clinicLater-name foaf:givenName "Gus" ; foaf:familyName "Lindqvist" .
 :clinicLaterRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicLater ;
     pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
     prov:generatedAtTime "2026-02-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+
+:officialBesideOld a cascade:PatientProfile .
+:officialBesideOldVersion prov:specializationOf :officialBesideOld ; cascade:name :officialBesideOldVersion-name-1 , :officialBesideOldVersion-name-2 .
+:officialBesideOldVersion-name-1 cascade:nameUse "official" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:officialBesideOldVersion-name-2 cascade:nameUse "old" ; foaf:givenName "Amy" ; foaf:familyName "Shaw" .
+:officialBesideOldRevision a cascade:Revision ; cascade:revisionOf :officialBesideOld ; cascade:version :officialBesideOldVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:officialBesideUsual a cascade:PatientProfile .
+:officialBesideUsualVersion prov:specializationOf :officialBesideUsual ; cascade:name :officialBesideUsualVersion-name-1 , :officialBesideUsualVersion-name-2 .
+:officialBesideUsualVersion-name-1 cascade:nameUse "usual" ; foaf:givenName "Bill" ; foaf:familyName "Clay" .
+:officialBesideUsualVersion-name-2 cascade:nameUse "official" ; foaf:givenName "William" ; foaf:familyName "Clay" .
+:officialBesideUsualRevision a cascade:Revision ; cascade:revisionOf :officialBesideUsual ; cascade:version :officialBesideUsualVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:usualBesideNickname a cascade:PatientProfile .
+:usualBesideNicknameVersion prov:specializationOf :usualBesideNickname ; cascade:name :usualBesideNicknameVersion-name-1 , :usualBesideNicknameVersion-name-2 .
+:usualBesideNicknameVersion-name-1 cascade:nameUse "nickname" ; foaf:name "Bunny" .
+:usualBesideNicknameVersion-name-2 cascade:nameUse "usual" ; foaf:givenName "Bernadette" ; foaf:familyName "Cole" .
+:usualBesideNicknameRevision a cascade:Revision ; cascade:revisionOf :usualBesideNickname ; cascade:version :usualBesideNicknameVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:unlabelledBesideEnded a cascade:PatientProfile .
+:unlabelledBesideEndedVersion prov:specializationOf :unlabelledBesideEnded ; cascade:name :unlabelledBesideEndedVersion-name-1 , :unlabelledBesideEndedVersion-name-2 .
+:unlabelledBesideEndedVersion-name-1 foaf:givenName "Amy" ; foaf:familyName "Shaw" ; cascade:namePeriodEnd "2020-07-22"^^xsd:date .
+:unlabelledBesideEndedVersion-name-2 foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:unlabelledBesideEndedRevision a cascade:Revision ; cascade:revisionOf :unlabelledBesideEnded ; cascade:version :unlabelledBesideEndedVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:endedOfficialBesideUsual a cascade:PatientProfile .
+:endedOfficialBesideUsualVersion prov:specializationOf :endedOfficialBesideUsual ; cascade:name :endedOfficialBesideUsualVersion-name-1 , :endedOfficialBesideUsualVersion-name-2 .
+:endedOfficialBesideUsualVersion-name-1 cascade:nameUse "official" ; foaf:givenName "Amy" ; foaf:familyName "Shaw" ; cascade:namePeriodEnd "2020"^^xsd:gYear .
+:endedOfficialBesideUsualVersion-name-2 cascade:nameUse "usual" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:endedOfficialBesideUsualRevision a cascade:Revision ; cascade:revisionOf :endedOfficialBesideUsual ; cascade:version :endedOfficialBesideUsualVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:soleNickname a cascade:PatientProfile .
+:soleNicknameVersion prov:specializationOf :soleNickname ; cascade:name :soleNicknameVersion-name-1 .
+:soleNicknameVersion-name-1 cascade:nameUse "nickname" ; foaf:name "Bunny" .
+:soleNicknameRevision a cascade:Revision ; cascade:revisionOf :soleNickname ; cascade:version :soleNicknameVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:soleAnonymous a cascade:PatientProfile .
+:soleAnonymousVersion prov:specializationOf :soleAnonymous ; cascade:name :soleAnonymousVersion-name-1 .
+:soleAnonymousVersion-name-1 cascade:nameUse "anonymous" ; foaf:name "Doe, Jane" .
+:soleAnonymousRevision a cascade:Revision ; cascade:revisionOf :soleAnonymous ; cascade:version :soleAnonymousVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:soleOld a cascade:PatientProfile .
+:soleOldVersion prov:specializationOf :soleOld ; cascade:name :soleOldVersion-name-1 .
+:soleOldVersion-name-1 cascade:nameUse "old" ; foaf:givenName "Amy" ; foaf:familyName "Shaw" ; cascade:namePeriodEnd "2020-07-22"^^xsd:date .
+:soleOldRevision a cascade:Revision ; cascade:revisionOf :soleOld ; cascade:version :soleOldVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:twoOfficial a cascade:PatientProfile .
+:twoOfficialVersion prov:specializationOf :twoOfficial ; cascade:name :twoOfficialVersion-name-1 , :twoOfficialVersion-name-2 .
+:twoOfficialVersion-name-1 cascade:nameUse "official" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:twoOfficialVersion-name-2 cascade:nameUse "official" ; foaf:givenName "Amy" ; foaf:familyName "Shaw" .
+:twoOfficialRevision a cascade:Revision ; cascade:revisionOf :twoOfficial ; cascade:version :twoOfficialVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:twoOfficialBesideUsual a cascade:PatientProfile .
+:twoOfficialBesideUsualVersion prov:specializationOf :twoOfficialBesideUsual ; cascade:name :twoOfficialBesideUsualVersion-name-1 , :twoOfficialBesideUsualVersion-name-2 , :twoOfficialBesideUsualVersion-name-3 .
+:twoOfficialBesideUsualVersion-name-1 cascade:nameUse "official" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:twoOfficialBesideUsualVersion-name-2 cascade:nameUse "official" ; foaf:givenName "Amy" ; foaf:familyName "Shaw" .
+:twoOfficialBesideUsualVersion-name-3 cascade:nameUse "usual" ; foaf:givenName "Ames" ; foaf:familyName "Baxter" .
+:twoOfficialBesideUsualRevision a cascade:Revision ; cascade:revisionOf :twoOfficialBesideUsual ; cascade:version :twoOfficialBesideUsualVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:twoUnlabelled a cascade:PatientProfile .
+:twoUnlabelledVersion prov:specializationOf :twoUnlabelled ; cascade:name :twoUnlabelledVersion-name-1 , :twoUnlabelledVersion-name-2 .
+:twoUnlabelledVersion-name-1 foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:twoUnlabelledVersion-name-2 foaf:givenName "Amy" ; foaf:familyName "Shaw" .
+:twoUnlabelledRevision a cascade:Revision ; cascade:revisionOf :twoUnlabelled ; cascade:version :twoUnlabelledVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:officialOfAPrefixAlone a cascade:PatientProfile .
+:officialOfAPrefixAloneVersion prov:specializationOf :officialOfAPrefixAlone ; cascade:name :officialOfAPrefixAloneVersion-name-1 , :officialOfAPrefixAloneVersion-name-2 .
+:officialOfAPrefixAloneVersion-name-1 cascade:nameUse "official" ; cascade:namePrefix "Dr." .
+:officialOfAPrefixAloneVersion-name-2 cascade:nameUse "usual" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:officialOfAPrefixAloneRevision a cascade:Revision ; cascade:revisionOf :officialOfAPrefixAlone ; cascade:version :officialOfAPrefixAloneVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:unlabelledBesideMaiden a cascade:PatientProfile .
+:unlabelledBesideMaidenVersion prov:specializationOf :unlabelledBesideMaiden ; cascade:name :unlabelledBesideMaidenVersion-name-1 , :unlabelledBesideMaidenVersion-name-2 .
+:unlabelledBesideMaidenVersion-name-1 foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:unlabelledBesideMaidenVersion-name-2 cascade:nameUse "maiden" ; foaf:givenName "Amy" ; foaf:familyName "Shaw" .
+:unlabelledBesideMaidenRevision a cascade:Revision ; cascade:revisionOf :unlabelledBesideMaiden ; cascade:version :unlabelledBesideMaidenVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:usualBesideUnlabelled a cascade:PatientProfile .
+:usualBesideUnlabelledVersion prov:specializationOf :usualBesideUnlabelled ; cascade:name :usualBesideUnlabelledVersion-name-1 , :usualBesideUnlabelledVersion-name-2 .
+:usualBesideUnlabelledVersion-name-1 cascade:nameUse "usual" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:usualBesideUnlabelledVersion-name-2 foaf:givenName "Ames" ; foaf:familyName "Baxter" .
+:usualBesideUnlabelledRevision a cascade:Revision ; cascade:revisionOf :usualBesideUnlabelled ; cascade:version :usualBesideUnlabelledVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:unlabelledBesideTemporary a cascade:PatientProfile .
+:unlabelledBesideTemporaryVersion prov:specializationOf :unlabelledBesideTemporary ; cascade:name :unlabelledBesideTemporaryVersion-name-1 , :unlabelledBesideTemporaryVersion-name-2 .
+:unlabelledBesideTemporaryVersion-name-1 cascade:nameUse "temp" ; foaf:name "Ames" .
+:unlabelledBesideTemporaryVersion-name-2 foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:unlabelledBesideTemporaryRevision a cascade:Revision ; cascade:revisionOf :unlabelledBesideTemporary ; cascade:version :unlabelledBesideTemporaryVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:twoOfficialOfOneName a cascade:PatientProfile .
+:twoOfficialOfOneNameVersion prov:specializationOf :twoOfficialOfOneName ; cascade:name :twoOfficialOfOneNameVersion-name-1 , :twoOfficialOfOneNameVersion-name-2 .
+:twoOfficialOfOneNameVersion-name-1 cascade:nameUse "official" ; cascade:namePrefix "Dr." ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:twoOfficialOfOneNameVersion-name-2 cascade:nameUse "official" ; foaf:name "Amy Baxter" .
+:twoOfficialOfOneNameRevision a cascade:Revision ; cascade:revisionOf :twoOfficialOfOneName ; cascade:version :twoOfficialOfOneNameVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:twoOfficialInTwoCases a cascade:PatientProfile .
+:twoOfficialInTwoCasesVersion prov:specializationOf :twoOfficialInTwoCases ; cascade:name :twoOfficialInTwoCasesVersion-name-1 , :twoOfficialInTwoCasesVersion-name-2 .
+:twoOfficialInTwoCasesVersion-name-1 cascade:nameUse "official" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:twoOfficialInTwoCasesVersion-name-2 cascade:nameUse "official" ; foaf:name "AMY BAXTER" .
+:twoOfficialInTwoCasesRevision a cascade:Revision ; cascade:revisionOf :twoOfficialInTwoCases ; cascade:version :twoOfficialInTwoCasesVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

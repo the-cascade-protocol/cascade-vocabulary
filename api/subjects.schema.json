@@ -36,8 +36,14 @@
                   "type": "boolean"
                 },
                 "name": {
-                  "description": "The name its current version holds, as M2b compares it: its first given name and its family name, a space between, where it holds both, else its whole name, else the one part it holds. Null where it holds none, or the pod holds no version of it.",
+                  "description": "The name its current version holds, as M2b compares it: its first given name and its family name, a space between, where it holds both, else its whole name, else the one part it holds. Which of its names is the person's: one that is old, anonymous or ended never is; of the others the official one is, else the usual one, else one with no use, else any other (nickname, maiden, temp); two of the winning rank that differ, compared without case, spaces or punctuation, leave none, and of two that compare the same the one first in code point order is taken. Null where no one name is, and where it holds none, or the pod holds no version of it.",
                   "$ref": "reads.schema.json#/$defs/textOrNull"
+                },
+                "names": {
+                  "description": "Each name its current version holds, where none of them is the person's one name (two official names, one anonymous): show them all, and pick none. Left out where `name` is given, and where it holds no name.",
+                  "type": "array",
+                  "minItems": 1,
+                  "items": { "$ref": "reads.schema.json#/$defs/listedName" }
                 },
                 "birthDate": {
                   "description": "The date of birth its current version holds, as its source wrote it (a year, a year and month, a day, or a time). Null where it holds none.",
@@ -65,7 +71,10 @@
             "profile": "[].profiles[].id",
             "counted": "[].profiles[].counted",
             "name": "[].profiles[].name",
-            "birthDate": "[].profiles[].birthDate"
+            "birthDate": "[].profiles[].birthDate",
+            "listedName": "[].profiles[].names[].name",
+            "listedNameUse": "[].profiles[].names[].use",
+            "listedNameEnd": "[].profiles[].names[].end"
           }
         }
       ],

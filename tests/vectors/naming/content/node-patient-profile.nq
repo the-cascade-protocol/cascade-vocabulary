@@ -1,0 +1,39 @@
+<urn:cascade:this-version#address-HffwfOD_qh3J69CT> <http://www.w3.org/2006/vcard/ns#locality> "Mounds" .
+<urn:cascade:this-version#address-HffwfOD_qh3J69CT> <http://www.w3.org/2006/vcard/ns#postal-code> "74047" .
+<urn:cascade:this-version#address-HffwfOD_qh3J69CT> <http://www.w3.org/2006/vcard/ns#region> "OK" .
+<urn:cascade:this-version#address-HffwfOD_qh3J69CT> <http://www.w3.org/2006/vcard/ns#street-address> "49 Meadow St\nApt 2" .
+<urn:cascade:this-version#address-HffwfOD_qh3J69CT> <https://ns.cascadeprotocol.org/cascade#addressUse> "home" .
+<urn:cascade:this-version#communication-K5J-NLob3tQCVOBS> <http://purl.org/dc/terms/language> "es-MX" .
+<urn:cascade:this-version#communication-K5J-NLob3tQCVOBS> <https://ns.cascadeprotocol.org/cascade#languagePreferred> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<urn:cascade:this-version#contact-point-QO5maa6ibkw1m9cO> <https://ns.cascadeprotocol.org/cascade#contactPointRank> "1"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<urn:cascade:this-version#contact-point-QO5maa6ibkw1m9cO> <https://ns.cascadeprotocol.org/cascade#contactPointSystem> "phone" .
+<urn:cascade:this-version#contact-point-QO5maa6ibkw1m9cO> <https://ns.cascadeprotocol.org/cascade#contactPointValue> "(555) 555-0148" .
+<urn:cascade:this-version#ethnicity-mV4Jwz6k0NDokdGD-absent-ethnicityCode> <https://ns.cascadeprotocol.org/cascade#absentReasonCode> <https://ns.cascadeprotocol.org/codes/nullflavor/ASKU> .
+<urn:cascade:this-version#ethnicity-mV4Jwz6k0NDokdGD-absent-ethnicityCode> <https://ns.cascadeprotocol.org/cascade#absentValueProperty> <https://ns.cascadeprotocol.org/cascade#ethnicityCode> .
+<urn:cascade:this-version#ethnicity-mV4Jwz6k0NDokdGD> <https://ns.cascadeprotocol.org/cascade#valueAbsentForReason> <urn:cascade:this-version#ethnicity-mV4Jwz6k0NDokdGD-absent-ethnicityCode> .
+<urn:cascade:this-version#name--myYi7R7NBRjfS6E> <http://xmlns.com/foaf/0.1/familyName> "Baxter" .
+<urn:cascade:this-version#name--myYi7R7NBRjfS6E> <http://xmlns.com/foaf/0.1/givenName> "Amy" .
+<urn:cascade:this-version#name--myYi7R7NBRjfS6E> <https://ns.cascadeprotocol.org/cascade#nameSuffix> "PharmD" .
+<urn:cascade:this-version#name--myYi7R7NBRjfS6E> <https://ns.cascadeprotocol.org/cascade#nameUse> "official" .
+<urn:cascade:this-version#name--myYi7R7NBRjfS6E> <https://ns.cascadeprotocol.org/cascade#otherGivenNames> "V. Rose" .
+<urn:cascade:this-version#name-yth_sndVyfwtzQ9B-padded-namePeriodEnd> <https://ns.cascadeprotocol.org/cascade#paddedDateTimeProperty> <https://ns.cascadeprotocol.org/cascade#namePeriodEnd> .
+<urn:cascade:this-version#name-yth_sndVyfwtzQ9B-padded-namePeriodEnd> <https://ns.cascadeprotocol.org/cascade#timeAsWritten> "2020072214" .
+<urn:cascade:this-version#name-yth_sndVyfwtzQ9B> <http://xmlns.com/foaf/0.1/familyName> "Shaw" .
+<urn:cascade:this-version#name-yth_sndVyfwtzQ9B> <http://xmlns.com/foaf/0.1/givenName> "Amy" .
+<urn:cascade:this-version#name-yth_sndVyfwtzQ9B> <https://ns.cascadeprotocol.org/cascade#namePeriodEnd> "2020-07-22T14:00:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> .
+<urn:cascade:this-version#name-yth_sndVyfwtzQ9B> <https://ns.cascadeprotocol.org/cascade#nameUse> "old" .
+<urn:cascade:this-version#name-yth_sndVyfwtzQ9B> <https://ns.cascadeprotocol.org/cascade#paddedDateTime> <urn:cascade:this-version#name-yth_sndVyfwtzQ9B-padded-namePeriodEnd> .
+<urn:cascade:this-version#race-B2yWfUkVEC3aEhNv> <https://ns.cascadeprotocol.org/cascade#raceCode> "2106-3"^^<urn:oid:2.16.840.1.113883.6.238> .
+<urn:cascade:this-version#race-B2yWfUkVEC3aEhNv> <https://ns.cascadeprotocol.org/cascade#raceCode> "2108-9"^^<urn:oid:2.16.840.1.113883.6.238> .
+<urn:cascade:this-version#race-B2yWfUkVEC3aEhNv> <https://ns.cascadeprotocol.org/cascade#raceText> "White, European" .
+<urn:cascade:this-version#tribal-affiliation-9mUqQg1mB9mDfY4T> <https://ns.cascadeprotocol.org/cascade#tribalAffiliationText> "Cherokee Nation, Oklahoma" .
+<urn:cascade:this-version#tribal-affiliation-9mUqQg1mB9mDfY4T> <https://ns.cascadeprotocol.org/cascade#tribalEnrolled> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:5f0c7e21-9a4b-8d36-b2e8-6c1d3a9f7054> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#address> <urn:cascade:this-version#address-HffwfOD_qh3J69CT> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#communication> <urn:cascade:this-version#communication-K5J-NLob3tQCVOBS> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#contactPoint> <urn:cascade:this-version#contact-point-QO5maa6ibkw1m9cO> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#ethnicity> <urn:cascade:this-version#ethnicity-mV4Jwz6k0NDokdGD> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#name> <urn:cascade:this-version#name--myYi7R7NBRjfS6E> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#name> <urn:cascade:this-version#name-yth_sndVyfwtzQ9B> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#race> <urn:cascade:this-version#race-B2yWfUkVEC3aEhNv> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#tribalAffiliation> <urn:cascade:this-version#tribal-affiliation-9mUqQg1mB9mDfY4T> .
