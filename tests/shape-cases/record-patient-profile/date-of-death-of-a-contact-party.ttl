@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:ef124d64-e6fb-8877-94d8-6e0031204aec> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:ef124d64-e6fb-8877-94d8-6e0031204aec> ;
+    cascade:contactParty :version-mother .
+:version-mother cascade:dateOfDeath "2020-01-01"^^xsd:date .

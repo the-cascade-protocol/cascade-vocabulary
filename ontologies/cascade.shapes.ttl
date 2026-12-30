@@ -84,6 +84,16 @@ cascade:PatientProfileShape a sh:NodeShape ;
 # What a version of a patient profile states, reached from the profile's class, so that no other record or node is held to it.
 cascade:PatientProfileFieldShape a sh:NodeShape ;
     sh:property [
+        sh:path org:identifier ;
+        sh:maxCount 0 ;
+        sh:message "org:identifier is an organization's: a patient profile's identifier is dct:identifier"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path dct:isPartOf ;
+        sh:maxCount 0 ;
+        sh:message "A patient profile is part of no organization"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path foaf:givenName ;
         sh:maxCount 0 ;
         sh:message "A patient profile's name is a node, cascade:name, one for each name the source gave: no version states a name itself"@en ;
@@ -2799,6 +2809,26 @@ cascade:PatientTermsShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+cascade:PatientOrFamilyHistoryTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:birthSex , cascade:deceased , cascade:dateOfDeath ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:PatientProfile ] [ sh:class cascade:FamilyMemberHistory ] ) ;
+        sh:minCount 1 ;
+        sh:message "A birth sex and a death are stated by a version of a patient profile or of a family history"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:PatientOrRelatedPersonTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:dateOfBirth , cascade:administrativeGender ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:PatientProfile ] [ sh:class cascade:RelatedPerson ] [ sh:class cascade:FamilyMemberHistory ] ) ;
+        sh:minCount 1 ;
+        sh:message "A date of birth and an administrative gender are stated by a version of a patient profile, of a related person or of a family history"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:OrganizationTypeShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:organizationTypeText , cascade:organizationTypeCode , cascade:organizationTypeCodeInOtherSystem ;
     sh:property [
@@ -5340,6 +5370,11 @@ cascade:OrganizationFieldShape a sh:NodeShape ;
         sh:message "The organization an organization is part of is at most one, named by its record, its urn:uuid: record name: never a version, a node or words"@en ;
         sh:severity sh:Violation
     ] , [
+        sh:path dct:isPartOf ;
+        sh:or ( [ sh:class cascade:Organization ] [ sh:closed true ] ) ;
+        sh:message "An organization is part of an organization only"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:patient ;
         sh:maxCount 0 ;
         sh:message "An organization's record names no patient: it is never the subject's"@en ;
@@ -6384,6 +6419,9 @@ cascade:CodeTypedByItsSystemShape a sh:NodeShape ;
         sh:or (
             [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-NullFlavor> ]
             [ sh:datatype <urn:oid:2.16.840.1.113883.5.1008> ]
+            [ sh:datatype <URN:OID:2.16.840.1.113883.5.1008> ]
+            [ sh:datatype <http://hl7.org/fhir/v3/NullFlavor> ]
+            [ sh:datatype <http://hl7.org/fhir/data-absent-reason> ]
             [ sh:datatype <http://terminology.hl7.org/CodeSystem/data-absent-reason> ]
         )
     ] .

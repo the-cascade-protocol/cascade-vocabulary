@@ -510,8 +510,8 @@ Feature: Currency
     with nothing.
     An entry's is stated when any member's is, else by-table when any member's is, else unknown when any member's is,
     else no. Entries of `lab-result` are those whose answer is not no, so a result nobody has classified is listed with
-    the lab results, with that answer, and never dropped; entries of `observation` are those of observations alone whose
-    answer is no or unknown (api/entries.schema.json). A pod with no such table answers stated, no by category, or
+    the lab results, with that answer, and never dropped; entries of `observation` are those whose answer is no or
+    unknown (api/entries.schema.json), so every entry is in one of the two lists at least. A pod with no such table answers stated, no by category, or
     unknown.
 
     The answer is never written: the record stays the class its source made it, its short reference with it

@@ -3386,6 +3386,105 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:VersionWithValueAbsentForReasonShape ] ] .
 
+<#record-patient-profile/birth-sex-of-a-contact-party> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/birth-sex-of-a-contact-party.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrFamilyHistoryTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-organization/birth-sex-of-an-organization> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-organization/birth-sex-of-an-organization.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrFamilyHistoryTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-related-person/birth-sex-of-a-related-person> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/birth-sex-of-a-related-person.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrFamilyHistoryTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-patient-profile/date-of-birth-of-a-contact-party> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/date-of-birth-of-a-contact-party.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrRelatedPersonTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-organization/date-of-birth-of-an-organization> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-organization/date-of-birth-of-an-organization.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrRelatedPersonTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-patient-profile/administrative-gender-of-a-contact-party> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/administrative-gender-of-a-contact-party.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrRelatedPersonTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-organization/administrative-gender-of-an-organization> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-organization/administrative-gender-of-an-organization.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrRelatedPersonTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-patient-profile/deceased-of-a-contact-party> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/deceased-of-a-contact-party.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrFamilyHistoryTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-organization/deceased-of-an-organization> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-organization/deceased-of-an-organization.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrFamilyHistoryTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-related-person/deceased-of-a-related-person> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/deceased-of-a-related-person.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrFamilyHistoryTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-patient-profile/date-of-death-of-a-contact-party> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/date-of-death-of-a-contact-party.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrFamilyHistoryTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-organization/date-of-death-of-an-organization> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-organization/date-of-death-of-an-organization.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrFamilyHistoryTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-related-person/date-of-death-of-a-related-person> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/date-of-death-of-a-related-person.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientOrFamilyHistoryTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-related-person/gender-and-date-of-birth> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-related-person/gender-and-date-of-birth.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-patient-profile/organization-identifier-of-a-patient> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/organization-identifier-of-a-patient.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientProfileShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-patient-profile/part-of-an-organization> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/part-of-an-organization.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientProfileShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-organization/part-of-a-patient> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-organization/part-of-a-patient.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:OrganizationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-patient-profile/race-code-a-null-flavor-by-its-stu3-uri> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/race-code-a-null-flavor-by-its-stu3-uri.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RaceShape ; sh:resultPath cascade:raceCode ] ] .
+
+<#record-patient-profile/race-code-a-null-flavor-by-its-oid-in-capitals> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/race-code-a-null-flavor-by-its-oid-in-capitals.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RaceShape ; sh:resultPath cascade:raceCode ] ] .
+
+<#record-patient-profile/sex-a-data-absent-reason-by-its-fhir-uri> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/sex-a-data-absent-reason-by-its-fhir-uri.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientProfileShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
 <#record-condition/category-screening-assessments> a sht:Validate ;
   mf:action [ sht:dataGraph <record-condition/category-screening-assessments.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .

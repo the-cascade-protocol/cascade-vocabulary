@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:0c0b619c-2968-8295-9fe1-70ca4f44a08e> a cascade:RelatedPerson .
+
+:version prov:specializationOf <urn:uuid:0c0b619c-2968-8295-9fe1-70ca4f44a08e> ;
+    cascade:dateOfDeath "2020-01-01"^^xsd:date .

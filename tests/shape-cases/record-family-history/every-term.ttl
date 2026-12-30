@@ -16,6 +16,7 @@
     cascade:birthSex "female"^^<http://hl7.org/fhir/administrative-gender> ;
     foaf:name "Aunt Susan" ;
     cascade:dateOfBirth "1948-05"^^xsd:gYearMonth ;
+    cascade:administrativeGender "female" ;
     cascade:relativeAge :age ;
     cascade:relativeAgeIsEstimated true ;
     cascade:deceased true ;

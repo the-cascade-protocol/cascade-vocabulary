@@ -1,0 +1,8 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:6e842fd6-7d5b-8f59-9c80-79bc8019725a> a cascade:Organization .
+
+:version prov:specializationOf <urn:uuid:6e842fd6-7d5b-8f59-9c80-79bc8019725a> ;
+    cascade:administrativeGender "female" .
