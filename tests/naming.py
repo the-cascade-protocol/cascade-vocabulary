@@ -19,7 +19,7 @@ RULES = {local: CASCADE + local for local in (
     "RecordFromServerNamingRule", "RecordFromDocumentNamingRule", "RecordFromCcdaNamingRule",
     "RecordFromCcdaWithoutIdNamingRule", "ContainedRecordNamingRule", "EnteredRecordNamingRule", "VersionNamingRule", "RevisionNamingRule",
     "DocumentNamingRule", "FindingNamingRule", "TableRowNamingRule", "TableVersionNamingRule",
-    "SnapshotNamingRule", "ServerNamingRule", "OrganizationNamingRule", "MatcherJudgmentNamingRule",
+    "SnapshotNamingRule", "ServerNamingRule", "OrganizationNamingRule", "PractitionerNamingRule", "MatcherJudgmentNamingRule",
     "MatcherJudgmentAssertionNamingRule", "ReleaseRetractionNamingRule", "WriteAuditRecordNamingRule",
     "NestedNodeNamingRule")}
 
@@ -245,6 +245,12 @@ def organization_from_identifier_name(system, value):
     return v8_name("OrganizationNamingRule", [system, value])
 
 
+def practitioner_name(system, value):
+    """A document's identifier for the practitioner, as its version's dct:identifier literal states it: system is the
+    literal's datatype IRI and value its lexical form."""
+    return v8_name("PractitionerNamingRule", [system, value])
+
+
 def matcher_judgment_name(maker, matcher_rule, justification, members, used):
     return v8_name("MatcherJudgmentNamingRule", [maker, matcher_rule, justification, *counted(members), *counted(used)])
 
@@ -342,6 +348,7 @@ def named(rule, inputs):
         "ServerNamingRule": lambda: server_name(*inputs),
         "OrganizationNamingRule": lambda: (organization_from_server_name(inputs[0], inputs[2]) if len(inputs) == 3
                                            else organization_from_identifier_name(*inputs)),
+        "PractitionerNamingRule": lambda: practitioner_name(*inputs),
         "MatcherJudgmentNamingRule": lambda: matcher_judgment_name(*inputs),
         "MatcherJudgmentAssertionNamingRule": lambda: matcher_judgment_assertion_name(*inputs),
         "ReleaseRetractionNamingRule": lambda: release_retraction_name(*inputs),

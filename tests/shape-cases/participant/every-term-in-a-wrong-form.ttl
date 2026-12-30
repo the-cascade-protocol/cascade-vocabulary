@@ -1,0 +1,21 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-001000000009> a cascade:MedicalProcedure .
+
+:version prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-001000000009> ;
+    cascade:patient :patient ;
+    cascade:performer :version-who .
+
+:version-who foaf:name "Rosa Lind" , "R. Lind" ;
+    cascade:participantPractitioner "Rosa Lind" ;
+    cascade:participantOrganization <urn:uuid:c1b0a5e2-1111-8111-a111-001000000004> , <urn:uuid:c1b0a5e2-1111-8111-a111-001000000005> ;
+    cascade:participantTypeCode "ATND" ;
+    cascade:participantPeriodStart "spring" ;
+    cascade:participantPeriodEnd "2025"^^xsd:gYear , "2026"^^xsd:gYear ;
+    cascade:specialtyText "" ;
+    cascade:specialtyCode "419772000" ;
+    cascade:specialtyCodeInOtherSystem "419772000"^^<http://snomed.info/sct> .

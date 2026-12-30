@@ -192,6 +192,43 @@ FAMILY_UNKNOWN = {**MEMBER, "ref": "family-history@r:25a4876c740b", "versionRef"
                   "name": "Father", "familyHistoryStatus": "health-unknown",
                   "notKnown": [{"property": "https://ns.cascadeprotocol.org/cascade#familyMemberCondition",
                                 "reasons": ["https://ns.cascadeprotocol.org/codes/data-absent-reason/asked-unknown"]}]}
+# Who took part: every part of a participant, and the parts each kind of record gives.
+WHO = {"node": f"{OTHER}#performer-Xt3kQ9wLmP2vRb7_", "name": "Dr. Rosa Lind",
+       "practitioner": {"record": ID, "ref": "practitioner@r:25a4876c740b"},
+       "organization": {"record": OTHER, "ref": "organization:7d1b8e35f9c4"},
+       "types": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType", "code": "ATND"}],
+       "specialty": {"texts": ["Family medicine"],
+                     "codesInOtherSystem": [{"system": "http://nucc.org/provider-taxonomy", "code": "207Q00000X"}]},
+       "periodStart": "2025-03-04T09:05:00Z", "periodEnd": "2025-03-04T09:30:00Z"}
+UNNAMED = {"node": f"{OTHER}#performer-Yt3kQ9wLmP2vRb7_", "notKnown": [
+    {"property": "http://xmlns.com/foaf/0.1/name", "reasons": ["https://ns.cascadeprotocol.org/codes/nullflavor/MSK"]}]}
+VISIT_LINK = {"record": OTHER, "ref": "encounter@r:3c7e9a10b5d2"}
+PROCEDURE_WHO = {**MEMBER, "ref": "procedure@r:25a4876c740b", "performers": [WHO, UNNAMED], "recorder": WHO, "asserter": WHO,
+                 "informationSources": [WHO], "encounters": [VISIT_LINK], "locationNames": ["Fernhill Clinic, room 4"]}
+REQUEST_WHO = {**MEMBER, "requesters": [WHO], "intendedPerformers": [WHO], "intendedDispensers": [WHO],
+               "dispenseRequesters": [WHO], "recorder": WHO, "informationSources": [WHO], "manufacturer": WHO,
+               "encounters": [{"record": OTHER}]}
+DISPENSE_WHO = {**DISPENSE_MEMBER, "performers": [WHO], "medicationReceivers": [WHO], "manufacturer": WHO, "authors": [WHO],
+                "dispensedSubstitution": {"node": f"{OTHER}#dispensed-substitution-Xt3kQ9wLmP2vRb7_", "wasSubstituted": True,
+                                          "responsibleParties": [WHO]}}
+RESULT_WHO = {**MEMBER, "ref": "lab-result@r:25a4876c740b", "resultPerformers": [WHO], "authors": [WHO]}
+REPORT_WHO = {**MEMBER, "ref": "report@r:25a4876c740b", "reportIssuers": [WHO], "resultsInterpreters": [WHO]}
+NOTE_WHO = {**MEMBER, "ref": "note@r:25a4876c740b", "authors": [WHO], "authenticators": [WHO], "custodian": WHO,
+            "legalAuthenticator": WHO, "dataEnterer": WHO, "intendedRecipients": [WHO], "documentedServicePerformers": [WHO],
+            "encounters": [VISIT_LINK, {"record": ID}]}
+VISIT_MEMBER = {**MEMBER, "ref": "encounter@r:25a4876c740b", "versionRef": "encounter@v:25a4876c740b", "name": "Office visit",
+                "status": "finished",
+                "encounterClass": {"system": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "code": "AMB"},
+                "encounterTypes": {"texts": ["Follow-up", "Office visit"]}, "encounterPeriod": {"start": "2025-03-04T09:00:00Z"},
+                "dischargeDisposition": CODED, "encounterDiagnoses": [{"record": ID, "ref": "condition@r:25a4876c740b"}],
+                "encounterParticipants": [WHO], "serviceProvider": {"record": OTHER, "ref": "organization:7d1b8e35f9c4"},
+                "partOf": VISIT_LINK, "locationNames": ["Fernhill Clinic"], "reason": {"texts": ["Knee pain"]},
+                "recordsOfVisit": [{"record": ID, "ref": "procedure@r:25a4876c740b"}], "partsOfVisit": [VISIT_LINK]}
+PRACTITIONER_MEMBER = {**MEMBER, "ref": "practitioner@r:25a4876c740b", "versionRef": "practitioner@v:25a4876c740b",
+                       "name": "Rosa Lind, MD", "status": None,
+                       "identifiers": [{"system": "http://hl7.org/fhir/sid/us-npi", "value": "1234567893"}]}
+HEADER_WHO = {"id": DOCUMENT, "legalAuthenticator": WHO, "authenticators": [WHO], "custodian": WHO, "dataEnterer": WHO,
+              "informationSources": [WHO], "intendedRecipients": [WHO], "documentedServicePerformers": [WHO]}
 # What a source document's header says of itself, among what a record came from.
 HEADER_FROM = {**FROM, "documents": [{"id": DOCUMENT, "title": "Continuity of Care Document", "language": "en-US",
                               "identifiers": [{"system": "urn:oid:2.16.840.1.113883.19.5", "value": "CCD-0042"}],
@@ -337,7 +374,16 @@ VALID = {
                                   {"ref": "note@e:25a4876c740b", "name": "Procedure note", "members": [NOTE_MEMBER],
                                    "from": HEADER_FROM},
                                   {"ref": "family-history@e:25a4876c740b", "name": "Maternal aunt",
-                                   "members": [FAMILY_MEMBER, FAMILY_UNKNOWN]}]}],
+                                   "members": [FAMILY_MEMBER, FAMILY_UNKNOWN]}]},
+                       {"items": [{"ref": "encounter@e:25a4876c740b", "name": "Office visit", "status": "finished",
+                                   "date": "2025-03-04", "members": [VISIT_MEMBER], "from": {**FROM, "documents": [HEADER_WHO]}},
+                                  {"ref": "encounter@e:25a4876c740b", "name": "Annual visit", "status": "planned", "negative": True,
+                                   "date": "2027-03-01", "dateBasis": "planned-time"},
+                                  {"ref": "practitioner@e:25a4876c740b", "name": "Rosa Lind, MD",
+                                   "members": [PRACTITIONER_MEMBER]}],
+                        "visitsNotSent": [{"record": OTHER, "ref": "encounter@r:3c7e9a10b5d2", "earliest": "2025-03-04",
+                                           "latest": "2025-03-05", "records": [{"record": ID, "ref": "note@r:25a4876c740b"}]},
+                                          {"record": OTHER, "records": [{"record": ID}]}]}],
     "entry request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID},
                       {"entry": ID, "include": ["lead", "members", "history", "from", "judgments"]}, {"entry": ID, "include": []}],
     "entry answer": [None, SHOWN,
@@ -359,7 +405,10 @@ VALID = {
                      {**SHOWN, "kind": "dispense", "ref": "dispense@e:25a4876c740b", "members": [SUBSTITUTED_MEMBER]},
                      {**SHOWN, "kind": "note", "ref": "note@e:25a4876c740b", "members": [NOTE_MEMBER], "from": HEADER_FROM},
                      {**SHOWN, "kind": "family-history", "ref": "family-history@e:25a4876c740b", "name": "Maternal aunt",
-                      "members": [FAMILY_MEMBER, FAMILY_UNKNOWN]}],
+                      "members": [FAMILY_MEMBER, FAMILY_UNKNOWN]},
+                     {**SHOWN, "kind": "encounter", "ref": "encounter@e:25a4876c740b", "name": "Office visit", "members": [VISIT_MEMBER]},
+                     {**SHOWN, "kind": "practitioner", "ref": "practitioner@e:25a4876c740b", "members": [PRACTITIONER_MEMBER]},
+                     {**SHOWN, "members": [PROCEDURE_WHO, REQUEST_WHO, DISPENSE_WHO, RESULT_WHO, REPORT_WHO, NOTE_WHO]}],
     "record request": [{"record": "medication@r:25a4876c740b", "history": True},
                        {"record": "patient-profile:25a4876c740b", "include": ["identifiers"]}],
     "record answer": [None, RECORD,
@@ -371,7 +420,11 @@ VALID = {
                       {**RECORD, "ref": "patient-profile:25a4876c740b", "kind": "patient-profile", "profile": PROFILE},
                       {**RECORD, "ref": "patient-profile:25a4876c740b", "kind": "patient-profile", "profile": {
                           "identifiersHeld": 1, "identifiers": [{"system": "urn:oid:2.16.840.1.113883.19.5", "value": "998991"}]}},
-                      {**RECORD, "kind": "https://ns.cascadeprotocol.org/cascade#Organization", "organization": ORGANIZATION},
+                      {**RECORD, "ref": "patient-profile:25a4876c740b", "kind": "patient-profile", "profile": {
+                          "generalPractitioners": [WHO],
+                          "managingOrganization": {"record": OTHER, "ref": "organization:7d1b8e35f9c4"}}},
+                      {**RECORD, "ref": "organization:7d1b8e35f9c4", "kind": "organization", "organization": ORGANIZATION},
+                      {**RECORD, "ref": "practitioner@r:25a4876c740b", "kind": "practitioner"},
                       {**RECORD, "ref": "person:7c2d9e415a8b", "kind": "related-person"}],
     "candidates request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID}, {"entry": [ID, "medication@e:25a4876c740b"]}],
     "candidates answer": [[], [CANDIDATE, {**CANDIDATE, "reason": "prior-prescription"},
@@ -494,6 +547,15 @@ BROKEN = {
         **MEMBER, "statedOnset": {"ageRange": {"low": {"value": "40", "comparator": ">"}}}}]}),
     "an entry whose vaccination reaction has a code with no system": ("entry", "answer", {**SHOWN, "members": [{
         **MEMBER, "vaccinationReactions": [{**REACTION_AFTER, "manifestationCodesInOtherSystem": ["FEVER"]}]}]}),
+    "an entry whose performer is a name alone": ("entry", "answer", {**SHOWN, "members": [{**MEMBER, "performers": ["Rosa Lind"]}]}),
+    "an entry whose performer has no node": ("entry", "answer", {**SHOWN, "members": [{**MEMBER, "performers": [{"name": "Rosa Lind"}]}]}),
+    "an entry whose participant gives a phone": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "authors": [{**WHO, "phone": "(555) 555-0148"}]}]}),
+    "an entry whose visit is words": ("entry", "answer", {**SHOWN, "members": [{**MEMBER, "encounters": ["Office visit"]}]}),
+    "an entry whose visit's class is a string": ("entry", "answer", {**SHOWN, "members": [{**VISIT_MEMBER, "encounterClass": "AMB"}]}),
+    "an entry of an organization with a marker": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "encounterDiagnoses": [{"record": ID, "ref": "organization@r:7d1b8e35f9c4"}]}]}),
+    "a visit not sent that no record names": ("entries", "answer", {"items": [], "visitsNotSent": [{"record": OTHER, "records": []}]}),
     "an entries request of a kind that has no entries": ("entries", "request", {"kind": "organization"}),
     "an entries request of no page": ("entries", "request", {"limit": 0}),
     "an entries request sorted by a word that is none": ("entries", "request", {"sort": "size"}),

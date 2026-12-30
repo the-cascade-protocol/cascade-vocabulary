@@ -70,3 +70,18 @@
 :familyUnknownVersion prov:specializationOf :familyUnknown ; cascade:patient :subject ; cascade:relationshipToSubjectText "Father" ; cascade:familyHistoryStatus "health-unknown" .
 :familyUnknownRevision a cascade:Revision ; cascade:revisionOf :familyUnknown ; cascade:version :familyUnknownVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:visitInError a cascade:HealthcareEncounter .
+:visitInErrorVersion prov:specializationOf :visitInError ; cascade:patient :subject ; cascade:workflowStatus "entered-in-error" .
+:visitInErrorRevision a cascade:Revision ; cascade:revisionOf :visitInError ; cascade:version :visitInErrorVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:visitCancelled a cascade:HealthcareEncounter .
+:visitCancelledVersion prov:specializationOf :visitCancelled ; cascade:patient :subject ; cascade:workflowStatus "cancelled" .
+:visitCancelledRevision a cascade:Revision ; cascade:revisionOf :visitCancelled ; cascade:version :visitCancelledVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:practitioner a cascade:HealthcarePractitioner .
+:practitionerVersion prov:specializationOf :practitioner ; <http://xmlns.com/foaf/0.1/name> "Rosa Lind, MD" .
+:practitionerRevision a cascade:Revision ; cascade:revisionOf :practitioner ; cascade:version :practitionerVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

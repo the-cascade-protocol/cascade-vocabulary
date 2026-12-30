@@ -6,3 +6,4 @@
 <urn:x:dispenseInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	
 <urn:x:observationInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	
 <urn:x:familyInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	
+<urn:x:visitInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	

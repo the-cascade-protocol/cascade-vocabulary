@@ -39,3 +39,9 @@
 <urn:x:specimenVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Serum"
 <urn:x:specimenVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-03-27T11:40:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
 <urn:x:familyHistoryVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Maternal aunt"
+<urn:x:visitVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Follow-up"
+<urn:x:visitVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-03-04T09:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
+<urn:x:plannedVisitVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Annual visit"
+<urn:x:plannedVisitVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2027-03-01T10:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
+<urn:x:plannedVisitVersion>	<https://ns.cascadeprotocol.org/cascade#displayDateBasis>	<https://ns.cascadeprotocol.org/cascade#DateFromPlannedTime>
+<urn:x:practitionerVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Rosa Lind, MD"

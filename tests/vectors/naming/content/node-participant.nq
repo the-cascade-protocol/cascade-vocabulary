@@ -1,0 +1,7 @@
+<urn:cascade:this-version#performer-TN02hyVuoBpYitkc> <http://xmlns.com/foaf/0.1/name> "Dr. Rosa Lind" .
+<urn:cascade:this-version#performer-TN02hyVuoBpYitkc> <https://ns.cascadeprotocol.org/cascade#participantOrganization> <urn:uuid:b272d9d2-08db-8fd9-9d33-eca1e48c75ba> .
+<urn:cascade:this-version#performer-TN02hyVuoBpYitkc> <https://ns.cascadeprotocol.org/cascade#participantPractitioner> <urn:uuid:a6d27bd7-5351-83ef-9730-c089a4b7d992> .
+<urn:cascade:this-version#performer-TN02hyVuoBpYitkc> <https://ns.cascadeprotocol.org/cascade#participantTypeCode> "304292004"^^<http://snomed.info/sct> .
+<urn:cascade:this-version#performer-TN02hyVuoBpYitkc> <https://ns.cascadeprotocol.org/cascade#specialtyText> "Surgery" .
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:7d3b2c1a-5e4f-8a60-9b7c-2f1e0d9c8b7a> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#performer> <urn:cascade:this-version#performer-TN02hyVuoBpYitkc> .

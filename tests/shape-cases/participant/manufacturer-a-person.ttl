@@ -1,0 +1,18 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-001500000009> a cascade:Vaccination .
+
+:version prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-001500000009> ;
+    cascade:patient :patient ;
+    cascade:manufacturer :version-who .
+
+:version-who cascade:participantPractitioner <urn:uuid:c1b0a5e2-1111-8111-a111-001500000003> ;
+    cascade:participantTypeCode "ATND"^^<http://terminology.hl7.org/CodeSystem/v3-ParticipationType> ;
+    cascade:participantPeriodStart "2025"^^xsd:gYear ;
+    cascade:participantPeriodEnd "2026"^^xsd:gYear ;
+    cascade:specialtyText "Family medicine" ;
+    cascade:specialtyCode <http://snomed.info/id/419772000> ;
+    cascade:specialtyCodeInOtherSystem "207Q00000X"^^<http://nucc.org/provider-taxonomy> .

@@ -36,6 +36,9 @@
     <#organization-from-ccda-root-and-extension>
     <#organization-from-ccda-root-alone>
     <#organization-from-npi>
+    <#practitioner-from-npi>
+    <#practitioner-from-a-hospitals-own-number>
+    <#practitioner-from-an-identifier-with-a-bar>
     <#matcher-judgment-assertion>
     <#release-retraction>
     <#write-audit-record-succeeded>
@@ -86,6 +89,8 @@
     <#node-dispensed-substitution>
     <#node-initial-fill>
     <#node-family-member-condition>
+    <#node-participant>
+    <#node-intended-dispenser>
     <#node-literal-forms>
     <#node-dosages-differing-only-in-site>
     <#node-dosages-differing-only-in-method>
@@ -376,6 +381,27 @@
   bridge:namingRule cascade:OrganizationNamingRule ;
   mf:action [ qt:query <OrganizationNamingRule.rq> ; bridge:nameInputs ( "http://hl7.org/fhir/sid/us-npi" "1234567893" ) ] ;
   mf:result [ bridge:expectedName <urn:uuid:b272d9d2-08db-8fd9-9d33-eca1e48c75ba> ] .
+
+<#practitioner-from-npi> a bridge:NamingTest ;
+  mf:name "practitioner-from-npi" ;
+  rdfs:comment "A practitioner a document names by their NPI, in either format: a FHIR Practitioner.identifier whose system is http://hl7.org/fhir/sid/us-npi, or a C-CDA assignedEntity id whose root is 2.16.840.1.113883.4.6 and whose extension is the NPI. One NPI names one practitioner in every document." ;
+  bridge:namingRule cascade:PractitionerNamingRule ;
+  mf:action [ qt:query <PractitionerNamingRule.rq> ; bridge:nameInputs ( "http://hl7.org/fhir/sid/us-npi" "1234567893" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:a6d27bd7-5351-83ef-9730-c089a4b7d992> ] .
+
+<#practitioner-from-a-hospitals-own-number> a bridge:NamingTest ;
+  mf:name "practitioner-from-a-hospitals-own-number" ;
+  rdfs:comment "A practitioner a document names by a hospital's own number for them and no NPI: the identifier's datatype, urn:oid: and the root, and the extension as its value." ;
+  bridge:namingRule cascade:PractitionerNamingRule ;
+  mf:action [ qt:query <PractitionerNamingRule.rq> ; bridge:nameInputs ( "urn:oid:2.16.840.1.113883.19.5.99999.456" "4471" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:6111512f-d592-893a-a1f6-f3d48549d4d3> ] .
+
+<#practitioner-from-an-identifier-with-a-bar> a bridge:NamingTest ;
+  mf:name "practitioner-from-an-identifier-with-a-bar" ;
+  rdfs:comment "A number that holds a percent sign and a bar, each written as an input writes it." ;
+  bridge:namingRule cascade:PractitionerNamingRule ;
+  mf:action [ qt:query <PractitionerNamingRule.rq> ; bridge:nameInputs ( "urn:oid:2.16.840.1.113883.19.5.99999.456" "44%71|B" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:a8a6dbd2-8269-8b10-8129-1a51c36e88df> ] .
 
 <#matcher-judgment-assertion> a bridge:NamingTest ;
   mf:name "matcher-judgment-assertion" ;
@@ -1233,3 +1259,17 @@
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-family-member-condition.nt> ] ;
   mf:result [ bridge:expectedName <ni:///sha-256;0QYJEgEp-aJwGZAx9H29ZjcN66q8572ONCjfKE2Bzm4> ; bridge:canonicalContent <content/node-family-member-condition.nq> ] .
+
+<#node-participant> a bridge:NamingTest ;
+  mf:name "node-participant" ;
+  rdfs:comment "Who performed a procedure, as FHIR R4's Procedure.performer: a participant node of the version, #performer-<hash>, its step the local name of the part it took, so one person in two parts of a version is two nodes of one hash." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-participant.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;ISRImshLP4IvSs7_GLeuqEiX1l4dB4rTYHDsxC5IKcg> ; bridge:canonicalContent <content/node-participant.nq> ] .
+
+<#node-intended-dispenser> a bridge:NamingTest ;
+  mf:name "node-intended-dispenser" ;
+  rdfs:comment "Who a prescriber means to dispense, as FHIR R4's MedicationRequest.dispenseRequest.performer: a participant node under the dispense request (-intended-dispenser-<hash>)." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-intended-dispenser.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;ytq5v8GwD9NFNFQypBzT9J8EVYl0x-02BYXs9pxn7yU> ; bridge:canonicalContent <content/node-intended-dispenser.nq> ] .

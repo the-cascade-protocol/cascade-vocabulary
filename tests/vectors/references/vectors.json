@@ -4,11 +4,11 @@
   "kinds": {
     "marked": [
       "allergy", "condition", "immunization", "procedure", "medication", "lab-result", "observation", "variant",
-      "variant-interpretation", "report", "note", "dispense", "specimen", "family-history"
+      "variant-interpretation", "report", "note", "dispense", "specimen", "family-history", "encounter", "practitioner"
     ],
-    "unmarked": ["doc", "judgment", "annotation", "person", "patient-profile", "revision"],
+    "unmarked": ["doc", "judgment", "annotation", "person", "patient-profile", "organization", "revision"],
     "held": ["msg", "conv"],
-    "classesWithNoKind": ["cascade:Organization", "cascade:Server"]
+    "classesWithNoKind": ["cascade:Server"]
   },
   "valid": [
     {"reference": "allergy@r:25a4876c740b", "kind": "allergy", "marker": "r", "id": "25a4876c740b"},
@@ -29,12 +29,15 @@
     {"reference": "dispense@e:ffffffffffff", "kind": "dispense", "marker": "e", "id": "ffffffffffff"},
     {"reference": "specimen@r:5e8c31a7f024", "kind": "specimen", "marker": "r", "id": "5e8c31a7f024"},
     {"reference": "family-history@r:6f2a9c41d8b3", "kind": "family-history", "marker": "r", "id": "6f2a9c41d8b3"},
+    {"reference": "encounter@r:3c7e9a10b5d2", "kind": "encounter", "marker": "r", "id": "3c7e9a10b5d2"},
+    {"reference": "practitioner@e:81f4d2c6a09e", "kind": "practitioner", "marker": "e", "id": "81f4d2c6a09e"},
     {"reference": "doc:abb2e1d19738", "kind": "doc", "marker": null, "id": "abb2e1d19738"},
     {"reference": "judgment:0f3c88e1a7b4", "kind": "judgment", "marker": null, "id": "0f3c88e1a7b4"},
     {"reference": "annotation:a81f3c09d6e2", "kind": "annotation", "marker": null, "id": "a81f3c09d6e2"},
     {"reference": "person:2b7e4c91f0a3", "kind": "person", "marker": null, "id": "2b7e4c91f0a3"},
     {"reference": "person:000000000000", "kind": "person", "marker": null, "id": "000000000000"},
     {"reference": "patient-profile:6e0b93d4a2f7", "kind": "patient-profile", "marker": null, "id": "6e0b93d4a2f7"},
+    {"reference": "organization:7d1b8e35f9c4", "kind": "organization", "marker": null, "id": "7d1b8e35f9c4"},
     {"reference": "revision:d5a7f01c8b36", "kind": "revision", "marker": null, "id": "d5a7f01c8b36"}
   ],
   "invalid": [
@@ -43,6 +46,9 @@
     {"text": "lab-result:4ce8a2d917c3", "why": "a clinical record kind needs a marker"},
     {"text": "specimen:5e8c31a7f024", "why": "a clinical record kind needs a marker"},
     {"text": "family-history:6f2a9c41d8b3", "why": "a clinical record kind needs a marker"},
+    {"text": "encounter:3c7e9a10b5d2", "why": "a clinical record kind needs a marker"},
+    {"text": "practitioner:81f4d2c6a09e", "why": "a clinical record kind needs a marker"},
+    {"text": "organization@r:7d1b8e35f9c4", "why": "a kind with no marker takes none"},
     {"text": "allergy@:25a4876c740b", "why": "an empty marker"},
     {"text": "allergy@x:25a4876c740b", "why": "a marker other than r, v and e"},
     {"text": "allergy@R:25a4876c740b", "why": "a marker in capitals"},
@@ -72,7 +78,6 @@
     {"text": "revision@v:d5a7f01c8b36", "why": "a kind with no marker takes none: a revision is never itself revised"},
     {"text": "profile:6e0b93d4a2f7", "why": "a patient profile's word is patient-profile"},
     {"text": "patient-profile:6E0B93D4A2F7", "why": "the id is lower case"},
-    {"text": "organization@r:2b7e4c91f0a3", "why": "an organization has no kind"},
     {"text": "server@r:2b7e4c91f0a3", "why": "a server has no kind"},
     {"text": "msg:9c1e0a7b2d44", "why": "msg has no short reference yet, so it is no kind (R2)"},
     {"text": "conv:5d3a9e07c1b2", "why": "conv has no short reference yet, so it is no kind (R2)"},

@@ -117,3 +117,21 @@
     cascade:relationshipToSubjectText "Maternal aunt" ; <http://xmlns.com/foaf/0.1/name> "Aunt Susan" ; cascade:dateOfBirth "1948"^^xsd:gYear .
 :familyHistoryRevision a cascade:Revision ; cascade:revisionOf :familyHistory ; cascade:version :familyHistoryVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:visit a cascade:HealthcareEncounter .
+:visitVersion prov:specializationOf :visit ; cascade:patient :subject ; cascade:workflowStatus "finished" ;
+    cascade:encounterTypeName "Office visit" , "Follow-up" ; cascade:encounterPeriodStart "2025-03-04T09:00:00Z"^^xsd:dateTime ;
+    cascade:encounterPeriodEnd "2025-03-04T09:30:00Z"^^xsd:dateTime .
+:visitRevision a cascade:Revision ; cascade:revisionOf :visit ; cascade:version :visitVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:plannedVisit a cascade:HealthcareEncounter .
+:plannedVisitVersion prov:specializationOf :plannedVisit ; cascade:patient :subject ; cascade:workflowStatus "planned" ; cascade:planned true ;
+    cascade:encounterTypeName "Annual visit" ; cascade:plannedTime "2027-03-01T10:00:00Z"^^xsd:dateTime .
+:plannedVisitRevision a cascade:Revision ; cascade:revisionOf :plannedVisit ; cascade:version :plannedVisitVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:practitioner a cascade:HealthcarePractitioner .
+:practitionerVersion prov:specializationOf :practitioner ; <http://xmlns.com/foaf/0.1/name> "Rosa Lind, MD" .
+:practitionerRevision a cascade:Revision ; cascade:revisionOf :practitioner ; cascade:version :practitionerVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
