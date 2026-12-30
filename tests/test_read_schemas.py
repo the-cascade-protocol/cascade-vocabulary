@@ -147,7 +147,7 @@ VALUE_MEMBERS = [{**MEMBER, "laboratory": {"answer": word}, **value} for word, v
         {"node": f"{OTHER}#component-Wt3kQ9wLmP2vRb7_", "valuePeriod": {"end": "2020"}},
         {"node": f"{OTHER}#component-Vt3kQ9wLmP2vRb7_", "sampledData": SAMPLED}]}))]
 REPORT_MEMBER = {**MEMBER, "ref": "report@r:25a4876c740b", "versionRef": "report@v:25a4876c740b", "name": "Skin biopsy",
-                 "specimens": [{"record": ID}], "basedOn": [{"record": OTHER}],
+                 "specimens": [{"record": ID, "status": "entered-in-error", "negative": True}], "basedOn": [{"record": OTHER}],
                  "media": [{"node": f"{OTHER}#media-Xt3kQ9wLmP2vRb7_", "comment": "Margin, 40x", "link": "Media/slide-1"},
                            {"node": f"{OTHER}#media-Yt3kQ9wLmP2vRb7_", "link": "Media/slide-2"}]}
 SPECIMEN_MEMBER = {**MEMBER, "ref": "specimen@r:25a4876c740b", "versionRef": "specimen@v:25a4876c740b", "name": "Serum",
