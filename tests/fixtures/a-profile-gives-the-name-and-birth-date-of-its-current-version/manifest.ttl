@@ -12,7 +12,7 @@
 
 <#the-subjects-profiles> a mf:QueryEvaluationTest ;
   mf:name "the-subjects-profiles" ;
-  rdfs:comment "Each profile gives its current version's name, its first given name and family name before its whole name, else its whole name, else the one part it holds, and its date of birth as written; the clinic's gives its later revision's; the one with no version gives neither (M2b). Of several names, one that is old, anonymous or ended is never the person's; of the others the official one is, else the usual one, else the only one. Where none is, as of two official names or one anonymous, the profile gives no name and lists each name with its use and end." ;
+  rdfs:comment "Each profile gives its current version's name, its first given name and family name before its whole name, else its whole name, else the one part it holds, and its date of birth as written; the clinic's gives its later revision's; the one with no version gives neither (M2b). Of several names, one that is old, anonymous or ended is never the person's; of the others the official one is, else the usual one, else one with no use, else any other. Where none is, as of two official names that differ or one anonymous, the profile gives no name and lists each name with its use and end." ;
   mf:action [ qt:query <../../../queries/reads/subject.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-subjects-profiles.tsv> .
