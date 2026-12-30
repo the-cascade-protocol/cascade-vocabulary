@@ -21,3 +21,9 @@
 <urn:x:diagnosisA>	<urn:x:listItemA>
 <urn:x:listItemA>	<urn:x:diagnosisB>
 <urn:x:diagnosisB>	<urn:x:listItemA>
+<urn:x:listConcern>	<urn:x:diagnosisA>
+<urn:x:diagnosisA>	<urn:x:listConcern>
+<urn:x:listConcern>	<urn:x:diagnosisB>
+<urn:x:diagnosisB>	<urn:x:listConcern>
+<urn:x:listConcern>	<urn:x:listItemA>
+<urn:x:listItemA>	<urn:x:listConcern>

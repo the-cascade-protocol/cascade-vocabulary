@@ -200,3 +200,8 @@
 :listItemAVersion prov:specializationOf :listItemA ; cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "problem-list-item" ; cascade:onsetDate "2025-05-01"^^xsd:date ; cascade:clinicalStatus "active" .
 :listItemARevision a cascade:Revision ; cascade:revisionOf :listItemA ; cascade:version :listItemAVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:listConcern a cascade:ProblemOrDiagnosis .
+:listConcernVersion prov:specializationOf :listConcern ; cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "problem-list-item" , "health-concern" ; cascade:onsetDate "2025-06-01"^^xsd:date ; cascade:clinicalStatus "active" .
+:listConcernRevision a cascade:Revision ; cascade:revisionOf :listConcern ; cascade:version :listConcernVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
