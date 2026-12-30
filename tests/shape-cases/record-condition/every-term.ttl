@@ -1,0 +1,49 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:509e995e-5421-830a-ad67-33e946da9458> a cascade:ProblemOrDiagnosis .
+
+:version prov:specializationOf <urn:uuid:509e995e-5421-830a-ad67-33e946da9458> ;
+    cascade:patient :patient ;
+    cascade:conditionName "Breast cancer" ;
+    cascade:conditionCode <http://snomed.info/id/254837009> ;
+    cascade:conditionCategory "problem-list-item" ;
+    cascade:conditionTypeText "Problem" ;
+    cascade:conditionTypeCode <http://snomed.info/id/55607006> ;
+    cascade:conditionTypeCodeInOtherSystem "PR"^^<urn:oid:2.16.840.1.113883.19.5.99999.9> ;
+    cascade:conditionSeverityText "Severe" ;
+    cascade:conditionSeverityCode <http://snomed.info/id/24484000> ;
+    cascade:conditionSeverityCodeInOtherSystem "3"^^<urn:oid:2.16.840.1.113883.19.5.99999.9> ;
+    cascade:bodySiteText "Left breast" , "Left axilla" ;
+    cascade:bodySiteCode <http://snomed.info/id/80248007> ;
+    dct:identifier "COND-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.2> ;
+    cascade:addedNoteText "Seen again in May" ;
+    cascade:stage :version-stage ;
+    cascade:evidence :version-evidence ;
+    cascade:ageAtOnset :version-age ;
+    cascade:ageAtOnsetRangeLow :version-low ;
+    cascade:ageAtOnsetRangeHigh :version-high ;
+    cascade:onsetPeriodStart "2019"^^xsd:gYear ;
+    cascade:onsetPeriodEnd "2020-03"^^xsd:gYearMonth ;
+    cascade:onsetText "around her second pregnancy" ;
+    cascade:ageAtAbatement :version-age ;
+    cascade:ageAtAbatementRangeLow :version-low ;
+    cascade:ageAtAbatementRangeHigh :version-high ;
+    cascade:abatementPeriodStart "2022-01-05"^^xsd:date ;
+    cascade:abatementPeriodEnd "2022-02-05"^^xsd:date ;
+    cascade:abatementText "after surgery" ;
+    cascade:abatementDate "2022-03-01"^^xsd:date .
+:version-stage cascade:stageSummaryText "Stage IIA" ;
+    cascade:stageSummaryCode <http://snomed.info/id/258215001> ;
+    cascade:stageTypeText "Clinical" ;
+    cascade:stageTypeCodeInOtherSystem "c"^^<urn:oid:2.16.840.1.113883.19.5.99999.9> ;
+    cascade:stageAssessment <urn:uuid:5d0c1b7e-1111-8111-a111-111111111111> , <urn:uuid:5d0c1b7e-2222-8222-a222-222222222222> .
+:version-evidence cascade:evidenceText "Lump" , "Skin dimpling" ;
+    cascade:evidenceCode <http://snomed.info/id/89164003> ;
+    cascade:evidenceDetail <urn:uuid:5d0c1b7e-3333-8333-a333-333333333333> .
+:version-age cascade:decimalValue "42"^^xsd:decimal ; cascade:writtenValue "42" ; cascade:ucumUnit "a" ; cascade:unitText "years" .
+:version-low cascade:decimalValue "40"^^xsd:decimal ; cascade:writtenValue "40" ; cascade:ucumUnit "a" .
+:version-high cascade:decimalValue "45"^^xsd:decimal ; cascade:writtenValue "45" ; cascade:ucumUnit "a" .

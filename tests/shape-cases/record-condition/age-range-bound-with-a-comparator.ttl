@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:66050e0d-c164-82e7-aaa6-7ef9837b8c28> a cascade:ProblemOrDiagnosis .
+
+:version prov:specializationOf <urn:uuid:66050e0d-c164-82e7-aaa6-7ef9837b8c28> ;
+    cascade:patient :patient ;
+    cascade:ageAtOnsetRangeLow :version-low .
+:version-low cascade:decimalValue "40"^^xsd:decimal ; cascade:writtenValue "40" ; cascade:quantityComparator ">" .

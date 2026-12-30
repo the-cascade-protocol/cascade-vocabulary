@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:72a646e7-2193-87e0-a867-4cfcc5529b4a> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:72a646e7-2193-87e0-a867-4cfcc5529b4a> ;
+    cascade:patient :patient ;
+    cascade:conditionSeverityText "Severe" .

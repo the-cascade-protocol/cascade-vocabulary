@@ -159,21 +159,21 @@ cascade:reaction a owl:ObjectProperty ;
 
 cascade:reactionManifestationText a owl:DatatypeProperty ;
     rdfs:label "reaction manifestation text"@en ;
-    rdfs:comment "Of a reaction, a sign or symptom of it as the source wrote it, as the text of FHIR's AllergyIntolerance.reaction.manifestation (\"Clinical symptoms and/or signs that are observed or associated with the adverse reaction event.\") or a C-CDA Reaction Observation's value, its original text or else its displayName: C-CDA on FHIR's mapping guidance (mappingGuidance.md, \"OriginalText\") says that for a data type with a text field \"like CodeableConcept, this is a direct map\", and maps the Reaction Observation's value to .reaction.manifestation (CF-allergies). One for each manifestation of the reaction: a FHIR reaction has one or more, a C-CDA Reaction Observation one."@en ;
-    rdfs:domain cascade:AllergyReaction ;
+    rdfs:comment "Of a reaction of an allergy or of a vaccination, a sign or symptom of it as the source wrote it, as the text of FHIR's AllergyIntolerance.reaction.manifestation (\"Clinical symptoms and/or signs that are observed or associated with the adverse reaction event.\") or a C-CDA Reaction Observation's value, its original text or else its displayName: C-CDA on FHIR's mapping guidance (mappingGuidance.md, \"OriginalText\") says that for a data type with a text field \"like CodeableConcept, this is a direct map\", and maps the Reaction Observation's value to .reaction.manifestation (CF-allergies). One for each manifestation of the reaction: a FHIR reaction has one or more, a C-CDA Reaction Observation one."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyReaction cascade:VaccinationReaction ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.manifestation> .
 
 cascade:reactionManifestationCode a owl:ObjectProperty ;
     rdfs:label "reaction manifestation code"@en ;
-    rdfs:comment "Of a reaction, a code for a sign or symptom of it, as a coding of FHIR's AllergyIntolerance.reaction.manifestation or a C-CDA Reaction Observation's value and its translations: a code IRI, one for each such coding in a system the vocabulary lists an IRI form for, such as SNOMED CT."@en ;
-    rdfs:domain cascade:AllergyReaction ;
+    rdfs:comment "Of a reaction of an allergy or of a vaccination, a code for a sign or symptom of it, as a coding of FHIR's AllergyIntolerance.reaction.manifestation or a C-CDA Reaction Observation's value and its translations: a code IRI, one for each such coding in a system the vocabulary lists an IRI form for, such as SNOMED CT."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyReaction cascade:VaccinationReaction ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.manifestation> .
 
 cascade:reactionManifestationCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:label "reaction manifestation code in another system"@en ;
-    rdfs:comment "Of a reaction, a code the source gave for a sign or symptom of it in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:reactionManifestationCode IRI instead."@en ;
-    rdfs:domain cascade:AllergyReaction ;
+    rdfs:comment "Of a reaction of an allergy or of a vaccination, a code the source gave for a sign or symptom of it in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:reactionManifestationCode IRI instead."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyReaction cascade:VaccinationReaction ) ] ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.manifestation> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
@@ -197,6 +197,46 @@ cascade:reactionDescription a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.description> .
 
+cascade:reactionSubstanceText a owl:DatatypeProperty ;
+    rdfs:label "reaction substance text"@en ;
+    rdfs:comment "Of a reaction, the substance of this one reaction in the source's words, as FHIR's AllergyIntolerance.reaction.substance, of which FHIR says \"the substance for a specific reaction may be different from the substance identified as the cause of the risk, but it must be consistent with it\". At most one. It is never the allergen's fallback: cascade:allergenName is what the allergy is to."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.substance> .
+
+cascade:reactionSubstanceCode a owl:ObjectProperty ;
+    rdfs:label "reaction substance code"@en ;
+    rdfs:comment "Of a reaction, a code for the substance of this one reaction, as a coding of FHIR's AllergyIntolerance.reaction.substance: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:reactionSubstanceCodeInOtherSystem."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.substance> .
+
+cascade:reactionSubstanceCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "reaction substance code in another system"@en ;
+    rdfs:comment "Of a reaction, a code for the substance of this one reaction, as a coding of FHIR's AllergyIntolerance.reaction.substance in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:reactionSubstanceCode IRI instead."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.substance> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:reactionExposureRouteText a owl:DatatypeProperty ;
+    rdfs:label "reaction exposure route text"@en ;
+    rdfs:comment "Of a reaction, how the person was exposed, in the source's words, as FHIR's AllergyIntolerance.reaction.exposureRoute (\"Identification of the route by which the subject was exposed to the substance.\"). At most one."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.exposureRoute> .
+
+cascade:reactionExposureRouteCode a owl:ObjectProperty ;
+    rdfs:label "reaction exposure route code"@en ;
+    rdfs:comment "Of a reaction, a code for the route of exposure, as a coding of FHIR's AllergyIntolerance.reaction.exposureRoute: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:reactionExposureRouteCodeInOtherSystem."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.exposureRoute> .
+
+cascade:reactionExposureRouteCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "reaction exposure route code in another system"@en ;
+    rdfs:comment "Of a reaction, a code for the route of exposure, as a coding of FHIR's AllergyIntolerance.reaction.exposureRoute in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:reactionExposureRouteCode IRI instead."@en ;
+    rdfs:domain cascade:AllergyReaction ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.exposureRoute> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
 cascade:severityStatedForAllergy a owl:DatatypeProperty ;
     rdfs:label "severity stated for the allergy"@en ;
     rdfs:comment "Of a version of an allergy or intolerance, a severity its source stated of the allergy itself: mild, moderate or severe, from a C-CDA Severity Observation directly under the Allergy - Intolerance Observation, its SNOMED CT code mapped as for cascade:reactionSeverity. C-CDA's template says \"When the Severity Observation is associated directly with an allergy it characterizes the allergy\", and C-CDA on FHIR says \"CDA documents should not assign severity at the Allergy level. In cases where CDA assigns severity only to the Allergy rather than the reaction, map the severity to FHIR reaction severity, even if there are more than one. This means assuming that the same severity applies to all child reactions.\" That departs on purpose: the source did not say each reaction was that severe, and a reaction written with a severity its source never gave it would be a fact the source did not state (PRINCIPLES.md 4). It counts as a severity the source stated in the entry's most severe (cascade:topSeverity), which shows it as stated for the allergy, beside the reactions'."@en ;
@@ -212,17 +252,101 @@ cascade:severityCodeStatedForAllergy a owl:ObjectProperty ;
 
 cascade:allergyCategory a owl:DatatypeProperty ;
     rdfs:label "allergy category"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance, what kind of substance causes it: food, medication, environment or biologic, as the first of FHIR's AllergyIntolerance.category, or mapped from the SNOMED CT code of a C-CDA allergy's value."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance, what kind of substance causes it: food, medication, environment or biologic, one for each of FHIR's AllergyIntolerance.category (0..*, \"Category of the identified substance.\"), or mapped from the SNOMED CT code of a C-CDA allergy's value."@en ;
     rdfs:domain cascade:AllergyOrIntolerance ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.category> .
 
 cascade:onsetDate a owl:DatatypeProperty ;
     rdfs:label "onset date"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance or of a condition, or of a reaction of an allergy, its onset as its source means it, as FHIR's AllergyIntolerance.onsetDateTime, AllergyIntolerance.reaction.onset (\"Record of the date and/or time of the onset of the Reaction.\") or Condition.onsetDateTime, or a C-CDA observation's effectiveTime, its value or else its low, a Reaction Observation's included, typed by the precision the source wrote it to. It states one of two things, by what it is of: of a condition, when the condition began (FHIR's onset[x]: \"the condition began, in the opinion of the clinician\"; a Problem Observation's low \"asserts when the condition became biologically active\"); of an allergy, FHIR's \"when allergy or intolerance was identified\" or, from C-CDA, the Allergy - Intolerance Observation's low, \"the time at which the observation holds for the patient\", neither of which says when the reaction to the substance began. The matcher compares the one term. An onset given as an age, a period or a string is not held."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, or of a reaction of an allergy, its onset as its source means it, as FHIR's AllergyIntolerance.onsetDateTime, AllergyIntolerance.reaction.onset (\"Record of the date and/or time of the onset of the Reaction.\") or Condition.onsetDateTime, or a C-CDA observation's effectiveTime, its value or else its low, a Reaction Observation's included, typed by the precision the source wrote it to. It states one of two things, by what it is of: of a condition, when the condition began (FHIR's onset[x]: \"the condition began, in the opinion of the clinician\"; a Problem Observation's low \"asserts when the condition became biologically active\"); of an allergy, FHIR's \"when allergy or intolerance was identified\" or, from C-CDA, the Allergy - Intolerance Observation's low, \"the time at which the observation holds for the patient\", neither of which says when the reaction to the substance began. The matcher compares the one term. An onset its source gives as an age, a period or words is not a date and is not this term: cascade:ageAtOnset and its range, cascade:onsetPeriodStart and cascade:onsetPeriodEnd, and cascade:onsetText hold it."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:AllergyReaction ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> .
+
+cascade:ageAtOnset a owl:ObjectProperty ;
+    rdfs:label "age at onset"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, its onset, as FHIR's Condition.onset[x] or AllergyIntolerance.onset[x]'s Age gives it, or a C-CDA Age Observation (SNOMED CT 445518008): a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. FHIR R4: \"Age is generally used when the patient reports an age at which the Condition began to occur.\" It is an age and never a date: no date is worked out from it and a date of birth."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> .
+
+cascade:ageAtOnsetRangeLow a owl:ObjectProperty ;
+    rdfs:label "age at onset range low"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, its onset, the low bound of a range of ages, as the low of FHIR's Condition.onset[x] or AllergyIntolerance.onset[x]'s Range gives it: a cascade:Quantity node of the version with no comparator (FHIR's SimpleQuantity). A range with one bound states that one. It is an age and never a date."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> .
+
+cascade:ageAtOnsetRangeHigh a owl:ObjectProperty ;
+    rdfs:label "age at onset range high"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, its onset, the high bound of a range of ages, as the high of FHIR's Condition.onset[x] or AllergyIntolerance.onset[x]'s Range gives it: a cascade:Quantity node of the version with no comparator (FHIR's SimpleQuantity). A range with one bound states that one. It is an age and never a date."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> .
+
+cascade:onsetPeriodStart a owl:DatatypeProperty ;
+    rdfs:label "onset period start"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, its onset, the start of the period FHIR's Condition.onset[x] or AllergyIntolerance.onset[x]'s Period gives, typed by the precision the source wrote it to. A period is a span within which the onset fell: neither end is read as the onset's one date, and it is never cascade:onsetDate."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> .
+
+cascade:onsetPeriodEnd a owl:DatatypeProperty ;
+    rdfs:label "onset period end"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, its onset, the end of the period FHIR's Condition.onset[x] or AllergyIntolerance.onset[x]'s Period gives, typed by the precision the source wrote it to. A period is a span within which the onset fell: neither end is read as the onset's one date, and it is never cascade:onsetDate."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> .
+
+cascade:onsetText a owl:DatatypeProperty ;
+    rdfs:label "onset text"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, its onset in words, as FHIR's onsetString gives it, as written. Never turned into a date, and never read as one."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> .
+
+cascade:ageAtAbatement a owl:ObjectProperty ;
+    rdfs:label "age at abatement"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved (of a condition, or went into remission), as FHIR's Condition.abatement[x] or the allergyintolerance-abatement extension's Age gives it: a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> , <http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement> .
+
+cascade:ageAtAbatementRangeLow a owl:ObjectProperty ;
+    rdfs:label "age at abatement range low"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved (of a condition, or went into remission), the low bound of a range of ages, as the low of FHIR's Condition.abatement[x] or the allergyintolerance-abatement extension's Range gives it: a cascade:Quantity node of the version with no comparator (FHIR's SimpleQuantity). A range with one bound states that one. It is an age and never a date."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> , <http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement> .
+
+cascade:ageAtAbatementRangeHigh a owl:ObjectProperty ;
+    rdfs:label "age at abatement range high"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved (of a condition, or went into remission), the high bound of a range of ages, as the high of FHIR's Condition.abatement[x] or the allergyintolerance-abatement extension's Range gives it: a cascade:Quantity node of the version with no comparator (FHIR's SimpleQuantity). A range with one bound states that one. It is an age and never a date."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> , <http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement> .
+
+cascade:abatementPeriodStart a owl:DatatypeProperty ;
+    rdfs:label "abatement period start"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved (of a condition, or went into remission), the start of the period FHIR's Condition.abatement[x] or the allergyintolerance-abatement extension's Period gives, typed by the precision the source wrote it to. A period is a span within which the abatement fell: neither end is read as the abatement's one date, and it is never cascade:abatementDate."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> , <http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement> .
+
+cascade:abatementPeriodEnd a owl:DatatypeProperty ;
+    rdfs:label "abatement period end"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved (of a condition, or went into remission), the end of the period FHIR's Condition.abatement[x] or the allergyintolerance-abatement extension's Period gives, typed by the precision the source wrote it to. A period is a span within which the abatement fell: neither end is read as the abatement's one date, and it is never cascade:abatementDate."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> , <http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement> .
+
+cascade:abatementText a owl:DatatypeProperty ;
+    rdfs:label "abatement text"@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved, in words, as FHIR's abatementString or the string of the allergyintolerance-abatement extension gives it, as written. Never turned into a date, and never read as one."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> , <http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement> .
 
 cascade:recordedDate a owl:DatatypeProperty ;
     rdfs:label "recorded date"@en ;
@@ -240,10 +364,10 @@ cascade:assertedDate a owl:DatatypeProperty ;
 
 cascade:addedNoteText a owl:DatatypeProperty ;
     rdfs:label "added note text"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance, a condition, a vaccination, a lab result or an observation, the text of one note a person added to it, as FHIR's note, one for each note; and of a reaction of an allergy, each note a person added to it, as FHIR's reaction note (\"Additional text about the adverse reaction event not captured in other fields.\"), on the reaction, so the value says which reaction it is about. The text a source wrote for the record itself is cascade:narrativeText."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination cascade:AllergyReaction ) ] ;
+    rdfs:comment "Of a version of an allergy or intolerance, a condition, a vaccination, a procedure, a lab result, an observation, a medication or a medication dispense, the text of one note a person added to it, as FHIR's note or a C-CDA Comment Activity (\"Any other notes and comments about the procedure.\"), one for each note; and of a reaction of an allergy, each note a person added to it, as FHIR's reaction note (\"Additional text about the adverse reaction event not captured in other fields.\"), on the reaction, so the value says which reaction it is about. The text a source wrote for the record itself is cascade:narrativeText."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication cascade:MedicationDispense cascade:AllergyReaction ) ] ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.note> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.note> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.note> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.note> , <https://hl7.org/fhir/R4/observation-definitions.html#Observation.note> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.note> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.note> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.note> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.note> , <https://hl7.org/fhir/R4/observation-definitions.html#Observation.note> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.note> , <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.note> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.note> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.note> .
 
 cascade:conditionName a owl:DatatypeProperty ;
     rdfs:label "condition name"@en ;
@@ -322,12 +446,164 @@ cascade:vaccinationRouteText a owl:DatatypeProperty ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.route> .
 
-cascade:vaccinationBodySiteText a owl:DatatypeProperty ;
-    rdfs:label "vaccination body site text"@en ;
-    rdfs:comment "Of a version of a vaccination, the body site the vaccine was given at, as the source names it: FHIR's Immunization.site, its text or else its first coding's display, or a C-CDA approachSiteCode's displayName."@en ;
+cascade:vaccinationRouteCode a owl:ObjectProperty ;
+    rdfs:label "vaccination route code"@en ;
+    rdfs:comment "Of a version of a vaccination, a code for how the vaccine entered the body, as a coding of FHIR's Immunization.route (\"The path by which the vaccine product is taken into the body.\") or of a C-CDA routeCode and its translations: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:vaccinationRouteCodeInOtherSystem."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.route> .
+
+cascade:vaccinationRouteCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "vaccination route code in another system"@en ;
+    rdfs:comment "Of a version of a vaccination, a code for how the vaccine entered the body, as a coding of FHIR's Immunization.route (\"The path by which the vaccine product is taken into the body.\") or of a C-CDA routeCode and its translations in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:vaccinationRouteCode IRI instead."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.route> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:vaccineExpirationDate a owl:DatatypeProperty ;
+    rdfs:label "vaccine expiration date"@en ;
+    rdfs:comment "Of a version of a vaccination, the \"Date vaccine batch expires.\", as FHIR's Immunization.expirationDate or a C-CDA manufacturedMaterial's expiration time, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.expirationDate> .
+
+cascade:subpotent a owl:DatatypeProperty ;
+    rdfs:label "subpotent"@en ;
+    rdfs:comment "Of a version of a vaccination, whether the dose was subpotent, as FHIR's Immunization.isSubpotent gives it: true where the source says so, false where it says the dose was potent. FHIR: \"By default, a dose should be considered to be potent.\" That default is never written: a version that states none says neither."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.isSubpotent> .
+
+cascade:subpotentReasonText a owl:DatatypeProperty ;
+    rdfs:label "subpotent reason text"@en ;
+    rdfs:comment "Of a version of a vaccination, why the dose was subpotent, in words, as the text of FHIR's Immunization.subpotentReason, one for each reason. Which coding belongs to which concept is not kept where there is more than one."@en ;
     rdfs:domain cascade:Vaccination ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.site> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.subpotentReason> .
+
+cascade:subpotentReasonCode a owl:ObjectProperty ;
+    rdfs:label "subpotent reason code"@en ;
+    rdfs:comment "Of a version of a vaccination, a code for why the dose was subpotent, as a coding of FHIR's Immunization.subpotentReason: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:subpotentReasonCodeInOtherSystem."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.subpotentReason> .
+
+cascade:subpotentReasonCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "subpotent reason code in another system"@en ;
+    rdfs:comment "Of a version of a vaccination, a code for why the dose was subpotent, as a coding of FHIR's Immunization.subpotentReason in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:subpotentReasonCode IRI instead."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.subpotentReason> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:reportOriginText a owl:DatatypeProperty ;
+    rdfs:label "report origin text"@en ;
+    rdfs:comment "Of a version of a vaccination, where a second-hand account of it came from, in words, as the text of FHIR's Immunization.reportOrigin (\"The source of the data when the report of the immunization event is not based on information from the person who administered the vaccine.\"). At most one. Whether the account is first hand is cascade:primarySource."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reportOrigin> .
+
+cascade:reportOriginCode a owl:ObjectProperty ;
+    rdfs:label "report origin code"@en ;
+    rdfs:comment "Of a version of a vaccination, a code for where a second-hand account came from, as a coding of FHIR's Immunization.reportOrigin: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:reportOriginCodeInOtherSystem."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reportOrigin> .
+
+cascade:reportOriginCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "report origin code in another system"@en ;
+    rdfs:comment "Of a version of a vaccination, a code for where a second-hand account came from, as a coding of FHIR's Immunization.reportOrigin in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:reportOriginCode IRI instead."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reportOrigin> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:vaccinationOccurrenceText a owl:DatatypeProperty ;
+    rdfs:label "vaccination occurrence text"@en ;
+    rdfs:comment "Of a version of a vaccination, when the vaccine was or was to be administered, in words, as FHIR's Immunization.occurrenceString gives it, as written. Never turned into a date, and never read as one."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.occurrence_x_> .
+
+cascade:protocolApplied a owl:ObjectProperty ;
+    rdfs:label "protocol applied"@en ;
+    rdfs:comment "Of a version of a vaccination, one protocol it was given under, as FHIR's Immunization.protocolApplied (\"The protocol (set of recommendations) being followed by the provider who administered the dose.\") or a C-CDA Immunization Activity's repeatNumber: a cascade:VaccinationProtocol node of the version."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:range cascade:VaccinationProtocol ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.protocolApplied> , <https://hl7.org/fhir/us/ccda/CF-immunizations.html> .
+
+cascade:VaccinationProtocol a owl:Class ;
+    rdfs:label "vaccination protocol"@en ;
+    rdfs:comment "One protocol a vaccine was given under, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#protocol-applied- and the node's content hash, never its position in the source. Two nodes of one version that say the same in every value are one. Its authority is not carried by this term."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.protocolApplied> .
+
+cascade:doseNumber a owl:DatatypeProperty ;
+    rdfs:label "dose number"@en ;
+    rdfs:comment "Of a vaccination protocol, the dose's \"Nominal position in a series.\", as FHIR's Immunization.protocolApplied.doseNumber[x], or a C-CDA Immunization Activity's repeatNumber in EVN mood (\"a repeatNumber of \"3\" in a substance administration event means that the current administration is the 3rd in a series\"), else the sequenceNumber of its supply or Substance Administered Act, \"the order of this particular administration in that medication series\" (where the two differ, the sequenceNumber is reported as not carried): an xsd:integer where the source gave a number, an xsd:string as written where it gave words. The repeatNumber of an act not yet done counts administrations allowed and is no dose number."@en ;
+    rdfs:domain cascade:VaccinationProtocol ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:integer xsd:string ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.protocolApplied.doseNumber_x_> , <https://hl7.org/fhir/us/ccda/CF-immunizations.html> .
+
+cascade:protocolSeries a owl:DatatypeProperty ;
+    rdfs:label "protocol series"@en ;
+    rdfs:comment "Of a vaccination protocol, the series' name, as FHIR's Immunization.protocolApplied.series (\"One possible path to achieve presumed immunity against a disease\")."@en ;
+    rdfs:domain cascade:VaccinationProtocol ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.protocolApplied.series> .
+
+cascade:seriesDoses a owl:DatatypeProperty ;
+    rdfs:label "series doses"@en ;
+    rdfs:comment "Of a vaccination protocol, \"The recommended number of doses to achieve immunity.\", as FHIR's Immunization.protocolApplied.seriesDoses[x]: an xsd:integer where the source gave a number, an xsd:string as written where it gave words."@en ;
+    rdfs:domain cascade:VaccinationProtocol ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:integer xsd:string ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.protocolApplied.seriesDoses_x_> .
+
+cascade:targetDiseaseText a owl:DatatypeProperty ;
+    rdfs:label "target disease text"@en ;
+    rdfs:comment "Of a vaccination protocol, a disease the series protects against, in words, as the text of FHIR's Immunization.protocolApplied.targetDisease, one for each. Which coding belongs to which concept is not kept where there is more than one."@en ;
+    rdfs:domain cascade:VaccinationProtocol ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.protocolApplied.targetDisease> .
+
+cascade:targetDiseaseCode a owl:ObjectProperty ;
+    rdfs:label "target disease code"@en ;
+    rdfs:comment "Of a vaccination protocol, a code for a disease the series protects against, as a coding of FHIR's Immunization.protocolApplied.targetDisease: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:targetDiseaseCodeInOtherSystem."@en ;
+    rdfs:domain cascade:VaccinationProtocol ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.protocolApplied.targetDisease> .
+
+cascade:targetDiseaseCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "target disease code in another system"@en ;
+    rdfs:comment "Of a vaccination protocol, a code for a disease the series protects against, as a coding of FHIR's Immunization.protocolApplied.targetDisease in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:targetDiseaseCode IRI instead."@en ;
+    rdfs:domain cascade:VaccinationProtocol ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.protocolApplied.targetDisease> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:vaccinationReaction a owl:ObjectProperty ;
+    rdfs:label "vaccination reaction"@en ;
+    rdfs:comment "Of a version of a vaccination, one reaction recorded with it, as FHIR's Immunization.reaction (\"Categorical data indicating that an adverse event is associated in time to an immunization.\") or a C-CDA Reaction Observation under an Immunization Activity (typeCode CAUS or MFST): a cascade:VaccinationReaction node of the version."@en ;
+    rdfs:domain cascade:Vaccination ;
+    rdfs:range cascade:VaccinationReaction ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reaction> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ReactionObservation.html> , <https://hl7.org/fhir/us/ccda/CF-immunizations.html> .
+
+cascade:VaccinationReaction a owl:Class ;
+    rdfs:label "vaccination reaction"@en ;
+    rdfs:comment "One reaction recorded with a vaccination, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#vaccination-reaction- and the node's content hash, never its position in the source. Two nodes of one version that say the same in every value are one. Its signs, where the source gives them in words or codes, are cascade:reactionManifestationText and its codes, as an allergy's reaction holds them."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reaction> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ReactionObservation.html> .
+
+cascade:vaccinationReactionDate a owl:DatatypeProperty ;
+    rdfs:label "vaccination reaction date"@en ;
+    rdfs:comment "Of a vaccination's reaction, its \"Date of reaction to the immunization.\", as FHIR's Immunization.reaction.date or a C-CDA Reaction Observation's effectiveTime, its value or else its low, typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:VaccinationReaction ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reaction.date> .
+
+cascade:vaccinationReactionDetail a owl:ObjectProperty ;
+    rdfs:label "vaccination reaction detail"@en ;
+    rdfs:comment "Of a vaccination's reaction, the record of what was observed, as FHIR's Immunization.reaction.detail: its IRI. It names a record, never a version, and may name one no source of the pod sent."@en ;
+    rdfs:domain cascade:VaccinationReaction ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reaction.detail> .
+
+cascade:vaccinationReactionReported a owl:DatatypeProperty ;
+    rdfs:label "vaccination reaction reported"@en ;
+    rdfs:comment "Of a vaccination's reaction, FHIR's Immunization.reaction.reported, the \"Self-reported indicator.\""@en ;
+    rdfs:domain cascade:VaccinationReaction ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reaction.reported> .
 
 cascade:LaboratoryTestResult a owl:Class ;
     rdfs:label "laboratory test result"@en ;
@@ -434,21 +710,21 @@ cascade:observationMethodCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:bodySiteText a owl:DatatypeProperty ;
     rdfs:label "body site text"@en ;
-    rdfs:comment "Of a version of a lab result or an observation, the site on the person's body where the observation was made, in the source's words, as FHIR's Observation.bodySite (\"Indicates the site on the subject's body where the observation was made (i.e. the target site).\"), its text or else its first coding's display, or a C-CDA targetSiteCode, its original text or its displayName. At most one. Where a vaccine was given is cascade:vaccinationBodySiteText, and where a dose is to be given cascade:dosageSiteText."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Of a version of a lab result, an observation, a condition, a procedure or a vaccination, a site on the person's body, in the source's words. Of a result, where the observation was made, as FHIR's Observation.bodySite (\"Indicates the site on the subject's body where the observation was made (i.e. the target site).\") or a C-CDA targetSiteCode, at most one. Of a condition, \"The anatomical location where this condition manifests itself.\" (Condition.bodySite), one for each. Of a procedure, \"Detailed and structured anatomical location information.\" (Procedure.bodySite) or a C-CDA procedure's targetSiteCode, one for each; a procedure's approachSiteCode is reported and never a body site, since the way in is not the site treated. Of a vaccination, \"Body site where vaccine was administered.\" (Immunization.site) or a C-CDA Immunization Activity's approachSiteCode, which CF-immunizations maps to it, at most one. The words are FHIR's text or else its first coding's display, or a C-CDA code's original text or displayName. Laterality alone (\"left\") is no site. Where a dose is to be given is cascade:dosageSiteText."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ProblemOrDiagnosis cascade:MedicalProcedure cascade:Vaccination ) ] ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.bodySite> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ResultObservation.html> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.bodySite> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ResultObservation.html> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.bodySite> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.bodySite> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.site> .
 
 cascade:bodySiteCode a owl:ObjectProperty ;
     rdfs:label "body site code"@en ;
-    rdfs:comment "Of a version of a lab result or an observation, a code for the site on the person's body where the observation was made, as a coding of FHIR's Observation.bodySite or a C-CDA targetSiteCode and its translations: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is: SNOMED CT 368208006, left upper arm structure. A code in a system no cascade:CodeSystem names is a cascade:bodySiteCodeInOtherSystem."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Of a version of a lab result, an observation, a condition, a procedure or a vaccination, a code for a site on the person's body, as cascade:bodySiteText says for each kind: a coding of FHIR's bodySite or site, or of a C-CDA targetSiteCode (of a vaccination, approachSiteCode) and its translations: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is: SNOMED CT 368208006, left upper arm structure. A code in a system no cascade:CodeSystem names is a cascade:bodySiteCodeInOtherSystem. Which coding belongs to which concept is not kept where there is more than one."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ProblemOrDiagnosis cascade:MedicalProcedure cascade:Vaccination ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.bodySite> .
 
 cascade:bodySiteCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:label "body site code in another system"@en ;
-    rdfs:comment "Of a version of a lab result or an observation, a code for the site on the person's body where the observation was made in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:bodySiteCode IRI instead."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation ) ] ;
+    rdfs:comment "Of a version of a lab result, an observation, a condition, a procedure or a vaccination, a code for a site on the person's body, as cascade:bodySiteText says for each kind, in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:bodySiteCode IRI instead."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ProblemOrDiagnosis cascade:MedicalProcedure cascade:Vaccination ) ] ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.bodySite> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
@@ -543,6 +819,199 @@ cascade:procedureCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:domain cascade:MedicalProcedure ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.code> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:ageAtProcedure a owl:ObjectProperty ;
+    rdfs:label "age at procedure"@en ;
+    rdfs:comment "Of a version of a procedure, when it was performed, as FHIR's Procedure.performed[x]'s Age gives it: a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performed_x_> .
+
+cascade:ageAtProcedureRangeLow a owl:ObjectProperty ;
+    rdfs:label "age at procedure range low"@en ;
+    rdfs:comment "Of a version of a procedure, when it was performed, the low bound of a range of ages, as the low of FHIR's Procedure.performed[x]'s Range gives it: a cascade:Quantity node of the version with no comparator (FHIR's SimpleQuantity). A range with one bound states that one. It is an age and never a date."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performed_x_> .
+
+cascade:ageAtProcedureRangeHigh a owl:ObjectProperty ;
+    rdfs:label "age at procedure range high"@en ;
+    rdfs:comment "Of a version of a procedure, when it was performed, the high bound of a range of ages, as the high of FHIR's Procedure.performed[x]'s Range gives it: a cascade:Quantity node of the version with no comparator (FHIR's SimpleQuantity). A range with one bound states that one. It is an age and never a date."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range cascade:Quantity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performed_x_> .
+
+cascade:procedurePerformedText a owl:DatatypeProperty ;
+    rdfs:label "procedure performed text"@en ;
+    rdfs:comment "Of a version of a procedure, when it was performed, in words, as FHIR's Procedure.performedString gives it, as written. Never turned into a date, and never read as one. A period is cascade:procedureDate and cascade:procedureEndDate."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performed_x_> .
+
+cascade:procedureOutcomeText a owl:DatatypeProperty ;
+    rdfs:label "procedure outcome text"@en ;
+    rdfs:comment "Of a version of a procedure, how it turned out, in words, as the text of FHIR's Procedure.outcome (\"The outcome of the procedure - did it resolve the reasons for the procedure being performed?\"). At most one."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.outcome> .
+
+cascade:procedureOutcomeCode a owl:ObjectProperty ;
+    rdfs:label "procedure outcome code"@en ;
+    rdfs:comment "Of a version of a procedure, a code for how it turned out, as a coding of FHIR's Procedure.outcome: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:procedureOutcomeCodeInOtherSystem."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.outcome> .
+
+cascade:procedureOutcomeCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "procedure outcome code in another system"@en ;
+    rdfs:comment "Of a version of a procedure, a code for how it turned out, as a coding of FHIR's Procedure.outcome in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:procedureOutcomeCode IRI instead."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.outcome> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:procedureComplicationText a owl:DatatypeProperty ;
+    rdfs:label "procedure complication text"@en ;
+    rdfs:comment "Of a version of a procedure, a complication in words, as the text of FHIR's Procedure.complication (\"Any complications that occurred during the procedure, or in the immediate post-performance period.\"), one for each. Which coding belongs to which concept is not kept where there is more than one."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.complication> .
+
+cascade:procedureComplicationCode a owl:ObjectProperty ;
+    rdfs:label "procedure complication code"@en ;
+    rdfs:comment "Of a version of a procedure, a code for a complication, as a coding of FHIR's Procedure.complication: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:procedureComplicationCodeInOtherSystem."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.complication> .
+
+cascade:procedureComplicationCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "procedure complication code in another system"@en ;
+    rdfs:comment "Of a version of a procedure, a code for a complication, as a coding of FHIR's Procedure.complication in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:procedureComplicationCode IRI instead."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.complication> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:procedureComplicationCondition a owl:ObjectProperty ;
+    rdfs:label "procedure complication condition"@en ;
+    rdfs:comment "Of a version of a procedure, a condition that was a complication of it, as FHIR's Procedure.complicationDetail: the IRI of that condition's record, one for each the source named. It names a record, never a version, and may name one no source of the pod sent."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.complicationDetail> .
+
+cascade:procedureFollowUpText a owl:DatatypeProperty ;
+    rdfs:label "procedure follow-up text"@en ;
+    rdfs:comment "Of a version of a procedure, follow-up it asked for, in words, as the text of FHIR's Procedure.followUp (\"If the procedure required specific follow up - e.g. removal of sutures.\"), one for each. Which coding belongs to which concept is not kept where there is more than one."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.followUp> .
+
+cascade:procedureFollowUpCode a owl:ObjectProperty ;
+    rdfs:label "procedure follow-up code"@en ;
+    rdfs:comment "Of a version of a procedure, a code for follow-up it asked for, as a coding of FHIR's Procedure.followUp: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:procedureFollowUpCodeInOtherSystem."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.followUp> .
+
+cascade:procedureFollowUpCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "procedure follow-up code in another system"@en ;
+    rdfs:comment "Of a version of a procedure, a code for follow-up it asked for, as a coding of FHIR's Procedure.followUp in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:procedureFollowUpCode IRI instead."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.followUp> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:procedureMethodText a owl:DatatypeProperty ;
+    rdfs:label "procedure method text"@en ;
+    rdfs:comment "Of a version of a procedure, how it was done, in words, as a C-CDA procedure's methodCode says it, its original text or its displayName, one for each. FHIR R4's Procedure has no such element, so only C-CDA gives it. Which coding belongs to which concept is not kept where there is more than one."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ProcedureActivityProcedure.html> .
+
+cascade:procedureMethodCode a owl:ObjectProperty ;
+    rdfs:label "procedure method code"@en ;
+    rdfs:comment "Of a version of a procedure, a code for how it was done, as a C-CDA procedure's methodCode and its translations: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:procedureMethodCodeInOtherSystem."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ProcedureActivityProcedure.html> .
+
+cascade:procedureMethodCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "procedure method code in another system"@en ;
+    rdfs:comment "Of a version of a procedure, a code for how it was done, as a C-CDA procedure's methodCode and its translations in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:procedureMethodCode IRI instead."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ProcedureActivityProcedure.html> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:procedureUsedText a owl:DatatypeProperty ;
+    rdfs:label "procedure used item text"@en ;
+    rdfs:comment "Of a version of a procedure, an item used in it, in words, as the text of FHIR's Procedure.usedCode (\"Identifies coded items that were used as part of the procedure.\"), one for each. Which coding belongs to which concept is not kept where there is more than one."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.usedCode> .
+
+cascade:procedureUsedCode a owl:ObjectProperty ;
+    rdfs:label "procedure used item code"@en ;
+    rdfs:comment "Of a version of a procedure, a code for an item used in it, as a coding of FHIR's Procedure.usedCode: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:procedureUsedCodeInOtherSystem."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.usedCode> .
+
+cascade:procedureUsedCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "procedure used item code in another system"@en ;
+    rdfs:comment "Of a version of a procedure, a code for an item used in it, as a coding of FHIR's Procedure.usedCode in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:procedureUsedCode IRI instead."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.usedCode> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:procedureCategory a owl:DatatypeProperty ;
+    rdfs:label "procedure category"@en ;
+    rdfs:comment "Of a version of a procedure, \"A code that classifies the procedure for searching, sorting and display purposes\", as FHIR's Procedure.category: one literal for each coding the source gave, its code typed by its Coding.system URI, as cascade:observationCategory is."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.category> .
+
+cascade:focalDevice a owl:ObjectProperty ;
+    rdfs:label "focal device"@en ;
+    rdfs:comment "Of a version of a procedure, one device it acted on, as FHIR's Procedure.focalDevice (\"A device that is implanted, removed or otherwise manipulated (calibration, battery replacement, fitting a prosthesis, attaching a wound-vac, etc.) as a focal portion of the Procedure.\"): a cascade:FocalDevice node of the version."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:range cascade:FocalDevice ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.focalDevice> .
+
+cascade:FocalDevice a owl:Class ;
+    rdfs:label "focal device"@en ;
+    rdfs:comment "One device a procedure acted on, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#focal-device- and the node's content hash, never its position in the source. Two nodes of one version that say the same in every value are one."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.focalDevice> .
+
+cascade:focalDeviceActionText a owl:DatatypeProperty ;
+    rdfs:label "focal device action text"@en ;
+    rdfs:comment "Of a focal device, \"The kind of change that happened to the device during the procedure.\", in words, as the text of FHIR's Procedure.focalDevice.action. At most one."@en ;
+    rdfs:domain cascade:FocalDevice ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.focalDevice.action> .
+
+cascade:focalDeviceActionCode a owl:ObjectProperty ;
+    rdfs:label "focal device action code"@en ;
+    rdfs:comment "Of a focal device, a code for what happened to the device, as a coding of FHIR's Procedure.focalDevice.action: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:focalDeviceActionCodeInOtherSystem."@en ;
+    rdfs:domain cascade:FocalDevice ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.focalDevice.action> .
+
+cascade:focalDeviceActionCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "focal device action code in another system"@en ;
+    rdfs:comment "Of a focal device, a code for what happened to the device, as a coding of FHIR's Procedure.focalDevice.action in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:focalDeviceActionCode IRI instead."@en ;
+    rdfs:domain cascade:FocalDevice ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.focalDevice.action> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:focalDeviceText a owl:DatatypeProperty ;
+    rdfs:label "focal device text"@en ;
+    rdfs:comment "Of a focal device, the device in the source's words, as the display of FHIR's Procedure.focalDevice.manipulated."@en ;
+    rdfs:domain cascade:FocalDevice ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.focalDevice.manipulated> .
+
+cascade:focalDeviceLink a owl:DatatypeProperty ;
+    rdfs:label "focal device link"@en ;
+    rdfs:comment "Of a focal device, the source's own reference to the device, as written, as FHIR's Procedure.focalDevice.manipulated gives it. It names no record of the pod's and may be relative to the source's server."@en ;
+    rdfs:domain cascade:FocalDevice ;
+    rdfs:range xsd:anyURI ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.focalDevice.manipulated> .
+
+cascade:procedureReport a owl:ObjectProperty ;
+    rdfs:label "procedure report"@en ;
+    rdfs:comment "Of a version of a procedure, a report it produced, as FHIR's Procedure.report (\"This could be a histology result, pathology report, surgical report, etc.\"): the IRI of that record, a report's or a note's, one for each the source named. It names a record, never a version, and may name one no source of the pod sent."@en ;
+    rdfs:domain cascade:MedicalProcedure ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.report> .
 
 cascade:planned a owl:DatatypeProperty ;
     rdfs:label "planned"@en ;
@@ -824,15 +1293,152 @@ cascade:lastReactionDate a owl:DatatypeProperty ;
 
 cascade:conditionCategory a owl:DatatypeProperty ;
     rdfs:label "condition category"@en ;
-    rdfs:comment "Of a version of a condition, whether it is an item of the person's problem list, a diagnosis made at an encounter, or a health concern: problem-list-item or encounter-diagnosis, as the first of FHIR's Condition.category, or mapped from the code of the C-CDA section that holds it, or health-concern, as US Core's code for additional health concerns from other stakeholders."@en ;
+    rdfs:comment "Of a version of a condition, whether it is an item of the person's problem list, a diagnosis made at an encounter, or a health concern: problem-list-item or encounter-diagnosis, one for each of FHIR's Condition.category (0..*, \"A category assigned to the condition.\"), or mapped from the code of the C-CDA section that holds it, or health-concern, as US Core's code for additional health concerns from other stakeholders, or one of the codes of US Core's screening-assessment categories: sdoh, functional-status, disability-status and cognitive-status. A category of any other system is not written. A concern is a condition that says health-concern and neither problem-list-item nor encounter-diagnosis, a screening-assessment category beside it or not: one that states either of those two is a problem all the same. The C-CDA problem type is not a category: it is cascade:conditionTypeText and its codes."@en ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.category> , <https://hl7.org/fhir/us/core/CodeSystem-condition-category.html> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.category> , <https://hl7.org/fhir/us/core/CodeSystem-condition-category.html> , <https://hl7.org/fhir/us/core/STU6.1/ValueSet-us-core-screening-assessment-condition-category.html> .
 
 cascade:abatementDate a owl:DatatypeProperty ;
     rdfs:label "abatement date"@en ;
-    rdfs:comment "Of a version of a condition, when it resolved or went into remission, as FHIR's Condition.abatementDateTime or the high of a C-CDA Problem Observation's effectiveTime, typed by the precision the source wrote it to."@en ;
+    rdfs:comment "Of a version of a condition, when it resolved or went into remission, as FHIR's Condition.abatementDateTime or the high of a C-CDA Problem Observation's effectiveTime. Of a version of an allergy or intolerance, when it \"became biologically resolved\", as the dateTime of FHIR's allergyintolerance-abatement extension or the high of a C-CDA Allergy - Intolerance Observation's effectiveTime. Of a reaction of an allergy, the high of a C-CDA Reaction Observation's effectiveTime, CDA's \"biologically relevant time\": FHIR R4 has no reaction end. Typed by the precision the source wrote it to. A resolution its source states with a date it does not know, a C-CDA high whose null flavor is UNK, is a cascade:ValueAbsentForReason of this term: it says resolved. A high with any other null flavor (NA, NI, PINF) does not say so and gives no value of this term."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:AllergyReaction ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> , <http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement> .
+
+cascade:conditionSeverityText a owl:DatatypeProperty ;
+    rdfs:label "condition severity text"@en ;
+    rdfs:comment "Of a version of a condition, how severe it is, in the source's words, as FHIR's Condition.severity (\"A subjective assessment of the severity of the condition as evaluated by the clinician.\"). At most one."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.severity> .
+
+cascade:conditionSeverityCode a owl:ObjectProperty ;
+    rdfs:label "condition severity code"@en ;
+    rdfs:comment "Of a version of a condition, a code for how severe it is, as a coding of FHIR's Condition.severity: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:conditionSeverityCodeInOtherSystem."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.severity> .
+
+cascade:conditionSeverityCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "condition severity code in another system"@en ;
+    rdfs:comment "Of a version of a condition, a code for how severe it is, as a coding of FHIR's Condition.severity in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:conditionSeverityCode IRI instead."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.severity> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:conditionTypeText a owl:DatatypeProperty ;
+    rdfs:label "condition type text"@en ;
+    rdfs:comment "Of a version of a condition, the kind of statement a C-CDA Problem Observation's code says it is (problem, diagnosis, complaint and the like), in the source's words. C-CDA on FHIR's CF-problems maps it to Condition.category; it has its own term because cascade:conditionCategory holds FHIR's categories alone. At most one."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ProblemObservation.html> , <https://hl7.org/fhir/us/ccda/CF-problems.html> .
+
+cascade:conditionTypeCode a owl:ObjectProperty ;
+    rdfs:label "condition type code"@en ;
+    rdfs:comment "Of a version of a condition, a code for the kind of statement a C-CDA Problem Observation's code says it is, and its translations: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:conditionTypeCodeInOtherSystem."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ProblemObservation.html> , <https://hl7.org/fhir/us/ccda/CF-problems.html> .
+
+cascade:conditionTypeCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "condition type code in another system"@en ;
+    rdfs:comment "Of a version of a condition, a code for the kind of statement a C-CDA Problem Observation's code says it is, and its translations in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:conditionTypeCode IRI instead."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ProblemObservation.html> , <https://hl7.org/fhir/us/ccda/CF-problems.html> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:stage a owl:ObjectProperty ;
+    rdfs:label "stage"@en ;
+    rdfs:comment "Of a version of a condition, one of its stages, as FHIR's Condition.stage: a cascade:ConditionStage node of the version, one for each stage the source gave."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:range cascade:ConditionStage ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.stage> .
+
+cascade:ConditionStage a owl:Class ;
+    rdfs:label "condition stage"@en ;
+    rdfs:comment "One stage of a condition, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#stage- and the node's content hash, never its position in the source. Two nodes of one version that say the same in every value are one. FHIR R4's Condition.stage is \"Clinical stage or grade of a condition. May include formal severity assessments.\""@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.stage> .
+
+cascade:stageSummaryText a owl:DatatypeProperty ;
+    rdfs:label "stage summary text"@en ;
+    rdfs:comment "Of a stage, its summary in the source's words, as FHIR's Condition.stage.summary. At most one."@en ;
+    rdfs:domain cascade:ConditionStage ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.stage> .
+
+cascade:stageSummaryCode a owl:ObjectProperty ;
+    rdfs:label "stage summary code"@en ;
+    rdfs:comment "Of a stage, a code for its summary, as a coding of FHIR's Condition.stage.summary: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:stageSummaryCodeInOtherSystem."@en ;
+    rdfs:domain cascade:ConditionStage ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.stage> .
+
+cascade:stageSummaryCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "stage summary code in another system"@en ;
+    rdfs:comment "Of a stage, a code for its summary, as a coding of FHIR's Condition.stage.summary in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:stageSummaryCode IRI instead."@en ;
+    rdfs:domain cascade:ConditionStage ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.stage> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:stageTypeText a owl:DatatypeProperty ;
+    rdfs:label "stage type text"@en ;
+    rdfs:comment "Of a stage, the kind of staging in the source's words, as FHIR's Condition.stage.type. At most one."@en ;
+    rdfs:domain cascade:ConditionStage ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.stage> .
+
+cascade:stageTypeCode a owl:ObjectProperty ;
+    rdfs:label "stage type code"@en ;
+    rdfs:comment "Of a stage, a code for the kind of staging, as a coding of FHIR's Condition.stage.type: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:stageTypeCodeInOtherSystem."@en ;
+    rdfs:domain cascade:ConditionStage ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.stage> .
+
+cascade:stageTypeCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "stage type code in another system"@en ;
+    rdfs:comment "Of a stage, a code for the kind of staging, as a coding of FHIR's Condition.stage.type in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:stageTypeCode IRI instead."@en ;
+    rdfs:domain cascade:ConditionStage ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.stage> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:stageAssessment a owl:ObjectProperty ;
+    rdfs:label "stage assessment"@en ;
+    rdfs:comment "Of a stage, a record of the evidence the staging rests on, as FHIR's Condition.stage.assessment (\"Reference to a formal record of the evidence on which the staging assessment is based.\"): the IRI of that record, one for each the source named. It names a record, never a version, and may name one no source of the pod sent or one of a kind the vocabulary has no class for."@en ;
+    rdfs:domain cascade:ConditionStage ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.stage> .
+
+cascade:evidence a owl:ObjectProperty ;
+    rdfs:label "evidence"@en ;
+    rdfs:comment "Of a version of a condition, one piece of the evidence it was recorded on, as FHIR's Condition.evidence: a cascade:ConditionEvidence node of the version, one for each the source gave."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:range cascade:ConditionEvidence ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.evidence> .
+
+cascade:ConditionEvidence a owl:Class ;
+    rdfs:label "condition evidence"@en ;
+    rdfs:comment "One piece of the evidence a condition was recorded on, a node of the version that states it, named by cascade:NestedNodeNamingRule: <version>#evidence- and the node's content hash, never its position in the source. Two nodes of one version that say the same in every value are one. FHIR R4's Condition.evidence holds its codes (\"A manifestation or symptom that led to the recording of this condition.\") and its details (\"Links to other relevant information, including pathology reports.\"); a C-CDA supporting observation is a detail."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.evidence> , <https://hl7.org/fhir/us/ccda/CF-problems.html> .
+
+cascade:evidenceText a owl:DatatypeProperty ;
+    rdfs:label "evidence text"@en ;
+    rdfs:comment "Of a piece of a condition's evidence, a manifestation or symptom in the source's words, as FHIR's Condition.evidence.code, one for each. Which coding belongs to which concept is not kept where there is more than one."@en ;
+    rdfs:domain cascade:ConditionEvidence ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.evidence> .
+
+cascade:evidenceCode a owl:ObjectProperty ;
+    rdfs:label "evidence code"@en ;
+    rdfs:comment "Of a piece of a condition's evidence, a code for a manifestation or symptom, as a coding of FHIR's Condition.evidence.code: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:evidenceCodeInOtherSystem."@en ;
+    rdfs:domain cascade:ConditionEvidence ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.evidence> .
+
+cascade:evidenceCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "evidence code in another system"@en ;
+    rdfs:comment "Of a piece of a condition's evidence, a code for a manifestation or symptom, as a coding of FHIR's Condition.evidence.code in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:evidenceCode IRI instead."@en ;
+    rdfs:domain cascade:ConditionEvidence ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.evidence> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
+
+cascade:evidenceDetail a owl:ObjectProperty ;
+    rdfs:label "evidence detail"@en ;
+    rdfs:comment "Of a piece of a condition's evidence, a record that bears it out, as FHIR's Condition.evidence.detail or a C-CDA supporting observation: the IRI of that record, one for each the source named. It names a record, never a version, and may name one no source of the pod sent or one of a kind the vocabulary has no class for."@en ;
+    rdfs:domain cascade:ConditionEvidence ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.evidence> .
 
 cascade:PrescribedOrReportedMedication a owl:Class ;
     rdfs:label "prescribed or reported medication"@en ;
@@ -916,6 +1522,13 @@ cascade:reasonCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reasonCode> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
+cascade:reasonText a owl:DatatypeProperty ;
+    rdfs:label "reason text"@en ;
+    rdfs:comment "Of a version of a medication, a procedure or a vaccination, why it was given or done, in words, as the text of FHIR's reasonCode (CodeableConcept.text: \"A human language representation of the concept as seen/selected/uttered by the user\") or of a C-CDA Indication, one for each reason the source gave. Its codes are cascade:reasonCode; a condition's record the source names is a cascade:reasonCondition. A visit's reason is this term too, when the vocabulary has a visit."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicalProcedure cascade:Vaccination ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.reasonCode> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reasonCode> , <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reasonCode> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
+
 cascade:statusChangedTime a owl:DatatypeProperty ;
     rdfs:label "status changed time"@en ;
     rdfs:comment "Of a version of a medication or of a medication dispense, when the status it states (cascade:workflowStatus) was changed, as FHIR R5's MedicationRequest.statusChanged (\"The date (and perhaps time) when the status was changed.\", 0..1 dateTime), typed by the precision the source wrote it to. FHIR R4 has no element for it: an R4 source sends it in HL7's cross-version extension for R5's MedicationRequest.statusChanged, and it is the only source an adapter reads, so it is filled from nothing else. R5's MedicationDispense has a statusChanged of its own. It says when the status changed, whatever it changed to, so it is not by itself the day use stopped (cascade:medicationUseEndDate), and it is never a dosage's planned end (cascade:dosageBoundsPeriodEnd). Absent when no source sends it, never worked out from another date."@en ;
@@ -925,21 +1538,21 @@ cascade:statusChangedTime a owl:DatatypeProperty ;
 
 cascade:statusReasonText a owl:DatatypeProperty ;
     rdfs:label "status reason text"@en ;
-    rdfs:comment "Of a version of a medication or of a medication dispense, the reason for the status the version states, in words, as the text of FHIR's statusReason (CodeableConcept.text: \"A human language representation of the concept as seen/selected/uttered by the user who entered the data\"): MedicationRequest.statusReason (\"Captures the reason for the current state of the MedicationRequest\", 0..1), MedicationStatement.statusReason (\"Captures the reason for the current state of the MedicationStatement\", 0..*) and MedicationDispense.statusReasonCodeableConcept (\"Indicates the reason why a dispense was not performed\", 0..1). Zero or more, one for each statusReason the source gave, since a statement's is a list. It says why the status is what it is, which FHIR says \"is generally only used for \"exception\" statuses such as \"not-taken\", \"on-hold\", \"cancelled\" or \"entered-in-error\"\" (MedicationStatement.statusReason); why the medication was given at all is cascade:reasonCode or cascade:reasonCondition. It names no stop day: none is written. A dispense's statusReasonReference, a DetectedIssue, is no code and no text, and nothing is written for it: an adapter reports it. A later step widens the domain to a vaccination and a procedure (Immunization.statusReason, Procedure.statusReason)."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
+    rdfs:comment "Of a version of a medication, a medication dispense, a vaccination or a procedure, the reason for the status the version states, in words, as the text of FHIR's statusReason (CodeableConcept.text: \"A human language representation of the concept as seen/selected/uttered by the user who entered the data\"): MedicationRequest.statusReason (\"Captures the reason for the current state of the MedicationRequest\", 0..1), MedicationStatement.statusReason (\"Captures the reason for the current state of the MedicationStatement\", 0..*) and MedicationDispense.statusReasonCodeableConcept (\"Indicates the reason why a dispense was not performed\", 0..1). Zero or more, one for each statusReason the source gave, since a statement's is a list. It says why the status is what it is, which FHIR says \"is generally only used for \"exception\" statuses such as \"not-taken\", \"on-hold\", \"cancelled\" or \"entered-in-error\"\" (MedicationStatement.statusReason); why the medication was given at all is cascade:reasonCode or cascade:reasonCondition. It names no stop day: none is written. A dispense's statusReasonReference, a DetectedIssue, is no code and no text, and nothing is written for it: an adapter reports it. Of a vaccination it is FHIR's Immunization.statusReason, which \"Indicates the reason the immunization event was not performed.\", or of a C-CDA Immunization Activity its refusal reason: an Immunization Refusal Reason's code where that is in value set 2.16.840.1.113883.1.11.19717, else its value. Of a procedure it is FHIR's Procedure.statusReason, which \"Captures the reason for the current state of the procedure.\""@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense cascade:Vaccination cascade:MedicalProcedure ) ] ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.statusReason> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.statusReason> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.statusReason_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.statusReason> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.statusReason> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.statusReason_x_> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.statusReason> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.statusReason> .
 
 cascade:statusReasonCode a owl:ObjectProperty ;
     rdfs:label "status reason code"@en ;
-    rdfs:comment "Of a version of a medication or of a medication dispense, a code for the reason for the status the version states, as a coding of FHIR's statusReason (SNOMED CT Drug Therapy Status codes is MedicationStatement's example binding): a code IRI, one for each such coding in a code system cascade:CodeSystem names, as cascade:reasonCode is. A code in a system no cascade:CodeSystem names is a cascade:statusReasonCodeInOtherSystem. Zero or more; the reason's words are cascade:statusReasonText."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
+    rdfs:comment "Of a version of a medication, a medication dispense, a vaccination or a procedure, a code for the reason for the status the version states, as a coding of FHIR's statusReason (SNOMED CT Drug Therapy Status codes is MedicationStatement's example binding): a code IRI, one for each such coding in a code system cascade:CodeSystem names, as cascade:reasonCode is. A code in a system no cascade:CodeSystem names is a cascade:statusReasonCodeInOtherSystem. Zero or more; the reason's words are cascade:statusReasonText."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense cascade:Vaccination cascade:MedicalProcedure ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.statusReason> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.statusReason> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.statusReason_x_> .
 
 cascade:statusReasonCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:label "status reason code in another system"@en ;
-    rdfs:comment "Of a version of a medication or of a medication dispense, a code for the reason for the status the version states in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:reasonCodeInOtherSystem is. A code in a system it does list one for is a cascade:statusReasonCode IRI instead."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
+    rdfs:comment "Of a version of a medication, a medication dispense, a vaccination or a procedure, a code for the reason for the status the version states in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:reasonCodeInOtherSystem is. A code in a system it does list one for is a cascade:statusReasonCode IRI instead."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense cascade:Vaccination cascade:MedicalProcedure ) ] ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.statusReason> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
@@ -2869,12 +3482,13 @@ cascade:ValueAbsentForReason a owl:Class ;
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "Of a version, of an allergy's reaction, of an observation's component or of a prescription's dispense request, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
+    rdfs:comment "Of a version, of an allergy's or a vaccination's reaction, of an observation's component, of a prescription's dispense request, of a condition's stage or evidence, of a vaccination protocol or of a focal device, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
         cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation cascade:AllergyReaction
-        cascade:ObservationComponent cascade:DispenseRequest cascade:Specimen ) ] ;
+        cascade:ObservationComponent cascade:DispenseRequest cascade:Specimen
+        cascade:ConditionStage cascade:ConditionEvidence cascade:VaccinationProtocol cascade:VaccinationReaction cascade:FocalDevice ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;

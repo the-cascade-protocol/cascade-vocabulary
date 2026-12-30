@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:55c3d4d6-1dc4-8832-adee-0c3edbb97747> a cascade:MedicationDispense .
+
+:version prov:specializationOf <urn:uuid:55c3d4d6-1dc4-8832-adee-0c3edbb97747> ;
+    cascade:patient :patient ;
+    cascade:drugName "Metformin" ;
+    dct:identifier "D-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.2> ;
+    cascade:addedNoteText "Collected by a relative" .

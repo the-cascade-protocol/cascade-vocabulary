@@ -5,8 +5,9 @@
 # abatement's last. An abatement that is none of those four types, or ends before the onset begins, counts as none;
 # with none, the period runs on while the status is active, recurrence or relapse, and is the onset's own days
 # otherwise. A month's last day is written 31 whatever the month, which orders as its last day among the days written.
-# A version with no onset matches nothing. A concern, a version whose category is health-concern, matches only a
-# concern, and a version of any other category, or none, matches only one that is not. Each ordered pair is a row;
+# A version with no onset matches nothing. A concern, a version that says health-concern and
+# neither problem-list-item nor encounter-diagnosis, matches only a concern, and any other version matches only one that
+# is not. Each ordered pair is a row;
 # each version's period is worked out once, on each side.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -21,7 +22,8 @@ WHERE {
       ?version ?property ?code ; cascade:displayDate ?onset .
       OPTIONAL { ?version cascade:abatementDate ?end }
       OPTIONAL { ?version cascade:clinicalStatus ?status }
-      BIND (EXISTS { ?version cascade:conditionCategory "health-concern" } AS ?concern)
+      BIND (EXISTS { ?version cascade:conditionCategory "health-concern" }
+            && NOT EXISTS { ?version cascade:conditionCategory ?category FILTER (?category IN ("problem-list-item", "encounter-diagnosis")) } AS ?concern)
       BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-01-01"),
                IF(DATATYPE(?onset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?onset), 1, 7), "-01"), SUBSTR(STR(?onset), 1, 10))) AS ?from)
       BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-12-31"),
@@ -39,7 +41,8 @@ WHERE {
       ?otherVersion ?property ?code ; cascade:displayDate ?otherOnset .
       OPTIONAL { ?otherVersion cascade:abatementDate ?otherEnd }
       OPTIONAL { ?otherVersion cascade:clinicalStatus ?otherStatus }
-      BIND (EXISTS { ?otherVersion cascade:conditionCategory "health-concern" } AS ?otherConcern)
+      BIND (EXISTS { ?otherVersion cascade:conditionCategory "health-concern" }
+            && NOT EXISTS { ?otherVersion cascade:conditionCategory ?otherCategory FILTER (?otherCategory IN ("problem-list-item", "encounter-diagnosis")) } AS ?otherConcern)
       BIND (IF(DATATYPE(?otherOnset) = xsd:gYear, CONCAT(SUBSTR(STR(?otherOnset), 1, 4), "-01-01"),
                IF(DATATYPE(?otherOnset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?otherOnset), 1, 7), "-01"), SUBSTR(STR(?otherOnset), 1, 10))) AS ?otherFrom)
       BIND (IF(DATATYPE(?otherOnset) = xsd:gYear, CONCAT(SUBSTR(STR(?otherOnset), 1, 4), "-12-31"),

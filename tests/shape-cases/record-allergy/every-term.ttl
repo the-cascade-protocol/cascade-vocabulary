@@ -1,0 +1,30 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:a73fa1e1-cedf-8f2c-a3bd-b231c80a3d6d> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:a73fa1e1-cedf-8f2c-a3bd-b231c80a3d6d> ;
+    cascade:patient :patient ;
+    cascade:allergenName "Penicillin" ;
+    cascade:allergyCategory "medication" , "biologic" ;
+    dct:identifier "ALG-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.2> ;
+    cascade:addedNoteText "Told the dentist" ;
+    cascade:ageAtOnset :version-age ;
+    cascade:onsetPeriodStart "1999"^^xsd:gYear ;
+    cascade:onsetText "as a child" ;
+    cascade:ageAtAbatement :version-age ;
+    cascade:abatementPeriodEnd "2020"^^xsd:gYear ;
+    cascade:abatementText "outgrown" ;
+    cascade:abatementDate "2020-05"^^xsd:gYearMonth ;
+    cascade:reaction :version-reaction .
+:version-age cascade:decimalValue "6"^^xsd:decimal ; cascade:writtenValue "6" ; cascade:ucumUnit "a" .
+:version-reaction cascade:reactionManifestationText "Hives" ;
+    cascade:reactionSubstanceText "Amoxicillin" ;
+    cascade:reactionSubstanceCode <https://ns.cascadeprotocol.org/codes/rxnorm/723> ;
+    cascade:reactionSubstanceCodeInOtherSystem "AMX"^^<urn:oid:2.16.840.1.113883.19.5.99999.9> ;
+    cascade:reactionExposureRouteText "Oral" ;
+    cascade:reactionExposureRouteCode <http://snomed.info/id/26643006> ;
+    cascade:abatementDate "1999-06-02"^^xsd:date .

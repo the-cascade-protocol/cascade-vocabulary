@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:c69c21f4-7ae6-8813-a74f-3a28ba0f1966> a cascade:ProblemOrDiagnosis .
+
+:version prov:specializationOf <urn:uuid:c69c21f4-7ae6-8813-a74f-3a28ba0f1966> ;
+    cascade:patient :patient ;
+    cascade:conditionName "Asthma" ;
+    cascade:conditionCategory "problem-list-item" , "health-concern" .

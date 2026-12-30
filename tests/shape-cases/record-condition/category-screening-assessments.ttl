@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:0f1c2a9e-1111-8111-a111-111111111111> a cascade:ProblemOrDiagnosis .
+
+:version prov:specializationOf <urn:uuid:0f1c2a9e-1111-8111-a111-111111111111> ;
+    cascade:patient :patient ;
+    cascade:conditionName "Food insecurity" ;
+    cascade:conditionCategory "health-concern" , "sdoh" , "functional-status" , "disability-status" , "cognitive-status" .

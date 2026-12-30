@@ -34,7 +34,7 @@ RE_MINTED = {
     "interpretedDate": "variantInterpretationDate", "snomedCode": "conditionCode", "icd10Code": "conditionCode",
     "cptCode": "procedureCode", "allergen": "allergenName", "writtenDate": "timeAsWritten",
     "variantInterpreted": "subjectVariant", "resultCode": "resultValueCode",
-    "routeOfAdministration": "vaccinationRouteText", "administrationSite": "vaccinationBodySiteText",
+    "routeOfAdministration": "vaccinationRouteText", "administrationSite": "bodySiteText",
     "noteOrDocumentType": "noteOrDocumentTypeCode",
     "noteOrDocumentTypeInOtherSystem": "noteOrDocumentTypeCodeInOtherSystem",
     "dispenseValidityPeriodStart": "dispenseRequestValidityPeriodStart",
@@ -68,6 +68,23 @@ HELD_AS_CODE_IRIS = {
     CASCADE_NS.reactionManifestationCodeInOtherSystem: {CASCADE_NS.reactionManifestationCode: EVERY_LISTED_SYSTEM},
     CASCADE_NS.referenceRangeTypeCodeInOtherSystem: {CASCADE_NS.referenceRangeTypeCode: EVERY_LISTED_SYSTEM},
     CASCADE_NS.referenceRangeAppliesToCodeInOtherSystem: {CASCADE_NS.referenceRangeAppliesToCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.conditionSeverityCodeInOtherSystem: {CASCADE_NS.conditionSeverityCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.conditionTypeCodeInOtherSystem: {CASCADE_NS.conditionTypeCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.stageSummaryCodeInOtherSystem: {CASCADE_NS.stageSummaryCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.stageTypeCodeInOtherSystem: {CASCADE_NS.stageTypeCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.evidenceCodeInOtherSystem: {CASCADE_NS.evidenceCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.reactionSubstanceCodeInOtherSystem: {CASCADE_NS.reactionSubstanceCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.reactionExposureRouteCodeInOtherSystem: {CASCADE_NS.reactionExposureRouteCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.vaccinationRouteCodeInOtherSystem: {CASCADE_NS.vaccinationRouteCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.subpotentReasonCodeInOtherSystem: {CASCADE_NS.subpotentReasonCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.reportOriginCodeInOtherSystem: {CASCADE_NS.reportOriginCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.targetDiseaseCodeInOtherSystem: {CASCADE_NS.targetDiseaseCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.procedureOutcomeCodeInOtherSystem: {CASCADE_NS.procedureOutcomeCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.procedureComplicationCodeInOtherSystem: {CASCADE_NS.procedureComplicationCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.procedureFollowUpCodeInOtherSystem: {CASCADE_NS.procedureFollowUpCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.procedureMethodCodeInOtherSystem: {CASCADE_NS.procedureMethodCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.procedureUsedCodeInOtherSystem: {CASCADE_NS.procedureUsedCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.focalDeviceActionCodeInOtherSystem: {CASCADE_NS.focalDeviceActionCode: EVERY_LISTED_SYSTEM},
 }
 
 
@@ -403,6 +420,23 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.reactionManifestationCodeInOtherSystem, id="reaction manifestation"),
             pytest.param(CASCADE_NS.referenceRangeTypeCodeInOtherSystem, id="reference range type"),
             pytest.param(CASCADE_NS.referenceRangeAppliesToCodeInOtherSystem, id="reference range applies to"),
+            pytest.param(CASCADE_NS.conditionSeverityCodeInOtherSystem, id="condition severity"),
+            pytest.param(CASCADE_NS.conditionTypeCodeInOtherSystem, id="condition type"),
+            pytest.param(CASCADE_NS.stageSummaryCodeInOtherSystem, id="stage summary"),
+            pytest.param(CASCADE_NS.stageTypeCodeInOtherSystem, id="stage type"),
+            pytest.param(CASCADE_NS.evidenceCodeInOtherSystem, id="evidence"),
+            pytest.param(CASCADE_NS.reactionSubstanceCodeInOtherSystem, id="reaction substance"),
+            pytest.param(CASCADE_NS.reactionExposureRouteCodeInOtherSystem, id="exposure route"),
+            pytest.param(CASCADE_NS.vaccinationRouteCodeInOtherSystem, id="vaccination route"),
+            pytest.param(CASCADE_NS.subpotentReasonCodeInOtherSystem, id="subpotent reason"),
+            pytest.param(CASCADE_NS.reportOriginCodeInOtherSystem, id="report origin"),
+            pytest.param(CASCADE_NS.targetDiseaseCodeInOtherSystem, id="target disease"),
+            pytest.param(CASCADE_NS.procedureOutcomeCodeInOtherSystem, id="procedure outcome"),
+            pytest.param(CASCADE_NS.procedureComplicationCodeInOtherSystem, id="procedure complication"),
+            pytest.param(CASCADE_NS.procedureFollowUpCodeInOtherSystem, id="procedure follow-up"),
+            pytest.param(CASCADE_NS.procedureMethodCodeInOtherSystem, id="procedure method"),
+            pytest.param(CASCADE_NS.procedureUsedCodeInOtherSystem, id="procedure used item"),
+            pytest.param(CASCADE_NS.focalDeviceActionCodeInOtherSystem, id="focal device action"),
         ])
         def test_refuses_exactly_the_system_uris_its_kind_holds(self, path):
             """refuses exactly the system URIs its kind already holds as code IRIs
@@ -438,6 +472,23 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.bodySiteCode, id="body site"),
             pytest.param(CASCADE_NS.specimenTypeCode, id="specimen type"),
             pytest.param(CASCADE_NS.referenceRangeAppliesToCode, id="reference range applies to"),
+            pytest.param(CASCADE_NS.conditionSeverityCode, id="condition severity"),
+            pytest.param(CASCADE_NS.conditionTypeCode, id="condition type"),
+            pytest.param(CASCADE_NS.stageSummaryCode, id="stage summary"),
+            pytest.param(CASCADE_NS.stageTypeCode, id="stage type"),
+            pytest.param(CASCADE_NS.evidenceCode, id="evidence"),
+            pytest.param(CASCADE_NS.reactionSubstanceCode, id="reaction substance"),
+            pytest.param(CASCADE_NS.reactionExposureRouteCode, id="exposure route"),
+            pytest.param(CASCADE_NS.vaccinationRouteCode, id="vaccination route"),
+            pytest.param(CASCADE_NS.subpotentReasonCode, id="subpotent reason"),
+            pytest.param(CASCADE_NS.reportOriginCode, id="report origin"),
+            pytest.param(CASCADE_NS.targetDiseaseCode, id="target disease"),
+            pytest.param(CASCADE_NS.procedureOutcomeCode, id="procedure outcome"),
+            pytest.param(CASCADE_NS.procedureComplicationCode, id="procedure complication"),
+            pytest.param(CASCADE_NS.procedureFollowUpCode, id="procedure follow-up"),
+            pytest.param(CASCADE_NS.procedureMethodCode, id="procedure method"),
+            pytest.param(CASCADE_NS.procedureUsedCode, id="procedure used item"),
+            pytest.param(CASCADE_NS.focalDeviceActionCode, id="focal device action"),
         ])
         def test_takes_the_code_iri_of_every_system_the_vocabulary_lists_a_stem_for(self, property):
             """takes the code IRI of every system the vocabulary lists a stem for
@@ -538,10 +589,15 @@ class TestTermsTheShapesAndOntologyAgreeOn:
                 {CASCADE_NS.ObservationComponent}, {CASCADE_NS.LaboratoryTestResult, CASCADE_NS.Observation})
             assert "NestedNodeNamingRule" in str(graph.value(CASCADE_NS.ObservationComponent, RDFS.comment))
 
-    class TestGivenANodeClassOfAResultOrAReport:
+    class TestGivenANodeClassOfARecordsVersion:
         @pytest.mark.parametrize("link, node, stated_by", [
             pytest.param("sampledData", "SampledData", {"LaboratoryTestResult", "Observation", "ObservationComponent"}, id="sampled data"),
-            pytest.param("media", "ReportMedia", {"DiagnosticReport"}, id="a report's media")])
+            pytest.param("media", "ReportMedia", {"DiagnosticReport"}, id="a report's media"),
+            pytest.param("stage", "ConditionStage", {"ProblemOrDiagnosis"}, id="a condition's stage"),
+            pytest.param("evidence", "ConditionEvidence", {"ProblemOrDiagnosis"}, id="a condition's evidence"),
+            pytest.param("protocolApplied", "VaccinationProtocol", {"Vaccination"}, id="a vaccination's protocol"),
+            pytest.param("vaccinationReaction", "VaccinationReaction", {"Vaccination"}, id="a vaccination's reaction"),
+            pytest.param("focalDevice", "FocalDevice", {"MedicalProcedure"}, id="a procedure's focal device")])
         def test_is_the_range_of_its_link_and_named_by_the_nested_node_rule(self, link, node, stated_by):
             """is the range of its link, which the kinds that state it have, and is named by the nested node rule
 
@@ -572,7 +628,7 @@ class TestTermsTheShapesAndOntologyAgreeOn:
     class TestGivenARemovedTerm:
         """given a term the vocabulary removed, with no alias"""
 
-        @pytest.mark.parametrize("old", ["allergySeverity", "vaccineDoseQuantityText", "dosageInstructionText"])
+        @pytest.mark.parametrize("old", ["allergySeverity", "vaccineDoseQuantityText", "dosageInstructionText", "vaccinationBodySiteText"])
         def test_is_declared_no_more(self, old):
             """is declared no more
 
@@ -580,8 +636,9 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             is two terms now, a reaction's own (`cascade:reactionSeverity`) and the one stated of the allergy
             (`cascade:severityStatedForAllergy`); `cascade:vaccineDoseQuantityText`, a dose as one string, is the quantity
             node `cascade:vaccineDoseQuantity`; `cascade:dosageInstructionText`, the text of a medication's first
-            dosage, is the `cascade:dosageText` of each dosage, which the adapter used to summarise at import. No statement of the ontology says anything of the old name, as an
-            alias or otherwise. A record kind's shape is not closed, so a shape case cannot show its absence.
+            dosage, is the `cascade:dosageText` of each dosage, which the adapter used to summarise at import;
+            `cascade:vaccinationBodySiteText` is `cascade:bodySiteText`, as every other kind's site is. No statement of the
+            ontology says anything of the old name, as an alias or otherwise. A record kind's shape is not closed, so a shape case cannot show its absence.
             """
             assert (CASCADE_NS[old], None, None) not in vocabulary()
             assert (None, None, CASCADE_NS[old]) not in vocabulary()

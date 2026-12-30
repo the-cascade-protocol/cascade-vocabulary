@@ -537,6 +537,9 @@ PINNED["0.29.0"] = PINNED["0.28.0"]
 PINNED["0.30.0"] = PINNED["0.29.0"]
 # So did one that added whether a result is a laboratory's, the value kinds a result can have, how, where and on what specimen it was made, and specimens.
 PINNED["0.31.0"] = PINNED["0.30.0"]
+# What conditions, allergies, vaccinations and procedures say, and what every kind has, are answers alone: no request
+# changes.
+PINNED["0.32.0"] = PINNED["0.31.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
@@ -895,13 +898,16 @@ class TestApiSchemas:
 
             `enter.schema.json`'s `fields.properties` names the keys that take a nested value. They are derived here from
             `ontologies/cascade.ttl`: each property whose range is cascade:StructuredDosage, cascade:AllergyReaction,
-            cascade:ReferenceRange, cascade:ObservationComponent, cascade:DispenseRequest, cascade:SampledData, cascade:ReportMedia
-            or cascade:Quantity and whose domain is a record kind, not one of those node classes
+            cascade:ReferenceRange, cascade:ObservationComponent, cascade:DispenseRequest, cascade:SampledData, cascade:ReportMedia,
+            cascade:ConditionStage, cascade:ConditionEvidence, cascade:VaccinationProtocol, cascade:VaccinationReaction,
+            cascade:FocalDevice or cascade:Quantity and whose domain is a record kind, not one of those node classes
             (a dosage's doseQuantity and a range's low bound are keys of the nested value, not of the record). A property
             added for a new node-valued key that the list lacks fails here, not as a key that silently cannot be entered.
             """
             nodes = {CASCADE.StructuredDosage, CASCADE.AllergyReaction, CASCADE.ReferenceRange, CASCADE.Quantity,
-                     CASCADE.ObservationComponent, CASCADE.DispenseRequest, CASCADE.SampledData, CASCADE.ReportMedia}
+                     CASCADE.ObservationComponent, CASCADE.DispenseRequest, CASCADE.SampledData, CASCADE.ReportMedia,
+                     CASCADE.ConditionStage, CASCADE.ConditionEvidence, CASCADE.VaccinationProtocol,
+                     CASCADE.VaccinationReaction, CASCADE.FocalDevice}
             holders = {each for each in terms().subjects(RDFS.range, None)
                        if set(terms().objects(each, RDFS.range)) & nodes
                        and set(terms().objects(each, RDFS.domain)) and not set(terms().objects(each, RDFS.domain)) & nodes}

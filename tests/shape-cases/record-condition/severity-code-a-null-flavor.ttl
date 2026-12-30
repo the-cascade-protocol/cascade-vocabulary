@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:b6f113ac-518c-83a1-ac89-25aa25532ddb> a cascade:ProblemOrDiagnosis .
+
+:version prov:specializationOf <urn:uuid:b6f113ac-518c-83a1-ac89-25aa25532ddb> ;
+    cascade:patient :patient ;
+    cascade:conditionSeverityCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> .

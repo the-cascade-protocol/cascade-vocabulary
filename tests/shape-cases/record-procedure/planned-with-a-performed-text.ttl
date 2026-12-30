@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:ea203d9a-bae8-8531-a8a7-69bea47351c8> a cascade:MedicalProcedure .
+
+:version prov:specializationOf <urn:uuid:ea203d9a-bae8-8531-a8a7-69bea47351c8> ;
+    cascade:patient :patient ;
+    cascade:planned true ;
+    cascade:procedurePerformedText "last winter" .

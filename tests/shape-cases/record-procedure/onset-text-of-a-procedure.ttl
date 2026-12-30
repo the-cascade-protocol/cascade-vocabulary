@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:13a74dfa-6bec-8087-a89b-e4a29da131c7> a cascade:MedicalProcedure .
+
+:version prov:specializationOf <urn:uuid:13a74dfa-6bec-8087-a89b-e4a29da131c7> ;
+    cascade:patient :patient ;
+    cascade:onsetText "young" .
