@@ -1,6 +1,6 @@
 Feature: Currency
   Which revision of a record is current, and which member of an entry leads it: derived, never stored, by the ladder
-  over the two clocks each revision carries, the source's change time and when the source was observed, and the person's
+  over the two clocks each revision carries, the source's change time and when the source is taken to have said its state, and the person's
   Befores and Erroneous judgments.
 
   Each pod starts empty, at https://pod.example/, with Ada as its subject (scripted-input/people.ttl). Ada imports
