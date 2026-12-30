@@ -603,23 +603,23 @@ cascade:StatedOnsetAndAbatementShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:ageAtOnset ;
         sh:nodeKind sh:IRI ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one age at onset, a quantity node of its version, never a string or a date, in a UCUM unit of time"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one age at onset, a quantity node of its version, never a string or a date"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtOnsetRangeLow ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtOnsetRangeHigh ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:onsetPeriodStart ;
@@ -643,23 +643,23 @@ cascade:StatedOnsetAndAbatementShape a sh:NodeShape ;
     ] , [
         sh:path cascade:ageAtAbatement ;
         sh:nodeKind sh:IRI ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one age at abatement, a quantity node of its version, never a string or a date, in a UCUM unit of time"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one age at abatement, a quantity node of its version, never a string or a date"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtAbatementRangeLow ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtAbatementRangeHigh ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:abatementPeriodStart ;
@@ -1083,23 +1083,23 @@ cascade:ProcedureFieldShape a sh:NodeShape ;
     ] , [
         sh:path cascade:ageAtProcedure ;
         sh:nodeKind sh:IRI ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
         sh:maxCount 1 ;
-        sh:message "A procedure states at most one age at procedure, a quantity node of its version, never a string or a date, in a UCUM unit of time"@en ;
+        sh:message "A procedure states at most one age at procedure, a quantity node of its version, never a string or a date"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtProcedureRangeLow ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A procedure states at most one low bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
+        sh:message "A procedure states at most one low bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtProcedureRangeHigh ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A procedure states at most one high bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
+        sh:message "A procedure states at most one high bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:procedurePerformedText ;
@@ -2574,24 +2574,24 @@ cascade:FamilyMemberHistoryShape a sh:NodeShape ;
         sh:path cascade:relativeAge ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
-        sh:message "A relative's age is at most one quantity node with a decimal value, in a UCUM unit of time"@en ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:message "A relative's age is at most one quantity node with a decimal value"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:relativeAgeRangeLow ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
-        sh:message "The low of a relative's age range is at most one quantity node with no comparator, in a UCUM unit of time"@en ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "The low of a relative's age range is at most one quantity node with no comparator"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:relativeAgeRangeHigh ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
-        sh:message "The high of a relative's age range is at most one quantity node with no comparator, in a UCUM unit of time"@en ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "The high of a relative's age range is at most one quantity node with no comparator"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
@@ -2614,24 +2614,24 @@ cascade:FamilyMemberHistoryShape a sh:NodeShape ;
         sh:path cascade:ageAtDeath ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
-        sh:message "A relative's age at death is at most one quantity node with a decimal value, in a UCUM unit of time"@en ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:message "A relative's age at death is at most one quantity node with a decimal value"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:ageAtDeathRangeLow ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
-        sh:message "The low of a range of ages at death is at most one quantity node with no comparator, in a UCUM unit of time"@en ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "The low of a range of ages at death is at most one quantity node with no comparator"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:ageAtDeathRangeHigh ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
-        sh:message "The high of a range of ages at death is at most one quantity node with no comparator, in a UCUM unit of time"@en ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "The high of a range of ages at death is at most one quantity node with no comparator"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
@@ -6418,6 +6418,20 @@ cascade:UcumTimeQuantityShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+# An age keeps the unit its source wrote: one in words has its warning from cascade:QuantityShape, never a refusal.
+cascade:AgeUnitShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:ageAtOnset , cascade:ageAtOnsetRangeLow , cascade:ageAtOnsetRangeHigh ,
+        cascade:ageAtAbatement , cascade:ageAtAbatementRangeLow , cascade:ageAtAbatementRangeHigh ,
+        cascade:ageAtProcedure , cascade:ageAtProcedureRangeLow , cascade:ageAtProcedureRangeHigh ,
+        cascade:relativeAge , cascade:relativeAgeRangeLow , cascade:relativeAgeRangeHigh ,
+        cascade:ageAtDeath , cascade:ageAtDeathRangeLow , cascade:ageAtDeathRangeHigh ;
+    sh:property [
+        sh:path cascade:ucumUnit ;
+        sh:pattern "^((Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?s|min|h|d|wk|mo|a|mo_j|mo_g|mo_s|a_j|a_g|a_t)$|[^!-~]" ;
+        sh:message "An age's unit, where its source states it as a UCUM code, is a UCUM unit of time"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:SimpleQuantityShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:quantityComparator ;
@@ -6453,7 +6467,7 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:resultValueDateTime cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
                 cascade:onsetPeriodStart cascade:onsetPeriodEnd cascade:abatementPeriodStart cascade:abatementPeriodEnd
                 cascade:vaccineExpirationDate cascade:vaccinationReactionDate
-                cascade:batchLotNumber cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd
+                cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd
                 cascade:namePeriodStart cascade:namePeriodEnd cascade:addressPeriodStart cascade:addressPeriodEnd
                 cascade:contactPointPeriodStart cascade:contactPointPeriodEnd cascade:contactPartyPeriodStart cascade:contactPartyPeriodEnd
                 cascade:encounterPeriodStart cascade:encounterPeriodEnd cascade:participantPeriodStart cascade:participantPeriodEnd ) ;

@@ -3399,8 +3399,11 @@
 <#record-condition/age-in-a-unit-that-is-no-ucum-code> a sht:Validate ;
   mf:action [ sht:dataGraph <record-condition/age-in-a-unit-that-is-no-ucum-code.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:QuantityShape ; sh:resultPath cascade:ucumUnit ; sh:resultSeverity sh:Warning ] ,
-                          [ sh:sourceShape cascade:ProblemOrDiagnosisShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+              sh:result [ sh:sourceShape cascade:QuantityShape ; sh:resultPath cascade:ucumUnit ; sh:resultSeverity sh:Warning ] ] .
+
+<#record-condition/age-in-words> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/age-in-words.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
 <#record-medication/product-and-order> a sht:Validate ;
   mf:action [ sht:dataGraph <record-medication/product-and-order.ttl> ] ;
@@ -4070,9 +4073,9 @@
 <#record-family-history/ages-in-kilograms> a sht:Validate ;
   mf:action [ sht:dataGraph <record-family-history/ages-in-kilograms.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:FamilyMemberHistoryShape ; sh:resultPath cascade:relativeAge ] ,
-                          [ sh:sourceShape cascade:FamilyMemberHistoryShape ; sh:resultPath cascade:ageAtDeath ] ,
-                          [ sh:sourceShape cascade:StatedOnsetAndAbatementShape ; sh:resultPath cascade:ageAtOnset ] ] .
+              sh:result [ sh:sourceShape cascade:AgeUnitShape ; sh:resultPath cascade:ucumUnit ] ,
+                          [ sh:sourceShape cascade:AgeUnitShape ; sh:resultPath cascade:ucumUnit ] ,
+                          [ sh:sourceShape cascade:AgeUnitShape ; sh:resultPath cascade:ucumUnit ] ] .
 
 <#participant/an-organization-by-its-name-alone> a sht:Validate ;
   mf:action [ sht:dataGraph <participant/an-organization-by-its-name-alone.ttl> ] ;
