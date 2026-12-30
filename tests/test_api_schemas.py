@@ -546,6 +546,8 @@ PINNED["0.33.0"] = PINNED["0.32.0"]
 PINNED["0.34.0"] = PINNED["0.33.0"]
 # So did one that added visits, clinicians and who took part in what each record says.
 PINNED["0.35.0"] = PINNED["0.34.0"]
+# So did one that added whether an entry read alone says no.
+PINNED["0.36.0"] = PINNED["0.35.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
