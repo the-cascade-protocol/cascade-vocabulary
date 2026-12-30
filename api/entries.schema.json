@@ -107,7 +107,7 @@
       "type": "boolean"
     },
     "noneKnown": {
-      "description": "Only allergies whose lead's current version says none were known by the term cascade:noneKnownCode, as a no known allergy (`true`), or the others (`false`): one that says so and is refuted or entered in error is among the others, since it no longer says none are known; for `kind: \"allergy\"` alone.",
+      "description": "Only allergies whose lead's current version says none were known by the term cascade:noneKnownCode, as a no known allergy (`true`), or the others (`false`). A refuted one is among the others: it does not count as saying none are known. One entered in error is in no entry, so neither value lists it. For `kind: \"allergy\"` alone.",
       "type": "boolean"
     },
     "notSupplement": {
@@ -266,7 +266,7 @@
           "description": "The cursor of the page after; left out on the last."
         },
         "visitsNotSent": {
-          "description": "On the first page of a request whose `kind` names `encounter` and that no search or status narrows; a request with no `kind` gives none: the visits that the current versions of the records in an entry name (cascade:encounter) and that the pod holds no revision of, so no source sent them, in the order of their names. A visit the pod holds and leaves out is not listed, nor one only a visit's partOf names (dct:isPartOf), which may be another person's. It says that a visit is named, never that it took place. Left out when there are none.",
+          "description": "The visits that the current versions of the records in an entry name (cascade:encounter) and that the pod holds no revision of, so no source sent them, in the order of their names. A visit the pod holds and leaves out is not listed, nor one only a visit's partOf names (dct:isPartOf), which may be another person's. It says that a visit is named, never that it took place. Given on the first page of a request whose `kind` names `encounter` and that has no `q`, no `notStatus` and no `status` but `all`; left out of any other, and when there are none.",
           "type": "array",
           "minItems": 1,
           "items": {
