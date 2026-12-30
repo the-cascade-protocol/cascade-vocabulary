@@ -1,0 +1,14 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000081> a cascade:LaboratoryTestResult .
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000082> a cascade:Observation .
+:otherVersion prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000082> ; cascade:patient :patient .
+
+:finding a cascade:FindingForReview ;
+    oa:hasBody cascade:DifferentResultValuesAtOneInstant ;
+    oa:motivatedBy oa:classifying ;
+    oa:hasTarget <urn:uuid:5a0b1c2d-0000-4000-8000-000000000081> , <urn:uuid:5a0b1c2d-0000-4000-8000-000000000082> ;
+    prov:wasDerivedFrom :oneVersion , :otherVersion .

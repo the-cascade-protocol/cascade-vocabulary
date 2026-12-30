@@ -1,0 +1,16 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:61a42adf-a8d1-519e-ba24-db6578bd6ced> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:61a42adf-a8d1-519e-ba24-db6578bd6ced> ;
+    cascade:patient :patient ;
+    cascade:testName "Observed value" ;
+    cascade:resultValueKind cascade:SampledDataResultValue ;
+    cascade:sampledData :version-sampled-data .
+:version-sampled-data cascade:sampledDataOrigin :version-sampled-data-origin ;
+    cascade:sampleIntervalMilliseconds 10.0 ;
+    cascade:sampledDataDimensions 2 .
+:version-sampled-data-origin cascade:decimalValue "2048"^^xsd:decimal ; cascade:writtenValue "2048" ; cascade:ucumUnit "uV" .

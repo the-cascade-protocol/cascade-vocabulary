@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:8aefb0b4-4b8f-5a66-af4d-4303f16e7f8b> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:8aefb0b4-4b8f-5a66-af4d-4303f16e7f8b> ;
+    cascade:patient :patient ;
+    cascade:testName "Potassium" ;
+    dct:identifier <urn:oid:2.16.840.1.113883.19.5.99999.2> .
