@@ -1145,7 +1145,8 @@ Feature: Arrivals
     order is named so by cascade:basedOn, whether or not the pod has a class for it.
 
     A C-CDA result is written as the class its source gives it: a cascade:LaboratoryTestResult only where its
-    sdtc:category, or its organizer's, says laboratory, and else a cascade:Observation, with no
-    cascade:observationCategory. The import reads no table to decide it (A15; currency.feature, C11).
+    sdtc:category, or its organizer's, says laboratory, and else a cascade:Observation with a cascade:observationCategory
+    for each category its source states, and none only where the source states none. The import reads no table to decide
+    it (A15; currency.feature, C11).
 
     No example here shows this rule: no scripted input holds a specimen. The adapters' fixtures do.

@@ -342,12 +342,14 @@ Feature: The matcher's procedure
     the order does.
 
     No comparison joins two kinds, with one exception: a lab result (cascade:LaboratoryTestResult) and an observation
-    (cascade:Observation) whose current version states no cascade:observationCategory are compared as one kind, by R6,
-    R15, R16, R17 and R18, and so are two such observations. A source that gives no category does not say what kind of
-    result it is: C-CDA's Result Observation "represents the results of a laboratory, radiology, or other study
-    performed on a patient", so one result a FHIR source calls a laboratory's and a C-CDA source sends without saying is
-    stored as two kinds. The two make one entry (queries/derivations/entries.rq). An observation with a category is
-    compared with nothing.
+    (cascade:Observation) that may be a laboratory's are compared as one kind, by R6, R15, R16, R17 and R18, and so are
+    two such observations. An observation may be a laboratory's unless its current version states a
+    cascade:observationCategory of HL7's observation-category system other than laboratory and none that says laboratory
+    (that system's laboratory, or v2-0074's LAB): the test by which C11 of currency.feature answers `no` by category. A
+    source that gives no category, or only one of its own, does not say what kind of result it is: C-CDA's Result
+    Observation "represents the results of a laboratory, radiology, or other study performed on a patient", so one result
+    a FHIR source calls a laboratory's and a C-CDA source sends without saying is stored as two kinds. The two make one
+    entry (queries/derivations/entries.rq). Any other observation, a vital sign, is compared with nothing.
 
     Example: three records of one code are two judgments, each record compared with those taken before it
       Given a new pod for Cleo on 2026-03-01 at 09:00
@@ -439,7 +441,7 @@ Feature: The matcher's procedure
       an NDC code and whose exposure periods share a day (M15, M16). It reads no table.
     - R6, cascade:SameResultRule, justified cascade:SameResult:
       queries/matcher/same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant.rq, for lab results
-      and observations with no category (M3). Two results of one LOINC code at one instant whose values are of one kind and equal, in one unit (M21).
+      and observations that may be a laboratory's (M3). Two results of one LOINC code at one instant whose values are of one kind and equal, in one unit (M21).
     - R7, cascade:SameConvertedCodeRule, justified cascade:SameConvertedCode:
       queries/matcher/same-one-to-one-conversion-key-joined-first.rq, with cascade:CodeConversions, for conditions only.
       A retired code and its replacement are joined only by a dct:isReplacedBy row whose cardinality is 1:1; a split
@@ -1326,9 +1328,12 @@ Feature: The matcher's procedure
     is likely, and the review lists the Same with its members. Two instants never join, though they are on one
     day.
 
-    Two results of one code at one instant are joined by neither when their values differ: values of two kinds, or of
-    one kind in one unit with two numbers, two comparators, a part one lacks, or coded answers of one code system
-    sharing no code. A correction should have come as a new version, and here it did not, so R16 files a finding for
+    Two results of one code at one instant are joined by neither when their values differ: values of two of the kinds
+    quantity, ratio, range, coded and text, or of one kind in one unit with two numbers, two comparators, a part one
+    lacks, or coded answers of one code system sharing no code; or two booleans, two date-times, two times of day or two
+    periods that name different values, where two date-times with zones that name one moment are one, two of different
+    precision differ only where neither is the beginning of the other as written, and a period holding a bound the other
+    lacks differs. A correction should have come as a new version, and here it did not, so R16 files a finding for
     review of the two (cascade:DifferentResultValuesAtOneInstant). Coded answers of two code systems are left alone,
     since a rule cannot tell them from one answer coded twice. Two of one code, instant and kind whose units differ are
     joined by neither, since no rule converts one unit into another: R17 files a finding for review of the two
@@ -1340,10 +1345,11 @@ Feature: The matcher's procedure
     corrected or amended (M22). The review page's
     lines for R15's joins and for the findings are shown by the vocabulary's fixtures.
 
-    "Lab result" here and in M22 and M23 takes in an observation whose current version states no
-    cascade:observationCategory (M3): Serum potassium below is one, as a C-CDA's result is. An observation its source
-    puts in a category, as a vital sign, is compared by none of these. No rule compares a value that is a boolean, a
-    date-time, a time, a period or sampled data: such a result joins nothing by its value and is no finding.
+    "Lab result" here and in M22 and M23 takes in an observation that may be a laboratory's (M3): Serum potassium below
+    is one, as a C-CDA's result is. An observation its source puts elsewhere, as a vital sign, is compared by none of
+    these. No rule joins two results by a value that is a boolean, a date-time, a time, a period or sampled data. A
+    boolean, a date-time, a time or a period beside a value of another kind is no finding, since nothing says the two
+    are not one answer written twice, and sampled data is compared by none.
 
     Background:
       Given a new pod for Gus on 2026-10-01 at 09:00
