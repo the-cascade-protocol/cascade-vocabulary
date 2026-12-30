@@ -14,21 +14,21 @@
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
   mf:name "the-current-revisions" ;
-  rdfs:comment "The least IRI is current." ;
+  rdfs:comment "The revision of the least version IRI is current, though the other revision's own IRI is less: a version is named from what it says, a revision from the import that wrote it." ;
   mf:action [ qt:query <the-current-revisions.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revisions.tsv> .
 
 <#the-record> a mf:QueryEvaluationTest ;
   mf:name "the-record" ;
-  rdfs:comment "Both writers' revisions, the one of the least IRI current." ;
+  rdfs:comment "Both writers' revisions, the one of the least version IRI current." ;
   mf:action [ qt:query <../../../queries/reads/record.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-record.tsv> .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists the record with no basis, naming the revision shown and the other writer's (C5): both were observed at one instant, so the least IRI picked." ;
+  rdfs:comment "GET /review lists the record with no basis, naming the revision shown and the other writer's (C5): both were observed at one instant, so the least version IRI picked." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

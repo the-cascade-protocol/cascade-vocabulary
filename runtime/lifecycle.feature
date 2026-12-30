@@ -181,7 +181,7 @@ Feature: Medication lifecycle
         | taking answer judgment | the judgment "judge-sally-not-sure-of-albuterol" |
 
   Rule: L4. A medication entry's start and written day are those of the member it takes its date from, else the earliest start and the latest written day any of its members states
-    An entry takes its date from the member queries/derivations/date-sources.rq picks, and a medication's date is its
+    An entry takes its date from the member queries/derivations/entry-picks.rq picks, and a medication's date is its
     start of use (cascade:medicationUseStartDate), else a time its statement is about (cascade:medicationUseTime, named
     use-time), else the day its prescription was written (cascade:prescriptionWrittenDate). A point is no start, so the
     entry's start is never read from it. The entry's start is that member's start. A prescription states no start, so

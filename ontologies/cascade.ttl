@@ -3202,7 +3202,7 @@ cascade:refusedForRecordClass a owl:ObjectProperty ;
 
 cascade:observedAsOf a owl:DatatypeProperty ;
     rdfs:label "observed as of"@en ;
-    rdfs:comment "Of a revision, or of a sighting of its state (cascade:Sighting), when its source is taken to have said the state: the first there is of a date the source gave, its document's dct:created, else the change time the revision or the sighting carries as pav:lastUpdateOn; of the date the records were pulled or gathered, its document's cascade:answeredAsOf, else cascade:gatheredOn, else pav:retrievedOn; and of the day a file was brought in, its document's cascade:receivedOn, else the start of the import. A revision a hand entry session or a connect generated has that act's start. cascade:observedAsOfBasis names which. It is a ranking key, not a time a source said: a creation time given only to the year, month or day is ranked as that period's first instant at +14:00, or in the zone it states, and one with no time zone as that clock time at +14:00, the earliest instant each can be, so that a partial time never outranks a precise one it may precede. A reader shows the basis, and the document's dct:created as written, not this."@en ;
+    rdfs:comment "Of a revision, or of a sighting of its state (cascade:Sighting), when its source is taken to have said the state: the first there is of a date the source gave, its document's dct:created, else the change time the revision or the sighting carries as pav:lastUpdateOn; of the date the records were pulled or gathered, its document's cascade:answeredAsOf, else cascade:gatheredOn, else pav:retrievedOn; and of the day a file was brought in, its document's cascade:receivedOn, else the start of the import. A revision a hand entry session or a connect generated has that act's start. cascade:observedAsOfBasis names which. It is a ranking key, not a time a source said: a creation time given only to the year, month or day is ranked as that period's first instant at -12:00, or in the zone it states, so that it ranks after every time on an earlier day, and one with no time zone as UTC. A reader shows the basis, and the document's dct:created as written, not this."@en ;
     rdfs:range xsd:dateTime .
 
 cascade:observedAsOfBasis a owl:ObjectProperty ;
@@ -3219,7 +3219,7 @@ cascade:ObservedFromDocumentCreated a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
     skos:prefLabel "document made"@en ;
     skos:notation "document-created" ;
-    skos:definition "The time the source made the revision's document (dct:created): C-CDA's ClinicalDocument/effectiveTime, which \"Signifies the document creation time\", or the Bundle.timestamp of a FHIR document, searchset or history Bundle, \"The date/time that the bundle was assembled\"; a collection Bundle's is cascade:ObservedFromGathered. A time given only to the year, month or day, or with no time zone, is ranked as the earliest instant it can be (cascade:observedAsOf)."@en .
+    skos:definition "The time the source made the revision's document (dct:created): C-CDA's ClinicalDocument/effectiveTime, which \"Signifies the document creation time\", or the Bundle.timestamp of a FHIR document, searchset or history Bundle, \"The date/time that the bundle was assembled\"; a collection Bundle's is cascade:ObservedFromGathered. A time given only to the year, month or day, or with no time zone, is ranked as cascade:observedAsOf says."@en .
 
 cascade:ObservedFromAnswered a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
@@ -3406,23 +3406,34 @@ cascade:DateFromPlannedTime a skos:Concept ;
 
 cascade:currentRevision a owl:ObjectProperty ;
     rdfs:label "current revision"@en ;
-    rdfs:comment "Derived: the revision of a record the ladder picks from its cascade:currentRevisionCandidate revisions: the greatest cascade:lastObservedAsOf, beside those with none, then the least IRI. So it holds the state the newest sighting gives. Never written to a pod file."@en ;
+    rdfs:comment "Derived: the revision of a record the ladder picks from its cascade:currentRevisionCandidate revisions: the greatest cascade:lastObservedAsOf, beside those with none, then the least version IRI, then the least revision IRI. So it holds the state the newest sighting gives, whatever the order of import. Never written to a pod file."@en ;
     rdfs:range cascade:Revision .
 
-cascade:laterInAncestryThan a owl:ObjectProperty ;
-    rdfs:label "later in ancestry than"@en ;
-    rdfs:comment "Derived: of two candidate sightings of one record's states, both of live pulls of one source and both resting on when their pull retrieved them, since neither document nor record gives a date, this one's act's snapshot descends from that one's. A live pull is a document that states pav:retrievedBy; two are of one source when both name one transmitter agent, or neither names one and both state one cascade:serverBaseUrl."@en ;
+cascade:pulledFrom a owl:ObjectProperty ;
+    rdfs:label "pulled from"@en ;
+    rdfs:comment "Derived: of a sighting in a live pull that rests on when the pull retrieved it, since neither document nor record gives a date, the source it was pulled from: the document's transmitter agent, else its server, the IRI its cascade:serverBaseUrl is; none where the document names neither. Two such pulls are of one source when both have the same."@en ;
+    rdfs:domain cascade:Sighting .
+
+cascade:laterPullThan a owl:ObjectProperty ;
+    rdfs:label "later pull than"@en ;
+    rdfs:comment "Derived: of two acts that brought sightings with a cascade:pulledFrom, this one's snapshot descends from that one's, whatever their clocks say."@en ;
+    rdfs:domain prov:Activity ;
+    rdfs:range prov:Activity .
+
+cascade:supersededByLaterPull a owl:DatatypeProperty ;
+    rdfs:label "superseded by later pull"@en ;
+    rdfs:comment "Derived: true of a candidate sighting with a cascade:pulledFrom that another of its record's, from the same source, follows: that one's act is a cascade:laterPullThan this one's."@en ;
     rdfs:domain cascade:Sighting ;
-    rdfs:range cascade:Sighting .
+    rdfs:range xsd:boolean .
 
 cascade:currentRevisionCandidate a owl:ObjectProperty ;
     rdfs:label "current revision candidate"@en ;
-    rdfs:comment "Derived: a revision of the record with a cascade:candidateSighting that no other is cascade:laterInAncestryThan: one still in the running once the ladder's first five steps have removed what they remove."@en ;
+    rdfs:comment "Derived: a revision of the record with a cascade:candidateSighting that no later pull supersedes (cascade:supersededByLaterPull): one still in the running once the ladder's first five steps have removed what they remove."@en ;
     rdfs:range cascade:Revision .
 
 cascade:candidateSighting a owl:ObjectProperty ;
     rdfs:label "candidate sighting"@en ;
-    rdfs:comment "Derived: a sighting of one of the record's states still in the running once the ladder's first four steps have removed what they remove: no Erroneous that stands names its revision (cascade:revisionJudgedErroneousBy); no Before that stands, outside a cycle among the record's revisions, places that revision before another of the record no such Erroneous names; of what is left, it carries the latest source change time, pav:lastUpdateOn, or carries none; and it does not rest on the day a file was brought in, unless every one left does."@en ;
+    rdfs:comment "Derived: a sighting of one of the record's states still in the running once the ladder's first four steps have removed what they remove: no Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy); no Before that stands, outside a cycle among the record's revisions, places that revision before another of the record no such Erroneous takes out; of what is left, it carries the latest source change time, pav:lastUpdateOn, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en ;
     rdfs:range cascade:Sighting .
 
 cascade:lastObservedAsOf a owl:DatatypeProperty ;
@@ -3437,15 +3448,15 @@ cascade:lastObservedAsOfBasis a owl:ObjectProperty ;
     rdfs:domain cascade:Revision ;
     rdfs:range skos:Concept .
 
-cascade:lastObservedChangedOn a owl:DatatypeProperty ;
-    rdfs:label "last observed changed on"@en ;
-    rdfs:comment "Derived: of a cascade:currentRevisionCandidate, the latest source change time, pav:lastUpdateOn, of the sightings its cascade:lastObservedAsOf was read from; none where they carry none. An entry's members are compared by it."@en ;
+cascade:stateJudgedErroneousBy a owl:ObjectProperty ;
+    rdfs:label "state judged erroneous by"@en ;
+    rdfs:comment "Derived: a person's Erroneous that stands names a revision at this revision's version, so no document's sighting of that state counts. A revision the person entered is said this and no cascade:revisionJudgedErroneousBy, unless the judgment names it: what they enter counts."@en ;
     rdfs:domain cascade:Revision ;
-    rdfs:range xsd:dateTime .
+    rdfs:range cascade:Judgment .
 
 cascade:revisionJudgedErroneousBy a owl:ObjectProperty ;
     rdfs:label "revision judged erroneous by"@en ;
-    rdfs:comment "Derived: a person's Erroneous that stands names this revision: no activity invalidates it, and no judgment that stands replaces it."@en ;
+    rdfs:comment "Derived: a person's Erroneous that stands takes this revision out: it names the revision, or a revision of the same record at the same version while a document gave this one, whatever change time either carries. No activity invalidates the judgment, and no judgment that stands replaces it."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Judgment .
 
@@ -3843,19 +3854,47 @@ cascade:joinedUnderServers a owl:ObjectProperty , owl:SymmetricProperty ;
 
 cascade:leadMember a owl:ObjectProperty ;
     rdfs:label "lead member"@en ;
-    rdfs:comment "Derived: the member an entry shows first: of its cascade:leadMemberCandidate members, the one whose current revision has the greatest cascade:lastObservedAsOf, beside those with none, then the least IRI."@en .
+    rdfs:comment "Derived: the member an entry shows first: of its cascade:leadMemberCandidate members, the one its cascade:leadSighting sightings show at the greatest time, beside each whose sightings left are all discounted by a ClockDiscounted, then the least IRI."@en .
 
 cascade:leadMemberCandidate a owl:ObjectProperty ;
     rdfs:label "lead member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry still in the running for its lead. Of the members, those the person entered if there are any; less each whose current revision a Before that stands, outside a cycle, places before another such member's; and of what is left, those whose current revision was last seen with the latest source change time (cascade:lastObservedChangedOn), or with none; and of those, less each last seen on the day a file was brought in, where any was seen on another date (cascade:lastObservedAsOfBasis)."@en .
+    rdfs:comment "Derived: a member of the entry in the running for its lead before the sources' dates rank them: those the person entered if there are any; less each whose current revision a Before that stands, outside a cycle, places before another such member's."@en .
+
+cascade:statusMemberCandidate a owl:ObjectProperty ;
+    rdfs:label "status member candidate"@en ;
+    rdfs:comment "Derived: a member of the entry its status may be taken from: one that states a status, and, of a kind whose status comes only from documents, one a document gave."@en .
+
+cascade:dateMemberCandidate a owl:ObjectProperty ;
+    rdfs:label "date member candidate"@en ;
+    rdfs:comment "Derived: a member of the entry its date may be taken from: one whose current version has a cascade:displayDate."@en .
+
+cascade:onsetDateMemberCandidate a owl:ObjectProperty ;
+    rdfs:label "onset date member candidate"@en ;
+    rdfs:comment "Derived: a member of the entry its onset date may be taken from: one whose current version states a cascade:onsetDate."@en .
+
+cascade:leadSighting a owl:ObjectProperty ;
+    rdfs:label "lead sighting"@en ;
+    rdfs:comment "Derived: a sighting the entry's cascade:leadMember is picked by. The sightings of the candidates' current revisions that their own records' ladders left are ranked together: it carries the latest source change time of them all, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en .
+
+cascade:statusSighting a owl:ObjectProperty ;
+    rdfs:label "status sighting"@en ;
+    rdfs:comment "Derived: a sighting the entry's cascade:statusFrom is picked by, chosen as a cascade:leadSighting is, among the cascade:statusMemberCandidate members."@en .
+
+cascade:dateSighting a owl:ObjectProperty ;
+    rdfs:label "date sighting"@en ;
+    rdfs:comment "Derived: a sighting the entry's cascade:dateFrom is picked by, chosen as a cascade:leadSighting is, among the cascade:dateMemberCandidate members."@en .
+
+cascade:onsetDateSighting a owl:ObjectProperty ;
+    rdfs:label "onset date sighting"@en ;
+    rdfs:comment "Derived: a sighting the entry's cascade:onsetDateFrom is picked by, chosen as a cascade:leadSighting is, among the cascade:onsetDateMemberCandidate members."@en .
 
 cascade:statusFrom a owl:ObjectProperty ;
     rdfs:label "status from"@en ;
-    rdfs:comment "Derived: the member whose status the entry shows."@en .
+    rdfs:comment "Derived: the member whose status the entry shows, picked from its cascade:statusMemberCandidate members as its cascade:leadMember is from its own candidates."@en .
 
 cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;
-    rdfs:comment "Derived: the member whose date the entry shows."@en .
+    rdfs:comment "Derived: the member whose date the entry shows, picked from its cascade:dateMemberCandidate members as its cascade:leadMember is from its own candidates."@en .
 
 cascade:onsetDateFrom a owl:ObjectProperty ;
     rdfs:label "onset date from"@en ;
@@ -6043,7 +6082,7 @@ cascade:answersWarningOfKind a owl:ObjectProperty ;
 
 cascade:ClockDiscounted a owl:NamedIndividual ;
     rdfs:label "clock discounted"@en ;
-    rdfs:comment "A person's judgment whose one member is an act: the times its writer's clock gave are known wrong, so every sighting in the act whose time is that clock's is ranked as carrying none, and a pick among those falls to the least IRI and the review page. The writer's own clock gave the start of the act, and when a live pull retrieved a document; a date the source gave, the document's or the record's, keeps its time. Nothing is rewritten, and retracting it restores the ranking. It carries no offset: a wrong clock is discounted, not corrected. Not Erroneous over the act: the content is sound, only its clock is not."@en .
+    rdfs:comment "A person's judgment whose one member is an act: the times its writer's clock gave are known wrong, so every sighting in the act whose time is that clock's is ranked as carrying none, and a pick among those falls to the least version IRI and the review page. Where the record has a date a source gave, such a sighting gives way to it, but for what a person entered, which stands beside it. The writer's own clock gave the start of the act, and when a live pull retrieved a document; a date the source gave, the document's or the record's, keeps its time. Nothing is rewritten, and retracting it restores the ranking. It carries no offset: a wrong clock is discounted, not corrected. Not Erroneous over the act: the content is sound, only its clock is not."@en .
 
 cascade:clockDiscountedBy a owl:ObjectProperty ;
     rdfs:label "clock discounted by"@en ;
@@ -6370,7 +6409,7 @@ cascade:contradictedEarlierRevision a owl:ObjectProperty ;
 cascade:ClockBehind a skos:Concept ;
     skos:inScheme cascade:FindingForReviewKinds ;
     skos:prefLabel "clock behind"@en ;
-    skos:definition "The writer whose act generated its targets had a clock at least cascade:writerClockBehindByAtLeastDays days behind: each oa:hasTarget is a revision the act generated that shows it, by at least one whole day, in one of three ways. Its observation time is the writer's own clock and precedes the cascade:observedAsOf of a head it names: the writer's own clock is the basis cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted or cascade:ObservedFromConnectStarted, or cascade:ObservedFromRetrieved of a live pull, a document that states pav:retrievedBy. Or it is of a live pull and its source change time is after the pull's own time. Or its basis is cascade:ObservedFromDocumentCreated and its cascade:observedAsOf, its document's creation time as ranked, is after the act's start: a document was made after the import that brought it began. The last two cannot tell a writer's slow clock from a fast one of the source or of the document's maker, whose clock stamps after the writer's time too. The body applies to the targets together: the greatest whole number of days any one of them shows. Filed by an act whose revisions show it, unless an act in the first-parent ancestry of its snapshot filed one that no answer meets: a cascade:Acknowledged of this kind naming the act that filed it, or a cascade:ClockDiscounted naming that act, answers it, so a writer has one unanswered at a time, and a clock that stays wrong is found again once after each answer. It is about that act, the act that generated its targets: a person answers it with a cascade:ClockDiscounted over the act, or with a cascade:Acknowledged of this kind naming it."@en .
+    skos:definition "The writer whose act generated its targets had a clock at least cascade:writerClockBehindByAtLeastDays days behind: each oa:hasTarget is a revision the act generated that shows it, by at least one whole day, in one of three ways. Its observation time is the writer's own clock and precedes the cascade:observedAsOf of a head it names: the writer's own clock is the basis cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted or cascade:ObservedFromConnectStarted, or cascade:ObservedFromRetrieved of a live pull, a document that states pav:retrievedBy. Or it is of a live pull and its source change time is after the pull's own time. Or its basis is cascade:ObservedFromDocumentCreated and its cascade:observedAsOf, its document's creation time as ranked, is after the act's start: a document was made after the import that brought it began. In these checks a creation time with no time of day, or no time zone, counts as the earliest instant it can be, at +14:00. The last two cannot tell a writer's slow clock from a fast one of the source or of the document's maker, whose clock stamps after the writer's time too. The body applies to the targets together: the greatest whole number of days any one of them shows. Filed by an act whose revisions show it, unless an act in the first-parent ancestry of its snapshot filed one that no answer meets: a cascade:Acknowledged of this kind naming the act that filed it, or a cascade:ClockDiscounted naming that act, answers it, so a writer has one unanswered at a time, and a clock that stays wrong is found again once after each answer. It is about that act, the act that generated its targets: a person answers it with a cascade:ClockDiscounted over the act, or with a cascade:Acknowledged of this kind naming it."@en .
 
 cascade:writerClockBehindByAtLeastDays a owl:DatatypeProperty ;
     rdfs:label "writer clock behind by at least days"@en ;

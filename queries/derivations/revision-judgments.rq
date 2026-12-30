@@ -4,7 +4,10 @@
 # places the member it names earlier before its other member: the ladder removes the earlier of two revisions of one
 # record, and the lead passes over the earlier of two members' current revisions. A Before between two revisions of one
 # record is also said apart, so that the ladder looks for a cycle among that record's revisions alone. An Erroneous
-# removes each revision it names. A ClockDiscounted names an act, and the sightings in it whose time is the writer's own
+# removes each revision it names, and each revision of the same record at the same version that a document gave: a state
+# the person says is wrong stays out whichever document gives it again, whatever change time it carries. One the person
+# entered themselves stays, and is only said to hold such a state, so that a document's sightings of it are out
+# (candidate-sightings.rq). A ClockDiscounted names an act, and the sightings in it whose time is the writer's own
 # clock are ranked as carrying none (queries/derivations/sightings.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
@@ -12,7 +15,8 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT {
   ?earlier cascade:judgedBefore ?later . ?earlierOfTheRecord cascade:judgedBeforeRevisionOfSameRecord ?later .
-  ?wrong cascade:revisionJudgedErroneousBy ?judgment . ?act cascade:clockDiscountedBy ?judgment .
+  ?wrong cascade:revisionJudgedErroneousBy ?judgment .
+  ?givenAgain cascade:revisionJudgedErroneousBy ?judgment . ?holding cascade:stateJudgedErroneousBy ?judgment . ?act cascade:clockDiscountedBy ?judgment .
 }
 WHERE {
   { ?judgment cascade:verdict cascade:Before ; cascade:earlierMember ?earlier ; prov:hadMember ?later ;
@@ -28,6 +32,8 @@ WHERE {
   UNION
   { ?judgment cascade:verdict cascade:Erroneous ; prov:hadMember ?wrong ; prov:wasAttributedTo/a prov:Person .
     ?wrong a cascade:Revision .
+    OPTIONAL { ?wrong cascade:version ?version . ?holding cascade:version ?version ; cascade:revisionOf ?itsRecord
+               OPTIONAL { ?holding prov:wasDerivedFrom ?document BIND (?holding AS ?givenAgain) } }
     FILTER NOT EXISTS {
       ?replacing dct:replaces ?judgment
       OPTIONAL { ?undoing prov:invalidated ?replacing }

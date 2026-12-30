@@ -6,10 +6,13 @@
 # not a date of its source's: also of a document that came as a file first.
 # A sighting's time is the first there is of its document's dct:created; the source change time it carries; the
 # document's cascade:answeredAsOf, cascade:gatheredOn, pav:retrievedOn (or the import's cascade:retrievedAgainOn) and
-# cascade:receivedOn; and its import's start. A creation time that is partial or has no time zone is the earliest instant
-# it can be. A revision states its own arrival's.
+# cascade:receivedOn; and its import's start. A year, a month or a day is ranked at its
+# start at -12:00, or in the zone it states, so that it ranks after every time on an earlier day, and a time with no zone
+# as UTC. A revision states its own arrival's.
 # A person's ClockDiscounted over an act discounts a sighting in it whose time is the writer's own clock: the start of the
 # act, or when a live pull (pav:retrievedBy, cascade:retrievedAgainOn) retrieved the document. A date the source gave keeps its time.
+# A live pull's sighting that rests on when the pull retrieved it names what it was pulled from, by which such pulls are
+# ordered (C2): the document's transmitter, else its server (cascade:serverBaseUrl); one that names neither names none.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX pav: <http://purl.org/pav/>
@@ -20,7 +23,7 @@ CONSTRUCT {
   ?sighting a cascade:Sighting ; cascade:sightingOf ?revision ; cascade:sightedInDocument ?document ;
             cascade:sightedInAct ?act ; pav:lastUpdateOn ?changed ;
             cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis ;
-            cascade:observationTimeDiscountedBy ?discount .
+            cascade:observationTimeDiscountedBy ?discount ; cascade:pulledFrom ?source .
 }
 WHERE {
   {
@@ -55,7 +58,7 @@ WHERE {
                           IF(DATATYPE(?created) = xsd:gYear, "-01-01T00:00:00",
                           IF(DATATYPE(?created) = xsd:gYearMonth, "-01T00:00:00",
                           IF(DATATYPE(?created) = xsd:date, "T00:00:00", ""))),
-                          IF(?createdZone = "", "+14:00", ?createdZone)), xsd:dateTime), 1/0) AS ?made)
+                          IF(?createdZone != "", ?createdZone, IF(DATATYPE(?created) = xsd:dateTime, "Z", "-12:00"))), xsd:dateTime), 1/0) AS ?made)
     BIND (COALESCE(?made, ?changed, ?answered, ?gathered, ?retrieved, ?received, ?started) AS ?observed)
     BIND (IF(BOUND(?made), cascade:ObservedFromDocumentCreated,
           IF(BOUND(?changed), cascade:ObservedFromSourceChanged,
@@ -67,6 +70,10 @@ WHERE {
   BIND (?basis IN (cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted, cascade:ObservedFromConnectStarted)
         || (?basis = cascade:ObservedFromRetrieved && (EXISTS { ?document pav:retrievedBy ?retriever } || EXISTS { ?act cascade:retrievedAgainOn ?pulledAgain })) AS ?writersClock)
   OPTIONAL { ?act cascade:clockDiscountedBy ?discount FILTER (?writersClock) }
+  OPTIONAL { ?document prov:wasGeneratedBy/prov:qualifiedAssociation ?via . ?via prov:hadRole ?role ; prov:agent ?transmitter
+             FILTER (?role = cascade:TransmitterRole) }
+  OPTIONAL { ?document cascade:serverBaseUrl ?server }
+  BIND (IF(?basis = cascade:ObservedFromRetrieved && ?writersClock, COALESCE(?transmitter, IRI(STR(?server))), 1/0) AS ?source)
   BIND (IRI(CONCAT("urn:cascade:sighting:",
                    SHA256(CONCAT(STR(?revision), " ", COALESCE(STR(?document), ""), " ", COALESCE(STR(?act), ""), " ",
                                  COALESCE(STR(?changed), ""), " ", STR(?observed))))) AS ?sighting)

@@ -13,7 +13,7 @@
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
   mf:name "the-current-revisions" ;
-  rdfs:comment "The pull observed later is current." ;
+  rdfs:comment "The rash pulled later is current, and of the cough, the revision of the least version IRI." ;
   mf:action [ qt:query <the-current-revisions.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revisions.tsv> .

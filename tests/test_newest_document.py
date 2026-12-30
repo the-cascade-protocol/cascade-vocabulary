@@ -419,6 +419,21 @@ class TestWhichStateIsNewest:
             pod.judged(CASCADE.ClockDiscounted, act)
             assert pod.reads() == "stopped"
 
+    class TestGivenTwoWritersThatPulledApart:
+        """given two writers whose undated pulls of one server neither received from the other"""
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_reads_each_writers_later_pull_beside_the_others(self, engine):
+            """ranks each writer's latest pull by its clock, and neither writer's earlier ones, whatever their clocks say"""
+            pod = imported_one_by_one(pull("first", "2026-03-01"), pull("second", "2026-03-02"), pull("third", "2026-03-03"))
+            furthest, pod.last = pod.last, None
+            pod.import_(pull("aside", "2026-03-20"))
+            pod.import_(pull("aside-again", "2026-03-04"))
+            assert pod.reads(engine) == "aside-again"
+            pod.last = furthest
+            pod.import_(pull("fourth", "2026-03-05"))
+            assert pod.reads(engine) == "fourth"
+
     class TestGivenManyPullsThatChangeNothing:
         """given many live pulls of one server that give no date and change nothing"""
 
@@ -438,6 +453,6 @@ class TestWhichStateIsNewest:
                 written[relative] = list(store.construct(query(relative)))
                 store.add(written[relative])
             sightings = sum(p == CASCADE.sightingOf for _, p, _ in store.triples())
-            ordered = [name for name in TO_THE_PICK if "later-pulls" in name or "ancestry" in name]
+            ordered = [name for name in TO_THE_PICK if "pulls" in name]
             assert sightings == pulls * records
             assert ordered and sum(len(written[name]) for name in ordered) <= pulls * pulls + sightings

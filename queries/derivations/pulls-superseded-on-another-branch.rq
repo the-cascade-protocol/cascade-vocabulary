@@ -1,0 +1,22 @@
+# What is left of a record's sightings once its furthest-on pull has superseded those before it: where two writers pulled
+# apart, one of them may still follow another on a branch of its own, and supersedes it too (C2,
+# pulls-superseded-by-later-pulls.rq). A sighting already superseded need not be compared: whatever it follows, the pull
+# that superseded it follows too.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+CONSTRUCT { ?sighting cascade:supersededByLaterPull true }
+WHERE {
+  { SELECT ?record ?sighting ?source ?act
+    WHERE {
+      ?record cascade:candidateSighting ?sighting .
+      ?sighting cascade:pulledFrom ?source ; cascade:sightedInAct ?act .
+      MINUS { ?sighting cascade:supersededByLaterPull true }
+    } }
+  { SELECT ?record ?source ?laterAct
+    WHERE {
+      ?record cascade:candidateSighting ?later .
+      ?later cascade:pulledFrom ?source ; cascade:sightedInAct ?laterAct .
+      MINUS { ?later cascade:supersededByLaterPull true }
+    } }
+  ?laterAct cascade:laterPullThan ?act .
+}

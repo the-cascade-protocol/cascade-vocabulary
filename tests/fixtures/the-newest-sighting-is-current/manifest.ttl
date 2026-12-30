@@ -20,7 +20,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists gout, asthma, eczema and hives as observed later (C5): a date picked them from the states left. Not migraine, whose undated file is out before the times are compared, nor cough, whose pulls ancestry orders." ;
+  rdfs:comment "GET /review lists hives as observed later (C5): the day of a pull picked it over a document's date. Not gout, asthma or eczema, each picked between dates its sources gave; nor migraine, whose undated file is out before the times are compared, nor cough, whose pulls ancestry orders." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

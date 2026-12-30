@@ -1,14 +1,15 @@
 # The ladder's last two steps pick a record's current revision from its candidates (C2), and its version is the record's
 # current version: the greatest cascade:lastObservedAsOf, beside every candidate a ClockDiscounted leaves carrying none,
-# then the least IRI, which is arbitrary and only there so that two writers agree. Every later step reads a record
-# through these.
+# then the least version IRI, then the least revision IRI. That is arbitrary, and there so that two writers agree: a
+# version is named from what it says, so the state picked is the same whatever the order of import. Every later step reads
+# a record through these.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?record cascade:currentRevision ?r ; pav:hasCurrentVersion ?v }
 WHERE {
-  { SELECT ?record (MIN(STR(?c)) AS ?first)
+  { SELECT ?record (MIN(CONCAT(STR(?version), " ", STR(?c))) AS ?first)
     WHERE {
       { SELECT ?record (MAX(COALESCE(?seen0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latestSeen)
         WHERE {
@@ -17,10 +18,11 @@ WHERE {
         }
         GROUP BY ?record }
       ?record cascade:currentRevisionCandidate ?c .
+      ?c cascade:version ?version .
       OPTIONAL { ?c cascade:lastObservedAsOf ?seen }
       FILTER (!BOUND(?seen) || ?seen = ?latestSeen)
     }
     GROUP BY ?record }
   ?r cascade:revisionOf ?record ; cascade:version ?v .
-  FILTER (STR(?r) = ?first)
+  FILTER (CONCAT(STR(?v), " ", STR(?r)) = ?first)
 }

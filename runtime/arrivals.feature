@@ -73,8 +73,10 @@ Feature: Arrivals
     it (C2), and the record's history shows no change that did not happen: cascade:repeatsState, in the import's own
     description (A11), names each revision of the record that holds the version with the arrival's own source change time,
     or, like it, with none; or, where none does, a cascade:RepeatedState, a blank node with the version and the
-    arrival's change time, if it has one. A document with no dct:created whose arrival's change time a revision holding
-    the version carries names nothing: it would rank as that revision does.
+    arrival's change time, if it has one. It names nothing where the pod already holds a sighting that would rank the same:
+    the document has no dct:created, the arrival carries a change time, and a document with no dct:created gave that
+    version with that change time before, whether it wrote a revision or repeated one. A revision whose document says when
+    it was made does not rank the same, being ranked by that.
 
     Example: an older state the record holds arrives again after a newer one, and writes nothing
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -866,7 +868,10 @@ Feature: Arrivals
     pull whose source change time (pav:lastUpdateOn) is after the pull's pav:retrievedOn; and
     one whose basis is cascade:ObservedFromDocumentCreated and whose cascade:observedAsOf is after the act's start, its
     prov:generatedAtTime, as a document made after the import that brought it began. The last two cannot tell a writer's
-    slow clock from a fast one of the source or of the document's maker.
+    slow clock from a fast one of the source or of the document's maker. In these checks a creation time with no time of
+    day, or no time zone, counts as the earliest instant it can be, its first instant or its clock time at +14:00, and not
+    as C1 ranks it: a document dated today and imported just after midnight in New Zealand would otherwise show a clock a
+    day behind that was right.
     After its revisions and before its act (W1), the act files a cascade:FindingForReview whose oa:hasBody is
     cascade:ClockBehind, whose oa:motivatedBy is oa:classifying, whose oa:hasTarget is each revision any of the three checks
     found, and whose cascade:writerClockBehindByAtLeastDays is the greatest whole number of days one of them shows; it

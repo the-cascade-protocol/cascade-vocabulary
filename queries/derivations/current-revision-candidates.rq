@@ -1,37 +1,32 @@
-# The ladder's fifth step, and what each revision left is ranked by (C2). A candidate sighting that a later one in
-# ancestry follows is out, and a revision with a sighting left is a candidate for its record's current one. It is ranked
-# by the greatest time of its sightings left, less those a ClockDiscounted discounts (cascade:lastObservedAsOf), with that
-# time's basis, the least IRI of several, and the latest source change time the sightings at that time carry. One all of
-# whose sightings are discounted has no such time, and the basis and the change time are of them all.
+# What the ladder's first five steps leave (C2). A candidate sighting a later pull supersedes is out, and a revision with a
+# sighting left is a candidate for its record's current one. It is ranked by the greatest time of its sightings left, less
+# those a ClockDiscounted discounts (cascade:lastObservedAsOf), with that time's basis, the least IRI of several. One all
+# of whose sightings are discounted has no such time, and the basis is of them all.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
-PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT {
   ?record cascade:currentRevisionCandidate ?r .
-  ?r cascade:lastObservedAsOf ?seen ; cascade:lastObservedAsOfBasis ?basis ; cascade:lastObservedChangedOn ?changed .
+  ?r cascade:lastObservedAsOf ?seen ; cascade:lastObservedAsOfBasis ?basis .
 }
 WHERE {
   { SELECT ?record ?r ?greatest (MIN(STR(?basis1)) AS ?leastBasis)
-           (MAX(COALESCE(?changed1, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest)
     WHERE {
       { SELECT ?record ?r (MAX(IF(BOUND(?discount0), "0001-01-01T00:00:00Z"^^xsd:dateTime, ?observed0)) AS ?greatest)
         WHERE {
           ?record cascade:candidateSighting ?s0 .
-          MINUS { ?anyLater0 cascade:laterInAncestryThan ?s0 }
+          MINUS { ?s0 cascade:supersededByLaterPull true }
           ?s0 cascade:sightingOf ?r ; cascade:observedAsOf ?observed0 .
           OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
         }
         GROUP BY ?record ?r }
       ?record cascade:candidateSighting ?s1 .
-      MINUS { ?anyLater1 cascade:laterInAncestryThan ?s1 }
+      MINUS { ?s1 cascade:supersededByLaterPull true }
       ?s1 cascade:sightingOf ?r ; cascade:observedAsOf ?observed1 ; cascade:observedAsOfBasis ?basis1 .
       OPTIONAL { ?s1 cascade:observationTimeDiscountedBy ?discount1 }
-      OPTIONAL { ?s1 pav:lastUpdateOn ?changed1 }
       FILTER (IF(BOUND(?discount1), "0001-01-01T00:00:00Z"^^xsd:dateTime, ?observed1) = ?greatest)
     }
     GROUP BY ?record ?r ?greatest }
   BIND (IF(?greatest = "0001-01-01T00:00:00Z"^^xsd:dateTime, 1/0, ?greatest) AS ?seen)
-  BIND (IF(?latest = "0001-01-01T00:00:00Z"^^xsd:dateTime, 1/0, ?latest) AS ?changed)
   BIND (IRI(?leastBasis) AS ?basis)
 }
