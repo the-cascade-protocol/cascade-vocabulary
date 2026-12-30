@@ -6,11 +6,11 @@
 
 <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> a cascade:ReferenceSeries ;
     rdfs:label "Matcher rules" ;
-    cascade:defaultTableVersion <urn:uuid:ae65e38f-9301-4831-b0b2-f54005d465e1> .
+    cascade:defaultTableVersion <urn:uuid:43129a48-3b2d-4fc0-9dea-a0958ef814ae> .
 
-<urn:uuid:ae65e38f-9301-4831-b0b2-f54005d465e1> a prov:Entity ;
+<urn:uuid:43129a48-3b2d-4fc0-9dea-a0958ef814ae> a prov:Entity ;
     prov:specializationOf <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> ;
-    pav:version "19" .
+    pav:version "20" .
 
 <urn:uuid:0de07c60-cde5-4eb1-af5f-92b6be7bb07e> a cascade:ReferenceSeries ;
     rdfs:label "NLM RxNorm Prescribable drug products subset for Priya Natarajan" ;

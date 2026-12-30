@@ -759,6 +759,7 @@ def mapped(call):
     return {query["query"]: query["columns"] for query in reads_of()[call][0]}
 
 
+@cache
 def leaves_of(call):
     return leaves(*schema_of(call, "answer"))
 

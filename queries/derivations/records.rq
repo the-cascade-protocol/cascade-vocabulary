@@ -32,6 +32,7 @@ WHERE {
       (cascade:DiagnosticReport               "Report"                 false)
       (cascade:ClinicalNoteOrDocument         "Note or document"       false)
       (cascade:MedicationDispense             "Medication dispense"    false)
+      (cascade:Specimen                       "Specimen"               false)
     }
     ?record a ?type .
     FILTER (EXISTS { [] cascade:revisionOf ?record } || EXISTS { [] prov:specializationOf ?record })
@@ -48,6 +49,7 @@ WHERE {
       (cascade:DiagnosticReport               cascade:reportName)
       (cascade:ClinicalNoteOrDocument         cascade:noteOrDocumentTypeName)
       (cascade:MedicationDispense             cascade:drugName)
+      (cascade:Specimen                       cascade:specimenTypeText)
     }
     ?record a ?type .
     ?version prov:specializationOf ?record ; ?nameProperty ?name .
@@ -63,6 +65,7 @@ WHERE {
       (cascade:DiagnosticReport               cascade:reportEffectiveTime          UNDEF)
       (cascade:ClinicalNoteOrDocument         cascade:noteOrDocumentDate           cascade:DateFromWrittenDate)
       (cascade:MedicationDispense             cascade:dispenseHandedOverTime       UNDEF)
+      (cascade:Specimen                       cascade:specimenCollectedTime        UNDEF)
     }
     ?record a ?type .
     ?version prov:specializationOf ?record ; ?dateProperty ?date .

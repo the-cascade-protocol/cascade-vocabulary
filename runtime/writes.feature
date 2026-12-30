@@ -123,7 +123,9 @@ Feature: The calls that write
       hold nodes of their own. The classes that take it are cascade:StructuredDosage (a medication's structuredDosage),
       cascade:DispenseRequest (a medication's dispenseRequest),
       cascade:AllergyReaction (an allergy's reaction), cascade:ReferenceRange (a lab result's, an observation's or a
-      component's referenceRange), cascade:ObservationComponent (a lab result's or an observation's component) and
+      component's referenceRange), cascade:ObservationComponent (a lab result's or an observation's component),
+      cascade:SampledData (a lab result's, an observation's or a component's sampledData), cascade:ReportMedia (a
+      report's media) and
       cascade:Quantity (every property whose range it is: a dosage's doseQuantity, a range's referenceRangeLow, a
       vaccination's vaccineDoseQuantity, a lab result's resultQuantity and the others). A node of any other class
       (cascade:Attachment, a padded time, a value absent for a reason) is not entered. The runtime names each node from its content by N3, so two identical ones in one

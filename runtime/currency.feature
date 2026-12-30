@@ -285,3 +285,28 @@ Feature: Currency
 
     No example here shows this rule: no step reads the entries of a kind by a field. The runtime tests it on its own
     pods: two results of one code from two sources page as one series, two codes stay two.
+
+  Rule: C11. Whether a result is a laboratory's is answered when it is read: by its source, else by its code's class, else it is unknown
+    A source that says laboratory gives a cascade:LaboratoryTestResult. One that gives no category, as C-CDA's Result
+    Observation, which "represents the results of a laboratory, radiology, or other study performed on a patient", gives
+    a cascade:Observation, and its code's class can say what it is: C-CDA on FHIR (CF-results) reads LOINC's CLASSTYPE as
+    "1=Laboratory class (laboratory); 2=Clinical class (clinical-test); 3=Claims attachments (not mapped); 4=Surveys
+    (survey)". The `laboratory` of a lab result or an observation is the first of these that holds, read from its
+    current version, with the version of the table it was read from:
+    - stated, of a lab result;
+    - no, of an observation that states a cascade:observationCategory: its source gave it another;
+    - by-table, of an observation one of whose cascade:testCode has a class in the current version of a
+      cascade:CodeClasses table that says laboratory, LOINC's class 1;
+    - no, with the table, of one whose codes the table classes and none as laboratory;
+    - unknown, of any other: no table, a code no table lists, or no LOINC code.
+    An entry's is stated when any member's is, else by-table when any member's is, else unknown when any member's is,
+    else no. Entries of `lab-result` are those whose answer is not no, so a result nobody has classified is listed with
+    the lab results, with that answer, and never dropped; entries of `observation` are those of observations alone whose
+    answer is no or unknown (api/entries.schema.json). A pod with no such table answers stated, no by category, or
+    unknown.
+
+    The answer is never written: the record stays the class its source made it, its short reference with it
+    (short-references.feature, R2), and a new table changes the answer and no record.
+
+    No example here shows this rule: no step reads the entries of a kind by a field. The runtime tests it on its own
+    pods, a result of each answer.

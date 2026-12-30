@@ -105,3 +105,9 @@
     cascade:plannedTime "2027-01-15"^^xsd:date .
 :plannedRevision a cascade:Revision ; cascade:revisionOf :planned ; cascade:version :plannedVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:specimen a cascade:Specimen .
+:specimenVersion prov:specializationOf :specimen ; cascade:specimenTypeText "Serum" ; cascade:specimenCollectedTime "2025-03-27T11:40:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "available" .
+:specimenRevision a cascade:Revision ; cascade:revisionOf :specimen ; cascade:version :specimenVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

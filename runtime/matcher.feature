@@ -21,7 +21,7 @@ Feature: The matcher's procedure
   imports his clinic's summaries, whose plan of treatment grows, and the hospital course his hospital and his clinic
   each send, and, with the drug products table, enters two courses of metformin years apart and a copy within the
   first. Except where an example names another, a person's references/ and an app's tables hold the vocabulary's rule
-  list, version 19.
+  list, version 20.
 
   Rule: M1. A step's records are those with at least one first revision from that step's import, entry session or connect, the servers its connect wrote any revision for, or all from acts its sync names
     A record's first revisions are those with no prov:wasRevisionOf; it has one or more, one from each writer that
@@ -338,7 +338,16 @@ Feature: The matcher's procedure
     adds it to them for the next.
 
     No example can tell ordering by record name from ordering by file path, since a record's file is named from its name
-    (N9) in its kind's folder and no comparison joins two kinds; this example pins what the order does.
+    (N9) in its kind's folder and no comparison joins two kinds but the one pair of kinds below; this example pins what
+    the order does.
+
+    No comparison joins two kinds, with one exception: a lab result (cascade:LaboratoryTestResult) and an observation
+    (cascade:Observation) whose current version states no cascade:observationCategory are compared as one kind, by R6,
+    R15, R16, R17 and R18, and so are two such observations. A source that gives no category does not say what kind of
+    result it is: C-CDA's Result Observation "represents the results of a laboratory, radiology, or other study
+    performed on a patient", so one result a FHIR source calls a laboratory's and a C-CDA source sends without saying is
+    stored as two kinds. The two make one entry (queries/derivations/entries.rq). An observation with a category is
+    compared with nothing.
 
     Example: three records of one code are two judgments, each record compared with those taken before it
       Given a new pod for Cleo on 2026-03-01 at 09:00
@@ -430,7 +439,7 @@ Feature: The matcher's procedure
       an NDC code and whose exposure periods share a day (M15, M16). It reads no table.
     - R6, cascade:SameResultRule, justified cascade:SameResult:
       queries/matcher/same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant.rq, for lab results
-      only. Two results of one LOINC code at one instant whose values are of one kind and equal, in one unit (M21).
+      and observations with no category (M3). Two results of one LOINC code at one instant whose values are of one kind and equal, in one unit (M21).
     - R7, cascade:SameConvertedCodeRule, justified cascade:SameConvertedCode:
       queries/matcher/same-one-to-one-conversion-key-joined-first.rq, with cascade:CodeConversions, for conditions only.
       A retired code and its replacement are joined only by a dct:isReplacedBy row whose cardinality is 1:1; a split
@@ -457,20 +466,20 @@ Feature: The matcher's procedure
       cascade:SameSelfAssertedBaseUrlAndAuthorizationEndpointOnOneHost:
       queries/matcher/same-self-asserted-base-url-and-authorization-endpoint-on-one-host.rq, for servers only (M20).
     - R15, cascade:SameResultOnOneDayRule, justified cascade:SameResultOnOneDay:
-      queries/matcher/same-code-day-or-padded-time-value-and-unit-others-by-code-and-day.rq, for lab results only. As
+      queries/matcher/same-code-day-or-padded-time-value-and-unit-others-by-code-and-day.rq, for the records R6 takes. As
       R6, on one day, at least one of the two stamped with the day alone or a padded time: a likely join (M21, M23).
     - R16, cascade:DifferentResultValuesRule, finding cascade:DifferentResultValuesAtOneInstant:
-      queries/matcher/same-code-instant-to-the-second-different-values-others-by-code-and-instant.rq, for lab results
-      only. It files no judgment: each pair its query gives, of the run's records with the subject's others, is a
+      queries/matcher/same-code-instant-to-the-second-different-values-others-by-code-and-instant.rq, for the
+      records R6 takes. It files no judgment: each pair its query gives, of the run's records with the subject's others, is a
       finding for review naming the two records and their current versions. Its row gives cascade:findingKind where
       every other judging row gives cascade:justifiedAs.
     - R17, cascade:DifferentResultUnitsRule, finding cascade:DifferentResultUnitsAtOneInstant:
-      queries/matcher/same-code-instant-to-the-second-different-units-others-by-code-and-instant.rq, for lab results
-      only. As R16, a finding for review, of two results of one code at one instant whose units differ.
+      queries/matcher/same-code-instant-to-the-second-different-units-others-by-code-and-instant.rq, for the
+      records R6 takes. As R16, a finding for review, of two results of one code at one instant whose units differ.
     - R18, cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganizationRule, justified
       cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization:
-      queries/matcher/same-business-identifier-and-test-code-within-one-organization-bound-per-side.rq, for lab results
-      only. Two results whose current versions carry one business identifier of a named system, one LOINC code and one
+      queries/matcher/same-business-identifier-and-test-code-within-one-organization-bound-per-side.rq, for the
+      records R6 takes. Two results whose current versions carry one business identifier of a named system, one LOINC code and one
       time, or one no time, from documents naming one organization record, or two currently the same organization (M22).
     - R19, cascade:SameNoteTypeAndTextGrownWithinOneOrganizationRule, justified
       cascade:SameNoteTypeAndTextGrownWithinOneOrganization:
@@ -495,7 +504,7 @@ Feature: The matcher's procedure
     cannot one written to more than 18 fractional digits, which a conforming pod may hold) is read as written, so it is
     the instant of the records that write it alike and of no other.
 
-    Dev's references/ hold version 19 of the rule list, a product ingredients table and a vaccine group table. His pairs
+    Dev's references/ hold version 20 of the rule list, a product ingredients table and a vaccine group table. His pairs
     of procedures, flu shots and allergies close this rule.
 
     Background:
@@ -578,7 +587,7 @@ Feature: The matcher's procedure
       When the matcher runs on the records of that entry on 2026-04-02 at 09:05
       Then the matcher's judgments holding allergy RxNorm 204466 are:
         | justification    | members                                                   | asserted under           | used                                                                                                                      |
-        | same mapped code | allergy RxNorm 7980 "Penicillin G", allergy RxNorm 204466 | Matcher rules version 19 | RxNorm product ingredients version 1, version 1 of allergy RxNorm 7980 "Penicillin G", version 1 of allergy RxNorm 204466 |
+        | same mapped code | allergy RxNorm 7980 "Penicillin G", allergy RxNorm 204466 | Matcher rules version 20 | RxNorm product ingredients version 1, version 1 of allergy RxNorm 7980 "Penicillin G", version 1 of allergy RxNorm 204466 |
 
     Example: a record matched with records already in one entry names the least of those it matched there
       The second entry's two latex allergies are one entry once the matcher joins them; the third entry's matches both,
@@ -796,7 +805,7 @@ Feature: The matcher's procedure
       Then "match-pairs" wrote these reference descriptions:
         | reference                            |
         | Matcher rules                        |
-        | Matcher rules version 19             |
+        | Matcher rules version 20             |
         | RxNorm product ingredients           |
         | RxNorm product ingredients version 1 |
         | CVX vaccine group table              |
@@ -833,7 +842,7 @@ Feature: The matcher's procedure
       When the matcher runs on the records of "entry" on 2026-03-03 at 09:00 (again)
       Then the matcher's judgments holding allergy RxNorm 1191 "Aspirin" are:
         | justification | members                                                            | asserted under           |
-        | same code     | allergy RxNorm 1191 "Aspirin", allergy RxNorm 1191 "Bayer aspirin" | Matcher rules version 19 |
+        | same code     | allergy RxNorm 1191 "Aspirin", allergy RxNorm 1191 "Bayer aspirin" | Matcher rules version 20 |
 
   Rule: M10. A table's current version is the one the pod names, and otherwise its series' default
     In a story, the default is the version the story's tables ship with (cascade:defaultTableVersion). In an app, it is
@@ -1041,7 +1050,7 @@ Feature: The matcher's procedure
       When the matcher runs on the records of that entry on 2026-09-02 at 09:05
       Then the matcher has no judgment holding medication RxNorm 29046 "Lisinopril" and medication RxNorm 29046 "Lisinopril tablets"
 
-    Example: opening a pod matched under version "0" with version 19 joins its NDC pair, joins its product pair as a product code and lets the pair only the clinic's table joined lapse
+    Example: opening a pod matched under version "0" with version 20 joins its NDC pair, joins its product pair as a product code and lets the pair only the clinic's table joined lapse
       Given a new pod for Gus on 2026-09-01 at 09:00
       And the pod is opened with the tables "app-drugs" on 2026-09-01 at 09:01
       And Gus enters "earlier-sames" on 2026-09-02 at 09:00
@@ -1139,10 +1148,10 @@ Feature: The matcher's procedure
     review lists its pair with the release instead (M19). What a matcher judgment's tables did is no part of it: a matcher judgment the version reaches, kept
     or lapsed by a table version (M7), is named by no finding, and lapses pair by pair (O1).
 
-    Example: opening a pod matched under version "0" with version 19 files one finding naming the matcher judgments of the rule version 19 changed that it did not file again
+    Example: opening a pod matched under version "0" with version 20 files one finding naming the matcher judgments of the rule version 20 changed that it did not file again
       Version 19 changes R5's query, from one joining two medications of one product code to one joining two of one NDC,
       and adds R11. The finding names the two matcher judgments of product code pairs that version "0"'s R5 joined, of
-      which version 19's R11 joins the metformin pair again by another matcher judgment, through the drug products
+      which version 20's R11 joins the metformin pair again by another matcher judgment, through the drug products
       table; the clinic's table, which alone listed the ingredient lisinopril, wrongly, as a clinical drug, is not held.
 
       Given a new pod for Gus on 2026-09-01 at 09:00
@@ -1152,8 +1161,8 @@ Feature: The matcher's procedure
       When the pod is opened with the tables "app-drug-products" on 2026-09-03 at 09:00
       Then that step wrote these findings:
         | kind                                | under                    | justification        | members                                                                                                    |
-        | matcher judgments no longer reached | Matcher rules version 19 | same medication code | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets"                         |
-        | matcher judgments no longer reached | Matcher rules version 19 | same medication code | medication RxNorm 861007 "metformin 500 MG Oral Tablet", medication RxNorm 861007 "Metformin 500 mg, list" |
+        | matcher judgments no longer reached | Matcher rules version 20 | same medication code | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets"                         |
+        | matcher judgments no longer reached | Matcher rules version 20 | same medication code | medication RxNorm 861007 "metformin 500 MG Oral Tablet", medication RxNorm 861007 "Metformin 500 mg, list" |
 
     Example: a person's Same over a matcher judgment's records leaves the matcher judgment for the finding to name
       Gus's Same names the records of the Lisinopril pair and replaces nothing (N16), so the open's finding names the
@@ -1167,8 +1176,8 @@ Feature: The matcher's procedure
       When the pod is opened with the tables "app-drug-products" on 2026-09-03 at 09:00
       Then that step wrote these findings:
         | kind                                | under                    | justification        | members                                                                                                    |
-        | matcher judgments no longer reached | Matcher rules version 19 | same medication code | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets"                         |
-        | matcher judgments no longer reached | Matcher rules version 19 | same medication code | medication RxNorm 861007 "metformin 500 MG Oral Tablet", medication RxNorm 861007 "Metformin 500 mg, list" |
+        | matcher judgments no longer reached | Matcher rules version 20 | same medication code | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets"                         |
+        | matcher judgments no longer reached | Matcher rules version 20 | same medication code | medication RxNorm 861007 "metformin 500 MG Oral Tablet", medication RxNorm 861007 "Metformin 500 mg, list" |
 
     Example: a run under a version whose finding the pod holds files no other
       Given a new pod for Gus on 2026-09-01 at 09:00
@@ -1331,6 +1340,11 @@ Feature: The matcher's procedure
     corrected or amended (M22). The review page's
     lines for R15's joins and for the findings are shown by the vocabulary's fixtures.
 
+    "Lab result" here and in M22 and M23 takes in an observation whose current version states no
+    cascade:observationCategory (M3): Serum potassium below is one, as a C-CDA's result is. An observation its source
+    puts in a category, as a vital sign, is compared by none of these. No rule compares a value that is a boolean, a
+    date-time, a time, a period or sampled data: such a result joins nothing by its value and is no finding.
+
     Background:
       Given a new pod for Gus on 2026-10-01 at 09:00
       And the pod is opened with the tables "app-results" on 2026-10-01 at 09:01
@@ -1338,9 +1352,9 @@ Feature: The matcher's procedure
       And the matcher runs on the records of that entry on 2026-10-02 at 09:05
 
     Example: two potassiums of one instant in two time zones, written 4.10 and 4.1 in mmol/L and mmol/l, are the same result, and one in mg/dL or of another value joins neither
-      Then the matcher's judgments holding lab result LOINC 2823-3 "Potassium", lab result LOINC 2823-3 "Serum potassium", lab result LOINC 2823-3 "Potassium, other lab" and lab result LOINC 2823-3 "Potassium repeat" are:
-        | justification | members                                                                        | used                                                                                                     |
-        | same result   | lab result LOINC 2823-3 "Potassium", lab result LOINC 2823-3 "Serum potassium" | version 1 of lab result LOINC 2823-3 "Potassium", version 1 of lab result LOINC 2823-3 "Serum potassium" |
+      Then the matcher's judgments holding lab result LOINC 2823-3 "Potassium", observation LOINC 2823-3 "Serum potassium", lab result LOINC 2823-3 "Potassium, other lab" and lab result LOINC 2823-3 "Potassium repeat" are:
+        | justification | members                                                                         | used                                                                                                      |
+        | same result   | lab result LOINC 2823-3 "Potassium", observation LOINC 2823-3 "Serum potassium" | version 1 of lab result LOINC 2823-3 "Potassium", version 1 of observation LOINC 2823-3 "Serum potassium" |
 
     Example: a glucose stamped with its day alone and one at an instant that day, of one value in one unit, are the same result on one day
       Then the matcher's judgments holding lab result LOINC 2345-7 "Glucose" and lab result LOINC 2345-7 "Glucose, fasting" are:
@@ -1351,10 +1365,14 @@ Feature: The matcher's procedure
       Then that step wrote these findings:
         | kind                                   | members                                                                                    |
         | different result values at one instant | lab result LOINC 2823-3 "Potassium", lab result LOINC 2823-3 "Potassium repeat"            |
-        | different result values at one instant | lab result LOINC 2823-3 "Serum potassium", lab result LOINC 2823-3 "Potassium repeat"      |
+        | different result values at one instant | observation LOINC 2823-3 "Serum potassium", lab result LOINC 2823-3 "Potassium repeat"     |
         | different result units at one instant  | lab result LOINC 2823-3 "Potassium", lab result LOINC 2823-3 "Potassium, other lab"        |
-        | different result units at one instant  | lab result LOINC 2823-3 "Serum potassium", lab result LOINC 2823-3 "Potassium, other lab"  |
+        | different result units at one instant  | observation LOINC 2823-3 "Serum potassium", lab result LOINC 2823-3 "Potassium, other lab" |
         | different result units at one instant  | lab result LOINC 2823-3 "Potassium repeat", lab result LOINC 2823-3 "Potassium, other lab" |
+
+    Example: a potassium its source calls a vital sign, of the same code, instant, value and unit, joins neither the lab result nor the observation with no category
+      Then the matcher has no judgment holding lab result LOINC 2823-3 "Potassium" and observation LOINC 2823-3 "Potassium, at the bedside"
+      And the matcher has no judgment holding observation LOINC 2823-3 "Serum potassium" and observation LOINC 2823-3 "Potassium, at the bedside"
 
   Rule: M22. Two lab results of one business identifier and one code, from documents of one organization, are the same result for certain
     R18 joins two lab results whose
@@ -1387,10 +1405,10 @@ Feature: The matcher's procedure
       And the matcher runs on the records of that import on 2026-10-04 at 09:05 (match-exchange)
       And the download "clinic-summary.xml" is imported on 2026-10-05 at 09:00
       When the matcher runs on the records of that import on 2026-10-05 at 09:05 (match-clinic)
-      Then the matcher's judgments holding lab result LOINC 2823-3 "Serum potassium", lab result LOINC 2823-3 "Potassium" and lab result LOINC 2823-3 "Potassium, clinic" are:
-        | justification                                                  | members                                                                        | used                                                                                                     |
-        | same business identifier and test code within one organization | lab result LOINC 2823-3 "Potassium", lab result LOINC 2823-3 "Serum potassium" | version 1 of lab result LOINC 2823-3 "Potassium", version 1 of lab result LOINC 2823-3 "Serum potassium" |
-        | same result                                                    | lab result LOINC 2823-3 "Potassium", lab result LOINC 2823-3 "Serum potassium" | version 1 of lab result LOINC 2823-3 "Potassium", version 1 of lab result LOINC 2823-3 "Serum potassium" |
+      Then the matcher's judgments holding observation LOINC 2823-3 "Serum potassium", observation LOINC 2823-3 "Potassium" and observation LOINC 2823-3 "Potassium, clinic" are:
+        | justification                                                  | members                                                                          | used                                                                                                       |
+        | same business identifier and test code within one organization | observation LOINC 2823-3 "Potassium", observation LOINC 2823-3 "Serum potassium" | version 1 of observation LOINC 2823-3 "Potassium", version 1 of observation LOINC 2823-3 "Serum potassium" |
+        | same result                                                    | observation LOINC 2823-3 "Potassium", observation LOINC 2823-3 "Serum potassium" | version 1 of observation LOINC 2823-3 "Potassium", version 1 of observation LOINC 2823-3 "Serum potassium" |
 
   Rule: M23. A date is compared at the precision its source wrote
     A date is typed by what its source wrote: xsd:gYear for a year, xsd:gYearMonth for a month, xsd:date for a day, xsd:dateTime for a time, and nothing is padded but a time written to the hour or the
@@ -1420,9 +1438,9 @@ Feature: The matcher's procedure
       Then the matcher has no judgment holding immunization CVX 141 "Fluarix, sometime in October 2019" and immunization CVX 141 "Fluarix"
 
     Example: two potassiums at one padded hour, of one value in one unit, are the same result on one day, and one stamped with its year or with no value joins neither
-      Then the matcher's judgments holding lab result LOINC 2823-3 "Potassium, at two", lab result LOINC 2823-3 "Potassium, other lab at two", lab result LOINC 2823-3 "Potassium, in 2025" and lab result LOINC 2823-3 "Potassium, not reported" are:
-        | justification          | members                                                                                            | used                                                                                                                         |
-        | same result on one day | lab result LOINC 2823-3 "Potassium, at two", lab result LOINC 2823-3 "Potassium, other lab at two" | version 1 of lab result LOINC 2823-3 "Potassium, at two", version 1 of lab result LOINC 2823-3 "Potassium, other lab at two" |
+      Then the matcher's judgments holding lab result LOINC 2823-3 "Potassium, at two", observation LOINC 2823-3 "Potassium, other lab at two", lab result LOINC 2823-3 "Potassium, in 2025" and lab result LOINC 2823-3 "Potassium, not reported" are:
+        | justification          | members                                                                                             | used                                                                                                                          |
+        | same result on one day | lab result LOINC 2823-3 "Potassium, at two", observation LOINC 2823-3 "Potassium, other lab at two" | version 1 of lab result LOINC 2823-3 "Potassium, at two", version 1 of observation LOINC 2823-3 "Potassium, other lab at two" |
 
   Rule: M24. A note its source sent again as it grew, and one note two sources sent, are one note
     A C-CDA section is named by its code and its text, since it has no id (naming.feature), so a source that sends a

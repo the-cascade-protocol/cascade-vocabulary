@@ -117,7 +117,7 @@ A parameter matches the regular expression beside it, each `\|` written so in th
 a table is written the same way, with or without its `at`.
 
 A `{kind}` names a kind of entry as the runtime's API names it: `allergy` is the kind of the records of the class
-[`pod-layout.ttl`](pod-layout.ttl) files under `records/allergies/`. `patient-profile` is the subject's: it has one
+[`pod-layout.ttl`](pod-layout.ttl) files under `records/allergies/`. An entry that holds a lab result and an observation is a `lab-result`. `patient-profile` is the subject's: it has one
 entry, whose members are the profiles [`queries/reads/subject.rq`](../queries/reads/subject.rq) gives as counted, or no
 entry when it counts none.
 

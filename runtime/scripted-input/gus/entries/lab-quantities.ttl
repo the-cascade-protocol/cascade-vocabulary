@@ -18,7 +18,7 @@
 <urn:cascade:output-0-version#result-quantity-JNahkM8s1e1yZ6ov> <https://ns.cascadeprotocol.org/cascade#decimalValue> "4.1"^^<http://www.w3.org/2001/XMLSchema#decimal> ;
   <https://ns.cascadeprotocol.org/cascade#writtenValue> "4.10" ;
   <https://ns.cascadeprotocol.org/cascade#ucumUnit> "mmol/L" .
-<urn:cascade:output-1> a <https://ns.cascadeprotocol.org/cascade#LaboratoryTestResult> .
+<urn:cascade:output-1> a <https://ns.cascadeprotocol.org/cascade#Observation> .
 <urn:cascade:output-1-version> prov:specializationOf <urn:cascade:output-1> ;
   <https://ns.cascadeprotocol.org/cascade#testName> "Serum potassium" ;
   <https://ns.cascadeprotocol.org/cascade#testCode> <http://loinc.org/rdf/2823-3> ;
@@ -78,3 +78,16 @@
 <urn:cascade:output-5-version#result-quantity-86wFJRUKvWuVuKq3> <https://ns.cascadeprotocol.org/cascade#decimalValue> "95"^^<http://www.w3.org/2001/XMLSchema#decimal> ;
   <https://ns.cascadeprotocol.org/cascade#writtenValue> "95.0" ;
   <https://ns.cascadeprotocol.org/cascade#ucumUnit> "mg/dL" .
+<urn:cascade:output-6> a <https://ns.cascadeprotocol.org/cascade#Observation> .
+<urn:cascade:output-6-version> prov:specializationOf <urn:cascade:output-6> ;
+  <https://ns.cascadeprotocol.org/cascade#testName> "Potassium, at the bedside" ;
+  <https://ns.cascadeprotocol.org/cascade#observationCategory> "vital-signs"^^<http://terminology.hl7.org/CodeSystem/observation-category> ;
+  <https://ns.cascadeprotocol.org/cascade#testCode> <http://loinc.org/rdf/2823-3> ;
+  <https://ns.cascadeprotocol.org/cascade#resultValueKind> <https://ns.cascadeprotocol.org/cascade#QuantityResultValue> ;
+  <https://ns.cascadeprotocol.org/cascade#resultQuantity> <urn:cascade:output-6-version#result-quantity-moI27NGwFWdWZacp> ;
+  <https://ns.cascadeprotocol.org/cascade#resultClinicallyRelevantTime> "2025-03-27T07:00:00-05:00"^^<http://www.w3.org/2001/XMLSchema#dateTime> ;
+  <https://ns.cascadeprotocol.org/cascade#workflowStatus> "final" ;
+  <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> .
+<urn:cascade:output-6-version#result-quantity-moI27NGwFWdWZacp> <https://ns.cascadeprotocol.org/cascade#decimalValue> "4.1"^^<http://www.w3.org/2001/XMLSchema#decimal> ;
+  <https://ns.cascadeprotocol.org/cascade#writtenValue> "4.1" ;
+  <https://ns.cascadeprotocol.org/cascade#ucumUnit> "mmol/l" .

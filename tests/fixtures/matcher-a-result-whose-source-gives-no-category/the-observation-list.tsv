@@ -1,0 +1,7 @@
+?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?dateBasis	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment
+<urn:cascade:entry:b0625e6fb8170facc780d8573ea6f9c12be8ee60a41643b86abb005a02e3e145>	<urn:x:noCategoryAgain>	"Potassium again"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					
+<urn:cascade:entry:c5ed43364b5ead512dc82ec6f76b88058fc8786733a2ce1530bc8baa3c1c2053>	<urn:x:vitalSign>	"Potassium at the bedside"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					
+<urn:cascade:entry:5b7c0d8fabcf4443776c95bb05916318c75f226692f10724a7beaf585d2d028d>	<urn:x:noCategoryOtherValue>	"Potassium repeat"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					
+<urn:cascade:entry:be9bd17f7a71a910231665d82cb1dce46b3d9664d91dbfca7fa2d2bb81b21451>	<urn:x:noCategoryOtherUnit>	"Potassium, other unit"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					
+<urn:cascade:entry:ca26876113b9271d45c8e31adf09c9afceffbd4f44e4d3984edadd045f866ddd>	<urn:x:noCategoryThatDay>	"Potassium that day"					"2025-03-27"^^<http://www.w3.org/2001/XMLSchema#date>					
+<urn:cascade:entry:14cdc04b01c64cd0064f8dfe64342c64cde72d8c1834b5dee0039de393a0b8fc>	<urn:x:noCategoryBoolean>	"Antigen, no"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					

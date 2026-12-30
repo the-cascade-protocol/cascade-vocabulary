@@ -9,6 +9,11 @@
 # 6.8 and 6.80 are one; units are compared with their UCUM annotations dropped, a unit of annotations alone being 1,
 # the litre's l and L one, and other case kept. A pair of one value in one unit is a match, so it is never given here.
 # Each ordered pair is a row.
+# Lab results and observations whose source gave them no category are compared alike, and one with the other, since a
+# source that gives no category does not say what kind of result it is: C-CDA's Result Observation "represents the
+# results of a laboratory, radiology, or other study". An observation with a category, a vital sign, is never compared.
+# Only quantities, ratios, ranges, coded values and texts are compared: a value of another kind (a boolean, a date-time, a
+# time, a period, sampled data) gives no finding.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -21,6 +26,7 @@ WHERE {
       ?record pav:hasCurrentVersion ?version .
       ?version cascade:testCode ?code ; cascade:resultClinicallyRelevantTime ?time ;
         cascade:resultValueKind ?valueKind .
+      FILTER NOT EXISTS { ?version cascade:observationCategory ?category }
       FILTER (DATATYPE(?time) = xsd:dateTime)
       MINUS { ?version cascade:paddedDateTime ?padded }
       BIND (COALESCE(IF(TZ(?time) != "", STR(?time - "1970-01-01T00:00:00Z"^^xsd:dateTime),
@@ -81,6 +87,7 @@ WHERE {
           ?other pav:hasCurrentVersion ?otherVersion .
           ?otherVersion cascade:testCode ?code ; cascade:resultClinicallyRelevantTime ?otherTime ;
             cascade:resultValueKind ?otherValueKind .
+          FILTER NOT EXISTS { ?otherVersion cascade:observationCategory ?otherCategory }
           FILTER (DATATYPE(?otherTime) = xsd:dateTime)
           MINUS { ?otherVersion cascade:paddedDateTime ?otherPadded }
           BIND (COALESCE(IF(TZ(?otherTime) != "", STR(?otherTime - "1970-01-01T00:00:00Z"^^xsd:dateTime),
@@ -127,6 +134,8 @@ WHERE {
     } }
   ?record pav:hasCurrentVersion ?version .
   FILTER (?record != ?other && ?instant = ?otherInstant)
+  FILTER (?valueKind IN (cascade:QuantityResultValue, cascade:RatioResultValue, cascade:RangeResultValue, cascade:CodedResultValue, cascade:TextResultValue)
+          && ?otherValueKind IN (cascade:QuantityResultValue, cascade:RatioResultValue, cascade:RangeResultValue, cascade:CodedResultValue, cascade:TextResultValue))
   FILTER (?valueKind != ?otherValueKind
           || (?valueKind != cascade:TextResultValue
               && IF(?valueKind = cascade:CodedResultValue,

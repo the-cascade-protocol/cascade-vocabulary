@@ -11,3 +11,5 @@
 <urn:x:interpretationInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	
 <urn:x:judged>	<https://ns.cascadeprotocol.org/cascade#JudgedErroneous>	<urn:x:erroneous>
 <urn:x:fromTheImport>	<https://ns.cascadeprotocol.org/cascade#ImportJudgedErroneous>	<urn:x:erroneousImport>
+<urn:x:observationInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	
+<urn:x:specimenInError>	<https://ns.cascadeprotocol.org/cascade#EnteredInErrorAtSource>	

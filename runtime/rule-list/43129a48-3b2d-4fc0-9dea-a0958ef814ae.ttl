@@ -40,9 +40,9 @@
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameResultRule ;
     cascade:justifiedAs cascade:SameResult ;
-    cascade:appliesToClass cascade:LaboratoryTestResult ;
+    cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant.rq" ;
-    cascade:queryHash <ni:///sha-256;2hb5gnVhIinDAiaouQ7oSI_Cyoa_CcYJrMuryfEvumQ> .
+    cascade:queryHash <ni:///sha-256;9dfXlfOiwcRa9gxvcudvbQwUSPepRETDEe__EzvMpwc> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameConvertedCodeRule ;
@@ -108,30 +108,30 @@
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameResultOnOneDayRule ;
     cascade:justifiedAs cascade:SameResultOnOneDay ;
-    cascade:appliesToClass cascade:LaboratoryTestResult ;
+    cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-code-day-or-padded-time-value-and-unit-others-by-code-and-day.rq" ;
-    cascade:queryHash <ni:///sha-256;wIgLQ3Kdselx-22G-j742N9xfVMmt1CjdRu_uwJRpLU> .
+    cascade:queryHash <ni:///sha-256;NVwWpTSxvFB40qDYcelqacHeVzqmDz3hxdbpP5pwLj8> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:DifferentResultValuesRule ;
     cascade:findingKind cascade:DifferentResultValuesAtOneInstant ;
-    cascade:appliesToClass cascade:LaboratoryTestResult ;
+    cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-code-instant-to-the-second-different-values-others-by-code-and-instant.rq" ;
-    cascade:queryHash <ni:///sha-256;oJUwar6RT6N5pmsRCNgMjTKP4xUArCHVdH6so4ZjAn0> .
+    cascade:queryHash <ni:///sha-256;wNu4bpaMnroK0L8wCZCdAACuU6T2GenMzXfUeapOnJo> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:DifferentResultUnitsRule ;
     cascade:findingKind cascade:DifferentResultUnitsAtOneInstant ;
-    cascade:appliesToClass cascade:LaboratoryTestResult ;
+    cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-code-instant-to-the-second-different-units-others-by-code-and-instant.rq" ;
-    cascade:queryHash <ni:///sha-256;aJH1Mf4y5UhhF3b8-_xci46q6_0Qd8gD9vgAXDWjHn0> .
+    cascade:queryHash <ni:///sha-256;JvNadbfhHwpP93jH8eunrCbg0NUeFjPbf8hfkqZ0nac> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganizationRule ;
     cascade:justifiedAs cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization ;
-    cascade:appliesToClass cascade:LaboratoryTestResult ;
+    cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-business-identifier-and-test-code-within-one-organization-bound-per-side.rq" ;
-    cascade:queryHash <ni:///sha-256;IN7tB9J1S7kM31CvYhtaqVJGFwfCRAFRCDURjG55e4E> .
+    cascade:queryHash <ni:///sha-256;SCmZqYtMdK1CAHVGFb5nxATpW91Aeuo1G79LJX-uay8> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameNoteTypeAndTextGrownWithinOneOrganizationRule ;

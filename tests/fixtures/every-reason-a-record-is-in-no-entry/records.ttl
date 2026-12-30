@@ -82,3 +82,15 @@
 :shownVersion prov:specializationOf :shown ; cascade:patient :subject ; cascade:allergenName "Sesame" .
 :shownRevision a cascade:Revision ; cascade:revisionOf :shown ; cascade:version :shownVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:observationInError a cascade:Observation .
+:observationInErrorVersion prov:specializationOf :observationInError ; cascade:patient :subject ; cascade:testName "Potassium" ;
+    cascade:workflowStatus "entered-in-error" .
+:observationInErrorRevision a cascade:Revision ; cascade:revisionOf :observationInError ; cascade:version :observationInErrorVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:specimenInError a cascade:Specimen .
+:specimenInErrorVersion prov:specializationOf :specimenInError ; cascade:patient :subject ; cascade:specimenTypeText "Serum" ;
+    cascade:workflowStatus "entered-in-error" .
+:specimenInErrorRevision a cascade:Revision ; cascade:revisionOf :specimenInError ; cascade:version :specimenInErrorVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

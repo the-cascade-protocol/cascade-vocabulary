@@ -26,7 +26,7 @@
         "iri": {
           "description": "The model's full name, an IRI of the app's choosing, which is no short reference.",
           "type": "string",
-          "pattern": "^(?!(?:allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)@[rve]:[0-9a-f]{12}$|(?:doc|judgment|annotation|person|patient-profile|revision):[0-9a-f]{12}$)[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>\"{}|\\\\^`]+$",
+          "pattern": "^(?!(?:allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen)@[rve]:[0-9a-f]{12}$|(?:doc|judgment|annotation|person|patient-profile|revision):[0-9a-f]{12}$)[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>\"{}|\\\\^`]+$",
           "x-cascade-property": "@id"
         },
         "label": {
@@ -48,17 +48,17 @@
     "recordReference": {
       "description": "A clinical record, its kind word and @r.",
       "type": "string",
-      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)@r:[0-9a-f]{12}$"
+      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen)@r:[0-9a-f]{12}$"
     },
     "versionReference": {
       "description": "One version of a clinical record, its kind word and @v.",
       "type": "string",
-      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)@v:[0-9a-f]{12}$"
+      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen)@v:[0-9a-f]{12}$"
     },
     "entryReference": {
       "description": "The entry that holds a clinical record, its kind word and @e.",
       "type": "string",
-      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)@e:[0-9a-f]{12}$"
+      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen)@e:[0-9a-f]{12}$"
     },
     "medicationReference": {
       "description": "A medication record.",
@@ -118,7 +118,7 @@
           { "$ref": "#/$defs/reference" },
           {
             "description": "A kind word as its scheme, however the rest is written: a short reference badly made, not a full name.",
-            "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense)(@[rve])?:|^(doc|judgment|annotation|person|patient-profile|revision):"
+            "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen)(@[rve])?:|^(doc|judgment|annotation|person|patient-profile|revision):"
           }
         ]
       }

@@ -1,0 +1,11 @@
+?record	?entry
+<urn:x:laboratory>	<urn:cascade:entry:545fc0e98e96cd879b3115cc0f91ed4b0966241c2cc4bf1baa17001b07a7692e>
+<urn:x:noCategory>	<urn:cascade:entry:545fc0e98e96cd879b3115cc0f91ed4b0966241c2cc4bf1baa17001b07a7692e>
+<urn:x:noCategoryAgain>	<urn:cascade:entry:b0625e6fb8170facc780d8573ea6f9c12be8ee60a41643b86abb005a02e3e145>
+<urn:x:vitalSign>	<urn:cascade:entry:c5ed43364b5ead512dc82ec6f76b88058fc8786733a2ce1530bc8baa3c1c2053>
+<urn:x:noCategoryOtherValue>	<urn:cascade:entry:5b7c0d8fabcf4443776c95bb05916318c75f226692f10724a7beaf585d2d028d>
+<urn:x:noCategoryOtherUnit>	<urn:cascade:entry:be9bd17f7a71a910231665d82cb1dce46b3d9664d91dbfca7fa2d2bb81b21451>
+<urn:x:noCategoryThatDay>	<urn:cascade:entry:ca26876113b9271d45c8e31adf09c9afceffbd4f44e4d3984edadd045f866ddd>
+<urn:x:laboratoryBoolean>	<urn:cascade:entry:2097fa4c76a82f337b1652f71ee9d6767a2f2914880f4f2431e40df455235431>
+<urn:x:noCategoryBoolean>	<urn:cascade:entry:14cdc04b01c64cd0064f8dfe64342c64cde72d8c1834b5dee0039de393a0b8fc>
+<urn:x:laboratoryText>	<urn:cascade:entry:745276508272e7cf51644d7df231601cffc8c4bc086f54463d7ae920edd82cf9>
