@@ -4552,7 +4552,15 @@ cascade:RevisionShape a sh:NodeShape ;
         sh:datatype xsd:dateTime ;
         sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "A revision carries when its source was observed saying its state, one xsd:dateTime."@en ;
+        sh:message "A revision carries when its source is taken to have said its state, one xsd:dateTime."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:observedAsOfBasis ;
+        sh:in ( cascade:ObservedFromDocumentCreated cascade:ObservedFromAnswered cascade:ObservedFromRetrieved cascade:ObservedFromSourceChanged
+                cascade:ObservedFromImportStarted cascade:ObservedFromEntrySessionStarted cascade:ObservedFromConnectStarted ) ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A revision names what its cascade:observedAsOf was read from, one cascade:observedAsOfBasis of cascade:ObservedAsOfBases."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path pav:lastUpdateOn ;

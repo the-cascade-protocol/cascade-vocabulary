@@ -15,7 +15,7 @@ _:northgate rdfs:label "Northgate" .
 :second prov:specializationOf :record ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "resolved" .
 :x a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first ; prov:wasDerivedFrom :document ;
     pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :y a cascade:Revision ; cascade:revisionOf :record ; cascade:version :second ; prov:wasDerivedFrom :document ; prov:wasRevisionOf :x ;
     pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-02T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .

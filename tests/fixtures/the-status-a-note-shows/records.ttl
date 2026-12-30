@@ -11,11 +11,11 @@
     cascade:noteOrDocumentContentStatus "final" .
 :progressNoteRevision a cascade:Revision ; cascade:revisionOf :progressNote ; cascade:version :progressNoteVersion ;
     prov:wasDerivedFrom :document ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :dischargeSummary a cascade:ClinicalNoteOrDocument .
 :dischargeSummaryVersion prov:specializationOf :dischargeSummary ; cascade:patient :subject ;
     cascade:noteOrDocumentTypeName "Discharge summary" ; cascade:noteOrDocumentTitle "Discharge after knee surgery" ; cascade:noteOrDocumentContentStatus "preliminary" .
 :dischargeSummaryRevision a cascade:Revision ; cascade:revisionOf :dischargeSummary ; cascade:version :dischargeSummaryVersion ;
     prov:wasDerivedFrom :document ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

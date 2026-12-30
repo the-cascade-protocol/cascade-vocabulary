@@ -2,7 +2,7 @@ import hashlib
 from collections import Counter
 
 import pytest
-from rdflib import RDF, URIRef
+from rdflib import RDF, Graph, URIRef
 
 from contract import CASCADE, PROV, named, query
 from engines import ENGINES, bound_to_records, marked_groups
@@ -205,3 +205,34 @@ class TestMatcherComparisons:
                 text = query(relative)
                 unbound = Counter(row(found) for found in store.select(text) if str(found["record"]) in records)
                 assert rows_of(store, bound_to_records(text, records)) == unbound, name
+
+
+# The bases whose time is another triple of the revision or its document. The others name the start of the act that
+# generated the revision, which is its prov:generatedAtTime (N4).
+BASIS_SOURCES = {
+    CASCADE.ObservedFromAnswered: CASCADE.answeredAsOf,
+    CASCADE.ObservedFromRetrieved: URIRef("http://purl.org/pav/retrievedOn"),
+    CASCADE.ObservedFromSourceChanged: URIRef("http://purl.org/pav/lastUpdateOn"),
+}
+
+
+@pytest.mark.parametrize("fixture", [pytest.param(fixture, id=fixture.name) for fixture in FIXTURES])
+def test_observed_as_of_is_the_time_its_basis_names(fixture):
+    """No shape can see a fixture whose revision states one basis and another time."""
+    graph = Graph()
+    for path in fixture.files():
+        graph.parse(fixture.folder / path, format="turtle", publicID=ADDRESS + path)
+    wrong = []
+    for revision, basis in graph.subject_objects(CASCADE.observedAsOfBasis):
+        if basis == CASCADE.ObservedFromDocumentCreated:
+            continue  # ranked from a time that may be partial or zoneless (C1), so not equal to it
+        if basis in BASIS_SOURCES:
+            document = graph.value(revision, PROV.wasDerivedFrom) or graph.value(revision, PROV.hadPrimarySource)
+            subjects = (revision, document)
+            sources = [time for subject in subjects if subject for time in graph.objects(subject, BASIS_SOURCES[basis])]
+        else:
+            sources = list(graph.objects(revision, PROV.generatedAtTime))
+        observed = graph.value(revision, CASCADE.observedAsOf)
+        if observed.toPython() not in [time.toPython() for time in sources]:
+            wrong.append((str(revision), str(basis).split("#")[1], str(observed), [str(time) for time in sources]))
+    assert not wrong

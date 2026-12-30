@@ -15,4 +15,4 @@
 :a a cascade:AllergyOrIntolerance .
 :aV1 prov:specializationOf :a ; cascade:allergenName "Peanut" .
 :aR1 a cascade:Revision ; cascade:revisionOf :a ; cascade:version :aV1 ; prov:wasGeneratedBy :ccda ;
-    prov:generatedAtTime "2026-03-02T09:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T09:00:05Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-02T09:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T09:00:05Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

@@ -92,13 +92,15 @@
           "items": { "$ref": "#/$defs/writer" }
         },
         "documents": {
-          "description": "The documents it came from, each once, by its content (`id`); a label, the day it was retrieved and where from only when its import wrote them.",
+          "description": "The documents it came from, each once, by its content (`id`); a label, the time its source made it (dct:created, `created`, and where its source wrote it to the hour or the minute, the time exactly as written, `createdAsWritten`), the day it was retrieved and where from only when its import wrote them.",
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
               "id": { "$ref": "common.schema.json#/$defs/fullName" },
               "label": { "type": "string" },
+              "created": { "type": "string" },
+              "createdAsWritten": { "type": "string" },
               "retrieved": { "type": "string" },
               "retrievedFrom": { "type": "string" }
             },

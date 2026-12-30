@@ -7,107 +7,107 @@
 :allergy a cascade:AllergyOrIntolerance .
 :allergyVersion prov:specializationOf :allergy ; cascade:allergenName "Peanut" ; cascade:clinicalStatus "active" .
 :allergyRevision a cascade:Revision ; cascade:revisionOf :allergy ; cascade:version :allergyVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :condition a cascade:ProblemOrDiagnosis .
 :conditionVersion prov:specializationOf :condition ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "active" ;
     cascade:onsetDate "2020-05-01"^^xsd:date .
 :conditionRevision a cascade:Revision ; cascade:revisionOf :condition ; cascade:version :conditionVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :immunization a cascade:Vaccination .
 :immunizationVersion prov:specializationOf :immunization ; cascade:vaccineName "Influenza" ;
     cascade:workflowStatus "completed" ; cascade:vaccinationOccurrenceTime "2025-10-01"^^xsd:date .
 :immunizationRevision a cascade:Revision ; cascade:revisionOf :immunization ; cascade:version :immunizationVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :procedure a cascade:MedicalProcedure .
 :procedureVersion prov:specializationOf :procedure ; cascade:procedureName "Colonoscopy" ;
     cascade:workflowStatus "completed" ; cascade:procedureDate "2024-03-01"^^xsd:date .
 :procedureRevision a cascade:Revision ; cascade:revisionOf :procedure ; cascade:version :procedureVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :medication a cascade:PrescribedOrReportedMedication .
 :medicationVersion prov:specializationOf :medication ; cascade:drugName "lisinopril 10 MG Oral Tablet" ;
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ; cascade:medicationUseStartDate "2023-06-15"^^xsd:date ;
     cascade:prescriptionWrittenDate "2023-06-01"^^xsd:date .
 :medicationRevision a cascade:Revision ; cascade:revisionOf :medication ; cascade:version :medicationVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :prescription a cascade:PrescribedOrReportedMedication .
 :prescriptionVersion prov:specializationOf :prescription ; cascade:drugName "amoxicillin 500 MG Oral Capsule" ;
     cascade:prescribedOrReported "prescribed" ; cascade:prescriptionWrittenDate "2024-02-10"^^xsd:date .
 :prescriptionRevision a cascade:Revision ; cascade:revisionOf :prescription ; cascade:version :prescriptionVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :labResult a cascade:LaboratoryTestResult .
 :labResultVersion prov:specializationOf :labResult ; cascade:testName "Potassium" ; cascade:workflowStatus "final" ;
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime .
 :labResultRevision a cascade:Revision ; cascade:revisionOf :labResult ; cascade:version :labResultVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :variant a cascade:GeneticVariantFinding .
 :variantVersion prov:specializationOf :variant ; cascade:hgvsCodingDnaExpression "NM_000249.4:c.2042C>T" ; cascade:workflowStatus "final" .
 :variantRevision a cascade:Revision ; cascade:revisionOf :variant ; cascade:version :variantVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :interpretation a cascade:VariantInterpretation .
 :interpretationVersion prov:specializationOf :interpretation ; cascade:acmgClassification cascade:LikelyPathogenic ;
     cascade:variantInterpretationDate "2024-03-12"^^xsd:date ; cascade:workflowStatus "final" .
 :interpretationRevision a cascade:Revision ; cascade:revisionOf :interpretation ; cascade:version :interpretationVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :interpretationIssued a cascade:VariantInterpretation .
 :interpretationIssuedVersion prov:specializationOf :interpretationIssued ; cascade:acmgClassification cascade:LikelyPathogenic ;
     dct:issued "2024-03-12T09:30:00Z"^^xsd:dateTime ; cascade:variantInterpretationDate "2024-03-10"^^xsd:date ; cascade:workflowStatus "final" .
 :interpretationIssuedRevision a cascade:Revision ; cascade:revisionOf :interpretationIssued ; cascade:version :interpretationIssuedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :report a cascade:DiagnosticReport .
 :reportVersion prov:specializationOf :report ; cascade:reportName "Cobalamin" ; cascade:workflowStatus "final" ;
     cascade:reportEffectiveTime "2025-04-02"^^xsd:date .
 :reportRevision a cascade:Revision ; cascade:revisionOf :report ; cascade:version :reportVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :note a cascade:ClinicalNoteOrDocument .
 :noteVersion prov:specializationOf :note ; cascade:noteOrDocumentTypeName "Progress note" ; cascade:workflowStatus "current" ;
     cascade:noteOrDocumentDate "2025-05-06"^^xsd:date .
 :noteRevision a cascade:Revision ; cascade:revisionOf :note ; cascade:version :noteVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :dispense a cascade:MedicationDispense .
 :dispenseVersion prov:specializationOf :dispense ; cascade:drugName "amoxicillin 500 MG Oral Capsule" ; cascade:workflowStatus "in-progress" ;
     cascade:dispensePreparedTime "2024-02-11"^^xsd:date ; cascade:authorizingPrescription :prescription .
 :dispenseRevision a cascade:Revision ; cascade:revisionOf :dispense ; cascade:version :dispenseVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :interpretationOnlyIssued a cascade:VariantInterpretation .
 :interpretationOnlyIssuedVersion prov:specializationOf :interpretationOnlyIssued ; cascade:acmgClassification cascade:LikelyPathogenic ;
     dct:issued "2024-04-02T09:30:00Z"^^xsd:dateTime ; cascade:workflowStatus "final" .
 :interpretationOnlyIssuedRevision a cascade:Revision ; cascade:revisionOf :interpretationOnlyIssued ; cascade:version :interpretationOnlyIssuedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :statement a cascade:PrescribedOrReportedMedication .
 :statementVersion prov:specializationOf :statement ; cascade:drugName "ibuprofen 200 MG Oral Tablet" ;
     cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseTime "2025-07-04"^^xsd:date ;
     cascade:assertedDate "2025-07-20"^^xsd:date .
 :statementRevision a cascade:Revision ; cascade:revisionOf :statement ; cascade:version :statementVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :indexedNote a cascade:ClinicalNoteOrDocument .
 :indexedNoteVersion prov:specializationOf :indexedNote ; cascade:noteOrDocumentTypeName "Discharge summary" ;
     cascade:noteOrDocumentIndexedDate "2025-08-09"^^xsd:date .
 :indexedNoteRevision a cascade:Revision ; cascade:revisionOf :indexedNote ; cascade:version :indexedNoteVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :planned a cascade:Vaccination .
 :plannedVersion prov:specializationOf :planned ; cascade:vaccineName "Tetanus" ; cascade:planned true ;
     cascade:plannedTime "2027-01-15"^^xsd:date .
 :plannedRevision a cascade:Revision ; cascade:revisionOf :planned ; cascade:version :plannedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :specimen a cascade:Specimen .
 :specimenVersion prov:specializationOf :specimen ; cascade:specimenTypeText "Serum" ; cascade:specimenCollectedTime "2025-03-27T11:40:00Z"^^xsd:dateTime ;
     cascade:workflowStatus "available" .
 :specimenRevision a cascade:Revision ; cascade:revisionOf :specimen ; cascade:version :specimenVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

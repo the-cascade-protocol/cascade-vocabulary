@@ -1,5 +1,6 @@
 @prefix : <urn:x:> .
 @prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
 @prefix pav: <http://purl.org/pav/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -10,6 +11,7 @@
 :document prov:wasAttributedTo :northgate ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent :northgate ] ] .
 :copy prov:wasAttributedTo :northgate ;
+    dct:created "2026-03-02T00:00:00Z"^^xsd:dateTime ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent :northgate ] ,
     [ prov:hadRole cascade:TransmitterRole ; prov:agent [ rdfs:label "Apple Health" ] ] ] .
 
@@ -19,10 +21,10 @@
 :resolved prov:specializationOf :record ; cascade:patient :subject ; cascade:allergenName "Peanut" ; cascade:clinicalStatus "resolved" .
 :original a cascade:Revision ; cascade:revisionOf :record ; cascade:version :active ; prov:wasDerivedFrom :document ;
     pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :correction a cascade:Revision ; cascade:revisionOf :record ; cascade:version :inactive ; prov:wasDerivedFrom :document ;
     prov:wasRevisionOf :original ; pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-02T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :staleCopy a cascade:Revision ; cascade:revisionOf :record ; cascade:version :resolved ; prov:wasDerivedFrom :copy ;
     prov:wasRevisionOf :correction ; pav:lastUpdateOn "2026-01-15T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

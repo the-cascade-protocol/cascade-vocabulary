@@ -25,10 +25,10 @@ _:northgate3 rdfs:label "Northgate" .
 :goutResolved prov:specializationOf :gout ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "resolved" .
 :goutTheirs a cascade:Revision ; cascade:revisionOf :gout ; cascade:version :goutActive ;
     prov:wasDerivedFrom :pulledByThem ; prov:wasGeneratedBy :theirPull ;
-    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
 :goutSkewed a cascade:Revision ; cascade:revisionOf :gout ; cascade:version :goutResolved ; prov:wasRevisionOf :goutTheirs ;
     prov:wasDerivedFrom :pulledOnASkewedClock ; prov:wasGeneratedBy :skewedPull ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
 
 :clockBehind a cascade:FindingForReview ; oa:hasBody cascade:ClockBehind ; oa:motivatedBy oa:classifying ;
     oa:hasTarget :goutSkewed ; cascade:writerClockBehindByAtLeastDays 9 .
@@ -38,7 +38,7 @@ _:northgate3 rdfs:label "Northgate" .
 :asthmaEarlierOnTheSkewedClock a cascade:Revision ; cascade:revisionOf :asthma ; cascade:version :asthmaActive ;
     pav:lastUpdateOn "2026-01-02T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :pulledEarlierOnTheSkewedClock ;
     prov:wasGeneratedBy :earlierSkewedPull ;
-    prov:generatedAtTime "2025-12-28T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-28T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2025-12-28T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-28T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
 
 :earlierClockBehind a cascade:FindingForReview ; oa:hasBody cascade:ClockBehind ; oa:motivatedBy oa:classifying ;
     oa:hasTarget :asthmaEarlierOnTheSkewedClock ; cascade:writerClockBehindByAtLeastDays 5 .

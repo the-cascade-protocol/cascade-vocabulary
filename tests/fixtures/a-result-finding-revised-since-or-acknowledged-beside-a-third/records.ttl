@@ -12,7 +12,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:sodiumFirstVersion#result-quantity-OfzTehhWnYZgwz2m> .
 <urn:x:sodiumFirstVersion#result-quantity-OfzTehhWnYZgwz2m> cascade:decimalValue "139"^^xsd:decimal ; cascade:writtenValue "139" ; cascade:ucumUnit "mmol/L" .
 :sodiumFirstRevision a cascade:Revision ; cascade:revisionOf :sodiumFirst ; cascade:version <urn:x:sodiumFirstVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :sodiumSecond a cascade:LaboratoryTestResult .
 <urn:x:sodiumSecondVersion> prov:specializationOf :sodiumSecond ; cascade:patient :subject ; cascade:testName "Sodium" ;
@@ -20,7 +20,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:sodiumSecondVersion#result-quantity-oXNclUCJv_KaZghQ> .
 <urn:x:sodiumSecondVersion#result-quantity-oXNclUCJv_KaZghQ> cascade:decimalValue "141"^^xsd:decimal ; cascade:writtenValue "141" ; cascade:ucumUnit "mmol/L" .
 :sodiumSecondRevision a cascade:Revision ; cascade:revisionOf :sodiumSecond ; cascade:version <urn:x:sodiumSecondVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :chloride a cascade:LaboratoryTestResult .
 <urn:x:chlorideVersion> prov:specializationOf :chloride ; cascade:patient :subject ; cascade:testName "Chloride" ;
@@ -28,7 +28,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:chlorideVersion#result-quantity-iDtq0hIS1k3f9nLQ> .
 <urn:x:chlorideVersion#result-quantity-iDtq0hIS1k3f9nLQ> cascade:decimalValue "101"^^xsd:decimal ; cascade:writtenValue "101" ; cascade:ucumUnit "mmol/L" .
 :chlorideRevision a cascade:Revision ; cascade:revisionOf :chloride ; cascade:version <urn:x:chlorideVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :potassiumFirst a cascade:LaboratoryTestResult .
 <urn:x:potassiumFirstVersion> prov:specializationOf :potassiumFirst ; cascade:patient :subject ; cascade:testName "Potassium" ;
@@ -36,7 +36,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:potassiumFirstVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:potassiumFirstVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumFirstRevision a cascade:Revision ; cascade:revisionOf :potassiumFirst ; cascade:version <urn:x:potassiumFirstVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :potassiumSecond a cascade:LaboratoryTestResult .
 <urn:x:potassiumSecondVersion> prov:specializationOf :potassiumSecond ; cascade:patient :subject ; cascade:testName "Potassium" ;
@@ -45,11 +45,11 @@
 <urn:x:potassiumSecondVersion#result-quantity-PWnqFX5y1I4l8vW9> cascade:decimalValue "4.4"^^xsd:decimal ; cascade:writtenValue "4.4" ; cascade:ucumUnit "mmol/L" .
 :potassiumSecondRevision a cascade:Revision ; cascade:revisionOf :potassiumSecond ; cascade:version <urn:x:potassiumSecondVersion> ;
     pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 <urn:x:potassiumSecondLaterVersion> prov:specializationOf :potassiumSecond ; cascade:patient :subject ; cascade:testName "Potassium" ;
     cascade:testCode <http://loinc.org/rdf/2823-3> ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:potassiumSecondLaterVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:potassiumSecondLaterVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumSecondLaterRevision a cascade:Revision ; cascade:revisionOf :potassiumSecond ; cascade:version <urn:x:potassiumSecondLaterVersion> ;
     prov:wasRevisionOf :potassiumSecondRevision ; pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .

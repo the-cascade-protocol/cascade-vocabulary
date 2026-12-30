@@ -1,0 +1,20 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "Immunization",
+        "id": "imm-tdap-1",
+        "meta": { "lastUpdated": "2026-05-30T12:00:00Z" },
+        "status": "completed",
+        "vaccineCode": {
+          "coding": [{ "system": "http://hl7.org/fhir/sid/cvx", "code": "115", "display": "Tdap" }],
+          "text": "Tdap"
+        },
+        "patient": { "reference": "Patient/p-finn-1" },
+        "occurrenceDateTime": "2026-05-30"
+      }
+    }
+  ]
+}

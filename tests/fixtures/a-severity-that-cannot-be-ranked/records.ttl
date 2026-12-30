@@ -9,13 +9,13 @@
     cascade:allergenName "Peanut" ;
     cascade:reaction :hives , :wheezing .
 :peanutRevision a cascade:Revision ; cascade:revisionOf :peanut ; cascade:version :peanutVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :latex a cascade:AllergyOrIntolerance .
 :latexVersion prov:specializationOf :latex ; cascade:patient :subject ;
     cascade:allergenName "Latex" ;
     cascade:reaction :itching .
 :latexRevision a cascade:Revision ; cascade:revisionOf :latex ; cascade:version :latexVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 # Hives, mild, and wheezing, a severity the adapter cannot rank: only its code, 371924009 Moderate to severe, is written.
 :hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "mild" ; cascade:reactionSeverityCode <http://snomed.info/id/255604002> .

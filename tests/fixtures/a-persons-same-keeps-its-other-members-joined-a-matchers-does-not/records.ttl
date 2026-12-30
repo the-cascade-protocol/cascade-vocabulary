@@ -8,29 +8,29 @@
 :a a cascade:Vaccination .
 :aVersion prov:specializationOf :a ; cascade:vaccineName "Tdap a" ; cascade:patient :subject .
 :aRevision a cascade:Revision ; cascade:revisionOf :a ; cascade:version :aVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :b a cascade:Vaccination .
 :bVersion prov:specializationOf :b ; cascade:vaccineName "Tdap b" ; cascade:patient :subject .
 :bRevision a cascade:Revision ; cascade:revisionOf :b ; cascade:version :bVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :c a cascade:Vaccination .
 :cVersion prov:specializationOf :c ; cascade:vaccineName "Tdap c" ; cascade:patient :subject .
 :cRevision a cascade:Revision ; cascade:revisionOf :c ; cascade:version :cVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d a cascade:Vaccination .
 :dVersion prov:specializationOf :d ; cascade:vaccineName "Tdap d" ; cascade:patient :subject .
 :dRevision a cascade:Revision ; cascade:revisionOf :d ; cascade:version :dVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :e a cascade:Vaccination .
 :eVersion prov:specializationOf :e ; cascade:vaccineName "Tdap e" ; cascade:patient :subject .
 :eRevision a cascade:Revision ; cascade:revisionOf :e ; cascade:version :eVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :f a cascade:Vaccination .
 :fVersion prov:specializationOf :f ; cascade:vaccineName "Tdap f" ; cascade:patient :subject .
 :fRevision a cascade:Revision ; cascade:revisionOf :f ; cascade:version :fVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
