@@ -2,18 +2,12 @@
 # version, which the review lists (C5). By time (cascade:pickedByTimeOver): a candidate last seen at another time, where the
 # two times are not both dates a source gave. With no basis (cascade:pickedWithNoBasisOver):
 #   a candidate where either has no such time or the two are one instant;
-#   a candidate where both are dates a source gave on one calendar day, as each was written, and a document that gave one
-#     of them wrote no time of day or no time zone: how such a date is ranked is a convention, and no source's word;
+#   a candidate where both are dates a source gave that can mean one time (candidate-date-spans.rq), so how such a date is
+#     ranked is a convention and no source's word: two that both lack a zone are taken to be in one, whichever it is;
 #   a state a pull gave that gave way because a ClockDiscounted discounts its time (cascade:sightingThatGaveWay), unless a
 #     later pull of its source follows it;
-#   the state a person marked Erroneous, where a document gives it with a source change time after every such judgment;
-#   the state a Before took out, where a document's own date is after every such Before and nothing brought the state back:
-#     a source that gives no change time cannot say a medicine was started again, so the person is asked.
-# A judgment made after such a document answers the last two, and so does the person entering the state.
+#   a state a judgment took out that a document the person had not seen gives (cascade:stateGivenSinceJudged).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
-PREFIX dct: <http://purl.org/dc/terms/>
-PREFIX pav: <http://purl.org/pav/>
-PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?record cascade:pickedByTimeOver ?byTime ; cascade:pickedWithNoBasisOver ?noBasis }
 WHERE {
@@ -27,16 +21,19 @@ WHERE {
     BIND (COALESCE(?seen = ?otherSeen, true) AS ?tied)
     BIND (?basis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged)
           && ?otherBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged) AS ?bothTheSources)
-    BIND (?bothTheSources && COALESCE(SUBSTR(STR(?seen), 1, 10) = SUBSTR(STR(?otherSeen), 1, 10), false) && EXISTS {
-            ?ranked cascade:lastObservedAsOf ?at ; cascade:lastObservedAsOfBasis cascade:ObservedFromDocumentCreated .
-            FILTER (?ranked = ?shown || ?ranked = ?other)
-            ?sighting cascade:sightingOf ?ranked ; cascade:observedAsOf ?sightedAt ;
-                      cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated ; cascade:sightedInDocument/dct:created ?written .
-            FILTER (?sightedAt = ?at && !REGEX(STR(?written), "T.*(Z|[+-][0-9][0-9]:[0-9][0-9])$"))
-          } AS ?onOneDay)
-    FILTER (?tied || ?onOneDay || !?bothTheSources)
-    BIND (IF(?tied || ?onOneDay, ?other, 1/0) AS ?noBasis)
-    BIND (IF(?tied || ?onOneDay, 1/0, ?other) AS ?byTime)
+    BIND (?bothTheSources && EXISTS {
+            ?sighting cascade:sightingOf ?shown ; cascade:observedNoEarlierThan ?first ; cascade:observedNoLaterThan ?last .
+            ?otherSighting cascade:sightingOf ?other ; cascade:observedNoEarlierThan ?otherFirst ; cascade:observedNoLaterThan ?otherLast .
+            BIND (REGEX(STR(?first), "[+]14:00$") && REGEX(STR(?last), "-12:00$")
+                  && REGEX(STR(?otherFirst), "[+]14:00$") && REGEX(STR(?otherLast), "-12:00$") AS ?neitherZoned)
+            FILTER (IF(?neitherZoned,
+                       REPLACE(STR(?first), "[+]14:00$", "") <= REPLACE(STR(?otherLast), "-12:00$", "")
+                         && REPLACE(STR(?otherFirst), "[+]14:00$", "") <= REPLACE(STR(?last), "-12:00$", ""),
+                       ?first <= ?otherLast && ?otherFirst <= ?last))
+          } AS ?canBeOneTime)
+    FILTER (?tied || ?canBeOneTime || !?bothTheSources)
+    BIND (IF(?tied || ?canBeOneTime, ?other, 1/0) AS ?noBasis)
+    BIND (IF(?tied || ?canBeOneTime, 1/0, ?other) AS ?byTime)
   } UNION {
     ?record cascade:sightingThatGaveWay ?gone ; cascade:currentRevision/cascade:version ?version .
     ?gone cascade:sightingOf ?noBasis ; cascade:sightedInAct ?act .
@@ -49,21 +46,6 @@ WHERE {
       ?followingAct cascade:laterPullThan ?act .
     }
   } UNION {
-    ?holding cascade:stateJudgedErroneousBy ?judgment ; cascade:revisionOf ?record ; cascade:version ?itsVersion .
-    ?given cascade:sightingOf ?holding ; cascade:sightedInDocument ?document ; pav:lastUpdateOn ?changed .
-    ?judgment prov:hadMember ?noBasis . ?noBasis cascade:version ?itsVersion .
-    FILTER NOT EXISTS { ?holding cascade:stateJudgedErroneousBy ?newer . ?newer prov:generatedAtTime ?judgedAt FILTER (?judgedAt >= ?changed) }
-    FILTER NOT EXISTS { ?record cascade:currentRevision/cascade:version ?itsVersion }
-  } UNION {
-    ?noBasis cascade:takenOutByBefore ?before ; cascade:revisionOf ?record ; cascade:version ?itsVersion .
-    ?holding cascade:version ?itsVersion .
-    ?given cascade:sightingOf ?holding ; cascade:sightedInDocument ?document ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?givenBasis .
-    FILTER (?givenBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
-    FILTER NOT EXISTS {
-      ?anyTakenOut cascade:version ?itsVersion ; cascade:takenOutByBefore ?newer .
-      ?newer prov:generatedAtTime ?placedAt FILTER (?placedAt >= ?observed)
-    }
-    FILTER NOT EXISTS { ?record cascade:standingSighting ?standing . ?standing cascade:sightingOf ?standingRevision . ?standingRevision cascade:version ?itsVersion }
-    FILTER NOT EXISTS { ?holding cascade:stateJudgedErroneousBy ?wrong }
+    ?record cascade:stateGivenSinceJudged ?noBasis .
   }
 }

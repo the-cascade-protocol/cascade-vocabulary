@@ -30,5 +30,5 @@ WHERE {
       ?record cascade:candidateSighting ?sighting .
       ?sighting cascade:pulledFrom ?source ; cascade:sightedInAct ?act .
     } }
-  ?furthestAct cascade:laterPullThan ?act .
+  FILTER EXISTS { ?furthestAct cascade:laterPullThan ?act }
 }

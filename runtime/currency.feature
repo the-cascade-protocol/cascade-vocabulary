@@ -231,9 +231,12 @@ Feature: Currency
        whatever change time it carries; what the person enters themselves counts;
     2. remove each a Before places before another still present, unless Befores form a cycle (C4), and with it every
        sighting in a document of another revision at its version, but where the state was given again since: the
-       sighting, or that revision, carries a source change time later than the removed one's, or, where that has none,
-       later than when it was observed. So a medicine started again counts, with each document that then repeats it, and
-       an old document does not undo the Before. A revision the person placed as the later of two stays;
+       sighting, or that revision, carries a source change time later than any the pod held for the removed ones when the
+       last such Before was made, or, where it held none, later than when they were last observed. So a medicine started
+       again counts, with each document that gives the state and no change time, whichever wrote the revision placed; and
+       a document that says nothing new does not undo the Before, also where the source's change time had moved and the state had not. A revision the pod held by then that
+       the person did not name, changed later than each they did, stays: a restart they left standing. So does one they
+       placed as the later of two;
     3. keep the sightings at the latest source change time, and those carrying none;
     4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
        cascade:ObservedFromImportStarted) when one resting on another time that stands is left, whatever its time; and
@@ -360,18 +363,28 @@ Feature: Currency
     servers are never ordered by ancestry.
 
     Four picks are listed with "no basis" though two dates differ or the state is no candidate:
-    - two dates a source gave on one calendar day, as each was written, where a document wrote no time of day or no time
-      zone: the way C1 ranks such a date picked, not a date. A date given to the year or month is its first day;
+    - two dates a source gave that can mean one time: the way C1 ranks such a date picked, not a date. A day, a month or a
+      year can be any time in it, and a date or time with no zone can be in any, from +14:00 to -12:00, but two that both
+      lack one are taken to be in the same, whichever it is. So a month and a day in it are listed, and a day and a time
+      just after midnight far to the east, and not two days that follow each other;
     - a state a live pull gave, that gave way to a date the source gave because a ClockDiscounted discounts the pull (C7),
       unless a later pull of that source follows it;
-    - a state judged Erroneous that a document gives with a source change time after the judgment was made: it may have
-      become true. With no current state, it is named alone;
-    - a state a Before removed that a document whose own date is after the Before gives, and nothing brought back: a source
-      that gives no change time cannot say a medicine was started again. Not so for an Erroneous, or every new summary would ask again.
-    A judgment of the state made after that document answers either of the last two, and so does the person entering it.
+    - a state an Erroneous removed that a document the person had not seen gives as changed since: with a source change time
+      later than any the pod held for that state then, or, where it held none, later than when it was last observed. It may
+      have become true;
+    - a state a Before removed that a document the person had not seen gives with no change time: such a source cannot say
+      that a medicine was started again, so each newer document asks again. A live pull that gives no date asks only where
+      its source's answer changed: the pull of that source before it that gave the record gave another state. One that
+      says only when its source answered (cascade:answeredAsOf) does not ask.
+    A document the person had not seen is one imported after the last they said of that state, whenever it was made: a Before
+    that places it earlier, an Erroneous over it, or an entry of it or of the state shown. So each of those, made after the
+    import, answers either of the last two. Neither is listed unless, by the dates alone, such a document is the newest:
+    among the sightings steps 1 and 2 leave and every one of that state, steps 3 to 5 leave it and none has a later time. An
+    older document asks nothing. With no current state, the removed one is named alone.
 
     No example shows this rule: every export the scripted input holds is stamped by its source, so its change time
-    decides. The fixtures under tests/fixtures/ named for ancestry, two writers and a tie show it.
+    decides. The fixtures under tests/fixtures/ named for ancestry, two writers, a tie, picks no date settles and documents
+    imported after a judgment show it.
 
   Rule: C6. An entry shows every member, its lead's first
     An entry's cascade:leadMember is a record the person entered when it holds one; otherwise the member left once a

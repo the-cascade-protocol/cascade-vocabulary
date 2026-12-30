@@ -1,0 +1,121 @@
+# The states a person's judgment took out that a document they had not seen gives, for the review to ask about (C5). Of each
+# version that is not the record's current one and that a standing Erroneous takes out (cascade:stateJudgedErroneousBy), or
+# a Before a revision of (cascade:takenOutByBefore), ?lastSaid is the last the person said of it: an Erroneous over it, a
+# Before that places a revision at it earlier, or an entry of it or of the current state. The documents of it imported after
+# that are the ones they had not seen, whenever each was made. It is asked about where two things hold of those:
+#   by the dates alone, one of them is the newest: among the sightings the judgments leave and every one of this state, the
+#     ladder's third to fifth steps leave it, and none they leave has a later time. An older document asks nothing;
+#   one of them says something. Over an Erroneous, that is a source change time later than any the pod held for the state
+#     then, or, where it held none, later than when the state was last observed. Over a Before it is a document with no change
+#     time: one with a later change time has brought the state back (standing-sightings.rq), and one with an old one says
+#     that nothing changed. A live pull that gives no date says something only where its source's answer changed: the pull of
+#     that source before it that gave the record gave another state. One that says only when its source answered never does.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?record cascade:stateGivenSinceJudged ?named }
+WHERE {
+  { SELECT ?record ?version (MAX(?saidAt) AS ?lastSaid)
+    WHERE {
+      { SELECT DISTINCT ?record ?version
+        WHERE { ?out cascade:takenOutByBefore|cascade:stateJudgedErroneousBy ?by ; cascade:revisionOf ?record ; cascade:version ?version } }
+      {
+        ?judged cascade:version ?version . ?judged cascade:placedEarlierBy|cascade:stateJudgedErroneousBy ?judgment .
+        ?judgment prov:generatedAtTime ?saidAt .
+      } UNION {
+        ?entered cascade:version ?version ; prov:wasGeneratedBy ?session .
+        ?session a cascade:HandEntrySession ; prov:startedAtTime ?saidAt .
+      } UNION {
+        ?record pav:hasCurrentVersion ?shown .
+        ?enteredShown cascade:version ?shown ; prov:wasGeneratedBy ?itsSession .
+        ?itsSession a cascade:HandEntrySession ; prov:startedAtTime ?saidAt .
+      }
+    }
+    GROUP BY ?record ?version }
+  FILTER (BOUND(?record))
+  FILTER NOT EXISTS { ?record pav:hasCurrentVersion ?version }
+  { SELECT ?record ?version (MAX(COALESCE(?changed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest) (MIN(?level0) AS ?best)
+    WHERE {
+      { SELECT DISTINCT ?record ?version
+        WHERE { ?out0 cascade:takenOutByBefore|cascade:stateJudgedErroneousBy ?by0 ; cascade:revisionOf ?record ; cascade:version ?version } }
+      { ?record cascade:standingSighting ?s0 } UNION { ?s0 cascade:sightingOf/cascade:version ?version }
+      ?s0 cascade:observedAsOfBasis ?basis0 .
+      OPTIONAL { ?s0 pav:lastUpdateOn ?changed0 }
+      OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+      BIND (IF(BOUND(?discount0), 4,
+            IF(?basis0 IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged), 1,
+            IF(?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 3, 2))) AS ?level0)
+    }
+    GROUP BY ?record ?version }
+  BIND (EXISTS { ?wrong cascade:version ?version ; cascade:stateJudgedErroneousBy ?anErroneous } AS ?isWrong)
+  FILTER EXISTS {
+    ?newestOf cascade:version ?version .
+    ?newest cascade:sightingOf ?newestOf ; cascade:sightedInDocument ?in ; cascade:observedAsOf ?seen ; cascade:observedAsOfBasis ?basis ;
+            cascade:sightedInAct ?act .
+    ?act prov:startedAtTime ?broughtAt .
+    FILTER (?broughtAt > ?lastSaid)
+    FILTER (?best > 2 || ?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
+    FILTER NOT EXISTS { ?newest cascade:observationTimeDiscountedBy ?itsDiscount }
+    FILTER NOT EXISTS { ?newest pav:lastUpdateOn ?itsChange FILTER (?itsChange != ?latest) }
+    FILTER NOT EXISTS {
+      ?newest cascade:pulledFrom ?source .
+      { ?record cascade:standingSighting ?follows } UNION { ?follows cascade:sightingOf/cascade:version ?version }
+      ?follows cascade:pulledFrom ?source ; cascade:sightedInAct/cascade:laterPullThan ?act .
+    }
+    FILTER NOT EXISTS {
+      { ?record cascade:standingSighting ?later } UNION { ?later cascade:sightingOf/cascade:version ?version }
+      ?later cascade:observedAsOf ?laterSeen ; cascade:observedAsOfBasis ?laterBasis .
+      FILTER (?laterSeen > ?seen)
+      FILTER (?best > 2 || ?laterBasis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
+      FILTER NOT EXISTS { ?later cascade:observationTimeDiscountedBy ?laterDiscount }
+      FILTER NOT EXISTS { ?later pav:lastUpdateOn ?laterChange FILTER (?laterChange != ?latest) }
+      FILTER NOT EXISTS {
+        ?later cascade:pulledFrom ?laterSource ; cascade:sightedInAct ?laterAct .
+        { ?record cascade:standingSighting ?after } UNION { ?after cascade:sightingOf/cascade:version ?version }
+        ?after cascade:pulledFrom ?laterSource ; cascade:sightedInAct/cascade:laterPullThan ?laterAct .
+      }
+    }
+  }
+  FILTER EXISTS {
+    ?givenOf cascade:version ?version .
+    ?given cascade:sightingOf ?givenOf ; cascade:sightedInDocument ?document ; cascade:observedAsOfBasis ?givenBasis ;
+           cascade:sightedInAct ?givenAct .
+    ?givenAct prov:startedAtTime ?givenAt .
+    FILTER (?givenAt > ?lastSaid)
+    OPTIONAL { ?given pav:lastUpdateOn ?changed }
+    FILTER (IF(?isWrong,
+      BOUND(?changed) && NOT EXISTS {
+        ?heldOf cascade:version ?version .
+        ?held cascade:sightingOf ?heldOf ; cascade:observedAsOf ?heldSeen ; cascade:sightedInAct/prov:startedAtTime ?heldAt .
+        FILTER (?heldAt <= ?lastSaid)
+        OPTIONAL { ?held pav:lastUpdateOn ?heldChange }
+        FILTER (IF(BOUND(?heldChange), ?heldChange >= ?changed, ?heldSeen >= ?changed && NOT EXISTS {
+          ?stampedOf cascade:version ?version .
+          ?stamped cascade:sightingOf ?stampedOf ; pav:lastUpdateOn ?stamp ; cascade:sightedInAct/prov:startedAtTime ?stampedAt .
+          FILTER (?stampedAt <= ?lastSaid)
+        }))
+      },
+      !BOUND(?changed) && IF(
+        ?givenBasis IN (cascade:ObservedFromAnswered, cascade:ObservedFromRetrieved)
+          && (EXISTS { ?document pav:retrievedBy ?retriever } || EXISTS { ?givenAct cascade:retrievedAgainOn ?again }),
+        EXISTS {
+          ?given cascade:pulledFrom ?from . ?givenAct cascade:laterPullThan ?beforeAct .
+          ?before cascade:sightedInAct ?beforeAct ; cascade:pulledFrom ?from ; cascade:sightingOf ?beforeOf .
+          ?beforeOf cascade:revisionOf ?record ; cascade:version ?beforeVersion .
+          FILTER (?beforeVersion != ?version)
+          FILTER NOT EXISTS {
+            ?givenAct cascade:laterPullThan ?betweenAct . ?betweenAct cascade:laterPullThan ?beforeAct .
+            ?between cascade:sightedInAct ?betweenAct ; cascade:pulledFrom ?from ; cascade:sightingOf/cascade:version ?version .
+          }
+        },
+        true)))
+  }
+  {
+    ?named cascade:stateJudgedErroneousBy ?erroneous ; cascade:version ?version . ?erroneous prov:hadMember ?named .
+  } UNION {
+    ?named cascade:takenOutByBefore ?itsBefore ; cascade:version ?version .
+    FILTER NOT EXISTS { ?named cascade:stateJudgedErroneousBy ?anyErroneous }
+  }
+}

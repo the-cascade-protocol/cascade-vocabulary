@@ -3,6 +3,7 @@ puts in a pod what runtime/arrivals.feature A1 to A7 and A11 say an import write
 
 import copy
 import random
+import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from itertools import permutations
@@ -51,8 +52,13 @@ def time(text):
     return Literal(text if "T" in text else f"{text}T09:00:00Z", datatype=XSD.dateTime, normalize=False)
 
 
+def split_zone(text):
+    """A date and the zone it states, or none."""
+    return re.fullmatch(r"(.*?)(Z|[+-]\d\d:\d\d)?", text).groups()
+
+
 def as_written(text):
-    kind = XSD.dateTime if "T" in text else {4: XSD.gYear, 7: XSD.gYearMonth, 10: XSD.date}[len(text[:10])]
+    kind = XSD.dateTime if "T" in text else {4: XSD.gYear, 7: XSD.gYearMonth, 10: XSD.date}[len(split_zone(text)[0])]
     return Literal(text, datatype=kind, normalize=False)
 
 
@@ -60,8 +66,8 @@ def ranked(text):
     """C1: a creation time as the instant it is ranked at."""
     if "T" in text:
         return time(text if text.endswith("Z") or text[-6] in "+-" else text + "Z")
-    day, zone = text[:10], text[10:] or "-12:00"
-    return time(day + {4: "-01-01", 7: "-01", 10: ""}[len(day)] + "T00:00:00" + zone)
+    day, zone = split_zone(text)
+    return time(day + {4: "-01-01", 7: "-01", 10: ""}[len(day)] + "T00:00:00" + (zone or "-12:00"))
 
 
 def state_named(version):
@@ -591,7 +597,7 @@ class TestWhichStateIsNewest:
             pytest.param("2026-03-10", "2026-03-10T20:00:00", True, id="a day and a time that day, neither with a zone"),
             pytest.param("2026-03-10", "2026-03-11T00:00:00", False, id="a day and a time the next day, neither with a zone"),
             pytest.param("2026-03-10", "2026-03-11", False, id="two days with no zone"),
-            pytest.param("2026-03-10+14:00", "2026-03-11", True, id="a day in a zone and the next day with none"),
+            pytest.param("2026-03-10-05:00", "2026-03-11", True, id="a day in a zone and the next day with none"),
             pytest.param("2026", "2026-05-10", True, id="a year and a day in it"),
             pytest.param("2026-05", "2026-05-10", True, id="a month and a day in it"),
             pytest.param("2024-02", "2024-03-01T11:59:59Z", True, id="a leap February and its last second"),
