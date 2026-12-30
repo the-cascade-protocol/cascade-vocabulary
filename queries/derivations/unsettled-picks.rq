@@ -38,7 +38,7 @@ WHERE {
     BIND (IF(?tied || ?onOneDay, ?other, 1/0) AS ?noBasis)
     BIND (IF(?tied || ?onOneDay, 1/0, ?other) AS ?byTime)
   } UNION {
-    ?record cascade:sightingThatGaveWay ?gone ; pav:hasCurrentVersion ?version .
+    ?record cascade:sightingThatGaveWay ?gone ; cascade:currentRevision/cascade:version ?version .
     ?gone cascade:sightingOf ?noBasis ; cascade:sightedInAct ?act .
     ?noBasis cascade:version ?itsVersion .
     FILTER (?itsVersion != ?version)
@@ -53,7 +53,7 @@ WHERE {
     ?given cascade:sightingOf ?holding ; cascade:sightedInDocument ?document ; pav:lastUpdateOn ?changed .
     ?judgment prov:hadMember ?noBasis . ?noBasis cascade:version ?itsVersion .
     FILTER NOT EXISTS { ?holding cascade:stateJudgedErroneousBy ?newer . ?newer prov:generatedAtTime ?judgedAt FILTER (?judgedAt >= ?changed) }
-    FILTER NOT EXISTS { ?record pav:hasCurrentVersion ?itsVersion }
+    FILTER NOT EXISTS { ?record cascade:currentRevision/cascade:version ?itsVersion }
   } UNION {
     ?noBasis cascade:takenOutByBefore ?before ; cascade:revisionOf ?record ; cascade:version ?itsVersion .
     ?holding cascade:version ?itsVersion .

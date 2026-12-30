@@ -3300,7 +3300,7 @@ cascade:Sighting a owl:Class ;
 
 cascade:sightingOf a owl:ObjectProperty ;
     rdfs:label "sighting of"@en ;
-    rdfs:comment "Derived: a revision holding the state sighted, exactly one. A cascade:RepeatedState is sighted once for each revision of its record at its version."@en ;
+    rdfs:comment "Derived: a revision holding the state sighted, exactly one. A cascade:RepeatedState is sighted once for each revision of its record at its version, and so is a repeat that names a revision a person placed before another (cascade:placedEarlierBy)."@en ;
     rdfs:domain cascade:Sighting ;
     rdfs:range cascade:Revision .
 
@@ -3431,9 +3431,41 @@ cascade:currentRevisionCandidate a owl:ObjectProperty ;
     rdfs:comment "Derived: a revision of the record with a cascade:candidateSighting that no later pull supersedes (cascade:supersededByLaterPull): one still in the running once the ladder's first five steps have removed what they remove."@en ;
     rdfs:range cascade:Revision .
 
+cascade:placedEarlierBy a owl:ObjectProperty ;
+    rdfs:label "placed earlier by"@en ;
+    rdfs:comment "Derived: a person's Before that stands places this revision before another of its record, and the person has not entered this revision's version since."@en ;
+    rdfs:domain cascade:Revision ;
+    rdfs:range cascade:Judgment .
+
+cascade:takenOutByBefore a owl:ObjectProperty ;
+    rdfs:label "taken out by Before"@en ;
+    rdfs:comment "Derived: the ladder's second step takes this revision out for this Before (cascade:placedEarlierBy): the revision it is placed before is not taken out by an Erroneous, nor placed before this one in turn."@en ;
+    rdfs:domain cascade:Revision ;
+    rdfs:range cascade:Judgment .
+
+cascade:standingSighting a owl:ObjectProperty ;
+    rdfs:label "standing sighting"@en ;
+    rdfs:comment "Derived: a sighting of one of the record's states that the person's judgments leave, the ladder's first two steps. No Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy). No Before takes out its revision (cascade:takenOutByBefore), nor, where a document gave it, another revision at its version, unless it or its revision carries a source change time later than that one's, or than when that one was observed where it carries none, or the person placed its revision as the later of two."@en ;
+    rdfs:range cascade:Sighting .
+
+cascade:sightingThatGaveWay a owl:ObjectProperty ;
+    rdfs:label "sighting that gave way"@en ;
+    rdfs:comment "Derived: a standing sighting in a live pull or a connect that is no cascade:candidateSighting because a ClockDiscounted discounts its time and the record has a date a source gave. The review lists its state (cascade:pickedWithNoBasisOver)."@en ;
+    rdfs:range cascade:Sighting .
+
+cascade:pickedByTimeOver a owl:ObjectProperty ;
+    rdfs:label "picked by time over"@en ;
+    rdfs:comment "Derived: a cascade:currentRevisionCandidate at another version than the record's current one, last seen at another time, where the two times are not both dates a source gave."@en ;
+    rdfs:range cascade:Revision .
+
+cascade:pickedWithNoBasisOver a owl:ObjectProperty ;
+    rdfs:label "picked with no basis over"@en ;
+    rdfs:comment "Derived: a revision at another version than the record's current one that no date settled the pick against: a candidate last seen at the same instant, or where either has no such time, or on the same calendar day by two dates of which a document wrote one with no time of day or no time zone; a pull's that gave way for its discount alone; one judged Erroneous whose state a document gives as changed since; or one a Before took out whose state a document made since gives (runtime/currency.feature, C5)."@en ;
+    rdfs:range cascade:Revision .
+
 cascade:candidateSighting a owl:ObjectProperty ;
     rdfs:label "candidate sighting"@en ;
-    rdfs:comment "Derived: a sighting of one of the record's states still in the running once the ladder's first four steps have removed what they remove: no Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy); no Before that stands, outside a cycle among the record's revisions, places that revision before another of the record no such Erroneous takes out; of what is left, it carries the latest source change time, pav:lastUpdateOn, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en ;
+    rdfs:comment "Derived: a sighting of one of the record's states still in the running once the ladder's first four steps have removed what they remove: it is a cascade:standingSighting, which the person's judgments leave; of those, it carries the latest source change time, pav:lastUpdateOn, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en ;
     rdfs:range cascade:Sighting .
 
 cascade:lastObservedAsOf a owl:DatatypeProperty ;
@@ -3450,13 +3482,13 @@ cascade:lastObservedAsOfBasis a owl:ObjectProperty ;
 
 cascade:stateJudgedErroneousBy a owl:ObjectProperty ;
     rdfs:label "state judged erroneous by"@en ;
-    rdfs:comment "Derived: a person's Erroneous that stands names a revision at this revision's version, so no document's sighting of that state counts. A revision the person entered is said this and no cascade:revisionJudgedErroneousBy, unless the judgment names it: what they enter counts."@en ;
+    rdfs:comment "Derived: a person's Erroneous that stands names a revision at this revision's version, and the person has not entered that state since, so no document's sighting of it counts. A revision the person entered is said this and no cascade:revisionJudgedErroneousBy, unless the judgment names it: what they enter counts."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Judgment .
 
 cascade:revisionJudgedErroneousBy a owl:ObjectProperty ;
     rdfs:label "revision judged erroneous by"@en ;
-    rdfs:comment "Derived: a person's Erroneous that stands takes this revision out: it names the revision, or a revision of the same record at the same version while a document gave this one, whatever change time either carries. No activity invalidates the judgment, and no judgment that stands replaces it."@en ;
+    rdfs:comment "Derived: a person's Erroneous that stands takes this revision out: it names the revision, or a revision of the same record at the same version while a document gave this one, whatever change time either carries. The person has not entered that version since the judgment was made. No activity invalidates the judgment, and no judgment that stands replaces it."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Judgment .
 
@@ -3858,7 +3890,7 @@ cascade:leadMember a owl:ObjectProperty ;
 
 cascade:leadMemberCandidate a owl:ObjectProperty ;
     rdfs:label "lead member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry in the running for its lead before the sources' dates rank them: those the person entered if there are any; less each whose current revision a Before that stands, outside a cycle, places before another such member's."@en .
+    rdfs:comment "Derived: a member of the entry in the running for its lead before the sources' dates rank them: those the person entered if there are any, else every member."@en .
 
 cascade:statusMemberCandidate a owl:ObjectProperty ;
     rdfs:label "status member candidate"@en ;
@@ -3874,7 +3906,7 @@ cascade:onsetDateMemberCandidate a owl:ObjectProperty ;
 
 cascade:leadSighting a owl:ObjectProperty ;
     rdfs:label "lead sighting"@en ;
-    rdfs:comment "Derived: a sighting the entry's cascade:leadMember is picked by. The sightings of the candidates' current revisions that their own records' ladders left are ranked together: it carries the latest source change time of them all, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en .
+    rdfs:comment "Derived: a sighting the entry's cascade:leadMember is picked by. A Before that stands, outside a cycle, does not place its member's current revision before another candidate's. It is of a revision at its member's current version. The sightings the candidates' own records' ladders left are ranked together, whichever state each is of: it carries the latest source change time of them all, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en .
 
 cascade:statusSighting a owl:ObjectProperty ;
     rdfs:label "status sighting"@en ;

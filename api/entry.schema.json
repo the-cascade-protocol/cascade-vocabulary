@@ -510,7 +510,7 @@
           "items": { "$ref": "reads.schema.json#/$defs/takingAnswer" }
         },
         "members": {
-          "description": "Each member, newest first: the lead, then the member that would lead the rest without it, and so on (C6). An app orders members by this and never by when each arrived.",
+          "description": "Each member, in the ladder's order, the lead first: then the member that would lead the rest without it, and so on (C6). It is not the order of `lastObservedAsOf`, since a change time can show a newer document's state to be the older. An app orders members by this and never by when each arrived.",
           "type": "array",
           "items": { "$ref": "#/$defs/member" }
         },

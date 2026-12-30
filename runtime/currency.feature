@@ -229,8 +229,11 @@ Feature: Currency
 
     1. remove each revision an Erroneous names, and every sighting in a document of the same version of the record,
        whatever change time it carries; what the person enters themselves counts;
-    2. remove each a Before places before another still present, unless Befores form a cycle (C4): the revision, not its
-       state, so a medicine placed before another state and given later with a new change time counts again;
+    2. remove each a Before places before another still present, unless Befores form a cycle (C4), and with it every
+       sighting in a document of another revision at its version, but where the state was given again since: the
+       sighting, or that revision, carries a source change time later than the removed one's, or, where that has none,
+       later than when it was observed. So a medicine started again counts, with each document that then repeats it, and
+       an old document does not undo the Before. A revision the person placed as the later of two stays;
     3. keep the sightings at the latest source change time, and those carrying none;
     4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
        cascade:ObservedFromImportStarted) when one resting on another time that stands is left, whatever its time; and
@@ -244,7 +247,14 @@ Feature: Currency
     A live pull is a document that states pav:retrievedBy, which a file never does, or an import that retrieved a kept
     document again (cascade:retrievedAgainOn, A1). Two are of one source when both name one transmitter, the same agent,
     or neither names one and both state one cascade:serverBaseUrl; two that name neither are not. A file is never ordered
-    by when it was imported. queries/derivations/sightings.rq to current-revisions.rq derive it, and a record's current
+    by when it was imported.
+
+    What the person says last counts. Once they enter a state after judging it, the entry's cascade:observedAsOf later
+    than the judgment's prov:generatedAtTime, an Erroneous over that version removes nothing and a Before places nothing
+    at it earlier: every document that gives it counts again, the judged revision's own too, so which of them was
+    imported first, and so named by the judgment, decides nothing.
+
+    queries/derivations/sightings.rq to current-revisions.rq derive it, and a record's current
     version is its current revision's. A record with nothing left has no current state and is in no entry.
 
     Example: a copy of an older state, imported later, does not undo the newer one
@@ -340,24 +350,38 @@ Feature: Currency
         | allergy "Peanut" | version | 2     |
 
   Rule: C5. The review page lists every pick the sources' own dates did not decide
-    The review lists each record whose current revision was picked from candidates at other versions by the time each was
-    last seen, cascade:lastObservedAsOf ("observed later"), or by the least version IRI ("no basis"), beside the state
-    shown and each state not shown. It does not list, or name, a state whose time and the shown state's are both dates a source gave
+    The review lists each record whose current state was picked over another by the time each was last seen,
+    cascade:lastObservedAsOf ("observed later"), or by the least version IRI ("no basis"), beside the state shown and each
+    state not shown. It does not list, or name, a state whose time and the shown state's are both dates a source gave
     (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged) and differ: those dates settled it. So it
     lists a pick that rests on when a record was pulled, entered or brought in, and a tie. A state C2's first five steps
-    removed is no candidate: so not one resting on the day a file was brought in beside one that does not, and not the earlier of two live pulls of one source that give no date. Two
-    exports, a file and a pull, two transmitters or two servers are never ordered by ancestry.
+    removed is no candidate: so not one resting on the day a file was brought in beside one that does not, and not the
+    earlier of two live pulls of one source that give no date. Two exports, a file and a pull, two transmitters or two
+    servers are never ordered by ancestry.
+
+    Four picks are listed with "no basis" though two dates differ or the state is no candidate:
+    - two dates a source gave on one calendar day, as each was written, where a document wrote no time of day or no time
+      zone: the way C1 ranks such a date picked, not a date. A date given to the year or month is its first day;
+    - a state a live pull gave, that gave way to a date the source gave because a ClockDiscounted discounts the pull (C7),
+      unless a later pull of that source follows it;
+    - a state judged Erroneous that a document gives with a source change time after the judgment was made: it may have
+      become true. With no current state, it is named alone;
+    - a state a Before removed that a document whose own date is after the Before gives, and nothing brought back: a source
+      that gives no change time cannot say a medicine was started again. Not so for an Erroneous, or every new summary would ask again.
+    A judgment of the state made after that document answers either of the last two, and so does the person entering it.
 
     No example shows this rule: every export the scripted input holds is stamped by its source, so its change time
     decides. The fixtures under tests/fixtures/ named for ancestry, two writers and a tie show it.
 
   Rule: C6. An entry shows every member, its lead's first
     An entry's cascade:leadMember is a record the person entered when it holds one; otherwise the member left once a
-    Before outside a cycle has placed the others' current revisions before it, ranked by C2's steps 3, 4 and 6 over the
-    sightings of all those members' current revisions together, those each record's own ladder left, then by the least
-    member IRI. They are pooled, not one time taken from each member: a document that confirms a member's state and gives no
-    change time must never hand the entry to another member's older state. The entry's status and dates are taken the same
-    way, from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq). An entry takes its name and codes from its lead, and shows
+    Before outside a cycle has placed the others' current revisions before it, ranked by C2's steps 3, 4 and 6 over all
+    those members' sightings together, then by the least member IRI. They are pooled, not one time taken from each member:
+    a document that only confirms a member's state, in the same words or others, must never hand the entry to another
+    member's older state. So the latest change time, and whether any date is better than the day a file was brought in,
+    are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
+    current version. The entry's status and dates are taken the same way, a person's Before included,
+    from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq). An entry takes its name and codes from its lead, and shows
     each member's current values, the lead's first, then those of the member that would lead the rest, and so on, so a
     reader orders members by the sources' dates and never by when each arrived. No merged record is stored, and no triple of a version is copied, so no count over the union sees one twice.
 
