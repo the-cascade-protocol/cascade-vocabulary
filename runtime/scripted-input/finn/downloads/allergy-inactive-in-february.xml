@@ -7,9 +7,16 @@
   <id root="2.16.840.1.113883.19.5" extension="finn-summary-inactive-in-february"/>
   <code code="34133-9" codeSystem="2.16.840.1.113883.6.1"/>
   <effectiveTime value="202602101000-0500"/>
+  <recordTarget>
+    <patientRole>
+      <id root="2.16.840.1.113883.19.5" extension="finn"/>
+      <patient/>
+    </patientRole>
+  </recordTarget>
   <custodian>
     <assignedCustodian>
       <representedCustodianOrganization>
+        <id root="2.16.840.1.113883.19.5"/>
         <name>Example Hospital</name>
       </representedCustodianOrganization>
     </assignedCustodian>
