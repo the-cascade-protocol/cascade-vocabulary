@@ -1,0 +1,32 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+
+<urn:uuid:3e77ca3b-cc66-8f34-a7a8-3a93ff4502cf> a cascade:RelatedPerson .
+
+:version prov:specializationOf <urn:uuid:3e77ca3b-cc66-8f34-a7a8-3a93ff4502cf> ;
+    foaf:name "Mina" ;
+    cascade:relationshipToSubject "C"^^<http://terminology.hl7.org/CodeSystem/v2-0131> ;
+    cascade:relationshipToSubjectText "neighbor" ;
+    cascade:address :version-address ;
+    cascade:contactPoint :version-phone , :version-fax , :version-pager , :version-sms , :version-url , :version-other .
+:version-address vcard:locality "Mounds" .
+:version-phone cascade:contactPointSystem "phone" ;
+    cascade:contactPointValue "(206) 555-0142" ;
+    cascade:contactPointUse "mobile" ;
+    cascade:contactPointRank 2 .
+:version-fax cascade:contactPointSystem "fax" ;
+    cascade:contactPointValue "(206) 555-0143" ;
+    cascade:contactPointUse "work" .
+:version-pager cascade:contactPointSystem "pager" ;
+    cascade:contactPointValue "555-0144" ;
+    cascade:contactPointUse "old" .
+:version-sms cascade:contactPointSystem "sms" ;
+    cascade:contactPointValue "(206) 555-0145" ;
+    cascade:contactPointUse "temp" .
+:version-url cascade:contactPointSystem "url" ;
+    cascade:contactPointValue "https://mina.example.com/" ;
+    cascade:contactPointUse "home" .
+:version-other cascade:contactPointSystem "other" .

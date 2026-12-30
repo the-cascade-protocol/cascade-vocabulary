@@ -161,6 +161,40 @@ REVISION = {"id": ID, "version": OTHER, "written": "2025-03-04T10:00:00Z", "sour
             "documents": [DOCUMENT], "acts": [OTHER], "follows": []}
 RECORD = {"id": ID, "kind": "medication", "sourceRecordId": None, "heads": [ID], "entry": None, "judgments": [JUDGMENT],
           "current": {"revision": ID, "version": OTHER}}
+ADDRESS = {"node": f"{OTHER}#address-VbYvQgkzZ1uWq0aT", "use": "home", "type": "both", "street": "49 Meadow St\nApt 2",
+           "locality": "Mounds", "district": "Creek", "region": "OK", "postalCode": "74047", "country": "US",
+           "text": "49 Meadow St, Apt 2, Mounds OK 74047", "periodStart": "2020-07-22", "periodEnd": "2024"}
+CONTACT_POINT = {"node": f"{OTHER}#contact-point-VbYvQgkzZ1uWq0aT", "system": "phone", "value": "(555) 555-0148",
+                 "use": "mobile", "rank": 1, "periodStart": "2020-07-22", "periodEnd": "2024"}
+CDC_RACE = "urn:oid:2.16.840.1.113883.6.238"
+NOT_KNOWN = [{"property": "https://ns.cascadeprotocol.org/cascade#raceCode",
+              "reasons": ["https://ns.cascadeprotocol.org/codes/nullflavor/ASKU"]}]
+PROFILE = {
+    "name": "Amy Baxter", "identifiersHeld": 2, "birthDate": "1987-02-20", "administrativeGender": "female", "deceased": False,
+    "names": [{"node": f"{OTHER}#name-VbYvQgkzZ1uWq0aT", "use": "official", "given": "Amy", "otherGiven": "V. Rose",
+               "family": "Baxter", "prefix": "Dr.", "suffix": "PharmD", "text": "Dr. Amy V. Rose Baxter, PharmD",
+               "periodStart": "2020-07-22"},
+              {"node": f"{OTHER}#name-WbYvQgkzZ1uWq0aT", "use": "old", "family": "Shaw", "periodEnd": "2020-07-22"}],
+    "addresses": [ADDRESS], "contactPoints": [CONTACT_POINT],
+    "communications": [{"node": f"{OTHER}#communication-VbYvQgkzZ1uWq0aT", "language": "es-MX", "preferred": True}],
+    "race": [{"node": f"{OTHER}#race-VbYvQgkzZ1uWq0aT", "codes": [{"system": CDC_RACE, "code": "2106-3"}], "text": "White"}],
+    "ethnicity": [{"node": f"{OTHER}#ethnicity-VbYvQgkzZ1uWq0aT", "notKnown": NOT_KNOWN}],
+    "tribalAffiliations": [{"node": f"{OTHER}#tribal-affiliation-VbYvQgkzZ1uWq0aT", "enrolled": False, "affiliation": {
+        "text": "Cherokee Nation, Oklahoma",
+        "codesInOtherSystem": [{"system": "http://terminology.hl7.org/CodeSystem/v3-TribalEntityUS", "code": "39"}]}}],
+    "sex": [{"system": "http://snomed.info/sct", "code": "248152002"}],
+    "birthSex": [{"system": "http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender", "code": "F"}],
+    "genderIdentity": {"codes": [{"system": "http://snomed.info/sct", "code": "446141000124107"}], "text": "Woman"},
+    "maritalStatus": {"text": "Married"}, "multipleBirth": True, "birthOrder": 2,
+    "contactParties": [{"node": f"{OTHER}#contact-party-VbYvQgkzZ1uWq0aT", "relationshipTexts": ["Mother"], "relationships": [
+        {"system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode", "code": "MTH"}],
+        "names": [{"node": f"{OTHER}#contact-party-VbYvQgkzZ1uWq0aT-name-VbYvQgkzZ1uWq0aT", "text": "Rosa Shaw"}],
+        "addresses": [ADDRESS], "contactPoints": [CONTACT_POINT], "periodStart": "2012", "periodEnd": "2026-01"}],
+    "notKnown": NOT_KNOWN}
+ORGANIZATION = {"name": "Example Clinic", "identifiersHeld": 1, "addresses": [ADDRESS], "contactPoints": [CONTACT_POINT],
+                "type": {"texts": ["Healthcare Provider"], "codesInOtherSystem": [
+                    {"system": "http://terminology.hl7.org/CodeSystem/organization-type", "code": "prov"}]},
+                "partOf": ID}
 IMPORT_ROW = {"id": ID, "kind": "import", "started": "2025-03-04T10:00:00Z", "label": None, "adapter": "FHIR",
               "documents": [DOCUMENT], "documentRefs": ["doc:2bde9d43b34c"], "added": 2, "changed": 0,
               "importedFor": {"judgment": "judgment:3f1c4a599c2e", "person": "person:6a7d1b8e4f20"}}
@@ -268,13 +302,18 @@ VALID = {
                      {**SHOWN, "kind": "report", "ref": "report@e:25a4876c740b", "name": "x", "members": [REPORT_MEMBER]},
                      {**SHOWN, "kind": "specimen", "ref": "specimen@e:25a4876c740b", "name": "Serum", "members": [SPECIMEN_MEMBER]},
                      {**SHOWN, "kind": "dispense", "ref": "dispense@e:25a4876c740b", "members": [DISPENSE_MEMBER]}],
-    "record request": [{"record": "medication@r:25a4876c740b", "history": True}],
+    "record request": [{"record": "medication@r:25a4876c740b", "history": True},
+                       {"record": "patient-profile:25a4876c740b", "include": ["identifiers"]}],
     "record answer": [None, RECORD,
                       {**RECORD, "ref": "medication@r:25a4876c740b", "entryRef": "medication@e:25a4876c740b", "entry": ID,
                        "current": None, "revisions": [REVISION, {**REVISION, "version": None}]},
                       {**RECORD, "current": {**RECORD["current"], "revisionRef": "revision:25a4876c740b"},
                        "revisions": [{**REVISION, "ref": "revision:25a4876c740b"}]},
                       {**RECORD, "ref": "patient-profile:25a4876c740b", "kind": "patient-profile"},
+                      {**RECORD, "ref": "patient-profile:25a4876c740b", "kind": "patient-profile", "profile": PROFILE},
+                      {**RECORD, "ref": "patient-profile:25a4876c740b", "kind": "patient-profile", "profile": {
+                          "identifiersHeld": 1, "identifiers": [{"system": "urn:oid:2.16.840.1.113883.19.5", "value": "998991"}]}},
+                      {**RECORD, "kind": "https://ns.cascadeprotocol.org/cascade#Organization", "organization": ORGANIZATION},
                       {**RECORD, "ref": "person:7c2d9e415a8b", "kind": "related-person"}],
     "candidates request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID}, {"entry": [ID, "medication@e:25a4876c740b"]}],
     "candidates answer": [[], [CANDIDATE, {**CANDIDATE, "reason": "prior-prescription"},
@@ -332,6 +371,8 @@ VALID = {
     "subjects answer": [[], [{"id": ID, "ref": "person:7c2d9e415a8b", "name": None,
                               "profiles": [{"id": OTHER, "counted": True, "judgments": [JUDGMENT],
                                             "name": "Gus Lindqvist", "birthDate": "1971-03"},
+                                           {"id": OTHER, "counted": True, "judgments": [], "name": None, "birthDate": None,
+                                            "names": [{"name": "Amy Shaw", "use": "old", "end": "2020-07-22"}, {"name": "Amy Baxter"}]},
                                            {"id": OTHER, "counted": True, "judgments": [], "name": None, "birthDate": None},
                                            {"id": OTHER, "ref": "patient-profile:25a4876c740b", "counted": True, "judgments": []},
                                            {"id": ID, "ref": "person:9a53f8337314", "counted": False, "judgments": []}]}]],
@@ -371,6 +412,8 @@ VALID = {
                      {"files": {"summary.xml": "PENsaW5pY2FsRG9jdW1lbnQvPg=="}, "patients": True}],
     "look answer": [[], [LOOKED, {**LOOKED, "sections": {"Allergies": 1}, "patients": []},
                          {**LOOKED, "patients": [{"name": "Gus Lindqvist", "birthDate": "1971-03-18", "matches": "same"},
+                                                 {"names": [{"name": "Amy Baxter", "use": "official"},
+                                                            {"name": "Amy Shaw", "use": "official"}], "matches": "unknown"},
                                                  {"matches": "unknown"}]}]],
 }
 VALID["entries answer"].append({"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin",
@@ -568,6 +611,16 @@ BROKEN = {
         **SHOWN, "takingAnswer": {k: v for k, v in TAKING.items() if k != "saidBy"}}),
     "an entry member with no lead": ("entry", "answer", {**SHOWN, "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}),
     "a record request of a history that is no boolean": ("record", "request", {"record": ID, "history": "yes"}),
+    "a record request of an include that is none": ("record", "request", {"record": ID, "include": ["name"]}),
+    "a record of a patient whose identifiers are plain strings": ("record", "answer", {**RECORD, "profile": {"identifiers": ["998991"]}}),
+    "a record of a patient whose address has no node": ("record", "answer", {**RECORD, "profile": {"addresses": [{"text": "x"}]}}),
+    "a record of a patient whose race is a code with no system": ("record", "answer", {**RECORD, "profile": {
+        "race": [{**PROFILE["race"][0], "codes": ["2106-3"]}]}}),
+    "a record of an organization whose parent is a node": ("record", "answer", {**RECORD, "organization": {"partOf": {"name": "x"}}}),
+    "a subject's profile whose listed name is a string": ("subjects", "answer", [{"id": ID, "name": None, "profiles": [
+        {"id": OTHER, "counted": True, "judgments": [], "name": None, "names": ["Amy Baxter"]}]}]),
+    "a look patient's listed name of a use that is none": ("look", "answer", [{**LOOKED, "patients": [
+        {"names": [{"name": "Amy Baxter", "use": "L"}], "matches": "unknown"}]}]),
     "a record with a current version that has no revision": ("record", "answer", {**RECORD, "current": {"version": ID}}),
     "a record whose reference is a version's": ("record", "answer", {**RECORD, "ref": "medication@v:25a4876c740b"}),
     "a record's current revision named by a version's reference": (

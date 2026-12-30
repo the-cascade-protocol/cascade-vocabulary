@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+
+<urn:uuid:348c6416-bd13-8d03-a924-b51433baf36a> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:348c6416-bd13-8d03-a924-b51433baf36a> ;
+    cascade:address :version-address .
+:version-address vcard:street-address "49 Meadow St" , "Apt 2" .

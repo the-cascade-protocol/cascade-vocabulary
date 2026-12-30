@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
+
+<urn:uuid:f49ed401-053a-8e13-ad6f-8fc2a43c6cd1> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:f49ed401-053a-8e13-ad6f-8fc2a43c6cd1> ;
+    cascade:address :version-address .
+:version-address vcard:locality "Mounds" ;
+    cascade:addressUse "HP" .

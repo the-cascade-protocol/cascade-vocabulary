@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:ba5854f7-7232-8a09-a063-4d5fb1cc03cd> a cascade:Organization .
+
+:version prov:specializationOf <urn:uuid:ba5854f7-7232-8a09-a063-4d5fb1cc03cd> ;
+    cascade:race :version-race .
+:version-race cascade:raceText "White" .

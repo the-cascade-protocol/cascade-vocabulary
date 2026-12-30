@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:a554a7f6-2b91-8efc-aefe-b4f4a5922a66> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:a554a7f6-2b91-8efc-aefe-b4f4a5922a66> ;
+    cascade:name :version-name ;
+    cascade:valueAbsentForReason :version-absent-name .
+:version-name foaf:familyName "Baxter" .
+:version-absent-name cascade:absentValueProperty cascade:name ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .

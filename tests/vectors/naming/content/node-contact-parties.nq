@@ -1,0 +1,21 @@
+<urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ-address-lmTb4E6CYrcGyqZQ> <https://ns.cascadeprotocol.org/cascade#addressText> "1 Elm St, Mounds OK" .
+<urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ-contact-point-jSu9Wz6jJDHppSNV> <https://ns.cascadeprotocol.org/cascade#contactPointSystem> "phone" .
+<urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ-contact-point-jSu9Wz6jJDHppSNV> <https://ns.cascadeprotocol.org/cascade#contactPointValue> "555-555-0149" .
+<urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ-name-GWH0qko3j8APZjyw> <http://xmlns.com/foaf/0.1/familyName> "Shaw" .
+<urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ-name-GWH0qko3j8APZjyw> <http://xmlns.com/foaf/0.1/givenName> "Luis" .
+<urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ> <https://ns.cascadeprotocol.org/cascade#address> <urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ-address-lmTb4E6CYrcGyqZQ> .
+<urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ> <https://ns.cascadeprotocol.org/cascade#contactPoint> <urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ-contact-point-jSu9Wz6jJDHppSNV> .
+<urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ> <https://ns.cascadeprotocol.org/cascade#name> <urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ-name-GWH0qko3j8APZjyw> .
+<urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ> <https://ns.cascadeprotocol.org/cascade#relationshipToSubject> "FTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> .
+<urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A-address-lmTb4E6CYrcGyqZQ> <https://ns.cascadeprotocol.org/cascade#addressText> "1 Elm St, Mounds OK" .
+<urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A-contact-point-jSu9Wz6jJDHppSNV> <https://ns.cascadeprotocol.org/cascade#contactPointSystem> "phone" .
+<urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A-contact-point-jSu9Wz6jJDHppSNV> <https://ns.cascadeprotocol.org/cascade#contactPointValue> "555-555-0149" .
+<urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A-name-5MJUt_gL2IJrK9_K> <http://xmlns.com/foaf/0.1/familyName> "Shaw" .
+<urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A-name-5MJUt_gL2IJrK9_K> <http://xmlns.com/foaf/0.1/givenName> "Rosa" .
+<urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A> <https://ns.cascadeprotocol.org/cascade#address> <urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A-address-lmTb4E6CYrcGyqZQ> .
+<urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A> <https://ns.cascadeprotocol.org/cascade#contactPoint> <urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A-contact-point-jSu9Wz6jJDHppSNV> .
+<urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A> <https://ns.cascadeprotocol.org/cascade#name> <urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A-name-5MJUt_gL2IJrK9_K> .
+<urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A> <https://ns.cascadeprotocol.org/cascade#relationshipToSubject> "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> .
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:5f0c7e21-9a4b-8d36-b2e8-6c1d3a9f7054> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#contactParty> <urn:cascade:this-version#contact-party-HJiV-QZ7IYCESlWQ> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#contactParty> <urn:cascade:this-version#contact-party-bQH2SwwjNyDBCO9A> .

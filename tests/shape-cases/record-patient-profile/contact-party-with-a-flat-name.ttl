@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:886366ae-6243-8157-a7a4-cbe1288e1dee> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:886366ae-6243-8157-a7a4-cbe1288e1dee> ;
+    cascade:contactParty :version-mother .
+:version-mother foaf:name "Rosa Shaw" ;
+    cascade:relationshipToSubject "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> .

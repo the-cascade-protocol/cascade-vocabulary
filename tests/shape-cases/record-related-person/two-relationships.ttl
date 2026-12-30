@@ -1,0 +1,8 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:a04cd373-1faf-8446-a15f-40ae3330afb0> a cascade:RelatedPerson .
+
+:version prov:specializationOf <urn:uuid:a04cd373-1faf-8446-a15f-40ae3330afb0> ;
+    cascade:relationshipToSubject "MTH"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> , "C"^^<http://terminology.hl7.org/CodeSystem/v2-0131> .

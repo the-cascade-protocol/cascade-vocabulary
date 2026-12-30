@@ -6,7 +6,9 @@
 :owner a prov:Person .
 
 :about a cascade:Judgment ; cascade:verdict cascade:About ;
-    prov:hadMember :hospital , :portal , :lab , :clinic , :unheld ; cascade:subject :subject ;
+    prov:hadMember :hospital , :portal , :lab , :clinic , :unheld ,
+        :officialBesideOld , :officialBesideUsual , :usualBesideNickname , :unlabelledBesideEnded , :endedOfficialBesideUsual , :soleNickname ,
+        :soleAnonymous , :soleOld , :twoOfficial , :twoOfficialBesideUsual , :twoUnlabelled , :officialOfAPrefixAlone ; cascade:subject :subject ;
     cascade:basis cascade:OwnerStatement ;
     prov:wasAttributedTo :owner ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :owner ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-02-11T00:00:00Z"^^xsd:dateTime .

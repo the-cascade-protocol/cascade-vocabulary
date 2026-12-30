@@ -1,6 +1,22 @@
-?subject	?profile	?counted	?name	?birthDate
-<urn:x:subject>	<urn:x:hospital>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Gus Lindqvist"	"1971-03-18"
-<urn:x:subject>	<urn:x:portal>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Gus Lindqvist"	"1971"
-<urn:x:subject>	<urn:x:lab>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Lindqvist"	
-<urn:x:subject>	<urn:x:clinic>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Gus Lindqvist"	"1971-03"
-<urn:x:subject>	<urn:x:unheld>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>		
+?subject	?profile	?counted	?name	?birthDate	?listedName	?listedNameUse	?listedNameEnd
+<urn:x:subject>	<urn:x:hospital>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Gus Lindqvist"	"1971-03-18"			
+<urn:x:subject>	<urn:x:portal>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Gus Lindqvist"	"1971"			
+<urn:x:subject>	<urn:x:lab>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Lindqvist"				
+<urn:x:subject>	<urn:x:clinic>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Gus Lindqvist"	"1971-03"			
+<urn:x:subject>	<urn:x:unheld>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>					
+<urn:x:subject>	<urn:x:officialBesideOld>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Amy Baxter"				
+<urn:x:subject>	<urn:x:officialBesideUsual>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"William Clay"				
+<urn:x:subject>	<urn:x:usualBesideNickname>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Bernadette Cole"				
+<urn:x:subject>	<urn:x:unlabelledBesideEnded>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Amy Baxter"				
+<urn:x:subject>	<urn:x:endedOfficialBesideUsual>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Amy Baxter"				
+<urn:x:subject>	<urn:x:soleNickname>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Bunny"				
+<urn:x:subject>	<urn:x:soleAnonymous>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Doe, Jane"	"anonymous"	
+<urn:x:subject>	<urn:x:soleOld>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Amy Shaw"	"old"	"2020-07-22"
+<urn:x:subject>	<urn:x:twoOfficial>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Amy Baxter"	"official"	
+<urn:x:subject>	<urn:x:twoOfficial>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Amy Shaw"	"official"	
+<urn:x:subject>	<urn:x:twoOfficialBesideUsual>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Amy Baxter"	"official"	
+<urn:x:subject>	<urn:x:twoOfficialBesideUsual>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Amy Shaw"	"official"	
+<urn:x:subject>	<urn:x:twoOfficialBesideUsual>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Ames Baxter"	"usual"	
+<urn:x:subject>	<urn:x:twoUnlabelled>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Amy Baxter"		
+<urn:x:subject>	<urn:x:twoUnlabelled>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Amy Shaw"		
+<urn:x:subject>	<urn:x:officialOfAPrefixAlone>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Amy Baxter"				

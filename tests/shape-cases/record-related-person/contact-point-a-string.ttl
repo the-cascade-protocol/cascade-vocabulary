@@ -1,0 +1,8 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:8d0d9290-22d1-8a43-a850-6538504a5ceb> a cascade:RelatedPerson .
+
+:version prov:specializationOf <urn:uuid:8d0d9290-22d1-8a43-a850-6538504a5ceb> ;
+    cascade:contactPoint "(206) 555-0142" .

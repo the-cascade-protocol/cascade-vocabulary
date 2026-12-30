@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:8eca9462-86b0-8fb2-a944-209f4bbfd490> a cascade:Organization .
+
+:version prov:specializationOf <urn:uuid:8eca9462-86b0-8fb2-a944-209f4bbfd490> ;
+    dct:isPartOf <ni:///sha-256;f4OxZX_x_FO5LcGBSKHWXfwtSx-j1ncoSt3SABJtkGk> .
