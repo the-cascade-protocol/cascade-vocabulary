@@ -679,7 +679,7 @@ cascade:onsetDate a owl:DatatypeProperty ;
 
 cascade:ageAtOnset a owl:ObjectProperty ;
     rdfs:label "age at onset"@en ;
-    rdfs:comment "Of a version of a condition or of an allergy or intolerance, or of a relative's condition (FHIR's FamilyMemberHistory.condition.onset[x]), its onset, as FHIR's Condition.onset[x] or AllergyIntolerance.onset[x]'s Age gives it, or a C-CDA Age Observation (SNOMED CT 445518008): a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. FHIR R4: \"Age is generally used when the patient reports an age at which the Condition began to occur.\" It is an age and never a date: no date is worked out from it and a date of birth."@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, or of a relative's condition (FHIR's FamilyMemberHistory.condition.onset[x]), its onset, as FHIR's Condition.onset[x] or AllergyIntolerance.onset[x]'s Age gives it, or a C-CDA Age Observation (SNOMED CT 445518008): a cascade:Quantity node of the version, the age in a UCUM unit of time, else in the unit its source wrote. FHIR R4: \"Age is generally used when the patient reports an age at which the Condition began to occur.\" It is an age and never a date: no date is worked out from it and a date of birth."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:FamilyMemberCondition ) ] ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> .
@@ -721,7 +721,7 @@ cascade:onsetText a owl:DatatypeProperty ;
 
 cascade:ageAtAbatement a owl:ObjectProperty ;
     rdfs:label "age at abatement"@en ;
-    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved (of a condition, or went into remission), as FHIR's Condition.abatement[x] or the allergyintolerance-abatement extension's Age gives it: a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved (of a condition, or went into remission), as FHIR's Condition.abatement[x] or the allergyintolerance-abatement extension's Age gives it: a cascade:Quantity node of the version, the age in a UCUM unit of time, else in the unit its source wrote. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> , <http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement> .
@@ -1235,7 +1235,7 @@ cascade:procedureCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:ageAtProcedure a owl:ObjectProperty ;
     rdfs:label "age at procedure"@en ;
-    rdfs:comment "Of a version of a procedure, when it was performed, as FHIR's Procedure.performed[x]'s Age gives it: a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
+    rdfs:comment "Of a version of a procedure, when it was performed, as FHIR's Procedure.performed[x]'s Age gives it: a cascade:Quantity node of the version, the age in a UCUM unit of time, else in the unit its source wrote. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
     rdfs:domain cascade:MedicalProcedure ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performed_x_> .
