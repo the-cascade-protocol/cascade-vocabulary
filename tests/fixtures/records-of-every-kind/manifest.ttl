@@ -6,7 +6,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "records-of-every-kind" ;
-  rdfs:comment "One record of each kind records.rq lists, a report, a note or document and a medication dispense among them, each with one revision and a version stating its name, status and date, a prescription stating when it was written and no start, a dispense of it stating when it was prepared and not when it was handed over, a statement stating only a time it was being taken, a note stating only when it was indexed, a planned vaccination, a variant interpretation stating only when it was issued and a specimen." ;
+  rdfs:comment "One record of each kind records.rq lists, a report, a note or document and a medication dispense among them, each with one revision and a version stating its name, status and date, a prescription stating when it was written and no start, a dispense of it stating when it was prepared and not when it was handed over, a statement stating only a time it was being taken, a note stating only when it was indexed, a planned vaccination, a variant interpretation stating only when it was issued, a specimen and a family history naming the relative." ;
   mf:entries (
     <#what-each-record-is>
     <#the-name-and-date-of-each-version>
@@ -21,7 +21,7 @@
 
 <#the-name-and-date-of-each-version> a mf:QueryEvaluationTest ;
   mf:name "the-name-and-date-of-each-version" ;
-  rdfs:comment "Each version gets cascade:displayName and cascade:displayDate from its kind's own properties; an allergy states no date. A medication is dated by its start of use, else by a time it was being taken, else by the day it was written; a note by when it was written, else by when it was indexed; a planned vaccination by the time it is planned for; a specimen is named by its type and dated by when it was collected; and each of these says which in cascade:displayDateBasis. A dispense not handed over has no date, though it states when it was prepared. A variant interpretation is dated by the time it was issued and never by the day it took effect, and gives the two as cascade:displayIssuedTime and cascade:displayEffectiveDate, neither filled from the other." ;
+  rdfs:comment "Each version gets cascade:displayName and cascade:displayDate from its kind's own properties; an allergy states no date. A medication is dated by its start of use, else by a time it was being taken, else by the day it was written; a note by when it was written, else by when it was indexed; a planned vaccination by the time it is planned for; a specimen is named by its type and dated by when it was collected; a family history is named by the relationship, never by the relative's name, and has no date; and each of these says which in cascade:displayDateBasis. A dispense not handed over has no date, though it states when it was prepared. A variant interpretation is dated by the time it was issued and never by the day it took effect, and gives the two as cascade:displayIssuedTime and cascade:displayEffectiveDate, neither filled from the other." ;
   mf:action [ qt:query <the-name-and-date-of-each-version.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-name-and-date-of-each-version.tsv> .

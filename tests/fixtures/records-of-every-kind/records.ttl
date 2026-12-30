@@ -111,3 +111,9 @@
     cascade:workflowStatus "available" .
 :specimenRevision a cascade:Revision ; cascade:revisionOf :specimen ; cascade:version :specimenVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:familyHistory a cascade:FamilyMemberHistory .
+:familyHistoryVersion prov:specializationOf :familyHistory ; cascade:patient :subject ; cascade:familyHistoryStatus "completed" ;
+    cascade:relationshipToSubjectText "Maternal aunt" ; <http://xmlns.com/foaf/0.1/name> "Aunt Susan" ; cascade:dateOfBirth "1948"^^xsd:gYear .
+:familyHistoryRevision a cascade:Revision ; cascade:revisionOf :familyHistory ; cascade:version :familyHistoryVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

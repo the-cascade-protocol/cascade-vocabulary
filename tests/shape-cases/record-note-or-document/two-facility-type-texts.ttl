@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:3d8e2c30-0000-8000-8000-000000000004> a cascade:ClinicalNoteOrDocument .
+
+:version prov:specializationOf <urn:uuid:3d8e2c30-0000-8000-8000-000000000004> ;
+    cascade:patient :patient ;
+    cascade:facilityTypeText "Outpatient hospital" , "Clinic" .

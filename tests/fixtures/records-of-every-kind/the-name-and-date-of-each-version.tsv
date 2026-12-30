@@ -38,3 +38,4 @@
 <urn:x:plannedVersion>	<https://ns.cascadeprotocol.org/cascade#displayDateBasis>	<https://ns.cascadeprotocol.org/cascade#DateFromPlannedTime>
 <urn:x:specimenVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Serum"
 <urn:x:specimenVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-03-27T11:40:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
+<urn:x:familyHistoryVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Maternal aunt"

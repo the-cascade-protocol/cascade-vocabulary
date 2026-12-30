@@ -61,3 +61,12 @@
     cascade:workflowStatus "entered-in-error" .
 :observationInErrorRevision a cascade:Revision ; cascade:revisionOf :observationInError ; cascade:version :observationInErrorVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:familyInError a cascade:FamilyMemberHistory .
+:familyInErrorVersion prov:specializationOf :familyInError ; cascade:patient :subject ; cascade:relationshipToSubjectText "Father" ; cascade:familyHistoryStatus "entered-in-error" .
+:familyInErrorRevision a cascade:Revision ; cascade:revisionOf :familyInError ; cascade:version :familyInErrorVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:familyUnknown a cascade:FamilyMemberHistory .
+:familyUnknownVersion prov:specializationOf :familyUnknown ; cascade:patient :subject ; cascade:relationshipToSubjectText "Father" ; cascade:familyHistoryStatus "health-unknown" .
+:familyUnknownRevision a cascade:Revision ; cascade:revisionOf :familyUnknown ; cascade:version :familyUnknownVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

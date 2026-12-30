@@ -107,7 +107,8 @@ Feature: The calls that write
     The body is { id, records, saidBy }: records is a list of at least one { kind, fields }. kind is the word the
     runtime's API names a kind of record by (allergy, condition, medication, lab-result, related-person) or its class's
     IRI; a kind the pod files nowhere is refused (A14). fields holds the version's content, each key the name of a
-    property the vocabulary defines in its namespace (conditionName, onsetDate), or, of a related person only, name for
+    property the vocabulary defines in its namespace (conditionName, onsetDate), or, of a related person or a family
+    history only, name for
     foaf:name (no other FOAF key is taken; a patient profile's name is cascade:name, a node), and each value:
     - for a property whose values are literals, a JSON string, number or boolean, typed by the property's declared
       range: a string for xsd:string, rdfs:Literal or no range, a whole number for xsd:integer, a number for
@@ -121,7 +122,10 @@ Feature: The calls that write
     - for a property whose range is a node class, a nested value: an object, or a list of them, one for each node, whose
       keys are the local names of the properties of that node's class and whose values are typed as these are, and may
       hold nodes of their own. The classes that take it are cascade:StructuredDosage (a medication's structuredDosage),
-      cascade:DispenseRequest (a medication's dispenseRequest),
+      cascade:DispenseRequest (a medication's dispenseRequest), cascade:InitialFill (a dispense request's initialFill),
+      cascade:Ingredient and cascade:Batch (a medication's or a dispense's ingredient and batch),
+      cascade:RequestedSubstitution (a medication's requestedSubstitution), cascade:DispensedSubstitution (a dispense's
+      dispensedSubstitution), cascade:FamilyMemberCondition (a family history's familyMemberCondition),
       cascade:AllergyReaction (an allergy's reaction), cascade:ReferenceRange (a lab result's, an observation's or a
       component's referenceRange), cascade:ObservationComponent (a lab result's or an observation's component),
       cascade:SampledData (a lab result's, an observation's or a component's sampledData), cascade:ReportMedia (a

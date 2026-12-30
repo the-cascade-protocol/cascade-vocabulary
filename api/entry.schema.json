@@ -42,14 +42,14 @@
       "x-cascade-runtime-adds": [
         "takingAnswer.answer", "takingAnswer.saidBy", "takingAnswer.at", "takingAnswer.judgment", "takingAnswers[].saidBy", "takingAnswers[].judgment",
         "ref", "kind", "name", "status", "criticality", "severity", "severityNotRanked", "date", "dateBasis", "sources", "codes[]", "statusFrom", "abatement",
-        "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].issued", "members[].effective", "members[].exposure.start", "members[].exposure.startBasis", "members[].exposure.end", "members[].exposure.endBasis", "members[].exposure.ongoing", "members[].statusReason.texts[]", "members[].statusReason.codes[]", "members[].statusReason.codesInOtherSystem[].system", "members[].statusReason.codesInOtherSystem[].code", "members[].dispenseType.text", "members[].dispenseType.codes[]", "members[].dispenseType.codesInOtherSystem[].system", "members[].dispenseType.codesInOtherSystem[].code", "members[].performer", "members[].lead", "members[].name", "members[].status",
+        "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].issued", "members[].effective", "members[].exposure.start", "members[].exposure.startBasis", "members[].exposure.end", "members[].exposure.endBasis", "members[].exposure.ongoing", "members[].statusReason.texts[]", "members[].statusReason.codes[]", "members[].statusReason.codesInOtherSystem[].system", "members[].statusReason.codesInOtherSystem[].code", "members[].medicationForm.text", "members[].medicationForm.codes[]", "members[].medicationForm.codesInOtherSystem[].system", "members[].medicationForm.codesInOtherSystem[].code", "members[].ingredients[].node", "members[].ingredients[].item.text", "members[].ingredients[].item.codes[]", "members[].ingredients[].item.codesInOtherSystem[].system", "members[].ingredients[].item.codesInOtherSystem[].code", "members[].ingredients[].isActive", "members[].ingredients[].strength.numerator.value", "members[].ingredients[].strength.numerator.unit", "members[].ingredients[].strength.numerator.unitText", "members[].ingredients[].strength.numerator.comparator", "members[].ingredients[].strength.denominator.value", "members[].ingredients[].strength.denominator.unit", "members[].ingredients[].strength.denominator.unitText", "members[].ingredients[].strength.denominator.comparator", "members[].batch.node", "members[].batch.lotNumber", "members[].batch.expirationDate", "members[].packageAmount.numerator.value", "members[].packageAmount.numerator.unit", "members[].packageAmount.numerator.unitText", "members[].packageAmount.numerator.comparator", "members[].packageAmount.denominator.value", "members[].packageAmount.denominator.unit", "members[].packageAmount.denominator.unitText", "members[].packageAmount.denominator.comparator", "members[].medicationCategories[].system", "members[].medicationCategories[].code", "members[].requestPriority", "members[].requestedSubstitution.node", "members[].requestedSubstitution.allowed", "members[].requestedSubstitution.allowedAs.text", "members[].requestedSubstitution.allowedAs.codes[]", "members[].requestedSubstitution.allowedAs.codesInOtherSystem[].system", "members[].requestedSubstitution.allowedAs.codesInOtherSystem[].code", "members[].requestedSubstitution.reason.text", "members[].requestedSubstitution.reason.codes[]", "members[].requestedSubstitution.reason.codesInOtherSystem[].system", "members[].requestedSubstitution.reason.codesInOtherSystem[].code", "members[].dispensedSubstitution.node", "members[].dispensedSubstitution.wasSubstituted", "members[].dispensedSubstitution.type.text", "members[].dispensedSubstitution.type.codes[]", "members[].dispensedSubstitution.type.codesInOtherSystem[].system", "members[].dispensedSubstitution.type.codesInOtherSystem[].code", "members[].dispensedSubstitution.reason.texts[]", "members[].dispensedSubstitution.reason.codes[]", "members[].dispensedSubstitution.reason.codesInOtherSystem[].system", "members[].dispensedSubstitution.reason.codesInOtherSystem[].code", "members[].dispenseInterval.value", "members[].dispenseInterval.unit", "members[].dispenseInterval.unitText", "members[].dispenseInterval.comparator", "members[].initialFill.node", "members[].initialFill.duration.value", "members[].initialFill.duration.unit", "members[].initialFill.duration.unitText", "members[].initialFill.duration.comparator", "members[].initialFill.quantity.value", "members[].initialFill.quantity.unit", "members[].initialFill.quantity.unitText", "members[].initialFill.quantity.comparator", "members[].noteCategories[].system", "members[].noteCategories[].code", "members[].documentedActs.texts[]", "members[].documentedActs.codes[]", "members[].documentedActs.codesInOtherSystem[].system", "members[].documentedActs.codesInOtherSystem[].code", "members[].facilityType.text", "members[].facilityType.codes[]", "members[].facilityType.codesInOtherSystem[].system", "members[].facilityType.codesInOtherSystem[].code", "members[].practiceSetting.text", "members[].practiceSetting.codes[]", "members[].practiceSetting.codesInOtherSystem[].system", "members[].practiceSetting.codesInOtherSystem[].code", "members[].replaces[].record", "members[].replaces[].identifier.system", "members[].replaces[].identifier.value", "members[].replaces[].ref", "members[].appends[].record", "members[].appends[].identifier.system", "members[].appends[].identifier.value", "members[].appends[].ref", "members[].familyHistoryStatus", "members[].relationship.text", "members[].relationship.codes[]", "members[].relationship.codesInOtherSystem[].system", "members[].relationship.codesInOtherSystem[].code", "members[].relativeName", "members[].birthSex[].system", "members[].birthSex[].code", "members[].administrativeGender", "members[].born.date", "members[].born.asWritten", "members[].born.periodStart", "members[].born.periodEnd", "members[].relativeAge.age.value", "members[].relativeAge.age.unit", "members[].relativeAge.age.unitText", "members[].relativeAge.age.comparator", "members[].relativeAge.ageRange.low.value", "members[].relativeAge.ageRange.low.unit", "members[].relativeAge.ageRange.low.unitText", "members[].relativeAge.ageRange.high.value", "members[].relativeAge.ageRange.high.unit", "members[].relativeAge.ageRange.high.unitText", "members[].relativeAge.text", "members[].relativeAge.estimated", "members[].deceased", "members[].dateOfDeath", "members[].ageAtDeath.age.value", "members[].ageAtDeath.age.unit", "members[].ageAtDeath.age.unitText", "members[].ageAtDeath.age.comparator", "members[].ageAtDeath.ageRange.low.value", "members[].ageAtDeath.ageRange.low.unit", "members[].ageAtDeath.ageRange.low.unitText", "members[].ageAtDeath.ageRange.high.value", "members[].ageAtDeath.ageRange.high.unit", "members[].ageAtDeath.ageRange.high.unitText", "members[].deceasedText", "members[].conditions[].node", "members[].conditions[].condition.text", "members[].conditions[].condition.codes[]", "members[].conditions[].condition.codesInOtherSystem[].system", "members[].conditions[].condition.codesInOtherSystem[].code", "members[].conditions[].outcome.text", "members[].conditions[].outcome.codes[]", "members[].conditions[].outcome.codesInOtherSystem[].system", "members[].conditions[].outcome.codesInOtherSystem[].code", "members[].conditions[].contributedToDeath", "members[].conditions[].onset.age.value", "members[].conditions[].onset.age.unit", "members[].conditions[].onset.age.unitText", "members[].conditions[].onset.age.comparator", "members[].conditions[].onset.ageRange.low.value", "members[].conditions[].onset.ageRange.low.unit", "members[].conditions[].onset.ageRange.low.unitText", "members[].conditions[].onset.ageRange.high.value", "members[].conditions[].onset.ageRange.high.unit", "members[].conditions[].onset.ageRange.high.unitText", "members[].conditions[].onset.period.start", "members[].conditions[].onset.period.end", "members[].conditions[].onset.text", "members[].conditions[].addedNoteTexts[]", "members[].notKnown[].property", "members[].notKnown[].reasons[]", "members[].dispenseType.text", "members[].dispenseType.codes[]", "members[].dispenseType.codesInOtherSystem[].system", "members[].dispenseType.codesInOtherSystem[].code", "members[].performer", "members[].lead", "members[].name", "members[].status",
         "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].node", "fields[].part", "fields[].valueLabel",
-        "from.activities[]", "from.arrived", "from.documents[].id", "from.documents[].label", "from.documents[].created", "from.documents[].createdAsWritten", "from.documents[].retrieved", "from.documents[].retrievedFrom", "from.from[]", "from.label", "from.sessions[].id", "from.sessions[].kind", "from.sessions[].label", "from.writers[].id", "from.writers[].kind", "from.writers[].name",
+        "from.activities[]", "from.arrived", "from.documents[].id", "from.documents[].label", "from.documents[].created", "from.documents[].createdAsWritten", "from.documents[].retrieved", "from.documents[].retrievedFrom", "from.documents[].title", "from.documents[].language", "from.documents[].identifiers[].system", "from.documents[].identifiers[].value", "from.documents[].setIdentifier.system", "from.documents[].setIdentifier.value", "from.documents[].version", "from.documents[].type.text", "from.documents[].type.codes[]", "from.documents[].type.codesInOtherSystem[].system", "from.documents[].type.codesInOtherSystem[].code", "from.documents[].documentedActs.texts[]", "from.documents[].documentedActs.codes[]", "from.documents[].documentedActs.codesInOtherSystem[].system", "from.documents[].documentedActs.codesInOtherSystem[].code", "from.documents[].replaces[].record", "from.documents[].replaces[].identifier.system", "from.documents[].replaces[].identifier.value", "from.documents[].replaces[].ref", "from.documents[].appends[].record", "from.documents[].appends[].identifier.system", "from.documents[].appends[].identifier.value", "from.documents[].appends[].ref", "from.from[]", "from.label", "from.sessions[].id", "from.sessions[].kind", "from.sessions[].label", "from.writers[].id", "from.writers[].kind", "from.writers[].name",
         "history.code", "history.ended", "history.lead", "history.lifecycle", "history.medication", "history.started", "history.status", "history.written",
         "ingredientName",
         "judgments[].judgments[].at", "judgments[].judgments[].by", "judgments[].judgments[].earlier", "judgments[].judgments[].earlierRef", "judgments[].judgments[].from", "judgments[].judgments[].fromRef", "judgments[].judgments[].id", "judgments[].judgments[].members[]", "judgments[].judgments[].ref", "judgments[].judgments[].stands", "judgments[].judgments[].verdict", "judgments[].record", "judgments[].ref",
         "lead.record", "lead.statements[].literal", "lead.statements[].predicate", "lead.statements[].value",
-        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].dosages[].sequence", "members[].dosages[].text", "members[].dosages[].asNeeded", "members[].dosages[].asNeededReasonCodes[]", "members[].dosages[].asNeededReasonCodesInOtherSystem[].system", "members[].dosages[].asNeededReasonCodesInOtherSystem[].code", "members[].dosages[].asNeededReasonText", "members[].dosages[].doseLow", "members[].dosages[].doseLowUnit", "members[].dosages[].doseLowUnitText", "members[].dosages[].doseHigh", "members[].dosages[].doseHighUnit", "members[].dosages[].doseHighUnitText", "members[].dosages[].rate", "members[].dosages[].rateUnit", "members[].dosages[].rateUnitText", "members[].dosages[].rateNumerator", "members[].dosages[].rateNumeratorComparator", "members[].dosages[].rateNumeratorUnit", "members[].dosages[].rateNumeratorUnitText", "members[].dosages[].rateDenominator", "members[].dosages[].rateDenominatorComparator", "members[].dosages[].rateDenominatorUnit", "members[].dosages[].rateDenominatorUnitText", "members[].dosages[].rateLow", "members[].dosages[].rateLowUnit", "members[].dosages[].rateLowUnitText", "members[].dosages[].rateHigh", "members[].dosages[].rateHighUnit", "members[].dosages[].rateHighUnitText", "members[].dosages[].maxPerPeriodNumerator", "members[].dosages[].maxPerPeriodNumeratorComparator", "members[].dosages[].maxPerPeriodNumeratorUnit", "members[].dosages[].maxPerPeriodNumeratorUnitText", "members[].dosages[].maxPerPeriodDenominator", "members[].dosages[].maxPerPeriodDenominatorComparator", "members[].dosages[].maxPerPeriodDenominatorUnit", "members[].dosages[].maxPerPeriodDenominatorUnitText", "members[].dosages[].maxPerAdministration", "members[].dosages[].maxPerAdministrationUnit", "members[].dosages[].maxPerAdministrationUnitText", "members[].dosages[].maxPerLifetime", "members[].dosages[].maxPerLifetimeUnit", "members[].dosages[].maxPerLifetimeUnitText", "members[].dosages[].doseRateTypeCodes[]", "members[].dosages[].doseRateTypeCodesInOtherSystem[].system", "members[].dosages[].doseRateTypeCodesInOtherSystem[].code", "members[].dosages[].timingCodes[]", "members[].dosages[].timingCodesInOtherSystem[].system", "members[].dosages[].timingCodesInOtherSystem[].code", "members[].dosages[].timingCodeText", "members[].dosages[].frequencyMax", "members[].dosages[].periodMax", "members[].dosages[].whens[]", "members[].dosages[].offset", "members[].dosages[].timesOfDay[]", "members[].dosages[].daysOfWeek[]", "members[].dosages[].count", "members[].dosages[].countMax", "members[].dosages[].duration", "members[].dosages[].durationMax", "members[].dosages[].durationUnit", "members[].dosages[].events[]", "members[].dosages[].boundsStart", "members[].dosages[].boundsEnd", "members[].dosages[].boundsDuration", "members[].dosages[].boundsDurationComparator", "members[].dosages[].boundsDurationUnit", "members[].dosages[].boundsDurationUnitText", "members[].dosages[].boundsLow", "members[].dosages[].boundsLowUnit", "members[].dosages[].boundsLowUnitText", "members[].dosages[].boundsHigh", "members[].dosages[].boundsHighUnit", "members[].dosages[].boundsHighUnitText", "members[].dosages[].routeCodes[]", "members[].dosages[].routeCodesInOtherSystem[].system", "members[].dosages[].routeCodesInOtherSystem[].code", "members[].dosages[].siteText", "members[].dosages[].siteCodes[]", "members[].dosages[].siteCodesInOtherSystem[].system", "members[].dosages[].siteCodesInOtherSystem[].code", "members[].dosages[].methodText", "members[].dosages[].methodCodes[]", "members[].dosages[].methodCodesInOtherSystem[].system", "members[].dosages[].methodCodesInOtherSystem[].code", "members[].dosages[].additionalInstructionTexts[]", "members[].dosages[].additionalInstructionCodes[]", "members[].dosages[].additionalInstructionCodesInOtherSystem[].system", "members[].dosages[].additionalInstructionCodesInOtherSystem[].code", "members[].dosages[].patientInstructionText", "members[].components[].node", "members[].components[].name", "members[].components[].codes[]", "members[].components[].codesInOtherSystem[].system", "members[].components[].codesInOtherSystem[].code", "members[].components[].value", "members[].components[].unit", "members[].components[].valueCodes[]", "members[].components[].flag", "members[].components[].ranges[].node", "members[].components[].ranges[].row", "members[].components[].ranges[].text", "members[].components[].ranges[].low", "members[].components[].ranges[].lowUnit", "members[].components[].ranges[].high", "members[].components[].ranges[].highUnit", "members[].components[].ranges[].typeCodes[]", "members[].components[].ranges[].typeCodesInOtherSystem[].system", "members[].components[].ranges[].typeCodesInOtherSystem[].code", "members[].components[].ranges[].typeText", "members[].components[].ranges[].appliesToCodes[]", "members[].components[].ranges[].appliesToCodesInOtherSystem[].system", "members[].components[].ranges[].appliesToCodesInOtherSystem[].code", "members[].components[].ranges[].appliesToTexts[]", "members[].components[].ranges[].ageLow", "members[].components[].ranges[].ageLowUnit", "members[].components[].ranges[].ageHigh", "members[].components[].ranges[].ageHighUnit", "members[].components[].pairedDiastolic", "members[].members[].record", "members[].members[].ref", "members[].members[].pairedDiastolic", "members[].ranges[].node", "members[].ranges[].row", "members[].ranges[].text", "members[].ranges[].low", "members[].ranges[].lowUnit", "members[].ranges[].high", "members[].ranges[].highUnit", "members[].ranges[].typeCodes[]", "members[].ranges[].typeCodesInOtherSystem[].system", "members[].ranges[].typeCodesInOtherSystem[].code", "members[].ranges[].typeText", "members[].ranges[].appliesToCodes[]", "members[].ranges[].appliesToCodesInOtherSystem[].system", "members[].ranges[].appliesToCodesInOtherSystem[].code", "members[].ranges[].appliesToTexts[]", "members[].ranges[].ageLow", "members[].ranges[].ageLowUnit", "members[].ranges[].ageHigh", "members[].ranges[].ageHighUnit", "members[].reactions[].node", "members[].reactions[].manifestationTexts[]", "members[].reactions[].manifestationCodes[]", "members[].reactions[].manifestationCodesInOtherSystem[]", "members[].reactions[].severity", "members[].reactions[].severityCode", "members[].reactions[].onset", "members[].reactions[].description", "members[].reactions[].notes[]", "members[].severityStatedForAllergy", "members[].severityCodeStatedForAllergy", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].created", "members[].from.documents[].createdAsWritten", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
+        "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].dosages[].sequence", "members[].dosages[].text", "members[].dosages[].asNeeded", "members[].dosages[].asNeededReasonCodes[]", "members[].dosages[].asNeededReasonCodesInOtherSystem[].system", "members[].dosages[].asNeededReasonCodesInOtherSystem[].code", "members[].dosages[].asNeededReasonText", "members[].dosages[].doseLow", "members[].dosages[].doseLowUnit", "members[].dosages[].doseLowUnitText", "members[].dosages[].doseHigh", "members[].dosages[].doseHighUnit", "members[].dosages[].doseHighUnitText", "members[].dosages[].rate", "members[].dosages[].rateUnit", "members[].dosages[].rateUnitText", "members[].dosages[].rateNumerator", "members[].dosages[].rateNumeratorComparator", "members[].dosages[].rateNumeratorUnit", "members[].dosages[].rateNumeratorUnitText", "members[].dosages[].rateDenominator", "members[].dosages[].rateDenominatorComparator", "members[].dosages[].rateDenominatorUnit", "members[].dosages[].rateDenominatorUnitText", "members[].dosages[].rateLow", "members[].dosages[].rateLowUnit", "members[].dosages[].rateLowUnitText", "members[].dosages[].rateHigh", "members[].dosages[].rateHighUnit", "members[].dosages[].rateHighUnitText", "members[].dosages[].maxPerPeriodNumerator", "members[].dosages[].maxPerPeriodNumeratorComparator", "members[].dosages[].maxPerPeriodNumeratorUnit", "members[].dosages[].maxPerPeriodNumeratorUnitText", "members[].dosages[].maxPerPeriodDenominator", "members[].dosages[].maxPerPeriodDenominatorComparator", "members[].dosages[].maxPerPeriodDenominatorUnit", "members[].dosages[].maxPerPeriodDenominatorUnitText", "members[].dosages[].maxPerAdministration", "members[].dosages[].maxPerAdministrationUnit", "members[].dosages[].maxPerAdministrationUnitText", "members[].dosages[].maxPerLifetime", "members[].dosages[].maxPerLifetimeUnit", "members[].dosages[].maxPerLifetimeUnitText", "members[].dosages[].doseRateTypeCodes[]", "members[].dosages[].doseRateTypeCodesInOtherSystem[].system", "members[].dosages[].doseRateTypeCodesInOtherSystem[].code", "members[].dosages[].timingCodes[]", "members[].dosages[].timingCodesInOtherSystem[].system", "members[].dosages[].timingCodesInOtherSystem[].code", "members[].dosages[].timingCodeText", "members[].dosages[].frequencyMax", "members[].dosages[].periodMax", "members[].dosages[].whens[]", "members[].dosages[].offset", "members[].dosages[].timesOfDay[]", "members[].dosages[].daysOfWeek[]", "members[].dosages[].count", "members[].dosages[].countMax", "members[].dosages[].duration", "members[].dosages[].durationMax", "members[].dosages[].durationUnit", "members[].dosages[].events[]", "members[].dosages[].boundsStart", "members[].dosages[].boundsEnd", "members[].dosages[].boundsDuration", "members[].dosages[].boundsDurationComparator", "members[].dosages[].boundsDurationUnit", "members[].dosages[].boundsDurationUnitText", "members[].dosages[].boundsLow", "members[].dosages[].boundsLowUnit", "members[].dosages[].boundsLowUnitText", "members[].dosages[].boundsHigh", "members[].dosages[].boundsHighUnit", "members[].dosages[].boundsHighUnitText", "members[].dosages[].routeCodes[]", "members[].dosages[].routeCodesInOtherSystem[].system", "members[].dosages[].routeCodesInOtherSystem[].code", "members[].dosages[].siteText", "members[].dosages[].siteCodes[]", "members[].dosages[].siteCodesInOtherSystem[].system", "members[].dosages[].siteCodesInOtherSystem[].code", "members[].dosages[].methodText", "members[].dosages[].methodCodes[]", "members[].dosages[].methodCodesInOtherSystem[].system", "members[].dosages[].methodCodesInOtherSystem[].code", "members[].dosages[].additionalInstructionTexts[]", "members[].dosages[].additionalInstructionCodes[]", "members[].dosages[].additionalInstructionCodesInOtherSystem[].system", "members[].dosages[].additionalInstructionCodesInOtherSystem[].code", "members[].dosages[].patientInstructionText", "members[].components[].node", "members[].components[].name", "members[].components[].codes[]", "members[].components[].codesInOtherSystem[].system", "members[].components[].codesInOtherSystem[].code", "members[].components[].value", "members[].components[].unit", "members[].components[].valueCodes[]", "members[].components[].flag", "members[].components[].ranges[].node", "members[].components[].ranges[].row", "members[].components[].ranges[].text", "members[].components[].ranges[].low", "members[].components[].ranges[].lowUnit", "members[].components[].ranges[].high", "members[].components[].ranges[].highUnit", "members[].components[].ranges[].typeCodes[]", "members[].components[].ranges[].typeCodesInOtherSystem[].system", "members[].components[].ranges[].typeCodesInOtherSystem[].code", "members[].components[].ranges[].typeText", "members[].components[].ranges[].appliesToCodes[]", "members[].components[].ranges[].appliesToCodesInOtherSystem[].system", "members[].components[].ranges[].appliesToCodesInOtherSystem[].code", "members[].components[].ranges[].appliesToTexts[]", "members[].components[].ranges[].ageLow", "members[].components[].ranges[].ageLowUnit", "members[].components[].ranges[].ageHigh", "members[].components[].ranges[].ageHighUnit", "members[].components[].pairedDiastolic", "members[].members[].record", "members[].members[].ref", "members[].members[].pairedDiastolic", "members[].ranges[].node", "members[].ranges[].row", "members[].ranges[].text", "members[].ranges[].low", "members[].ranges[].lowUnit", "members[].ranges[].high", "members[].ranges[].highUnit", "members[].ranges[].typeCodes[]", "members[].ranges[].typeCodesInOtherSystem[].system", "members[].ranges[].typeCodesInOtherSystem[].code", "members[].ranges[].typeText", "members[].ranges[].appliesToCodes[]", "members[].ranges[].appliesToCodesInOtherSystem[].system", "members[].ranges[].appliesToCodesInOtherSystem[].code", "members[].ranges[].appliesToTexts[]", "members[].ranges[].ageLow", "members[].ranges[].ageLowUnit", "members[].ranges[].ageHigh", "members[].ranges[].ageHighUnit", "members[].reactions[].node", "members[].reactions[].manifestationTexts[]", "members[].reactions[].manifestationCodes[]", "members[].reactions[].manifestationCodesInOtherSystem[]", "members[].reactions[].severity", "members[].reactions[].severityCode", "members[].reactions[].onset", "members[].reactions[].description", "members[].reactions[].notes[]", "members[].severityStatedForAllergy", "members[].severityCodeStatedForAllergy", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].created", "members[].from.documents[].createdAsWritten", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.documents[].title", "members[].from.documents[].language", "members[].from.documents[].identifiers[].system", "members[].from.documents[].identifiers[].value", "members[].from.documents[].setIdentifier.system", "members[].from.documents[].setIdentifier.value", "members[].from.documents[].version", "members[].from.documents[].type.text", "members[].from.documents[].type.codes[]", "members[].from.documents[].type.codesInOtherSystem[].system", "members[].from.documents[].type.codesInOtherSystem[].code", "members[].from.documents[].documentedActs.texts[]", "members[].from.documents[].documentedActs.codes[]", "members[].from.documents[].documentedActs.codesInOtherSystem[].system", "members[].from.documents[].documentedActs.codesInOtherSystem[].code", "members[].from.documents[].replaces[].record", "members[].from.documents[].replaces[].identifier.system", "members[].from.documents[].replaces[].identifier.value", "members[].from.documents[].replaces[].ref", "members[].from.documents[].appends[].record", "members[].from.documents[].appends[].identifier.system", "members[].from.documents[].appends[].identifier.value", "members[].from.documents[].appends[].ref", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
         "takingAnswer.records[]",
         "takingAnswers[].records[]",
         "members[].basedOn[].record", "members[].basedOn[].ref", "members[].bodySite.codesInOtherSystem[].code", "members[].bodySite.codesInOtherSystem[].system", "members[].bodySite.codes[]", "members[].bodySite.text", "members[].components[].interpretationTexts[]", "members[].components[].sampledData.dimensions", "members[].components[].sampledData.factor", "members[].components[].sampledData.intervalMilliseconds", "members[].components[].sampledData.lowerLimit", "members[].components[].sampledData.node", "members[].components[].sampledData.origin", "members[].components[].sampledData.originUnit", "members[].components[].sampledData.originUnitText", "members[].components[].sampledData.traceNotSent", "members[].components[].sampledData.upperLimit", "members[].components[].sampledData.values", "members[].components[].valueBoolean", "members[].components[].valueDateTime", "members[].components[].valuePeriod.end", "members[].components[].valuePeriod.start", "members[].components[].valueTimeOfDay", "members[].interpretationTexts[]", "members[].laboratory.answer", "members[].laboratory.table", "members[].media[].comment", "members[].media[].link", "members[].media[].node", "members[].method.codesInOtherSystem[].code", "members[].method.codesInOtherSystem[].system", "members[].method.codes[]", "members[].method.text", "members[].sampledData.dimensions", "members[].sampledData.factor", "members[].sampledData.intervalMilliseconds", "members[].sampledData.lowerLimit", "members[].sampledData.node", "members[].sampledData.origin", "members[].sampledData.originUnit", "members[].sampledData.originUnitText", "members[].sampledData.traceNotSent", "members[].sampledData.upperLimit", "members[].sampledData.values", "members[].specimenCollected", "members[].specimenType.codesInOtherSystem[].code", "members[].specimenType.codesInOtherSystem[].system", "members[].specimenType.codes[]", "members[].specimenType.text", "members[].specimens[].collected", "members[].specimens[].record", "members[].specimens[].ref", "members[].specimens[].report", "members[].specimens[].type.codesInOtherSystem[].code", "members[].specimens[].type.codesInOtherSystem[].system", "members[].specimens[].type.codes[]", "members[].specimens[].type.text", "members[].valueBoolean", "members[].valueDateTime", "members[].valuePeriod.end", "members[].valuePeriod.start", "members[].valueTimeOfDay",
@@ -477,6 +477,154 @@
         "statedPerformed": {
           "description": "With `include: [\"members\"]`: when a procedure was performed, as its source gave it where that is no date: an age, a range of ages or words. Never a date. Left out when it states none.",
           "$ref": "#/$defs/statedPerformedTime"
+        },
+        "medicationForm": {
+          "description": "With `include: [\"members\"]`: the form of a medication's or a dispense's product (cascade:medicationFormText and its codes). Left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "ingredients": {
+          "description": "With `include: [\"members\"]`: the product's ingredients, which need not be all of them. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/ingredient"
+          }
+        },
+        "batch": {
+          "description": "With `include: [\"members\"]`: the batch of the product. Left out when it states none.",
+          "$ref": "#/$defs/batch"
+        },
+        "packageAmount": {
+          "description": "With `include: [\"members\"]`: the amount of drug in the packaged product (cascade:medicationPackageAmountNumerator and Denominator), never how much was ordered or dispensed. Left out when it states none.",
+          "$ref": "#/$defs/ratio"
+        },
+        "medicationCategories": {
+          "description": "With `include: [\"members\"]`: where the medication is expected to be taken (cascade:medicationCategory), one for each coding. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/codeInOtherSystem"
+          }
+        },
+        "requestPriority": {
+          "description": "With `include: [\"members\"]`: a request's priority (cascade:medicationRequestPriority); left out when the source gave none, which is never routine.",
+          "type": "string"
+        },
+        "requestedSubstitution": {
+          "description": "With `include: [\"members\"]`: what the prescriber allows. Left out when it states none.",
+          "$ref": "#/$defs/requestedSubstitution"
+        },
+        "dispensedSubstitution": {
+          "description": "With `include: [\"members\"]`: what a dispense did. Left out when it states none.",
+          "$ref": "#/$defs/dispensedSubstitution"
+        },
+        "dispenseInterval": {
+          "description": "With `include: [\"members\"]`: the least time between dispenses a prescription asks (cascade:dispenseInterval). Left out when it states none.",
+          "$ref": "#/$defs/quantity"
+        },
+        "initialFill": {
+          "description": "With `include: [\"members\"]`: a prescription's first fill. Left out when it states none.",
+          "$ref": "#/$defs/initialFill"
+        },
+        "noteCategories": {
+          "description": "With `include: [\"members\"]`: a note's or document's categories (cascade:noteOrDocumentCategory), one for each coding. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/codeInOtherSystem"
+          }
+        },
+        "documentedActs": {
+          "description": "With `include: [\"members\"]`: the clinical acts a note or document documents (cascade:documentedActText and its codes). Left out when it states none.",
+          "$ref": "#/$defs/pooled"
+        },
+        "facilityType": {
+          "description": "With `include: [\"members\"]`: the kind of facility (cascade:facilityTypeText and its codes). Left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "practiceSetting": {
+          "description": "With `include: [\"members\"]`: the practice setting (cascade:practiceSettingText and its codes). Left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "replaces": {
+          "description": "With `include: [\"members\"]`: the documents a note or document says it replaces (dct:replaces, or cascade:replacesDocumentIdentifier where its source gives an identifier alone); one the pod does not hold has no ref. It is the source's statement and no judgment. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/linkedDocument"
+          }
+        },
+        "appends": {
+          "description": "With `include: [\"members\"]`: the documents it adds to (cascade:appends, or cascade:appendsToDocumentIdentifier where its source gives an identifier alone), without which it is incomplete. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/linkedDocument"
+          }
+        },
+        "familyHistoryStatus": {
+          "description": "With `include: [\"members\"]`: a family history's status (cascade:familyHistoryStatus): partial, completed, entered-in-error or health-unknown, which is never read as no conditions. Left out when it states none.",
+          "type": "string"
+        },
+        "relationship": {
+          "description": "With `include: [\"members\"]`: the relative's relationship (cascade:relationshipToSubjectText and cascade:relationshipToSubject). Left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "relativeName": {
+          "description": "With `include: [\"members\"]`: the relative's name or description as written (foaf:name). Shown on this record alone. Left out when it states none.",
+          "type": "string"
+        },
+        "birthSex": {
+          "description": "With `include: [\"members\"]`: the relative's sex assigned at birth (cascade:birthSex). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/codeInOtherSystem"
+          }
+        },
+        "administrativeGender": {
+          "description": "With `include: [\"members\"]`: the relative's administrative gender (cascade:administrativeGender), which is not their birth sex. Left out when it states none.",
+          "type": "string"
+        },
+        "born": {
+          "description": "With `include: [\"members\"]`: when the relative was born. Left out when it states none.",
+          "$ref": "#/$defs/born"
+        },
+        "relativeAge": {
+          "description": "With `include: [\"members\"]`: the relative's age when the history was recorded. Left out when it states none.",
+          "$ref": "#/$defs/relativeAge"
+        },
+        "deceased": {
+          "description": "With `include: [\"members\"]`: whether the source says the relative has died (cascade:deceased); left out when it says neither.",
+          "type": "boolean"
+        },
+        "dateOfDeath": {
+          "description": "With `include: [\"members\"]`: when the relative died (cascade:dateOfDeath). Left out when it states none.",
+          "type": "string"
+        },
+        "ageAtDeath": {
+          "description": "With `include: [\"members\"]`: the age the relative died at. Left out when it states none.",
+          "$ref": "#/$defs/ageAtDeath"
+        },
+        "deceasedText": {
+          "description": "With `include: [\"members\"]`: what the source says in words of the relative's death (cascade:deceasedText). Left out when it states none.",
+          "type": "string"
+        },
+        "conditions": {
+          "description": "With `include: [\"members\"]`: the conditions the relative had; left out when the history states none, which is never a statement that there were none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/familyCondition"
+          }
+        },
+        "notKnown": {
+          "description": "With `include: [\"members\"]`: the values of a family history its source gave a reason for not giving, as its conditions'. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "record.schema.json#/$defs/notKnown"
+          }
         }
       },
       "required": ["record", "revision", "version", "documents", "lead", "name", "status"],
@@ -873,6 +1021,30 @@
       "required": ["record"],
       "additionalProperties": false
     },
+    "linkedDocument": {
+      "description": "A document a document names: by its record, or by the identifier its source gave, where that is all it gave.",
+      "type": "object",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "record": { "$ref": "common.schema.json#/$defs/fullName" },
+            "ref": { "description": "The record's short reference; left out when the pod holds no such record.", "$ref": "common.schema.json#/$defs/recordReference" }
+          },
+          "required": ["record"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "identifier": { "$ref": "#/$defs/identifier" },
+            "ref": { "description": "The short reference of the one held document or note version with an equal dct:identifier, system and value; left out when the pod holds none or more than one.", "anyOf": [ { "$ref": "common.schema.json#/$defs/recordReference" }, { "$ref": "common.schema.json#/$defs/docReference" } ] }
+          },
+          "required": ["identifier"],
+          "additionalProperties": false
+        }
+      ]
+    },
     "specimenOf": {
       "description": "A specimen a version names, with what its own current version says of it: its record alone when the pod holds no such record.",
       "type": "object",
@@ -1205,6 +1377,231 @@
         }
       },
       "required": ["node"],
+      "additionalProperties": false
+    },
+    "quantity": {
+      "$ref": "#/$defs/age"
+    },
+    "ratio": {
+      "description": "A ratio, each side as its source states it; a side it did not give is left out.",
+      "type": "object",
+      "properties": {
+        "numerator": {
+          "$ref": "#/$defs/quantity"
+        },
+        "denominator": {
+          "$ref": "#/$defs/quantity"
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "ingredient": {
+      "description": "One constituent of a medication's product (cascade:ingredient).",
+      "type": "object",
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "item": {
+          "description": "What it is (cascade:ingredientText and its codes).",
+          "$ref": "#/$defs/coded"
+        },
+        "isActive": {
+          "description": "Whether it affects the therapeutic action of the drug (cascade:ingredientIsActive); false is a value.",
+          "type": "boolean"
+        },
+        "strength": {
+          "description": "How much of it the product holds (cascade:ingredientStrengthNumerator and Denominator).",
+          "$ref": "#/$defs/ratio"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "additionalProperties": false
+    },
+    "batch": {
+      "description": "The batch of a medication's product (cascade:batch).",
+      "type": "object",
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "lotNumber": {
+          "type": "string"
+        },
+        "expirationDate": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "additionalProperties": false
+    },
+    "requestedSubstitution": {
+      "description": "What a prescriber allows of substitution (cascade:requestedSubstitution): what is asked, never what was done.",
+      "type": "object",
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "allowed": {
+          "description": "Whether the prescriber allows a different drug to be dispensed (cascade:substitutionAllowed); false is a value.",
+          "type": "boolean"
+        },
+        "allowedAs": {
+          "description": "What is allowed, where the source states a concept (cascade:substitutionAllowedText and its codes).",
+          "$ref": "#/$defs/coded"
+        },
+        "reason": {
+          "description": "Why (cascade:substitutionReasonText and its codes).",
+          "$ref": "#/$defs/coded"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "additionalProperties": false
+    },
+    "dispensedSubstitution": {
+      "description": "What substitution a dispense made (cascade:dispensedSubstitution): what was done, never what was asked.",
+      "type": "object",
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "wasSubstituted": {
+          "description": "Whether a different drug or product was dispensed (cascade:wasSubstituted); false is a value.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "The kind of substitution (cascade:substitutionTypeText and its codes).",
+          "$ref": "#/$defs/coded"
+        },
+        "reason": {
+          "description": "Each reason (cascade:substitutionReasonText and its codes).",
+          "$ref": "#/$defs/pooled"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "additionalProperties": false
+    },
+    "initialFill": {
+      "description": "A prescription's first fill, where it is stated apart from the later ones (cascade:initialFill on its dispense request).",
+      "type": "object",
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "duration": {
+          "description": "How long it is expected to last (cascade:initialFillDuration).",
+          "$ref": "#/$defs/quantity"
+        },
+        "quantity": {
+          "description": "How much it holds (cascade:initialFillQuantity).",
+          "$ref": "#/$defs/quantity"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "additionalProperties": false
+    },
+    "born": {
+      "description": "When a relative was born, each part as the version states it.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "description": "cascade:dateOfBirth.",
+          "type": "string"
+        },
+        "asWritten": {
+          "description": "cascade:bornAsWritten.",
+          "type": "string"
+        },
+        "periodStart": {
+          "type": "string"
+        },
+        "periodEnd": {
+          "type": "string"
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "relativeAge": {
+      "description": "A relative's age when the history was recorded, as its source gave it, never their age today.",
+      "type": "object",
+      "properties": {
+        "age": {
+          "$ref": "#/$defs/age"
+        },
+        "ageRange": {
+          "$ref": "#/$defs/statedTime/properties/ageRange"
+        },
+        "text": {
+          "type": "string"
+        },
+        "estimated": {
+          "description": "Whether the source says the age is an estimate (cascade:relativeAgeIsEstimated); left out when it says neither.",
+          "type": "boolean"
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "ageAtDeath": {
+      "description": "The age a relative died at.",
+      "type": "object",
+      "properties": {
+        "age": {
+          "$ref": "#/$defs/age"
+        },
+        "ageRange": {
+          "$ref": "#/$defs/statedTime/properties/ageRange"
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "familyCondition": {
+      "description": "One condition a relative had (cascade:familyMemberCondition). It is the relative's, never the person's.",
+      "type": "object",
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/node"
+        },
+        "condition": {
+          "description": "cascade:familyConditionText and its codes.",
+          "$ref": "#/$defs/coded"
+        },
+        "outcome": {
+          "description": "What followed it (cascade:familyConditionOutcomeText and its codes).",
+          "$ref": "#/$defs/coded"
+        },
+        "contributedToDeath": {
+          "description": "Whether it contributed to the relative's death (cascade:contributedToDeath); left out is unknown, never false.",
+          "type": "boolean"
+        },
+        "onset": {
+          "description": "Its onset: an age, a range of ages, a period or words. Never a date.",
+          "$ref": "#/$defs/statedTime"
+        },
+        "addedNoteTexts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "node"
+      ],
       "additionalProperties": false
     }
   }

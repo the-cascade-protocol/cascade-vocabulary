@@ -1,0 +1,8 @@
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:7d3b2c1a-5e4f-8a60-9b7c-2f1e0d9c8b7a> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#familyMemberCondition> _:one .
+_:one <https://ns.cascadeprotocol.org/cascade#familyConditionText> "Breast cancer" .
+_:one <https://ns.cascadeprotocol.org/cascade#contributedToDeath> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+_:one <https://ns.cascadeprotocol.org/cascade#ageAtOnset> _:age .
+_:age <https://ns.cascadeprotocol.org/cascade#decimalValue> "58"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+_:age <https://ns.cascadeprotocol.org/cascade#writtenValue> "58" .
+_:age <https://ns.cascadeprotocol.org/cascade#ucumUnit> "a" .

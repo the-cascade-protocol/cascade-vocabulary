@@ -17,3 +17,4 @@
 <urn:x:indexedNote>	"Note or document"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:x:planned>	"Immunization"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:x:specimen>	"Specimen"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:familyHistory>	"Family history"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>

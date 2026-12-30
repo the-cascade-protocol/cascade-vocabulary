@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-document-that-replaces-another-changes-no-judgment" ;
+  rdfs:comment "Three notes: the second says it replaces the first's record (dct:replaces), the third that it appends to the second's (cascade:appends). Each is a source's statement about its document, no judgment." ;
+  mf:entries (
+    <#review>
+    <#counts>
+  ) .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "Nothing is up for review: a document that replaces another replaces no judgment." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .
+
+<#counts> a mf:QueryEvaluationTest ;
+  mf:name "counts" ;
+  rdfs:comment "Three records, each current and its own entry: replacing a document leaves it in the pod and in no other's entry." ;
+  mf:action [ qt:query <../../../queries/reads/counts.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <counts.tsv> .

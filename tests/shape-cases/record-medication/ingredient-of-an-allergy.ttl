@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:1b6c0a10-0000-8000-8000-00000000000a> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:1b6c0a10-0000-8000-8000-00000000000a> ;
+    cascade:patient :patient ;
+    cascade:allergenName "Penicillin" ;
+    cascade:ingredient :active .
+:active cascade:ingredientText "Amoxicillin" .

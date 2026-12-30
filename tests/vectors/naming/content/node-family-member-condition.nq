@@ -1,0 +1,8 @@
+<urn:cascade:this-version#family-member-condition--kHlIaeFzeXB0yOf-age-at-onset-VP3SYeJ_yCIzDmIL> <https://ns.cascadeprotocol.org/cascade#decimalValue> "58"^^<http://www.w3.org/2001/XMLSchema#decimal> .
+<urn:cascade:this-version#family-member-condition--kHlIaeFzeXB0yOf-age-at-onset-VP3SYeJ_yCIzDmIL> <https://ns.cascadeprotocol.org/cascade#ucumUnit> "a" .
+<urn:cascade:this-version#family-member-condition--kHlIaeFzeXB0yOf-age-at-onset-VP3SYeJ_yCIzDmIL> <https://ns.cascadeprotocol.org/cascade#writtenValue> "58" .
+<urn:cascade:this-version#family-member-condition--kHlIaeFzeXB0yOf> <https://ns.cascadeprotocol.org/cascade#ageAtOnset> <urn:cascade:this-version#family-member-condition--kHlIaeFzeXB0yOf-age-at-onset-VP3SYeJ_yCIzDmIL> .
+<urn:cascade:this-version#family-member-condition--kHlIaeFzeXB0yOf> <https://ns.cascadeprotocol.org/cascade#contributedToDeath> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<urn:cascade:this-version#family-member-condition--kHlIaeFzeXB0yOf> <https://ns.cascadeprotocol.org/cascade#familyConditionText> "Breast cancer" .
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:7d3b2c1a-5e4f-8a60-9b7c-2f1e0d9c8b7a> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#familyMemberCondition> <urn:cascade:this-version#family-member-condition--kHlIaeFzeXB0yOf> .

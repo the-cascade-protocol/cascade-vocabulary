@@ -1,0 +1,4 @@
+<urn:cascade:this-version#requested-substitution-J4-QCvXN54SbGRo1> <https://ns.cascadeprotocol.org/cascade#substitutionAllowed> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<urn:cascade:this-version#requested-substitution-J4-QCvXN54SbGRo1> <https://ns.cascadeprotocol.org/cascade#substitutionReasonText> "Prescriber requires this product" .
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:7d3b2c1a-5e4f-8a60-9b7c-2f1e0d9c8b7a> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#requestedSubstitution> <urn:cascade:this-version#requested-substitution-J4-QCvXN54SbGRo1> .

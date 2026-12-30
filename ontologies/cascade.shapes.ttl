@@ -432,12 +432,13 @@ cascade:CommunicationShape a sh:NodeShape ;
     sh:targetClass cascade:Communication ;
     sh:targetObjectsOf cascade:communication ;
     sh:targetSubjectsOf dct:language , cascade:languagePreferred ;
+    sh:or (
+        [ sh:path [ sh:inversePath cascade:communication ] ; sh:minCount 1 ]
+        [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] , [ sh:path cascade:languagePreferred ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "These values are stated by a node a version of a patient profile reaches by cascade:communication; a kept source document states its own language"@en ;
+    sh:severity sh:Violation ;
     sh:property [
-        sh:path [ sh:inversePath cascade:communication ] ;
-        sh:minCount 1 ;
-        sh:message "These values are stated by a node a version of a patient profile reaches by cascade:communication"@en ;
-        sh:severity sh:Violation
-    ] , [
         sh:path dct:language ;
         sh:datatype xsd:string ;
         sh:pattern "^[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*$" ;
@@ -598,26 +599,27 @@ cascade:ContactPartyShape a sh:NodeShape ;
 
 # An onset or an abatement its source gives as an age, a range of ages, a period or words, of a condition or an allergy.
 cascade:StatedOnsetAndAbatementShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:familyMemberCondition ;
     sh:property [
         sh:path cascade:ageAtOnset ;
         sh:nodeKind sh:IRI ;
         sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
         sh:maxCount 1 ;
-        sh:message "A condition or an allergy states at most one age at onset, a quantity node of its version, never a string or a date"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one age at onset, a quantity node of its version, never a string or a date"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtOnsetRangeLow ;
         sh:nodeKind sh:IRI ;
         sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition or an allergy states at most one low bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtOnsetRangeHigh ;
         sh:nodeKind sh:IRI ;
         sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition or an allergy states at most one high bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:onsetPeriodStart ;
@@ -643,21 +645,21 @@ cascade:StatedOnsetAndAbatementShape a sh:NodeShape ;
         sh:nodeKind sh:IRI ;
         sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
         sh:maxCount 1 ;
-        sh:message "A condition or an allergy states at most one age at abatement, a quantity node of its version, never a string or a date"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one age at abatement, a quantity node of its version, never a string or a date"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtAbatementRangeLow ;
         sh:nodeKind sh:IRI ;
         sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition or an allergy states at most one low bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtAbatementRangeHigh ;
         sh:nodeKind sh:IRI ;
         sh:node cascade:SimpleQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition or an allergy states at most one high bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:abatementPeriodStart ;
@@ -1950,6 +1952,779 @@ cascade:VaccinationVersionDoseShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+# A medication's product, order and dispense
+
+cascade:MedicationProductTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:medicationFormText , cascade:medicationFormCode , cascade:medicationFormCodeInOtherSystem , cascade:ingredient , cascade:batch , cascade:medicationPackageAmountNumerator , cascade:medicationPackageAmountDenominator , cascade:medicationCategory ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] ) ;
+        sh:minCount 1 ;
+        sh:message "A product's form, ingredients, batch and package amount, and a category, are stated by a version of a medication or of a medication dispense"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:medicationFormText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A version states at most one form of its product in words, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:medicationFormCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A medication form code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:medicationFormCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A medication form code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ingredient ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A medication's ingredient is a node of its version, <version>#ingredient- and its content hash"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:batch ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "A version names at most one batch, a node of its own"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:medicationPackageAmountNumerator ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:message "A package amount's numerator is at most one quantity node with a decimal value"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:medicationPackageAmountDenominator ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:message "A package amount's denominator is at most one quantity node with a decimal value"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:medicationCategory ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:message "A medication category is a non-empty literal typed by its system's URI, one for each coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:MedicationRequestTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:medicationRequestPriority , cascade:requestedSubstitution ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:PrescribedOrReportedMedication ;
+        sh:minCount 1 ;
+        sh:message "A request's priority and what it allows of substitution are stated by a version of a medication"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:requestedSubstitution ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "A medication states at most one requested substitution, a node of its version"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:medicationRequestPriority ;
+        sh:datatype xsd:string ;
+        sh:in ("routine" "urgent" "asap" "stat") ;
+        sh:maxCount 1 ;
+        sh:message "A medication states at most one request priority, one of FHIR's request priority codes: routine, urgent, asap or stat"@en ;
+        sh:severity sh:Warning
+    ] .
+
+cascade:DispensedSubstitutionTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:dispensedSubstitution ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:MedicationDispense ;
+        sh:minCount 1 ;
+        sh:message "What substitution a dispense made is stated by a version of a medication dispense"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:dispensedSubstitution ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "A dispense states at most one dispensed substitution, a node of its version"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:IngredientShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:ingredient ;
+    sh:targetSubjectsOf cascade:ingredientText , cascade:ingredientCode , cascade:ingredientCodeInOtherSystem , cascade:ingredientIsActive , cascade:ingredientStrengthNumerator , cascade:ingredientStrengthDenominator ;
+    sh:or (
+        [ sh:property [ sh:path cascade:ingredientText ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:ingredientCode ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:ingredientCodeInOtherSystem ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:hasValue cascade:ingredientCode ] ; sh:qualifiedMinCount 1 ] ]
+    ) ;
+    sh:message "An ingredient says what it is, in words or a code, or why that is absent"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:ingredient ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by an ingredient, a node reached by cascade:ingredient"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ingredientText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An ingredient states at most one name in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ingredientCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "An ingredient code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ingredientCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "An ingredient code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ingredientIsActive ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:maxCount 1 ;
+        sh:message "An ingredient states at most once whether it is active, true or false"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ingredientStrengthNumerator ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:message "An ingredient's strength numerator is at most one quantity node with a decimal value"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ingredientStrengthDenominator ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:message "An ingredient's strength denominator is at most one quantity node with a decimal value"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:BatchShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:batch ;
+    sh:targetSubjectsOf cascade:batchLotNumber , cascade:batchExpirationDate ;
+    sh:or (
+        [ sh:property [ sh:path cascade:batchLotNumber ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:batchExpirationDate ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:in ( cascade:batchLotNumber cascade:batchExpirationDate ) ] ; sh:qualifiedMinCount 1 ] ]
+    ) ;
+    sh:message "A batch states its lot number or its expiration date, or why that is absent"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:batch ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a batch, a node reached by cascade:batch"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:batchLotNumber ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A batch states at most one lot number"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:batchExpirationDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A batch expires at one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:RequestedSubstitutionShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:requestedSubstitution ;
+    sh:targetSubjectsOf cascade:substitutionAllowed , cascade:substitutionAllowedText , cascade:substitutionAllowedCode , cascade:substitutionAllowedCodeInOtherSystem ;
+    sh:or (
+        [ sh:property [ sh:path cascade:substitutionAllowed ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:substitutionAllowedText ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:substitutionAllowedCode ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:substitutionAllowedCodeInOtherSystem ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:in ( cascade:substitutionAllowed cascade:substitutionAllowedCode ) ] ; sh:qualifiedMinCount 1 ] ]
+    ) ;
+    sh:message "A requested substitution says whether substitution is allowed, as a boolean or a concept, or why that is absent"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:requestedSubstitution ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a requested substitution, a node reached by cascade:requestedSubstitution"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionAllowed ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:maxCount 1 ;
+        sh:message "A requested substitution states at most once whether substitution is allowed, true or false"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionAllowedText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A requested substitution states at most one concept in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionAllowedCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A substitution allowed code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionAllowedCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A substitution allowed code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionReasonText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A requested substitution states at most one reason"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:DispensedSubstitutionShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:dispensedSubstitution ;
+    sh:targetSubjectsOf cascade:wasSubstituted , cascade:substitutionTypeText , cascade:substitutionTypeCode , cascade:substitutionTypeCodeInOtherSystem ;
+    sh:or (
+        [ sh:property [ sh:path cascade:wasSubstituted ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:hasValue cascade:wasSubstituted ] ; sh:qualifiedMinCount 1 ] ]
+    ) ;
+    sh:message "A dispensed substitution says whether one was made, or why that is absent"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:dispensedSubstitution ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a dispensed substitution, a node reached by cascade:dispensedSubstitution"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:wasSubstituted ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:maxCount 1 ;
+        sh:message "A dispensed substitution states at most once whether one was made, true or false"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionTypeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A dispensed substitution states at most one type in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionTypeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A substitution type code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionTypeCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A substitution type code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionAllowed ;
+        sh:maxCount 0 ;
+        sh:message "What a prescriber allows is a requested substitution's, never a dispensed one's"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionAllowedText ;
+        sh:maxCount 0 ;
+        sh:message "What a prescriber allows is a requested substitution's, never a dispensed one's"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionAllowedCode ;
+        sh:maxCount 0 ;
+        sh:message "What a prescriber allows is a requested substitution's, never a dispensed one's"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionAllowedCodeInOtherSystem ;
+        sh:maxCount 0 ;
+        sh:message "What a prescriber allows is a requested substitution's, never a dispensed one's"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:SubstitutionReasonShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:substitutionReasonText , cascade:substitutionReasonCode , cascade:substitutionReasonCodeInOtherSystem ;
+    sh:or (
+        [ sh:path [ sh:inversePath cascade:requestedSubstitution ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:dispensedSubstitution ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "A substitution's reason is stated by a requested or a dispensed substitution"@en ;
+    sh:property [
+        sh:path cascade:substitutionReasonText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A substitution reason in words is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionReasonCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A substitution reason code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:substitutionReasonCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A substitution reason code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ]  .
+
+cascade:InitialFillShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:initialFill ;
+    sh:targetSubjectsOf cascade:initialFillDuration , cascade:initialFillQuantity ;
+    sh:or (
+        [ sh:property [ sh:path cascade:initialFillDuration ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:initialFillQuantity ; sh:minCount 1 ] ]
+    ) ;
+    sh:message "A first fill states at least its duration or its quantity"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:initialFill ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a first fill, a node reached by cascade:initialFill"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:initialFillDuration ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:DurationQuantityShape ;
+        sh:message "A first fill states at most one duration, a quantity node of its own in a UCUM unit of time"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:initialFillQuantity ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "A first fill states at most one quantity, a quantity node of its own with no comparator"@en ;
+        sh:severity sh:Violation
+    ] .
+
+# What a note or a document says of itself
+
+cascade:NoteAndDocumentTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:noteOrDocumentCategory , cascade:facilityTypeText , cascade:facilityTypeCode , cascade:facilityTypeCodeInOtherSystem , cascade:practiceSettingText , cascade:practiceSettingCode , cascade:practiceSettingCodeInOtherSystem , cascade:documentedActText , cascade:documentedActCode , cascade:documentedActCodeInOtherSystem , cascade:appends , cascade:documentSetIdentifier , cascade:replacesDocumentIdentifier , cascade:appendsToDocumentIdentifier ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:class cascade:ClinicalNoteOrDocument ; sh:minCount 1 ]
+        [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "These values are stated by a version of a note or document, or by a kept source document"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path cascade:noteOrDocumentCategory ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:message "A note or document category is a non-empty literal typed by its system's URI, one for each coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:documentedActText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A documented act in words is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:documentedActCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A documented act code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:documentedActCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A documented act code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:facilityTypeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A note or document states at most one facility type in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:facilityTypeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A facility type code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:facilityTypeCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A facility type code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:practiceSettingText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A note or document states at most one practice setting in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:practiceSettingCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A practice setting code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:practiceSettingCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A practice setting code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:appends ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A document appends to a record, named by its urn:uuid: name: never a version or a document"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:replacesDocumentIdentifier ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A document named by its identifier is a literal typed by the system that issued it, one for each"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:appendsToDocumentIdentifier ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A document named by its identifier is a literal typed by the system that issued it, one for each"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:documentSetIdentifier ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:maxCount 1 ;
+        sh:message "A document's set identifier is at most one, a literal typed by the system that issued it"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:DocumentReplacesShape a sh:NodeShape ;
+    sh:targetSubjectsOf dct:replaces ;
+    sh:or (
+        [ sh:class cascade:Judgment ]
+        [ sh:property [ sh:path dct:replaces ; sh:nodeKind sh:IRI ; sh:pattern "^urn:uuid:" ] ;
+          sh:or (
+              [ sh:path prov:specializationOf ; sh:class cascade:ClinicalNoteOrDocument ; sh:minCount 1 ]
+              [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+          ) ]
+    ) ;
+    sh:message "What is no judgment states dct:replaces only as a version of a note or document, or a kept source document, naming a document's record by its urn:uuid: name"@en ;
+    sh:severity sh:Violation .
+
+cascade:NoteVersionTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:noteOrDocumentCategory , cascade:facilityTypeText , cascade:facilityTypeCode , cascade:facilityTypeCodeInOtherSystem , cascade:practiceSettingText , cascade:practiceSettingCode , cascade:practiceSettingCodeInOtherSystem ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:ClinicalNoteOrDocument ;
+        sh:minCount 1 ;
+        sh:message "A category, facility type and practice setting are stated by a version of a note or document"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:DocumentHeaderShape a sh:NodeShape ;
+    sh:targetClass prov:Entity ;
+    sh:property [
+        sh:path dct:title ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A kept document states at most one title, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path dct:language ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A kept document states at most one language, a BCP 47 tag as a literal"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path pav:version ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A kept document states at most one version of its set, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ]  .
+
+# Family history
+
+cascade:FamilyMemberHistoryClassShape a sh:NodeShape ;
+    sh:targetClass cascade:FamilyMemberHistory ;
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:FamilyMemberHistoryNameShape ;
+        sh:message "Every version of a family history states at most one name of the relative, and the relationship in words at most once"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:FamilyMemberHistoryNameShape a sh:NodeShape ;
+    sh:property [
+        sh:path foaf:name ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A family history states at most one name of the relative, as written"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:relationshipToSubjectText ;
+        sh:maxCount 1 ;
+        sh:message "A family history states the relative's relationship in words at most once"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:FamilyMemberHistoryShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:familyHistoryStatus , cascade:bornAsWritten , cascade:bornPeriodStart , cascade:bornPeriodEnd , cascade:relativeAge , cascade:relativeAgeRangeLow , cascade:relativeAgeRangeHigh , cascade:relativeAgeText , cascade:relativeAgeIsEstimated , cascade:ageAtDeath , cascade:ageAtDeathRangeLow , cascade:ageAtDeathRangeHigh , cascade:deceasedText , cascade:familyMemberCondition ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:FamilyMemberHistory ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a version of a family history"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:familyHistoryStatus ;
+        sh:datatype xsd:string ;
+        sh:in ("partial" "completed" "entered-in-error" "health-unknown") ;
+        sh:maxCount 1 ;
+        sh:message "A family history states at most one status, one of FHIR's history status codes: partial, completed, entered-in-error or health-unknown"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:bornAsWritten ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A family history states at most once when the relative was born in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:bornPeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A relative's birth period starts at one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:bornPeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A relative's birth period ends at one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:relativeAge ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:message "A relative's age is at most one quantity node with a decimal value"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:relativeAgeRangeLow ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "The low of a relative's age range is at most one quantity node with no comparator"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:relativeAgeRangeHigh ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "The high of a relative's age range is at most one quantity node with no comparator"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:relativeAgeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A family history states at most one relative's age in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:relativeAgeIsEstimated ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:maxCount 1 ;
+        sh:message "A family history states at most once whether the age is an estimate, true or false"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ageAtDeath ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:message "A relative's age at death is at most one quantity node with a decimal value"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ageAtDeathRangeLow ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "The low of a range of ages at death is at most one quantity node with no comparator"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:ageAtDeathRangeHigh ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "The high of a range of ages at death is at most one quantity node with no comparator"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:deceasedText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A family history states at most once the relative's death in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:familyMemberCondition ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A relative's condition is a node of the family history's version"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:FamilyHistoryWithNoConditionOfThePersonShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:conditionName , cascade:conditionCode , cascade:conditionCodeInOtherSystem , cascade:conditionCategory , cascade:clinicalStatus , cascade:verificationStatus , cascade:statedAbsent , cascade:noneKnownCode , cascade:onsetDate , cascade:abatementDate , cascade:abatementPeriodStart , cascade:abatementPeriodEnd , cascade:abatementText , cascade:ageAtAbatement , cascade:ageAtAbatementRangeLow , cascade:ageAtAbatementRangeHigh , cascade:conditionSeverityText , cascade:conditionSeverityCode , cascade:conditionSeverityCodeInOtherSystem , cascade:conditionTypeText , cascade:conditionTypeCode , cascade:conditionTypeCodeInOtherSystem , cascade:stage , cascade:evidence , cascade:bodySiteText , cascade:bodySiteCode , cascade:bodySiteCodeInOtherSystem ;
+    sh:and (
+        [ sh:not [ sh:property [ sh:path prov:specializationOf ; sh:class cascade:FamilyMemberHistory ; sh:minCount 1 ] ] ]
+        [ sh:property [ sh:path [ sh:inversePath cascade:familyMemberCondition ] ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "A family history and a relative's condition state no term of the person's own condition, which a query would read as theirs"@en ;
+    sh:severity sh:Violation .
+
+cascade:FamilyMemberConditionShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:familyMemberCondition ;
+    sh:targetSubjectsOf cascade:familyConditionText , cascade:familyConditionCode , cascade:familyConditionCodeInOtherSystem , cascade:familyConditionOutcomeText , cascade:familyConditionOutcomeCode , cascade:familyConditionOutcomeCodeInOtherSystem , cascade:contributedToDeath ;
+    sh:or (
+        [ sh:property [ sh:path cascade:familyConditionText ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:familyConditionCode ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:familyConditionCodeInOtherSystem ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:hasValue cascade:familyConditionCode ] ; sh:qualifiedMinCount 1 ] ]
+    ) ;
+    sh:message "A relative's condition says what it is, in words or a code, or why that is absent"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:familyMemberCondition ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a relative's condition, a node reached by cascade:familyMemberCondition"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:familyConditionText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A relative's condition states at most one name in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:familyConditionCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A relative's condition code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:familyConditionCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A relative's condition code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:familyConditionOutcomeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A relative's condition states at most one outcome in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:familyConditionOutcomeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A relative's condition outcome code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:familyConditionOutcomeCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A relative's condition outcome code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:contributedToDeath ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:maxCount 1 ;
+        sh:message "A relative's condition states at most once whether it contributed to the death, true or false"@en ;
+        sh:severity sh:Violation
+    ] .
+
 # Which kinds state what
 
 cascade:ConditionTermsShape a sh:NodeShape ;
@@ -2043,13 +2818,14 @@ cascade:AddedNoteTextShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] ;
     sh:or (
-        [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] ) ; sh:minCount 1 ]
+        [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:FamilyMemberHistory ] ) ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:familyMemberCondition ] ; sh:minCount 1 ]
         [ sh:path [ sh:inversePath cascade:reaction ] ; sh:minCount 1 ]
     ) ;
-    sh:message "A note a person added is stated by a version of an allergy, a condition, a vaccination, a procedure, a lab result, an observation, a medication or a dispense, or by a reaction of an allergy"@en .
+    sh:message "A note a person added is stated by a version of an allergy, a condition, a vaccination, a procedure, a lab result, an observation, a medication, a dispense or a family history, by a relative's condition or by a reaction of an allergy"@en .
 
 cascade:PatientTermsShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:communication , cascade:race , cascade:ethnicity , cascade:tribalAffiliation , cascade:contactParty , cascade:sex , cascade:genderIdentity , cascade:genderIdentityText , cascade:maritalStatusText , cascade:maritalStatusCode , cascade:maritalStatusCodeInOtherSystem , cascade:multipleBirth , cascade:birthOrder , cascade:birthSex , cascade:deceased , cascade:dateOfDeath ;
+    sh:targetSubjectsOf cascade:communication , cascade:race , cascade:ethnicity , cascade:tribalAffiliation , cascade:contactParty , cascade:sex , cascade:genderIdentity , cascade:genderIdentityText , cascade:maritalStatusText , cascade:maritalStatusCode , cascade:maritalStatusCodeInOtherSystem , cascade:multipleBirth , cascade:birthOrder ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:PatientProfile ;
@@ -2058,13 +2834,23 @@ cascade:PatientTermsShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+cascade:PatientOrFamilyHistoryTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:birthSex , cascade:deceased , cascade:dateOfDeath ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:PatientProfile ] [ sh:class cascade:FamilyMemberHistory ] ) ;
+        sh:minCount 1 ;
+        sh:message "A birth sex and a death are stated by a version of a patient profile or of a family history"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:PatientOrRelatedPersonTermsShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:dateOfBirth , cascade:administrativeGender ;
     sh:property [
         sh:path prov:specializationOf ;
-        sh:or ( [ sh:class cascade:PatientProfile ] [ sh:class cascade:RelatedPerson ] ) ;
+        sh:or ( [ sh:class cascade:PatientProfile ] [ sh:class cascade:RelatedPerson ] [ sh:class cascade:FamilyMemberHistory ] ) ;
         sh:minCount 1 ;
-        sh:message "A date of birth and an administrative gender are stated by a version of a patient profile or of a related person"@en ;
+        sh:message "A date of birth and an administrative gender are stated by a version of a patient profile, of a related person or of a family history"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -2099,8 +2885,9 @@ cascade:RelationshipToSubjectShape a sh:NodeShape ;
     sh:or (
         [ sh:path prov:specializationOf ; sh:class cascade:RelatedPerson ; sh:minCount 1 ]
         [ sh:path [ sh:inversePath cascade:contactParty ] ; sh:minCount 1 ]
+        [ sh:path prov:specializationOf ; sh:class cascade:FamilyMemberHistory ; sh:minCount 1 ]
     ) ;
-    sh:message "A relationship to the subject is stated by a version of a related person or by a contact party"@en .
+    sh:message "A relationship to the subject is stated by a version of a related person or of a family history, or by a contact party"@en .
 
 cascade:RelationshipToSubjectSinceShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:relationshipToSubjectSince ;
@@ -3011,6 +3798,20 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
     ] ;
 
     sh:property [
+        sh:path cascade:initialFill ;
+        sh:maxCount 0 ;
+        sh:message "A medication's version states no initialFill of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:dispenseInterval ;
+        sh:maxCount 0 ;
+        sh:message "A medication's version states no dispenseInterval of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
         sh:path cascade:initialFillDuration ;
         sh:maxCount 0 ;
         sh:message "A medication's version states no initialFillDuration of its own: it is its dispense request's (cascade:dispenseRequest)"@en ;
@@ -3055,17 +3856,18 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
 cascade:DispenseRequestShape a sh:NodeShape ;
     sh:targetObjectsOf cascade:dispenseRequest ;
     sh:targetSubjectsOf cascade:dispenseRequestQuantity , cascade:numberOfRepeatsAllowed , cascade:expectedSupplyDuration ,
-        cascade:initialFillDuration , cascade:dispenseRequestValidityPeriodStart , cascade:dispenseRequestValidityPeriodEnd ;
+        cascade:initialFill , cascade:dispenseInterval , cascade:dispenseRequestValidityPeriodStart , cascade:dispenseRequestValidityPeriodEnd ;
     sh:or (
         [ sh:property [ sh:path cascade:dispenseRequestQuantity ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:numberOfRepeatsAllowed ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:expectedSupplyDuration ; sh:minCount 1 ] ]
-        [ sh:property [ sh:path cascade:initialFillDuration ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:initialFill ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:dispenseInterval ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodStart ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodEnd ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
     ) ;
-    sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration, initial fill duration and validity period, or the reason one is absent"@en ;
+    sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration, first fill, dispense interval and validity period, or the reason one is absent"@en ;
     sh:severity sh:Violation ;
 
     sh:property [
@@ -3103,11 +3905,19 @@ cascade:DispenseRequestShape a sh:NodeShape ;
     ] ;
 
     sh:property [
-        sh:path cascade:initialFillDuration ;
+        sh:path cascade:initialFill ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:DurationQuantityShape ;
-        sh:message "A dispense request states at most one initial fill duration, a quantity node of its own in a UCUM unit of time"@en ;
+        sh:message "A dispense request states at most one first fill, a node of its own"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path cascade:dispenseInterval ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:node cascade:UcumTimeQuantityShape ;
+        sh:message "A dispense request states at most one dispense interval, a quantity node of its own in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -4080,9 +4890,14 @@ cascade:ClinicalNoteOrDocumentShape a sh:NodeShape ;
         sh:message "A note or document's status should be one of the FHIR R4 DocumentReferenceStatus codes: current, superseded, entered-in-error"@en ;
         sh:severity sh:Violation
     ] , [
-        sh:path prov:wasAttributedTo ;
-        sh:nodeKind sh:IRI ;
-        sh:maxCount 1 ;
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node [
+            sh:property [
+                sh:path prov:wasAttributedTo ;
+                sh:nodeKind sh:IRI ;
+                sh:maxCount 1
+            ]
+        ] ;
         sh:message "A note or document's version is attributed to at most one organization, the one its author names, by the IRI of its cascade:Organization record"@en ;
         sh:severity sh:Violation
     ] , [
@@ -4980,6 +5795,20 @@ cascade:UcumTimeQuantityShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+# An age keeps the unit its source wrote: one in words has its warning from cascade:QuantityShape, never a refusal.
+cascade:AgeUnitShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:ageAtOnset , cascade:ageAtOnsetRangeLow , cascade:ageAtOnsetRangeHigh ,
+        cascade:ageAtAbatement , cascade:ageAtAbatementRangeLow , cascade:ageAtAbatementRangeHigh ,
+        cascade:ageAtProcedure , cascade:ageAtProcedureRangeLow , cascade:ageAtProcedureRangeHigh ,
+        cascade:relativeAge , cascade:relativeAgeRangeLow , cascade:relativeAgeRangeHigh ,
+        cascade:ageAtDeath , cascade:ageAtDeathRangeLow , cascade:ageAtDeathRangeHigh ;
+    sh:property [
+        sh:path cascade:ucumUnit ;
+        sh:pattern "^((Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?s|min|h|d|wk|mo|a|mo_j|mo_g|mo_s|a_j|a_g|a_t)$|[^!-~]" ;
+        sh:message "An age's unit, where its source states it as a UCUM code, is a UCUM unit of time"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:SimpleQuantityShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:quantityComparator ;
@@ -5015,6 +5844,7 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:resultValueDateTime cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
                 cascade:onsetPeriodStart cascade:onsetPeriodEnd cascade:abatementPeriodStart cascade:abatementPeriodEnd
                 cascade:vaccineExpirationDate cascade:vaccinationReactionDate
+                cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd
                 cascade:namePeriodStart cascade:namePeriodEnd cascade:addressPeriodStart cascade:addressPeriodEnd
                 cascade:contactPointPeriodStart cascade:contactPointPeriodEnd cascade:contactPartyPeriodStart cascade:contactPartyPeriodEnd ) ;
         sh:message "A padded time names the one property that holds it, a property whose value may be a time."@en ;
@@ -5076,7 +5906,11 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:namePeriodStart cascade:namePeriodEnd cascade:addressPeriodStart cascade:addressPeriodEnd
                 cascade:contactPointPeriodStart cascade:contactPointPeriodEnd cascade:contactPartyPeriodStart cascade:contactPartyPeriodEnd
                 cascade:name dct:language cascade:raceCode cascade:ethnicityCode cascade:sex cascade:birthSex cascade:genderIdentity
-                cascade:maritalStatusCode cascade:tribalAffiliationCode cascade:organizationTypeCode cascade:doseNumber ) ;
+                cascade:maritalStatusCode cascade:tribalAffiliationCode cascade:organizationTypeCode cascade:doseNumber
+                cascade:batchLotNumber cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd cascade:medicationFormCode cascade:ingredientCode
+                cascade:substitutionAllowed cascade:substitutionAllowedCode cascade:wasSubstituted cascade:substitutionTypeCode cascade:substitutionReasonCode
+                cascade:documentedActCode cascade:facilityTypeCode cascade:practiceSettingCode
+                cascade:familyHistoryStatus cascade:relationshipToSubject cascade:familyMemberCondition cascade:familyConditionCode cascade:familyConditionOutcomeCode ) ;
         sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, a dose number, a person's name, a language, or a code, such as a test's, a condition's, a body site's or a route's."@en ;
         sh:severity sh:Violation
     ] , [

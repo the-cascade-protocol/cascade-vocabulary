@@ -4,7 +4,7 @@
   "kinds": {
     "marked": [
       "allergy", "condition", "immunization", "procedure", "medication", "lab-result", "observation", "variant",
-      "variant-interpretation", "report", "note", "dispense", "specimen"
+      "variant-interpretation", "report", "note", "dispense", "specimen", "family-history"
     ],
     "unmarked": ["doc", "judgment", "annotation", "person", "patient-profile", "revision"],
     "held": ["msg", "conv"],
@@ -28,6 +28,7 @@
     {"reference": "note@r:d4b08e51c7a3", "kind": "note", "marker": "r", "id": "d4b08e51c7a3"},
     {"reference": "dispense@e:ffffffffffff", "kind": "dispense", "marker": "e", "id": "ffffffffffff"},
     {"reference": "specimen@r:5e8c31a7f024", "kind": "specimen", "marker": "r", "id": "5e8c31a7f024"},
+    {"reference": "family-history@r:6f2a9c41d8b3", "kind": "family-history", "marker": "r", "id": "6f2a9c41d8b3"},
     {"reference": "doc:abb2e1d19738", "kind": "doc", "marker": null, "id": "abb2e1d19738"},
     {"reference": "judgment:0f3c88e1a7b4", "kind": "judgment", "marker": null, "id": "0f3c88e1a7b4"},
     {"reference": "annotation:a81f3c09d6e2", "kind": "annotation", "marker": null, "id": "a81f3c09d6e2"},
@@ -41,6 +42,7 @@
     {"text": "allergy:25a4876c740b", "why": "a clinical record kind needs a marker"},
     {"text": "lab-result:4ce8a2d917c3", "why": "a clinical record kind needs a marker"},
     {"text": "specimen:5e8c31a7f024", "why": "a clinical record kind needs a marker"},
+    {"text": "family-history:6f2a9c41d8b3", "why": "a clinical record kind needs a marker"},
     {"text": "allergy@:25a4876c740b", "why": "an empty marker"},
     {"text": "allergy@x:25a4876c740b", "why": "a marker other than r, v and e"},
     {"text": "allergy@R:25a4876c740b", "why": "a marker in capitals"},

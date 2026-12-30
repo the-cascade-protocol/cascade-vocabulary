@@ -449,7 +449,8 @@ class TestHl7Hierarchies:
             not-taken; `cascade:doNotPerform` true; `cascade:planned` true; `cascade:statedAbsent` true; and any
             `cascade:noneKnownCode`: each of every kind, naming no `cascade:appliesToClass`. A workflow status cancelled
             is one of the kinds whose status codes define it as not done, declined of a medication dispense and a
-            content status entered-in-error of a note. A value is the RDF literal itself, so `"1"^^xsd:boolean` is not
+            content status entered-in-error of a note, and a family history status
+            entered-in-error of a family history. A value is the RDF literal itself, so `"1"^^xsd:boolean` is not
             `true`. Each property it names is one a shape holds a version to.
             """
             graph = ontology()
@@ -468,4 +469,5 @@ class TestHl7Hierarchies:
                      "DiagnosticReport", "GeneticVariantFinding", "LaboratoryTestResult", "MedicationDispense",
                      "Observation", "PrescribedOrReportedMedication", "VariantInterpretation"],
                  ("workflowStatus", Literal("declined")): ["MedicationDispense"],
-                 ("noteOrDocumentContentStatus", Literal("entered-in-error")): ["ClinicalNoteOrDocument"]}, set())
+                 ("noteOrDocumentContentStatus", Literal("entered-in-error")): ["ClinicalNoteOrDocument"],
+                 ("familyHistoryStatus", Literal("entered-in-error")): ["FamilyMemberHistory"]}, set())

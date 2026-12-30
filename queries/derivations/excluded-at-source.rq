@@ -1,7 +1,7 @@
 # A record whose current version its source marks entered in error is left out of every entry: by its verification
 # status, or, for an immunization, a lab result, an observation, a procedure, a variant, a variant interpretation, a report, a note or
-# document, a medication dispense or a specimen, which state entered in error as their status, by its workflow status, and a note
-# or document also by the status of its content. Every other record that says no is kept with its status
+# document, a medication dispense or a specimen, which state entered in error as their status, by its workflow status, a note
+# or document also by the status of its content, and a family history by its own status. Every other record that says no is kept with its status
 # (cascade-vocabulary#820): an allergy or a condition it marks refuted is an entry that reads refuted, and one stated as
 # absent an entry that reads stated-absent. The table is the one place that lists those statuses, each with the reason
 # it gives.
@@ -23,6 +23,7 @@ WHERE {
     (cascade:noteOrDocumentContentStatus "entered-in-error" "Note or document" cascade:EnteredInErrorAtSource)
     (cascade:workflowStatus     "entered-in-error" "Medication dispense" cascade:EnteredInErrorAtSource)
     (cascade:workflowStatus     "entered-in-error" "Specimen"     cascade:EnteredInErrorAtSource)
+    (cascade:familyHistoryStatus "entered-in-error" "Family history" cascade:EnteredInErrorAtSource)
   }
   ?record cascade:recordKind ?recordKind ; pav:hasCurrentVersion ?version .
   ?version ?property ?status .

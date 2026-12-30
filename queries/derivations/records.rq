@@ -33,6 +33,7 @@ WHERE {
       (cascade:ClinicalNoteOrDocument         "Note or document"       false)
       (cascade:MedicationDispense             "Medication dispense"    false)
       (cascade:Specimen                       "Specimen"               false)
+      (cascade:FamilyMemberHistory          "Family history" false)
     }
     ?record a ?type .
     FILTER (EXISTS { [] cascade:revisionOf ?record } || EXISTS { [] prov:specializationOf ?record })
@@ -50,6 +51,7 @@ WHERE {
       (cascade:ClinicalNoteOrDocument         cascade:noteOrDocumentTypeName)
       (cascade:MedicationDispense             cascade:drugName)
       (cascade:Specimen                       cascade:specimenTypeText)
+      (cascade:FamilyMemberHistory            cascade:relationshipToSubjectText)
     }
     ?record a ?type .
     ?version prov:specializationOf ?record ; ?nameProperty ?name .

@@ -121,9 +121,10 @@
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2026-03-01"^^xsd:date ;
     cascade:dispenseRequest <urn:x:firstFillVersion#dispense-request-1> .
-<urn:x:firstFillVersion#dispense-request-1> cascade:numberOfRepeatsAllowed "2"^^xsd:integer ; cascade:expectedSupplyDuration <urn:x:firstFillVersion#dispense-request-1-expected-supply-duration-1> ; cascade:initialFillDuration <urn:x:firstFillVersion#dispense-request-1-initial-fill-duration-1> .
+<urn:x:firstFillVersion#dispense-request-1> cascade:numberOfRepeatsAllowed "2"^^xsd:integer ; cascade:expectedSupplyDuration <urn:x:firstFillVersion#dispense-request-1-expected-supply-duration-1> ; cascade:initialFill <urn:x:firstFillVersion#dispense-request-1-initial-fill-1> .
+<urn:x:firstFillVersion#dispense-request-1-initial-fill-1> cascade:initialFillDuration <urn:x:firstFillVersion#dispense-request-1-initial-fill-1-initial-fill-duration-1> .
 <urn:x:firstFillVersion#dispense-request-1-expected-supply-duration-1> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
-<urn:x:firstFillVersion#dispense-request-1-initial-fill-duration-1> cascade:decimalValue "14"^^xsd:decimal ; cascade:writtenValue "14" ; cascade:ucumUnit "d" .
+<urn:x:firstFillVersion#dispense-request-1-initial-fill-1-initial-fill-duration-1> cascade:decimalValue "14"^^xsd:decimal ; cascade:writtenValue "14" ; cascade:ucumUnit "d" .
 :firstFillRevision a cascade:Revision ; cascade:revisionOf :firstFill ; cascade:version :firstFillVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
@@ -132,9 +133,10 @@
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2026-03-01"^^xsd:date ;
     cascade:dispenseRequest <urn:x:firstFillAloneVersion#dispense-request-1> .
-<urn:x:firstFillAloneVersion#dispense-request-1> cascade:expectedSupplyDuration <urn:x:firstFillAloneVersion#dispense-request-1-expected-supply-duration-1> ; cascade:initialFillDuration <urn:x:firstFillAloneVersion#dispense-request-1-initial-fill-duration-1> .
+<urn:x:firstFillAloneVersion#dispense-request-1> cascade:expectedSupplyDuration <urn:x:firstFillAloneVersion#dispense-request-1-expected-supply-duration-1> ; cascade:initialFill <urn:x:firstFillAloneVersion#dispense-request-1-initial-fill-1> .
+<urn:x:firstFillAloneVersion#dispense-request-1-initial-fill-1> cascade:initialFillDuration <urn:x:firstFillAloneVersion#dispense-request-1-initial-fill-1-initial-fill-duration-1> .
 <urn:x:firstFillAloneVersion#dispense-request-1-expected-supply-duration-1> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
-<urn:x:firstFillAloneVersion#dispense-request-1-initial-fill-duration-1> cascade:decimalValue "14"^^xsd:decimal ; cascade:writtenValue "14" ; cascade:ucumUnit "d" .
+<urn:x:firstFillAloneVersion#dispense-request-1-initial-fill-1-initial-fill-duration-1> cascade:decimalValue "14"^^xsd:decimal ; cascade:writtenValue "14" ; cascade:ucumUnit "d" .
 :firstFillAloneRevision a cascade:Revision ; cascade:revisionOf :firstFillAlone ; cascade:version :firstFillAloneVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
@@ -143,8 +145,9 @@
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2026-03-01"^^xsd:date ;
     cascade:dispenseRequest <urn:x:firstFillNoSupplyVersion#dispense-request-1> .
-<urn:x:firstFillNoSupplyVersion#dispense-request-1> cascade:numberOfRepeatsAllowed "2"^^xsd:integer ; cascade:initialFillDuration <urn:x:firstFillNoSupplyVersion#dispense-request-1-initial-fill-duration-1> .
-<urn:x:firstFillNoSupplyVersion#dispense-request-1-initial-fill-duration-1> cascade:decimalValue "14"^^xsd:decimal ; cascade:writtenValue "14" ; cascade:ucumUnit "d" .
+<urn:x:firstFillNoSupplyVersion#dispense-request-1> cascade:numberOfRepeatsAllowed "2"^^xsd:integer ; cascade:initialFill <urn:x:firstFillNoSupplyVersion#dispense-request-1-initial-fill-1> .
+<urn:x:firstFillNoSupplyVersion#dispense-request-1-initial-fill-1> cascade:initialFillDuration <urn:x:firstFillNoSupplyVersion#dispense-request-1-initial-fill-1-initial-fill-duration-1> .
+<urn:x:firstFillNoSupplyVersion#dispense-request-1-initial-fill-1-initial-fill-duration-1> cascade:decimalValue "14"^^xsd:decimal ; cascade:writtenValue "14" ; cascade:ucumUnit "d" .
 :firstFillNoSupplyRevision a cascade:Revision ; cascade:revisionOf :firstFillNoSupply ; cascade:version :firstFillNoSupplyVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
@@ -153,8 +156,21 @@
     cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
     cascade:prescriptionWrittenDate "2026-03-01"^^xsd:date ;
     cascade:dispenseRequest <urn:x:firstFillBoundVersion#dispense-request-1> .
-<urn:x:firstFillBoundVersion#dispense-request-1> cascade:numberOfRepeatsAllowed "2"^^xsd:integer ; cascade:expectedSupplyDuration <urn:x:firstFillBoundVersion#dispense-request-1-expected-supply-duration-1> ; cascade:initialFillDuration <urn:x:firstFillBoundVersion#dispense-request-1-initial-fill-duration-1> .
+<urn:x:firstFillBoundVersion#dispense-request-1> cascade:numberOfRepeatsAllowed "2"^^xsd:integer ; cascade:expectedSupplyDuration <urn:x:firstFillBoundVersion#dispense-request-1-expected-supply-duration-1> ; cascade:initialFill <urn:x:firstFillBoundVersion#dispense-request-1-initial-fill-1> .
+<urn:x:firstFillBoundVersion#dispense-request-1-initial-fill-1> cascade:initialFillDuration <urn:x:firstFillBoundVersion#dispense-request-1-initial-fill-1-initial-fill-duration-1> .
 <urn:x:firstFillBoundVersion#dispense-request-1-expected-supply-duration-1> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
-<urn:x:firstFillBoundVersion#dispense-request-1-initial-fill-duration-1> cascade:decimalValue "2"^^xsd:decimal ; cascade:writtenValue "2" ; cascade:ucumUnit "wk" ; cascade:quantityComparator "<" .
+<urn:x:firstFillBoundVersion#dispense-request-1-initial-fill-1-initial-fill-duration-1> cascade:decimalValue "2"^^xsd:decimal ; cascade:writtenValue "2" ; cascade:ucumUnit "wk" ; cascade:quantityComparator "<" .
 :firstFillBoundRevision a cascade:Revision ; cascade:revisionOf :firstFillBound ; cascade:version :firstFillBoundVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:firstFillQuantity a cascade:PrescribedOrReportedMedication .
+:firstFillQuantityVersion prov:specializationOf :firstFillQuantity ; cascade:patient :subject ; cascade:drugName "first fill: a quantity alone, then 2 repeats of 30 days" ;
+    cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" ;
+    cascade:prescriptionWrittenDate "2026-03-01"^^xsd:date ;
+    cascade:dispenseRequest <urn:x:firstFillQuantityVersion#dispense-request-1> .
+<urn:x:firstFillQuantityVersion#dispense-request-1> cascade:numberOfRepeatsAllowed "2"^^xsd:integer ; cascade:expectedSupplyDuration <urn:x:firstFillQuantityVersion#dispense-request-1-expected-supply-duration-1> ; cascade:initialFill <urn:x:firstFillQuantityVersion#dispense-request-1-initial-fill-1> .
+<urn:x:firstFillQuantityVersion#dispense-request-1-expected-supply-duration-1> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
+<urn:x:firstFillQuantityVersion#dispense-request-1-initial-fill-1> cascade:initialFillQuantity <urn:x:firstFillQuantityVersion#dispense-request-1-initial-fill-1-initial-fill-quantity-1> .
+<urn:x:firstFillQuantityVersion#dispense-request-1-initial-fill-1-initial-fill-quantity-1> cascade:decimalValue "7"^^xsd:decimal ; cascade:writtenValue "7" ; cascade:unitText "tablets" .
+:firstFillQuantityRevision a cascade:Revision ; cascade:revisionOf :firstFillQuantity ; cascade:version :firstFillQuantityVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

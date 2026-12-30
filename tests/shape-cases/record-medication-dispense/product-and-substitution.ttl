@@ -1,0 +1,22 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:2c7d1b20-0000-8000-8000-000000000001> a cascade:MedicationDispense .
+
+:version prov:specializationOf <urn:uuid:2c7d1b20-0000-8000-8000-000000000001> ;
+    cascade:patient :patient ;
+    cascade:drugName "amoxicillin 250 MG/5ML Oral Suspension" ;
+    cascade:workflowStatus "completed" ;
+    cascade:medicationFormText "Oral suspension" ;
+    cascade:ingredient :active ;
+    cascade:batch :batch ;
+    cascade:medicationCategory "community"^^<http://terminology.hl7.org/fhir/CodeSystem/medicationdispense-category> ;
+    cascade:dispensedSubstitution :substitution .
+:active cascade:ingredientText "Amoxicillin" .
+:batch cascade:batchLotNumber "A-4471" .
+:substitution cascade:wasSubstituted true ;
+    cascade:substitutionTypeText "Generic composition" ;
+    cascade:substitutionTypeCodeInOtherSystem "G"^^<http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution> ;
+    cascade:substitutionReasonText "Formulary policy" , "Out of stock" .

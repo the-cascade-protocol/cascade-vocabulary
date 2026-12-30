@@ -1,0 +1,22 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:3d8e2c30-0000-8000-8000-000000000001> a cascade:ClinicalNoteOrDocument .
+
+:version prov:specializationOf <urn:uuid:3d8e2c30-0000-8000-8000-000000000001> ;
+    cascade:patient :patient ;
+    cascade:noteOrDocumentCategory "clinical-note"^^<http://hl7.org/fhir/us/core/CodeSystem/us-core-documentreference-category> ;
+    cascade:documentedActText "Colonoscopy" ;
+    cascade:documentedActCode <http://snomed.info/id/73761001> ;
+    cascade:documentedActCodeInOtherSystem "45378"^^<urn:oid:2.16.840.1.113883.19.5.99999.8> ;
+    cascade:facilityTypeText "Outpatient hospital" ;
+    cascade:facilityTypeCode <http://snomed.info/id/33022008> ;
+    cascade:practiceSettingText "Gastroenterology" ;
+    cascade:practiceSettingCodeInOtherSystem "207RG0100X"^^<http://nucc.org/provider-taxonomy> ;
+    dct:replaces <urn:uuid:65ed0f37-5495-8cf5-aebf-1b08b831c7c8> ;
+    cascade:appends <urn:uuid:801785a3-066b-86fb-84c1-2119dc670fce> .
