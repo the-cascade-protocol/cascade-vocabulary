@@ -204,6 +204,8 @@ IN_ANY_ORDER = {
         file("active", "2023"), file("stopped", "2025-12"), file("active", "2026-01-02")]),
     "a document's time with no zone and one with a zone": ("active", [
         file("stopped", "2026-01-02T10:00:00"), file("active", "2026-01-02T10:00:01Z"), file("active", "2025")]),
+    "a document's time with no zone, an hour after one with a zone": ("active", [
+        file("active", "2026-01-02T10:00:00"), file("stopped", "2026-01-02T09:00:00Z"), file("active", "2025")]),
     "a document of a day and one made at a time the day before": ("active", [
         file("active", "2026-03-10"), file("stopped", "2026-03-09T11:00:00-05:00")]),
     "a document made before the change time it carries, and one with that change time and no date": ("active", [
@@ -301,6 +303,12 @@ class TestWhichStateIsNewest:
             assert imported_one_by_one(file("active", received="2026-05-10"),
                                        file("stopped", received="2024-05-10")).reads() == "active"
 
+        def test_does_not_order_two_that_name_a_server_as_pulls(self):
+            """ranks two that say when they were retrieved, and from where, by that time: no live pull brought them"""
+            pod = imported_one_by_one(file("active", pulled="2026-05-10"), file("stopped", pulled="2024-05-10"))
+            pod.add(*((document, CASCADE.serverBaseUrl, Literal("https://a.example/fhir")) for document in pod.kept.values()))
+            assert pod.reads() == "active"
+
         def test_reads_one_beside_an_erroneous_dated_state(self):
             """reads one where the only dated state is one a person marked erroneous"""
             pod = imported_one_by_one(file("stopped", "2026-01-10"))
@@ -354,6 +362,16 @@ class TestWhichStateIsNewest:
             active, stopped = pod.revisions
             pod.judged(CASCADE.Before, active, stopped, earlier=active)
             pod.import_(pull("active", "2026-05-11", changed="2026-05-10"))
+            assert pod.reads() == "active"
+
+        def test_reads_a_state_placed_before_one_marked_erroneous_that_is_given_again(self):
+            """reads a state a person placed before another, where the other is one they marked erroneous, given again"""
+            pod = imported_one_by_one(file("stopped", "2026-01-10", changed="2026-01-09"))
+            pod.judged(CASCADE.Erroneous, *pod.revisions)
+            pod.import_(file("active", "2026-02-10"))
+            pod.import_(file("stopped", "2026-03-10", changed="2026-03-09"))
+            _, active, again = pod.revisions
+            pod.judged(CASCADE.Before, active, again, earlier=active)
             assert pod.reads() == "active"
 
         def test_keeps_a_state_placed_before_another_out(self):
@@ -411,6 +429,14 @@ class TestWhichStateIsNewest:
                 pod.judged(CASCADE.ClockDiscounted, act)
                 assert pod.reads() == "active"
 
+        def test_stands_an_undated_file_beside_a_discounted_pull(self):
+            """keeps a file with no date where the only other time is a discounted pull's: the least version IRI picks"""
+            pod = Pod()
+            act = pod.import_(pull("stopped", "2026-03-10"))
+            pod.import_(file("active"))
+            pod.judged(CASCADE.ClockDiscounted, act)
+            assert pod.reads() == "active"
+
         def test_leaves_the_time_a_file_says_it_was_retrieved(self):
             """leaves the time a file says its record was retrieved, as an Apple Health export does"""
             pod = Pod()
@@ -456,3 +482,32 @@ class TestWhichStateIsNewest:
             ordered = [name for name in TO_THE_PICK if "pulls" in name]
             assert sightings == pulls * records
             assert ordered and sum(len(written[name]) for name in ordered) <= pulls * pulls + sightings
+
+
+class TestWhichMemberAnEntryTakesItsStatusFrom:
+    """Which member an entry takes its status from · runtime/currency.feature C6"""
+
+    class TestGivenTwoMembersSightings:
+        """given two members, the first of the least IRI, and the sightings their own ladders weighed"""
+
+        @pytest.mark.parametrize("sightings, expected", [
+            pytest.param([("a", "2026-03-10", "Retrieved", "discounted"), ("b", "2026-01-10", "DocumentCreated", None)], "b",
+                         id="a discounted pull gives way to a dated document"),
+            pytest.param([("a", "2026-01-10", "EntrySessionStarted", "discounted"), ("b", "2026-03-10", "DocumentCreated", None)],
+                         "a", id="a person's discounted entry stands beside a dated document"),
+            pytest.param([("a", "2026-06-10", "Retrieved", "superseded"), ("a", "2026-06-01", "Retrieved", None),
+                          ("b", "2026-06-05", "Retrieved", None)], "b", id="a superseded pull does not count")])
+        def test_takes_it_from_the_member_the_ladder_picks(self, sightings, expected):
+            """ranks the members' sightings by the steps that rank one record's"""
+            entry, store = URIRef("urn:x:entry"), ENGINES["oxigraph"]()
+            for number, (name, observed, basis, mark) in enumerate(sightings):
+                member, revision, sighting = (URIRef(f"urn:x:{each}") for each in (name, f"{name}-revision", f"sighting-{number}"))
+                store.add({(entry, CASCADE.statusMemberCandidate, member), (member, CASCADE.currentRevision, revision),
+                           (revision, CASCADE.revisionOf, member), (member, CASCADE.candidateSighting, sighting),
+                           (sighting, CASCADE.sightingOf, revision), (sighting, CASCADE.observedAsOf, time(observed)),
+                           (sighting, CASCADE.observedAsOfBasis, CASCADE[f"ObservedFrom{basis}"]),
+                           *([(sighting, CASCADE.observationTimeDiscountedBy, URIRef("urn:x:discount"))] if mark == "discounted" else []),
+                           *([(sighting, CASCADE.supersededByLaterPull, Literal(True))] if mark == "superseded" else [])})
+            for relative in ("derivations/entry-sightings.rq", "derivations/entry-picks.rq"):
+                store.add(store.construct(query(relative)))
+            assert [str(o) for s, p, o in store.triples() if p == CASCADE.statusFrom] == [f"urn:x:{expected}"]
