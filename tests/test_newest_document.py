@@ -503,6 +503,17 @@ class TestWhichStateIsNewest:
             pod.import_(file("stopped", "2026-07-21", changed="2026-07-20"))
             assert pod.reads() == pod.reads("rdflib") == "active"
 
+        def test_counts_a_later_change_time_that_wrote_no_revision(self):
+            """counts a later change time given while an entry the person made before is current, so no revision holds it"""
+            pod = imported_one_by_one(*self.STAMPED)
+            active, stopped = pod.revisions
+            pod.enters("active", "2026-03-01")
+            pod.judged(CASCADE.Before, active, stopped, earlier=active)
+            pod.import_(file("active", "2026-05-11", changed="2026-05-10"))
+            assert len(pod.saying("active")) == 2
+            pod.import_(file("stopped", "2026-05-05"))
+            assert pod.reads() == pod.reads("rdflib") == "active"
+
         def test_leaves_a_state_the_person_places_both_ways_in_two_revisions(self):
             """leaves the revision a person placed last, where the state is placed both before and after another"""
             pod = self.placed(self.STAMPED)
@@ -774,6 +785,22 @@ class TestWhichMemberAnEntryShows:
             ("in other words", [*STALE, of("a resolved again", "2026-03-10")], 1),
             ("after the state went and came back", SETTLED, 5))
             for number, order in enumerate(list(permutations(documents))[::every], 1)]
+
+        STALE_AT_THE_END = [of("a resolved", "2026-07-01"), of("a active", "2026-07-15"), of("a resolved", "2026-08-01", changed="2026-05-01"),
+                            of("b active", "2026-06-10", changed="2026-06-01")]
+
+        def test_ranks_a_member_by_every_revision_of_its_current_state(self):
+            """ranks a member by a sighting of an earlier revision where the current one's change time is an old one"""
+            for order in permutations(self.STALE_AT_THE_END):
+                assert entry(imported_one_by_one(*order))["lead"] == "a resolved"
+
+        def test_ranks_a_member_by_the_time_that_stands(self):
+            """ranks a member given by a discounted pull and by the person at the time the person gave"""
+            pod = imported_one_by_one(of("b active", gathered="2026-04-01"))
+            pull_of_a = pod.import_(pull("a resolved", "2026-05-01", of="a"))
+            pod.enters("a resolved", "2026-03-01")
+            pod.judged(CASCADE.ClockDiscounted, pull_of_a)
+            assert entry(pod)["status"] == entry(pod, "rdflib")["status"] == "b active"
 
         @pytest.mark.parametrize("order", ORDERS)
         def test_stays_with_the_member_it_confirms(self, order):
