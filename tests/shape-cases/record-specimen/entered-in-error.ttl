@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:e2540cb7-2128-5cc3-8332-efe7c415a800> a cascade:Specimen .
+
+:version prov:specializationOf <urn:uuid:e2540cb7-2128-5cc3-8332-efe7c415a800> ;
+    cascade:patient :patient ;
+    cascade:specimenTypeText "Serum" ;
+    cascade:workflowStatus "entered-in-error" .

@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:a7fc1793-fd19-566c-978e-3dc1418a38c8> a cascade:Specimen .
+
+:version prov:specializationOf <urn:uuid:a7fc1793-fd19-566c-978e-3dc1418a38c8> ;
+    cascade:patient :patient ;
+    cascade:specimenCollectedTime "2025-03"^^xsd:gYearMonth .

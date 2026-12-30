@@ -1,0 +1,17 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:9f14dcb0-3813-549c-8412-6c27e3a53171> a cascade:DiagnosticReport .
+
+:version prov:specializationOf <urn:uuid:9f14dcb0-3813-549c-8412-6c27e3a53171> ;
+    cascade:patient :patient ;
+    cascade:reportName "Skin biopsy" ;
+    cascade:reportCategory "SP"^^<http://terminology.hl7.org/CodeSystem/v2-0074> , "LP7839-6"^^<http://loinc.org> ;
+    cascade:specimen <urn:uuid:0d9f6c52-41b7-8e3a-9c05-7a2b4d6e8f10> ;
+    cascade:basedOn <urn:uuid:7b3e1a94-5c2d-8f60-a1c3-9d8e7f6a5b41> ;
+    cascade:media :version-media-one , :version-media-two , :version-media-three .
+:version-media-one cascade:mediaComment "Margin, 40x" ; cascade:mediaLink "Media/slide-1"^^xsd:anyURI .
+:version-media-two cascade:mediaLink "https://fhir.example.org/r4/Media/slide-2"^^xsd:anyURI .
+:version-media-three cascade:mediaComment "Slide kept by the lab" .

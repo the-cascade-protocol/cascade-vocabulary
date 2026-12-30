@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:ab549a1c-1022-5cd8-997b-f1b856e771bb> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:ab549a1c-1022-5cd8-997b-f1b856e771bb> ;
+    cascade:patient :patient ;
+    cascade:testName "Observed value" ;
+    cascade:resultValueKind cascade:BooleanResultValue ;
+    cascade:resultValueBoolean "false" .

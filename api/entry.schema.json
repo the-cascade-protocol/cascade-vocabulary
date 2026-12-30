@@ -51,7 +51,9 @@
         "lead.record", "lead.statements[].literal", "lead.statements[].predicate", "lead.statements[].value",
         "members[].dosages[].dose", "members[].dosages[].doseComparator", "members[].dosages[].doseUnit", "members[].dosages[].doseUnitText", "members[].dosages[].frequency", "members[].dosages[].period", "members[].dosages[].periodUnit", "members[].dosages[].sequence", "members[].dosages[].text", "members[].dosages[].asNeeded", "members[].dosages[].asNeededReasonCodes[]", "members[].dosages[].asNeededReasonCodesInOtherSystem[].system", "members[].dosages[].asNeededReasonCodesInOtherSystem[].code", "members[].dosages[].asNeededReasonText", "members[].dosages[].doseLow", "members[].dosages[].doseLowUnit", "members[].dosages[].doseLowUnitText", "members[].dosages[].doseHigh", "members[].dosages[].doseHighUnit", "members[].dosages[].doseHighUnitText", "members[].dosages[].rate", "members[].dosages[].rateUnit", "members[].dosages[].rateUnitText", "members[].dosages[].rateNumerator", "members[].dosages[].rateNumeratorComparator", "members[].dosages[].rateNumeratorUnit", "members[].dosages[].rateNumeratorUnitText", "members[].dosages[].rateDenominator", "members[].dosages[].rateDenominatorComparator", "members[].dosages[].rateDenominatorUnit", "members[].dosages[].rateDenominatorUnitText", "members[].dosages[].rateLow", "members[].dosages[].rateLowUnit", "members[].dosages[].rateLowUnitText", "members[].dosages[].rateHigh", "members[].dosages[].rateHighUnit", "members[].dosages[].rateHighUnitText", "members[].dosages[].maxPerPeriodNumerator", "members[].dosages[].maxPerPeriodNumeratorComparator", "members[].dosages[].maxPerPeriodNumeratorUnit", "members[].dosages[].maxPerPeriodNumeratorUnitText", "members[].dosages[].maxPerPeriodDenominator", "members[].dosages[].maxPerPeriodDenominatorComparator", "members[].dosages[].maxPerPeriodDenominatorUnit", "members[].dosages[].maxPerPeriodDenominatorUnitText", "members[].dosages[].maxPerAdministration", "members[].dosages[].maxPerAdministrationUnit", "members[].dosages[].maxPerAdministrationUnitText", "members[].dosages[].maxPerLifetime", "members[].dosages[].maxPerLifetimeUnit", "members[].dosages[].maxPerLifetimeUnitText", "members[].dosages[].doseRateTypeCodes[]", "members[].dosages[].doseRateTypeCodesInOtherSystem[].system", "members[].dosages[].doseRateTypeCodesInOtherSystem[].code", "members[].dosages[].timingCodes[]", "members[].dosages[].timingCodesInOtherSystem[].system", "members[].dosages[].timingCodesInOtherSystem[].code", "members[].dosages[].timingCodeText", "members[].dosages[].frequencyMax", "members[].dosages[].periodMax", "members[].dosages[].whens[]", "members[].dosages[].offset", "members[].dosages[].timesOfDay[]", "members[].dosages[].daysOfWeek[]", "members[].dosages[].count", "members[].dosages[].countMax", "members[].dosages[].duration", "members[].dosages[].durationMax", "members[].dosages[].durationUnit", "members[].dosages[].events[]", "members[].dosages[].boundsStart", "members[].dosages[].boundsEnd", "members[].dosages[].boundsDuration", "members[].dosages[].boundsDurationComparator", "members[].dosages[].boundsDurationUnit", "members[].dosages[].boundsDurationUnitText", "members[].dosages[].boundsLow", "members[].dosages[].boundsLowUnit", "members[].dosages[].boundsLowUnitText", "members[].dosages[].boundsHigh", "members[].dosages[].boundsHighUnit", "members[].dosages[].boundsHighUnitText", "members[].dosages[].routeCodes[]", "members[].dosages[].routeCodesInOtherSystem[].system", "members[].dosages[].routeCodesInOtherSystem[].code", "members[].dosages[].siteText", "members[].dosages[].siteCodes[]", "members[].dosages[].siteCodesInOtherSystem[].system", "members[].dosages[].siteCodesInOtherSystem[].code", "members[].dosages[].methodText", "members[].dosages[].methodCodes[]", "members[].dosages[].methodCodesInOtherSystem[].system", "members[].dosages[].methodCodesInOtherSystem[].code", "members[].dosages[].additionalInstructionTexts[]", "members[].dosages[].additionalInstructionCodes[]", "members[].dosages[].additionalInstructionCodesInOtherSystem[].system", "members[].dosages[].additionalInstructionCodesInOtherSystem[].code", "members[].dosages[].patientInstructionText", "members[].components[].node", "members[].components[].name", "members[].components[].codes[]", "members[].components[].codesInOtherSystem[].system", "members[].components[].codesInOtherSystem[].code", "members[].components[].value", "members[].components[].unit", "members[].components[].valueCodes[]", "members[].components[].flag", "members[].components[].ranges[].node", "members[].components[].ranges[].row", "members[].components[].ranges[].text", "members[].components[].ranges[].low", "members[].components[].ranges[].lowUnit", "members[].components[].ranges[].high", "members[].components[].ranges[].highUnit", "members[].components[].ranges[].typeCodes[]", "members[].components[].ranges[].typeCodesInOtherSystem[].system", "members[].components[].ranges[].typeCodesInOtherSystem[].code", "members[].components[].ranges[].typeText", "members[].components[].ranges[].appliesToCodes[]", "members[].components[].ranges[].appliesToCodesInOtherSystem[].system", "members[].components[].ranges[].appliesToCodesInOtherSystem[].code", "members[].components[].ranges[].appliesToTexts[]", "members[].components[].ranges[].ageLow", "members[].components[].ranges[].ageLowUnit", "members[].components[].ranges[].ageHigh", "members[].components[].ranges[].ageHighUnit", "members[].components[].pairedDiastolic", "members[].members[].record", "members[].members[].ref", "members[].members[].pairedDiastolic", "members[].ranges[].node", "members[].ranges[].row", "members[].ranges[].text", "members[].ranges[].low", "members[].ranges[].lowUnit", "members[].ranges[].high", "members[].ranges[].highUnit", "members[].ranges[].typeCodes[]", "members[].ranges[].typeCodesInOtherSystem[].system", "members[].ranges[].typeCodesInOtherSystem[].code", "members[].ranges[].typeText", "members[].ranges[].appliesToCodes[]", "members[].ranges[].appliesToCodesInOtherSystem[].system", "members[].ranges[].appliesToCodesInOtherSystem[].code", "members[].ranges[].appliesToTexts[]", "members[].ranges[].ageLow", "members[].ranges[].ageLowUnit", "members[].ranges[].ageHigh", "members[].ranges[].ageHighUnit", "members[].reactions[].node", "members[].reactions[].manifestationTexts[]", "members[].reactions[].manifestationCodes[]", "members[].reactions[].manifestationCodesInOtherSystem[]", "members[].reactions[].severity", "members[].reactions[].severityCode", "members[].reactions[].onset", "members[].reactions[].description", "members[].reactions[].notes[]", "members[].severityStatedForAllergy", "members[].severityCodeStatedForAllergy", "members[].fields[].field", "members[].fields[].node", "members[].fields[].part", "members[].fields[].value", "members[].fields[].valueLabel", "members[].from.activities[]", "members[].from.arrived", "members[].from.documents[].id", "members[].from.documents[].label", "members[].from.documents[].created", "members[].from.documents[].createdAsWritten", "members[].from.documents[].retrieved", "members[].from.documents[].retrievedFrom", "members[].from.from[]", "members[].from.label", "members[].from.sessions[].id", "members[].from.sessions[].kind", "members[].from.sessions[].label", "members[].from.writers[].id", "members[].from.writers[].kind", "members[].from.writers[].name",
         "takingAnswer.records[]",
-        "takingAnswers[].records[]"
+        "takingAnswers[].records[]",
+        "members[].basedOn[].record", "members[].basedOn[].ref", "members[].bodySite.codesInOtherSystem[].code", "members[].bodySite.codesInOtherSystem[].system", "members[].bodySite.codes[]", "members[].bodySite.text", "members[].components[].interpretationTexts[]", "members[].components[].sampledData.dimensions", "members[].components[].sampledData.factor", "members[].components[].sampledData.intervalMilliseconds", "members[].components[].sampledData.lowerLimit", "members[].components[].sampledData.node", "members[].components[].sampledData.origin", "members[].components[].sampledData.originUnit", "members[].components[].sampledData.originUnitText", "members[].components[].sampledData.traceNotSent", "members[].components[].sampledData.upperLimit", "members[].components[].sampledData.values", "members[].components[].valueBoolean", "members[].components[].valueDateTime", "members[].components[].valuePeriod.end", "members[].components[].valuePeriod.start", "members[].components[].valueTimeOfDay", "members[].interpretationTexts[]", "members[].laboratory.answer", "members[].laboratory.table", "members[].media[].comment", "members[].media[].link", "members[].media[].node", "members[].method.codesInOtherSystem[].code", "members[].method.codesInOtherSystem[].system", "members[].method.codes[]", "members[].method.text", "members[].sampledData.dimensions", "members[].sampledData.factor", "members[].sampledData.intervalMilliseconds", "members[].sampledData.lowerLimit", "members[].sampledData.node", "members[].sampledData.origin", "members[].sampledData.originUnit", "members[].sampledData.originUnitText", "members[].sampledData.traceNotSent", "members[].sampledData.upperLimit", "members[].sampledData.values", "members[].specimenCollected", "members[].specimenType.codesInOtherSystem[].code", "members[].specimenType.codesInOtherSystem[].system", "members[].specimenType.codes[]", "members[].specimenType.text", "members[].specimens[].collected", "members[].specimens[].record", "members[].specimens[].ref", "members[].specimens[].report", "members[].specimens[].type.codesInOtherSystem[].code", "members[].specimens[].type.codesInOtherSystem[].system", "members[].specimens[].type.codes[]", "members[].specimens[].type.text", "members[].valueBoolean", "members[].valueDateTime", "members[].valuePeriod.end", "members[].valuePeriod.start", "members[].valueTimeOfDay",
+        "members[].specimens[].negative", "members[].specimens[].status"
       ]
     },
     "shown": {
@@ -167,10 +169,65 @@
           "$ref": "reads.schema.json#/$defs/recordFromAsked"
         },
         "dosages": {
-          "description": "With `include: [\"members\"]`: the structured dosages of a medication or of a dispense, in the order of their nodes' names; left out when it states none.",
+          "description": "With `include: [\"members\"]`: the structured dosages of a medication or of a dispense, in the order of their sequence when each states one, else of the start of their bounds when each states one, else in no order the source gave (they are listed by their nodes' names); left out when it states none.",
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/dosage" }
+        },
+        "laboratory": {
+          "description": "With `include: [\"members\"]`: whether the member, a lab result or an observation, is a laboratory's result; left out of every other kind.",
+          "$ref": "entries.schema.json#/$defs/laboratory"
+        },
+        "valueBoolean": { "description": "With `include: [\"members\"]`: a value that is yes or no (cascade:resultValueBoolean); `false` is a value. Left out when the value is of another kind.", "type": "boolean" },
+        "valueDateTime": { "description": "With `include: [\"members\"]`: a value that is a date or a moment (cascade:resultValueDateTime), to the precision its source wrote.", "type": "string" },
+        "valueTimeOfDay": { "description": "With `include: [\"members\"]`: a value that is a time of day (cascade:resultValueTimeOfDay), hh:mm:ss.", "type": "string" },
+        "valuePeriod": {
+          "description": "With `include: [\"members\"]`: a value that is a span of time; a side the source did not give is left out, and one with no `end` is still going on.",
+          "$ref": "#/$defs/valuePeriod"
+        },
+        "sampledData": {
+          "description": "With `include: [\"members\"]`: a value that is a series of samples (cascade:sampledData).",
+          "$ref": "#/$defs/sampledData"
+        },
+        "interpretationTexts": {
+          "description": "With `include: [\"members\"]`: the words the source gave for its flags, one for each (cascade:resultInterpretationText), beside the codes of `flag`; left out when it gave none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "method": {
+          "description": "With `include: [\"members\"]`: how a lab result or an observation was obtained (cascade:observationMethodText and its codes); left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "bodySite": {
+          "description": "With `include: [\"members\"]`: the site on the person's body where a lab result or an observation was made (cascade:bodySiteText and its codes); left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "specimens": {
+          "description": "With `include: [\"members\"]`: the specimens of a lab result, an observation, a report or a procedure, in the order of their records' names: the ones its own version names, else, of a result, the ones a report that names the result names, each saying which report (a report that says no gives it none); left out when there are none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/specimenOf" }
+        },
+        "basedOn": {
+          "description": "With `include: [\"members\"]`: the orders a report, a lab result or an observation was made for (cascade:basedOn), in the order of their records' names; left out when it names none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
+        },
+        "media": {
+          "description": "With `include: [\"members\"]`: a report's key images (cascade:media), in the order of their nodes' names; left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/media" }
+        },
+        "specimenType": {
+          "description": "With `include: [\"members\"]`: what kind of material a specimen is (cascade:specimenTypeText and its codes); left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "specimenCollected": {
+          "description": "With `include: [\"members\"]`: when a specimen was collected (cascade:specimenCollectedTime), to the precision its source wrote; left out when it states none.",
+          "type": "string"
         },
         "exposure": {
           "description": "With `include: [\"members\"]`: the span a medication member's dates and supply cover, its cascade:medicationExposureStart, cascade:medicationExposureEnd and cascade:medicationExposureOngoing, with what each date was read from, derived from the member's own current version, never a claim that it was taken; left out when the start is not known, and for a negative member, one whose lifecycle is not taken, or a proposal (runtime rule L5).",
@@ -484,7 +541,7 @@
       "additionalProperties": false
     },
     "component": {
-      "description": "One component of a lab result's or an observation's version: its code, its value and its flags as the row of an observation shows them, and its own reference ranges (a component's are its own, never its observation's), each left out when it states none.",
+      "description": "One component of a lab result's or an observation's version: its code, its value and its flags as the row of an observation shows them, its value of a kind a row has no words for, and its own reference ranges (a component's are its own, never its observation's), each left out when it states none.",
       "type": "object",
       "properties": {
         "node": { "$ref": "#/$defs/node" },
@@ -503,6 +560,23 @@
         },
         "value": { "description": "Its value, as an observation's row gives one.", "type": "string" },
         "unit": { "description": "The unit of its value.", "type": "string" },
+        "valueBoolean": { "description": "A value that is yes or no (cascade:resultValueBoolean); `false` is a value. Left out when the value is of another kind.", "type": "boolean" },
+        "valueDateTime": { "description": "A value that is a date or a moment (cascade:resultValueDateTime), to the precision its source wrote.", "type": "string" },
+        "valueTimeOfDay": { "description": "A value that is a time of day (cascade:resultValueTimeOfDay), hh:mm:ss.", "type": "string" },
+        "valuePeriod": {
+          "description": "A value that is a span of time; a side the source did not give is left out, and one with no `end` is still going on.",
+          "$ref": "#/$defs/valuePeriod"
+        },
+        "sampledData": {
+          "description": "A value that is a series of samples (cascade:sampledData).",
+          "$ref": "#/$defs/sampledData"
+        },
+        "interpretationTexts": {
+          "description": "The words the source gave for its flags, one for each (cascade:resultInterpretationText), beside the codes of `flag`; left out when it gave none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
         "valueCodes": {
           "description": "The codes of a coded value's answer, their IRIs (cascade:resultValueCode).",
           "type": "array",
@@ -528,6 +602,105 @@
         }
       },
       "required": ["node"],
+      "additionalProperties": false
+    },
+    "coded": {
+      "description": "One thing a version says in words, in codes or in both, each part as the version states it, left out when it states none.",
+      "type": "object",
+      "properties": {
+        "text": { "description": "The words the source gave.", "type": "string" },
+        "codes": {
+          "description": "The codes the source gave, their IRIs.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codesInOtherSystem": {
+          "description": "The codes the source gave in a system with no IRI form, each as the literal the version states: its code, and its system, the literal's datatype IRI.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/codeInOtherSystem" }
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "valuePeriod": {
+      "description": "A span of time that is a value: its start (cascade:resultValuePeriodStart), its end (cascade:resultValuePeriodEnd) or both, each to the precision the source wrote.",
+      "type": "object",
+      "properties": {
+        "start": { "type": "string" },
+        "end": { "type": "string" }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "sampledData": {
+      "description": "A series of samples a device took, as a version states it (cascade:SampledData). A number is as written. Each sample times `factor`, or as it is with none, added to `origin`, is a measurement in the origin's unit; `values` holds `dimensions` samples for each moment, a moment every `intervalMilliseconds`. One with no `values` says `traceNotSent`: the source said a trace was made and did not send it.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "origin": { "description": "What a sample of zero stands for.", "type": "string" },
+        "originUnit": { "description": "The unit of the whole series, its UCUM code.", "type": "string" },
+        "originUnitText": { "type": "string" },
+        "intervalMilliseconds": { "description": "The milliseconds from one moment to the next.", "type": "string" },
+        "factor": { "type": "string" },
+        "lowerLimit": { "description": "The least the device could measure: a sample of L is below it.", "type": "string" },
+        "upperLimit": { "description": "The most the device could measure: a sample of U is above it.", "type": "string" },
+        "dimensions": { "description": "How many samples there are at each moment.", "type": "string" },
+        "values": { "description": "The samples as the source wrote them, a space between each: a decimal, or E, L or U.", "type": "string" },
+        "traceNotSent": { "description": "True where the source sent no samples; left out where it did.", "const": true }
+      },
+      "required": ["node", "origin", "intervalMilliseconds", "dimensions"],
+      "if": { "properties": { "traceNotSent": true }, "required": ["traceNotSent"] },
+      "then": { "properties": { "values": false } },
+      "else": { "properties": { "values": true }, "required": ["values"] },
+      "additionalProperties": false
+    },
+    "linkedRecord": {
+      "description": "A record a version names.",
+      "type": "object",
+      "properties": {
+        "record": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": {
+          "description": "The record's short reference; left out when the pod holds no such record.",
+          "$ref": "common.schema.json#/$defs/recordReference"
+        }
+      },
+      "required": ["record"],
+      "additionalProperties": false
+    },
+    "specimenOf": {
+      "description": "A specimen a version names, with what its own current version says of it: its record alone when the pod holds no such record.",
+      "type": "object",
+      "properties": {
+        "record": { "$ref": "common.schema.json#/$defs/fullName" },
+        "ref": {
+          "description": "The specimen's short reference; left out when the pod holds no such record.",
+          "$ref": "common.schema.json#/$defs/recordReference"
+        },
+        "type": { "description": "What kind of material it is; left out when it states none.", "$ref": "#/$defs/coded" },
+        "collected": { "description": "When it was collected; left out when it states no time.", "type": "string" },
+        "status": { "description": "The status its source gives it (available, unavailable, unsatisfactory, entered-in-error); left out when it states none.", "type": "string" },
+        "negative": { "description": "True for a specimen that says no, one its source entered in error; left out otherwise.", "const": true },
+        "report": {
+          "description": "The record of the report whose version names it, when the result's own version names none; left out when the member's own version names it.",
+          "$ref": "common.schema.json#/$defs/fullName"
+        }
+      },
+      "required": ["record"],
+      "additionalProperties": false
+    },
+    "media": {
+      "description": "One key image of a report's version (cascade:ReportMedia): what the source says of it, where it says it is, or both.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "comment": { "description": "The source's comment about the image.", "type": "string" },
+        "link": { "description": "The source's reference to the image, as it wrote it, which may be relative to its own server.", "type": "string" }
+      },
+      "required": ["node"],
+      "minProperties": 2,
       "additionalProperties": false
     },
     "panelMember": {

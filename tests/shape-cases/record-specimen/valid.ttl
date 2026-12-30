@@ -1,0 +1,14 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:7cbc9e69-e8c4-58f7-a658-005955c5fa64> a cascade:Specimen .
+
+:version prov:specializationOf <urn:uuid:7cbc9e69-e8c4-58f7-a658-005955c5fa64> ;
+    cascade:patient :patient ;
+    cascade:specimenTypeText "Serum" ;
+    cascade:specimenTypeCode <http://snomed.info/id/119364003> ;
+    cascade:specimenTypeCodeInOtherSystem "SER"^^<http://terminology.hl7.org/CodeSystem/v2-0487> ;
+    cascade:workflowStatus "available" ;
+    cascade:specimenCollectedTime "2025-03-27T07:45:00Z"^^xsd:dateTime .

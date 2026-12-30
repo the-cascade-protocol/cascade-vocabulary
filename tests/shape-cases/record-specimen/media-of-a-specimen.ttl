@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:8d09be1b-3e20-59ee-bb47-e81823379417> a cascade:Specimen .
+
+:version prov:specializationOf <urn:uuid:8d09be1b-3e20-59ee-bb47-e81823379417> ;
+    cascade:patient :patient ;
+    cascade:media :version-media .
+:version-media cascade:mediaComment "Slide" .

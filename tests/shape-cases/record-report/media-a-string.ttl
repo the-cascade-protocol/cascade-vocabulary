@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:62ce2b8a-2b3d-51d1-8463-d460ed529895> a cascade:DiagnosticReport .
+
+:version prov:specializationOf <urn:uuid:62ce2b8a-2b3d-51d1-8463-d460ed529895> ;
+    cascade:patient :patient ;
+    cascade:reportName "Skin biopsy" ;
+    cascade:media "Media/slide-1" .

@@ -1,0 +1,12 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:9cd8afd1-6823-5de9-a30d-96b507316c07> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:9cd8afd1-6823-5de9-a30d-96b507316c07> ;
+    cascade:patient :patient ;
+    cascade:testName "Observed value" ;
+    cascade:resultValueKind cascade:DateTimeResultValue ;
+    cascade:resultValueTimeOfDay "07:30:00"^^xsd:time .

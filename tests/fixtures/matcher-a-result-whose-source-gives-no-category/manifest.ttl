@@ -1,0 +1,140 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "matcher-a-result-whose-source-gives-no-category" ;
+  rdfs:comment "Potassiums of one code from one hospital's summary: a lab result, an observation whose source gave it no category, another such, and one its source calls a vital sign, all at one instant and of one value in one unit, three of them carrying one business identifier; a vital sign that carries it too and states no time; observations with no category of another value, in another unit, and stamped with the day alone. An antigen as a lab result that is a boolean, as an observation with no category that is the other boolean, and as a lab result in words. The person judged the lab result and the first observation the same." ;
+  mf:entries (
+    <#same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant>
+    <#same-code-day-or-padded-time-value-and-unit-others-by-code-and-day>
+    <#same-code-instant-to-the-second-different-values-others-by-code-and-instant>
+    <#same-code-instant-to-the-second-different-units-others-by-code-and-instant>
+    <#same-business-identifier-and-test-code-within-one-organization-bound-per-side>
+    <#the-entry-of-both>
+    <#the-lab-result-list>
+    <#the-observation-list>
+    <#the-counts>
+  ) .
+
+<#same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant> a mf:QueryEvaluationTest ;
+  mf:name "same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant" ;
+  rdfs:comment "The lab result and the two observations with no category match one another, two observations of one kind as well as an observation and a lab result; the vital sign, of the same code, instant, value and unit, matches nothing." ;
+  mf:action [ qt:query <../../../queries/matcher/same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratory> ,
+                                  <urn:x:noCategory> ,
+                                  <urn:x:noCategoryAgain> ,
+                                  <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
+                                  <urn:x:noCategoryOtherValue> ,
+                                  <urn:x:noCategoryOtherUnit> ,
+                                  <urn:x:noCategoryThatDay> ,
+                                  <urn:x:laboratoryBoolean> ,
+                                  <urn:x:noCategoryBoolean> ,
+                                  <urn:x:laboratoryText> ] ;
+  mf:result <same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant.tsv> .
+
+<#same-code-day-or-padded-time-value-and-unit-others-by-code-and-day> a mf:QueryEvaluationTest ;
+  mf:name "same-code-day-or-padded-time-value-and-unit-others-by-code-and-day" ;
+  rdfs:comment "The observation with no category stamped with the day alone matches each of the three at an instant that day, and not the vital sign." ;
+  mf:action [ qt:query <../../../queries/matcher/same-code-day-or-padded-time-value-and-unit-others-by-code-and-day.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratory> ,
+                                  <urn:x:noCategory> ,
+                                  <urn:x:noCategoryAgain> ,
+                                  <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
+                                  <urn:x:noCategoryOtherValue> ,
+                                  <urn:x:noCategoryOtherUnit> ,
+                                  <urn:x:noCategoryThatDay> ,
+                                  <urn:x:laboratoryBoolean> ,
+                                  <urn:x:noCategoryBoolean> ,
+                                  <urn:x:laboratoryText> ] ;
+  mf:result <same-code-day-or-padded-time-value-and-unit-others-by-code-and-day.tsv> .
+
+<#same-code-instant-to-the-second-different-values-others-by-code-and-instant> a mf:QueryEvaluationTest ;
+  mf:name "same-code-instant-to-the-second-different-values-others-by-code-and-instant" ;
+  rdfs:comment "The observation of another value gives a finding with each of the three, and none with the vital sign. A boolean gives one with the other boolean, and none with words, a value of another kind." ;
+  mf:action [ qt:query <../../../queries/matcher/same-code-instant-to-the-second-different-values-others-by-code-and-instant.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratory> ,
+                                  <urn:x:noCategory> ,
+                                  <urn:x:noCategoryAgain> ,
+                                  <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
+                                  <urn:x:noCategoryOtherValue> ,
+                                  <urn:x:noCategoryOtherUnit> ,
+                                  <urn:x:noCategoryThatDay> ,
+                                  <urn:x:laboratoryBoolean> ,
+                                  <urn:x:noCategoryBoolean> ,
+                                  <urn:x:laboratoryText> ] ;
+  mf:result <same-code-instant-to-the-second-different-values-others-by-code-and-instant.tsv> .
+
+<#same-code-instant-to-the-second-different-units-others-by-code-and-instant> a mf:QueryEvaluationTest ;
+  mf:name "same-code-instant-to-the-second-different-units-others-by-code-and-instant" ;
+  rdfs:comment "The observation in another unit gives a finding with each of the four in mmol/L, and none with the vital sign." ;
+  mf:action [ qt:query <../../../queries/matcher/same-code-instant-to-the-second-different-units-others-by-code-and-instant.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratory> ,
+                                  <urn:x:noCategory> ,
+                                  <urn:x:noCategoryAgain> ,
+                                  <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
+                                  <urn:x:noCategoryOtherValue> ,
+                                  <urn:x:noCategoryOtherUnit> ,
+                                  <urn:x:noCategoryThatDay> ,
+                                  <urn:x:laboratoryBoolean> ,
+                                  <urn:x:noCategoryBoolean> ,
+                                  <urn:x:laboratoryText> ] ;
+  mf:result <same-code-instant-to-the-second-different-units-others-by-code-and-instant.tsv> .
+
+<#same-business-identifier-and-test-code-within-one-organization-bound-per-side> a mf:QueryEvaluationTest ;
+  mf:name "same-business-identifier-and-test-code-within-one-organization-bound-per-side" ;
+  rdfs:comment "The lab result and the observation with no category that carry one identifier match; the two vital signs that carry it too, one with a time and one with none, match neither." ;
+  mf:action [ qt:query <../../../queries/matcher/same-business-identifier-and-test-code-within-one-organization-bound-per-side.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratory> ,
+                                  <urn:x:noCategory> ,
+                                  <urn:x:noCategoryAgain> ,
+                                  <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
+                                  <urn:x:noCategoryOtherValue> ,
+                                  <urn:x:noCategoryOtherUnit> ,
+                                  <urn:x:noCategoryThatDay> ,
+                                  <urn:x:laboratoryBoolean> ,
+                                  <urn:x:noCategoryBoolean> ,
+                                  <urn:x:laboratoryText> ] ;
+  mf:result <same-business-identifier-and-test-code-within-one-organization-bound-per-side.tsv> .
+
+<#the-entry-of-both> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-of-both" ;
+  rdfs:comment "The lab result and the observation judged the same are in one entry; each other record is in an entry of its own." ;
+  mf:action [ qt:query <the-entry-of-both.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-of-both.tsv> .
+
+<#the-lab-result-list> a mf:QueryEvaluationTest ;
+  mf:name "the-lab-result-list" ;
+  rdfs:comment "With ?kind bound to cascade:LaboratoryTestResult, the entry of the lab result and the observation, though the observation leads it, and the two other lab results." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:binding [ ctm:variable "kind" ; ctm:value cascade:LaboratoryTestResult ] ] ;
+  mf:result <the-lab-result-list.tsv> .
+
+<#the-observation-list> a mf:QueryEvaluationTest ;
+  mf:name "the-observation-list" ;
+  rdfs:comment "With ?kind bound to cascade:Observation, the entries of observations alone; not the one an observation leads that holds a lab result." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:binding [ ctm:variable "kind" ; ctm:value cascade:Observation ] ] ;
+  mf:result <the-observation-list.tsv> .
+
+<#the-counts> a mf:QueryEvaluationTest ;
+  mf:name "the-counts" ;
+  rdfs:comment "Three lab results in three entries and eight observations in eight, the entry that holds one of each counted under both: ten entries in all." ;
+  mf:action [ qt:query <../../../queries/reads/counts.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-counts.tsv> .

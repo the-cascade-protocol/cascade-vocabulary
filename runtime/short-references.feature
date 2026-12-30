@@ -37,14 +37,20 @@ Feature: Short references
         | version 1 of condition "Asthma" | ni:///sha-256;yxMHROzm5nKt316d0UTtdz7zZREMPszlUlDd1guPhes                          | condition@v:cb130744ece6 |
 
   Rule: R2. A kind is the word of a class a pod cites, and only a clinical record's kind takes a marker
-    A class's word is its cascade:refKind in ontologies/cascade.ttl. A clinical record is one of the twelve classes of
+    A class's word is its cascade:refKind in ontologies/cascade.ttl. A clinical record is one of the thirteen classes of
     queries/derivations/records.rq. Each such kind takes a marker, and is cited with one: `@r` for the record, one
     source's account of one thing, `@v` for one version of it, `@e` for its entry, the records the pod groups as one
     thing. The words are allergy (cascade:AllergyOrIntolerance), condition (cascade:ProblemOrDiagnosis), immunization
     (cascade:Vaccination), procedure (cascade:MedicalProcedure), medication (cascade:PrescribedOrReportedMedication),
     lab-result (cascade:LaboratoryTestResult), observation (cascade:Observation), variant
     (cascade:GeneticVariantFinding), variant-interpretation (cascade:VariantInterpretation), report
-    (cascade:DiagnosticReport), note (cascade:ClinicalNoteOrDocument) and dispense (cascade:MedicationDispense).
+    (cascade:DiagnosticReport), note (cascade:ClinicalNoteOrDocument), dispense (cascade:MedicationDispense) and specimen
+    (cascade:Specimen).
+
+    The word is of the class the record is stored as, and never of what a read works out: a C-CDA result whose source
+    gives no category is a cascade:Observation, so it is cited as observation@r even where its LOINC code's class says it
+    is a laboratory's (currency.feature, C11), and its citation does not change when a table does. An entry that holds a
+    lab result and an observation (matcher.feature, M3) is cited as lab-result@e, since one of its records is one.
 
     A thing that is never revised takes no marker: judgment (cascade:Judgment), annotation (oa:Annotation, the free text
     a person or a model adds, never `note`, which is the clinical kind), person (cascade:Subject and cascade:RelatedPerson,

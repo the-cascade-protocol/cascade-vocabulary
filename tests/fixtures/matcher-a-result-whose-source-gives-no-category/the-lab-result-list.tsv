@@ -1,0 +1,4 @@
+?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?dateBasis	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment
+<urn:cascade:entry:545fc0e98e96cd879b3115cc0f91ed4b0966241c2cc4bf1baa17001b07a7692e>	<urn:x:noCategory>	"Serum potassium"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					
+<urn:cascade:entry:2097fa4c76a82f337b1652f71ee9d6767a2f2914880f4f2431e40df455235431>	<urn:x:laboratoryBoolean>	"Antigen, yes or no"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					
+<urn:cascade:entry:745276508272e7cf51644d7df231601cffc8c4bc086f54463d7ae920edd82cf9>	<urn:x:laboratoryText>	"Antigen in words"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					

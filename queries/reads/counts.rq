@@ -2,7 +2,12 @@
 # pod holds a revision or a version of, of a type the first table of queries/derivations/records.rq names, is a
 # record of that kind (cascade:recordKind); a record has a current version when the ladder picks one of its revisions
 # (C2, queries/derivations/current-revisions.rq), which it does not when nothing it said is left; and records of one
-# kind that are currently the same make one entry (queries/derivations/entries.rq).
+# kind that are currently the same make one entry (queries/derivations/entries.rq). An entry that holds a lab result and an
+# observation is counted under each, so the two rows can add to more entries than there are.
+#
+# This query counts by stored class. The two lists are by rule C11 of runtime/currency.feature instead, so a runtime
+# answers the lab-result and observation rows' entries from them: an entry answered unknown is in both, the two rows are
+# never added up, and `by: ["class"]` covers the observation rows too (api/counts.schema.json).
 #
 # The runtime's call is GET /counts.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>

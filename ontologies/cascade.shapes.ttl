@@ -698,13 +698,8 @@ cascade:LaboratoryTestResultShape a sh:NodeShape ;
 
     sh:property [
         sh:path [ sh:inversePath prov:specializationOf ] ;
-        sh:node [
+        sh:node cascade:ResultVersionShape , [
             sh:property [
-                sh:path dct:identifier ;
-                sh:nodeKind sh:Literal ;
-                sh:minLength 1 ;
-                sh:message "A lab result's business identifier is a non-empty literal, whose datatype names the identifier system, or a plain string when no system is stated."@en
-            ] , [
                 sh:path cascade:workflowStatus ;
                 sh:datatype xsd:string ;
                 sh:maxCount 1 ;
@@ -850,14 +845,15 @@ cascade:ObservationShape a sh:NodeShape ;
 
     sh:property [
         sh:path ( [ sh:inversePath prov:specializationOf ] cascade:resultValueKind ) ;
-        sh:in ( cascade:QuantityResultValue cascade:RatioResultValue cascade:RangeResultValue cascade:CodedResultValue cascade:TextResultValue ) ;
-        sh:message "An observation's value is of one of the five kinds a lab result's is: a quantity, a ratio, a range, a coded answer or words"@en ;
+        sh:in ( cascade:QuantityResultValue cascade:RatioResultValue cascade:RangeResultValue cascade:CodedResultValue cascade:TextResultValue
+                cascade:BooleanResultValue cascade:DateTimeResultValue cascade:TimeResultValue cascade:PeriodResultValue cascade:SampledDataResultValue ) ;
+        sh:message "An observation's value is of one of the kinds of cascade:ResultValueKinds, as a lab result's is: a quantity, a ratio, a range, a coded answer, words, a boolean, a date-time, a time, a period or sampled data"@en ;
         sh:severity sh:Violation
     ] ;
 
     sh:property [
         sh:path [ sh:inversePath prov:specializationOf ] ;
-        sh:node [
+        sh:node cascade:ResultVersionShape , [
             sh:property [
                 sh:path cascade:workflowStatus ;
                 sh:datatype xsd:string ;
@@ -968,11 +964,188 @@ cascade:ObservationValueShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+cascade:ResultVersionShape a sh:NodeShape ;
+    # What a version of a lab result and of an observation state alike, reached from each kind's shape through its record.
+    sh:property [
+        sh:path dct:identifier ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:message "A result's business identifier is a non-empty literal, whose datatype names the identifier system, or a plain string when no system is stated."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:observationMethodText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A result states at most one observation method text, a non-empty xsd:string, as FHIR's Observation.method and a C-CDA methodCode are 0..1"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:observationMethodCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "An observation method code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:observationMethodCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "An observation method code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:observationMethodCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "An observation method code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:observationMethodCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "An observation method code in a system the vocabulary lists a code IRI form for is a cascade:observationMethodCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:bodySiteText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A result states at most one body site text, a non-empty xsd:string, as FHIR's Observation.bodySite and a C-CDA targetSiteCode are 0..1"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:bodySiteCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A body site code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:bodySiteCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A body site code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:bodySiteCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A body site code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:bodySiteCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A body site code in a system the vocabulary lists a code IRI form for is a cascade:bodySiteCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:specimen ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A specimen is named by the specimen's record, its urn:uuid: record name, one for each the source named: never a version or a node of one, since a specimen is a record of its own"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:basedOn ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "An order something was made for is named by the order's record, its urn:uuid: record name, one for each the source named: never a version, and never words"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ObservationMethodAndSiteShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:observationMethodText , cascade:observationMethodCode , cascade:observationMethodCodeInOtherSystem , cascade:bodySiteText , cascade:bodySiteCode , cascade:bodySiteCodeInOtherSystem ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] ) ;
+        sh:message "How and where an observation was made is stated by a version of a lab result or an observation"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:SpecimenLinkShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:specimen ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:DiagnosticReport ] [ sh:class cascade:MedicalProcedure ] ) ;
+        sh:message "A cascade:specimen is stated by a version of a lab result, an observation, a report or a procedure"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:BasedOnShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:basedOn ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:DiagnosticReport ] ) ;
+        sh:message "A cascade:basedOn is stated by a version of a lab result, an observation or a report"@en ;
+        sh:severity sh:Violation
+    ] .
+
+# Specimens
+
+cascade:SpecimenShape a sh:NodeShape ;
+    sh:targetClass cascade:Specimen ;
+    sh:targetSubjectsOf cascade:specimenTypeText , cascade:specimenTypeCode , cascade:specimenTypeCodeInOtherSystem , cascade:specimenCollectedTime ;
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:SpecimenVersionShape ;
+        sh:message "Every version of a specimen states its type, the time it was collected and its status as cascade:SpecimenVersionShape says"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path prov:specializationOf ;
+        sh:class cascade:Specimen ;
+        sh:message "A specimen's type and the time it was collected are stated by a version of a specimen"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:SpecimenVersionShape a sh:NodeShape ;
+    sh:property [
+        sh:path cascade:specimenTypeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A specimen states at most one type text, a non-empty xsd:string, as FHIR's Specimen.type is 0..1"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:specimenTypeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A specimen type code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:specimenTypeCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A specimen type code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:specimenTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A specimen type code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:specimenTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A specimen type code in a system the vocabulary lists a code IRI form for is a cascade:specimenTypeCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:specimenCollectedTime ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A specimen states at most one time it was collected, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:workflowStatus ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ("available" "unavailable" "unsatisfactory" "entered-in-error") ;
+        sh:message "A specimen's status is one of the FHIR R4 SpecimenStatus codes: available, unavailable, unsatisfactory, entered-in-error"@en ;
+        sh:severity sh:Violation
+    ] .
+
 # Procedures and medications
 
 cascade:MedicalProcedureShape a sh:NodeShape ;
     sh:targetClass cascade:MedicalProcedure ;
     sh:targetSubjectsOf cascade:procedureName , cascade:procedureDate , cascade:procedureEndDate , cascade:procedureCode , cascade:procedureCodeInOtherSystem ;
+
+    sh:property [
+        sh:path ( [ sh:inversePath prov:specializationOf ] cascade:specimen ) ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A specimen is named by the specimen's record, its urn:uuid: record name, one for each the source named: never a version or a node of one, since a specimen is a record of its own"@en ;
+        sh:severity sh:Violation
+    ] ;
 
     sh:property [
         sh:path cascade:procedureName ;
@@ -2188,6 +2361,11 @@ cascade:DiagnosticReportShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:reportCode , cascade:reportCodeInOtherSystem , cascade:reportName , cascade:reportCategory ,
         cascade:reportEffectiveTime , cascade:reportEffectiveEndTime , cascade:reportConclusion , cascade:reportConclusionCode ;
     sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:DiagnosticReportVersionShape ;
+        sh:message "Every version of a report names its specimens, its orders and its key images as cascade:DiagnosticReportVersionShape says"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:reportCode ;
         sh:nodeKind sh:IRI ;
         sh:or ( cascade:LoincCodeShape cascade:SnomedCtCodeShape ) ;
@@ -2465,6 +2643,60 @@ cascade:MedicationDispenseShape a sh:NodeShape ;
         sh:path cascade:structuredDosage ;
         sh:nodeKind sh:IRI ;
         sh:message "A medication dispense's structured dosage is a node of its version, <version>#structured-dosage- and its content hash"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:DiagnosticReportVersionShape a sh:NodeShape ;
+    sh:property [
+        sh:path cascade:specimen ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A specimen is named by the specimen's record, its urn:uuid: record name, one for each the source named: never a version or a node of one, since a specimen is a record of its own"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:basedOn ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "An order something was made for is named by the order's record, its urn:uuid: record name, one for each the source named: never a version, and never words"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:media ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A report's key image is a node of its version, <version>#media- and its content hash, one for each the source gave"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ReportMediaLinkShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:media ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:DiagnosticReport ;
+        sh:message "A cascade:media is stated by a version of a report"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ReportMediaShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:media ;
+    sh:targetSubjectsOf cascade:mediaComment , cascade:mediaLink ;
+    sh:or (
+        [ sh:property [ sh:path cascade:mediaComment ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:mediaLink ; sh:minCount 1 ] ]
+    ) ;
+    sh:message "A report's key image states its comment, its link or both"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path cascade:mediaComment ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A key image states at most one comment, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:mediaLink ;
+        sh:datatype xsd:anyURI ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A key image states at most one link, a non-empty xsd:anyURI as its source wrote it"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -2846,12 +3078,15 @@ cascade:SourcePlaceNotCarriedShape a sh:NodeShape ;
 cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:resultValueKind , cascade:resultQuantity , cascade:resultRatioNumerator ,
         cascade:resultRatioDenominator , cascade:resultValueRangeLow , cascade:resultValueRangeHigh , cascade:resultValueCode ,
-        cascade:resultValueText , cascade:resultInterpretationCode ;
+        cascade:resultValueText , cascade:resultValueBoolean , cascade:resultValueDateTime , cascade:resultValueTimeOfDay ,
+        cascade:resultValuePeriodStart , cascade:resultValuePeriodEnd , cascade:sampledData , cascade:resultInterpretationCode ,
+        cascade:resultInterpretationText ;
     sh:property [
         sh:path cascade:resultValueKind ;
         sh:maxCount 1 ;
-        sh:in ( cascade:QuantityResultValue cascade:RatioResultValue cascade:RangeResultValue cascade:CodedResultValue cascade:TextResultValue ) ;
-        sh:message "A result's value is of one kind: cascade:QuantityResultValue, cascade:RatioResultValue, cascade:RangeResultValue, cascade:CodedResultValue or cascade:TextResultValue."@en ;
+        sh:in ( cascade:QuantityResultValue cascade:RatioResultValue cascade:RangeResultValue cascade:CodedResultValue cascade:TextResultValue
+                cascade:BooleanResultValue cascade:DateTimeResultValue cascade:TimeResultValue cascade:PeriodResultValue cascade:SampledDataResultValue ) ;
+        sh:message "A result's value is of one kind of cascade:ResultValueKinds: a quantity, a ratio, a range, a coded answer, words, a boolean, a date-time, a time, a period or sampled data."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:resultQuantity ;
@@ -2891,6 +3126,50 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
         sh:message "A coded result's answer is a code IRI of one of the code systems' forms."@en ;
         sh:severity sh:Violation
     ] , [
+        sh:path cascade:resultValueBoolean ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:pattern "^(true|false)$" ;
+        sh:maxCount 1 ;
+        sh:message "A result has at most one boolean as its value, the xsd:boolean true or false."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:resultValueDateTime ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A result has at most one date-time as its value, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:resultValueTimeOfDay ;
+        sh:datatype xsd:time ;
+        sh:maxCount 1 ;
+        sh:message "A result has at most one time of day as its value, an xsd:time."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:resultValuePeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A period has at most one start, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:resultValuePeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A period has at most one end, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:sampledData ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "A result has at most one series of samples as its value, a node of its version or its component."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:resultInterpretationText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "The words of a result's interpretation are a non-empty xsd:string, one for each interpretation its source put in words."@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:resultInterpretationCode ;
         sh:nodeKind sh:IRI ;
         sh:message "A result's interpretation is a code IRI, one for each flag its source gave."@en ;
@@ -2916,7 +3195,18 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
                             <https://ns.cascadeprotocol.org/cascade#resultValueRangeHigh>)
               && ?kind != <https://ns.cascadeprotocol.org/cascade#RangeResultValue>)
           || (?property = <https://ns.cascadeprotocol.org/cascade#resultValueCode>
-              && ?kind != <https://ns.cascadeprotocol.org/cascade#CodedResultValue>))
+              && ?kind != <https://ns.cascadeprotocol.org/cascade#CodedResultValue>)
+          || (?property = <https://ns.cascadeprotocol.org/cascade#resultValueBoolean>
+              && ?kind != <https://ns.cascadeprotocol.org/cascade#BooleanResultValue>)
+          || (?property = <https://ns.cascadeprotocol.org/cascade#resultValueDateTime>
+              && ?kind != <https://ns.cascadeprotocol.org/cascade#DateTimeResultValue>)
+          || (?property = <https://ns.cascadeprotocol.org/cascade#resultValueTimeOfDay>
+              && ?kind != <https://ns.cascadeprotocol.org/cascade#TimeResultValue>)
+          || (?property IN (<https://ns.cascadeprotocol.org/cascade#resultValuePeriodStart>,
+                            <https://ns.cascadeprotocol.org/cascade#resultValuePeriodEnd>)
+              && ?kind != <https://ns.cascadeprotocol.org/cascade#PeriodResultValue>)
+          || (?property = <https://ns.cascadeprotocol.org/cascade#sampledData>
+              && ?kind != <https://ns.cascadeprotocol.org/cascade#SampledDataResultValue>))
 }"""
     ] , [
         a sh:SPARQLConstraint ;
@@ -2927,9 +3217,67 @@ cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
   FILTER (?property IN (<https://ns.cascadeprotocol.org/cascade#resultQuantity>, <https://ns.cascadeprotocol.org/cascade#resultRatioNumerator>,
                         <https://ns.cascadeprotocol.org/cascade#resultRatioDenominator>, <https://ns.cascadeprotocol.org/cascade#resultValueRangeLow>,
                         <https://ns.cascadeprotocol.org/cascade#resultValueRangeHigh>, <https://ns.cascadeprotocol.org/cascade#resultValueCode>,
-                        <https://ns.cascadeprotocol.org/cascade#resultValueText>))
+                        <https://ns.cascadeprotocol.org/cascade#resultValueText>, <https://ns.cascadeprotocol.org/cascade#resultValueBoolean>,
+                        <https://ns.cascadeprotocol.org/cascade#resultValueDateTime>, <https://ns.cascadeprotocol.org/cascade#resultValueTimeOfDay>,
+                        <https://ns.cascadeprotocol.org/cascade#resultValuePeriodStart>, <https://ns.cascadeprotocol.org/cascade#resultValuePeriodEnd>,
+                        <https://ns.cascadeprotocol.org/cascade#sampledData>))
   FILTER NOT EXISTS { $this <https://ns.cascadeprotocol.org/cascade#resultValueKind> ?kind }
 }"""
+    ] .
+
+cascade:SampledDataShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:sampledData ;
+    sh:targetSubjectsOf cascade:sampledDataOrigin , cascade:sampleIntervalMilliseconds , cascade:sampledDataFactor ,
+        cascade:sampledDataLowerLimit , cascade:sampledDataUpperLimit , cascade:sampledDataDimensions , cascade:sampledDataValues ;
+    sh:property [
+        sh:path cascade:sampledDataOrigin ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:message "Sampled data has one origin, a quantity node of its own with no comparator, which gives the unit of the whole series (FHIR's SampledData.origin, 1..1)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:sampleIntervalMilliseconds ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Sampled data has one interval between samples, an xsd:decimal of milliseconds that is not negative (FHIR's SampledData.period, 1..1)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:sampledDataFactor ;
+        sh:datatype xsd:decimal ;
+        sh:maxCount 1 ;
+        sh:message "Sampled data has at most one factor, an xsd:decimal"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:sampledDataLowerLimit ;
+        sh:datatype xsd:decimal ;
+        sh:maxCount 1 ;
+        sh:message "Sampled data has at most one lower limit, an xsd:decimal"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:sampledDataUpperLimit ;
+        sh:datatype xsd:decimal ;
+        sh:maxCount 1 ;
+        sh:message "Sampled data has at most one upper limit, an xsd:decimal"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:sampledDataDimensions ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Sampled data has one number of samples at each moment, an xsd:integer of 1 or more (FHIR's SampledData.dimensions, 1..1 positiveInt)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:sampledDataValues ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "Sampled data has at most one string of samples, a non-empty xsd:string as its source wrote it; none where the source did not send the trace"@en ;
+        sh:severity sh:Violation
     ] .
 
 cascade:QuantityShape a sh:NodeShape ;
@@ -3031,7 +3379,8 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:reportEffectiveTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:relationshipToSubjectSince cascade:statusChangedTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime
-                cascade:reportEffectiveEndTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd dct:created ) ;
+                cascade:reportEffectiveEndTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd dct:created
+                cascade:resultValueDateTime cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime ) ;
         sh:message "A padded time names the one property that holds it, a property whose value may be a time."@en ;
         sh:severity sh:Violation
     ] , [
@@ -3079,8 +3428,10 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd
                 cascade:reportEffectiveTime dct:issued cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime cascade:reportEffectiveEndTime
-                cascade:relationshipToSubjectSince cascade:statusChangedTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd cascade:resultValueKind cascade:administrativeGender cascade:testCode cascade:conditionCode cascade:procedureCode ) ;
-        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, or a test's, a condition's or a procedure's code."@en ;
+                cascade:relationshipToSubjectSince cascade:statusChangedTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd cascade:resultValueKind cascade:administrativeGender cascade:testCode cascade:conditionCode cascade:procedureCode
+                cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
+                cascade:observationMethodCode cascade:bodySiteCode cascade:specimenTypeCode ) ;
+        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, or the code of a test, a condition, a procedure, an observation method, a body site or a specimen type."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:absentReasonCode ;
@@ -4505,16 +4856,30 @@ cascade:ClockBehindShape a sh:NodeShape ;
     sh:message "A finding of a clock behind names how many days behind, and its targets are revisions."@en ;
     sh:severity sh:Violation .
 
+# The matcher's test of an observation (runtime/matcher.feature, M3), of a version: it says laboratory, HL7's
+# observation-category laboratory or v2-0074's LAB, or states no code of HL7's observation-category system at all. A
+# category of any other system says nothing.
+cascade:VersionThatMayBeALaboratorysShape a sh:NodeShape ;
+    sh:or (
+        [ sh:property [ sh:path cascade:observationCategory ; sh:qualifiedMinCount 1 ;
+                        sh:qualifiedValueShape [ sh:in ( "laboratory"^^<http://terminology.hl7.org/CodeSystem/observation-category>
+                                                         "LAB"^^<http://terminology.hl7.org/CodeSystem/v2-0074> ) ] ] ]
+        [ sh:property [ sh:path cascade:observationCategory ; sh:qualifiedMaxCount 0 ;
+                        sh:qualifiedValueShape [ sh:datatype <http://terminology.hl7.org/CodeSystem/observation-category> ] ] ]
+    ) .
+
 cascade:FindingOfTwoLabResultsShape a sh:NodeShape ;
     sh:targetClass cascade:FindingForReview ;
     sh:or (
         [ sh:not [ sh:property [ sh:path oa:hasBody ; sh:minCount 1 ;
                                  sh:in ( cascade:DifferentResultValuesAtOneInstant cascade:DifferentResultUnitsAtOneInstant ) ] ] ]
-        [ sh:property [ sh:path oa:hasTarget ; sh:minCount 2 ; sh:maxCount 2 ; sh:class cascade:LaboratoryTestResult ] ,
-                      [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 2 ; sh:maxCount 2 ] ,
+        [ sh:property [ sh:path oa:hasTarget ; sh:minCount 2 ; sh:maxCount 2 ;
+                        sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] ) ] ,
+                      [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 2 ; sh:maxCount 2 ;
+                        sh:node cascade:VersionThatMayBeALaboratorysShape ] ,
                       [ sh:path cascade:noLongerReachedUnderRuleListVersion ; sh:maxCount 0 ] ]
     ) ;
-    sh:message "A finding of different result values or units at one instant names two lab results and the two versions it compared, and no rule list version."@en ;
+    sh:message "A finding of different result values or units at one instant names two results, each a lab result or an observation, and the two versions it compared, each one that may be a laboratory's (none that a code of HL7's observation-category system other than laboratory puts elsewhere and nothing says is a laboratory's), and no rule list version."@en ;
     sh:severity sh:Violation .
 
 cascade:DocumentImportShape a sh:NodeShape ;

@@ -1,0 +1,11 @@
+?record	?other
+<urn:x:imagingAndLab>	<urn:x:thatDay>
+<urn:x:laboratoryResult>	<urn:x:thatDay>
+<urn:x:ownCategory>	<urn:x:thatDay>
+<urn:x:saysLab>	<urn:x:thatDay>
+<urn:x:saysLaboratory>	<urn:x:thatDay>
+<urn:x:thatDay>	<urn:x:imagingAndLab>
+<urn:x:thatDay>	<urn:x:laboratoryResult>
+<urn:x:thatDay>	<urn:x:ownCategory>
+<urn:x:thatDay>	<urn:x:saysLab>
+<urn:x:thatDay>	<urn:x:saysLaboratory>

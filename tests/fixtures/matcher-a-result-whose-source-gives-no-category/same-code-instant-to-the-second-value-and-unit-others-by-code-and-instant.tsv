@@ -1,0 +1,7 @@
+?record	?other
+<urn:x:laboratory>	<urn:x:noCategory>
+<urn:x:noCategory>	<urn:x:laboratory>
+<urn:x:laboratory>	<urn:x:noCategoryAgain>
+<urn:x:noCategoryAgain>	<urn:x:laboratory>
+<urn:x:noCategory>	<urn:x:noCategoryAgain>
+<urn:x:noCategoryAgain>	<urn:x:noCategory>

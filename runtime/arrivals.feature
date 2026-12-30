@@ -1152,3 +1152,21 @@ Feature: Arrivals
       Then it answers:
         | folder               |
         | "provenance/imports" |
+
+  Rule: A24. An import writes the record of each specimen it holds, and a link to a specimen or an order it lacks names the record and writes none
+    A FHIR Specimen, or the specimen/specimenRole of a C-CDA result, Result Organizer or procedure, is a cascade:Specimen
+    record of its own, arriving as any record does (A2 to A5). The result, the report or the procedure that names it
+    states cascade:specimen, the specimen's record. The link stays on the version that states it: a specimen of a report
+    is not written onto its results, and a read that shows one there says which report it is from
+    (api/entry.schema.json, `specimens`).
+
+    The reference alone gives the record's name, so a result that names a Specimen its import does not hold states the
+    link and no Specimen version is written: a later import that holds it writes the record the link already names. An
+    order is named so by cascade:basedOn, whether or not the pod has a class for it.
+
+    A C-CDA result is written as the class its source gives it: a cascade:LaboratoryTestResult only where its
+    sdtc:category, or its organizer's, says laboratory, and else a cascade:Observation with a cascade:observationCategory
+    for each category its source states, and none only where the source states none. The import reads no table to decide
+    it (A15; currency.feature, C11).
+
+    No example here shows this rule: no scripted input holds a specimen. The adapters' fixtures do.

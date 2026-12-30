@@ -84,6 +84,8 @@
     <#node-dosage-bounds-range-high>
     <#node-dosage-rate-range-low>
     <#node-dosage-rate-range-high>
+    <#node-sampled-data>
+    <#node-media-of-a-report>
     <#node-components-of-a-blood-pressure>
     <#node-identical-components>
     <#revision>
@@ -1099,6 +1101,20 @@
   rdfs:comment "80 is http's default, not https's: under https it is kept after an IP-literal." ;
   mf:action [ cascade:serverBaseUrl "https://[::1]:80/r4" ] ;
   mf:result [ cascade:serverBaseUrl "https://[::1]:80/r4" ] .
+
+<#node-sampled-data> a bridge:NamingTest ;
+  mf:name "node-sampled-data" ;
+  rdfs:comment "A trace FHIR R4 sends as a valueSampledData (LOINC 11524-6, an EKG study): a node of the version, #sampled-data-<hash>, whose origin is a quantity node under it (-sampled-data-origin-<hash>), its data string as written." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-sampled-data.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;4R7EL7s4fAvaPd21wOgZXVwbec_frF07yXrWl2gjnac> ; bridge:canonicalContent <content/node-sampled-data.nq> ] .
+
+<#node-media-of-a-report> a bridge:NamingTest ;
+  mf:name "node-media-of-a-report" ;
+  rdfs:comment "A pathology report's two key images, as FHIR R4's DiagnosticReport.media: each a node of the version, #media-<hash>, one with a comment and a link, one with a link alone." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-media-of-a-report.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;H7N45GdznG3kt_JpTzLbewmNYPQB4uLGlAdtAWlHNm8> ; bridge:canonicalContent <content/node-media-of-a-report.nq> ] .
 
 <#node-components-of-a-blood-pressure> a bridge:NamingTest ;
   mf:name "node-components-of-a-blood-pressure" ;

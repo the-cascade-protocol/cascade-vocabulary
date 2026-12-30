@@ -61,6 +61,9 @@ HELD_AS_CODE_IRIS = {
     CASCADE_NS.reportCodeInOtherSystem: {CASCADE_NS.reportCode: (CASCADE_NS.LOINC, CASCADE_NS.SNOMEDCT)},
     CASCADE_NS.noteOrDocumentTypeCodeInOtherSystem: {CASCADE_NS.noteOrDocumentTypeCode: (CASCADE_NS.LOINC,)},
     CASCADE_NS.reasonCodeInOtherSystem: {CASCADE_NS.reasonCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.observationMethodCodeInOtherSystem: {CASCADE_NS.observationMethodCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.bodySiteCodeInOtherSystem: {CASCADE_NS.bodySiteCode: EVERY_LISTED_SYSTEM},
+    CASCADE_NS.specimenTypeCodeInOtherSystem: {CASCADE_NS.specimenTypeCode: EVERY_LISTED_SYSTEM},
     CASCADE_NS.allergenCodeInOtherSystem: {CASCADE_NS.allergenCode: EVERY_LISTED_SYSTEM},
     CASCADE_NS.reactionManifestationCodeInOtherSystem: {CASCADE_NS.reactionManifestationCode: EVERY_LISTED_SYSTEM},
     CASCADE_NS.referenceRangeTypeCodeInOtherSystem: {CASCADE_NS.referenceRangeTypeCode: EVERY_LISTED_SYSTEM},
@@ -344,10 +347,11 @@ class TestTermsTheShapesAndOntologyAgreeOn:
 
             Each property whose range is the union of the four date types is compared with the `sh:in` list of
             `cascade:absentValueProperty`; one that the list leaves out fails, but the two bounds and the events of a structured
-            dosage, which no adapter writes an absent reason for and nothing reads.
+            dosage, which no adapter writes an absent reason for and nothing reads, and a result's date-time value, whose
+            absence is its `cascade:resultValueKind`'s, as any other value's is.
             """
             dated = partial_date_properties() - {CASCADE_NS.dosageBoundsPeriodStart, CASCADE_NS.dosageBoundsPeriodEnd,
-                                                 CASCADE_NS.dosageEvent}
+                                                 CASCADE_NS.dosageEvent, CASCADE_NS.resultValueDateTime}
             assert dated and sorted(dated - listed_by_a_shape(CASCADE_NS.absentValueProperty)) == []
 
     class TestGivenAnyPropertyAValueCanBeAbsentFor:
@@ -392,6 +396,9 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.reportCodeInOtherSystem, id="report"),
             pytest.param(CASCADE_NS.noteOrDocumentTypeCodeInOtherSystem, id="note or document type"),
             pytest.param(CASCADE_NS.reasonCodeInOtherSystem, id="reason"),
+            pytest.param(CASCADE_NS.observationMethodCodeInOtherSystem, id="observation method"),
+            pytest.param(CASCADE_NS.bodySiteCodeInOtherSystem, id="body site"),
+            pytest.param(CASCADE_NS.specimenTypeCodeInOtherSystem, id="specimen type"),
             pytest.param(CASCADE_NS.allergenCodeInOtherSystem, id="allergen"),
             pytest.param(CASCADE_NS.reactionManifestationCodeInOtherSystem, id="reaction manifestation"),
             pytest.param(CASCADE_NS.referenceRangeTypeCodeInOtherSystem, id="reference range type"),
@@ -427,6 +434,9 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param(CASCADE_NS.conditionCode, id="condition"),
             pytest.param(CASCADE_NS.procedureCode, id="procedure"),
             pytest.param(CASCADE_NS.reasonCode, id="reason"),
+            pytest.param(CASCADE_NS.observationMethodCode, id="observation method"),
+            pytest.param(CASCADE_NS.bodySiteCode, id="body site"),
+            pytest.param(CASCADE_NS.specimenTypeCode, id="specimen type"),
             pytest.param(CASCADE_NS.referenceRangeAppliesToCode, id="reference range applies to"),
         ])
         def test_takes_the_code_iri_of_every_system_the_vocabulary_lists_a_stem_for(self, property):
@@ -489,8 +499,9 @@ class TestTermsTheShapesAndOntologyAgreeOn:
         @pytest.mark.parametrize("term", [
             "testName", "testCode", "testCodeInOtherSystem", "resultValueKind", "resultValueText", "resultUnitText",
             "resultQuantity", "resultRatioNumerator", "resultRatioDenominator", "resultValueRangeLow",
-            "resultValueRangeHigh", "resultValueCode", "resultInterpretationCode", "referenceRange",
-            "valueAbsentForReason"])
+            "resultValueRangeHigh", "resultValueCode", "resultValueBoolean", "resultValueDateTime", "resultValueTimeOfDay",
+            "resultValuePeriodStart", "resultValuePeriodEnd", "sampledData", "resultInterpretationCode",
+            "resultInterpretationText", "referenceRange", "valueAbsentForReason"])
         def test_is_declared_of_a_lab_result_an_observation_and_a_component(self, term):
             """is declared of a lab result, an observation and a component
 
@@ -526,6 +537,37 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             assert (set(graph.objects(CASCADE_NS.component, RDFS.range)), domains) == (
                 {CASCADE_NS.ObservationComponent}, {CASCADE_NS.LaboratoryTestResult, CASCADE_NS.Observation})
             assert "NestedNodeNamingRule" in str(graph.value(CASCADE_NS.ObservationComponent, RDFS.comment))
+
+    class TestGivenANodeClassOfAResultOrAReport:
+        @pytest.mark.parametrize("link, node, stated_by", [
+            pytest.param("sampledData", "SampledData", {"LaboratoryTestResult", "Observation", "ObservationComponent"}, id="sampled data"),
+            pytest.param("media", "ReportMedia", {"DiagnosticReport"}, id="a report's media")])
+        def test_is_the_range_of_its_link_and_named_by_the_nested_node_rule(self, link, node, stated_by):
+            """is the range of its link, which the kinds that state it have, and is named by the nested node rule
+
+            The class's comment names `cascade:NestedNodeNamingRule`, the word a runtime reads to tell a node class.
+            """
+            graph = vocabulary()
+            domains = {c for domain in graph.objects(CASCADE_NS[link], RDFS.domain) for c in members(graph, domain)}
+            assert (set(graph.objects(CASCADE_NS[link], RDFS.range)), domains) == (
+                {CASCADE_NS[node]}, {CASCADE_NS[name] for name in stated_by})
+            assert "NestedNodeNamingRule" in str(graph.value(CASCADE_NS[node], RDFS.comment))
+
+    class TestGivenResultValueKinds:
+        """given `cascade:ResultValueKinds`"""
+
+        def test_is_the_list_both_shapes_of_a_value_take(self):
+            """is the list both shapes of a value take
+
+            The concepts in the scheme, its top concepts and the `sh:in` list of each shape that holds a version's or a
+            component's `cascade:resultValueKind` are the same ten.
+            """
+            graph, shapes = vocabulary(), shape_graphs()
+            concepts = set(graph.subjects(SKOS.inScheme, CASCADE_NS.ResultValueKinds))
+            lists = [set(Collection(shapes, taken)) for shape in shapes.subjects(SH["in"], None)
+                     if CASCADE_NS.QuantityResultValue in Collection(shapes, taken := shapes.value(shape, SH["in"]))]
+            assert (len(concepts), set(graph.objects(CASCADE_NS.ResultValueKinds, SKOS.hasTopConcept)), lists) == (
+                10, concepts, [concepts] * 2)
 
     class TestGivenARemovedTerm:
         """given a term the vocabulary removed, with no alias"""

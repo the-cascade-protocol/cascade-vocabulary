@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:33bb313f-96f6-5959-aee4-c5f2ae8f9d62> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:33bb313f-96f6-5959-aee4-c5f2ae8f9d62> ;
+    cascade:patient :patient ;
+    cascade:testName "Fasting" ;
+    cascade:resultValuePeriodEnd "2019-04-02"^^xsd:date .

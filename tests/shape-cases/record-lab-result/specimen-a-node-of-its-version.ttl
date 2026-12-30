@@ -1,0 +1,10 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:5ed55428-ce37-564a-b91f-478ba1c2feb3> a cascade:LaboratoryTestResult .
+
+:version prov:specializationOf <urn:uuid:5ed55428-ce37-564a-b91f-478ba1c2feb3> ;
+    cascade:patient :patient ;
+    cascade:testName "Potassium" ;
+    cascade:specimen :version-specimen .

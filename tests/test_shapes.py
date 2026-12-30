@@ -81,11 +81,14 @@ def node_shape(shape):
 
 @cache
 def validated():
-    """One validation of every case: each file's own nodes are its alone, as its IRIs are relative to it."""
-    data, owner = Graph(), {}
+    """One validation of every case: each file's own nodes are its alone, as its IRIs are relative to it. A node a file only
+    names, and one it links to as a value, is its too where no file describes it."""
+    data, owner, named = Graph(), {}, {}
     for name, (file, _) in cases().items():
         data += parsed(file)
         owner |= {node: name for node in parsed(file).subjects()}
+        named |= {node: name for node in parsed(file).objects()}
+    owner = named | owner
     _, report, _ = validate(data, shacl_graph=shapes())
     found, severity = {name: set() for name in cases()}, {name: {} for name in cases()}
     for result in report.objects(None, SH.result):

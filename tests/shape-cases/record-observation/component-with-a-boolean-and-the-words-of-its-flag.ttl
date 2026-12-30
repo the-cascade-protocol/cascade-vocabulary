@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:c91aa9f7-c3cb-596a-81ca-d9edb8b39f2a> a cascade:Observation .
+
+:version prov:specializationOf <urn:uuid:c91aa9f7-c3cb-596a-81ca-d9edb8b39f2a> ;
+    cascade:patient :patient ;
+    cascade:testName "Newborn screen" ;
+    cascade:component :version-component .
+:version-component cascade:testName "Hearing passed" ;
+    cascade:resultValueKind cascade:BooleanResultValue ; cascade:resultValueBoolean true ;
+    cascade:resultInterpretationText "Normal for age" .

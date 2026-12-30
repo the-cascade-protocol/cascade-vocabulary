@@ -1,0 +1,11 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000072> a cascade:Specimen .
+
+<ni:///sha-256;specimen-collected-padded> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000072> ;
+    cascade:specimenCollectedTime "2025-03-27T07:45:00"^^xsd:dateTime ;
+    cascade:paddedDateTime <ni:///sha-256;specimen-collected-padded#padded-specimenCollectedTime> .
+<ni:///sha-256;specimen-collected-padded#padded-specimenCollectedTime> cascade:paddedDateTimeProperty cascade:specimenCollectedTime ;
+    cascade:timeAsWritten "202503270745" .

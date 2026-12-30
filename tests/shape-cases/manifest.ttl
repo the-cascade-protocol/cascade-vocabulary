@@ -2772,3 +2772,224 @@
   mf:action [ sht:dataGraph <record-note-or-document/indexed-date-a-string.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:ClinicalNoteOrDocumentShape ; sh:resultPath cascade:noteOrDocumentIndexedDate ] ] .
+
+<#record-lab-result/how-and-where-it-was-made> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-lab-result/how-and-where-it-was-made.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-lab-result/method-code-a-null-flavor> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-lab-result/method-code-a-null-flavor.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-lab-result/specimen-a-node-of-its-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-lab-result/specimen-a-node-of-its-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-lab-result/based-on-words> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-lab-result/based-on-words.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-observation/result-of-a-c-cda-document-with-no-category> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/result-of-a-c-cda-document-with-no-category.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/identifier-an-iri> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/identifier-an-iri.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-observation/two-body-sites> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/two-body-sites.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-observation/value-boolean-false> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/value-boolean-false.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/value-a-date-time-to-the-month> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/value-a-date-time-to-the-month.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/value-a-time-of-day> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/value-a-time-of-day.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/value-a-period-with-no-end> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/value-a-period-with-no-end.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/value-sampled-data> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/value-sampled-data.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/sampled-data-with-no-data-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/sampled-data-with-no-data-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-observation/sampled-data-with-no-interval> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/sampled-data-with-no-interval.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SampledDataShape ; sh:resultPath cascade:sampleIntervalMilliseconds ] ] .
+
+<#record-observation/sampled-data-of-no-dimension> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/sampled-data-of-no-dimension.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SampledDataShape ; sh:resultPath cascade:sampledDataDimensions ] ] .
+
+<#record-observation/sampled-data-origin-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/sampled-data-origin-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SampledDataShape ; sh:resultPath cascade:sampledDataOrigin ] ] .
+
+<#record-observation/boolean-of-a-text-value> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/boolean-of-a-text-value.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .
+
+<#record-observation/time-of-day-of-a-date-time-value> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/time-of-day-of-a-date-time-value.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .
+
+<#record-observation/sampled-data-of-a-quantity-value> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/sampled-data-of-a-quantity-value.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .
+
+<#record-observation/value-a-boolean-as-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/value-a-boolean-as-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ; sh:resultPath cascade:resultValueBoolean ] ] .
+
+<#record-observation/period-without-a-kind> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/period-without-a-kind.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:LaboratoryTestResultValueShape ] ] .
+
+<#record-observation/component-with-a-boolean-and-the-words-of-its-flag> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/component-with-a-boolean-and-the-words-of-its-flag.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-report/pathology-with-its-specimen-order-and-images> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/pathology-with-its-specimen-order-and-images.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-report/media-that-says-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/media-that-says-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReportMediaShape ] ] .
+
+<#record-report/media-with-two-comments> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/media-with-two-comments.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReportMediaShape ; sh:resultPath cascade:mediaComment ] ] .
+
+<#record-report/media-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/media-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DiagnosticReportShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ,
+                        [ sh:sourceShape cascade:ReportMediaShape ] ] .
+
+<#record-report/based-on-a-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/based-on-a-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DiagnosticReportShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-report/method-of-a-report> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-report/method-of-a-report.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationMethodAndSiteShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-specimen/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-specimen/with-no-type> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/with-no-type.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-specimen/type-absent-for-a-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/type-absent-for-a-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-specimen/collected-time-padded> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/collected-time-padded.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-specimen/entered-in-error> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/entered-in-error.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-specimen/status-of-a-result> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/status-of-a-result.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SpecimenShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-specimen/two-types> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/two-types.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SpecimenShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-specimen/type-code-a-null-flavor> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/type-code-a-null-flavor.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SpecimenShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-specimen/collected-time-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/collected-time-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SpecimenShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-specimen/type-of-a-lab-result> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/type-of-a-lab-result.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SpecimenShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-specimen/media-of-a-specimen> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/media-of-a-specimen.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReportMediaLinkShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-specimen/specimen-of-a-specimen> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/specimen-of-a-specimen.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:SpecimenLinkShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-specimen/based-on-of-a-specimen> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-specimen/based-on-of-a-specimen.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:BasedOnShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-procedure/specimen-it-took> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/specimen-it-took.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#finding/different-result-values-of-a-lab-result-and-an-observation-with-no-category> a sht:Validate ;
+  mf:action [ sht:dataGraph <finding/different-result-values-of-a-lab-result-and-an-observation-with-no-category.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#finding/different-result-values-of-an-observation-that-says-lab> a sht:Validate ;
+  mf:action [ sht:dataGraph <finding/different-result-values-of-an-observation-that-says-lab.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#finding/different-result-values-of-an-observation-that-says-laboratory> a sht:Validate ;
+  mf:action [ sht:dataGraph <finding/different-result-values-of-an-observation-that-says-laboratory.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#finding/different-result-values-of-an-observation-with-the-hospitals-own-category> a sht:Validate ;
+  mf:action [ sht:dataGraph <finding/different-result-values-of-an-observation-with-the-hospitals-own-category.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#finding/different-result-values-of-a-lab-result-and-a-vital-sign> a sht:Validate ;
+  mf:action [ sht:dataGraph <finding/different-result-values-of-a-lab-result-and-a-vital-sign.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:FindingOfTwoLabResultsShape ] ] .
+
+<#finding/different-result-values-of-a-lab-result-and-a-procedure> a sht:Validate ;
+  mf:action [ sht:dataGraph <finding/different-result-values-of-a-lab-result-and-a-procedure.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:FindingOfTwoLabResultsShape ] ] .

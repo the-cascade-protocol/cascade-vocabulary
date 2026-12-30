@@ -24,7 +24,11 @@
 # two answers can both pass and the entry gets two rows. The runtime writes Z.
 #
 # The runtime's call is GET /entries?kind=&status=. Bind ?kind to a record class and ?wanted to a status to filter;
-# left UNDEF, it lists every entry.
+# left UNDEF, it lists every entry. An entry that holds a lab result and an observation (queries/derivations/entries.rq)
+# is a lab result's, whichever leads it, and never an observation's. The class alone does not make either list (rule C11
+# of runtime/currency.feature): a runtime adds to the lab results the entries of observations answered stated, by-table
+# or unknown, and leaves out of the observations those answered stated or by-table. One answered unknown is in both, so
+# the two lists, and their counts, are never added up.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -33,7 +37,10 @@ SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?severity ?severityNotRa
 WHERE {
   VALUES (?kind ?wanted) { (UNDEF UNDEF) }
   ?entry cascade:leadMember ?lead .
-  FILTER (!BOUND(?kind) || EXISTS { ?lead a ?kind })
+  FILTER (!BOUND(?kind)
+          || EXISTS { ?labResult cascade:inEntry ?entry ; cascade:recordKind "Lab result" ; a ?kind }
+          || (EXISTS { ?lead a ?kind }
+              && NOT EXISTS { ?anyLabResult cascade:inEntry ?entry ; cascade:recordKind "Lab result" }))
   OPTIONAL { ?lead pav:hasCurrentVersion [ cascade:displayName ?name ] }
   OPTIONAL {
     ?entry cascade:statusFrom ?from .

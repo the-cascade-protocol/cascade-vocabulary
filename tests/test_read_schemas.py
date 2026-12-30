@@ -121,6 +121,37 @@ OBSERVATION_MEMBER = {**MEMBER, "ref": "observation@r:25a4876c740b", "versionRef
 PANEL_MEMBER = {**MEMBER, "ref": "observation@r:25a4876c740b", "versionRef": "observation@v:25a4876c740b",
                 "name": "Vital signs", "members": [{"record": ID, "ref": "observation@r:25a4876c740b", "pairedDiastolic": OTHER},
                                                    {"record": OTHER}]}
+# A result with every value, method, site, specimen and order a member can show, whose class its code gave by the table.
+SPECIMEN_TYPE = {"text": "Serum", "codes": ["http://snomed.info/id/119364003"],
+                 "codesInOtherSystem": [{"system": "http://terminology.hl7.org/CodeSystem/v2-0487", "code": "SER"}]}
+SAMPLED = {"node": f"{OTHER}#sampled-data-Xt3kQ9wLmP2vRb7_", "origin": "2048", "originUnit": "uV", "originUnitText": "uV",
+           "intervalMilliseconds": "10", "factor": "1.612", "lowerLimit": "-3300", "upperLimit": "3300", "dimensions": "1",
+           "values": "2041 2043 E 2047 L U"}
+RESULT_MEMBER = {**MEMBER, "ref": "observation@r:25a4876c740b", "versionRef": "observation@v:25a4876c740b", "name": "Potassium",
+                 "laboratory": {"answer": "by-table", "table": DOCUMENT},
+                 "method": {"text": "Ion selective electrode measurement", "codes": ["http://snomed.info/id/703445001"]},
+                 "bodySite": {"codesInOtherSystem": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ActSite", "code": "LA"}]},
+                 "interpretationTexts": ["High", "Repeat in a week"],
+                 "specimens": [{"record": ID, "ref": "specimen@r:25a4876c740b", "type": SPECIMEN_TYPE, "collected": "2025-03-27"},
+                               {"record": OTHER, "report": ID}],
+                 "basedOn": [{"record": ID, "ref": "medication@r:25a4876c740b"}, {"record": OTHER}]}
+VALUE_MEMBERS = [{**MEMBER, "laboratory": {"answer": word}, **value} for word, value in (
+    ("stated", {"valueBoolean": False}), ("unknown", {"valueDateTime": "2019-04"}), ("no", {"valueTimeOfDay": "07:30:00"}),
+    ("unknown", {"valuePeriod": {"start": "2019-04-02"}}), ("unknown", {"valuePeriod": {"start": "2019", "end": "2020-01"}}),
+    ("unknown", {"sampledData": SAMPLED}),
+    ("unknown", {"sampledData": {**{k: v for k, v in SAMPLED.items() if k != "values"}, "traceNotSent": True}}),
+    ("unknown", {"components": [
+        {"node": f"{OTHER}#component-Xt3kQ9wLmP2vRb7_", "valueBoolean": True, "interpretationTexts": ["Normal for age"]},
+        {"node": f"{OTHER}#component-Yt3kQ9wLmP2vRb7_", "valueDateTime": "2019-04-02T07:30:00Z"},
+        {"node": f"{OTHER}#component-Zt3kQ9wLmP2vRb7_", "valueTimeOfDay": "07:30:00"},
+        {"node": f"{OTHER}#component-Wt3kQ9wLmP2vRb7_", "valuePeriod": {"end": "2020"}},
+        {"node": f"{OTHER}#component-Vt3kQ9wLmP2vRb7_", "sampledData": SAMPLED}]}))]
+REPORT_MEMBER = {**MEMBER, "ref": "report@r:25a4876c740b", "versionRef": "report@v:25a4876c740b", "name": "Skin biopsy",
+                 "specimens": [{"record": ID, "status": "entered-in-error", "negative": True}], "basedOn": [{"record": OTHER}],
+                 "media": [{"node": f"{OTHER}#media-Xt3kQ9wLmP2vRb7_", "comment": "Margin, 40x", "link": "Media/slide-1"},
+                           {"node": f"{OTHER}#media-Yt3kQ9wLmP2vRb7_", "link": "Media/slide-2"}]}
+SPECIMEN_MEMBER = {**MEMBER, "ref": "specimen@r:25a4876c740b", "versionRef": "specimen@v:25a4876c740b", "name": "Serum",
+                   "status": "available", "specimenType": SPECIMEN_TYPE, "specimenCollected": "2025-03-27T07:45:00Z"}
 JUDGED = [{"record": ID, "ref": "medication@r:25a4876c740b",
            "judgments": [{**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Same", "members": ["medication@r:25a4876c740b"]},
                          {**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Before", "earlier": ID}]},
@@ -197,6 +228,15 @@ VALID = {
                                   {"ref": "allergy@e:25a4876c740b", "name": "Shellfish", "severity": "severe"}]},
                        {"items": [{"ref": "observation@e:25a4876c740b", "name": "Blood pressure",
                                    "members": [OBSERVATION_MEMBER, PANEL_MEMBER]}]},
+                       # Each answer to whether a result is a laboratory's, on a row of either stored kind, and a specimen's row.
+                       {"items": [{"ref": "lab-result@e:25a4876c740b", "name": "x", "laboratory": {"answer": "stated"}},
+                                  {"ref": "observation@e:25a4876c740b", "name": "x", "class": "text", "test": "2823-3",
+                                   "laboratory": {"answer": "by-table", "table": DOCUMENT}, "members": [RESULT_MEMBER]},
+                                  {"ref": "observation@e:25a4876c740b", "name": "x", "laboratory": {"answer": "unknown"},
+                                   "members": VALUE_MEMBERS},
+                                  {"ref": "observation@e:25a4876c740b", "name": "x", "laboratory": {"answer": "no", "table": DOCUMENT}},
+                                  {"ref": "report@e:25a4876c740b", "name": "x", "members": [REPORT_MEMBER]},
+                                  {"ref": "specimen@e:25a4876c740b", "name": "Serum", "date": "2025-03-27", "members": [SPECIMEN_MEMBER]}]},
                        # Each word a date's basis can be, beside its date, and a variant interpretation's two dates.
                        {"items": [*[{"ref": "medication@e:25a4876c740b", "name": "Metformin", "date": "2025-07-04", "dateBasis": word}
                                     for word in ("use-start", "use-time", "written-date", "indexed-date", "planned-time")],
@@ -225,6 +265,9 @@ VALID = {
                       "severityNotRanked": True, "members": [ALLERGY_MEMBER]},
                      {**SHOWN, "kind": "observation", "ref": "observation@e:25a4876c740b", "name": "Blood pressure",
                       "members": [OBSERVATION_MEMBER, PANEL_MEMBER]},
+                     {**SHOWN, "kind": "observation", "ref": "observation@e:25a4876c740b", "name": "x", "members": [RESULT_MEMBER, *VALUE_MEMBERS]},
+                     {**SHOWN, "kind": "report", "ref": "report@e:25a4876c740b", "name": "x", "members": [REPORT_MEMBER]},
+                     {**SHOWN, "kind": "specimen", "ref": "specimen@e:25a4876c740b", "name": "Serum", "members": [SPECIMEN_MEMBER]},
                      {**SHOWN, "kind": "dispense", "ref": "dispense@e:25a4876c740b", "members": [DISPENSE_MEMBER]}],
     "record request": [{"record": "medication@r:25a4876c740b", "history": True}],
     "record answer": [None, RECORD,
@@ -370,6 +413,21 @@ BROKEN = {
         "entries", "request", {"kind": ["report", "note"], "class": "other"}),
     "an entry request of an include that is none": ("entry", "request", {"entry": ID, "include": ["reports"]}),
     "an entry request of an include named twice": ("entry", "request", {"entry": ID, "include": ["members", "members"]}),
+    "a member that is a laboratory's by a table it does not name": (
+        "entry", "answer", {**SHOWN, "members": [{**MEMBER, "laboratory": {"answer": "by-table"}}]}),
+    "a member that is a laboratory's as its source stated, beside a table": (
+        "entry", "answer", {**SHOWN, "members": [{**MEMBER, "laboratory": {"answer": "stated", "table": DOCUMENT}}]}),
+    "a member of an unknown class, beside a table": (
+        "entry", "answer", {**SHOWN, "members": [{**MEMBER, "laboratory": {"answer": "unknown", "table": DOCUMENT}}]}),
+    "a member whose laboratory answer is no word of the four": (
+        "entry", "answer", {**SHOWN, "members": [{**MEMBER, "laboratory": {"answer": "yes"}}]}),
+    "a member whose sampled data has no trace and does not say so": (
+        "entry", "answer", {**SHOWN, "members": [{**MEMBER, "sampledData": {k: v for k, v in SAMPLED.items() if k != "values"}}]}),
+    "a member whose sampled data has a trace and says it was not sent": (
+        "entry", "answer", {**SHOWN, "members": [{**MEMBER, "sampledData": {**SAMPLED, "traceNotSent": True}}]}),
+    "a member whose period has neither end": ("entry", "answer", {**SHOWN, "members": [{**MEMBER, "valuePeriod": {}}]}),
+    "a member whose media says nothing": (
+        "entry", "answer", {**SHOWN, "members": [{**MEMBER, "media": [{"node": f"{OTHER}#media-Xt3kQ9wLmP2vRb7_"}]}]}),
     "an entries report row of a class that is a note's": ("entries", "answer", {"items": [{
         "ref": "report@e:25a4876c740b", "name": "x", "class": "questionnaire"}]}),
     "an entries note row of a class that is a report's": ("entries", "answer", {"items": [{
@@ -703,6 +761,7 @@ def mapped(call):
     return {query["query"]: query["columns"] for query in reads_of()[call][0]}
 
 
+@cache
 def leaves_of(call):
     return leaves(*schema_of(call, "answer"))
 

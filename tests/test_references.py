@@ -192,11 +192,11 @@ class TestShortReferences:
             """has exactly one word
 
             Collects each class with the property; one with two words, or with a word that is no plain string, fails. The
-            classes named in the vectors, the twelve clinical records and the judgment, annotation and person classes,
+            classes named in the vectors, the thirteen clinical records and the judgment, annotation and person classes,
             are among them.
             """
             words = kind_words()
-            assert len(words) >= 16
+            assert len(words) >= 17
             assert sorted(str(cls) for cls, each in words.items() if len(each) != 1) == []
             assert all(isinstance(word, Literal) and word.datatype is None
                        for word in ontology().objects(None, CASCADE.refKind))
@@ -232,8 +232,8 @@ class TestShortReferences:
             kinds = vectors()["kinds"]
             assert {word for [word] in kind_words().values()} == {*kinds["marked"], *kinds["unmarked"]} - CITED_BY_NO_CLASS
 
-        def test_is_marked_where_it_is_one_of_the_twelve_clinical_classes_of_the_records_query(self):
-            """is one of the marked kinds where it is one of the twelve clinical classes of the records query
+        def test_is_marked_where_it_is_one_of_the_thirteen_clinical_classes_of_the_records_query(self):
+            """is one of the marked kinds where it is one of the thirteen clinical classes of the records query
 
             The classes of `queries/derivations/records.rq`'s first table are the clinical records; each has a kind of
             the vectors' marked list, and no other class has one.
@@ -241,7 +241,7 @@ class TestShortReferences:
             kinds = vectors()["kinds"]
             clinical = classes_of_the_records_query()
             words = {cls: word for cls, [word] in kind_words().items()}
-            assert len(clinical) == 12
+            assert len(clinical) == 13
             assert {cls for cls, word in words.items() if word in kinds["marked"]} == clinical
             assert {cls: words[cls] for cls in clinical}[CASCADE.ClinicalNoteOrDocument] == "note"
             assert {words[cls] for cls in clinical} == set(kinds["marked"])
