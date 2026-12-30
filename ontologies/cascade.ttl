@@ -69,7 +69,7 @@ foaf:familyName a owl:DatatypeProperty ;
     dct:license <http://creativecommons.org/licenses/by/1.0/> .
 
 foaf:name a owl:DatatypeProperty ;
-    rdfs:comment "Of a cascade:PersonName, the entire name as its source displays it, as FHIR's HumanName.text. Of a version of an organization, a related person or a practitioner, its name as written. Of a version of a family history, the relative's name or description as written, \"e.g. \"Aunt Susan\", \"my cousin with the red hair\".\" (FHIR's FamilyMemberHistory.name): it is shown on that record alone, never in a list, a count or another record. Of a cascade:HealthcareParticipant, who took part, as written. Every other kind has a name term of its own."@en ;
+    rdfs:comment "Of a cascade:PersonName, the entire name as its source displays it, as FHIR's HumanName.text. Of a version of an organization, a related person or a practitioner, its name as written. Of a version of a family history, the relative's name or description as written, \"e.g. \"Aunt Susan\", \"my cousin with the red hair\".\" (FHIR's FamilyMemberHistory.name): it is shown on that record alone, never in a list, a count or another record. Of a cascade:HealthcareParticipant, who took part, as written: a person's name, or a name the source does not say is an organization's, such as a bare FHIR display with no type. An organization's name is cascade:participantOrganizationName, so an organization that took the part itself has no foaf:name, and a manufacturer or a custodian never has one. Every other kind has a name term of its own."@en ;
     rdfs:isDefinedBy <http://xmlns.com/foaf/0.1/> ;
     dct:source <http://xmlns.com/foaf/spec/20140114.rdf> ;
     dct:license <http://creativecommons.org/licenses/by/1.0/> .
@@ -3745,6 +3745,11 @@ cascade:NoPatient a skos:Concept ;
     skos:inScheme cascade:LeftOutReasons ;
     skos:prefLabel "it names no patient"@en .
 
+cascade:NamedByNoKeptRecord a skos:Concept ;
+    skos:inScheme cascade:LeftOutReasons ;
+    skos:prefLabel "no record that is kept names them"@en ;
+    skos:definition "Of a practitioner: no record that is not left out, and no profile of the subject, names them as a cascade:participantPractitioner, so the list holds no clinician who took part only in what is not the person's."@en .
+
 cascade:inEntry a owl:ObjectProperty ;
     rdfs:label "in entry"@en ;
     rdfs:comment "Derived: the entry the record belongs to, named as N13 names it."@en .
@@ -6388,7 +6393,7 @@ cascade:OrganizationNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:PractitionerNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "practitioner naming rule"@en ;
-    rdfs:comment "A practitioner a document names, as a record. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, in order: the IRI of the datatype and the lexical form of one dct:identifier literal its version carries, an identifier with a system, made from a FHIR Practitioner.identifier or a C-CDA id as cascade:OrganizationNamingRule makes an organization's. Of several, it is the one whose datatype is http://hl7.org/fhir/sid/us-npi, else the least by code point of the datatype's IRI, then of the lexical form; two NPIs are ordered by lexical form. So one NPI names one practitioner in every document, in either format. A practitioner a server sent is named by cascade:RecordFromServerNamingRule instead, and one with no such identifier has no record."@en ;
+    rdfs:comment "A practitioner a document names, as a record. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, in order: the IRI of the datatype and the lexical form of one dct:identifier literal its version carries, an identifier with a system, made from a FHIR Practitioner.identifier or a C-CDA id as cascade:OrganizationNamingRule makes an organization's. Two kinds of identifier name no practitioner, since many clinicians share them: an OID root with no extension (urn:ietf:rfc:3986 and urn:oid:..., which on a clinician is the assigning authority's, such as a hospital's; a UUID root with no extension does name one), and a tax id, of the root 2.16.840.1.113883.4.2. Two different NPIs (http://hl7.org/fhir/sid/us-npi) name none either, since one may be a group's. Of what is left, it is the NPI, else the least by code point of the datatype's IRI, then of the lexical form. So one NPI names one practitioner in every document, in either format. One identifier that is a group's NPI cannot be told from a person's: each participant node keeps the name as its source wrote it, so a read shows that name before the record's. Only a person is a practitioner record: a FHIR Practitioner, or a C-CDA assignedPerson. An assignedEntity with an id and no person, such as a payer's, is a cascade:HealthcareParticipant with its organization, code and time, and no practitioner record. A practitioner a server sent is named by cascade:RecordFromServerNamingRule instead. A person with no identifier left has no record. For example: the root 2.16.840.1.113883.19 alone, a tax id alone, or two different NPIs alone name none; a tax id and a hospital's number name by the number; two different NPIs and a hospital's number name by the number."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9562#section-5.8> .
 
 cascade:MatcherJudgmentNamingRule a owl:NamedIndividual , cascade:NamingRule ;
@@ -6685,7 +6690,7 @@ cascade:encounterTypeCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:encounterPeriodStart a owl:DatatypeProperty ;
     rdfs:label "encounter period start"@en ;
-    rdfs:comment "Of a version of a visit, when it started, typed by the precision the source wrote it to: the start of FHIR's Encounter.period, \"The start and end time of the encounter.\", or a C-CDA Encounter Activity's effectiveTime, its low or else its value. A visit that states cascade:planned true states none: its time is a cascade:plannedTime, since it has not taken place. A cancelled visit keeps the period its source gave, and is negative."@en ;
+    rdfs:comment "Of a version of a visit, when it started, typed by the precision the source wrote it to: the start of FHIR's Encounter.period, \"The start and end time of the encounter.\", or a C-CDA Encounter Activity's effectiveTime, its low or else its value. A visit that states cascade:planned true states none: its time is a cascade:plannedTime, since it has not taken place. A cancelled visit keeps the period its source gave, and is negative: it is the time its source gave, not a time the visit took place, since FHIR R4 says a cancelled Encounter \"has ended before it has begun\"."@en ;
     rdfs:domain cascade:HealthcareEncounter ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.period> .
@@ -6726,7 +6731,7 @@ cascade:encounterDiagnosis a owl:ObjectProperty ;
 
 cascade:encounterParticipant a owl:ObjectProperty ;
     rdfs:label "encounter participant"@en ;
-    rdfs:comment "Of a version of a visit, a node for each who took part in providing it: FHIR's Encounter.participant, \"The list of people responsible for providing the service.\", or a C-CDA Encounter Activity's performer. What each did is the node's cascade:participantTypeCode."@en ;
+    rdfs:comment "Of a version of a visit, a node for each who took part in providing it: FHIR's Encounter.participant, \"The list of people responsible for providing the service.\", or a C-CDA Encounter Activity's performer. Of a C-CDA header's encompassingEncounter, both its responsibleParty, with cascade:participantTypeCode RESP of v3-ParticipationType, and each encounterParticipant, with its own typeCode. What each did is the node's cascade:participantTypeCode."@en ;
     rdfs:domain cascade:HealthcareEncounter ;
     rdfs:range cascade:HealthcareParticipant ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.participant> .
@@ -6743,7 +6748,7 @@ cascade:locationName a owl:DatatypeProperty ;
 cascade:HealthcarePractitioner a owl:Class ;
     rdfs:label "healthcare practitioner"@en ;
     cascade:refKind "practitioner" ;
-    rdfs:comment "A clinician, as a record: \"A person who is directly or indirectly involved in the provisioning of healthcare.\" (FHIR R4 Practitioner), or the person of a C-CDA assignedEntity or assignedAuthor whose id has a system. One a server sent is named by cascade:RecordFromServerNamingRule, one a document names by cascade:PractitionerNamingRule. Its versions state a foaf:name as written and dct:identifiers. It is no one's health record: it names no cascade:patient, and no read leaves it out for that. A source gives a phone or a work address for the clinician at one organization, and FHIR says of Practitioner.address that work addresses are not typically entered there, so a version states neither. A clinician the source gives no such id is a cascade:HealthcareParticipant alone."@en ;
+    rdfs:comment "A clinician, as a record: \"A person who is directly or indirectly involved in the provisioning of healthcare.\" (FHIR R4 Practitioner), or the assignedPerson of a C-CDA assignedEntity or assignedAuthor with an id that names one (cascade:PractitionerNamingRule); an id with no person is no practitioner. One a server sent is named by cascade:RecordFromServerNamingRule, one a document names by cascade:PractitionerNamingRule. Its versions state a foaf:name as written and dct:identifiers. It is no one's health record: it names no cascade:patient, and no read leaves it out for that. It has an entry only where a record that is not left out, or the subject's own profile, names it (cascade:NamedByNoKeptRecord). A source gives a phone or a work address for the clinician at one organization, and FHIR says of Practitioner.address that work addresses are not typically entered there, so a version states neither. A clinician the source gives no such id is a cascade:HealthcareParticipant alone."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/practitioner-definitions.html#Practitioner> .
 
@@ -6751,7 +6756,7 @@ cascade:HealthcarePractitioner a owl:Class ;
 
 cascade:HealthcareParticipant a owl:Class ;
     rdfs:label "healthcare participant"@en ;
-    rdfs:comment "Who took one part in what a version or a kept source document states, a node named by cascade:NestedNodeNamingRule: the version, #, the part's name in kebab case, such as performer-, and the node's content hash. It says who as far as the source does: a foaf:name as written, a cascade:participantPractitioner, a cascade:participantOrganization, a cascade:participantTypeCode or a specialty, or why the name is absent. The part is the link that reaches the node, so one person who recorded and performed an act is two nodes, and a node never says a part of its own. A device, a patient or a related person FHIR names there is held by name."@en ;
+    rdfs:comment "Who took one part in what a version or a kept source document states, a node named by cascade:NestedNodeNamingRule: the version, #, the part's name in kebab case, such as performer-, and the node's content hash. It says who as far as the source does: a foaf:name as written, a cascade:participantPractitioner, a cascade:participantOrganization or the organization's name as written (cascade:participantOrganizationName), a cascade:participantTypeCode or a specialty, or why the name is absent. The part is the link that reaches the node, so one person who recorded and performed an act is two nodes, and a node never says a part of its own. A device, a patient or a related person FHIR names there is held by name."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/practitioner-definitions.html#Practitioner> , <https://hl7.org/fhir/R4/practitionerrole-definitions.html#PractitionerRole> .
 
 cascade:participantPractitioner a owl:ObjectProperty ;
@@ -6763,10 +6768,17 @@ cascade:participantPractitioner a owl:ObjectProperty ;
 
 cascade:participantOrganization a owl:ObjectProperty ;
     rdfs:label "participant organization"@en ;
-    rdfs:comment "Of a participant, the organization that took the part, or the one the person took it for: FHIR's performer.onBehalfOf (\"The organization the device or practitioner was acting on behalf of.\"), PractitionerRole.organization (\"The organization where the Practitioner performs the roles associated.\") or C-CDA's representedOrganization. The IRI of its record. At most one."@en ;
+    rdfs:comment "Of a participant, the organization that took the part, or the one the person took it for: FHIR's performer.onBehalfOf (\"The organization the device or practitioner was acting on behalf of.\"), PractitionerRole.organization (\"The organization where the Practitioner performs the roles associated.\") or C-CDA's representedOrganization. The IRI of its record. At most one. Its name as written is cascade:participantOrganizationName. An organization that took the part itself states these two alone, and no foaf:name."@en ;
     rdfs:domain cascade:HealthcareParticipant ;
     rdfs:range cascade:Organization ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performer.onBehalfOf> , <https://hl7.org/fhir/R4/practitionerrole-definitions.html#PractitionerRole.organization> .
+
+cascade:participantOrganizationName a owl:DatatypeProperty ;
+    rdfs:label "participant organization name"@en ;
+    rdfs:comment "Of a participant, the name the source wrote for the organization that took the part, or that the person took it for, as written, with or without a cascade:participantOrganization link. Where a source writes only a name and does not say it is an organization's, that name is the participant's foaf:name. A manufacturer's or a custodian's name is this one. At most one."@en ;
+    rdfs:domain cascade:HealthcareParticipant ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/organization-definitions.html#Organization.name> .
 
 cascade:participantTypeCode a owl:DatatypeProperty ;
     rdfs:label "participant type code"@en ;
@@ -6811,7 +6823,7 @@ cascade:specialtyCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:performer a owl:ObjectProperty ;
     rdfs:label "performer"@en ;
-    rdfs:comment "Of a version of a procedure, a vaccination, a dispense or a medication taken, a participant who did the act: FHIR's Procedure.performer (\"Limited to \"real\" people rather than equipment.\"), Immunization.performer (\"Indicates who performed the immunization event.\") or MedicationDispense.performer (\"Indicates who or what performed the event.\"), or a C-CDA performer of an entry in the EVN mood. Only who did it: a request and a planned act state none, since nobody has done them (cascade:intendedPerformer), and whom FHIR lists as the ordering provider of an immunization is not one. Who answers for a result is cascade:resultPerformer."@en ;
+    rdfs:comment "Of a version of a procedure, a vaccination, a dispense or a medication taken, a participant who did the act: FHIR's Procedure.performer (\"Limited to \"real\" people rather than equipment.\"), Immunization.performer (\"Indicates who performed the immunization event.\") or MedicationDispense.performer (\"Indicates who or what performed the event.\"), or a C-CDA performer of an entry in the EVN mood. Only who did it: a request and a planned act state none, since nobody has done them (cascade:intendedPerformer), and whom a source lists as ordering, entering, referring or transcribing (v2-0443 OP, EP, RP and TR) is not one. On a version that says the act was not done, it says whom the source lists for it, not who did it. A source's functions such as data enterer or final checker of a dispense are in the node's cascade:participantTypeCode, which says what each did. Who answers for a result is cascade:resultPerformer."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:MedicalProcedure cascade:Vaccination cascade:MedicationDispense cascade:PrescribedOrReportedMedication ) ] ;
     rdfs:range cascade:HealthcareParticipant ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performer> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.performer> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.performer> .
@@ -6884,7 +6896,7 @@ cascade:informationSource a owl:ObjectProperty ;
 
 cascade:author a owl:ObjectProperty ;
     rdfs:label "author"@en ;
-    rdfs:comment "Of a version, a participant who authored it: of a note or document, FHIR's DocumentReference.author (\"Identifies who is responsible for adding the information to the document.\") or a C-CDA Note Activity's author; of a result, a vaccination, a medication taken, a dispense, a report or a visit, a C-CDA entry's author. A C-CDA author of a condition, an allergy or a procedure is its cascade:recorder, and of a prescription its cascade:requester."@en ;
+    rdfs:comment "Of a version, a participant who authored it: of a note or document, FHIR's DocumentReference.author (\"Identifies who is responsible for adding the information to the document.\") or a C-CDA Note Activity's author; of a result, a vaccination, a medication taken, a dispense, a report or a visit, a C-CDA entry's author. Of a kept source document, a C-CDA header's author; an organization among them is the document's prov:wasAttributedTo as well. A C-CDA author of a condition, an allergy or a procedure is its cascade:recorder, and of a prescription its cascade:requester."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ClinicalNoteOrDocument cascade:LaboratoryTestResult cascade:Observation cascade:Vaccination
         cascade:PrescribedOrReportedMedication cascade:MedicationDispense cascade:DiagnosticReport cascade:HealthcareEncounter ) ] ;
     rdfs:range cascade:HealthcareParticipant ;
@@ -6899,7 +6911,7 @@ cascade:authenticator a owl:ObjectProperty ;
 
 cascade:custodian a owl:ObjectProperty ;
     rdfs:label "custodian"@en ;
-    rdfs:comment "Of a version of a note or document or a kept source document, the organization that keeps it: FHIR's DocumentReference.custodian, \"Identifies the organization or group who is responsible for ongoing maintenance of and access to the document.\", or a C-CDA header's custodian. At most one, stated by a name or an organization alone."@en ;
+    rdfs:comment "Of a version of a note or document or a kept source document, the organization that keeps it: FHIR's DocumentReference.custodian, \"Identifies the organization or group who is responsible for ongoing maintenance of and access to the document.\", or a C-CDA header's custodian. At most one, and always an organization: stated by cascade:participantOrganizationName, cascade:participantOrganization or both, and nothing of a person."@en ;
     rdfs:domain cascade:ClinicalNoteOrDocument ;
     rdfs:range cascade:HealthcareParticipant ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.custodian> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-USRealmHeader.html> .
@@ -6927,7 +6939,7 @@ cascade:intendedRecipient a owl:ObjectProperty ;
 
 cascade:documentedServicePerformer a owl:ObjectProperty ;
     rdfs:label "documented service performer"@en ;
-    rdfs:comment "Of a version of a note or document or a kept source document, a participant who performed the service it documents: the performer of a C-CDA header's documentationOf/serviceEvent. Not who wrote the document."@en ;
+    rdfs:comment "Of a version of a note or document or a kept source document, a performer of a C-CDA header's documentationOf/serviceEvent, of whom the US Realm Header says they \"actually and principally carry out the serviceEvent. In a transfer of care this represents the healthcare providers involved in the current or pertinent historical care of the patient. Preferably, the patient's key healthcare care team members would be listed\". So of a continuity of care document it may be the person's care team, a primary physician among them, and not someone who did one act. Not who wrote the document."@en ;
     rdfs:domain cascade:ClinicalNoteOrDocument ;
     rdfs:range cascade:HealthcareParticipant ;
     rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-USRealmHeader.html> .
@@ -6948,7 +6960,7 @@ cascade:substitutionResponsibleParty a owl:ObjectProperty ;
 
 cascade:manufacturer a owl:ObjectProperty ;
     rdfs:label "manufacturer"@en ;
-    rdfs:comment "Of a version of a vaccination, a medication or a dispense, who made the product: FHIR's Immunization.manufacturer (\"Name of vaccine manufacturer.\") or Medication.manufacturer (\"Describes the details of the manufacturer of the medication product.  This is not intended to represent the distributor of a medication product.\"), or a C-CDA manufacturerOrganization. At most one, stated by a name or an organization alone."@en ;
+    rdfs:comment "Of a version of a vaccination, a medication or a dispense, who made the product: FHIR's Immunization.manufacturer (\"Name of vaccine manufacturer.\") or Medication.manufacturer (\"Describes the details of the manufacturer of the medication product.  This is not intended to represent the distributor of a medication product.\"), or a C-CDA manufacturerOrganization. At most one, and always an organization: stated by cascade:participantOrganizationName, cascade:participantOrganization or both, and nothing of a person."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
     rdfs:range cascade:HealthcareParticipant ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.manufacturer> , <https://hl7.org/fhir/R4/medication-definitions.html#Medication.manufacturer> .

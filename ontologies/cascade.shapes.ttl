@@ -2924,11 +2924,13 @@ cascade:HealthcareParticipantShape a sh:NodeShape ;
         [ sh:path foaf:name ; sh:minCount 1 ]
         [ sh:path cascade:participantPractitioner ; sh:minCount 1 ]
         [ sh:path cascade:participantOrganization ; sh:minCount 1 ]
+        [ sh:path cascade:participantOrganizationName ; sh:minCount 1 ]
         [ sh:path cascade:participantTypeCode ; sh:minCount 1 ]
         [ sh:path cascade:specialtyText ; sh:minCount 1 ]
         [ sh:path cascade:specialtyCode ; sh:minCount 1 ]
         [ sh:path cascade:specialtyCodeInOtherSystem ; sh:minCount 1 ]
         [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:hasValue foaf:name ]
+        [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:hasValue cascade:participantOrganizationName ]
     ) ;
     sh:message "A participant is a node that says who took part, by a name, a practitioner, an organization, a type or a specialty, or why the name is absent: never a record, a string, or a period alone"@en ;
     sh:severity sh:Violation ;
@@ -2954,6 +2956,14 @@ cascade:HealthcareParticipantShape a sh:NodeShape ;
         sh:pattern "^urn:uuid:" ;
         sh:maxCount 1 ;
         sh:message "A participant names at most one organization, by its record, its urn:uuid: record name"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:participantOrganizationName ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A participant states at most one organization's name, a non-empty string as written"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
@@ -2998,7 +3008,7 @@ cascade:HealthcareParticipantShape a sh:NodeShape ;
     ] .
 
 cascade:HealthcareParticipantTermsShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:participantPractitioner , cascade:participantOrganization , cascade:participantTypeCode , cascade:participantPeriodStart , cascade:participantPeriodEnd , cascade:specialtyText , cascade:specialtyCode , cascade:specialtyCodeInOtherSystem ;
+    sh:targetSubjectsOf cascade:participantPractitioner , cascade:participantOrganization , cascade:participantOrganizationName , cascade:participantTypeCode , cascade:participantPeriodStart , cascade:participantPeriodEnd , cascade:specialtyText , cascade:specialtyCode , cascade:specialtyCodeInOtherSystem ;
     sh:or (
         [ sh:path [ sh:inversePath cascade:performer ] ; sh:minCount 1 ]
         [ sh:path [ sh:inversePath cascade:resultPerformer ] ; sh:minCount 1 ]
@@ -3028,45 +3038,51 @@ cascade:HealthcareParticipantTermsShape a sh:NodeShape ;
 cascade:OrganizationParticipantShape a sh:NodeShape ;
     sh:targetObjectsOf cascade:manufacturer , cascade:custodian ;
     sh:property [
+        sh:path foaf:name ;
+        sh:maxCount 0 ;
+        sh:message "A manufacturer or a custodian is an organization: it states an organization's name or an organization, and nothing of a person"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
         sh:path cascade:participantPractitioner ;
         sh:maxCount 0 ;
-        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:message "A manufacturer or a custodian is an organization: it states an organization's name or an organization, and nothing of a person"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:participantTypeCode ;
         sh:maxCount 0 ;
-        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:message "A manufacturer or a custodian is an organization: it states an organization's name or an organization, and nothing of a person"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:participantPeriodStart ;
         sh:maxCount 0 ;
-        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:message "A manufacturer or a custodian is an organization: it states an organization's name or an organization, and nothing of a person"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:participantPeriodEnd ;
         sh:maxCount 0 ;
-        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:message "A manufacturer or a custodian is an organization: it states an organization's name or an organization, and nothing of a person"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:specialtyText ;
         sh:maxCount 0 ;
-        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:message "A manufacturer or a custodian is an organization: it states an organization's name or an organization, and nothing of a person"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:specialtyCode ;
         sh:maxCount 0 ;
-        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:message "A manufacturer or a custodian is an organization: it states an organization's name or an organization, and nothing of a person"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:specialtyCodeInOtherSystem ;
         sh:maxCount 0 ;
-        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:message "A manufacturer or a custodian is an organization: it states an organization's name or an organization, and nothing of a person"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -3093,8 +3109,8 @@ cascade:PerformerShape a sh:NodeShape ;
     ] ;
     sh:property [
         sh:path ( cascade:performer cascade:participantTypeCode ) ;
-        sh:not [ sh:in ( "OP"^^<http://terminology.hl7.org/CodeSystem/v2-0443> ) ] ;
-        sh:message "An ordering provider did not perform the act"@en ;
+        sh:not [ sh:in ( "OP"^^<http://terminology.hl7.org/CodeSystem/v2-0443> "EP"^^<http://terminology.hl7.org/CodeSystem/v2-0443> "RP"^^<http://terminology.hl7.org/CodeSystem/v2-0443> "TR"^^<http://terminology.hl7.org/CodeSystem/v2-0443> ) ] ;
+        sh:message "An ordering, entering or referring provider and a transcriptionist did not perform the act"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -3176,25 +3192,24 @@ cascade:InformationSourceShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:informationSource ;
     sh:or (
         [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:GeneticVariantFinding ] [ sh:class cascade:VariantInterpretation ] [ sh:class cascade:DiagnosticReport ] [ sh:class cascade:ClinicalNoteOrDocument ] [ sh:class cascade:HealthcareEncounter ] ) ; sh:minCount 1 ]
-        [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+        [ sh:nodeKind sh:IRI ; sh:pattern "^ni:[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
     ) ;
     sh:message "Who gave the information is stated by a version of a clinical record or of a visit, or by a kept source document"@en .
 
 cascade:AuthorShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:author ;
-    sh:property [
-        sh:path prov:specializationOf ;
-        sh:or ( [ sh:class cascade:ClinicalNoteOrDocument ] [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:Vaccination ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:DiagnosticReport ] [ sh:class cascade:HealthcareEncounter ] ) ;
-        sh:minCount 1 ;
-        sh:message "An author is stated by a version of a note or document, a lab result, an observation, a vaccination, a medication, a dispense, a report or a visit: of a condition, an allergy or a procedure it is the cascade:recorder"@en ;
-        sh:severity sh:Violation
-    ] .
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:ClinicalNoteOrDocument ] [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:Vaccination ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:DiagnosticReport ] [ sh:class cascade:HealthcareEncounter ] ) ; sh:minCount 1 ]
+        [ sh:nodeKind sh:IRI ; sh:pattern "^ni:[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "An author is stated by a version of a note or document, a lab result, an observation, a vaccination, a medication, a dispense, a report or a visit, or by a kept source document: of a condition, an allergy or a procedure it is the cascade:recorder"@en ;
+    sh:severity sh:Violation .
 
 cascade:DocumentParticipantShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:authenticator , cascade:custodian , cascade:legalAuthenticator , cascade:dataEnterer , cascade:intendedRecipient , cascade:documentedServicePerformer ;
     sh:or (
         [ sh:path prov:specializationOf ; sh:class cascade:ClinicalNoteOrDocument ; sh:minCount 1 ]
-        [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+        [ sh:nodeKind sh:IRI ; sh:pattern "^ni:[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
     ) ;
     sh:message "These parts are stated by a version of a note or document, or by a kept source document"@en ;
     sh:severity sh:Violation ;

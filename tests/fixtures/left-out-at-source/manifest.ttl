@@ -12,7 +12,7 @@
 
 <#left-out-for-the-status-of-its-current-version> a mf:QueryEvaluationTest ;
   mf:name "left-out-for-the-status-of-its-current-version" ;
-  rdfs:comment "A record whose current version is entered in error is left out for that reason; a refuted allergy and a refuted condition, which say no and are kept with their status (cascade-vocabulary#820), a record whose earlier version was in error, a family history of unknown health, a cancelled visit, which says no and is kept with its status, and a practitioner, whose record names no patient by its nature, are not." ;
+  rdfs:comment "A record whose current version is entered in error is left out for that reason; a refuted allergy and a refuted condition, which say no and are kept with their status (cascade-vocabulary#820), a record whose earlier version was in error, a family history of unknown health, a cancelled visit, which says no and is kept with its status, and a practitioner the cancelled visit names, whose record names no patient by its nature, are not." ;
   mf:action [ qt:query <../../../queries/reads/left-out.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <left-out-for-the-status-of-its-current-version.tsv> .

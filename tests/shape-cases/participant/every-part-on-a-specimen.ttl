@@ -19,7 +19,7 @@
     cascade:authenticator :version-who ;
     cascade:medicationReceiver :version-who ;
     cascade:substitutionResponsibleParty :version-who ;
-    cascade:manufacturer :version-who ;
+    cascade:manufacturer :version-maker ;
     cascade:generalPractitioner :version-who ;
     cascade:encounterParticipant :version-who ;
     cascade:informationSource :version-who ;
@@ -27,3 +27,4 @@
     cascade:locationName "Fernhill" .
 
 :version-who foaf:name "Fernhill Labs" .
+:version-maker cascade:participantOrganizationName "Fernhill Labs" .

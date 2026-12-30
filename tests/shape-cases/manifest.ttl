@@ -3785,7 +3785,7 @@
                           [ sh:sourceShape cascade:ReportParticipantShape ; sh:resultPath prov:specializationOf ] ,
                           [ sh:sourceShape cascade:RecorderShape ; sh:resultPath prov:specializationOf ] ,
                           [ sh:sourceShape cascade:AsserterShape ; sh:resultPath prov:specializationOf ] ,
-                          [ sh:sourceShape cascade:AuthorShape ; sh:resultPath prov:specializationOf ] ,
+                          [ sh:sourceShape cascade:AuthorShape ] ,
                           [ sh:sourceShape cascade:MedicationReceiverShape ; sh:resultPath prov:specializationOf ] ,
                           [ sh:sourceShape cascade:ManufacturerShape ; sh:resultPath prov:specializationOf ] ,
                           [ sh:sourceShape cascade:PatientCareProviderShape ; sh:resultPath prov:specializationOf ] ,
@@ -4049,7 +4049,8 @@
 <#record-family-history/a-relatives-condition-with-a-clinical-status> a sht:Validate ;
   mf:action [ sht:dataGraph <record-family-history/a-relatives-condition-with-a-clinical-status.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:FamilyHistoryWithNoConditionOfThePersonShape ] ] .
+              sh:result [ sh:sourceShape cascade:FamilyHistoryWithNoConditionOfThePersonShape ] ,
+                          [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath prov:specializationOf ] ] .
 
 <#record-note-or-document/replaces-a-literal> a sht:Validate ;
   mf:action [ sht:dataGraph <record-note-or-document/replaces-a-literal.ttl> ] ;

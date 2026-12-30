@@ -7,9 +7,11 @@
 
 :version prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-002200000009> ;
     cascade:patient :patient ;
-    cascade:custodian :version-who , :version-other ;
+    cascade:custodian :version-maker , :version-other-maker ;
     cascade:legalAuthenticator :version-who , :version-other ;
     cascade:dataEnterer :version-who , :version-other .
 
 :version-who foaf:name "Fernhill Labs" .
 :version-other foaf:name "Moss Labs" .
+:version-maker cascade:participantOrganizationName "Fernhill Labs" .
+:version-other-maker cascade:participantOrganizationName "Moss Labs" .

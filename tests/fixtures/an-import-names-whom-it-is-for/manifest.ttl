@@ -21,7 +21,7 @@
 
 <#the-records-left-out> a mf:QueryEvaluationTest ;
   mf:name "the-records-left-out" ;
-  rdfs:comment "The naming leaves the records whose profile an import brought as they were, unclaimed, the one whose profile an earlier import brought among them, and gives nothing a NotAbout outranks; a retracted naming, and one over an import that no longer brought the current revision, leave their records naming no patient. The practitioner is not left out." ;
+  rdfs:comment "The naming leaves the records whose profile an import brought as they were, unclaimed, the one whose profile an earlier import brought among them, and gives nothing a NotAbout outranks; a retracted naming, and one over an import that no longer brought the current revision, leave their records naming no patient. The practitioner, whom no record names, is left out for that and not for naming no patient." ;
   mf:action [ qt:query <../../../queries/reads/left-out.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-records-left-out.tsv> .

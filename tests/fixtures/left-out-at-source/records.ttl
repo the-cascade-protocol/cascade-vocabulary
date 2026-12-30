@@ -77,7 +77,8 @@
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :visitCancelled a cascade:HealthcareEncounter .
-:visitCancelledVersion prov:specializationOf :visitCancelled ; cascade:patient :subject ; cascade:workflowStatus "cancelled" .
+:visitCancelledVersion prov:specializationOf :visitCancelled ; cascade:patient :subject ; cascade:workflowStatus "cancelled" ; cascade:encounterParticipant <urn:x:visitCancelledVersion#encounter-participant-aaaa> .
+<urn:x:visitCancelledVersion#encounter-participant-aaaa> cascade:participantPractitioner :practitioner .
 :visitCancelledRevision a cascade:Revision ; cascade:revisionOf :visitCancelled ; cascade:version :visitCancelledVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 

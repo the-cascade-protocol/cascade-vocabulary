@@ -107,7 +107,7 @@
         "organization.partOf", "organization.notKnown[].property", "organization.notKnown[].reasons[]",
         "profile.generalPractitioners[].node", "profile.generalPractitioners[].name",
         "profile.generalPractitioners[].practitioner.record", "profile.generalPractitioners[].practitioner.ref",
-        "profile.generalPractitioners[].organization.record", "profile.generalPractitioners[].organization.ref",
+        "profile.generalPractitioners[].organization.record", "profile.generalPractitioners[].organization.ref", "profile.generalPractitioners[].organizationName",
         "profile.generalPractitioners[].types[].system", "profile.generalPractitioners[].types[].code",
         "profile.generalPractitioners[].specialty.texts[]", "profile.generalPractitioners[].specialty.codes[]",
         "profile.generalPractitioners[].specialty.codesInOtherSystem[].system",
