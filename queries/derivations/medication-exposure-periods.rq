@@ -1,6 +1,6 @@
 # Each medication record in an entry is given the span its current version's dates and supply cover: from its start of
 # use, else a time its statement is about, else its one dosage's bounds' start, else the day its prescription was written; to its end of use, else its start
-# plus its first fill (its initial fill's duration where stated, else one supply) and one supply for each repeat, less a
+# plus its first fill (its initial fill's duration where stated, else one supply: its quantity is not read) and one supply for each repeat, less a
 # day, in whole days, else its one dosage's bounds' end, which is its planned end and never a day it was stopped. For a
 # request this is the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod, but for two things:
 # that library falls back to the start of the dispensing window, which is when the prescription may first be filled and
@@ -42,7 +42,7 @@ WHERE {
   OPTIONAL { ?version cascade:dispenseRequest ?supplying . ?supplying cascade:expectedSupplyDuration ?supply . ?supply cascade:decimalValue ?supplyValue ; cascade:ucumUnit ?supplyUnit
              FILTER NOT EXISTS { ?supply cascade:quantityComparator ?supplyComparator } }
   OPTIONAL { ?version cascade:dispenseRequest ?repeating . ?repeating cascade:numberOfRepeatsAllowed ?repeats }
-  OPTIONAL { ?version cascade:dispenseRequest ?filling . ?filling cascade:initialFillDuration ?initial
+  OPTIONAL { ?version cascade:dispenseRequest ?filling . ?filling cascade:initialFill/cascade:initialFillDuration ?initial
              OPTIONAL { ?initial cascade:decimalValue ?initialValue ; cascade:ucumUnit ?initialUnit
                         FILTER NOT EXISTS { ?initial cascade:quantityComparator ?initialComparator } } }
   OPTIONAL { ?record cascade:currentVersionStatusLifecycle ?lifecycle }

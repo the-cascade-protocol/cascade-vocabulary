@@ -12,6 +12,6 @@
     cascade:patient :patient ;
     cascade:familyHistoryStatus "health-unknown" ;
     cascade:relationshipToSubjectText "Father" ;
-    cascade:valueAbsentForReason :absent .
-:absent a cascade:ValueAbsentForReason ; cascade:absentValueProperty cascade:familyMemberCondition ;
+    cascade:valueAbsentForReason :version-absent-familyMemberCondition .
+:version-absent-familyMemberCondition a cascade:ValueAbsentForReason ; cascade:absentValueProperty cascade:familyMemberCondition ;
     cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/asked-unknown> .

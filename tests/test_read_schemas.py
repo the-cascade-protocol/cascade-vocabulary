@@ -193,7 +193,7 @@ FAMILY_UNKNOWN = {**MEMBER, "ref": "family-history@r:25a4876c740b", "versionRef"
                   "notKnown": [{"property": "https://ns.cascadeprotocol.org/cascade#familyMemberCondition",
                                 "reasons": ["https://ns.cascadeprotocol.org/codes/data-absent-reason/asked-unknown"]}]}
 # What a source document's header says of itself, among what a record came from.
-HEADER_FROM = {"documents": [{"id": DOCUMENT, "title": "Continuity of Care Document", "language": "en-US",
+HEADER_FROM = {**FROM, "documents": [{"id": DOCUMENT, "title": "Continuity of Care Document", "language": "en-US",
                               "identifiers": [{"system": "urn:oid:2.16.840.1.113883.19.5", "value": "CCD-0042"}],
                               "setIdentifier": {"system": "urn:oid:2.16.840.1.113883.19.5", "value": "SET-7"},
                               "version": "2", "type": CODED, "documentedActs": {"texts": ["Care provision"]},
