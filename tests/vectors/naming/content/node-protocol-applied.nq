@@ -1,0 +1,6 @@
+<urn:cascade:this-version#protocol-applied-BhISPBlGf3FTj28G> <https://ns.cascadeprotocol.org/cascade#doseNumber> "2"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<urn:cascade:this-version#protocol-applied-BhISPBlGf3FTj28G> <https://ns.cascadeprotocol.org/cascade#protocolSeries> "Primary series" .
+<urn:cascade:this-version#protocol-applied-BhISPBlGf3FTj28G> <https://ns.cascadeprotocol.org/cascade#seriesDoses> "3"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<urn:cascade:this-version#protocol-applied-BhISPBlGf3FTj28G> <https://ns.cascadeprotocol.org/cascade#targetDiseaseCode> <http://snomed.info/id/6142004> .
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:7d3b2c1a-5e4f-8a60-9b7c-2f1e0d9c8b7a> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#protocolApplied> <urn:cascade:this-version#protocol-applied-BhISPBlGf3FTj28G> .

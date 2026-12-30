@@ -75,6 +75,11 @@
     <#node-padded-time-under-a-dosage>
     <#node-three-levels-down>
     <#node-result-quantity>
+    <#node-condition-stage>
+    <#node-condition-evidence>
+    <#node-protocol-applied>
+    <#node-vaccination-reaction>
+    <#node-focal-device>
     <#node-literal-forms>
     <#node-dosages-differing-only-in-site>
     <#node-dosages-differing-only-in-method>
@@ -1129,3 +1134,38 @@
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-identical-components.nt> ] ;
   mf:result [ bridge:expectedName <ni:///sha-256;91NXrKpGdPwrXDoMtPDG4R6X0_LYGfPtd3Bd5goh7TY> ; bridge:canonicalContent <content/node-components-of-a-blood-pressure.nq> ] .
+
+<#node-condition-stage> a bridge:NamingTest ;
+  mf:name "node-condition-stage" ;
+  rdfs:comment "A condition's stage, as FHIR R4's Condition.stage: a node of the version, #stage-<hash>." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-condition-stage.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;EyXymlOF35dlMGLJVnnTIy6Uf9lFI54j8bmevbax0iI> ; bridge:canonicalContent <content/node-condition-stage.nq> ] .
+
+<#node-condition-evidence> a bridge:NamingTest ;
+  mf:name "node-condition-evidence" ;
+  rdfs:comment "A condition's evidence, as FHIR R4's Condition.evidence: a node of the version, #evidence-<hash>." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-condition-evidence.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;JcyYB8pm5LNuUS9ezvS7PlHi0Es4QFcZllhBMSLEolY> ; bridge:canonicalContent <content/node-condition-evidence.nq> ] .
+
+<#node-protocol-applied> a bridge:NamingTest ;
+  mf:name "node-protocol-applied" ;
+  rdfs:comment "A vaccination's protocol, as FHIR R4's Immunization.protocolApplied: a node of the version, #protocol-applied-<hash>." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-protocol-applied.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;kO_GFYmT0o7l95aqMDy2_UONCNQihsO0u0oIyEfyf5w> ; bridge:canonicalContent <content/node-protocol-applied.nq> ] .
+
+<#node-vaccination-reaction> a bridge:NamingTest ;
+  mf:name "node-vaccination-reaction" ;
+  rdfs:comment "A reaction recorded with a vaccination, as FHIR R4's Immunization.reaction: a node of the version, #vaccination-reaction-<hash>." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-vaccination-reaction.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;3VAdZTmgOpuJIaYvpTb9JynSbi8HkadA2kKlaq1JpbA> ; bridge:canonicalContent <content/node-vaccination-reaction.nq> ] .
+
+<#node-focal-device> a bridge:NamingTest ;
+  mf:name "node-focal-device" ;
+  rdfs:comment "A device a procedure acted on, as FHIR R4's Procedure.focalDevice: a node of the version, #focal-device-<hash>." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-focal-device.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;oLo-NyPd05p3OjONvRi5EBs74rC-BYaq17EWYU-V3Jk> ; bridge:canonicalContent <content/node-focal-device.nq> ] .

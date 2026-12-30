@@ -1,0 +1,5 @@
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:7d3b2c1a-5e4f-8a60-9b7c-2f1e0d9c8b7a> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#vaccinationReaction> _:node .
+_:node <https://ns.cascadeprotocol.org/cascade#vaccinationReactionDate> "2026-10-02"^^<http://www.w3.org/2001/XMLSchema#date> .
+_:node <https://ns.cascadeprotocol.org/cascade#vaccinationReactionReported> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+_:node <https://ns.cascadeprotocol.org/cascade#reactionManifestationText> "Fever" .

@@ -1,0 +1,6 @@
+<urn:cascade:this-version> <http://www.w3.org/ns/prov#specializationOf> <urn:uuid:7d3b2c1a-5e4f-8a60-9b7c-2f1e0d9c8b7a> .
+<urn:cascade:this-version> <https://ns.cascadeprotocol.org/cascade#evidence> _:node .
+_:node <https://ns.cascadeprotocol.org/cascade#evidenceText> "Wheeze on auscultation" .
+_:node <https://ns.cascadeprotocol.org/cascade#evidenceText> "Night cough" .
+_:node <https://ns.cascadeprotocol.org/cascade#evidenceCode> <http://snomed.info/id/56018004> .
+_:node <https://ns.cascadeprotocol.org/cascade#evidenceDetail> <urn:uuid:5d0c1b7e-4444-8444-a444-444444444444> .
