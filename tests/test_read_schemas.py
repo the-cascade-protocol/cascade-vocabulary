@@ -914,6 +914,16 @@ class TestReadSchemas:
             assert (len(fields), set(fields) == set(arm["properties"]) - {"ref"}, set(fields) <= set(defs["summary"]["properties"])) == (
                 len(set(fields)), True, True)
 
+        @pytest.mark.parametrize("word", ["immunization", "procedure", "note"])
+        def test_gives_beside_a_date_that_names_a_basis_what_it_was_read_from(self, word):
+            """gives beside a date that names a basis what it was read from
+
+            A planned act's and a note's date could be taken for another, so the arm of each holds `dateBasis` among its
+            default fields, beside `date`.
+            """
+            fields = documents()["entries.schema.json"]["$defs"][word]["x-cascade-default-fields"]
+            assert {"date", "dateBasis"} <= set(fields)
+
         @pytest.mark.parametrize("kind, words", [("report", "reportClass"), ("note", "noteClass"),
                                                  ("lab-result", "labResultClass")])
         def test_takes_in_a_filter_the_words_of_the_class_of_its_row(self, kind, words):

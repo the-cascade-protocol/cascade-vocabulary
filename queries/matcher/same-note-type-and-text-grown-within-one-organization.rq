@@ -16,8 +16,10 @@
 # they were indexed (cascade:noteOrDocumentIndexedDate), never one with the other: a note that states only the first and
 # one that states only the second are not joined, and a note that states neither is held to no date. Dates are compared
 # by instant when both are times and by day otherwise. Growth is a chain: a shorter note
-# that another note of its type and organization also holds, dated no earlier, which neither holds the longer nor is
-# held by it, matches neither, since two notes growing apart from one text are two visits' plans written from one
+# that a third note of its type and organization also holds, which neither holds the longer nor is held by it, matches
+# neither, unless a comparison of like with like shows the third to be dated earlier: written date with written date, or
+# else indexed with indexed, to the day or to the year or month where that is all the third states. A third note whose
+# date cannot be compared so is counted, since two notes growing apart from one text are two visits' plans written from one
 # template, and joining both to it would join them, the entry's lead hiding the other's lines. Two texts that are the
 # same lines are same-note-type-and-text.rq's. An agent that is no organization record, and a record whose documents
 # name none, as a pull from a server does, match nothing here. Each ordered pair is a row.
@@ -295,9 +297,9 @@ WHERE {
                                         FILTER (STRLEN(?witness1Text) > STRLEN(?shorterText)
                                                 && STRSTARTS(?witness1Text, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                                 && STRENDS(?witness1Text, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                        && COALESCE(IF(BOUND(?shorterDate) && BOUND(?witness1Date), COALESCE(?witness1Date >= ?shorterDate, ?witness1Day >= ?shorterDay), 1/0),
-                                    IF(BOUND(?shorterIndexed) && BOUND(?witness1Indexed), COALESCE(?witness1Indexed >= ?shorterIndexed, ?witness1IndexedDay >= ?shorterIndexedDay), 1/0),
-                                    !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?witness1Date) || BOUND(?witness1Indexed)))
+                        && COALESCE(IF(BOUND(?shorterDate) && BOUND(?witness1Date), COALESCE(?witness1Date >= ?shorterDate, ?witness1Day >= SUBSTR(?shorterDay, 1, STRLEN(?witness1Day))), 1/0),
+                                    IF(BOUND(?shorterIndexed) && BOUND(?witness1Indexed), COALESCE(?witness1Indexed >= ?shorterIndexed, ?witness1IndexedDay >= SUBSTR(?shorterIndexedDay, 1, STRLEN(?witness1IndexedDay))), 1/0),
+                                    true)
                         && !(STRSTARTS(?longerText, CONCAT(?witness1Text, "\n")) || STRENDS(?longerText, CONCAT("\n", ?witness1Text))
                              || EXISTS { VALUES ?headerLines { 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 }
                                          FILTER (STRLEN(?longerText) > STRLEN(?witness1Text)
@@ -461,9 +463,9 @@ WHERE {
                                         FILTER (STRLEN(?witness2Text) > STRLEN(?shorterText)
                                                 && STRSTARTS(?witness2Text, SUBSTR(?shorterText, 1, STRLEN(?shorterText) - STRLEN(REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), ""))))
                                                 && STRENDS(?witness2Text, CONCAT("\n", REPLACE(?shorterText, CONCAT("^(?:[^\n]*\n){", STR(?headerLines), "}"), "")))) })
-                        && COALESCE(IF(BOUND(?shorterDate) && BOUND(?witness2Date), COALESCE(?witness2Date >= ?shorterDate, ?witness2Day >= ?shorterDay), 1/0),
-                                    IF(BOUND(?shorterIndexed) && BOUND(?witness2Indexed), COALESCE(?witness2Indexed >= ?shorterIndexed, ?witness2IndexedDay >= ?shorterIndexedDay), 1/0),
-                                    !(BOUND(?shorterDate) || BOUND(?shorterIndexed)) || !(BOUND(?witness2Date) || BOUND(?witness2Indexed)))
+                        && COALESCE(IF(BOUND(?shorterDate) && BOUND(?witness2Date), COALESCE(?witness2Date >= ?shorterDate, ?witness2Day >= SUBSTR(?shorterDay, 1, STRLEN(?witness2Day))), 1/0),
+                                    IF(BOUND(?shorterIndexed) && BOUND(?witness2Indexed), COALESCE(?witness2Indexed >= ?shorterIndexed, ?witness2IndexedDay >= SUBSTR(?shorterIndexedDay, 1, STRLEN(?witness2IndexedDay))), 1/0),
+                                    true)
                         && !(STRSTARTS(?longerText, CONCAT(?witness2Text, "\n")) || STRENDS(?longerText, CONCAT("\n", ?witness2Text))
                              || EXISTS { VALUES ?headerLines { 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 }
                                          FILTER (STRLEN(?longerText) > STRLEN(?witness2Text)

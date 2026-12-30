@@ -4,7 +4,7 @@
 # every version of one gets cascade:displayName and cascade:displayDate, so later steps read any record alike. No date
 # is read as one its source did not state: where a kind's date can come from more than one property, the first the
 # version states, in the order given, and cascade:displayDateBasis says which. A medication's is its start of use, else
-# a time it was being taken, else the day its prescription was written; a note's when it was written, else when it was
+# a time its statement is about, else the day its prescription was written; a note's when it was written, else when it was
 # indexed; a planned act's the time it is planned for. A dispense is dated only by the time it was handed over, and a
 # variant interpretation only by the time it was issued; that gives its two dates as cascade:displayIssuedTime and
 # cascade:displayEffectiveDate, neither filled from the other.

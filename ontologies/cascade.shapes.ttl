@@ -3428,7 +3428,7 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd
                 cascade:reportEffectiveTime dct:issued cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime cascade:reportEffectiveEndTime
-                cascade:relationshipToSubjectSince cascade:statusChangedTime cascade:resultValueKind cascade:administrativeGender cascade:testCode cascade:conditionCode cascade:procedureCode
+                cascade:relationshipToSubjectSince cascade:statusChangedTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd cascade:resultValueKind cascade:administrativeGender cascade:testCode cascade:conditionCode cascade:procedureCode
                 cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
                 cascade:observationMethodCode cascade:bodySiteCode cascade:specimenTypeCode ) ;
         sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, or the code of a test, a condition, a procedure, an observation method, a body site or a specimen type."@en ;
