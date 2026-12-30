@@ -3748,7 +3748,7 @@ cascade:NoPatient a skos:Concept ;
 cascade:NamedByNoKeptRecord a skos:Concept ;
     skos:inScheme cascade:LeftOutReasons ;
     skos:prefLabel "no record that is kept names them"@en ;
-    skos:definition "Of a practitioner: no record that is not left out, and no profile of the subject, names them as a cascade:participantPractitioner, so the list holds no clinician who took part only in what is not the person's."@en .
+    skos:definition "Of a practitioner: no record that is not left out, no profile of the subject that is not left out, and no header of a kept source document that gave such a record names them as a cascade:participantPractitioner, so the list holds no clinician who took part only in what is not the person's."@en .
 
 cascade:inEntry a owl:ObjectProperty ;
     rdfs:label "in entry"@en ;
@@ -6748,7 +6748,7 @@ cascade:locationName a owl:DatatypeProperty ;
 cascade:HealthcarePractitioner a owl:Class ;
     rdfs:label "healthcare practitioner"@en ;
     cascade:refKind "practitioner" ;
-    rdfs:comment "A clinician, as a record: \"A person who is directly or indirectly involved in the provisioning of healthcare.\" (FHIR R4 Practitioner), or the assignedPerson of a C-CDA assignedEntity or assignedAuthor with an id that names one (cascade:PractitionerNamingRule); an id with no person is no practitioner. One a server sent is named by cascade:RecordFromServerNamingRule, one a document names by cascade:PractitionerNamingRule. Its versions state a foaf:name as written and dct:identifiers. It is no one's health record: it names no cascade:patient, and no read leaves it out for that. It has an entry only where a record that is not left out, or the subject's own profile, names it (cascade:NamedByNoKeptRecord). A source gives a phone or a work address for the clinician at one organization, and FHIR says of Practitioner.address that work addresses are not typically entered there, so a version states neither. A clinician the source gives no such id is a cascade:HealthcareParticipant alone."@en ;
+    rdfs:comment "A clinician, as a record: \"A person who is directly or indirectly involved in the provisioning of healthcare.\" (FHIR R4 Practitioner), or the assignedPerson of a C-CDA assignedEntity or assignedAuthor with an id that names one (cascade:PractitionerNamingRule); an id with no person is no practitioner. One a server sent is named by cascade:RecordFromServerNamingRule, one a document names by cascade:PractitionerNamingRule. Its versions state a foaf:name as written and dct:identifiers. It is no one's health record: it names no cascade:patient, and no read leaves it out for that. It has an entry only where a record that is not left out, the subject's own profile, or the header of a kept source document that gave at least one record that is not left out, names it (cascade:NamedByNoKeptRecord). A source gives a phone or a work address for the clinician at one organization, and FHIR says of Practitioner.address that work addresses are not typically entered there, so a version states neither. A clinician the source gives no such id is a cascade:HealthcareParticipant alone."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/practitioner-definitions.html#Practitioner> .
 

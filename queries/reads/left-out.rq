@@ -1,8 +1,8 @@
 # The records no entry holds, each with the reason the derivations left it out (cascade:leftOutFor, a
 # cascade:LeftOutReasons concept) and the thing that reason rests on, when it has one: the judgment that named it or its
 # import erroneous, or the patient profile it names. A record left out for two reasons is listed once for each. The
-# derivations are queries/derivations/excluded-at-source.rq, excluded-by-judgment.rq, excluded-with-their-activity.rq
-# and excluded-for-their-patient.rq.
+# derivations are queries/derivations/excluded-at-source.rq, excluded-by-judgment.rq, excluded-with-their-activity.rq,
+# excluded-for-their-patient.rq and excluded-as-named-by-no-record.rq.
 #
 # The runtime's call is GET /left-out.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>

@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-clinician-has-an-entry-where-a-record-or-the-profile-names-them" ;
-  rdfs:comment "Six clinicians: one a condition of the subject names, one a dispense request of their medication names, one their own profile names, one only the mother's allergy names, one only the mother's profile names, and one nothing names." ;
+  rdfs:comment "Nine clinicians: one a condition of the subject names, one a dispense request of their medication names, one their own profile names, one the header of the subject's document alone names as its care team, one only the mother's allergy names, one only the mother's profile names, one only the header of the mother's document names, one only a profile judged entered in error names, and one nothing names." ;
   mf:entries (
     <#which-clinicians-are-in-an-entry>
     <#the-records-left-out>
@@ -13,14 +13,14 @@
 
 <#which-clinicians-are-in-an-entry> a mf:QueryEvaluationTest ;
   mf:name "which-clinicians-are-in-an-entry" ;
-  rdfs:comment "Only those a record that is not left out, or the subject's own profile, names are in an entry: another patient's clinicians never are." ;
+  rdfs:comment "Only those a record that is not left out, the subject's own profile, or the header of a document that gave such a record names are in an entry: another patient's clinicians never are, whatever their document's header names." ;
   mf:action [ qt:query <which-clinicians-are-in-an-entry.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <which-clinicians-are-in-an-entry.tsv> .
 
 <#the-records-left-out> a mf:QueryEvaluationTest ;
   mf:name "the-records-left-out" ;
-  rdfs:comment "The other three clinicians are left out, each as named by no record that is kept, and the mother's allergy for its patient." ;
+  rdfs:comment "The other five clinicians are left out, each as named by no record that is kept, the mother's allergy for its patient, and the profile judged entered in error for that." ;
   mf:action [ qt:query <../../../queries/reads/left-out.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-records-left-out.tsv> .

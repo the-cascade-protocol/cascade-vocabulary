@@ -434,7 +434,7 @@ cascade:CommunicationShape a sh:NodeShape ;
     sh:targetSubjectsOf dct:language , cascade:languagePreferred ;
     sh:or (
         [ sh:path [ sh:inversePath cascade:communication ] ; sh:minCount 1 ]
-        [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] , [ sh:path cascade:languagePreferred ; sh:maxCount 0 ] ]
+        [ sh:nodeKind sh:IRI ; sh:pattern "^ni:[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] , [ sh:path cascade:languagePreferred ; sh:maxCount 0 ] ]
     ) ;
     sh:message "These values are stated by a node a version of a patient profile reaches by cascade:communication; a kept source document states its own language"@en ;
     sh:severity sh:Violation ;
@@ -2349,7 +2349,7 @@ cascade:NoteAndDocumentTermsShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:noteOrDocumentCategory , cascade:facilityTypeText , cascade:facilityTypeCode , cascade:facilityTypeCodeInOtherSystem , cascade:practiceSettingText , cascade:practiceSettingCode , cascade:practiceSettingCodeInOtherSystem , cascade:documentedActText , cascade:documentedActCode , cascade:documentedActCodeInOtherSystem , cascade:appends , cascade:documentSetIdentifier , cascade:replacesDocumentIdentifier , cascade:appendsToDocumentIdentifier ;
     sh:or (
         [ sh:path prov:specializationOf ; sh:class cascade:ClinicalNoteOrDocument ; sh:minCount 1 ]
-        [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+        [ sh:nodeKind sh:IRI ; sh:pattern "^ni:[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
     ) ;
     sh:message "These values are stated by a version of a note or document, or by a kept source document"@en ;
     sh:severity sh:Violation ;
@@ -2461,7 +2461,7 @@ cascade:DocumentReplacesShape a sh:NodeShape ;
         [ sh:property [ sh:path dct:replaces ; sh:nodeKind sh:IRI ; sh:pattern "^urn:uuid:" ] ;
           sh:or (
               [ sh:path prov:specializationOf ; sh:class cascade:ClinicalNoteOrDocument ; sh:minCount 1 ]
-              [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+              [ sh:nodeKind sh:IRI ; sh:pattern "^ni:[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
           ) ]
     ) ;
     sh:message "What is no judgment states dct:replaces only as a version of a note or document, or a kept source document, naming a document's record by its urn:uuid: name"@en ;

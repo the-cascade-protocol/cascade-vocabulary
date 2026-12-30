@@ -1,7 +1,13 @@
-# A practitioner's record is in an entry only where a record that is not left out, or a profile of the subject, names
-# it as a participant of its current version, whether the participant hangs on the version, its dispense request or its
-# dispensed substitution. So another patient's clinicians are in no list and no count. It runs after every other
-# derivation that leaves a record out, whose reasons it reads. A profile is the subject's as subjects.rq says.
+# A practitioner's record is in an entry only where one of these names it as a participant: a record that is not left
+# out, by its current version, whether the participant hangs on the version, its dispense request or its dispensed
+# substitution; a profile of the subject, by its current version; or a kept source document's header, where the
+# document gave at least one record that is not left out: a revision of that record, any one, was read from it
+# (prov:wasDerivedFrom). A practitioner's own record is not such a record: every document that names a clinician gives
+# one. So another patient's clinicians, those their document's header names among them, are in no list and no count.
+# A document whose every record repeats a state the pod holds writes no revision, and brings no clinician in by itself.
+# It runs after every other derivation that leaves a record out, whose reasons it reads. A profile is the subject's as
+# subjects.rq says. The clinicians so named are found once, in a sub-select: asked of each clinician in turn, the
+# query does not finish on a pod of a thousand records.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -9,16 +15,27 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 CONSTRUCT { ?record cascade:leftOutFor ?leftOut . ?leftOut cascade:leftOutReason cascade:NamedByNoKeptRecord }
 WHERE {
   ?record a cascade:Record ; cascade:recordKind "Practitioner" .
-  FILTER NOT EXISTS {
-    ?node cascade:participantPractitioner ?record .
-    ?version (cascade:dispenseRequest|cascade:dispensedSubstitution)?/(cascade:performer|cascade:resultPerformer|cascade:reportIssuer|cascade:resultsInterpreter|cascade:requester|cascade:intendedPerformer|cascade:intendedDispenser|cascade:recorder|cascade:asserter|cascade:informationSource|cascade:author|cascade:authenticator|cascade:custodian|cascade:medicationReceiver|cascade:substitutionResponsibleParty|cascade:manufacturer|cascade:generalPractitioner|cascade:encounterParticipant|cascade:legalAuthenticator|cascade:dataEnterer|cascade:intendedRecipient|cascade:documentedServicePerformer) ?node .
-    { ?naming a cascade:Record ; pav:hasCurrentVersion ?version .
-      FILTER NOT EXISTS { ?naming cascade:leftOutFor [] } }
-    UNION
-    { ?profile pav:hasCurrentVersion ?version .
-      ?about cascade:countsUnderLens true ; cascade:verdict cascade:About ; prov:hadMember ?profile ; cascade:subject ?s .
-      FILTER NOT EXISTS { ?denial cascade:countsUnderLens true ; cascade:verdict cascade:NotAbout ;
-                                  prov:hadMember ?profile ; cascade:subject ?s } }
+  MINUS {
+    { SELECT DISTINCT ?record
+      WHERE {
+        ?node cascade:participantPractitioner ?record .
+        { ?holder cascade:performer|cascade:resultPerformer|cascade:reportIssuer|cascade:resultsInterpreter|cascade:requester|cascade:intendedPerformer|cascade:intendedDispenser|cascade:recorder|cascade:asserter|cascade:informationSource|cascade:author|cascade:authenticator|cascade:custodian|cascade:medicationReceiver|cascade:substitutionResponsibleParty|cascade:manufacturer|cascade:generalPractitioner|cascade:encounterParticipant|cascade:legalAuthenticator|cascade:dataEnterer|cascade:intendedRecipient|cascade:documentedServicePerformer ?node }
+        UNION
+        { ?holder cascade:dispenseRequest|cascade:dispensedSubstitution ?nested . ?nested cascade:performer|cascade:resultPerformer|cascade:reportIssuer|cascade:resultsInterpreter|cascade:requester|cascade:intendedPerformer|cascade:intendedDispenser|cascade:recorder|cascade:asserter|cascade:informationSource|cascade:author|cascade:authenticator|cascade:custodian|cascade:medicationReceiver|cascade:substitutionResponsibleParty|cascade:manufacturer|cascade:generalPractitioner|cascade:encounterParticipant|cascade:legalAuthenticator|cascade:dataEnterer|cascade:intendedRecipient|cascade:documentedServicePerformer ?node }
+        { ?naming a cascade:Record ; pav:hasCurrentVersion ?holder .
+          FILTER NOT EXISTS { ?naming cascade:leftOutFor [] } }
+        UNION
+        { ?profile pav:hasCurrentVersion ?holder .
+          FILTER NOT EXISTS { ?profile cascade:leftOutFor [] }
+          ?about cascade:countsUnderLens true ; cascade:verdict cascade:About ; prov:hadMember ?profile ; cascade:subject ?s .
+          FILTER NOT EXISTS { ?denial cascade:countsUnderLens true ; cascade:verdict cascade:NotAbout ;
+                                      prov:hadMember ?profile ; cascade:subject ?s } }
+        UNION
+        { ?revision prov:wasDerivedFrom ?holder ; cascade:revisionOf ?given .
+          ?given a cascade:Record ; cascade:recordKind ?kind .
+          FILTER (?kind != "Practitioner")
+          FILTER NOT EXISTS { ?given cascade:leftOutFor [] } }
+      } }
   }
   BIND (IRI(CONCAT("urn:cascade:left-out:", SHA256(CONCAT(STR(?record), " ", STR(cascade:NamedByNoKeptRecord))))) AS ?leftOut)
 }
