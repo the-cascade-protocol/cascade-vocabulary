@@ -107,7 +107,7 @@
       "type": "boolean"
     },
     "noneKnown": {
-      "description": "Only allergies whose lead's current version says none were known by the term cascade:noneKnownCode, as a no known allergy (`true`), or the others (`false`); for `kind: \"allergy\"` alone.",
+      "description": "Only allergies whose lead's current version says none were known by the term cascade:noneKnownCode, as a no known allergy (`true`), or the others (`false`): one that says so and is refuted or entered in error is among the others, since it no longer says none are known; for `kind: \"allergy\"` alone.",
       "type": "boolean"
     },
     "notSupplement": {
