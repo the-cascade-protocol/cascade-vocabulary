@@ -502,6 +502,10 @@ Feature: Currency
     - no, with the table, of one whose codes the table classes and none as laboratory;
     - unknown, of any other: no table, a code no table lists, or no LOINC code.
     A category of any other system, a hospital's own code, says nothing here, so its observation is answered by its code.
+    One result can come from one document as a lab result and from the next as an observation, since its name is made of
+    its identifiers and not of its class. It is then a cascade:LaboratoryTestResult wherever one class is asked for, its
+    short reference included, in whatever order the documents came; and its answer is its current version's category
+    where that has one of the two kinds above, else stated, since a source of it says laboratory.
     The matcher compares an observation by the same test (matcher.feature, M3): one answered `no` by category is compared
     with nothing.
     An entry's is stated when any member's is, else by-table when any member's is, else unknown when any member's is,
