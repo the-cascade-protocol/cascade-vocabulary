@@ -28,14 +28,14 @@ WHERE {
         ?entered cascade:version ?version ; prov:wasGeneratedBy ?session .
         ?session a cascade:HandEntrySession ; prov:startedAtTime ?saidAt .
       } UNION {
-        ?record pav:hasCurrentVersion ?shown .
+        ?record cascade:currentRevision/cascade:version ?shown .
         ?enteredShown cascade:version ?shown ; prov:wasGeneratedBy ?itsSession .
         ?itsSession a cascade:HandEntrySession ; prov:startedAtTime ?saidAt .
       }
     }
     GROUP BY ?record ?version }
   FILTER (BOUND(?record))
-  FILTER NOT EXISTS { ?record pav:hasCurrentVersion ?version }
+  FILTER NOT EXISTS { ?record cascade:currentRevision/cascade:version ?version }
   { SELECT ?record ?version (MAX(COALESCE(?changed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest) (MIN(?level0) AS ?best)
     WHERE {
       { SELECT DISTINCT ?record ?version
