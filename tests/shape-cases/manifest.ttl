@@ -2938,3 +2938,195 @@
   mf:action [ sht:dataGraph <finding/different-result-values-of-a-lab-result-and-a-procedure.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:FindingOfTwoLabResultsShape ] ] .
+
+<#record-condition/every-term> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/every-term.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-condition/two-categories> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/two-categories.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-condition/severity-twice> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/severity-twice.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ProblemOrDiagnosisShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-condition/severity-code-a-null-flavor> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/severity-code-a-null-flavor.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ProblemOrDiagnosisShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-condition/onset-period-start-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/onset-period-start-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ProblemOrDiagnosisShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-condition/onset-text-twice> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/onset-text-twice.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ProblemOrDiagnosisShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-condition/age-at-onset-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/age-at-onset-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ProblemOrDiagnosisShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-condition/age-range-bound-with-a-comparator> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/age-range-bound-with-a-comparator.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ProblemOrDiagnosisShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-condition/stage-summary-on-the-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/stage-summary-on-the-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConditionStageShape ; sh:resultPath [ sh:inversePath cascade:stage ] ] ] .
+
+<#record-condition/stage-assessment-a-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/stage-assessment-a-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConditionStageShape ; sh:resultPath cascade:stageAssessment ] ] .
+
+<#record-condition/evidence-detail-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/evidence-detail-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConditionEvidenceShape ; sh:resultPath cascade:evidenceDetail ] ] .
+
+<#record-condition/reaction-substance-of-a-condition> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/reaction-substance-of-a-condition.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReactionTermsShape ; sh:resultPath [ sh:inversePath cascade:reaction ] ] ] .
+
+<#record-allergy/every-term> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/every-term.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-allergy/resolved-on-an-unknown-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/resolved-on-an-unknown-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-allergy/abatement-date-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/abatement-date-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AbatementDateShape ; sh:resultPath cascade:abatementDate ; sh:resultSeverity sh:Warning ] ] .
+
+<#record-allergy/substance-on-the-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/substance-on-the-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ReactionTermsShape ; sh:resultPath [ sh:inversePath cascade:reaction ] ] ] .
+
+<#record-allergy/two-substances-of-a-reaction> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/two-substances-of-a-reaction.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AllergyReactionShape ; sh:resultPath cascade:reactionSubstanceText ] ] .
+
+<#record-allergy/severity-of-a-condition> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/severity-of-a-condition.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConditionTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-immunization/every-term> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/every-term.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-immunization/two-body-sites> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/two-body-sites.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-immunization/dose-number-zero> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/dose-number-zero.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationProtocolShape ; sh:resultPath cascade:doseNumber ] ] .
+
+<#record-immunization/dose-number-on-the-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/dose-number-on-the-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationProtocolShape ; sh:resultPath [ sh:inversePath cascade:protocolApplied ] ] ] .
+
+<#record-immunization/subpotent-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/subpotent-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-immunization/reaction-date-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/reaction-date-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationReactionShape ; sh:resultPath cascade:vaccinationReactionDate ] ] .
+
+<#record-immunization/planned-with-an-occurrence-text> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/planned-with-an-occurrence-text.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedActTimeShape ] ] .
+
+<#record-immunization/evidence-of-a-vaccination> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/evidence-of-a-vaccination.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ConditionTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-procedure/every-term> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/every-term.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-procedure/planned-with-a-performed-text> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/planned-with-a-performed-text.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedActTimeShape ] ] .
+
+<#record-procedure/complication-condition-a-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/complication-condition-a-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicalProcedureShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-procedure/report-a-reference-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/report-a-reference-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicalProcedureShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-procedure/category-a-plain-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/category-a-plain-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicalProcedureShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-procedure/two-outcomes> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/two-outcomes.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MedicalProcedureShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-procedure/device-text-on-the-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/device-text-on-the-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:FocalDeviceShape ; sh:resultPath [ sh:inversePath cascade:focalDevice ] ] ] .
+
+<#record-procedure/onset-text-of-a-procedure> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/onset-text-of-a-procedure.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:OnsetAndAbatementTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-procedure/identifier-with-no-system> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/identifier-with-no-system.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:IdentifierShape ] ] .
+
+<#record-procedure/expiration-date-of-a-procedure> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/expiration-date-of-a-procedure.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-medication/identifier-note-and-reason-text> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/identifier-note-and-reason-text.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/body-site-of-a-medication> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/body-site-of-a-medication.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:BodySiteShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-medication-dispense/identifier-and-note> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/identifier-and-note.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication-dispense/reason-text-of-a-dispense> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication-dispense/reason-text-of-a-dispense.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithReasonShape ; sh:resultPath prov:specializationOf ] ] .

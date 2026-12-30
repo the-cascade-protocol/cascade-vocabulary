@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:8ebc35fc-8f86-8cf1-ad08-56dbe5f3ac1e> a cascade:ProblemOrDiagnosis .
+
+:version prov:specializationOf <urn:uuid:8ebc35fc-8f86-8cf1-ad08-56dbe5f3ac1e> ;
+    cascade:patient :patient ;
+    cascade:ageAtOnset "42" .

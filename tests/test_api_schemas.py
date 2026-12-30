@@ -893,13 +893,16 @@ class TestApiSchemas:
 
             `enter.schema.json`'s `fields.properties` names the keys that take a nested value. They are derived here from
             `ontologies/cascade.ttl`: each property whose range is cascade:StructuredDosage, cascade:AllergyReaction,
-            cascade:ReferenceRange, cascade:ObservationComponent, cascade:DispenseRequest, cascade:SampledData, cascade:ReportMedia
-            or cascade:Quantity and whose domain is a record kind, not one of those node classes
+            cascade:ReferenceRange, cascade:ObservationComponent, cascade:DispenseRequest, cascade:SampledData, cascade:ReportMedia,
+            cascade:ConditionStage, cascade:ConditionEvidence, cascade:VaccinationProtocol, cascade:VaccinationReaction,
+            cascade:FocalDevice or cascade:Quantity and whose domain is a record kind, not one of those node classes
             (a dosage's doseQuantity and a range's low bound are keys of the nested value, not of the record). A property
             added for a new node-valued key that the list lacks fails here, not as a key that silently cannot be entered.
             """
             nodes = {CASCADE.StructuredDosage, CASCADE.AllergyReaction, CASCADE.ReferenceRange, CASCADE.Quantity,
-                     CASCADE.ObservationComponent, CASCADE.DispenseRequest, CASCADE.SampledData, CASCADE.ReportMedia}
+                     CASCADE.ObservationComponent, CASCADE.DispenseRequest, CASCADE.SampledData, CASCADE.ReportMedia,
+                     CASCADE.ConditionStage, CASCADE.ConditionEvidence, CASCADE.VaccinationProtocol,
+                     CASCADE.VaccinationReaction, CASCADE.FocalDevice}
             holders = {each for each in terms().subjects(RDFS.range, None)
                        if set(terms().objects(each, RDFS.range)) & nodes
                        and set(terms().objects(each, RDFS.domain)) and not set(terms().objects(each, RDFS.domain)) & nodes}

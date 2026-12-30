@@ -1,0 +1,40 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:28e7a5b9-0c2f-84c0-ad04-bed9502b74c3> a cascade:MedicalProcedure .
+
+:version prov:specializationOf <urn:uuid:28e7a5b9-0c2f-84c0-ad04-bed9502b74c3> ;
+    cascade:patient :patient ;
+    cascade:procedureName "Knee replacement" ;
+    dct:identifier "PROC-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.2> ;
+    cascade:addedNoteText "Went well" ;
+    cascade:reasonText "Arthritis" ;
+    cascade:statusReasonText "Infection" ;
+    cascade:bodySiteText "Left knee" , "Patella" ;
+    cascade:procedureOutcomeText "Successful" ;
+    cascade:procedureOutcomeCode <http://snomed.info/id/385669000> ;
+    cascade:procedureComplicationText "Bleeding" , "Fever" ;
+    cascade:procedureComplicationCode <http://snomed.info/id/131148009> ;
+    cascade:procedureComplicationCondition <urn:uuid:5d0c1b7e-5555-8555-a555-555555555555> ;
+    cascade:procedureFollowUpText "Remove sutures" ;
+    cascade:procedureFollowUpCode <http://snomed.info/id/30549001> ;
+    cascade:procedureMethodText "Open" ;
+    cascade:procedureMethodCode <http://snomed.info/id/129236007> ;
+    cascade:procedureUsedText "Implant" ;
+    cascade:procedureUsedCode <http://snomed.info/id/304120007> ;
+    cascade:procedureCategory "387713003"^^<http://snomed.info/sct> ;
+    cascade:focalDevice :version-device ;
+    cascade:procedureReport <urn:uuid:5d0c1b7e-6666-8666-a666-666666666666> ;
+    cascade:specimen <urn:uuid:5d0c1b7e-7777-8777-a777-777777777777> ;
+    cascade:ageAtProcedure :version-age ;
+    cascade:ageAtProcedureRangeLow :version-age ;
+    cascade:ageAtProcedureRangeHigh :version-age ;
+    cascade:procedurePerformedText "during the winter" .
+:version-device cascade:focalDeviceActionText "Implanted" ;
+    cascade:focalDeviceActionCodeInOtherSystem "129337003"^^<urn:oid:2.16.840.1.113883.19.5.99999.9> ;
+    cascade:focalDeviceText "Knee prosthesis" ;
+    cascade:focalDeviceLink "Device/123"^^xsd:anyURI .
+:version-age cascade:decimalValue "61.0"^^xsd:decimal ; cascade:writtenValue "61" ; cascade:ucumUnit "a" .
