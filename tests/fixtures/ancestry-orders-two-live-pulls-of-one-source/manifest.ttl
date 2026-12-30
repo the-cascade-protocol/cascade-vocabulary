@@ -22,7 +22,7 @@
 
 <#the-revisions-later-in-ancestry> a mf:QueryEvaluationTest ;
   mf:name "the-revisions-later-in-ancestry" ;
-  rdfs:comment "The second pull's snapshot descends from the first's, and the pulls are of one source in each record (no transmitter, and the same one), so each record's second revision is later in ancestry than its first." ;
+  rdfs:comment "The second pull's snapshot descends from the first's, and the pulls are of one source in each record (one server with no transmitter, and the same transmitter), so each record's second revision is later in ancestry than its first." ;
   mf:action [ qt:query <the-revisions-later-in-ancestry.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-revisions-later-in-ancestry.tsv> .

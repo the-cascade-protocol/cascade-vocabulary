@@ -32,7 +32,7 @@
 
 <#the-revisions-whose-observation-time-is-discounted> a mf:QueryEvaluationTest ;
   mf:name "the-revisions-whose-observation-time-is-discounted" ;
-  rdfs:comment "The person's ClockDiscounted names the second writer's pull, so each revision that pull generated is said to have its observation time discounted by it: gout's, eczema's, the migraine's and asthma's." ;
+  rdfs:comment "The person's ClockDiscounted names the second writer's pull, so each sighting in that pull whose time is when the pull retrieved it is discounted by it: gout's, eczema's and the migraine's. Not asthma's, whose time is the change time its source gave." ;
   mf:action [ qt:query <the-revisions-whose-observation-time-is-discounted.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-revisions-whose-observation-time-is-discounted.tsv> .

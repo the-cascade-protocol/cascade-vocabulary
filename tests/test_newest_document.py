@@ -260,6 +260,13 @@ class TestWhichStateIsNewest:
             pod.import_(file("stopped", "2026-02-20"))
             assert pod.reads() == "active"
 
+        def test_reads_an_undated_files_state_pulled_as_the_same_bytes(self):
+            """reads the state of a file with no date once a pull answers with the file's bytes"""
+            pod = imported_one_by_one(file("active", kept_as="a"), file("stopped", "2026-02-10"))
+            assert pod.reads() == "stopped"
+            pod.import_(pull("active", "2026-03-10", kept_as="a"))
+            assert pod.reads() == pod.reads("rdflib") == "active"
+
     class TestGivenFilesThatGiveNoDate:
         """given files that give no date"""
 

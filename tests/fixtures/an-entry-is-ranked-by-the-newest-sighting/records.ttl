@@ -1,0 +1,37 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:madeIn2023 dct:created "2023-05-31"^^xsd:date .
+:ofNoDate a prov:Entity .
+:madeInJanuary dct:created "2026-01-10T10:00:00Z"^^xsd:dateTime .
+:madeInFebruary dct:created "2026-02-10T10:00:00Z"^^xsd:dateTime .
+:madeInMarch dct:created "2026-03-10T10:00:00Z"^^xsd:dateTime ; cascade:repeatsState :asthmaAtNorthgateInJanuary .
+
+:goutDated a cascade:ProblemOrDiagnosis .
+:goutDatedVersion prov:specializationOf :goutDated ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "resolved" ; cascade:onsetDate "2020-01-01"^^xsd:date .
+:goutDatedRevision a cascade:Revision ; cascade:revisionOf :goutDated ; cascade:version :goutDatedVersion ;
+    prov:wasDerivedFrom :madeIn2023 ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-06-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2023-05-31T00:00:00+14:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:goutAFile a cascade:ProblemOrDiagnosis .
+:goutAFileVersion prov:specializationOf :goutAFile ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "active" ; cascade:onsetDate "2021-01-01"^^xsd:date .
+:goutAFileRevision a cascade:Revision ; cascade:revisionOf :goutAFile ; cascade:version :goutAFileVersion ;
+    prov:wasDerivedFrom :ofNoDate ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-06-02T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-06-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:asthmaAtNorthgate a cascade:ProblemOrDiagnosis .
+:asthmaAtNorthgateVersion prov:specializationOf :asthmaAtNorthgate ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "active" ; cascade:onsetDate "2020-01-01"^^xsd:date .
+:asthmaAtNorthgateInJanuary a cascade:Revision ; cascade:revisionOf :asthmaAtNorthgate ; cascade:version :asthmaAtNorthgateVersion ;
+    prov:wasDerivedFrom :madeInJanuary ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-06-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:asthmaAtFernhill a cascade:ProblemOrDiagnosis .
+:asthmaAtFernhillVersion prov:specializationOf :asthmaAtFernhill ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "resolved" ; cascade:onsetDate "2021-01-01"^^xsd:date .
+:asthmaAtFernhillInFebruary a cascade:Revision ; cascade:revisionOf :asthmaAtFernhill ; cascade:version :asthmaAtFernhillVersion ;
+    prov:wasDerivedFrom :madeInFebruary ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-06-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

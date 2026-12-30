@@ -7,15 +7,18 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :subject a cascade:Subject .
-:pulledByThem pav:retrievedOn "2026-01-10T00:00:00Z"^^xsd:dateTime ;
+:pulledByThem pav:retrievedOn "2026-01-10T00:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     prov:wasAttributedTo _:northgate ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate ] ] .
 _:northgate rdfs:label "Northgate" .
-:pulledEarlierOnTheSkewedClock pav:retrievedOn "2025-12-28T00:00:00Z"^^xsd:dateTime ;
+:pulledEarlierOnTheSkewedClock pav:retrievedOn "2025-12-28T00:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     prov:wasAttributedTo _:northgate2 ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate2 ] ] .
 _:northgate2 rdfs:label "Northgate" .
-:pulledOnASkewedClock pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+:pulledOnASkewedClock pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     prov:wasAttributedTo _:northgate3 ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate3 ] ] .
 _:northgate3 rdfs:label "Northgate" .
@@ -38,7 +41,7 @@ _:northgate3 rdfs:label "Northgate" .
 :asthmaEarlierOnTheSkewedClock a cascade:Revision ; cascade:revisionOf :asthma ; cascade:version :asthmaActive ;
     pav:lastUpdateOn "2026-01-02T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :pulledEarlierOnTheSkewedClock ;
     prov:wasGeneratedBy :earlierSkewedPull ;
-    prov:generatedAtTime "2025-12-28T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-28T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2025-12-28T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 
 :earlierClockBehind a cascade:FindingForReview ; oa:hasBody cascade:ClockBehind ; oa:motivatedBy oa:classifying ;
     oa:hasTarget :asthmaEarlierOnTheSkewedClock ; cascade:writerClockBehindByAtLeastDays 5 .

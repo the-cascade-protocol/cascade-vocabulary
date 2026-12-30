@@ -1,3 +1,4 @@
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 
-SELECT ?later ?earlier WHERE { ?later cascade:laterInAncestryThan ?earlier }
+SELECT ?later ?earlier
+WHERE { ?laterSighting cascade:laterInAncestryThan ?earlierSighting ; cascade:sightingOf ?later . ?earlierSighting cascade:sightingOf ?earlier }

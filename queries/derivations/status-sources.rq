@@ -1,5 +1,6 @@
 # An entry takes its status from a member that states one, chosen as the lead is from the members' current revisions:
-# of those at the latest source change time, with those carrying none, the greatest cascade:observedAsOf beside those a
+# of those at the latest source change time, with those carrying none, less those ranked by the day a file was brought in
+# where any is ranked by another date (?best is 0), the greatest cascade:lastObservedAsOf beside those a
 # ClockDiscounted leaves carrying none, then the least IRI. A kind whose status comes only from documents, as an
 # allergy's does, never takes it from a member the person entered. A member states a status by its clinical status or
 # its workflow status, and also by a verification status of refuted, which rules the record out, and by
@@ -13,9 +14,9 @@ CONSTRUCT { ?entry cascade:statusFrom ?from }
 WHERE {
   { SELECT ?entry (IRI(MIN(STR(?r))) AS ?from)
     WHERE {
-      { SELECT ?entry ?latest (MAX(?seen1) AS ?seen)
+      { SELECT ?entry ?latest ?best (MAX(COALESCE(?seen1, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?seen)
         WHERE {
-          { SELECT ?entry (MAX(COALESCE(?changed2, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest)
+          { SELECT ?entry (MAX(COALESCE(?changed2, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest) (MIN(?level2) AS ?best)
             WHERE {
               ?r2 cascade:inEntry ?entry ; cascade:statusOnlyFromDocuments ?documentsOnly2 ;
                   cascade:currentRevision ?rev2 ; pav:hasCurrentVersion ?version2 .
@@ -24,7 +25,9 @@ WHERE {
               OPTIONAL { ?version2 cascade:statedAbsent ?absent2 FILTER (?absent2 = true) }
               FILTER (BOUND(?stated2) || BOUND(?ruledOut2) || BOUND(?absent2))
               FILTER (!?documentsOnly2 || EXISTS { ?rev2 prov:wasDerivedFrom [] })
-              OPTIONAL { ?rev2 pav:lastUpdateOn ?changed2 }
+              ?rev2 cascade:lastObservedAsOfBasis ?basis2 .
+              OPTIONAL { ?rev2 cascade:lastObservedChangedOn ?changed2 }
+              BIND (IF(?basis2 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 1, 0) AS ?level2)
             }
             GROUP BY ?entry }
           ?r1 cascade:inEntry ?entry ; cascade:statusOnlyFromDocuments ?documentsOnly1 ;
@@ -33,25 +36,26 @@ WHERE {
           OPTIONAL { ?version1 cascade:verificationStatus ?ruledOut1 FILTER (?ruledOut1 = "refuted") }
           OPTIONAL { ?version1 cascade:statedAbsent ?absent1 FILTER (?absent1 = true) }
           FILTER (BOUND(?stated1) || BOUND(?ruledOut1) || BOUND(?absent1))
-          ?rev1 cascade:observedAsOf ?observed1 .
-          OPTIONAL { ?rev1 cascade:observationTimeDiscountedBy ?discount1 }
-          BIND (IF(BOUND(?discount1), "0001-01-01T00:00:00Z"^^xsd:dateTime, ?observed1) AS ?seen1)
+          OPTIONAL { ?rev1 cascade:lastObservedAsOf ?seen1 }
           FILTER (!?documentsOnly1 || EXISTS { ?rev1 prov:wasDerivedFrom [] })
-          OPTIONAL { ?rev1 pav:lastUpdateOn ?changed1 }
+          ?rev1 cascade:lastObservedAsOfBasis ?basis1 .
+          OPTIONAL { ?rev1 cascade:lastObservedChangedOn ?changed1 }
+          FILTER (IF(?basis1 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 1, 0) = ?best)
           FILTER (!BOUND(?changed1) || ?changed1 = ?latest)
         }
-        GROUP BY ?entry ?latest }
+        GROUP BY ?entry ?latest ?best }
       ?r cascade:inEntry ?entry ; cascade:statusOnlyFromDocuments ?documentsOnly ;
          cascade:currentRevision ?rev ; pav:hasCurrentVersion ?version .
       OPTIONAL { ?version cascade:clinicalStatus|cascade:workflowStatus ?stated }
       OPTIONAL { ?version cascade:verificationStatus ?ruledOut FILTER (?ruledOut = "refuted") }
       OPTIONAL { ?version cascade:statedAbsent ?absent FILTER (?absent = true) }
       FILTER (BOUND(?stated) || BOUND(?ruledOut) || BOUND(?absent))
-      ?rev cascade:observedAsOf ?observed .
-      OPTIONAL { ?rev cascade:observationTimeDiscountedBy ?discount }
-      FILTER (?observed = ?seen || BOUND(?discount))
+      OPTIONAL { ?rev cascade:lastObservedAsOf ?observed }
+      FILTER (!BOUND(?observed) || ?observed = ?seen)
       FILTER (!?documentsOnly || EXISTS { ?rev prov:wasDerivedFrom [] })
-      OPTIONAL { ?rev pav:lastUpdateOn ?changed }
+      ?rev cascade:lastObservedAsOfBasis ?basis .
+      OPTIONAL { ?rev cascade:lastObservedChangedOn ?changed }
+      FILTER (IF(?basis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 1, 0) = ?best)
       FILTER (!BOUND(?changed) || ?changed = ?latest)
     }
     GROUP BY ?entry }

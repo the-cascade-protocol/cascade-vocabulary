@@ -6,15 +6,18 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :subject a cascade:Subject .
-:pulledFirst pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+:pulledFirst pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     prov:wasAttributedTo _:northgate ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate ] ] .
 _:northgate rdfs:label "Northgate" .
-:pulledSecond pav:retrievedOn "2026-01-10T00:00:00Z"^^xsd:dateTime ;
+:pulledSecond pav:retrievedOn "2026-01-10T00:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     prov:wasAttributedTo _:northgate2 ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate2 ] ] .
 _:northgate2 rdfs:label "Northgate" .
-:pulledAfterTheRestore pav:retrievedOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
+:pulledAfterTheRestore pav:retrievedOn "2026-02-01T00:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     prov:wasAttributedTo _:northgate3 ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate3 ] ] .
 _:northgate3 rdfs:label "Northgate" .
@@ -24,10 +27,10 @@ _:northgate3 rdfs:label "Northgate" .
 :goutResolved prov:specializationOf :gout ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "resolved" .
 :goutFirst a cascade:Revision ; cascade:revisionOf :gout ; cascade:version :goutActive ; pav:lastUpdateOn "2025-12-01T00:00:00Z"^^xsd:dateTime ;
     prov:wasDerivedFrom :pulledFirst ; prov:wasGeneratedBy :firstPull ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :goutSecond a cascade:Revision ; cascade:revisionOf :gout ; cascade:version :goutResolved ; prov:wasRevisionOf :goutFirst ;
     pav:lastUpdateOn "2026-01-05T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :pulledSecond ; prov:wasGeneratedBy :secondPull ;
-    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 
 :asthma a cascade:ProblemOrDiagnosis .
 :asthmaActive prov:specializationOf :asthma ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "active" .
@@ -35,30 +38,30 @@ _:northgate3 rdfs:label "Northgate" .
 :asthmaRecurring prov:specializationOf :asthma ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "recurrence" .
 :asthmaFirst a cascade:Revision ; cascade:revisionOf :asthma ; cascade:version :asthmaActive ; pav:lastUpdateOn "2025-12-01T00:00:00Z"^^xsd:dateTime ;
     prov:wasDerivedFrom :pulledFirst ; prov:wasGeneratedBy :firstPull ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :asthmaSecond a cascade:Revision ; cascade:revisionOf :asthma ; cascade:version :asthmaInactive ; prov:wasRevisionOf :asthmaFirst ;
     pav:lastUpdateOn "2026-01-08T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :pulledSecond ; prov:wasGeneratedBy :secondPull ;
-    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-08T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :asthmaRestored a cascade:Revision ; cascade:revisionOf :asthma ; cascade:version :asthmaRecurring ; prov:wasRevisionOf :asthmaSecond ;
     pav:lastUpdateOn "2026-01-03T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :pulledAfterTheRestore ; prov:wasGeneratedBy :restoredPull ;
-    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-03T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 
 :eczema a cascade:ProblemOrDiagnosis .
 :eczemaActive prov:specializationOf :eczema ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "active" .
 :eczemaResolved prov:specializationOf :eczema ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "resolved" .
 :eczemaFirst a cascade:Revision ; cascade:revisionOf :eczema ; cascade:version :eczemaActive ; pav:lastUpdateOn "2025-12-01T00:00:00Z"^^xsd:dateTime ;
     prov:wasDerivedFrom :pulledFirst ; prov:wasGeneratedBy :firstPull ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :eczemaSecond a cascade:Revision ; cascade:revisionOf :eczema ; cascade:version :eczemaResolved ; prov:wasRevisionOf :eczemaFirst ;
     pav:lastUpdateOn "2026-01-06T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :pulledSecond ; prov:wasGeneratedBy :secondPull ;
-    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-06T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 
 :psoriasis a cascade:ProblemOrDiagnosis .
 :psoriasisActive prov:specializationOf :psoriasis ; cascade:patient :subject ; cascade:conditionName "Psoriasis" ; cascade:clinicalStatus "active" .
 :psoriasisResolved prov:specializationOf :psoriasis ; cascade:patient :subject ; cascade:conditionName "Psoriasis" ; cascade:clinicalStatus "resolved" .
 :psoriasisFirst a cascade:Revision ; cascade:revisionOf :psoriasis ; cascade:version :psoriasisActive ; pav:lastUpdateOn "2025-12-20T00:00:00Z"^^xsd:dateTime ;
     prov:wasDerivedFrom :pulledFirst ; prov:wasGeneratedBy :firstPull ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :psoriasisSecond a cascade:Revision ; cascade:revisionOf :psoriasis ; cascade:version :psoriasisResolved ; prov:wasRevisionOf :psoriasisFirst ;
     pav:lastUpdateOn "2025-12-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :pulledSecond ; prov:wasGeneratedBy :secondPull ;
-    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .

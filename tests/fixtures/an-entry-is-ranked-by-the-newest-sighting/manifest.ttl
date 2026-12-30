@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "an-entry-is-ranked-by-the-newest-sighting" ;
+  rdfs:comment "Two conditions, each of two records the person joined. Gout is resolved in a document of 2023 and active in a file, imported a day later, that says no date it was made. Asthma is active in a hospital's document of January and resolved in another's of February, and the first hospital's document of March gives its state again." ;
+  mf:entries (
+    <#the-entries>
+  ) .
+
+<#the-entries> a mf:QueryEvaluationTest ;
+  mf:name "the-entries" ;
+  rdfs:comment "Gout's lead, status and onset date come from the document of 2023: the file rests on the day it was imported. Asthma's come from the first hospital's record, last seen in March." ;
+  mf:action [ qt:query <the-entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entries.tsv> .

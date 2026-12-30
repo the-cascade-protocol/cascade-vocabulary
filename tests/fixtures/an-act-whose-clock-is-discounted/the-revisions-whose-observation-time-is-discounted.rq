@@ -1,3 +1,3 @@
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 
-SELECT ?revision ?judgment WHERE { ?revision cascade:observationTimeDiscountedBy ?judgment }
+SELECT ?revision ?judgment WHERE { ?sighting cascade:sightingOf ?revision ; cascade:observationTimeDiscountedBy ?judgment }

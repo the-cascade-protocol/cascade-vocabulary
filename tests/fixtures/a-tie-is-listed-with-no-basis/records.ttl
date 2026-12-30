@@ -6,11 +6,13 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 :subject a cascade:Subject .
-:pulledByMe pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+:pulledByMe pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     prov:wasAttributedTo _:northgate ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate ] ] .
 _:northgate rdfs:label "Northgate" .
-:pulledByThem pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+:pulledByThem pav:retrievedOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     prov:wasAttributedTo _:northgate2 ;
     prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate2 ] ] .
 _:northgate2 rdfs:label "Northgate" .

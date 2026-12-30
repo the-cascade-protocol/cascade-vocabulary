@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "the-newest-sighting-is-current" ;
+  rdfs:comment "Six conditions in three imports, none in the order their sources wrote. Two pulls bring gout in documents that say when they were made, the 2023 one pulled last. Documents of February, then January, then March bring asthma, March repeating January's state, and eczema, whose source stamped the first two with a change time and March's with none. A file with no date brings migraine before a 2023 document does. A pull that gives no date brings cough, a second pull brings it changed, and a third answers with the first pull's bytes. A file with no date brings hives, a document of January brings it changed, and the third pull answers with the file's bytes too." ;
+  mf:entries (
+    <#the-current-revisions>
+    <#review>
+  ) .
+
+<#the-current-revisions> a mf:QueryEvaluationTest ;
+  mf:name "the-current-revisions" ;
+  rdfs:comment "The newest document wins, whatever the order of import: gout's of May, though the one of 2023 was pulled later; asthma's and eczema's state of January, which the document of March gives again, ranked by March and with no revision added; and migraine's of 2023, since the file rests on the day it was received. Cough's first state is current again: it was the last pulled. So is hives' first: a pull answered with it after the document was made." ;
+  mf:action [ qt:query <the-current-revisions.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-current-revisions.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists gout, asthma, eczema and hives as observed later (C5): a date picked them from the states left. Not migraine, whose undated file is out before the times are compared, nor cough, whose pulls ancestry orders." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

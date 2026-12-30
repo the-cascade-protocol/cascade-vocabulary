@@ -55,10 +55,10 @@
           "x-cascade-property": []
         },
         "receivedAt": {
-          "description": "For a FHIR Bundle or NDJSON file: when the person received it, a time in UTC. Left out, the file's records state no time they were received.",
+          "description": "For a FHIR Bundle or NDJSON file: when the person received it, a time in UTC. Left out, the document states no time it was received. It is no date of the source's: a state resting on it ranks below any that rests on a date the source gave or on a pull (C2).",
           "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
-          "x-cascade-path": ["prov:used", "pav:retrievedOn"]
+          "x-cascade-path": ["prov:used", "cascade:receivedOn"]
         }
       },
       "required": ["files"],

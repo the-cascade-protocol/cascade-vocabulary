@@ -3,15 +3,16 @@
 # so where an entry holds one, a member derived from a document is out. Of the members left, one is out when a Before
 # that stands places its current revision before another such member's, unless that one is placed before it in turn,
 # directly or through others. Of what is left, the members at the latest source change time stay, and so does every
-# one carrying none: the first instant xsd:dateTime can write stands for none.
+# one carrying none: the first instant xsd:dateTime can write stands for none. Of those, one ranked by the day a file was
+# brought in is out where any is ranked by a date of its source's or a pull's: ?best is 0 where the entry has one. Each
+# is ranked by what its record's ladder gives its current revision (queries/derivations/current-revision-candidates.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
-PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?entry cascade:leadMemberCandidate ?member }
 WHERE {
-  { SELECT ?entry (MAX(COALESCE(?changed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest)
+  { SELECT ?entry (MAX(COALESCE(?changed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest) (MIN(?level0) AS ?best)
     WHERE {
       ?member0 cascade:inEntry ?entry ; cascade:currentRevision ?r0 .
       MINUS {
@@ -28,7 +29,9 @@ WHERE {
         FILTER (NOT EXISTS { ?later0 prov:wasDerivedFrom [] } || EXISTS { ?r0 prov:wasDerivedFrom [] })
         FILTER NOT EXISTS { ?later0 cascade:judgedBefore+ ?r0 }
       }
-      OPTIONAL { ?r0 pav:lastUpdateOn ?changed0 }
+      ?r0 cascade:lastObservedAsOfBasis ?basis0 .
+      OPTIONAL { ?r0 cascade:lastObservedChangedOn ?changed0 }
+      BIND (IF(?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 1, 0) AS ?level0)
     }
     GROUP BY ?entry }
   ?member cascade:inEntry ?entry ; cascade:currentRevision ?r .
@@ -46,6 +49,8 @@ WHERE {
     FILTER (NOT EXISTS { ?later prov:wasDerivedFrom [] } || EXISTS { ?r prov:wasDerivedFrom [] })
     FILTER NOT EXISTS { ?later cascade:judgedBefore+ ?r }
   }
-  OPTIONAL { ?r pav:lastUpdateOn ?changed }
+  ?r cascade:lastObservedAsOfBasis ?basis .
+  OPTIONAL { ?r cascade:lastObservedChangedOn ?changed }
   FILTER (!BOUND(?changed) || ?changed = ?latest)
+  FILTER (IF(?basis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 1, 0) = ?best)
 }
