@@ -53,7 +53,66 @@
         "takingAnswer.records[]",
         "takingAnswers[].records[]",
         "members[].basedOn[].record", "members[].basedOn[].ref", "members[].bodySite.codesInOtherSystem[].code", "members[].bodySite.codesInOtherSystem[].system", "members[].bodySite.codes[]", "members[].bodySite.text", "members[].components[].interpretationTexts[]", "members[].components[].sampledData.dimensions", "members[].components[].sampledData.factor", "members[].components[].sampledData.intervalMilliseconds", "members[].components[].sampledData.lowerLimit", "members[].components[].sampledData.node", "members[].components[].sampledData.origin", "members[].components[].sampledData.originUnit", "members[].components[].sampledData.originUnitText", "members[].components[].sampledData.traceNotSent", "members[].components[].sampledData.upperLimit", "members[].components[].sampledData.values", "members[].components[].valueBoolean", "members[].components[].valueDateTime", "members[].components[].valuePeriod.end", "members[].components[].valuePeriod.start", "members[].components[].valueTimeOfDay", "members[].interpretationTexts[]", "members[].laboratory.answer", "members[].laboratory.table", "members[].media[].comment", "members[].media[].link", "members[].media[].node", "members[].method.codesInOtherSystem[].code", "members[].method.codesInOtherSystem[].system", "members[].method.codes[]", "members[].method.text", "members[].sampledData.dimensions", "members[].sampledData.factor", "members[].sampledData.intervalMilliseconds", "members[].sampledData.lowerLimit", "members[].sampledData.node", "members[].sampledData.origin", "members[].sampledData.originUnit", "members[].sampledData.originUnitText", "members[].sampledData.traceNotSent", "members[].sampledData.upperLimit", "members[].sampledData.values", "members[].specimenCollected", "members[].specimenType.codesInOtherSystem[].code", "members[].specimenType.codesInOtherSystem[].system", "members[].specimenType.codes[]", "members[].specimenType.text", "members[].specimens[].collected", "members[].specimens[].record", "members[].specimens[].ref", "members[].specimens[].report", "members[].specimens[].type.codesInOtherSystem[].code", "members[].specimens[].type.codesInOtherSystem[].system", "members[].specimens[].type.codes[]", "members[].specimens[].type.text", "members[].valueBoolean", "members[].valueDateTime", "members[].valuePeriod.end", "members[].valuePeriod.start", "members[].valueTimeOfDay",
-        "members[].specimens[].negative", "members[].specimens[].status"
+        "members[].specimens[].negative", "members[].specimens[].status",
+        "members[].identifiers[].system", "members[].identifiers[].value", "members[].addedNoteTexts[]", "members[].reason.texts[]",
+        "members[].reason.codes[]", "members[].reason.codesInOtherSystem[].system", "members[].reason.codesInOtherSystem[].code",
+        "members[].reason.conditions[].record", "members[].reason.conditions[].ref", "members[].conditionSeverity.text",
+        "members[].conditionSeverity.codes[]", "members[].conditionSeverity.codesInOtherSystem[].system",
+        "members[].conditionSeverity.codesInOtherSystem[].code", "members[].conditionType.text", "members[].conditionType.codes[]",
+        "members[].conditionType.codesInOtherSystem[].system", "members[].conditionType.codesInOtherSystem[].code",
+        "members[].stages[].node", "members[].stages[].summary.text", "members[].stages[].summary.codes[]",
+        "members[].stages[].summary.codesInOtherSystem[].system", "members[].stages[].summary.codesInOtherSystem[].code",
+        "members[].stages[].type.text", "members[].stages[].type.codes[]", "members[].stages[].type.codesInOtherSystem[].system",
+        "members[].stages[].type.codesInOtherSystem[].code", "members[].stages[].assessments[].record",
+        "members[].stages[].assessments[].ref", "members[].evidence[].node", "members[].evidence[].code.texts[]",
+        "members[].evidence[].code.codes[]", "members[].evidence[].code.codesInOtherSystem[].system",
+        "members[].evidence[].code.codesInOtherSystem[].code", "members[].evidence[].details[].record", "members[].evidence[].details[].ref",
+        "members[].statedOnset.age.value", "members[].statedOnset.age.unit", "members[].statedOnset.age.comparator",
+        "members[].statedOnset.ageRange.low.value", "members[].statedOnset.ageRange.low.unit",
+        "members[].statedOnset.ageRange.low.comparator", "members[].statedOnset.ageRange.high.value",
+        "members[].statedOnset.ageRange.high.unit", "members[].statedOnset.ageRange.high.comparator", "members[].statedOnset.period.start",
+        "members[].statedOnset.period.end", "members[].statedOnset.text", "members[].statedAbatement.age.value",
+        "members[].statedAbatement.age.unit", "members[].statedAbatement.age.comparator", "members[].statedAbatement.ageRange.low.value",
+        "members[].statedAbatement.ageRange.low.unit", "members[].statedAbatement.ageRange.low.comparator",
+        "members[].statedAbatement.ageRange.high.value", "members[].statedAbatement.ageRange.high.unit",
+        "members[].statedAbatement.ageRange.high.comparator", "members[].statedAbatement.period.start",
+        "members[].statedAbatement.period.end", "members[].statedAbatement.text", "members[].bodySites.texts[]",
+        "members[].bodySites.codes[]", "members[].bodySites.codesInOtherSystem[].system", "members[].bodySites.codesInOtherSystem[].code",
+        "members[].vaccineExpirationDate", "members[].route.text", "members[].route.codes[]", "members[].route.codesInOtherSystem[].system",
+        "members[].route.codesInOtherSystem[].code", "members[].subpotent", "members[].subpotentReason.texts[]",
+        "members[].subpotentReason.codes[]", "members[].subpotentReason.codesInOtherSystem[].system",
+        "members[].subpotentReason.codesInOtherSystem[].code", "members[].reportOrigin.text", "members[].reportOrigin.codes[]",
+        "members[].reportOrigin.codesInOtherSystem[].system", "members[].reportOrigin.codesInOtherSystem[].code", "members[].occurrenceText",
+        "members[].protocolsApplied[].node", "members[].protocolsApplied[].doseNumber", "members[].protocolsApplied[].series",
+        "members[].protocolsApplied[].seriesDoses", "members[].protocolsApplied[].targetDisease.texts[]",
+        "members[].protocolsApplied[].targetDisease.codes[]", "members[].protocolsApplied[].targetDisease.codesInOtherSystem[].system",
+        "members[].protocolsApplied[].targetDisease.codesInOtherSystem[].code", "members[].vaccinationReactions[].node",
+        "members[].vaccinationReactions[].date", "members[].vaccinationReactions[].detail.record",
+        "members[].vaccinationReactions[].detail.ref", "members[].vaccinationReactions[].reported",
+        "members[].vaccinationReactions[].manifestationTexts[]", "members[].vaccinationReactions[].manifestationCodes[]",
+        "members[].vaccinationReactions[].manifestationCodesInOtherSystem[]", "members[].outcome.text", "members[].outcome.codes[]",
+        "members[].outcome.codesInOtherSystem[].system", "members[].outcome.codesInOtherSystem[].code", "members[].complication.texts[]",
+        "members[].complication.codes[]", "members[].complication.codesInOtherSystem[].system",
+        "members[].complication.codesInOtherSystem[].code", "members[].complicationConditions[].record",
+        "members[].complicationConditions[].ref", "members[].followUp.texts[]", "members[].followUp.codes[]",
+        "members[].followUp.codesInOtherSystem[].system", "members[].followUp.codesInOtherSystem[].code",
+        "members[].procedureMethod.texts[]", "members[].procedureMethod.codes[]", "members[].procedureMethod.codesInOtherSystem[].system",
+        "members[].procedureMethod.codesInOtherSystem[].code", "members[].usedItems.texts[]", "members[].usedItems.codes[]",
+        "members[].usedItems.codesInOtherSystem[].system", "members[].usedItems.codesInOtherSystem[].code",
+        "members[].procedureCategories[].system", "members[].procedureCategories[].code", "members[].focalDevices[].node",
+        "members[].focalDevices[].action.text", "members[].focalDevices[].action.codes[]",
+        "members[].focalDevices[].action.codesInOtherSystem[].system", "members[].focalDevices[].action.codesInOtherSystem[].code",
+        "members[].focalDevices[].text", "members[].focalDevices[].link", "members[].reports[].record", "members[].reports[].ref",
+        "members[].statedPerformed.age.value", "members[].statedPerformed.age.unit", "members[].statedPerformed.age.comparator",
+        "members[].statedPerformed.ageRange.low.value", "members[].statedPerformed.ageRange.low.unit",
+        "members[].statedPerformed.ageRange.low.comparator", "members[].statedPerformed.ageRange.high.value",
+        "members[].statedPerformed.ageRange.high.unit", "members[].statedPerformed.ageRange.high.comparator",
+        "members[].statedPerformed.period.start", "members[].statedPerformed.period.end", "members[].statedPerformed.text",
+        "members[].reactions[].substance.text", "members[].reactions[].substance.codes[]",
+        "members[].reactions[].substance.codesInOtherSystem[].system", "members[].reactions[].substance.codesInOtherSystem[].code",
+        "members[].reactions[].exposureRoute.text", "members[].reactions[].exposureRoute.codes[]",
+        "members[].reactions[].exposureRoute.codesInOtherSystem[].system", "members[].reactions[].exposureRoute.codesInOtherSystem[].code",
+        "members[].reactions[].abatement"
       ]
     },
     "shown": {
@@ -200,7 +259,7 @@
           "$ref": "#/$defs/coded"
         },
         "bodySite": {
-          "description": "With `include: [\"members\"]`: the site on the person's body where a lab result or an observation was made (cascade:bodySiteText and its codes); left out when it states none.",
+          "description": "With `include: [\"members\"]`: the site on the person's body where a lab result or an observation was made, or a vaccine given (cascade:bodySiteText and its codes); left out when it states none.",
           "$ref": "#/$defs/coded"
         },
         "specimens": {
@@ -244,7 +303,7 @@
           "additionalProperties": false
         },
         "statusReason": {
-          "description": "With `include: [\"members\"]`: the reason for the status the member's version states, a medication's or a dispense's (FHIR's statusReason); left out when it states none.",
+          "description": "With `include: [\"members\"]`: the reason for the status the member's version states, a medication's, a dispense's, a vaccination's or a procedure's (FHIR's statusReason; of a vaccination, why it was not given); left out when it states none.",
           "$ref": "#/$defs/statusReason"
         },
         "dispenseType": {
@@ -286,6 +345,138 @@
         "severityCodeStatedForAllergy": {
           "description": "With `include: [\"members\"]`: the code the source gave for that severity, its IRI; with no `severityStatedForAllergy` beside it, a severity that could not be ranked. Left out when it states none.",
           "type": "string"
+        },
+        "identifiers": {
+          "description": "With `include: [\"members\"]`: the business identifiers the version states (dct:identifier), each with the system that issued it, in order of system and value; left out when it states none. A record's identifier in its source, not its name in the pod.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/identifier" }
+        },
+        "addedNoteTexts": {
+          "description": "With `include: [\"members\"]`: the notes a person added to the record (cascade:addedNoteText), one for each; left out when it states none. A note of one reaction is on the reaction.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "reason": {
+          "description": "With `include: [\"members\"]`: why a medication, a procedure or a vaccination was given or done (cascade:reasonText, the codes of cascade:reasonCode and the conditions of cascade:reasonCondition); left out when it states none.",
+          "$ref": "#/$defs/reason"
+        },
+        "conditionSeverity": {
+          "description": "With `include: [\"members\"]`: a condition's severity (cascade:conditionSeverityText and its codes); left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "conditionType": {
+          "description": "With `include: [\"members\"]`: the kind of statement a C-CDA Problem Observation says a condition is (cascade:conditionTypeText and its codes), never a category; left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "stages": {
+          "description": "With `include: [\"members\"]`: a condition's stages (cascade:stage), in the order of their nodes' names; left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/stage" }
+        },
+        "evidence": {
+          "description": "With `include: [\"members\"]`: the evidence a condition was recorded on (cascade:evidence), in the order of their nodes' names; left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidence" }
+        },
+        "statedOnset": {
+          "description": "With `include: [\"members\"]`: a condition's or an allergy's onset as its source gave it where that is no date: an age, a range of ages, a period or words. Never a date: the entry is not dated from it. Left out when it states none.",
+          "$ref": "#/$defs/statedTime"
+        },
+        "statedAbatement": {
+          "description": "With `include: [\"members\"]`: a condition's or an allergy's resolution as its source gave it where that is no date. Never a date. Left out when it states none.",
+          "$ref": "#/$defs/statedTime"
+        },
+        "bodySites": {
+          "description": "With `include: [\"members\"]`: the sites of a condition or a procedure, which may be several (cascade:bodySiteText and its codes); a result's or a vaccination's one site is `bodySite`. Which code belongs to which text is not kept. Left out when it states none.",
+          "$ref": "#/$defs/pooled"
+        },
+        "vaccineExpirationDate": {
+          "description": "With `include: [\"members\"]`: when the vaccine's batch expires (cascade:vaccineExpirationDate), to the precision its source wrote; left out when it states none.",
+          "type": "string"
+        },
+        "route": {
+          "description": "With `include: [\"members\"]`: how a vaccine entered the body (cascade:vaccinationRouteText and the codes of cascade:vaccinationRouteCode); left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "subpotent": {
+          "description": "With `include: [\"members\"]`: whether a vaccine's dose was subpotent (cascade:subpotent), as its source says; left out when it says neither.",
+          "type": "boolean"
+        },
+        "subpotentReason": {
+          "description": "With `include: [\"members\"]`: why a dose was subpotent (cascade:subpotentReasonText and its codes); left out when it states none.",
+          "$ref": "#/$defs/pooled"
+        },
+        "reportOrigin": {
+          "description": "With `include: [\"members\"]`: where a second-hand account of a vaccination came from (cascade:reportOriginText and its codes); left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "occurrenceText": {
+          "description": "With `include: [\"members\"]`: when a vaccine was or was to be given, in words (cascade:vaccinationOccurrenceText), as written. Never a date. Left out when it states none.",
+          "type": "string"
+        },
+        "protocolsApplied": {
+          "description": "With `include: [\"members\"]`: the protocols a vaccine was given under (cascade:protocolApplied), in the order of their nodes' names; left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/protocol" }
+        },
+        "vaccinationReactions": {
+          "description": "With `include: [\"members\"]`: the reactions recorded with a vaccination (cascade:vaccinationReaction), in the order of their nodes' names; left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/vaccinationReaction" }
+        },
+        "outcome": {
+          "description": "With `include: [\"members\"]`: how a procedure turned out (cascade:procedureOutcomeText and its codes); left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "complication": {
+          "description": "With `include: [\"members\"]`: a procedure's complications as words and codes (cascade:procedureComplicationText and its codes); left out when it states none.",
+          "$ref": "#/$defs/pooled"
+        },
+        "complicationConditions": {
+          "description": "With `include: [\"members\"]`: the conditions that were complications of a procedure (cascade:procedureComplicationCondition), in the order of their records' names; left out when it names none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
+        },
+        "followUp": {
+          "description": "With `include: [\"members\"]`: the follow-up a procedure asked for (cascade:procedureFollowUpText and its codes); left out when it states none.",
+          "$ref": "#/$defs/pooled"
+        },
+        "procedureMethod": {
+          "description": "With `include: [\"members\"]`: how a procedure was done (cascade:procedureMethodText and its codes); left out when it states none.",
+          "$ref": "#/$defs/pooled"
+        },
+        "usedItems": {
+          "description": "With `include: [\"members\"]`: the items used in a procedure (cascade:procedureUsedText and its codes); left out when it states none.",
+          "$ref": "#/$defs/pooled"
+        },
+        "procedureCategories": {
+          "description": "With `include: [\"members\"]`: a procedure's categories (cascade:procedureCategory), one for each coding; left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/codeInOtherSystem" }
+        },
+        "focalDevices": {
+          "description": "With `include: [\"members\"]`: the devices a procedure acted on (cascade:focalDevice), in the order of their nodes' names; left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/focalDevice" }
+        },
+        "reports": {
+          "description": "With `include: [\"members\"]`: the reports a procedure produced (cascade:procedureReport), in the order of their records' names; left out when it names none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
+        },
+        "statedPerformed": {
+          "description": "With `include: [\"members\"]`: when a procedure was performed, as its source gave it where that is no date: an age, a range of ages or words. Never a date. Left out when it states none.",
+          "$ref": "#/$defs/statedTime"
         }
       },
       "required": ["record", "revision", "version", "documents", "lead", "name", "status"],
@@ -437,6 +628,18 @@
           "type": "array",
           "minItems": 1,
           "items": { "type": "string" }
+        },
+        "substance": {
+          "description": "The substance of this one reaction (cascade:reactionSubstanceText and its codes), never the allergen's fallback.",
+          "$ref": "#/$defs/coded"
+        },
+        "exposureRoute": {
+          "description": "How the person was exposed (cascade:reactionExposureRouteText and its codes).",
+          "$ref": "#/$defs/coded"
+        },
+        "abatement": {
+          "description": "When the reaction ended (cascade:abatementDate), to the precision written.",
+          "type": "string"
         }
       },
       "required": ["node"],
@@ -755,6 +958,224 @@
         }
       },
       "required": ["entry", "field", "value", "record", "version", "lead"],
+      "additionalProperties": false
+    },
+    "pooled": {
+      "description": "Several things of one kind a version says in words, in codes or in both, pooled: the words one for each, the codes of all their codings. Which coding belongs to which of them is not kept. Each part is left out when the version states none.",
+      "type": "object",
+      "properties": {
+        "texts": {
+          "description": "The words the source gave, one for each.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codes": {
+          "description": "The codes the source gave, their IRIs.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codesInOtherSystem": {
+          "description": "The codes the source gave in a system with no IRI form, each as the literal the version states: its code, and its system, the literal's datatype IRI.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/codeInOtherSystem" }
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "identifier": {
+      "description": "One business identifier.",
+      "type": "object",
+      "properties": {
+        "system": {
+          "description": "The system that issued it, the literal's datatype IRI; left out of a result's identifier whose source stated none.",
+          "type": "string"
+        },
+        "value": { "type": "string" }
+      },
+      "required": ["value"],
+      "additionalProperties": false
+    },
+    "reason": {
+      "description": "Why something was given or done, each part as the version states it.",
+      "type": "object",
+      "properties": {
+        "texts": {
+          "description": "The words the source gave, one for each reason.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codes": {
+          "description": "The codes the source gave, their IRIs.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codesInOtherSystem": {
+          "description": "The codes the source gave in a system with no IRI form, each as the literal the version states: its code, and its system, the literal's datatype IRI.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/codeInOtherSystem" }
+        },
+        "conditions": {
+          "description": "The conditions the source named as reasons.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "stage": {
+      "description": "One stage of a condition.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "summary": { "description": "Its summary (cascade:stageSummaryText and its codes).", "$ref": "#/$defs/coded" },
+        "type": {
+          "description": "The kind of staging (cascade:stageTypeText and its codes).",
+          "$ref": "#/$defs/coded"
+        },
+        "assessments": {
+          "description": "The records the staging rests on (cascade:stageAssessment).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
+        }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "description": "One piece of a condition's evidence.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "code": {
+          "description": "The manifestations or symptoms (cascade:evidenceText and its codes).",
+          "$ref": "#/$defs/pooled"
+        },
+        "details": {
+          "description": "The records that bear it out (cascade:evidenceDetail).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
+        }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "age": {
+      "description": "An age as its source states it: its number as written, its unit and its comparator. Never a date.",
+      "type": "object",
+      "properties": {
+        "value": { "type": "string" },
+        "unit": { "type": "string" },
+        "comparator": { "enum": ["<", "<=", ">=", ">"] }
+      },
+      "required": ["value"],
+      "additionalProperties": false
+    },
+    "statedTime": {
+      "description": "A time a source gave as something other than a date: each part as the version states it, left out when it states none. No reader turns any of it into a date.",
+      "type": "object",
+      "properties": {
+        "age": { "description": "The age at which it happened.", "$ref": "#/$defs/age" },
+        "ageRange": {
+          "description": "A range of ages; a bound the source did not give is left out.",
+          "type": "object",
+          "properties": { "low": {"$ref": "#/$defs/age"}, "high": {"$ref": "#/$defs/age"} },
+          "minProperties": 1,
+          "additionalProperties": false
+        },
+        "period": {
+          "description": "A span within which it happened, each end to the precision written; an end the source did not give is left out. Neither end is its one date.",
+          "type": "object",
+          "properties": { "start": {"type": "string"}, "end": {"type": "string"} },
+          "minProperties": 1,
+          "additionalProperties": false
+        },
+        "text": { "description": "In words, as written.", "type": "string" }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "protocol": {
+      "description": "One protocol a vaccine was given under.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "doseNumber": {
+          "description": "The dose's position in the series: a number, or the words the source gave.",
+          "type": ["integer", "string"]
+        },
+        "series": { "type": "string" },
+        "seriesDoses": {
+          "description": "The recommended number of doses: a number, or words.",
+          "type": ["integer", "string"]
+        },
+        "targetDisease": {
+          "description": "The diseases it protects against (cascade:targetDiseaseText and its codes).",
+          "$ref": "#/$defs/pooled"
+        }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "vaccinationReaction": {
+      "description": "One reaction recorded with a vaccination.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "date": { "description": "When it started, to the precision written.", "type": "string" },
+        "detail": {
+          "description": "The record of what was observed (cascade:vaccinationReactionDetail).",
+          "$ref": "#/$defs/linkedRecord"
+        },
+        "reported": { "description": "Whether the reaction was self-reported.", "type": "boolean" },
+        "manifestationTexts": {
+          "description": "Its signs and symptoms as written, one for each.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "manifestationCodes": {
+          "description": "Its manifestation codes, their IRIs.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "manifestationCodesInOtherSystem": {
+          "description": "The manifestation codes in a system with no IRI form, each as the literal the version states, its code.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "focalDevice": {
+      "description": "One device a procedure acted on.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "action": {
+          "description": "What happened to it (cascade:focalDeviceActionText and its codes).",
+          "$ref": "#/$defs/coded"
+        },
+        "text": { "description": "The device in words.", "type": "string" },
+        "link": {
+          "description": "The source's own reference to the device, as written; it names no record of the pod's.",
+          "type": "string"
+        }
+      },
+      "required": ["node"],
       "additionalProperties": false
     }
   }

@@ -125,9 +125,11 @@ Feature: The calls that write
       cascade:AllergyReaction (an allergy's reaction), cascade:ReferenceRange (a lab result's, an observation's or a
       component's referenceRange), cascade:ObservationComponent (a lab result's or an observation's component),
       cascade:SampledData (a lab result's, an observation's or a component's sampledData), cascade:ReportMedia (a
-      report's media) and
+      report's media), cascade:ConditionStage and cascade:ConditionEvidence (a condition's stage and evidence),
+      cascade:VaccinationProtocol and cascade:VaccinationReaction (a vaccination's protocolApplied and
+      vaccinationReaction), cascade:FocalDevice (a procedure's focalDevice) and
       cascade:Quantity (every property whose range it is: a dosage's doseQuantity, a range's referenceRangeLow, a
-      vaccination's vaccineDoseQuantity, a lab result's resultQuantity and the others). A node of any other class
+      vaccination's vaccineDoseQuantity, a lab result's resultQuantity, an ageAtOnset and the others). A node of any other class
       (cascade:Attachment, a padded time, a value absent for a reason) is not entered. The runtime names each node from its content by N3, so two identical ones in one
       list are one node, and of a reaction, a component, a range or a quantity that merges the answer says nothing
       (#813, 2026-12-28: "Other identical siblings (reactions, attachments) merge as ruled, without the report"). Of two

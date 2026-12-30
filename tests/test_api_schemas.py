@@ -535,6 +535,9 @@ PINNED["0.28.0"] = PINNED["0.27.0"]
 PINNED["0.29.0"] = PINNED["0.28.0"]
 # So did one that added whether a result is a laboratory's, the value kinds a result can have, how, where and on what specimen it was made, and specimens.
 PINNED["0.30.0"] = PINNED["0.29.0"]
+# What conditions, allergies, vaccinations and procedures say, and what every kind has, are answers alone: no request
+# changes. 0.31.0 is taken by the step beside this one.
+PINNED["0.32.0"] = PINNED["0.30.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
