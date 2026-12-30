@@ -258,7 +258,7 @@
     cascade:noteOrDocumentDate "2026-05-04"^^xsd:date .
 :kneeTemplateRevision a cascade:Revision ; cascade:revisionOf :kneeTemplate ; cascade:version <urn:x:kneeTemplateVersion> ;
     prov:wasDerivedFrom :clinicSeptember ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :kneeVisitA a cascade:ClinicalNoteOrDocument .
 <urn:x:kneeVisitAVersion> prov:specializationOf :kneeVisitA ;
@@ -267,7 +267,7 @@
     cascade:noteOrDocumentDate "2026-08-03"^^xsd:date .
 :kneeVisitARevision a cascade:Revision ; cascade:revisionOf :kneeVisitA ; cascade:version <urn:x:kneeVisitAVersion> ;
     prov:wasDerivedFrom :clinicSeptember ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :kneeVisitB a cascade:ClinicalNoteOrDocument .
 <urn:x:kneeVisitBVersion> prov:specializationOf :kneeVisitB ;
@@ -276,7 +276,7 @@
     cascade:noteOrDocumentIndexedDate "2026-09-07"^^xsd:date .
 :kneeVisitBRevision a cascade:Revision ; cascade:revisionOf :kneeVisitB ; cascade:version <urn:x:kneeVisitBVersion> ;
     prov:wasDerivedFrom :clinicSeptember ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :shoulderTemplate a cascade:ClinicalNoteOrDocument .
 <urn:x:shoulderTemplateVersion> prov:specializationOf :shoulderTemplate ;
@@ -285,7 +285,7 @@
     cascade:noteOrDocumentDate "2026-05-04"^^xsd:date .
 :shoulderTemplateRevision a cascade:Revision ; cascade:revisionOf :shoulderTemplate ; cascade:version <urn:x:shoulderTemplateVersion> ;
     prov:wasDerivedFrom :clinicSeptember ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :shoulderVisitA a cascade:ClinicalNoteOrDocument .
 <urn:x:shoulderVisitAVersion> prov:specializationOf :shoulderVisitA ;
@@ -294,7 +294,7 @@
     cascade:noteOrDocumentDate "2026-08-03"^^xsd:date .
 :shoulderVisitARevision a cascade:Revision ; cascade:revisionOf :shoulderVisitA ; cascade:version <urn:x:shoulderVisitAVersion> ;
     prov:wasDerivedFrom :clinicSeptember ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :shoulderVisitB a cascade:ClinicalNoteOrDocument .
 <urn:x:shoulderVisitBVersion> prov:specializationOf :shoulderVisitB ;
@@ -303,4 +303,4 @@
     cascade:noteOrDocumentDate "2026"^^xsd:gYear .
 :shoulderVisitBRevision a cascade:Revision ; cascade:revisionOf :shoulderVisitB ; cascade:version <urn:x:shoulderVisitBVersion> ;
     prov:wasDerivedFrom :clinicSeptember ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
