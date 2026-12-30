@@ -6,9 +6,14 @@
 # About.
 #
 # Each profile gives the name and the date of birth its current version holds, as M2b compares them with a file's
-# patient: the name its first given name and its family name, a space between, where it holds both, else its whole
-# name (foaf:name), else the one part it holds; the date of birth as its source wrote it. A profile with no version,
-# or whose version holds neither, gives none.
+# patient; the date of birth as its source wrote it. A version holds each name its source gave as a cascade:name node,
+# and which of them is the person's is read so: a name whose use is old or anonymous, or that has an end
+# (cascade:namePeriodEnd), is never it, for US Core says a previous name has the use old, an end, or both; of the
+# others it is the one whose use is official, else the one whose use is usual, else the only one. A name is its first
+# given name and its family name, a space between, where it holds both, else its whole name (foaf:name), else the one
+# part it holds; one that holds none of the three is no name here. Where no one name is the person's, as of two
+# official names or one anonymous, ?name is unbound and each name is a row of its own: ?listedName, its use and its
+# end, each as written. A profile with no version, or whose version holds no name, gives none.
 #
 # The runtime's call is GET /subjects.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -16,7 +21,7 @@ PREFIX foaf: <http://xmlns.com/foaf/0.1/>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
-SELECT DISTINCT ?subject ?profile ?counted ?name ?birthDate
+SELECT DISTINCT ?subject ?profile ?counted ?name ?birthDate ?listedName ?listedNameUse ?listedNameEnd
 WHERE {
   ?subject a cascade:Subject .
   ?judgment cascade:subject ?subject ; prov:hadMember ?profile ; cascade:verdict ?verdict .
@@ -26,13 +31,38 @@ WHERE {
         && NOT EXISTS { ?notAbout cascade:countsUnderLens true ; cascade:verdict cascade:NotAbout ;
                                prov:hadMember ?profile ; cascade:subject ?subject }
         AS ?counted)
+  OPTIONAL { ?profile pav:hasCurrentVersion/cascade:dateOfBirth ?born }
   OPTIONAL {
     ?profile pav:hasCurrentVersion ?version .
-    OPTIONAL { ?version foaf:givenName ?given }
-    OPTIONAL { ?version foaf:familyName ?family }
-    OPTIONAL { ?version foaf:name ?whole }
-    OPTIONAL { ?version cascade:dateOfBirth ?born }
+    ?version cascade:name ?picked .
+    FILTER NOT EXISTS { ?picked cascade:namePeriodEnd ?ended }
+    FILTER NOT EXISTS { ?picked cascade:nameUse ?past . FILTER (?past IN ("old", "anonymous")) }
+    FILTER NOT EXISTS {
+      ?version cascade:name ?other .
+      ?other foaf:givenName|foaf:familyName|foaf:name ?part .
+      OPTIONAL { ?other cascade:nameUse ?otherUse }
+      OPTIONAL { ?other cascade:namePeriodEnd ?otherEnd }
+      OPTIONAL { ?picked cascade:nameUse ?pickedUse }
+      FILTER (?other != ?picked && !BOUND(?otherEnd) && !(COALESCE(?otherUse, "") IN ("old", "anonymous"))
+              && IF(COALESCE(?otherUse, "") = "official", 0, IF(COALESCE(?otherUse, "") = "usual", 1, 2))
+                 <= IF(COALESCE(?pickedUse, "") = "official", 0, IF(COALESCE(?pickedUse, "") = "usual", 1, 2)))
+    }
+    OPTIONAL { ?picked foaf:givenName ?given }
+    OPTIONAL { ?picked foaf:familyName ?family }
+    OPTIONAL { ?picked foaf:name ?whole }
+    FILTER (BOUND(?given) || BOUND(?family) || BOUND(?whole))
   }
   BIND (COALESCE(CONCAT(?given, " ", ?family), ?whole, ?given, ?family) AS ?name)
+  OPTIONAL {
+    ?profile pav:hasCurrentVersion/cascade:name ?listed .
+    OPTIONAL { ?listed foaf:givenName ?listedGiven }
+    OPTIONAL { ?listed foaf:familyName ?listedFamily }
+    OPTIONAL { ?listed foaf:name ?listedWhole }
+    OPTIONAL { ?listed cascade:nameUse ?listedNameUse }
+    OPTIONAL { ?listed cascade:namePeriodEnd ?listedEnd }
+    BIND (COALESCE(CONCAT(?listedGiven, " ", ?listedFamily), ?listedWhole, ?listedGiven, ?listedFamily) AS ?listedName)
+    FILTER (!BOUND(?name) && BOUND(?listedName))
+  }
   BIND (STR(?born) AS ?birthDate)
+  BIND (STR(?listedEnd) AS ?listedNameEnd)
 }

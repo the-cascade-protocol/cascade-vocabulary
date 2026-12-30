@@ -18,14 +18,14 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix solid: <http://www.w3.org/ns/solid/terms#> .
 @prefix sssom: <https://w3id.org/sssom/> .
+@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 # The person
 
 cascade:PatientProfileShape a sh:NodeShape ;
     sh:targetClass cascade:PatientProfile ;
-    sh:targetSubjectsOf cascade:dateOfBirth , foaf:givenName , foaf:familyName , foaf:name ,
-        cascade:administrativeGender , cascade:deceased , cascade:dateOfDeath ;
+    sh:targetSubjectsOf cascade:dateOfBirth , cascade:administrativeGender , cascade:deceased , cascade:dateOfDeath ;
 
     sh:property [
         sh:path cascade:dateOfBirth ;
@@ -61,30 +61,10 @@ cascade:PatientProfileShape a sh:NodeShape ;
     ] ;
 
     sh:property [
-        sh:path foaf:givenName ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:minLength 1 ;
-        sh:message "foaf:givenName must be a single non-empty string. The cardinality is a deliberate 1: a second given name goes in foaf:name, which carries the whole name as one string."@en ;
-        sh:severity sh:Warning
-    ] ;
-
-    sh:property [
-        sh:path foaf:familyName ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:minLength 1 ;
-        sh:message "foaf:familyName must be a single non-empty string."@en ;
-        sh:severity sh:Warning
-    ] ;
-
-    sh:property [
-        sh:path foaf:name ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
-        sh:minLength 1 ;
-        sh:message "foaf:name must be a single non-empty string: the whole name as one string, which is what IPS Patient.name.text carries."@en ;
-        sh:severity sh:Warning
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:PatientProfileFieldShape ;
+        sh:message "Every version of a patient profile states its names, addresses, contact points and the rest as cascade:PatientProfileFieldShape says"@en ;
+        sh:severity sh:Violation
     ] ;
 
     sh:property [
@@ -100,6 +80,509 @@ cascade:PatientProfileShape a sh:NodeShape ;
     ) ;
     sh:message "A time of death is a death: a version that holds a date of death does not say the person has not died."@en ;
     sh:severity sh:Violation .
+
+# What a version of a patient profile states, reached from the profile's class, so that no other record or node is held to it.
+cascade:PatientProfileFieldShape a sh:NodeShape ;
+    sh:property [
+        sh:path foaf:givenName ;
+        sh:maxCount 0 ;
+        sh:message "A patient profile's name is a node, cascade:name, one for each name the source gave: no version states a name itself"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path foaf:familyName ;
+        sh:maxCount 0 ;
+        sh:message "A patient profile's name is a node, cascade:name, one for each name the source gave: no version states a name itself"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path foaf:name ;
+        sh:maxCount 0 ;
+        sh:message "A patient profile's name is a node, cascade:name, one for each name the source gave: no version states a name itself"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:name ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A name is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:address ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An address is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPoint ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A contact point is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:communication ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A communication is a node of its version, never the name of a language"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:race ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A race is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ethnicity ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An ethnicity is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:tribalAffiliation ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A tribal affiliation is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactParty ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A contact party is a node of its version, never a string or a record"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:sex ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:message "A sex is a non-empty literal typed by its system's URI, one for each code the source gave, never a plain string, another XSD or RDF datatype, or a null flavor or data absent reason, which is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:genderIdentity ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:message "A gender identity is a non-empty literal typed by its system's URI, one for each code the source gave, never a plain string, another XSD or RDF datatype, or a null flavor or data absent reason, which is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:genderIdentityText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A gender identity's text is a non-empty string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:maritalStatusText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A marital status's text is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:maritalStatusCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A marital status's code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:maritalStatusCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A marital status's code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:maritalStatusCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A marital status's code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:maritalStatusCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A marital status's code in a system the vocabulary lists a code IRI form for is a cascade:maritalStatusCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:multipleBirth ;
+        sh:datatype xsd:boolean ;
+        sh:maxCount 1 ;
+        sh:message "Whether the person is part of a multiple birth is one xsd:boolean"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:birthOrder ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:maxCount 1 ;
+        sh:message "A birth order is one xsd:integer, 1 or more"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:BirthSexShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:birthSex ;
+    sh:property [
+        sh:path cascade:birthSex ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:message "A birth sex is a non-empty literal typed by its system's URI, one for each code the source gave, never a plain string, another XSD or RDF datatype, or a null flavor or data absent reason, which is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:PersonNameShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:name ;
+    sh:targetSubjectsOf foaf:givenName , foaf:familyName , cascade:otherGivenNames , cascade:namePrefix , cascade:nameSuffix , cascade:nameUse , cascade:namePeriodStart , cascade:namePeriodEnd ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:name ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version of a patient profile or a contact party reaches by cascade:name"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path foaf:givenName ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A name's first given name is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:otherGivenNames ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A name's other given names, joined by a space in the source's order, is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path foaf:familyName ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A name's family name is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:namePrefix ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A name's prefix is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:nameSuffix ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A name's suffix is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path foaf:name ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A name's text is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:nameUse ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ( "usual" "official" "temp" "nickname" "anonymous" "old" "maiden" ) ;
+        sh:message "A name's use is at most one code of FHIR R4's: usual, official, temp, nickname, anonymous, old or maiden. A C-CDA code is mapped into them by C-CDA on FHIR's concept map, never written as its source gave it"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:namePeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A name's period's start is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:namePeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A name's period's end is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:AddressShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:address ;
+    sh:targetSubjectsOf vcard:street-address , vcard:locality , vcard:region , vcard:postal-code , vcard:country-name , cascade:addressDistrict , cascade:addressText , cascade:addressUse , cascade:addressType , cascade:addressPeriodStart , cascade:addressPeriodEnd ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:address ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version of a patient profile, an organization or a related person, or a contact party reaches by cascade:address"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path vcard:street-address ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An address's street is at most one non-empty string: every line in the source's order, a line feed between"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path vcard:locality ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An address's locality is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:addressDistrict ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An address's district is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path vcard:region ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An address's region is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path vcard:postal-code ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An address's postal code is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path vcard:country-name ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An address's country is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:addressText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An address's text is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:addressUse ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ( "home" "work" "temp" "old" "billing" ) ;
+        sh:message "An address's use is at most one code of FHIR R4's: home, work, temp, old or billing. A C-CDA code is mapped into them by C-CDA on FHIR's concept map, never written as its source gave it"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:addressType ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ( "postal" "physical" "both" ) ;
+        sh:message "An address's type is at most one code of FHIR R4's: postal, physical or both"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:addressPeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "An address's period's start is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:addressPeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "An address's period's end is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ContactPointShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:contactPoint ;
+    sh:targetSubjectsOf cascade:contactPointSystem , cascade:contactPointValue , cascade:contactPointUse , cascade:contactPointRank , cascade:contactPointPeriodStart , cascade:contactPointPeriodEnd ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:contactPoint ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version of a patient profile, an organization or a related person, or a contact party reaches by cascade:contactPoint"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPointSystem ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ( "phone" "fax" "email" "pager" "url" "sms" "other" ) ;
+        sh:message "A contact point's system is at most one code of FHIR R4's: phone, fax, email, pager, url, sms or other. A C-CDA telecom's URL scheme is read into them as C-CDA on FHIR says, never written as its source gave it"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPointValue ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A contact point's value, as written, is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPointUse ;
+        sh:datatype xsd:string ;
+        sh:maxCount 1 ;
+        sh:in ( "home" "work" "temp" "old" "mobile" ) ;
+        sh:message "A contact point's use is at most one code of FHIR R4's: home, work, temp, old or mobile. A C-CDA code is mapped into them by C-CDA on FHIR's concept map, never written as its source gave it"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPointRank ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 1 ;
+        sh:maxCount 1 ;
+        sh:message "A contact point's rank is at most one xsd:integer, 1 or more: a lower rank is preferred"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPointPeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A contact point's period's start is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPointPeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A contact point's period's end is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:or (
+        [ sh:path cascade:contactPointValue ; sh:maxCount 0 ]
+        [ sh:path cascade:contactPointSystem ; sh:minCount 1 ]
+    ) ;
+    sh:message "A contact point that holds a value holds its system (FHIR's cpt-2)"@en .
+
+cascade:CommunicationShape a sh:NodeShape ;
+    sh:targetClass cascade:Communication ;
+    sh:targetObjectsOf cascade:communication ;
+    sh:targetSubjectsOf dct:language , cascade:languagePreferred ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:communication ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version of a patient profile reaches by cascade:communication"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path dct:language ;
+        sh:datatype xsd:string ;
+        sh:pattern "^[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*$" ;
+        sh:maxCount 1 ;
+        sh:message "A communication's language is at most one BCP 47 language tag as a plain string, such as en or es-MX, never a language's name"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:languagePreferred ;
+        sh:datatype xsd:boolean ;
+        sh:maxCount 1 ;
+        sh:message "Whether the person prefers a language is one xsd:boolean"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:RaceShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:race ;
+    sh:targetSubjectsOf cascade:raceCode , cascade:raceText ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:race ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version of a patient profile reaches by cascade:race"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:raceCode ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:message "A race code is a non-empty literal typed by its system's URI, one for each code the source gave, never a plain string, another XSD or RDF datatype, or a null flavor or data absent reason, which is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:raceText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A race's text is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:EthnicityShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:ethnicity ;
+    sh:targetSubjectsOf cascade:ethnicityCode , cascade:ethnicityText ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:ethnicity ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version of a patient profile reaches by cascade:ethnicity"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ethnicityCode ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:message "An ethnicity code is a non-empty literal typed by its system's URI, one for each code the source gave, never a plain string, another XSD or RDF datatype, or a null flavor or data absent reason, which is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ethnicityText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An ethnicity's text is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:TribalAffiliationShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:tribalAffiliation ;
+    sh:targetSubjectsOf cascade:tribalAffiliationText , cascade:tribalAffiliationCode , cascade:tribalAffiliationCodeInOtherSystem , cascade:tribalEnrolled ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:tribalAffiliation ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version of a patient profile reaches by cascade:tribalAffiliation"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:tribalAffiliationText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A tribal affiliation's text is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:tribalAffiliationCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A tribal affiliation's code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:tribalAffiliationCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A tribal affiliation's code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:tribalAffiliationCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A tribal affiliation's code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:tribalAffiliationCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A tribal affiliation's code in a system the vocabulary lists a code IRI form for is a cascade:tribalAffiliationCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:tribalEnrolled ;
+        sh:datatype xsd:boolean ;
+        sh:maxCount 1 ;
+        sh:message "Whether the person is enrolled in a tribe is one xsd:boolean"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ContactPartyShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:contactParty ;
+    sh:targetSubjectsOf cascade:contactPartyPeriodStart , cascade:contactPartyPeriodEnd ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:contactParty ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version of a patient profile reaches by cascade:contactParty"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path foaf:name ;
+        sh:maxCount 0 ;
+        sh:message "A contact party's name is a node of it, cascade:name, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:name ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A contact party's name is a node of it, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:address ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A contact party's address is a node of it, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPoint ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A contact party's contact point is a node of it, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:relationshipToSubject ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:message "A relationship of a contact party is a non-empty literal typed by its system's URI, one for each code the source gave, never a plain string, another XSD or RDF datatype, or a null flavor or data absent reason, which is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:relationshipToSubjectText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A contact party's relationship in words is a non-empty string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPartyPeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A contact party's period's start is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPartyPeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A contact party's period's end is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] .
 
 # Allergies, conditions, vaccinations and lab results
 
@@ -1554,6 +2037,57 @@ cascade:AddedNoteTextShape a sh:NodeShape ;
         [ sh:path [ sh:inversePath cascade:reaction ] ; sh:minCount 1 ]
     ) ;
     sh:message "A note a person added is stated by a version of an allergy, a condition, a vaccination, a procedure, a lab result, an observation, a medication or a dispense, or by a reaction of an allergy"@en .
+
+cascade:PatientTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:communication , cascade:race , cascade:ethnicity , cascade:tribalAffiliation , cascade:contactParty , cascade:sex , cascade:genderIdentity , cascade:genderIdentityText , cascade:maritalStatusText , cascade:maritalStatusCode , cascade:maritalStatusCodeInOtherSystem , cascade:multipleBirth , cascade:birthOrder ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:PatientProfile ;
+        sh:message "These values are stated by a version of a patient profile"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:OrganizationTypeShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:organizationTypeText , cascade:organizationTypeCode , cascade:organizationTypeCodeInOtherSystem ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:Organization ;
+        sh:message "An organization's type is stated by a version of an organization"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:NameLinkShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:name ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:class cascade:PatientProfile ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:contactParty ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "A name node is stated by a version of a patient profile or by a contact party: an organization, a related person and a practitioner state foaf:name"@en .
+
+cascade:AddressAndContactPointLinkShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:address , cascade:contactPoint ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:PatientProfile ] [ sh:class cascade:Organization ] [ sh:class cascade:RelatedPerson ] ) ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:contactParty ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "An address or a contact point is stated by a version of a patient profile, an organization or a related person, or by a contact party"@en .
+
+cascade:RelationshipToSubjectShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:relationshipToSubject , cascade:relationshipToSubjectText ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:class cascade:RelatedPerson ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:contactParty ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "A relationship to the subject is stated by a version of a related person or by a contact party"@en .
+
+cascade:RelationshipToSubjectSinceShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:relationshipToSubjectSince ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:RelatedPerson ;
+        sh:message "Since when a relationship has held is stated by a version of a related person"@en ;
+        sh:severity sh:Violation
+    ] .
 
 # Every kind: a business identifier is typed by the system that issued it. A result's alone may be a plain string,
 # where its source states no system; an identifier with no system of any other kind is reported, not written.
@@ -3956,55 +4490,126 @@ cascade:ServerNameShape a sh:NodeShape ;
 
 cascade:OrganizationShape a sh:NodeShape ;
     sh:targetClass cascade:Organization ;
-    sh:targetSubjectsOf foaf:name , cascade:organizationAddress , org:identifier ;
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:OrganizationFieldShape ;
+        sh:message "Every version of an organization states its name, addresses, contact points and the rest as cascade:OrganizationFieldShape says"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:OrganizationFieldShape a sh:NodeShape ;
     sh:property [
         sh:path foaf:name ;
         sh:datatype xsd:string ;
         sh:minLength 1 ;
         sh:maxCount 1 ;
-        sh:message "A version of an organization or a related person has at most one name, a non-empty string."@en
-    ] ;
-    sh:property [
-        sh:path cascade:organizationAddress ;
-        sh:datatype xsd:string ;
-        sh:minLength 1 ;
-        sh:message "An organization address is a non-empty string."@en
-    ] ;
-    sh:property [
+        sh:message "An organization's name is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:address ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An address is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPoint ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A contact point is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path org:identifier ;
         sh:nodeKind sh:Literal ;
         sh:minLength 1 ;
-        sh:message "An organization identifier is a non-empty literal, whose datatype names the identifier system."@en
-    ] ;
-    sh:property [
+        sh:message "An organization identifier is a non-empty literal, whose datatype names the identifier system"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:organizationTypeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "An organization type's text is a non-empty string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:organizationTypeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "An organization type's code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:organizationTypeCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "An organization type's code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:organizationTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "An organization type's code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:organizationTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "An organization type's code in a system the vocabulary lists a code IRI form for is a cascade:organizationTypeCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path dct:isPartOf ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:maxCount 1 ;
+        sh:message "The organization an organization is part of is at most one, named by its record, its urn:uuid: record name: never a version, a node or words"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:patient ;
         sh:maxCount 0 ;
-        sh:message "An organization's record names no patient: it is never the subject's."@en
+        sh:message "An organization's record names no patient: it is never the subject's"@en ;
+        sh:severity sh:Violation
     ] .
 
 cascade:RelatedPersonShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:relationshipToSubject , cascade:relationshipToSubjectText , cascade:relationshipToSubjectSince ;
+    sh:targetClass cascade:RelatedPerson ;
     sh:property [
-        sh:path cascade:relationshipToSubject ;
-        sh:nodeKind sh:Literal ;
-        sh:or ( [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-RoleCode> ]
-                [ sh:datatype <http://terminology.hl7.org/CodeSystem/v2-0131> ] ) ;
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:RelatedPersonFieldShape ;
+        sh:message "Every version of a related person states its name, relationship to the subject, addresses and contact points as cascade:RelatedPersonFieldShape says"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:RelatedPersonFieldShape a sh:NodeShape ;
+    sh:property [
+        sh:path foaf:name ;
+        sh:datatype xsd:string ;
         sh:minLength 1 ;
         sh:maxCount 1 ;
-        sh:message "A related person's version states at most one relationship to the subject, a code typed by its system's URI, HL7 v3 RoleCode or HL7 v2 table 0131."@en ;
+        sh:message "A related person's name is at most one non-empty string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:address ;
+        sh:nodeKind sh:IRI ;
+        sh:message "An address is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:contactPoint ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A contact point is a node of its version, never a string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:relationshipToSubject ;
+        sh:nodeKind sh:Literal ;
+        sh:or ( [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-RoleCode> ] [ sh:datatype <http://terminology.hl7.org/CodeSystem/v2-0131> ] ) ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A related person's version states at most one relationship to the subject, a code typed by its system's URI, HL7 v3 RoleCode or HL7 v2 table 0131"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:relationshipToSubjectText ;
         sh:datatype xsd:string ;
         sh:minLength 1 ;
         sh:maxCount 1 ;
-        sh:message "A related person's version states its relationship to the subject in words at most once, a non-empty string."@en ;
+        sh:message "A related person's version states its relationship to the subject in words at most once, a non-empty string"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:relationshipToSubjectSince ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
-        sh:message "A related person's version states at most once since when the relationship has held, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision it was stated to."@en ;
+        sh:message "A related person's version states at most once since when the relationship has held, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision it was stated to"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -4381,7 +4986,9 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:reportEffectiveEndTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd dct:created
                 cascade:resultValueDateTime cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
                 cascade:onsetPeriodStart cascade:onsetPeriodEnd cascade:abatementPeriodStart cascade:abatementPeriodEnd
-                cascade:vaccineExpirationDate cascade:vaccinationReactionDate ) ;
+                cascade:vaccineExpirationDate cascade:vaccinationReactionDate
+                cascade:namePeriodStart cascade:namePeriodEnd cascade:addressPeriodStart cascade:addressPeriodEnd
+                cascade:contactPointPeriodStart cascade:contactPointPeriodEnd cascade:contactPartyPeriodStart cascade:contactPartyPeriodEnd ) ;
         sh:message "A padded time names the one property that holds it, a property whose value may be a time."@en ;
         sh:severity sh:Violation
     ] , [
@@ -4437,8 +5044,12 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:conditionSeverityCode cascade:conditionTypeCode cascade:stageSummaryCode cascade:stageTypeCode cascade:evidenceCode
                 cascade:reactionSubstanceCode cascade:reactionExposureRouteCode cascade:vaccinationRouteCode cascade:subpotentReasonCode cascade:reportOriginCode
                 cascade:targetDiseaseCode cascade:procedureOutcomeCode cascade:procedureComplicationCode cascade:procedureFollowUpCode cascade:procedureMethodCode
-                cascade:procedureUsedCode cascade:focalDeviceActionCode ) ;
-        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, or a code, such as a test's, a condition's, a body site's or a route's."@en ;
+                cascade:procedureUsedCode cascade:focalDeviceActionCode
+                cascade:namePeriodStart cascade:namePeriodEnd cascade:addressPeriodStart cascade:addressPeriodEnd
+                cascade:contactPointPeriodStart cascade:contactPointPeriodEnd cascade:contactPartyPeriodStart cascade:contactPartyPeriodEnd
+                cascade:name dct:language cascade:raceCode cascade:ethnicityCode cascade:sex cascade:birthSex cascade:genderIdentity
+                cascade:maritalStatusCode cascade:tribalAffiliationCode cascade:organizationTypeCode ) ;
+        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, a person's name, a language, or a code, such as a test's, a condition's, a body site's or a route's."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:absentReasonCode ;
@@ -4458,14 +5069,16 @@ cascade:VersionWithValueAbsentForReasonShape a sh:NodeShape ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "A value absent for a reason is the node <version>#absent- and its property's local name, or, of a node whose IRI has a fragment already, <node>-absent- and the local name; and stands only where its subject holds no value for that property: {?node} is not."@en ;
+        sh:message "A value absent for a reason is the node <version>#absent- and its property's local name, or, of a node whose IRI has a fragment already, <node>-absent- and the local name; and stands only where its subject holds no value for that property, but for a race, an ethnicity, a sex, a birth sex or a gender identity, whose source may give a code in one place and say in another that it is not known: {?node} is not."@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?node WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#valueAbsentForReason> ?node .
   OPTIONAL { ?node <https://ns.cascadeprotocol.org/cascade#absentValueProperty> ?property }
   FILTER (!BOUND(?property)
           || STR(?node) != CONCAT(STR($this), IF(CONTAINS(STR($this), "#"), "-absent-", "#absent-"), REPLACE(STR(?property), "^.*[#/]", ""))
-          || EXISTS { $this ?property ?value })
+          || (?property NOT IN (<https://ns.cascadeprotocol.org/cascade#raceCode>, <https://ns.cascadeprotocol.org/cascade#ethnicityCode>, <https://ns.cascadeprotocol.org/cascade#sex>,
+                                <https://ns.cascadeprotocol.org/cascade#birthSex>, <https://ns.cascadeprotocol.org/cascade#genderIdentity>)
+              && EXISTS { $this ?property ?value }))
 }"""
     ] .
 
@@ -4966,6 +5579,18 @@ cascade:LiteralTypedByAListedSystemUriShape a sh:NodeShape ;
         [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-NullFlavor> ]
         [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation> ]
         [ sh:datatype <http://terminology.hl7.org/CodeSystem/referencerange-meaning> ] ) .
+
+# A code held under one term whatever its system is: typed by the system, and no null flavor or data absent reason.
+cascade:CodeTypedByItsSystemShape a sh:NodeShape ;
+    sh:nodeKind sh:Literal ;
+    sh:minLength 1 ;
+    sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape , cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape , [
+        sh:or (
+            [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-NullFlavor> ]
+            [ sh:datatype <urn:oid:2.16.840.1.113883.5.1008> ]
+            [ sh:datatype <http://terminology.hl7.org/CodeSystem/data-absent-reason> ]
+        )
+    ] .
 
 cascade:CodeInAListedSystemShape a sh:NodeShape ;
     sh:nodeKind sh:IRI ;

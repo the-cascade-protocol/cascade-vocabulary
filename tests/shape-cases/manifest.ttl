@@ -3160,7 +3160,8 @@
 <#record-patient-profile/given-name-on-the-version> a sht:Validate ;
   mf:action [ sht:dataGraph <record-patient-profile/given-name-on-the-version.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:PatientProfileShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+              sh:result [ sh:sourceShape cascade:PatientProfileShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ,
+                        [ sh:sourceShape cascade:PersonNameShape ; sh:resultPath [ sh:inversePath cascade:name ] ] ] .
 
 <#record-patient-profile/whole-name-on-the-version> a sht:Validate ;
   mf:action [ sht:dataGraph <record-patient-profile/whole-name-on-the-version.ttl> ] ;
