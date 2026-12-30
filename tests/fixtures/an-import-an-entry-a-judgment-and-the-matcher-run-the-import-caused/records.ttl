@@ -26,17 +26,17 @@
 :a a cascade:AllergyOrIntolerance .
 :aV1 prov:specializationOf :a ; cascade:allergenName "Peanut" .
 :aR1 a cascade:Revision ; cascade:revisionOf :a ; cascade:version :aV1 ; prov:wasGeneratedBy :pull ; prov:wasDerivedFrom :bundle ;
-    prov:generatedAtTime "2026-03-01T09:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:00:05Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-01T09:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:00:05Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :b a cascade:AllergyOrIntolerance .
 :bV1 prov:specializationOf :b ; cascade:allergenName "Latex" .
 :bR1 a cascade:Revision ; cascade:revisionOf :b ; cascade:version :bV1 ; prov:wasGeneratedBy :pull ; prov:wasDerivedFrom :bundle ;
-    prov:generatedAtTime "2026-03-01T09:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:00:05Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-01T09:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:00:05Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :c a cascade:AllergyOrIntolerance .
 :cV1 prov:specializationOf :c ; cascade:allergenName "Peanuts" .
 :cR1 a cascade:Revision ; cascade:revisionOf :c ; cascade:version :cV1 ; prov:wasGeneratedBy :entered ;
-    prov:generatedAtTime "2026-03-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromEntrySessionStarted .
 
 :upload a prov:Activity , cascade:DocumentImport ; rdfs:label "Northgate upload" ; prov:used :unsigned ;
     prov:startedAtTime "2026-03-04T09:00:00Z"^^xsd:dateTime ;
@@ -46,4 +46,4 @@
 :northgate a cascade:Organization .
 :northgateV1 prov:specializationOf :northgate ; foaf:name "Northgate Clinic" .
 :northgateR1 a cascade:Revision ; cascade:revisionOf :northgate ; cascade:version :northgateV1 ;
-    prov:generatedAtTime "2026-02-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

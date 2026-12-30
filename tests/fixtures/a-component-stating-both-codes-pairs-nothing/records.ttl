@@ -15,4 +15,4 @@
 <urn:x:bloodPressureVersion#component-EEEEEEEEEEEEEEEE-result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "120"^^xsd:decimal ;
     cascade:writtenValue "120" ; cascade:ucumUnit "mm[Hg]" .
 :bloodPressureRevision a cascade:Revision ; cascade:revisionOf :bloodPressure ; cascade:version :bloodPressureVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

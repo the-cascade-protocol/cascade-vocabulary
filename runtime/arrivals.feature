@@ -124,7 +124,7 @@ Feature: Arrivals
 
   Rule: A9. A revision holds exactly the triples listed in N4
 
-    Example: a revision holds its own six statements and its arrival's, the import that made it shown as its step
+    Example: a revision holds its own seven statements and its arrival's, the import that made it shown as its step
       Given a new pod for Ada on 2026-01-01 at 09:00
       When the export "first-export" is imported on 2026-01-02 at 10:00
       When the query is:
@@ -147,6 +147,7 @@ Feature: Arrivals
         | cascade:version      | version 1 of allergy "Peanut"        |
         | prov:generatedAtTime | "2026-01-02T10:00:00Z"^^xsd:dateTime |
         | cascade:observedAsOf | "2026-01-02T10:00:00Z"^^xsd:dateTime |
+        | cascade:observedAsOfBasis | cascade:ObservedFromRetrieved |
         | prov:wasGeneratedBy  | <urn:cascade:step:first-export>      |
         | pav:version          | "1"                                  |
         | pav:lastUpdateOn     | "2025-12-01T00:00:00Z"^^xsd:dateTime |
@@ -817,12 +818,15 @@ Feature: Arrivals
       Then it answers nothing
 
   Rule: A19. An act whose revisions show the writer's clock behind files one finding, unless an act in its first-parent ancestry filed one no one answered
-    A revision's observation time is the writer's own clock when it is
-    an entry session's start, an act's start, or the pav:retrievedOn of a live pull that names no transmitter (A18).
-    Two checks run on each revision an act writes: one whose observation time is the writer's clock and precedes the
-    cascade:observedAsOf of a head it names (prov:wasRevisionOf), and one from a live pull that names no transmitter
-    whose source change time (pav:lastUpdateOn) is after the pull's pav:retrievedOn, each by at least one whole day; the
-    second cannot tell a writer's slow clock from a source's fast one.
+    A revision's observation time is the writer's own clock when its cascade:observedAsOfBasis (C1) is
+    cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted or cascade:ObservedFromConnectStarted, or
+    is cascade:ObservedFromRetrieved and its document is of a live pull that names no transmitter (A18).
+    Three checks run on each revision an act writes, each asking for at least one whole day: one whose observation time
+    is the writer's clock and precedes the cascade:observedAsOf of a head it names (prov:wasRevisionOf); one from a live
+    pull that names no transmitter whose source change time (pav:lastUpdateOn) is after the pull's pav:retrievedOn; and
+    one whose basis is cascade:ObservedFromDocumentCreated and whose cascade:observedAsOf is after the act's start, its
+    prov:generatedAtTime, as a document made after the import that brought it began. The last two cannot tell a writer's
+    slow clock from a fast one of the source or of the document's maker.
     After its revisions and before its act (W1), the act files a cascade:FindingForReview whose oa:hasBody is
     cascade:ClockBehind, whose oa:motivatedBy is oa:classifying, whose oa:hasTarget is each revision either check
     found, and whose cascade:writerClockBehindByAtLeastDays is the greatest whole number of days one of them shows; it
@@ -937,6 +941,22 @@ Feature: Arrivals
         }
         """
       Then it answers nothing
+
+    Example: a document made a day after the import that brought it began files a finding
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "allergy-made-a-day-after.xml" is imported on 2026-06-08 at 09:00
+      When the query is:
+        """
+        SELECT ?days ?basis WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:allergy-made-a-day-after.xml> prov:generated ?file }
+          GRAPH ?file { ?finding oa:hasBody cascade:ClockBehind ; cascade:writerClockBehindByAtLeastDays ?days ; oa:hasTarget ?revision }
+          ?record a cascade:AllergyOrIntolerance .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOfBasis ?basis .
+        }
+        """
+      Then it answers:
+        | days | basis                               |
+        | 1    | cascade:ObservedFromDocumentCreated |
 
   Rule: A20. A pull writes the record of each Organization it holds, and a lab result names the organization that performed it
     An Organization a pull's Bundle holds at the top of an entry, with an id and a fullUrl that is no urn:uuid, is a

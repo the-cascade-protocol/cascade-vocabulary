@@ -10,44 +10,44 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "4.1" ; cascade:resultUnitText "mmol/L" ;
     cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime .
 :potassiumRevision a cascade:Revision ; cascade:revisionOf :potassium ; cascade:version :potassiumVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :sodium a cascade:LaboratoryTestResult .
 :sodiumVersion prov:specializationOf :sodium ; cascade:patient :subject ; cascade:testName "Sodium" ;
     cascade:testCode <http://loinc.org/rdf/2951-2> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "140" ; cascade:resultUnitText "mmol/L" ;
     cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime .
 :sodiumRevision a cascade:Revision ; cascade:revisionOf :sodium ; cascade:version :sodiumVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :systolic a cascade:LaboratoryTestResult .
 :systolicVersion prov:specializationOf :systolic ; cascade:patient :subject ; cascade:testName "Systolic blood pressure" ;
     cascade:testCode <http://loinc.org/rdf/8480-6> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "128" ; cascade:resultUnitText "mm[Hg]" ;
     cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime .
 :systolicRevision a cascade:Revision ; cascade:revisionOf :systolic ; cascade:version :systolicVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :myeloperoxidase a cascade:LaboratoryTestResult .
 :myeloperoxidaseVersion prov:specializationOf :myeloperoxidase ; cascade:patient :subject ; cascade:testName "Myeloperoxidase Ab" ;
     cascade:testCode <http://loinc.org/rdf/6969-0> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "2" ; cascade:resultUnitText "[U]/mL" ;
     cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime .
 :myeloperoxidaseRevision a cascade:Revision ; cascade:revisionOf :myeloperoxidase ; cascade:version :myeloperoxidaseVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :a1c a cascade:LaboratoryTestResult .
 :a1cVersion prov:specializationOf :a1c ; cascade:patient :subject ; cascade:testName "Hemoglobin A1c" ;
     cascade:testCode <http://loinc.org/rdf/4548-4> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "5.6" ; cascade:resultUnitText "%" ;
     cascade:workflowStatus "final" ; cascade:resultClinicallyRelevantTime "2025-03-27"^^xsd:date .
 :a1cRevision a cascade:Revision ; cascade:revisionOf :a1c ; cascade:version :a1cVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :chloride a cascade:LaboratoryTestResult .
 :chlorideVersion prov:specializationOf :chloride ; cascade:patient :subject ; cascade:testName "Chloride" ;
     cascade:testCode <http://loinc.org/rdf/2075-0> ; cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "100" ; cascade:statedAbsent true .
 :chlorideRevision a cascade:Revision ; cascade:revisionOf :chloride ; cascade:version :chlorideVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :cholesterol a cascade:LaboratoryTestResult .
 :cholesterolVersion prov:specializationOf :cholesterol ; cascade:patient :subject ; cascade:testName "Cholesterol" ;
     cascade:testCode <http://loinc.org/rdf/2093-3> ; cascade:workflowStatus "cancelled" .
 :cholesterolRevision a cascade:Revision ; cascade:revisionOf :cholesterol ; cascade:version :cholesterolVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

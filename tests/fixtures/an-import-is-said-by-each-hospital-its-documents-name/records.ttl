@@ -16,4 +16,4 @@
 :larkspur a cascade:Organization .
 :larkspurV1 prov:specializationOf :larkspur ; foaf:name "Larkspur Valley Health" .
 :larkspurR1 a cascade:Revision ; cascade:revisionOf :larkspur ; cascade:version :larkspurV1 ;
-    prov:generatedAtTime "2026-02-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

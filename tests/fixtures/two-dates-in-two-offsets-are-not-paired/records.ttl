@@ -10,25 +10,25 @@
 :vitalsVersion prov:specializationOf :vitals ; cascade:patient :subject ; cascade:testCode <http://snomed.info/id/46680005> ; cascade:testName "Vital signs" ;
     obo:RO_0002351 :systolic , :diastolic , :otherSystolic .
 :vitalsRevision a cascade:Revision ; cascade:revisionOf :vitals ; cascade:version :vitalsVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :systolic a cascade:Observation .
 :systolicVersion prov:specializationOf :systolic ; cascade:patient :subject ; cascade:testCode <http://loinc.org/rdf/8480-6> ;
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:systolicVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
     cascade:resultClinicallyRelevantTime "2026-03-02+05:00"^^xsd:date .
 <urn:x:systolicVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "120"^^xsd:decimal ; cascade:writtenValue "120" ; cascade:ucumUnit "mm[Hg]" .
 :systolicRevision a cascade:Revision ; cascade:revisionOf :systolic ; cascade:version :systolicVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :diastolic a cascade:Observation .
 :diastolicVersion prov:specializationOf :diastolic ; cascade:patient :subject ; cascade:testCode <http://loinc.org/rdf/8462-4> ;
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:diastolicVersion#result-quantity-BBBBBBBBBBBBBBBB> ;
     cascade:resultClinicallyRelevantTime "2026-03-02Z"^^xsd:date .
 <urn:x:diastolicVersion#result-quantity-BBBBBBBBBBBBBBBB> cascade:decimalValue "80"^^xsd:decimal ; cascade:writtenValue "80" ; cascade:ucumUnit "mm[Hg]" .
 :diastolicRevision a cascade:Revision ; cascade:revisionOf :diastolic ; cascade:version :diastolicVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :otherSystolic a cascade:Observation .
 :otherSystolicVersion prov:specializationOf :otherSystolic ; cascade:patient :subject ; cascade:testCode <http://loinc.org/rdf/8480-6> ;
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:otherSystolicVersion#result-quantity-CCCCCCCCCCCCCCCC> ;
     cascade:resultClinicallyRelevantTime "2026-03-03"^^xsd:date .
 <urn:x:otherSystolicVersion#result-quantity-CCCCCCCCCCCCCCCC> cascade:decimalValue "132"^^xsd:decimal ; cascade:writtenValue "132" ; cascade:ucumUnit "mm[Hg]" .
 :otherSystolicRevision a cascade:Revision ; cascade:revisionOf :otherSystolic ; cascade:version :otherSystolicVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

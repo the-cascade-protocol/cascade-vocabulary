@@ -11,7 +11,7 @@
     cascade:testCode <http://loinc.org/rdf/85354-9> ; cascade:statedAbsent true ;
     cascade:component :systolicComponent , :diastolicComponent .
 :componentsAbsentRevision a cascade:Revision ; cascade:revisionOf :componentsAbsent ; cascade:version :componentsAbsentVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :systolicComponent cascade:testCode <http://loinc.org/rdf/8480-6> .
 :diastolicComponent cascade:testCode <http://loinc.org/rdf/8462-4> .
@@ -20,7 +20,7 @@
 :cancelledDiastolicVersion prov:specializationOf :cancelledDiastolic ; cascade:patient :subject ;
     cascade:testName "Vital signs" ; obo:RO_0002351 :s1 , :d1 .
 :cancelledDiastolicRevision a cascade:Revision ; cascade:revisionOf :cancelledDiastolic ; cascade:version :cancelledDiastolicVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :s1 a cascade:Observation .
 :s1Version prov:specializationOf :s1 ; cascade:patient :subject ;
@@ -28,7 +28,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T01:00:00Z"^^xsd:dateTime .
 :s1Revision a cascade:Revision ; cascade:revisionOf :s1 ; cascade:version :s1Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d1 a cascade:Observation .
 :d1Version prov:specializationOf :d1 ; cascade:patient :subject ;
@@ -36,13 +36,13 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T01:00:00Z"^^xsd:dateTime ; cascade:workflowStatus "cancelled" .
 :d1Revision a cascade:Revision ; cascade:revisionOf :d1 ; cascade:version :d1Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :absentSystolic a cascade:Observation .
 :absentSystolicVersion prov:specializationOf :absentSystolic ; cascade:patient :subject ;
     cascade:testName "Vital signs" ; obo:RO_0002351 :s2 , :d2 .
 :absentSystolicRevision a cascade:Revision ; cascade:revisionOf :absentSystolic ; cascade:version :absentSystolicVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :s2 a cascade:Observation .
 :s2Version prov:specializationOf :s2 ; cascade:patient :subject ;
@@ -50,7 +50,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T02:00:00Z"^^xsd:dateTime ; cascade:statedAbsent true .
 :s2Revision a cascade:Revision ; cascade:revisionOf :s2 ; cascade:version :s2Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d2 a cascade:Observation .
 :d2Version prov:specializationOf :d2 ; cascade:patient :subject ;
@@ -58,13 +58,13 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T02:00:00Z"^^xsd:dateTime .
 :d2Revision a cascade:Revision ; cascade:revisionOf :d2 ; cascade:version :d2Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :absentPanel a cascade:Observation .
 :absentPanelVersion prov:specializationOf :absentPanel ; cascade:patient :subject ;
     cascade:testName "Vital signs" ; obo:RO_0002351 :s3 , :d3 ; cascade:statedAbsent true .
 :absentPanelRevision a cascade:Revision ; cascade:revisionOf :absentPanel ; cascade:version :absentPanelVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :s3 a cascade:Observation .
 :s3Version prov:specializationOf :s3 ; cascade:patient :subject ;
@@ -72,7 +72,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T03:00:00Z"^^xsd:dateTime .
 :s3Revision a cascade:Revision ; cascade:revisionOf :s3 ; cascade:version :s3Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d3 a cascade:Observation .
 :d3Version prov:specializationOf :d3 ; cascade:patient :subject ;
@@ -80,13 +80,13 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T03:00:00Z"^^xsd:dateTime .
 :d3Revision a cascade:Revision ; cascade:revisionOf :d3 ; cascade:version :d3Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :oneEach a cascade:Observation .
 :oneEachVersion prov:specializationOf :oneEach ; cascade:patient :subject ;
     cascade:testName "Vital signs" ; obo:RO_0002351 :s4 , :d4 , :s4no , :d4no .
 :oneEachRevision a cascade:Revision ; cascade:revisionOf :oneEach ; cascade:version :oneEachVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :s4 a cascade:Observation .
 :s4Version prov:specializationOf :s4 ; cascade:patient :subject ;
@@ -94,7 +94,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T04:00:00Z"^^xsd:dateTime .
 :s4Revision a cascade:Revision ; cascade:revisionOf :s4 ; cascade:version :s4Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d4 a cascade:Observation .
 :d4Version prov:specializationOf :d4 ; cascade:patient :subject ;
@@ -102,7 +102,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T08:00:00Z"^^xsd:dateTime .
 :d4Revision a cascade:Revision ; cascade:revisionOf :d4 ; cascade:version :d4Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :s4no a cascade:Observation .
 :s4noVersion prov:specializationOf :s4no ; cascade:patient :subject ;
@@ -110,7 +110,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T05:00:00Z"^^xsd:dateTime ; cascade:workflowStatus "entered-in-error" .
 :s4noRevision a cascade:Revision ; cascade:revisionOf :s4no ; cascade:version :s4noVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d4no a cascade:Observation .
 :d4noVersion prov:specializationOf :d4no ; cascade:patient :subject ;
@@ -118,19 +118,19 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T05:00:00Z"^^xsd:dateTime ; cascade:statedAbsent true .
 :d4noRevision a cascade:Revision ; cascade:revisionOf :d4no ; cascade:version :d4noVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :cancelledPanel a cascade:Observation .
 :cancelledPanelVersion prov:specializationOf :cancelledPanel ; cascade:patient :subject ;
     cascade:testName "Vital signs" ; obo:RO_0002351 :s4 , :d4 ; cascade:workflowStatus "cancelled" .
 :cancelledPanelRevision a cascade:Revision ; cascade:revisionOf :cancelledPanel ; cascade:version :cancelledPanelVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :twoTimes a cascade:Observation .
 :twoTimesVersion prov:specializationOf :twoTimes ; cascade:patient :subject ;
     cascade:testName "Vital signs" ; obo:RO_0002351 :s6 , :d6 , :s7 , :d7 , :s6no .
 :twoTimesRevision a cascade:Revision ; cascade:revisionOf :twoTimes ; cascade:version :twoTimesVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :s6 a cascade:Observation .
 :s6Version prov:specializationOf :s6 ; cascade:patient :subject ;
@@ -138,7 +138,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T06:00:00Z"^^xsd:dateTime .
 :s6Revision a cascade:Revision ; cascade:revisionOf :s6 ; cascade:version :s6Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d6 a cascade:Observation .
 :d6Version prov:specializationOf :d6 ; cascade:patient :subject ;
@@ -146,7 +146,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T06:00:00Z"^^xsd:dateTime .
 :d6Revision a cascade:Revision ; cascade:revisionOf :d6 ; cascade:version :d6Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :s7 a cascade:Observation .
 :s7Version prov:specializationOf :s7 ; cascade:patient :subject ;
@@ -154,7 +154,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T07:00:00Z"^^xsd:dateTime .
 :s7Revision a cascade:Revision ; cascade:revisionOf :s7 ; cascade:version :s7Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d7 a cascade:Observation .
 :d7Version prov:specializationOf :d7 ; cascade:patient :subject ;
@@ -162,7 +162,7 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T07:00:00Z"^^xsd:dateTime .
 :d7Revision a cascade:Revision ; cascade:revisionOf :d7 ; cascade:version :d7Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :s6no a cascade:Observation .
 :s6noVersion prov:specializationOf :s6no ; cascade:patient :subject ;
@@ -170,4 +170,4 @@
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "1" ;
     cascade:resultClinicallyRelevantTime "2026-03-02T06:00:00Z"^^xsd:dateTime ; cascade:statedAbsent true .
 :s6noRevision a cascade:Revision ; cascade:revisionOf :s6no ; cascade:version :s6noVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

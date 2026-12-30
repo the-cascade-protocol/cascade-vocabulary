@@ -10,11 +10,11 @@
     cascade:prescribedOrReported "reportedUse" ; cascade:workflowStatus "completed" ;
     cascade:medicationUseStartDate "2023-01-01"^^xsd:date .
 :stoppedCopyRevision a cascade:Revision ; cascade:revisionOf :stoppedCopy ; cascade:version :stoppedCopyVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :activeCopy a cascade:PrescribedOrReportedMedication .
 :activeCopyVersion prov:specializationOf :activeCopy ; cascade:patient :subject ; cascade:drugName "metformin 500 MG, active" ;
     cascade:prescribedOrReported "reportedUse" ; cascade:workflowStatus "active" ;
     cascade:medicationUseStartDate "2025-01-01"^^xsd:date .
 :activeCopyRevision a cascade:Revision ; cascade:revisionOf :activeCopy ; cascade:version :activeCopyVersion ;
-    prov:generatedAtTime "2026-10-15T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-15T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-15T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-15T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

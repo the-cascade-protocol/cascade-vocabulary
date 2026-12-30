@@ -9,7 +9,7 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "5.9" ; cascade:resultUnitText "mmol/L" .
 :potassiumRevision a cascade:Revision ; cascade:revisionOf :potassium ; cascade:version :potassiumVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :potassiumVersion cascade:referenceRange <urn:x:potassiumVersion#reference-range-potassiumRange0000> .
 <urn:x:potassiumVersion#reference-range-potassiumRange0000> cascade:referenceRangeAppliesToCode <http://snomed.info/id/248152002> .
 :sodium a cascade:LaboratoryTestResult .
@@ -17,7 +17,7 @@
     cascade:testCode <http://loinc.org/rdf/2951-2> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "150" ; cascade:resultUnitText "mmol/L" .
 :sodiumRevision a cascade:Revision ; cascade:revisionOf :sodium ; cascade:version :sodiumVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :sodiumVersion cascade:referenceRange <urn:x:sodiumVersion#reference-range-sodiumRange0000> .
 <urn:x:sodiumVersion#reference-range-sodiumRange0000> cascade:referenceRangeAppliesToText "Pregnant" .
 :chloride a cascade:LaboratoryTestResult .
@@ -25,7 +25,7 @@
     cascade:testCode <http://loinc.org/rdf/2075-0> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "110" ; cascade:resultUnitText "mmol/L" .
 :chlorideRevision a cascade:Revision ; cascade:revisionOf :chloride ; cascade:version :chlorideVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :chlorideVersion cascade:referenceRange <urn:x:chlorideVersion#reference-range-chlorideRange0000> .
 <urn:x:chlorideVersion#reference-range-chlorideRange0000> cascade:referenceRangeAgeLow <urn:x:chlorideVersion#reference-range-chlorideRange0000-reference-range-age-low-AgeLow00000000000> .
 <urn:x:chlorideVersion#reference-range-chlorideRange0000-reference-range-age-low-AgeLow00000000000> cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:ucumUnit "a" .
@@ -34,7 +34,7 @@
     cascade:testCode <http://loinc.org/rdf/19123-9> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "3" ; cascade:resultUnitText "mmol/L" .
 :magnesiumRevision a cascade:Revision ; cascade:revisionOf :magnesium ; cascade:version :magnesiumVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :magnesiumVersion cascade:referenceRange <urn:x:magnesiumVersion#reference-range-magnesiumRange000> .
 <urn:x:magnesiumVersion#reference-range-magnesiumRange000> cascade:referenceRangeAppliesToCodeInOtherSystem "2106-3"^^<urn:oid:2.16.840.1.113883.6.238> .
 :bicarbonate a cascade:LaboratoryTestResult .
@@ -42,7 +42,7 @@
     cascade:testCode <http://loinc.org/rdf/1963-8> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "3" ; cascade:resultUnitText "mmol/L" .
 :bicarbonateRevision a cascade:Revision ; cascade:revisionOf :bicarbonate ; cascade:version :bicarbonateVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :bicarbonateVersion cascade:referenceRange <urn:x:bicarbonateVersion#reference-range-bicarbonateRange0> .
 <urn:x:bicarbonateVersion#reference-range-bicarbonateRange0> cascade:referenceRangeAgeHigh <urn:x:bicarbonateVersion#reference-range-bicarbonateRange0-reference-range-age-high-AgeHigh0000000000> .
 <urn:x:bicarbonateVersion#reference-range-bicarbonateRange0-reference-range-age-high-AgeHigh0000000000> cascade:decimalValue "18"^^xsd:decimal ; cascade:writtenValue "18" ; cascade:ucumUnit "a" .
