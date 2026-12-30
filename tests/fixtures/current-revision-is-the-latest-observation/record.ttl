@@ -7,12 +7,12 @@
 :first prov:specializationOf :record ; cascade:conditionName "Asthma" .
 :second prov:specializationOf :record ; cascade:conditionName "Asthma, mild" .
 :earlier a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first ;
-    prov:generatedAtTime "2026-03-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T10:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :later a cascade:Revision ; cascade:revisionOf :record ; cascade:version :second ;
-    prov:generatedAtTime "2026-03-01T09:30:00-02:00"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:30:00-02:00"^^xsd:dateTime ;
+    prov:generatedAtTime "2026-03-01T09:30:00-02:00"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:30:00-02:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated ;
     prov:wasDerivedFrom :north , :south .
 
 :eczema a cascade:ProblemOrDiagnosis .
 :eczemaVersion prov:specializationOf :eczema ; cascade:conditionName "Eczema" .
 :eczemaRevision a cascade:Revision ; cascade:revisionOf :eczema ; cascade:version :eczemaVersion ;
-    prov:generatedAtTime "2026-03-02T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T10:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-02T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-02T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

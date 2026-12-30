@@ -13,7 +13,7 @@
 <urn:x:monthsVersion#dispense-request-rh-iZqZlJryOU8v1> cascade:expectedSupplyDuration <urn:x:monthsVersion#dispense-request-rh-iZqZlJryOU8v1-expected-supply-duration-ya-9Ap1UN6Aascpf> .
 <urn:x:monthsVersion#dispense-request-rh-iZqZlJryOU8v1-expected-supply-duration-ya-9Ap1UN6Aascpf> cascade:decimalValue "0"^^xsd:decimal ; cascade:writtenValue "0" ; cascade:ucumUnit "mo" .
 :monthsRevision a cascade:Revision ; cascade:revisionOf :months ; cascade:version :monthsVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :years a cascade:PrescribedOrReportedMedication .
 :yearsVersion prov:specializationOf :years ; cascade:patient :subject ; cascade:drugName "supply: 0 years" ;
@@ -23,4 +23,4 @@
 <urn:x:yearsVersion#dispense-request-z9KZGQGYFMbWTB-u> cascade:expectedSupplyDuration <urn:x:yearsVersion#dispense-request-z9KZGQGYFMbWTB-u-expected-supply-duration-W8HAec_F9VA6KXIP> .
 <urn:x:yearsVersion#dispense-request-z9KZGQGYFMbWTB-u-expected-supply-duration-W8HAec_F9VA6KXIP> cascade:decimalValue "0"^^xsd:decimal ; cascade:writtenValue "0.0" ; cascade:ucumUnit "a" .
 :yearsRevision a cascade:Revision ; cascade:revisionOf :years ; cascade:version :yearsVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

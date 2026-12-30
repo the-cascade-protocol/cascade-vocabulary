@@ -10,109 +10,109 @@
 :noOnsetA a cascade:ProblemOrDiagnosis .
 :noOnsetAVersion prov:specializationOf :noOnsetA ; cascade:patient :subject ; cascade:conditionName "Abdominal pain, no onset" ; cascade:conditionCode icd:R10.9 ; cascade:clinicalStatus "active" .
 :noOnsetARevision a cascade:Revision ; cascade:revisionOf :noOnsetA ; cascade:version :noOnsetAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noOnsetB a cascade:ProblemOrDiagnosis .
 :noOnsetBVersion prov:specializationOf :noOnsetB ; cascade:patient :subject ; cascade:conditionName "Abdominal pain, 2020" ; cascade:conditionCode icd:R10.9 ; cascade:onsetDate "2020-01-01"^^xsd:date ; cascade:clinicalStatus "active" .
 :noOnsetBRevision a cascade:Revision ; cascade:revisionOf :noOnsetB ; cascade:version :noOnsetBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noEndA a cascade:ProblemOrDiagnosis .
 :noEndAVersion prov:specializationOf :noEndA ; cascade:patient :subject ; cascade:conditionName "Cough, 2021" ; cascade:conditionCode icd:R05.9 ; cascade:onsetDate "2021-01-01"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :noEndARevision a cascade:Revision ; cascade:revisionOf :noEndA ; cascade:version :noEndAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noEndB a cascade:ProblemOrDiagnosis .
 :noEndBVersion prov:specializationOf :noEndB ; cascade:patient :subject ; cascade:conditionName "Cough, 2023" ; cascade:conditionCode icd:R05.9 ; cascade:onsetDate "2023-01-01"^^xsd:date ; cascade:abatementDate "2023-02-01"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :noEndBRevision a cascade:Revision ; cascade:revisionOf :noEndB ; cascade:version :noEndBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :snomedA a cascade:ProblemOrDiagnosis .
 :snomedAVersion prov:specializationOf :snomedA ; cascade:patient :subject ; cascade:conditionName "Sinusitis, no onset" ; cascade:conditionCode sct:36971009 ; cascade:clinicalStatus "resolved" .
 :snomedARevision a cascade:Revision ; cascade:revisionOf :snomedA ; cascade:version :snomedAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :snomedB a cascade:ProblemOrDiagnosis .
 :snomedBVersion prov:specializationOf :snomedB ; cascade:patient :subject ; cascade:conditionName "Sinusitis, 2022" ; cascade:conditionCode sct:36971009 ; cascade:onsetDate "2022-02-02"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :snomedBRevision a cascade:Revision ; cascade:revisionOf :snomedB ; cascade:version :snomedBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :apartA a cascade:ProblemOrDiagnosis .
 :apartAVersion prov:specializationOf :apartA ; cascade:patient :subject ; cascade:conditionName "Pneumonia, 2019" ; cascade:conditionCode icd:J18.9 ; cascade:onsetDate "2019-01-05"^^xsd:date ; cascade:abatementDate "2019-02-01"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :apartARevision a cascade:Revision ; cascade:revisionOf :apartA ; cascade:version :apartAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :apartB a cascade:ProblemOrDiagnosis .
 :apartBVersion prov:specializationOf :apartB ; cascade:patient :subject ; cascade:conditionName "Pneumonia, 2024" ; cascade:conditionCode icd:J18.9 ; cascade:onsetDate "2024-03-01"^^xsd:date ; cascade:clinicalStatus "active" .
 :apartBRevision a cascade:Revision ; cascade:revisionOf :apartB ; cascade:version :apartBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :differentA a cascade:ProblemOrDiagnosis .
 :differentAVersion prov:specializationOf :differentA ; cascade:patient :subject ; cascade:conditionName "Anxiety, first report" ; cascade:conditionCode icd:F41.9 .
 :differentARevision a cascade:Revision ; cascade:revisionOf :differentA ; cascade:version :differentAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :differentB a cascade:ProblemOrDiagnosis .
 :differentBVersion prov:specializationOf :differentB ; cascade:patient :subject ; cascade:conditionName "Anxiety, second report" ; cascade:conditionCode icd:F41.9 .
 :differentBRevision a cascade:Revision ; cascade:revisionOf :differentB ; cascade:version :differentBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :joinedA a cascade:ProblemOrDiagnosis .
 :joinedAVersion prov:specializationOf :joinedA ; cascade:patient :subject ; cascade:conditionName "Gastritis, first report" ; cascade:conditionCode icd:K29.70 ; cascade:onsetDate "2022-01-01"^^xsd:date ; cascade:abatementDate "2022-03-01"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :joinedARevision a cascade:Revision ; cascade:revisionOf :joinedA ; cascade:version :joinedAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :joinedB a cascade:ProblemOrDiagnosis .
 :joinedBVersion prov:specializationOf :joinedB ; cascade:patient :subject ; cascade:conditionName "Gastritis, second report" ; cascade:conditionCode icd:K29.70 ; cascade:onsetDate "2022-02-01"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :joinedBRevision a cascade:Revision ; cascade:revisionOf :joinedB ; cascade:version :joinedBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :lateA a cascade:ProblemOrDiagnosis .
 :lateAVersion prov:specializationOf :lateA ; cascade:patient :subject ; cascade:conditionName "Otitis, 2024" ; cascade:conditionCode icd:H66.90 ; cascade:onsetDate "2024-03-01"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :lateARevision a cascade:Revision ; cascade:revisionOf :lateA ; cascade:version :lateAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :lateB a cascade:ProblemOrDiagnosis .
 :lateBVersion prov:specializationOf :lateB ; cascade:patient :subject ; cascade:conditionName "Otitis, 2019" ; cascade:conditionCode icd:H66.90 ; cascade:onsetDate "2019-01-05"^^xsd:date ; cascade:abatementDate "2019-02-01"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :lateBRevision a cascade:Revision ; cascade:revisionOf :lateB ; cascade:version :lateBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :dualA a cascade:ProblemOrDiagnosis .
 :dualAVersion prov:specializationOf :dualA ; cascade:patient :subject ; cascade:conditionName "Migraine, no onset" ; cascade:conditionCode icd:G43.909 ; cascade:conditionCode sct:37796009 ; cascade:clinicalStatus "active" .
 :dualARevision a cascade:Revision ; cascade:revisionOf :dualA ; cascade:version :dualAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :dualB a cascade:ProblemOrDiagnosis .
 :dualBVersion prov:specializationOf :dualB ; cascade:patient :subject ; cascade:conditionName "Migraine, 2021" ; cascade:conditionCode icd:G43.909 ; cascade:conditionCode sct:37796009 ; cascade:onsetDate "2021-01-01"^^xsd:date ; cascade:clinicalStatus "active" .
 :dualBRevision a cascade:Revision ; cascade:revisionOf :dualB ; cascade:version :dualBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :yearEndA a cascade:ProblemOrDiagnosis .
 :yearEndAVersion prov:specializationOf :yearEndA ; cascade:patient :subject ; cascade:conditionName "Asthma, over in 2018" ; cascade:conditionCode icd:J45.909 ; cascade:onsetDate "2018-01-01"^^xsd:date ; cascade:abatementDate "2018"^^xsd:gYear ; cascade:clinicalStatus "resolved" .
 :yearEndARevision a cascade:Revision ; cascade:revisionOf :yearEndA ; cascade:version :yearEndAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :yearEndB a cascade:ProblemOrDiagnosis .
 :yearEndBVersion prov:specializationOf :yearEndB ; cascade:patient :subject ; cascade:conditionName "Asthma, 2019" ; cascade:conditionCode icd:J45.909 ; cascade:onsetDate "2019-03-01"^^xsd:date ; cascade:clinicalStatus "resolved" .
 :yearEndBRevision a cascade:Revision ; cascade:revisionOf :yearEndB ; cascade:version :yearEndBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :absentNo a cascade:ProblemOrDiagnosis .
 :absentNoVersion prov:specializationOf :absentNo ; cascade:patient :subject ; cascade:conditionName "absent, no" ; cascade:conditionCode icd:M54.50 ; cascade:statedAbsent true .
 :absentNoRevision a cascade:Revision ; cascade:revisionOf :absentNo ; cascade:version :absentNoVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :absentYes a cascade:ProblemOrDiagnosis .
 :absentYesVersion prov:specializationOf :absentYes ; cascade:patient :subject ; cascade:conditionName "absent, yes" ; cascade:conditionCode icd:M54.50 ; cascade:clinicalStatus "active" .
 :absentYesRevision a cascade:Revision ; cascade:revisionOf :absentYes ; cascade:version :absentYesVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :refutedOneNo a cascade:ProblemOrDiagnosis .
 :refutedOneNoVersion prov:specializationOf :refutedOneNo ; cascade:patient :subject ; cascade:conditionName "refutedOne, no" ; cascade:conditionCode icd:R51.9 ; cascade:verificationStatus "refuted" .
 :refutedOneNoRevision a cascade:Revision ; cascade:revisionOf :refutedOneNo ; cascade:version :refutedOneNoVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :refutedOneYes a cascade:ProblemOrDiagnosis .
 :refutedOneYesVersion prov:specializationOf :refutedOneYes ; cascade:patient :subject ; cascade:conditionName "refutedOne, yes" ; cascade:conditionCode icd:R51.9 ; cascade:clinicalStatus "active" .
 :refutedOneYesRevision a cascade:Revision ; cascade:revisionOf :refutedOneYes ; cascade:version :refutedOneYesVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

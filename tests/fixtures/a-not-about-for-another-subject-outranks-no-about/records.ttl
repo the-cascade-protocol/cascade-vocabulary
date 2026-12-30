@@ -9,4 +9,4 @@
 :egg a cascade:AllergyOrIntolerance .
 :eggVersion prov:specializationOf :egg ; cascade:allergenName "Egg" ; cascade:patient :claimed .
 :eggRevision a cascade:Revision ; cascade:revisionOf :egg ; cascade:version :eggVersion ;
-    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

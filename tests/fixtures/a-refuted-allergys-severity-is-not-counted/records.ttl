@@ -9,27 +9,27 @@
     cascade:allergenName "Penicillin" ;
     cascade:reaction :rash .
 :activeRevision a cascade:Revision ; cascade:revisionOf :active ; cascade:version :activeVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :refuted a cascade:AllergyOrIntolerance .
 :refutedVersion prov:specializationOf :refuted ; cascade:patient :subject ;
     cascade:allergenName "Penicillin" ;
     cascade:verificationStatus "refuted" ;
     cascade:reaction :anaphylaxis .
 :refutedRevision a cascade:Revision ; cascade:revisionOf :refuted ; cascade:version :refutedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :nothing a cascade:AllergyOrIntolerance .
 :nothingVersion prov:specializationOf :nothing ; cascade:patient :subject ;
     cascade:noneKnownCode <http://snomed.info/id/716186003> ;
     cascade:reaction :hives .
 :nothingRevision a cascade:Revision ; cascade:revisionOf :nothing ; cascade:version :nothingVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :lone a cascade:AllergyOrIntolerance .
 :loneVersion prov:specializationOf :lone ; cascade:patient :subject ;
     cascade:allergenName "Sulfa" ;
     cascade:verificationStatus "refuted" ;
     cascade:reaction :shock .
 :loneRevision a cascade:Revision ; cascade:revisionOf :lone ; cascade:version :loneVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :notObserved a cascade:AllergyOrIntolerance .
 :notObservedVersion prov:specializationOf :notObserved ; cascade:patient :subject ;
@@ -37,7 +37,7 @@
     cascade:statedAbsent true ;
     cascade:reaction :swelling , :itch .
 :notObservedRevision a cascade:Revision ; cascade:revisionOf :notObserved ; cascade:version :notObservedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :swelling cascade:reactionManifestationText "Swelling" ; cascade:reactionSeverity "severe" .
 :itch cascade:reactionManifestationText "Itch" ; cascade:reactionSeverityCode <http://snomed.info/id/399166001> .

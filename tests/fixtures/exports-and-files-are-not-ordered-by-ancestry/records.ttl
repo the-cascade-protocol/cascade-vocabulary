@@ -30,17 +30,17 @@ _:northgate4 rdfs:label "Northgate" .
 :exportedStale prov:specializationOf :exported ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "active" .
 :exportedFromNewer a cascade:Revision ; cascade:revisionOf :exported ; cascade:version :exportedCorrected ;
     prov:wasDerivedFrom :newerExport ; prov:wasGeneratedBy :firstImport ;
-    prov:generatedAtTime "2026-02-03T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-03T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromAnswered .
 :exportedFromOlder a cascade:Revision ; cascade:revisionOf :exported ; cascade:version :exportedStale ;
     prov:wasRevisionOf :exportedFromNewer ; prov:wasDerivedFrom :olderExport ; prov:wasGeneratedBy :laterImport ;
-    prov:generatedAtTime "2026-01-15T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-15T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromAnswered .
 
 :filed a cascade:ProblemOrDiagnosis .
 :filedPulled prov:specializationOf :filed ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "inactive" .
 :filedFromFile prov:specializationOf :filed ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "active" .
 :filedFromPull a cascade:Revision ; cascade:revisionOf :filed ; cascade:version :filedPulled ;
     prov:wasDerivedFrom :pulled ; prov:wasGeneratedBy :firstImport ;
-    prov:generatedAtTime "2026-02-03T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-03T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
 :filedFromCcda a cascade:Revision ; cascade:revisionOf :filed ; cascade:version :filedFromFile ;
     prov:wasRevisionOf :filedFromPull ; prov:wasDerivedFrom :ccdaFile ; prov:wasGeneratedBy :laterImport ;
-    prov:generatedAtTime "2026-01-15T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-15T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-15T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-15T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

@@ -278,6 +278,49 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:RevisionShape ; sh:resultPath cascade:observedAsOf ] ] .
 
+<#revision/observed-from-document-created> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-document-created.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-answered> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-answered.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-retrieved> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-retrieved.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-source-changed> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-source-changed.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-import-started> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-import-started.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-entry-session-started> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-entry-session-started.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-connect-started> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-connect-started.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/no-observation-basis> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/no-observation-basis.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RevisionShape ; sh:resultPath cascade:observedAsOfBasis ] ] .
+
+<#revision/two-observation-bases> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/two-observation-bases.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RevisionShape ; sh:resultPath cascade:observedAsOfBasis ] ] .
+
+<#revision/observation-basis-outside-the-scheme> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observation-basis-outside-the-scheme.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RevisionShape ; sh:resultPath cascade:observedAsOfBasis ] ] .
+
 <#revision/change-time-with-no-zone> a sht:Validate ;
   mf:action [ sht:dataGraph <revision/change-time-with-no-zone.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

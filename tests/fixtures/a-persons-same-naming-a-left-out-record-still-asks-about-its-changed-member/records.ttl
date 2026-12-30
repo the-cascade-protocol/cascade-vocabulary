@@ -10,25 +10,25 @@
 :g a cascade:AllergyOrIntolerance .
 :gFirst prov:specializationOf :g ; cascade:patient :mom ; cascade:allergenName "Oak" .
 :gR1 a cascade:Revision ; cascade:revisionOf :g ; cascade:version :gFirst ; prov:wasDerivedFrom :januaryDocument ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :h a cascade:AllergyOrIntolerance .
 :hFirst prov:specializationOf :h ; cascade:patient :subject ; cascade:allergenName "Oak" .
 :hSecond prov:specializationOf :h ; cascade:patient :subject ; cascade:allergenName "Oak pollen" .
 :hR1 a cascade:Revision ; cascade:revisionOf :h ; cascade:version :hFirst ; pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :januaryDocument ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :hR2 a cascade:Revision ; cascade:revisionOf :h ; cascade:version :hSecond ; prov:wasRevisionOf :hR1 ; pav:lastUpdateOn "2026-03-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :marchDocument ;
-    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 
 :k a cascade:AllergyOrIntolerance .
 :kFirst prov:specializationOf :k ; cascade:patient :subject ; cascade:allergenName "Oak" .
 :kSecond prov:specializationOf :k ; cascade:patient :subject ; cascade:allergenName "Oak pollen" .
 :kR1 a cascade:Revision ; cascade:revisionOf :k ; cascade:version :kFirst ; pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :januaryDocument ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :kR2 a cascade:Revision ; cascade:revisionOf :k ; cascade:version :kSecond ; prov:wasRevisionOf :kR1 ; pav:lastUpdateOn "2026-03-01T00:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :marchDocument ;
-    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 
 :i a cascade:AllergyOrIntolerance .
 :iFirst prov:specializationOf :i ; cascade:patient :subject ; cascade:allergenName "Oak" .
 :iR1 a cascade:Revision ; cascade:revisionOf :i ; cascade:version :iFirst ; prov:wasDerivedFrom :januaryDocument ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

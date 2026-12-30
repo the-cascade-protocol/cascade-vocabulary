@@ -19,7 +19,7 @@
     cascade:resultQuantity <urn:x:laboratoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:laboratoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :laboratoryRevision a cascade:Revision ; cascade:revisionOf :laboratory ; cascade:version <urn:x:laboratoryVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noCategory a cascade:Observation .
 <urn:x:noCategoryVersion> prov:specializationOf :noCategory ; cascade:patient :subject ; cascade:testName "Serum potassium" ;
@@ -30,7 +30,7 @@
     cascade:resultQuantity <urn:x:noCategoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:noCategoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :noCategoryRevision a cascade:Revision ; cascade:revisionOf :noCategory ; cascade:version <urn:x:noCategoryVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noCategoryAgain a cascade:Observation .
 <urn:x:noCategoryAgainVersion> prov:specializationOf :noCategoryAgain ; cascade:patient :subject ; cascade:testName "Potassium again" ;
@@ -40,7 +40,7 @@
     cascade:resultQuantity <urn:x:noCategoryAgainVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:noCategoryAgainVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :noCategoryAgainRevision a cascade:Revision ; cascade:revisionOf :noCategoryAgain ; cascade:version <urn:x:noCategoryAgainVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :vitalSign a cascade:Observation .
 <urn:x:vitalSignVersion> prov:specializationOf :vitalSign ; cascade:patient :subject ; cascade:testName "Potassium at the bedside" ;
@@ -52,7 +52,7 @@
     cascade:resultQuantity <urn:x:vitalSignVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:vitalSignVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :vitalSignRevision a cascade:Revision ; cascade:revisionOf :vitalSign ; cascade:version <urn:x:vitalSignVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :vitalSignWithNoTime a cascade:Observation .
 <urn:x:vitalSignWithNoTimeVersion> prov:specializationOf :vitalSignWithNoTime ; cascade:patient :subject ; cascade:testName "Potassium at the bedside, no time" ;
@@ -63,7 +63,7 @@
     cascade:resultQuantity <urn:x:vitalSignWithNoTimeVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:vitalSignWithNoTimeVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :vitalSignWithNoTimeRevision a cascade:Revision ; cascade:revisionOf :vitalSignWithNoTime ; cascade:version <urn:x:vitalSignWithNoTimeVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noCategoryOtherValue a cascade:Observation .
 <urn:x:noCategoryOtherValueVersion> prov:specializationOf :noCategoryOtherValue ; cascade:patient :subject ; cascade:testName "Potassium repeat" ;
@@ -73,7 +73,7 @@
     cascade:resultQuantity <urn:x:noCategoryOtherValueVersion#result-quantity-PWnqFX5y1I4l8vW9> .
 <urn:x:noCategoryOtherValueVersion#result-quantity-PWnqFX5y1I4l8vW9> cascade:decimalValue "4.4"^^xsd:decimal ; cascade:writtenValue "4.4" ; cascade:ucumUnit "mmol/L" .
 :noCategoryOtherValueRevision a cascade:Revision ; cascade:revisionOf :noCategoryOtherValue ; cascade:version <urn:x:noCategoryOtherValueVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noCategoryOtherUnit a cascade:Observation .
 <urn:x:noCategoryOtherUnitVersion> prov:specializationOf :noCategoryOtherUnit ; cascade:patient :subject ; cascade:testName "Potassium, other unit" ;
@@ -83,7 +83,7 @@
     cascade:resultQuantity <urn:x:noCategoryOtherUnitVersion#result-quantity-CYTc1ixYvbW2cE77> .
 <urn:x:noCategoryOtherUnitVersion#result-quantity-CYTc1ixYvbW2cE77> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "Mmol/L" .
 :noCategoryOtherUnitRevision a cascade:Revision ; cascade:revisionOf :noCategoryOtherUnit ; cascade:version <urn:x:noCategoryOtherUnitVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noCategoryThatDay a cascade:Observation .
 <urn:x:noCategoryThatDayVersion> prov:specializationOf :noCategoryThatDay ; cascade:patient :subject ; cascade:testName "Potassium that day" ;
@@ -93,7 +93,7 @@
     cascade:resultQuantity <urn:x:noCategoryThatDayVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:noCategoryThatDayVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :noCategoryThatDayRevision a cascade:Revision ; cascade:revisionOf :noCategoryThatDay ; cascade:version <urn:x:noCategoryThatDayVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :laboratoryBoolean a cascade:LaboratoryTestResult .
 <urn:x:laboratoryBooleanVersion> prov:specializationOf :laboratoryBoolean ; cascade:patient :subject ; cascade:testName "Antigen, yes or no" ;
@@ -101,7 +101,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:BooleanResultValue ; cascade:resultValueBoolean true .
 :laboratoryBooleanRevision a cascade:Revision ; cascade:revisionOf :laboratoryBoolean ; cascade:version <urn:x:laboratoryBooleanVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noCategoryBoolean a cascade:Observation .
 <urn:x:noCategoryBooleanVersion> prov:specializationOf :noCategoryBoolean ; cascade:patient :subject ; cascade:testName "Antigen, no" ;
@@ -109,7 +109,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:BooleanResultValue ; cascade:resultValueBoolean false .
 :noCategoryBooleanRevision a cascade:Revision ; cascade:revisionOf :noCategoryBoolean ; cascade:version <urn:x:noCategoryBooleanVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :laboratoryText a cascade:LaboratoryTestResult .
 <urn:x:laboratoryTextVersion> prov:specializationOf :laboratoryText ; cascade:patient :subject ; cascade:testName "Antigen in words" ;
@@ -117,4 +117,4 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "Negative" .
 :laboratoryTextRevision a cascade:Revision ; cascade:revisionOf :laboratoryText ; cascade:version <urn:x:laboratoryTextVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

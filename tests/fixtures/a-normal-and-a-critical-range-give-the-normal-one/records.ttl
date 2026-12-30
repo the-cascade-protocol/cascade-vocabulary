@@ -10,7 +10,7 @@
     cascade:testCode <http://loinc.org/rdf/2823-3> ; cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "5.9" ; cascade:resultUnitText "mmol/L" .
 :potassiumRevision a cascade:Revision ; cascade:revisionOf :potassium ; cascade:version :potassiumVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 <urn:x:potassiumVersion#reference-range-UKM3-8prDfuKgI-n-reference-range-high-TEwwCEFdUkKyjSUc> <https://ns.cascadeprotocol.org/cascade#decimalValue> "5.1"^^<http://www.w3.org/2001/XMLSchema#decimal> .
 <urn:x:potassiumVersion#reference-range-UKM3-8prDfuKgI-n-reference-range-high-TEwwCEFdUkKyjSUc> <https://ns.cascadeprotocol.org/cascade#ucumUnit> "mmol/L" .
 <urn:x:potassiumVersion#reference-range-UKM3-8prDfuKgI-n-reference-range-high-TEwwCEFdUkKyjSUc> <https://ns.cascadeprotocol.org/cascade#writtenValue> "5.1" .

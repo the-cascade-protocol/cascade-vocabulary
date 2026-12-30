@@ -7,4 +7,5 @@
     cascade:revisionOf :record ;
     cascade:version :version ;
     prov:wasRevisionOf :earlier ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

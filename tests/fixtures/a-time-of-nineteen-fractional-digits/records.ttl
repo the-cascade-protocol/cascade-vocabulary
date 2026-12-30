@@ -11,7 +11,7 @@
     cascade:resultQuantity <urn:x:potassiumFineVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:potassiumFineVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumFineRevision a cascade:Revision ; cascade:revisionOf :potassiumFine ; cascade:version <urn:x:potassiumFineVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :potassiumFineCopy a cascade:LaboratoryTestResult .
 <urn:x:potassiumFineCopyVersion> prov:specializationOf :potassiumFineCopy ;
@@ -21,7 +21,7 @@
     cascade:resultQuantity <urn:x:potassiumFineCopyVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:potassiumFineCopyVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumFineCopyRevision a cascade:Revision ; cascade:revisionOf :potassiumFineCopy ; cascade:version <urn:x:potassiumFineCopyVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :potassiumFineOtherValue a cascade:LaboratoryTestResult .
 <urn:x:potassiumFineOtherValueVersion> prov:specializationOf :potassiumFineOtherValue ;
@@ -31,7 +31,7 @@
     cascade:resultQuantity <urn:x:potassiumFineOtherValueVersion#result-quantity-64lzmW5o6ka_X7K2> .
 <urn:x:potassiumFineOtherValueVersion#result-quantity-64lzmW5o6ka_X7K2> cascade:decimalValue "5.2"^^xsd:decimal ; cascade:writtenValue "5.2" ; cascade:ucumUnit "mmol/L" .
 :potassiumFineOtherValueRevision a cascade:Revision ; cascade:revisionOf :potassiumFineOtherValue ; cascade:version <urn:x:potassiumFineOtherValueVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :potassiumFineOtherUnit a cascade:LaboratoryTestResult .
 <urn:x:potassiumFineOtherUnitVersion> prov:specializationOf :potassiumFineOtherUnit ;
@@ -41,7 +41,7 @@
     cascade:resultQuantity <urn:x:potassiumFineOtherUnitVersion#result-quantity-lqIWEGCCAFPkHO28> .
 <urn:x:potassiumFineOtherUnitVersion#result-quantity-lqIWEGCCAFPkHO28> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mg/dL" .
 :potassiumFineOtherUnitRevision a cascade:Revision ; cascade:revisionOf :potassiumFineOtherUnit ; cascade:version <urn:x:potassiumFineOtherUnitVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :potassiumFineOtherTime a cascade:LaboratoryTestResult .
 <urn:x:potassiumFineOtherTimeVersion> prov:specializationOf :potassiumFineOtherTime ;
@@ -51,5 +51,5 @@
     cascade:resultQuantity <urn:x:potassiumFineOtherTimeVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:potassiumFineOtherTimeVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :potassiumFineOtherTimeRevision a cascade:Revision ; cascade:revisionOf :potassiumFineOtherTime ; cascade:version <urn:x:potassiumFineOtherTimeVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 

@@ -1,6 +1,6 @@
 Feature: Currency
   Which revision of a record is current, and which member of an entry leads it: derived, never stored, by the ladder
-  over the two clocks each revision carries, the source's change time and when the source was observed, and the person's
+  over the two clocks each revision carries, the source's change time and when the source is taken to have said its state, and the person's
   Befores and Erroneous judgments.
 
   Each pod starts empty, at https://pod.example/, with Ada as its subject (scripted-input/people.ttl). Ada imports
@@ -8,26 +8,199 @@ Feature: Currency
   1 December 2025; new-content, the peanut allergy inactive, stamped 5 January; stale-copy, exported on 8 January, a
   copy of the peanut allergy active as its source stamped it on 4 January: an older state, observed later.
 
-  Rule: C1. A revision carries when its source was observed saying its state
-    Its cascade:observedAsOf is the first there is of its document's
-    cascade:answeredAsOf, the document's pav:retrievedOn, the source's own change time it carries as pav:lastUpdateOn,
-    and the start of the act that generated it; for an entry, the session's start. It is one of the revision's own
-    triples (N4), beside prov:generatedAtTime, when the pod wrote it.
+  Rule: C1. A revision carries when its source is taken to have said its state, and names what that rests on
+    Its cascade:observedAsOf is the first there is of its document's dct:created; its document's cascade:answeredAsOf,
+    else the document's pav:retrievedOn; the source's own change time it carries as pav:lastUpdateOn, which is when the
+    state began and not when the source was last seen saying it; and the start of the act that generated it, an import,
+    a hand entry session or a connect. Its cascade:observedAsOfBasis names which, one of cascade:ObservedAsOfBases.
+    Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
+
+    cascade:observedAsOf is a ranking key, one xsd:dateTime, not a time a source said. A creation time given only to the
+    year, month or day is ranked as that period's first instant at +14:00, or in the zone it states, and one with no time
+    zone as that clock time at +14:00: the earliest instant each can be, so that a partial time never outranks a precise
+    one it may precede. A reader shows the basis, and the document's dct:created as written.
 
     Example: the peanut allergy's revision was observed when its export's document was retrieved
       Given a new pod for Ada on 2026-01-01 at 09:00
       When the export "first-export" is imported on 2026-01-02 at 10:00
       When the query is:
         """
-        SELECT ?retrieved ?observed WHERE {
-          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ; prov:wasDerivedFrom ?document .
+        SELECT ?retrieved ?observed ?basis WHERE {
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis ;
+                    prov:wasDerivedFrom ?document .
           ?document pav:retrievedOn ?retrieved .
           FILTER (?record = <urn:uuid:beaefb13-def8-8f7f-882d-eff4a1ee11d9>)
         }
         """
       Then it answers:
-        | retrieved                            | observed                             |
-        | "2026-01-02T10:00:00Z"^^xsd:dateTime | "2026-01-02T10:00:00Z"^^xsd:dateTime |
+        | retrieved                            | observed                             | basis                         |
+        | "2026-01-02T10:00:00Z"^^xsd:dateTime | "2026-01-02T10:00:00Z"^^xsd:dateTime | cascade:ObservedFromRetrieved |
+
+    Example: a document made in a year is ranked at the year's first instant at +14:00
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "allergy-made-in-a-year.xml" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis ?created WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ;
+                    cascade:observedAsOfBasis ?basis ; prov:wasDerivedFrom ?document .
+          ?document dct:created ?created .
+        }
+        """
+      Then it answers:
+        | observed | basis | created |
+        | "2023-01-01T00:00:00+14:00"^^xsd:dateTime | cascade:ObservedFromDocumentCreated | "2023"^^xsd:gYear |
+
+    Example: a document made in a month is ranked at the month's first instant at +14:00
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "allergy-made-in-a-month.xml" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis ?created WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ;
+                    cascade:observedAsOfBasis ?basis ; prov:wasDerivedFrom ?document .
+          ?document dct:created ?created .
+        }
+        """
+      Then it answers:
+        | observed | basis | created |
+        | "2023-05-01T00:00:00+14:00"^^xsd:dateTime | cascade:ObservedFromDocumentCreated | "2023-05"^^xsd:gYearMonth |
+
+    Example: a document made on a day is ranked at the day's first instant at +14:00
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "allergy-made-on-a-day.xml" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis ?created WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ;
+                    cascade:observedAsOfBasis ?basis ; prov:wasDerivedFrom ?document .
+          ?document dct:created ?created .
+        }
+        """
+      Then it answers:
+        | observed | basis | created |
+        | "2023-05-31T00:00:00+14:00"^^xsd:dateTime | cascade:ObservedFromDocumentCreated | "2023-05-31"^^xsd:date |
+
+    Example: a document made on a day that states a zone is ranked at the day's first instant in that zone
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "allergy-made-on-a-day-with-a-zone.xml" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis ?created WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ;
+                    cascade:observedAsOfBasis ?basis ; prov:wasDerivedFrom ?document .
+          ?document dct:created ?created .
+        }
+        """
+      Then it answers:
+        | observed | basis | created |
+        | "2023-05-31T00:00:00-05:00"^^xsd:dateTime | cascade:ObservedFromDocumentCreated | "2023-05-31-05:00"^^xsd:date |
+
+    Example: a document made at a time with no zone is ranked at that time at +14:00
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "allergy-made-with-no-zone.xml" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis ?created WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ;
+                    cascade:observedAsOfBasis ?basis ; prov:wasDerivedFrom ?document .
+          ?document dct:created ?created .
+        }
+        """
+      Then it answers:
+        | observed | basis | created |
+        | "2023-05-31T14:30:00+14:00"^^xsd:dateTime | cascade:ObservedFromDocumentCreated | "2023-05-31T14:30:00"^^xsd:dateTime |
+
+    Example: a document made at a time with a zone is ranked at that time, as written
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "allergy-made-with-a-zone.xml" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis ?created WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ;
+                    cascade:observedAsOfBasis ?basis ; prov:wasDerivedFrom ?document .
+          ?document dct:created ?created .
+        }
+        """
+      Then it answers:
+        | observed | basis | created |
+        | "2023-05-31T14:30:00-05:00"^^xsd:dateTime | cascade:ObservedFromDocumentCreated | "2023-05-31T14:30:00-05:00"^^xsd:dateTime |
+
+    Example: a pull that says as of when its source answered was observed then
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the pull "allergy-pull-answered" is imported on 2026-06-08 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis .
+        }
+        """
+      Then it answers:
+        | observed | basis |
+        | "2026-06-08T08:00:00Z"^^xsd:dateTime | cascade:ObservedFromAnswered |
+
+    Example: a download stating no time it was made was observed when its source says the record last changed
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "tdap-shot-changed.json" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis WHERE {
+          ?record a cascade:Vaccination .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis .
+        }
+        """
+      Then it answers:
+        | observed | basis |
+        | "2026-05-30T12:00:00Z"^^xsd:dateTime | cascade:ObservedFromSourceChanged |
+
+    Example: a download stating no time at all was observed when its import started
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "tdap-shot.json" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis WHERE {
+          ?record a cascade:Vaccination .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis .
+        }
+        """
+      Then it answers:
+        | observed | basis |
+        | "2026-06-07T09:00:00Z"^^xsd:dateTime | cascade:ObservedFromImportStarted |
+
+    Example: an entry was observed when its session started
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      When Ben enters "entry" on 2026-02-01 at 08:30
+      When the query is:
+        """
+        SELECT ?observed ?basis WHERE {
+          ?record a cascade:ProblemOrDiagnosis .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis .
+        }
+        """
+      Then it answers:
+        | observed | basis |
+        | "2026-02-01T08:30:00Z"^^xsd:dateTime | cascade:ObservedFromEntrySessionStarted |
+
+    Example: a connect's revision was observed when the connect started
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the connect "hospital" is made on 2026-06-08 at 08:55
+      When the query is:
+        """
+        SELECT ?observed ?basis WHERE {
+          ?record a cascade:Server .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis .
+        }
+        """
+      Then it answers:
+        | observed | basis |
+        | "2026-06-08T08:55:00Z"^^xsd:dateTime | cascade:ObservedFromConnectStarted |
 
   Rule: C2. A record's current revision is the ladder's pick
     Of the record's revisions, whatever revises what: remove each an Erroneous names; remove each a Before places before another still present,
@@ -50,6 +223,32 @@ Feature: Currency
       And these records have:
         | record           | field   | value |
         | allergy "Peanut" | version | 2     |
+
+    Example: a record last changed in 2020 and pulled today outranks a 2023 document that says otherwise
+      The hospital's record of the allergy, inactive, is pulled before the 2023 document that calls it active is imported:
+      the document was made in 2023, and the pull is today's, however long ago its record last changed. Gus says both are
+      his: the pull holds no Patient, and the summary's profile is his clinic's, which his About of the summaries names.
+
+      Given a new pod for Gus on 2026-06-01 at 09:00
+      And the pull "allergy-changed-2020" is imported on 2026-06-10 at 09:00
+      And Gus files the judgment "allergy-changed-2020-is-for-gus" on 2026-06-10 at 09:01
+      And the download "allergy-summary-2023.xml" is imported on 2026-06-11 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-06-11 at 09:00
+      And the matcher runs on the records of "allergy-summary-2023.xml" on 2026-06-11 at 09:01
+      Then these entries have these statuses:
+        | record            | status   |
+        | allergy "Peanuts" | inactive |
+
+    Example: a document made on a day does not outrank one made at a precise time later that day
+      The precise time, 08:00 at +10:00 on 31 May, is imported first; the day alone, 31 May, may be earlier than it, and
+      is ranked at its first instant at +14:00.
+
+      Given a new pod for Gus on 2026-06-01 at 09:00
+      And the download "allergy-made-at-a-precise-time.xml" is imported on 2026-06-10 at 09:00
+      When the download "allergy-made-on-that-day.xml" is imported on 2026-06-11 at 09:00
+      Then these records have:
+        | record           | field   | value |
+        | allergy "Peanut" | version | 1     |
 
   Rule: C3. A person's Before outranks every clock
     A cascade:Judgment with the verdict cascade:Before, by a person, of two

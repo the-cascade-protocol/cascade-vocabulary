@@ -7,4 +7,4 @@
 :anaemiaFromDownload a cascade:ProblemOrDiagnosis .
 :anaemiaFromDownloadVersion prov:specializationOf :anaemiaFromDownload ; cascade:patient :subject ; cascade:conditionName "Anemia" .
 :anaemiaFromDownloadRevision a cascade:Revision ; cascade:revisionOf :anaemiaFromDownload ; cascade:version :anaemiaFromDownloadVersion ;
-    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

@@ -6,7 +6,7 @@
 :alex a prov:Person .
 
 :revision a cascade:Revision ; cascade:revisionOf :claim ; cascade:version :version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :declined a cascade:Judgment ;
     cascade:verdict cascade:Declined ;

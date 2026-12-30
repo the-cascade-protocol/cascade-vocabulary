@@ -1815,9 +1815,62 @@ cascade:refusedForRecordClass a owl:ObjectProperty ;
 
 cascade:observedAsOf a owl:DatatypeProperty ;
     rdfs:label "observed as of"@en ;
-    rdfs:comment "Of a revision, when its source was observed saying its state: the first there is of its document's cascade:answeredAsOf, the document's pav:retrievedOn, the source's own change time the revision carries as pav:lastUpdateOn, and the start of the act that generated it. For an entry, the session's start."@en ;
+    rdfs:comment "Of a revision, when its source is taken to have said its state: the first there is of its document's dct:created; of its document's cascade:answeredAsOf, else its pav:retrievedOn; of the source's own change time the revision carries as pav:lastUpdateOn, which is when the state began and not when the source was last seen saying it; and of the start of the import, hand entry session or connect that generated it. cascade:observedAsOfBasis names which. It is a ranking key, not a time a source said: a creation time given only to the year, month or day is ranked as that period's first instant at +14:00, or in the zone it states, and one with no time zone as that clock time at +14:00, the earliest instant each can be, so that a partial time never outranks a precise one it may precede. A reader shows the basis, and the document's dct:created as written, not this."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range xsd:dateTime .
+
+cascade:observedAsOfBasis a owl:ObjectProperty ;
+    rdfs:label "observed as of basis"@en ;
+    rdfs:comment "Of a revision, what its cascade:observedAsOf was read from, a concept of cascade:ObservedAsOfBases, so a reader can say how the time is known, as that it is the day the document was made. One with every cascade:observedAsOf, and one of the revision's own triples."@en ;
+    rdfs:domain cascade:Revision ;
+    rdfs:range skos:Concept .
+
+cascade:ObservedAsOfBases a skos:ConceptScheme ;
+    rdfs:label "observed as of bases"@en ;
+    rdfs:comment "What a revision's cascade:observedAsOf is read from: the first of a document's creation time, a live pull's answered time else its retrieval time, the source's own change time, and the start of the act that generated the revision, named by the kind of act. Each concept's skos:notation is the word a read gives, and its skos:prefLabel what a reader calls the time."@en ;
+    skos:hasTopConcept cascade:ObservedFromDocumentCreated , cascade:ObservedFromAnswered , cascade:ObservedFromRetrieved , cascade:ObservedFromSourceChanged , cascade:ObservedFromImportStarted , cascade:ObservedFromEntrySessionStarted , cascade:ObservedFromConnectStarted .
+
+cascade:ObservedFromDocumentCreated a skos:Concept ;
+    skos:inScheme cascade:ObservedAsOfBases ;
+    skos:prefLabel "document made"@en ;
+    skos:notation "document-created" ;
+    skos:definition "The time the source made the revision's document (dct:created): C-CDA's ClinicalDocument/effectiveTime, which \"Signifies the document creation time\", or FHIR's Bundle.timestamp, \"The date/time that the bundle was assembled\". A time given only to the year, month or day, or with no time zone, is ranked as the earliest instant it can be (cascade:observedAsOf)."@en .
+
+cascade:ObservedFromAnswered a skos:Concept ;
+    skos:inScheme cascade:ObservedAsOfBases ;
+    skos:prefLabel "source answered"@en ;
+    skos:notation "answered" ;
+    skos:definition "The document states no time it was made: the instant a live pull's source answered as of (cascade:answeredAsOf)."@en .
+
+cascade:ObservedFromRetrieved a skos:Concept ;
+    skos:inScheme cascade:ObservedAsOfBases ;
+    skos:prefLabel "retrieved"@en ;
+    skos:notation "retrieved" ;
+    skos:definition "The document states no time it was made and no instant its source answered as of: when it was retrieved (pav:retrievedOn). For a live pull that names no transmitter, this is the writer's own clock."@en .
+
+cascade:ObservedFromSourceChanged a skos:Concept ;
+    skos:inScheme cascade:ObservedAsOfBases ;
+    skos:prefLabel "source changed"@en ;
+    skos:notation "source-changed" ;
+    skos:definition "The document gives no time: when the source says the record last changed (pav:lastUpdateOn), as FHIR's Meta.lastUpdated, \"When the resource last changed\". It is when the state began, not when the source was last seen saying it."@en .
+
+cascade:ObservedFromImportStarted a skos:Concept ;
+    skos:inScheme cascade:ObservedAsOfBases ;
+    skos:prefLabel "import started"@en ;
+    skos:notation "import-started" ;
+    skos:definition "No time of the source's is given: the start of the import that generated the revision, the writer's own clock."@en .
+
+cascade:ObservedFromEntrySessionStarted a skos:Concept ;
+    skos:inScheme cascade:ObservedAsOfBases ;
+    skos:prefLabel "entry session started"@en ;
+    skos:notation "entry-session-started" ;
+    skos:definition "A person entered it: the start of the hand entry session that generated the revision, the writer's own clock."@en .
+
+cascade:ObservedFromConnectStarted a skos:Concept ;
+    skos:inScheme cascade:ObservedAsOfBases ;
+    skos:prefLabel "connect started"@en ;
+    skos:notation "connect-started" ;
+    skos:definition "A connect wrote it, from what a server reported: the start of the connect, the writer's own clock."@en .
 
 cascade:revisionOf a owl:ObjectProperty ;
     rdfs:label "revision of"@en ;
@@ -4321,7 +4374,7 @@ cascade:medicationExposureEnd a owl:DatatypeProperty ;
 
 cascade:medicationExposureOngoing a owl:DatatypeProperty ;
     rdfs:label "medication exposure ongoing"@en ;
-    rdfs:comment "Derived: true of a medication record with a cascade:medicationExposureStart and no end whose own cascade:currentVersionStatusLifecycle is active, so its exposure is known through its current revision's cascade:observedAsOf, the last instant a source said the copy was active; a rule closes it at the earlier of that and the day it asks. Never written false: absent means not known. A record with no end that is not active has neither an end nor this, and its exposure is not known to have lasted past its start."@en ;
+    rdfs:comment "Derived: true of a medication record with a cascade:medicationExposureStart and no end whose own cascade:currentVersionStatusLifecycle is active, so its exposure is known through its current revision's cascade:observedAsOf, when a source is taken to have said the copy was active (cascade:observedAsOfBasis names how that is known); a rule closes it at the earlier of that and the day it asks. Never written false: absent means not known. A record with no end that is not active has neither an end nor this, and its exposure is not known to have lasted past its start."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:boolean ;
     rdfs:seeAlso <https://github.com/cqframework/ecqm-content-qicore-2024/blob/07c68e5e76d96d167627469f0face771c702023f/input/cql/CumulativeMedicationDuration.cql> .
@@ -4831,7 +4884,7 @@ cascade:contradictedEarlierRevision a owl:ObjectProperty ;
 cascade:ClockBehind a skos:Concept ;
     skos:inScheme cascade:FindingForReviewKinds ;
     skos:prefLabel "clock behind"@en ;
-    skos:definition "The writer whose act generated its targets had a clock at least cascade:writerClockBehindByAtLeastDays days behind: each oa:hasTarget is a revision the act generated whose observation time the writer's own clock gave, as an entry session's start, an act's start, or the retrieval time of a live pull that names no transmitter, and that precedes the cascade:observedAsOf of a head it names, or a revision of such a pull whose source change time is after the pull's own time, by at least one whole day. The second check cannot tell a writer's slow clock from a source's fast one: a source whose clock runs ahead stamps after the pull's own time too. The body applies to the targets together: the greatest whole number of days any one of them shows. Filed by an act whose revisions show it, unless an act in the first-parent ancestry of its snapshot filed one that no answer meets: a cascade:Acknowledged of this kind naming the act that filed it, or a cascade:ClockDiscounted naming that act, answers it, so a writer has one unanswered at a time, and a clock that stays wrong is found again once after each answer. It is about that act, the act that generated its targets: a person answers it with a cascade:ClockDiscounted over the act, or with a cascade:Acknowledged of this kind naming it."@en .
+    skos:definition "The writer whose act generated its targets had a clock at least cascade:writerClockBehindByAtLeastDays days behind: each oa:hasTarget is a revision the act generated that shows it, by at least one whole day, in one of three ways. Its observation time is the writer's own clock and precedes the cascade:observedAsOf of a head it names: the writer's own clock is the basis cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted or cascade:ObservedFromConnectStarted, or cascade:ObservedFromRetrieved of a live pull that names no transmitter. Or it is of such a pull and its source change time is after the pull's own time. Or its basis is cascade:ObservedFromDocumentCreated and its cascade:observedAsOf, its document's creation time as ranked, is after the act's start: a document was made after the import that brought it began. The last two cannot tell a writer's slow clock from a fast one of the source or of the document's maker, whose clock stamps after the writer's time too. The body applies to the targets together: the greatest whole number of days any one of them shows. Filed by an act whose revisions show it, unless an act in the first-parent ancestry of its snapshot filed one that no answer meets: a cascade:Acknowledged of this kind naming the act that filed it, or a cascade:ClockDiscounted naming that act, answers it, so a writer has one unanswered at a time, and a clock that stays wrong is found again once after each answer. It is about that act, the act that generated its targets: a person answers it with a cascade:ClockDiscounted over the act, or with a cascade:Acknowledged of this kind naming it."@en .
 
 cascade:writerClockBehindByAtLeastDays a owl:DatatypeProperty ;
     rdfs:label "writer clock behind by at least days"@en ;

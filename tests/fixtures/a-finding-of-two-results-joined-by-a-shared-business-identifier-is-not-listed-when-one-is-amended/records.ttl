@@ -11,7 +11,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:identifiedFirstVersion#result-quantity-OfzTehhWnYZgwz2m> .
 <urn:x:identifiedFirstVersion#result-quantity-OfzTehhWnYZgwz2m> cascade:decimalValue "139"^^xsd:decimal ; cascade:writtenValue "139" ; cascade:ucumUnit "mmol/L" .
 :identifiedFirstRevision a cascade:Revision ; cascade:revisionOf :identifiedFirst ; cascade:version <urn:x:identifiedFirstVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :identifiedAmended a cascade:LaboratoryTestResult .
 <urn:x:identifiedAmendedVersion> prov:specializationOf :identifiedAmended ; cascade:patient :subject ; cascade:testName "Sodium" ;
@@ -20,4 +20,4 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:identifiedAmendedVersion#result-quantity-oXNclUCJv_KaZghQ> .
 <urn:x:identifiedAmendedVersion#result-quantity-oXNclUCJv_KaZghQ> cascade:decimalValue "141"^^xsd:decimal ; cascade:writtenValue "141" ; cascade:ucumUnit "mmol/L" .
 :identifiedAmendedRevision a cascade:Revision ; cascade:revisionOf :identifiedAmended ; cascade:version <urn:x:identifiedAmendedVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

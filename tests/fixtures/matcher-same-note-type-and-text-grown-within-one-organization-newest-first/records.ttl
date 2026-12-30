@@ -49,7 +49,7 @@
     cascade:noteOrDocumentDate "2022-11-28T19:33:07Z"^^xsd:dateTime .
 :encounters2022Revision a cascade:Revision ; cascade:revisionOf :encounters2022 ; cascade:version <urn:x:encounters2022Version> ;
     prov:wasDerivedFrom :encounters2022Download ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2022-11-28T19:33:07Z"^^xsd:dateTime .
+    prov:generatedAtTime "2022-11-28T19:33:07Z"^^xsd:dateTime ; cascade:observedAsOf "2022-11-28T19:33:07Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :encounters2024 a cascade:ClinicalNoteOrDocument .
 <urn:x:encounters2024Version> prov:specializationOf :encounters2024 ;
@@ -58,7 +58,7 @@
     cascade:noteOrDocumentDate "2024-02-03T17:11:40Z"^^xsd:dateTime .
 :encounters2024Revision a cascade:Revision ; cascade:revisionOf :encounters2024 ; cascade:version <urn:x:encounters2024Version> ;
     prov:wasDerivedFrom :encounters2024Download ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2024-02-03T17:11:40Z"^^xsd:dateTime .
+    prov:generatedAtTime "2024-02-03T17:11:40Z"^^xsd:dateTime ; cascade:observedAsOf "2024-02-03T17:11:40Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :encounters2024SentEarlier a cascade:ClinicalNoteOrDocument .
 <urn:x:encounters2024SentEarlierVersion> prov:specializationOf :encounters2024SentEarlier ;
@@ -67,7 +67,7 @@
     cascade:noteOrDocumentDate "2022-01-05T10:00:00Z"^^xsd:dateTime .
 :encounters2024SentEarlierRevision a cascade:Revision ; cascade:revisionOf :encounters2024SentEarlier ; cascade:version <urn:x:encounters2024SentEarlierVersion> ;
     prov:wasDerivedFrom :encounters2024SentEarlierDownload ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2022-01-05T10:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2022-01-05T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2022-01-05T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :fills2024 a cascade:ClinicalNoteOrDocument .
 <urn:x:fills2024Version> prov:specializationOf :fills2024 ;
@@ -76,7 +76,7 @@
     cascade:noteOrDocumentDate "2024-02-12T20:04:18Z"^^xsd:dateTime .
 :fills2024Revision a cascade:Revision ; cascade:revisionOf :fills2024 ; cascade:version <urn:x:fills2024Version> ;
     prov:wasDerivedFrom :fills2024Download ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2024-02-12T20:04:18Z"^^xsd:dateTime .
+    prov:generatedAtTime "2024-02-12T20:04:18Z"^^xsd:dateTime ; cascade:observedAsOf "2024-02-12T20:04:18Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :fills2026 a cascade:ClinicalNoteOrDocument .
 <urn:x:fills2026Version> prov:specializationOf :fills2026 ;
@@ -85,7 +85,7 @@
     cascade:noteOrDocumentDate "2026-01-10T18:33:55Z"^^xsd:dateTime .
 :fills2026Revision a cascade:Revision ; cascade:revisionOf :fills2026 ; cascade:version <urn:x:fills2026Version> ;
     prov:wasDerivedFrom :fills2026Download ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T18:33:55Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-10T18:33:55Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T18:33:55Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :fillsAtHospital a cascade:ClinicalNoteOrDocument .
 <urn:x:fillsAtHospitalVersion> prov:specializationOf :fillsAtHospital ;
@@ -94,7 +94,7 @@
     cascade:noteOrDocumentDate "2026-02-20T09:00:00Z"^^xsd:dateTime .
 :fillsAtHospitalRevision a cascade:Revision ; cascade:revisionOf :fillsAtHospital ; cascade:version <urn:x:fillsAtHospitalVersion> ;
     prov:wasDerivedFrom :fillsAtHospitalDownload ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-20T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-20T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-20T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :visits2025 a cascade:ClinicalNoteOrDocument .
 <urn:x:visits2025Version> prov:specializationOf :visits2025 ;
@@ -103,7 +103,7 @@
     cascade:noteOrDocumentDate "2025-11-21T09:00:00Z"^^xsd:dateTime .
 :visits2025Revision a cascade:Revision ; cascade:revisionOf :visits2025 ; cascade:version <urn:x:visits2025Version> ;
     prov:wasDerivedFrom :visits2025Download ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-11-21T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2025-11-21T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-11-21T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :visitsGrownWithA a cascade:ClinicalNoteOrDocument .
 <urn:x:visitsGrownWithAVersion> prov:specializationOf :visitsGrownWithA ;
@@ -112,7 +112,7 @@
     cascade:noteOrDocumentDate "2026-02-09T09:00:00Z"^^xsd:dateTime .
 :visitsGrownWithARevision a cascade:Revision ; cascade:revisionOf :visitsGrownWithA ; cascade:version <urn:x:visitsGrownWithAVersion> ;
     prov:wasDerivedFrom :visitsGrownWithADownload ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-09T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-09T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-09T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :visitsGrownWithB a cascade:ClinicalNoteOrDocument .
 <urn:x:visitsGrownWithBVersion> prov:specializationOf :visitsGrownWithB ;
@@ -121,7 +121,7 @@
     cascade:noteOrDocumentDate "2026-03-17T09:00:00Z"^^xsd:dateTime .
 :visitsGrownWithBRevision a cascade:Revision ; cascade:revisionOf :visitsGrownWithB ; cascade:version <urn:x:visitsGrownWithBVersion> ;
     prov:wasDerivedFrom :visitsGrownWithBDownload ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-17T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-17T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-17T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :notes2025 a cascade:ClinicalNoteOrDocument .
 <urn:x:notes2025Version> prov:specializationOf :notes2025 ;
@@ -130,7 +130,7 @@
     cascade:noteOrDocumentDate "2025-11-21T09:00:00Z"^^xsd:dateTime .
 :notes2025Revision a cascade:Revision ; cascade:revisionOf :notes2025 ; cascade:version <urn:x:notes2025Version> ;
     prov:wasDerivedFrom :notes2025Download ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-11-21T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2025-11-21T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-11-21T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :notesGrownAtTwoPoints a cascade:ClinicalNoteOrDocument .
 <urn:x:notesGrownAtTwoPointsVersion> prov:specializationOf :notesGrownAtTwoPoints ;
@@ -139,4 +139,4 @@
     cascade:noteOrDocumentDate "2026-03-17T09:00:00Z"^^xsd:dateTime .
 :notesGrownAtTwoPointsRevision a cascade:Revision ; cascade:revisionOf :notesGrownAtTwoPoints ; cascade:version <urn:x:notesGrownAtTwoPointsVersion> ;
     prov:wasDerivedFrom :notesGrownAtTwoPointsDownload ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-17T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-17T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-17T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

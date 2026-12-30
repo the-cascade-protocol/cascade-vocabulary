@@ -45,7 +45,7 @@ SHOWN = {"id": ID, "ref": "medication@e:25a4876c740b", "kind": "medication", "na
          "fields": [FACT, {**FACT, "part": "dosage", "valueLabel": "Daily"},
                     {**FACT, "part": "dosage", "node": NODE}]}
 FROM = {"label": "Clinic export", "from": [OTHER], "arrived": "2025-03-04T10:00:00Z", "writers": [AGENT],
-        "documents": [{"id": DOCUMENT, "label": "Visit", "retrieved": "2025-03-01", "retrievedFrom": "https://clinic.example/"}],
+        "documents": [{"id": DOCUMENT, "label": "Visit", "created": "2023-05-31T14:30:00-05:00", "createdAsWritten": "202305311430-0500", "retrieved": "2025-03-01", "retrievedFrom": "https://clinic.example/"}],
         "activities": ["Pull"], "sessions": [{"id": ID, "kind": "import", "label": None}]}
 LEAD = {"record": ID, "statements": [{"predicate": "cascade:displayName", "value": "Metformin", "literal": True},
                                      {"predicate": "cascade:medicationCode", "value": "https://identifiers.org/rxnorm:6809",
@@ -158,6 +158,7 @@ JUDGED = [{"record": ID, "ref": "medication@r:25a4876c740b",
           {"record": OTHER, "judgments": []}]
 CANDIDATE = {"for": ID, "ref": "medication@e:25a4876c740b", "name": "Metformin", "status": "active", "reason": "same-code"}
 REVISION = {"id": ID, "version": OTHER, "written": "2025-03-04T10:00:00Z", "sourceChanged": None, "observedAsOf": None,
+            "observedAsOfBasis": None,
             "documents": [DOCUMENT], "acts": [OTHER], "follows": []}
 RECORD = {"id": ID, "kind": "medication", "sourceRecordId": None, "heads": [ID], "entry": None, "judgments": [JUDGMENT],
           "current": {"revision": ID, "version": OTHER}}
@@ -567,6 +568,7 @@ BROKEN = {
     "an entry whose taking answer says nobody said it": ("entry", "answer", {
         **SHOWN, "takingAnswer": {k: v for k, v in TAKING.items() if k != "saidBy"}}),
     "an entry member with no lead": ("entry", "answer", {**SHOWN, "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}),
+    "a revision observed on a basis outside the scheme": ("record", "answer", {**RECORD, "revisions": [{**REVISION, "observedAsOfBasis": "use-start"}]}),
     "a record request of a history that is no boolean": ("record", "request", {"record": ID, "history": "yes"}),
     "a record with a current version that has no revision": ("record", "answer", {**RECORD, "current": {"version": ID}}),
     "a record whose reference is a version's": ("record", "answer", {**RECORD, "ref": "medication@v:25a4876c740b"}),
@@ -940,19 +942,20 @@ class TestReadSchemas:
                            | set(defs["labResultClass"]["enum"]))
             assert (row, asked, every) == ({"$ref": f"#/$defs/{words}"}, sorted(defs[words]["enum"]), union)
 
-        @pytest.mark.parametrize("words, scheme", [("flagMeaning", "ResultFlagMeanings"),
-                                                   ("conditionStatusGroup", "ConditionStatusGroups"),
-                                                   ("exposureStartBasis", "MedicationExposureStartBases"),
-                                                   ("exposureEndBasis", "MedicationExposureEndBases"),
-                                                   ("dateBasis", "DisplayDateBases")])
-        def test_takes_the_words_of_the_vocabularys_groups(self, words, scheme):
+        @pytest.mark.parametrize("words, scheme, file", [("flagMeaning", "ResultFlagMeanings", "entries"),
+                                                         ("conditionStatusGroup", "ConditionStatusGroups", "entries"),
+                                                         ("exposureStartBasis", "MedicationExposureStartBases", "entries"),
+                                                         ("exposureEndBasis", "MedicationExposureEndBases", "entries"),
+                                                         ("dateBasis", "DisplayDateBases", "entries"),
+                                                         ("observedAsOfBasis", "ObservedAsOfBases", "record")])
+        def test_takes_the_words_of_the_vocabularys_groups(self, words, scheme, file):
             """takes the words of the vocabulary's groups
 
-            A row's `flagMeaning` and `dateBasis`, a request's `conditionStatus` and a member's exposure `startBasis` and `endBasis`
-            take the `skos:notation` of each concept of the scheme that says what each means, and no other word, so a
+            A row's `flagMeaning` and `dateBasis`, a request's `conditionStatus`, a member's exposure `startBasis` and `endBasis`
+            and a revision's `observedAsOfBasis` take the `skos:notation` of each concept of the scheme that says what each means, and no other word, so a
             reader names no code.
             """
-            defs = documents()["entries.schema.json"]["$defs"]
+            defs = documents()[f"{file}.schema.json"]["$defs"]
             notations = sorted(str(terms().value(concept, SKOS.notation))
                                for concept in terms().subjects(SKOS.inScheme, CASCADE[scheme]))
             assert sorted(defs[words]["enum"]) == notations

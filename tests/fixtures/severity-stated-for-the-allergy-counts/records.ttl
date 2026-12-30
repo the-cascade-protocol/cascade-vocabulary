@@ -10,18 +10,18 @@
     cascade:severityStatedForAllergy "moderate" ;
     cascade:severityCodeStatedForAllergy <http://snomed.info/id/6736007> .
 :clinicRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :hospital a cascade:AllergyOrIntolerance .
 :hospitalVersion prov:specializationOf :hospital ; cascade:patient :subject ;
     cascade:allergenName "Peanut" ;
     cascade:reaction :hives .
 :hospitalRevision a cascade:Revision ; cascade:revisionOf :hospital ; cascade:version :hospitalVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :quiet a cascade:AllergyOrIntolerance .
 :quietVersion prov:specializationOf :quiet ; cascade:patient :subject ;
     cascade:allergenName "Peanut"  .
 :quietRevision a cascade:Revision ; cascade:revisionOf :quiet ; cascade:version :quietVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :unseen a cascade:AllergyOrIntolerance .
 :unseenVersion prov:specializationOf :unseen ; cascade:patient :subject ;
@@ -29,7 +29,7 @@
     cascade:statedAbsent true ;
     cascade:reaction :cough .
 :unseenRevision a cascade:Revision ; cascade:revisionOf :unseen ; cascade:version :unseenVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :cough cascade:reactionManifestationText "Cough" ; cascade:reactionSeverity "mild" .
 :hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "mild" .
