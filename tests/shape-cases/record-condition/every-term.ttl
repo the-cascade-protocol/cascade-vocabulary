@@ -44,6 +44,6 @@
 :version-evidence cascade:evidenceText "Lump" , "Skin dimpling" ;
     cascade:evidenceCode <http://snomed.info/id/89164003> ;
     cascade:evidenceDetail <urn:uuid:5d0c1b7e-3333-8333-a333-333333333333> .
-:version-age cascade:decimalValue "42.0"^^xsd:decimal ; cascade:writtenValue "42" ; cascade:ucumUnit "a" ; cascade:unitText "years" .
-:version-low cascade:decimalValue "40.0"^^xsd:decimal ; cascade:writtenValue "40" ; cascade:ucumUnit "a" .
-:version-high cascade:decimalValue "45.0"^^xsd:decimal ; cascade:writtenValue "45" ; cascade:ucumUnit "a" .
+:version-age cascade:decimalValue "42"^^xsd:decimal ; cascade:writtenValue "42" ; cascade:ucumUnit "a" ; cascade:unitText "years" .
+:version-low cascade:decimalValue "40"^^xsd:decimal ; cascade:writtenValue "40" ; cascade:ucumUnit "a" .
+:version-high cascade:decimalValue "45"^^xsd:decimal ; cascade:writtenValue "45" ; cascade:ucumUnit "a" .

@@ -4,6 +4,8 @@
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000001> a cascade:ProblemOrDiagnosis .
+
 <ni:///sha-256;dates-valid-condition> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000001> ;
     cascade:valueAbsentForReason <ni:///sha-256;dates-valid-condition#absent-conditionCode> ;
     cascade:onsetDate "2019"^^xsd:gYear ;

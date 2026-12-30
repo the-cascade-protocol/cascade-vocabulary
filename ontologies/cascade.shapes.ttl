@@ -103,6 +103,518 @@ cascade:PatientProfileShape a sh:NodeShape ;
 
 # Allergies, conditions, vaccinations and lab results
 
+# An onset or an abatement its source gives as an age, a range of ages, a period or words, of a condition or an allergy.
+cascade:StatedOnsetAndAbatementShape a sh:NodeShape ;
+    sh:property [
+        sh:path cascade:ageAtOnset ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:QuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A condition or an allergy states at most one age at onset, a quantity node of its version, never a string or a date"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ageAtOnsetRangeLow ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A condition or an allergy states at most one low bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ageAtOnsetRangeHigh ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A condition or an allergy states at most one high bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:onsetPeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "The start of a period of onset is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:onsetPeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "The end of a period of onset is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:onsetText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An onset in words is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ageAtAbatement ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:QuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A condition or an allergy states at most one age at abatement, a quantity node of its version, never a string or a date"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ageAtAbatementRangeLow ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A condition or an allergy states at most one low bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ageAtAbatementRangeHigh ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A condition or an allergy states at most one high bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:abatementPeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "The start of a period of abatement is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:abatementPeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "The end of a period of abatement is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:abatementText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "An abatement in words is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] .
+
+# The sites of a condition, a procedure or a vaccination; a result's are in cascade:ResultVersionShape.
+cascade:BodySiteFieldsShape a sh:NodeShape ;
+    sh:property [
+        sh:path cascade:bodySiteText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A body site text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:bodySiteCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A body site code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:bodySiteCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A body site code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:bodySiteCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A body site code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:bodySiteCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A body site code in a system the vocabulary lists a code IRI form for is a cascade:bodySiteCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ConditionFieldShape a sh:NodeShape ;
+    sh:node cascade:StatedOnsetAndAbatementShape , cascade:BodySiteFieldsShape ;
+    sh:property [
+        sh:path cascade:conditionSeverityText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A condition's severity text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:conditionSeverityCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A condition severity code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:conditionSeverityCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A condition severity code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:conditionSeverityCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A condition severity code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:conditionSeverityCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A condition severity code in a system the vocabulary lists a code IRI form for is a cascade:conditionSeverityCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:conditionTypeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A condition's type text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:conditionTypeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A condition type code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:conditionTypeCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A condition type code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:conditionTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A condition type code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:conditionTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A condition type code in a system the vocabulary lists a code IRI form for is a cascade:conditionTypeCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stage ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A condition's stage is a node of its version, <version>#stage- and its content hash"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:evidence ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A piece of a condition's evidence is a node of its version, <version>#evidence- and its content hash"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:AllergyFieldShape a sh:NodeShape ;
+    sh:node cascade:StatedOnsetAndAbatementShape .
+
+cascade:VaccinationFieldShape a sh:NodeShape ;
+    sh:node cascade:BodySiteFieldsShape ;
+    sh:property [
+        sh:path cascade:bodySiteText ;
+        sh:maxCount 1 ;
+        sh:message "A vaccination states at most one body site text, as FHIR's Immunization.site is 0..1"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccineExpirationDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A vaccine's expiration date is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccinationRouteCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A vaccination route code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccinationRouteCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A vaccination route code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccinationRouteCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A vaccination route code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccinationRouteCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A vaccination route code in a system the vocabulary lists a code IRI form for is a cascade:vaccinationRouteCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:subpotent ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:pattern "^(true|false)$" ;
+        sh:maxCount 1 ;
+        sh:message "A vaccination states at most one subpotent, the boolean true or false"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:subpotentReasonText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A subpotent reason's text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:subpotentReasonCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A subpotent reason code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:subpotentReasonCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A subpotent reason code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:subpotentReasonCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A subpotent reason code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:subpotentReasonCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A subpotent reason code in a system the vocabulary lists a code IRI form for is a cascade:subpotentReasonCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reportOriginText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A report origin's text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reportOriginCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A report origin code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reportOriginCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A report origin code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reportOriginCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A report origin code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reportOriginCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A report origin code in a system the vocabulary lists a code IRI form for is a cascade:reportOriginCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccinationOccurrenceText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A vaccination's occurrence in words is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:protocolApplied ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A vaccination's protocol is a node of its version, <version>#protocol-applied- and its content hash"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccinationReaction ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A vaccination's reaction is a node of its version, <version>#vaccination-reaction- and its content hash"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ProcedureFieldShape a sh:NodeShape ;
+    sh:node cascade:BodySiteFieldsShape ;
+    sh:property [
+        sh:path cascade:procedureOutcomeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A procedure's outcome text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureOutcomeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A procedure outcome code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureOutcomeCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A procedure outcome code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureOutcomeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A procedure outcome code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureOutcomeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A procedure outcome code in a system the vocabulary lists a code IRI form for is a cascade:procedureOutcomeCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureComplicationText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A complication's text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureComplicationCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A procedure complication code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureComplicationCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A procedure complication code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureComplicationCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A procedure complication code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureComplicationCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A procedure complication code in a system the vocabulary lists a code IRI form for is a cascade:procedureComplicationCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureComplicationCondition ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A condition that was a complication is named by its record, its urn:uuid: record name: never a version, a node or words"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureFollowUpText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A follow-up's text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureFollowUpCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A procedure follow-up code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureFollowUpCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A procedure follow-up code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureFollowUpCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A procedure follow-up code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureFollowUpCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A procedure follow-up code in a system the vocabulary lists a code IRI form for is a cascade:procedureFollowUpCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureMethodText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A procedure's method text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureMethodCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A procedure method code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureMethodCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A procedure method code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureMethodCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A procedure method code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureMethodCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A procedure method code in a system the vocabulary lists a code IRI form for is a cascade:procedureMethodCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureUsedText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A used item's text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureUsedCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A procedure used item code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureUsedCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A procedure used item code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureUsedCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A procedure used item code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureUsedCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A procedure used item code in a system the vocabulary lists a code IRI form for is a cascade:procedureUsedCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureCategory ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A procedure category is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureCategory ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A procedure category is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:focalDevice ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A device a procedure acted on is a node of its version, <version>#focal-device- and its content hash"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedureReport ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A report a procedure produced is named by its record, its urn:uuid: record name: never a version, a node or words"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ageAtProcedure ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:QuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A procedure states at most one age at procedure, a quantity node of its version, never a string or a date"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ageAtProcedureRangeLow ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A procedure states at most one low bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:ageAtProcedureRangeHigh ;
+        sh:nodeKind sh:IRI ;
+        sh:node cascade:SimpleQuantityShape ;
+        sh:maxCount 1 ;
+        sh:message "A procedure states at most one high bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:procedurePerformedText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "When a procedure was performed, in words, is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
     sh:targetClass cascade:AllergyOrIntolerance ;
     sh:targetSubjectsOf cascade:allergenName , cascade:allergenCode , cascade:allergenCodeInOtherSystem , cascade:reaction ,
@@ -128,7 +640,6 @@ cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:allergyCategory ;
         sh:datatype xsd:string ;
-        sh:maxCount 1 ;
         sh:in ("food" "medication" "environment" "biologic") ;
         sh:message "Allergy category must be one of the FHIR R4 AllergyIntoleranceCategory codes: food, medication, environment, biologic"@en ;
         sh:severity sh:Violation
@@ -213,6 +724,13 @@ cascade:AllergyOrIntoleranceShape a sh:NodeShape ;
         sh:in ("low" "high" "unable-to-assess") ;
         sh:message "Allergy criticality should be one of the FHIR R4 AllergyIntoleranceCriticality codes: low, high, unable-to-assess. An observed reaction's severity is a different element and belongs on cascade:reactionSeverity"@en ;
         sh:severity sh:Warning
+    ] ;
+
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:AllergyFieldShape ;
+        sh:message "Every version of an allergy, whichever of its values it states, states them as cascade:AllergyFieldShape says"@en ;
+        sh:severity sh:Violation
     ] ;
 
     # The values a condition's version states too, whose terms no allergy-only target reaches: a version that states
@@ -335,15 +853,362 @@ cascade:AllergyReactionShape a sh:NodeShape ;
     ] ;
 
     sh:property [
+        sh:path cascade:reactionSubstanceText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A reaction's substance text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionSubstanceCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A reaction substance code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionSubstanceCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A reaction substance code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionSubstanceCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A reaction substance code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionSubstanceCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A reaction substance code in a system the vocabulary lists a code IRI form for is a cascade:reactionSubstanceCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionExposureRouteText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A reaction's exposure route text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionExposureRouteCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A reaction exposure route code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionExposureRouteCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A reaction exposure route code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionExposureRouteCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A reaction exposure route code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionExposureRouteCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A reaction exposure route code in a system the vocabulary lists a code IRI form for is a cascade:reactionExposureRouteCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
         sh:path cascade:addedNoteText ;
         sh:datatype xsd:string ;
         sh:message "A reaction's note is a plain string, one for each note"@en ;
         sh:severity sh:Violation
     ] .
 
+cascade:ConditionStageShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:stage ;
+    sh:targetSubjectsOf cascade:stageSummaryText , cascade:stageSummaryCode , cascade:stageSummaryCodeInOtherSystem , cascade:stageTypeText , cascade:stageTypeCode , cascade:stageTypeCodeInOtherSystem , cascade:stageAssessment ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:stage ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version reaches by cascade:stage"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageSummaryText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A stage's summary text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageSummaryCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A stage summary code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageSummaryCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A stage summary code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageSummaryCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A stage summary code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageSummaryCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A stage summary code in a system the vocabulary lists a code IRI form for is a cascade:stageSummaryCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageTypeText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A stage's type text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageTypeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A stage type code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageTypeCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A stage type code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A stage type code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageTypeCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A stage type code in a system the vocabulary lists a code IRI form for is a cascade:stageTypeCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:stageAssessment ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A stage's assessment is named by its record, its urn:uuid: record name: never a version, a node or words"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ConditionEvidenceShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:evidence ;
+    sh:targetSubjectsOf cascade:evidenceText , cascade:evidenceCode , cascade:evidenceCodeInOtherSystem , cascade:evidenceDetail ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:evidence ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version reaches by cascade:evidence"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:evidenceText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A piece of evidence's text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:evidenceCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "An evidence code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:evidenceCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "An evidence code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:evidenceCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "An evidence code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:evidenceCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "An evidence code in a system the vocabulary lists a code IRI form for is a cascade:evidenceCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:evidenceDetail ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A record that bears out a condition is named by its record, its urn:uuid: record name: never a version, a node or words"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:VaccinationProtocolShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:protocolApplied ;
+    sh:targetSubjectsOf cascade:doseNumber , cascade:protocolSeries , cascade:seriesDoses , cascade:targetDiseaseText , cascade:targetDiseaseCode , cascade:targetDiseaseCodeInOtherSystem ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:protocolApplied ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version reaches by cascade:protocolApplied"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:doseNumber ;
+        sh:or ( [ sh:datatype xsd:integer ; sh:minInclusive 1 ] [ sh:datatype xsd:string ; sh:minLength 1 ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A protocol states at most one dose number, a positive xsd:integer or, where its source gave words, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:seriesDoses ;
+        sh:or ( [ sh:datatype xsd:integer ; sh:minInclusive 1 ] [ sh:datatype xsd:string ; sh:minLength 1 ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A protocol states at most one number of doses in the series, a positive xsd:integer or, where its source gave words, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:protocolSeries ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A protocol's series is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:targetDiseaseText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A target disease's text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:targetDiseaseCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A target disease code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:targetDiseaseCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A target disease code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:targetDiseaseCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A target disease code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:targetDiseaseCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A target disease code in a system the vocabulary lists a code IRI form for is a cascade:targetDiseaseCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:VaccinationReactionShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:vaccinationReaction ;
+    sh:targetSubjectsOf cascade:vaccinationReactionDate , cascade:vaccinationReactionDetail , cascade:vaccinationReactionReported ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:vaccinationReaction ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version reaches by cascade:vaccinationReaction"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccinationReactionDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A vaccination reaction's date is at most one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccinationReactionDetail ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:maxCount 1 ;
+        sh:message "What was observed of a vaccination's reaction is named by its record, its urn:uuid: record name: never a version, a node or words"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:vaccinationReactionReported ;
+        sh:datatype xsd:boolean ;
+        sh:in ( true false ) ;
+        sh:pattern "^(true|false)$" ;
+        sh:maxCount 1 ;
+        sh:message "A vaccination's reaction states at most one reported, the boolean true or false"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionManifestationText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A reaction's manifestation text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionManifestationCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A manifestation code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionManifestationCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A manifestation code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionManifestationCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A manifestation code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:reactionManifestationCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A manifestation code in a system the vocabulary lists a code IRI form for is a cascade:reactionManifestationCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:FocalDeviceShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:focalDevice ;
+    sh:targetSubjectsOf cascade:focalDeviceActionText , cascade:focalDeviceActionCode , cascade:focalDeviceActionCodeInOtherSystem , cascade:focalDeviceText , cascade:focalDeviceLink ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:focalDevice ] ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a node a version reaches by cascade:focalDevice"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:focalDeviceActionText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A focal device action's text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:focalDeviceActionCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A focal device action code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:focalDeviceActionCodeInOtherSystem ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A focal device action code in another system is a non-empty literal typed by its system's URI, never a plain or language-tagged string or another XSD or RDF datatype, one per coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:focalDeviceActionCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByASystemsOidOrNonPreferredUriShape ;
+        sh:message "A focal device action code in another system is typed by the URI the system table gives its system, never by urn:oid: or URN:OID: and an OID in the table, or by a URI the table reads as another"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:focalDeviceActionCodeInOtherSystem ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A focal device action code in a system the vocabulary lists a code IRI form for is a cascade:focalDeviceActionCode IRI, never a literal typed by that system's URI"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:focalDeviceText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A focal device's text is at most one, a non-empty xsd:string"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:focalDeviceLink ;
+        sh:datatype xsd:anyURI ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A focal device states at most one link, a non-empty xsd:anyURI as its source wrote it"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:ProblemOrDiagnosisShape a sh:NodeShape ;
     sh:targetClass cascade:ProblemOrDiagnosis ;
-    sh:targetSubjectsOf cascade:conditionName , cascade:conditionCode , cascade:conditionCategory , cascade:abatementDate ,
+    sh:targetSubjectsOf cascade:conditionName , cascade:conditionCode , cascade:conditionCategory ,
         cascade:conditionCodeInOtherSystem ;
 
     sh:property [
@@ -381,17 +1246,8 @@ cascade:ProblemOrDiagnosisShape a sh:NodeShape ;
     ] ;
 
     sh:property [
-        sh:path cascade:abatementDate ;
-        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
-        sh:maxCount 1 ;
-        sh:message "An abatement date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
-        sh:severity sh:Warning
-    ] ;
-
-    sh:property [
         sh:path cascade:conditionCategory ;
         sh:datatype xsd:string ;
-        sh:maxCount 1 ;
         sh:in ("problem-list-item" "encounter-diagnosis" "health-concern") ;
         sh:message "Condition category should be one of the two FHIR R4 condition-category codes, problem-list-item and encounter-diagnosis (https://hl7.org/fhir/R4/valueset-condition-category.html), or US Core's health-concern (https://hl7.org/fhir/us/core/CodeSystem-condition-category.html). C-CDA section words such as \"diagnosis\" or \"problem\" are not members of these value sets."@en ;
         sh:severity sh:Warning
@@ -424,6 +1280,13 @@ cascade:ProblemOrDiagnosisShape a sh:NodeShape ;
         sh:path cascade:conditionCode ;
         sh:node cascade:CodeInAListedSystemShape ;
         sh:message "A condition code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding the source gave; a NullFlavor or data absent reason is no code, it is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:ConditionFieldShape ;
+        sh:message "Every version of a condition, whichever of its values it states, states them as cascade:ConditionFieldShape says"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -511,7 +1374,7 @@ cascade:NoneKnownShape a sh:NodeShape ;
 cascade:VaccinationShape a sh:NodeShape ;
     sh:targetClass cascade:Vaccination ;
     sh:targetSubjectsOf cascade:vaccineName , cascade:vaccineCode , cascade:vaccinationOccurrenceTime , cascade:vaccineLotNumber ,
-        cascade:vaccinationRouteText , cascade:vaccinationBodySiteText ;
+        cascade:vaccinationRouteText ;
 
     sh:property [
         sh:path cascade:vaccineName ;
@@ -571,9 +1434,9 @@ cascade:VaccinationShape a sh:NodeShape ;
     ] ;
 
     sh:property [
-        sh:path cascade:vaccinationBodySiteText ;
-        sh:datatype xsd:string ;
-        sh:maxCount 1 ;
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:VaccinationFieldShape ;
+        sh:message "Every version of a vaccination, whichever of its values it states, states them as cascade:VaccinationFieldShape says"@en ;
         sh:severity sh:Violation
     ] ;
 
@@ -593,6 +1456,114 @@ cascade:VaccinationVersionDoseShape a sh:NodeShape ;
         sh:message "A vaccination states at most one dose quantity, a quantity node of its version with no comparator (FHIR's Immunization.doseQuantity is a SimpleQuantity, sqty-1), never a string such as 0.5 mL."@en ;
         sh:severity sh:Violation
     ] .
+
+# Which kinds state what
+
+cascade:ConditionTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:conditionSeverityText , cascade:conditionSeverityCode , cascade:conditionSeverityCodeInOtherSystem , cascade:conditionTypeText , cascade:conditionTypeCode , cascade:conditionTypeCodeInOtherSystem , cascade:stage , cascade:evidence ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:ProblemOrDiagnosis ;
+        sh:message "A condition's severity, type, stage and evidence are stated by a version of a condition"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:OnsetAndAbatementTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:ageAtOnset , cascade:ageAtOnsetRangeLow , cascade:ageAtOnsetRangeHigh , cascade:ageAtAbatement , cascade:ageAtAbatementRangeLow , cascade:ageAtAbatementRangeHigh , cascade:onsetPeriodStart , cascade:onsetPeriodEnd , cascade:abatementPeriodStart , cascade:abatementPeriodEnd , cascade:onsetText , cascade:abatementText ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:AllergyOrIntolerance ] ) ;
+        sh:message "An onset or an abatement given as an age, a period or words is stated by a version of a condition or an allergy"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:VaccinationTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:vaccineExpirationDate , cascade:vaccinationRouteCode , cascade:vaccinationRouteCodeInOtherSystem , cascade:subpotent , cascade:subpotentReasonText , cascade:subpotentReasonCode , cascade:subpotentReasonCodeInOtherSystem , cascade:reportOriginText , cascade:reportOriginCode , cascade:reportOriginCodeInOtherSystem , cascade:vaccinationOccurrenceText , cascade:protocolApplied , cascade:vaccinationReaction ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:Vaccination ;
+        sh:message "These values are stated by a version of a vaccination"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ProcedureTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:procedureOutcomeText , cascade:procedureOutcomeCode , cascade:procedureOutcomeCodeInOtherSystem , cascade:procedureComplicationText , cascade:procedureComplicationCode , cascade:procedureComplicationCodeInOtherSystem , cascade:procedureFollowUpText , cascade:procedureFollowUpCode , cascade:procedureFollowUpCodeInOtherSystem , cascade:procedureMethodText , cascade:procedureMethodCode , cascade:procedureMethodCodeInOtherSystem , cascade:procedureUsedText , cascade:procedureUsedCode , cascade:procedureUsedCodeInOtherSystem , cascade:procedureComplicationCondition , cascade:procedureCategory , cascade:focalDevice , cascade:procedureReport , cascade:ageAtProcedure , cascade:ageAtProcedureRangeLow , cascade:ageAtProcedureRangeHigh , cascade:procedurePerformedText ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:MedicalProcedure ;
+        sh:message "These values are stated by a version of a procedure"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:BodySiteShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:bodySiteText , cascade:bodySiteCode , cascade:bodySiteCodeInOtherSystem ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:Vaccination ] ) ;
+        sh:message "A body site is stated by a version of a lab result, an observation, a condition, a procedure or a vaccination"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ReactionTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:reactionSubstanceText , cascade:reactionSubstanceCode , cascade:reactionSubstanceCodeInOtherSystem , cascade:reactionExposureRouteText , cascade:reactionExposureRouteCode , cascade:reactionExposureRouteCodeInOtherSystem ;
+    sh:property [
+        sh:path [ sh:inversePath cascade:reaction ] ;
+        sh:minCount 1 ;
+        sh:message "A reaction's substance and route of exposure are stated by a node an allergy reaches by cascade:reaction"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ReactionManifestationShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:reactionManifestationText , cascade:reactionManifestationCode , cascade:reactionManifestationCodeInOtherSystem ;
+    sh:or (
+        [ sh:path [ sh:inversePath cascade:reaction ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:vaccinationReaction ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "A manifestation is stated by a reaction of an allergy or of a vaccination"@en .
+
+cascade:AbatementDateShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:abatementDate ;
+    sh:property [
+        sh:path cascade:abatementDate ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "An abatement date is one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote, as FHIR RDF types a date: a year or a month is never padded to a day, nor a day given a time; an untyped or xsd:string literal is none of them."@en ;
+        sh:severity sh:Warning
+    ] , [
+        sh:path [ sh:inversePath cascade:reaction ] ;
+        sh:maxCount 1 ;
+        sh:message "An abatement date is stated by a version of a condition or an allergy, or by a reaction of an allergy"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:AllergyOrIntolerance ] ) ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:reaction ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "An abatement date is stated by a version of a condition or an allergy, or by a reaction of an allergy"@en .
+
+cascade:AddedNoteTextShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:addedNoteText ;
+    sh:property [
+        sh:path cascade:addedNoteText ;
+        sh:datatype xsd:string ;
+        sh:message "A note a person added is a plain string, one for each note"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] ) ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:reaction ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "A note a person added is stated by a version of an allergy, a condition, a vaccination, a procedure, a lab result, an observation, a medication or a dispense, or by a reaction of an allergy"@en .
+
+# Every kind: a business identifier is typed by the system that issued it. A result's alone may be a plain string,
+# where its source states no system; an identifier with no system of any other kind is reported, not written.
+cascade:IdentifierShape a sh:NodeShape ;
+    sh:targetSubjectsOf dct:identifier ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] ) ; sh:minCount 1 ]
+        [ sh:path dct:identifier ; sh:nodeKind sh:Literal ; sh:minLength 1 ; sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ]
+    ) ;
+    sh:message "A business identifier is a literal typed by the system that issued it, never a plain string: one with no system is reported, not written. A result's identifier is held by cascade:ResultVersionShape, which keeps a plain string"@en .
 
 cascade:ResultOfATestShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:testName , cascade:testCode , cascade:testCodeInOtherSystem , cascade:resultValueText , cascade:resultUnitText ,
@@ -1045,11 +2016,11 @@ cascade:ResultVersionShape a sh:NodeShape ;
     ] .
 
 cascade:ObservationMethodAndSiteShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:observationMethodText , cascade:observationMethodCode , cascade:observationMethodCodeInOtherSystem , cascade:bodySiteText , cascade:bodySiteCode , cascade:bodySiteCodeInOtherSystem ;
+    sh:targetSubjectsOf cascade:observationMethodText , cascade:observationMethodCode , cascade:observationMethodCodeInOtherSystem ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] ) ;
-        sh:message "How and where an observation was made is stated by a version of a lab result or an observation"@en ;
+        sh:message "How an observation was made is stated by a version of a lab result or an observation"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -1208,6 +2179,13 @@ cascade:MedicalProcedureShape a sh:NodeShape ;
     ] ;
 
     sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:ProcedureFieldShape ;
+        sh:message "Every version of a procedure, whichever of its values it states, states them as cascade:ProcedureFieldShape says"@en ;
+        sh:severity sh:Violation
+    ] ;
+
+    sh:property [
         sh:path cascade:sourceRecordId ;
         sh:datatype xsd:string ;
         sh:maxCount 1
@@ -1247,9 +2225,14 @@ cascade:PlannedActTimeShape a sh:NodeShape ;
             [ sh:path cascade:procedureDate ; sh:maxCount 0 ]
             [ sh:path cascade:procedureEndDate ; sh:maxCount 0 ]
             [ sh:path cascade:vaccinationOccurrenceTime ; sh:maxCount 0 ]
+            [ sh:path cascade:ageAtProcedure ; sh:maxCount 0 ]
+            [ sh:path cascade:ageAtProcedureRangeLow ; sh:maxCount 0 ]
+            [ sh:path cascade:ageAtProcedureRangeHigh ; sh:maxCount 0 ]
+            [ sh:path cascade:procedurePerformedText ; sh:maxCount 0 ]
+            [ sh:path cascade:vaccinationOccurrenceText ; sh:maxCount 0 ]
         ) ]
     ) ;
-    sh:message "A planned version states no cascade:procedureDate, cascade:procedureEndDate or cascade:vaccinationOccurrenceTime: those are times of a done act, and its own is cascade:plannedTime"@en .
+    sh:message "A planned version states no cascade:procedureDate, cascade:procedureEndDate or cascade:vaccinationOccurrenceTime, and no age at which or words for when it was performed or administered: those are times of a done act, and its own is cascade:plannedTime"@en .
 
 cascade:PlannedTimeShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:plannedTime ;
@@ -2736,8 +3719,19 @@ cascade:NarrativeTextShape a sh:NodeShape ;
     ] .
 
 cascade:VersionWithReasonShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:reasonCondition , cascade:reasonCode , cascade:reasonCodeInOtherSystem ;
+    sh:targetSubjectsOf cascade:reasonCondition , cascade:reasonCode , cascade:reasonCodeInOtherSystem , cascade:reasonText ;
     sh:property [
+        sh:path cascade:reasonText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A reason's text is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:Vaccination ] ) ;
+        sh:message "Why something was given or done is stated by a version of a medication, a procedure or a vaccination"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:reasonCondition ;
         sh:nodeKind sh:IRI ;
         sh:message "A version names a condition it was given for by the IRI of that condition's record, one for each the source named"@en ;
@@ -2769,6 +3763,11 @@ cascade:VersionWithReasonShape a sh:NodeShape ;
 cascade:VersionWithStatusReasonShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:statusReasonText , cascade:statusReasonCode , cascade:statusReasonCodeInOtherSystem ;
     sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] ) ;
+        sh:message "A status reason is stated by a version of a medication, a dispense, a vaccination or a procedure"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:statusReasonText ;
         sh:datatype xsd:string ;
         sh:minLength 1 ;
@@ -3380,7 +4379,9 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:relationshipToSubjectSince cascade:statusChangedTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime
                 cascade:reportEffectiveEndTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd dct:created
-                cascade:resultValueDateTime cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime ) ;
+                cascade:resultValueDateTime cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
+                cascade:onsetPeriodStart cascade:onsetPeriodEnd cascade:abatementPeriodStart cascade:abatementPeriodEnd
+                cascade:vaccineExpirationDate cascade:vaccinationReactionDate ) ;
         sh:message "A padded time names the one property that holds it, a property whose value may be a time."@en ;
         sh:severity sh:Violation
     ] , [
@@ -3430,8 +4431,14 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime cascade:reportEffectiveEndTime
                 cascade:relationshipToSubjectSince cascade:statusChangedTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd cascade:resultValueKind cascade:administrativeGender cascade:testCode cascade:conditionCode cascade:procedureCode
                 cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
-                cascade:observationMethodCode cascade:bodySiteCode cascade:specimenTypeCode ) ;
-        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, or the code of a test, a condition, a procedure, an observation method, a body site or a specimen type."@en ;
+                cascade:observationMethodCode cascade:bodySiteCode cascade:specimenTypeCode
+                cascade:onsetPeriodStart cascade:onsetPeriodEnd cascade:abatementPeriodStart cascade:abatementPeriodEnd
+                cascade:vaccineExpirationDate cascade:vaccinationReactionDate
+                cascade:conditionSeverityCode cascade:conditionTypeCode cascade:stageSummaryCode cascade:stageTypeCode cascade:evidenceCode
+                cascade:reactionSubstanceCode cascade:reactionExposureRouteCode cascade:vaccinationRouteCode cascade:subpotentReasonCode cascade:reportOriginCode
+                cascade:targetDiseaseCode cascade:procedureOutcomeCode cascade:procedureComplicationCode cascade:procedureFollowUpCode cascade:procedureMethodCode
+                cascade:procedureUsedCode cascade:focalDeviceActionCode ) ;
+        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, or a code, such as a test's, a condition's, a body site's or a route's."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:absentReasonCode ;

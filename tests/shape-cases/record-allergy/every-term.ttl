@@ -20,7 +20,7 @@
     cascade:abatementText "outgrown" ;
     cascade:abatementDate "2020-05"^^xsd:gYearMonth ;
     cascade:reaction :version-reaction .
-:version-age cascade:decimalValue "6.0"^^xsd:decimal ; cascade:writtenValue "6" ; cascade:ucumUnit "a" .
+:version-age cascade:decimalValue "6"^^xsd:decimal ; cascade:writtenValue "6" ; cascade:ucumUnit "a" .
 :version-reaction cascade:reactionManifestationText "Hives" ;
     cascade:reactionSubstanceText "Amoxicillin" ;
     cascade:reactionSubstanceCode <https://ns.cascadeprotocol.org/codes/rxnorm/723> ;

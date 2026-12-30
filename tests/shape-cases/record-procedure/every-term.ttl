@@ -37,4 +37,4 @@
     cascade:focalDeviceActionCodeInOtherSystem "129337003"^^<urn:oid:2.16.840.1.113883.19.5.99999.9> ;
     cascade:focalDeviceText "Knee prosthesis" ;
     cascade:focalDeviceLink "Device/123"^^xsd:anyURI .
-:version-age cascade:decimalValue "61.0"^^xsd:decimal ; cascade:writtenValue "61" ; cascade:ucumUnit "a" .
+:version-age cascade:decimalValue "61"^^xsd:decimal ; cascade:writtenValue "61" ; cascade:ucumUnit "a" .

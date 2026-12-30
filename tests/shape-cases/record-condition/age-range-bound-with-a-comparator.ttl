@@ -9,4 +9,4 @@
 :version prov:specializationOf <urn:uuid:66050e0d-c164-82e7-aaa6-7ef9837b8c28> ;
     cascade:patient :patient ;
     cascade:ageAtOnsetRangeLow :version-low .
-:version-low cascade:decimalValue "40.0"^^xsd:decimal ; cascade:writtenValue "40" ; cascade:quantityComparator ">" .
+:version-low cascade:decimalValue "40"^^xsd:decimal ; cascade:writtenValue "40" ; cascade:quantityComparator ">" .
