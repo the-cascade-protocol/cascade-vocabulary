@@ -80,6 +80,12 @@
     <#node-protocol-applied>
     <#node-vaccination-reaction>
     <#node-focal-device>
+    <#node-ingredient>
+    <#node-batch>
+    <#node-requested-substitution>
+    <#node-dispensed-substitution>
+    <#node-initial-fill>
+    <#node-family-member-condition>
     <#node-literal-forms>
     <#node-dosages-differing-only-in-site>
     <#node-dosages-differing-only-in-method>
@@ -1185,3 +1191,45 @@
   bridge:namingRule cascade:NestedNodeNamingRule ;
   mf:action [ bridge:input <content/node-focal-device.nt> ] ;
   mf:result [ bridge:expectedName <ni:///sha-256;oLo-NyPd05p3OjONvRi5EBs74rC-BYaq17EWYU-V3Jk> ; bridge:canonicalContent <content/node-focal-device.nq> ] .
+
+<#node-ingredient> a bridge:NamingTest ;
+  mf:name "node-ingredient" ;
+  rdfs:comment "A product's ingredient, as FHIR R4's Medication.ingredient: a node of the version, #ingredient-<hash>, its strength's two quantities nodes under it (-ingredient-strength-numerator-<hash>, -ingredient-strength-denominator-<hash>)." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-ingredient.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;YwYk-4ttphQUjJjvWYXlzvHLpIWwbb7nHyDGnfqM1S4> ; bridge:canonicalContent <content/node-ingredient.nq> ] .
+
+<#node-batch> a bridge:NamingTest ;
+  mf:name "node-batch" ;
+  rdfs:comment "A product's batch, as FHIR R4's Medication.batch: a node of the version, #batch-<hash>." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-batch.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;lyYNFZmFuefXygalBjgsXUaihGeQFi5baWuTlggVVGU> ; bridge:canonicalContent <content/node-batch.nq> ] .
+
+<#node-requested-substitution> a bridge:NamingTest ;
+  mf:name "node-requested-substitution" ;
+  rdfs:comment "What a prescriber allows of substitution, as FHIR R4's MedicationRequest.substitution: a node of the version, #requested-substitution-<hash>." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-requested-substitution.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;sNK9AJ_vWik2I7d-tOlILBmigDSz6LCnGe179xpSC-w> ; bridge:canonicalContent <content/node-requested-substitution.nq> ] .
+
+<#node-dispensed-substitution> a bridge:NamingTest ;
+  mf:name "node-dispensed-substitution" ;
+  rdfs:comment "What substitution a dispense made, as FHIR R4's MedicationDispense.substitution: a node of the version, #dispensed-substitution-<hash>." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-dispensed-substitution.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;3bIjkJVVDjCeFHV9RpWpJiM6JULA3g8-qbyiTNaBYI4> ; bridge:canonicalContent <content/node-dispensed-substitution.nq> ] .
+
+<#node-initial-fill> a bridge:NamingTest ;
+  mf:name "node-initial-fill" ;
+  rdfs:comment "A first fill, as FHIR R4's MedicationRequest.dispenseRequest.initialFill: a node under the dispense request (-initial-fill-<hash>), its duration and quantity nodes under it." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-initial-fill.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;PAe82x2CP48tD-h2Lnp7ToGYzgxiUf4yZc3Qz3VPSW8> ; bridge:canonicalContent <content/node-initial-fill.nq> ] .
+
+<#node-family-member-condition> a bridge:NamingTest ;
+  mf:name "node-family-member-condition" ;
+  rdfs:comment "A condition a relative had, as FHIR R4's FamilyMemberHistory.condition: a node of the version, #family-member-condition-<hash>, its age at onset a node under it." ;
+  bridge:namingRule cascade:NestedNodeNamingRule ;
+  mf:action [ bridge:input <content/node-family-member-condition.nt> ] ;
+  mf:result [ bridge:expectedName <ni:///sha-256;0QYJEgEp-aJwGZAx9H29ZjcN66q8572ONCjfKE2Bzm4> ; bridge:canonicalContent <content/node-family-member-condition.nq> ] .

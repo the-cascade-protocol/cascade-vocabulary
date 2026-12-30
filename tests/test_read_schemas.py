@@ -152,6 +152,52 @@ REPORT_MEMBER = {**MEMBER, "ref": "report@r:25a4876c740b", "versionRef": "report
                            {"node": f"{OTHER}#media-Yt3kQ9wLmP2vRb7_", "link": "Media/slide-2"}]}
 SPECIMEN_MEMBER = {**MEMBER, "ref": "specimen@r:25a4876c740b", "versionRef": "specimen@v:25a4876c740b", "name": "Serum",
                    "status": "available", "specimenType": SPECIMEN_TYPE, "specimenCollected": "2025-03-27T07:45:00Z"}
+# A medication's product, order and first fill, and the two substitutions apart: what a prescriber allows, and what a
+# dispense did.
+QUANTITY = {"value": "250", "unit": "mg", "unitText": "mg"}
+RATIO = {"numerator": QUANTITY, "denominator": {"value": "5", "unit": "mL"}}
+CODED = {"text": "Oral suspension", "codes": ["http://snomed.info/id/385024007"],
+         "codesInOtherSystem": [{"system": "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl", "code": "C68992"}]}
+ONE_CODE = [{"system": "http://terminology.hl7.org/CodeSystem/medicationrequest-category", "code": "outpatient"}]
+MEDICATION_MEMBER = {**MEMBER, "medicationForm": CODED, "packageAmount": RATIO, "medicationCategories": ONE_CODE,
+                     "ingredients": [{"node": f"{OTHER}#ingredient-Xt3kQ9wLmP2vRb7_", "item": CODED, "isActive": False,
+                                      "strength": RATIO}],
+                     "batch": {"node": f"{OTHER}#batch-Xt3kQ9wLmP2vRb7_", "lotNumber": "A-4471", "expirationDate": "2027-03"},
+                     "requestPriority": "urgent", "dispenseInterval": {"value": "3", "unit": "wk"},
+                     "initialFill": {"node": f"{OTHER}#dispense-request-Xt3kQ9wLmP2vRb7_-initial-fill-Xt3kQ9wLmP2vRb7_",
+                                     "duration": {"value": "14", "unit": "d"}, "quantity": QUANTITY},
+                     "requestedSubstitution": {"node": f"{OTHER}#requested-substitution-Xt3kQ9wLmP2vRb7_", "allowed": False,
+                                               "allowedAs": CODED, "reason": CODED}}
+SUBSTITUTED_MEMBER = {**DISPENSE_MEMBER, "dispensedSubstitution": {
+    "node": f"{OTHER}#dispensed-substitution-Xt3kQ9wLmP2vRb7_", "wasSubstituted": True, "type": CODED,
+    "reason": {"texts": ["Formulary policy", "Out of stock"]}}}
+NOTE_MEMBER = {**MEMBER, "ref": "note@r:25a4876c740b", "versionRef": "note@v:25a4876c740b", "name": "Procedure note",
+               "noteCategories": ONE_CODE, "documentedActs": {"texts": ["Colonoscopy"]}, "facilityType": CODED,
+               "practiceSetting": CODED, "replaces": [{"record": ID, "ref": "note@r:25a4876c740b"}],
+               "appends": [{"record": OTHER}]}
+# A relative: every field a family history states, and one whose conditions are absent for a reason.
+FAMILY_MEMBER = {**MEMBER, "ref": "family-history@r:25a4876c740b", "versionRef": "family-history@v:25a4876c740b",
+                 "name": "Maternal aunt", "familyHistoryStatus": "partial", "relationship": CODED, "relativeName": "Aunt Susan",
+                 "birthSex": [{"system": "http://hl7.org/fhir/administrative-gender", "code": "female"}],
+                 "administrativeGender": "female",
+                 "born": {"date": "1948-05", "asWritten": "after the war", "periodStart": "1948", "periodEnd": "1949"},
+                 "relativeAge": {"age": {"value": "66", "unit": "a"}, "ageRange": {"low": {"value": "60"}},
+                                 "text": "in her sixties", "estimated": True},
+                 "deceased": True, "dateOfDeath": "2014", "ageAtDeath": {"age": {"value": "66", "unit": "a"}},
+                 "deceasedText": "died in the nineties",
+                 "conditions": [{"node": f"{OTHER}#family-member-condition-Xt3kQ9wLmP2vRb7_", "condition": CODED,
+                                 "outcome": CODED, "contributedToDeath": True,
+                                 "onset": {"age": {"value": "58", "unit": "a"}}, "addedNoteTexts": ["On screening."]}]}
+FAMILY_UNKNOWN = {**MEMBER, "ref": "family-history@r:25a4876c740b", "versionRef": "family-history@v:25a4876c740b",
+                  "name": "Father", "familyHistoryStatus": "health-unknown",
+                  "notKnown": [{"property": "https://ns.cascadeprotocol.org/cascade#familyMemberCondition",
+                                "reasons": ["https://ns.cascadeprotocol.org/codes/data-absent-reason/asked-unknown"]}]}
+# What a source document's header says of itself, among what a record came from.
+HEADER_FROM = {"documents": [{"id": DOCUMENT, "title": "Continuity of Care Document", "language": "en-US",
+                              "identifiers": [{"system": "urn:oid:2.16.840.1.113883.19.5", "value": "CCD-0042"}],
+                              "setIdentifier": {"system": "urn:oid:2.16.840.1.113883.19.5", "value": "SET-7"},
+                              "version": "2", "type": CODED, "documentedActs": {"texts": ["Care provision"]},
+                              "replaces": [{"record": ID}], "appends": [{"record": OTHER}]}]}
 JUDGED = [{"record": ID, "ref": "medication@r:25a4876c740b",
            "judgments": [{**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Same", "members": ["medication@r:25a4876c740b"]},
                          {**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Before", "earlier": ID}]},
@@ -285,7 +331,13 @@ VALID = {
                                    "history": {"lead": ID}, "members": []},
                                   {"ref": "medication@e:25a4876c740b", "name": "Slim", "from": {"arrived": "2025-03-04T10:00:00Z"},
                                    "members": [{**MEMBER, "from": {"writers": [AGENT]}}]},
-                                  {"ref": "dispense@e:25a4876c740b", "name": "Metformin", "members": [DISPENSE_MEMBER]}]}],
+                                  {"ref": "dispense@e:25a4876c740b", "name": "Metformin", "members": [DISPENSE_MEMBER]}]},
+                       {"items": [{"ref": "medication@e:25a4876c740b", "name": "Amoxicillin", "members": [MEDICATION_MEMBER]},
+                                  {"ref": "dispense@e:25a4876c740b", "name": "Amoxicillin", "members": [SUBSTITUTED_MEMBER]},
+                                  {"ref": "note@e:25a4876c740b", "name": "Procedure note", "members": [NOTE_MEMBER],
+                                   "from": HEADER_FROM},
+                                  {"ref": "family-history@e:25a4876c740b", "name": "Maternal aunt",
+                                   "members": [FAMILY_MEMBER, FAMILY_UNKNOWN]}]}],
     "entry request": [{"entry": "medication@e:25a4876c740b"}, {"entry": ID},
                       {"entry": ID, "include": ["lead", "members", "history", "from", "judgments"]}, {"entry": ID, "include": []}],
     "entry answer": [None, SHOWN,
@@ -302,7 +354,12 @@ VALID = {
                      {**SHOWN, "kind": "observation", "ref": "observation@e:25a4876c740b", "name": "x", "members": [RESULT_MEMBER, *VALUE_MEMBERS]},
                      {**SHOWN, "kind": "report", "ref": "report@e:25a4876c740b", "name": "x", "members": [REPORT_MEMBER]},
                      {**SHOWN, "kind": "specimen", "ref": "specimen@e:25a4876c740b", "name": "Serum", "members": [SPECIMEN_MEMBER]},
-                     {**SHOWN, "kind": "dispense", "ref": "dispense@e:25a4876c740b", "members": [DISPENSE_MEMBER]}],
+                     {**SHOWN, "kind": "dispense", "ref": "dispense@e:25a4876c740b", "members": [DISPENSE_MEMBER]},
+                     {**SHOWN, "members": [MEDICATION_MEMBER]},
+                     {**SHOWN, "kind": "dispense", "ref": "dispense@e:25a4876c740b", "members": [SUBSTITUTED_MEMBER]},
+                     {**SHOWN, "kind": "note", "ref": "note@e:25a4876c740b", "members": [NOTE_MEMBER], "from": HEADER_FROM},
+                     {**SHOWN, "kind": "family-history", "ref": "family-history@e:25a4876c740b", "name": "Maternal aunt",
+                      "members": [FAMILY_MEMBER, FAMILY_UNKNOWN]}],
     "record request": [{"record": "medication@r:25a4876c740b", "history": True},
                        {"record": "patient-profile:25a4876c740b", "include": ["identifiers"]}],
     "record answer": [None, RECORD,
@@ -625,6 +682,15 @@ BROKEN = {
     "an entry answer of the short fields a row leaves out": ("entry", "answer", {"id": ID, "name": "x"}),
     "an entry whose taking answer says nobody said it": ("entry", "answer", {
         **SHOWN, "takingAnswer": {k: v for k, v in TAKING.items() if k != "saidBy"}}),
+    "an entry whose dispensed substitution says what a prescriber allows": ("entry", "answer", {**SHOWN, "members": [{
+        **SUBSTITUTED_MEMBER, "dispensedSubstitution": {**SUBSTITUTED_MEMBER["dispensedSubstitution"], "allowed": True}}]}),
+    "an entry whose requested substitution says one was made": ("entry", "answer", {**SHOWN, "members": [{
+        **MEDICATION_MEMBER, "requestedSubstitution": {**MEDICATION_MEMBER["requestedSubstitution"], "wasSubstituted": True}}]}),
+    "an entry whose strength is a number": ("entry", "answer", {**SHOWN, "members": [{
+        **MEDICATION_MEMBER, "packageAmount": {"numerator": 250}}]}),
+    "an entry whose relative's condition is dated as the person's is": ("entry", "answer", {**SHOWN, "members": [{
+        **FAMILY_MEMBER, "conditions": [{**FAMILY_MEMBER["conditions"][0], "onsetDate": "2001"}]}]}),
+    "an entry whose relative's age is a word": ("entry", "answer", {**SHOWN, "members": [{**FAMILY_MEMBER, "relativeAge": "old"}]}),
     "an entry member with no lead": ("entry", "answer", {**SHOWN, "members": [{k: v for k, v in MEMBER.items() if k != "lead"}]}),
     "a revision observed on a basis outside the scheme": ("record", "answer", {**RECORD, "revisions": [{**REVISION, "observedAsOfBasis": "use-start"}]}),
     "a record request of a history that is no boolean": ("record", "request", {"record": ID, "history": "yes"}),

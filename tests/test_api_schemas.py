@@ -542,6 +542,8 @@ PINNED["0.31.0"] = PINNED["0.30.0"]
 PINNED["0.32.0"] = PINNED["0.31.0"]
 # So did one that added what a patient profile's and an organization's version says, and the names of a patient with no one name.
 PINNED["0.33.0"] = PINNED["0.32.0"]
+# So did one that added what a medication's product and order, a note, a document and a family history say.
+PINNED["0.34.0"] = PINNED["0.33.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [

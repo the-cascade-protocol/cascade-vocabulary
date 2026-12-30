@@ -1,0 +1,19 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<ni:///sha-256;header-terms> a prov:Entity ;
+    dct:title "Continuity of Care Document" ;
+    dct:language "en-US" ;
+    dct:identifier "CCD-0042"^^<urn:oid:2.16.840.1.113883.19.5.99999.1> ;
+    cascade:documentSetIdentifier "SET-7"^^<urn:oid:2.16.840.1.113883.19.5.99999.19> ;
+    pav:version "2" ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/34133-9> ;
+    cascade:documentedActText "Care provision" ;
+    dct:replaces <urn:uuid:65ed0f37-5495-8cf5-aebf-1b08b831c7c8> ;
+    cascade:appends <urn:uuid:801785a3-066b-86fb-84c1-2119dc670fce> ;
+    prov:wasAttributedTo <urn:uuid:801785a3-066b-86fb-84c1-2119dc670fce> , <urn:uuid:65ed0f37-5495-8cf5-aebf-1b08b831c7c8> .

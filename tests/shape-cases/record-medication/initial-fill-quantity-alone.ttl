@@ -1,0 +1,15 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:1b6c0a10-0000-8000-8000-000000000003> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:1b6c0a10-0000-8000-8000-000000000003> ;
+    cascade:patient :patient ;
+    cascade:drugName "amoxicillin 250 MG/5ML Oral Suspension" ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:dispenseRequest :request .
+:request cascade:initialFill :first .
+:first cascade:initialFillQuantity :firstQuantity .
+:firstQuantity cascade:decimalValue "70"^^xsd:decimal ; cascade:writtenValue "70" ; cascade:ucumUnit "mL" .

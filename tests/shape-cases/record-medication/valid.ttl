@@ -21,11 +21,14 @@
 :request cascade:dispenseRequestQuantity :fill ;
     cascade:numberOfRepeatsAllowed "3"^^xsd:integer ;
     cascade:expectedSupplyDuration :supply ;
-    cascade:initialFillDuration :first ;
+    cascade:initialFill :firstFill ;
+    cascade:dispenseInterval :interval ;
     cascade:dispenseRequestValidityPeriodStart "2023-06-15"^^xsd:date ;
     cascade:dispenseRequestValidityPeriodEnd "2024-06"^^xsd:gYearMonth .
 :fill cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "{tbl}" ; cascade:unitText "tablet" .
 :supply cascade:decimalValue "90"^^xsd:decimal ; cascade:writtenValue "90" ; cascade:ucumUnit "d" ; cascade:unitText "days" .
+:firstFill cascade:initialFillDuration :first .
+:interval cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "d" .
 :first cascade:decimalValue "14"^^xsd:decimal ; cascade:writtenValue "14" ; cascade:ucumUnit "d" .
 :dosage cascade:dosageDoseQuantity :dose ;
     cascade:dosageRepeatFrequency "1"^^xsd:integer ;

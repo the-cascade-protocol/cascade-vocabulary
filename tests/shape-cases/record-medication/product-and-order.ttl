@@ -1,0 +1,45 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:1b6c0a10-0000-8000-8000-000000000001> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:1b6c0a10-0000-8000-8000-000000000001> ;
+    cascade:patient :patient ;
+    cascade:drugName "amoxicillin 250 MG/5ML Oral Suspension" ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationFormText "Oral suspension" ;
+    cascade:medicationFormCode <http://snomed.info/id/385024007> ;
+    cascade:medicationFormCodeInOtherSystem "C68992"^^<http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl> ;
+    cascade:ingredient :active , :vehicle ;
+    cascade:batch :batch ;
+    cascade:medicationPackageAmountNumerator :packageNumerator ;
+    cascade:medicationPackageAmountDenominator :packageDenominator ;
+    cascade:medicationCategory "outpatient"^^<http://terminology.hl7.org/CodeSystem/medicationrequest-category> , "community"^^<http://terminology.hl7.org/CodeSystem/medicationrequest-category> ;
+    cascade:medicationRequestPriority "urgent" ;
+    cascade:requestedSubstitution :substitution ;
+    cascade:dispenseRequest :request .
+:active cascade:ingredientText "Amoxicillin" ;
+    cascade:ingredientCode <https://ns.cascadeprotocol.org/codes/rxnorm/723> ;
+    cascade:ingredientIsActive true ;
+    cascade:ingredientStrengthNumerator :strengthNumerator ;
+    cascade:ingredientStrengthDenominator :strengthDenominator .
+:vehicle cascade:ingredientText "Sterile water" ;
+    cascade:ingredientCodeInOtherSystem "318859000"^^<urn:oid:2.16.840.1.113883.19.5.99999.8> ;
+    cascade:ingredientIsActive false .
+:strengthNumerator cascade:decimalValue "250"^^xsd:decimal ; cascade:writtenValue "250" ; cascade:ucumUnit "mg" .
+:strengthDenominator cascade:decimalValue "5"^^xsd:decimal ; cascade:writtenValue "5" ; cascade:ucumUnit "mL" .
+:batch cascade:batchLotNumber "A-4471" ; cascade:batchExpirationDate "2027-03"^^xsd:gYearMonth .
+:packageNumerator cascade:decimalValue "150"^^xsd:decimal ; cascade:writtenValue "150" ; cascade:ucumUnit "mL" .
+:packageDenominator cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "bottle" .
+:substitution cascade:substitutionAllowed false ;
+    cascade:substitutionReasonText "Prescriber requires this product" ;
+    cascade:substitutionReasonCodeInOtherSystem "FP"^^<http://terminology.hl7.org/CodeSystem/v3-ActReason> .
+:request cascade:numberOfRepeatsAllowed "2"^^xsd:integer ;
+    cascade:initialFill :first ;
+    cascade:dispenseInterval :interval .
+:first cascade:initialFillDuration :firstDuration ; cascade:initialFillQuantity :firstQuantity .
+:firstDuration cascade:decimalValue "14"^^xsd:decimal ; cascade:writtenValue "14" ; cascade:ucumUnit "d" .
+:firstQuantity cascade:decimalValue "70"^^xsd:decimal ; cascade:writtenValue "70" ; cascade:ucumUnit "mL" .
+:interval cascade:decimalValue "3"^^xsd:decimal ; cascade:writtenValue "3" ; cascade:ucumUnit "wk" .

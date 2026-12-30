@@ -1,0 +1,39 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:4e9f3d40-0000-8000-8000-000000000001> a cascade:FamilyMemberHistory .
+
+:version prov:specializationOf <urn:uuid:4e9f3d40-0000-8000-8000-000000000001> ;
+    cascade:patient :patient ;
+    cascade:familyHistoryStatus "partial" ;
+    cascade:relationshipToSubject "MAUNT"^^<http://terminology.hl7.org/CodeSystem/v3-RoleCode> ;
+    cascade:relationshipToSubjectText "Maternal aunt" ;
+    cascade:birthSex "female"^^<http://hl7.org/fhir/administrative-gender> ;
+    foaf:name "Aunt Susan" ;
+    cascade:dateOfBirth "1948-05"^^xsd:gYearMonth ;
+    cascade:relativeAge :age ;
+    cascade:relativeAgeIsEstimated true ;
+    cascade:deceased true ;
+    cascade:dateOfDeath "2014"^^xsd:gYear ;
+    cascade:ageAtDeath :ageAtDeath ;
+    cascade:addedNoteText "Lived abroad." ;
+    cascade:familyMemberCondition :cancer , :diabetes .
+:age cascade:decimalValue "66"^^xsd:decimal ; cascade:writtenValue "66" ; cascade:ucumUnit "a" .
+:ageAtDeath cascade:decimalValue "66"^^xsd:decimal ; cascade:writtenValue "66" ; cascade:ucumUnit "a" .
+:cancer cascade:familyConditionText "Breast cancer" ;
+    cascade:familyConditionCode <http://snomed.info/id/254837009> ;
+    cascade:familyConditionOutcomeText "Died of it" ;
+    cascade:contributedToDeath true ;
+    cascade:ageAtOnset :onsetAge ;
+    cascade:addedNoteText "Diagnosed on screening." .
+:onsetAge cascade:decimalValue "58"^^xsd:decimal ; cascade:writtenValue "58" ; cascade:ucumUnit "a" .
+:diabetes cascade:familyConditionCodeInOtherSystem "E11"^^<urn:oid:2.16.840.1.113883.19.5.99999.8> ;
+    cascade:ageAtOnsetRangeLow :low ;
+    cascade:ageAtOnsetRangeHigh :high .
+:low cascade:decimalValue "40"^^xsd:decimal ; cascade:writtenValue "40" ; cascade:ucumUnit "a" .
+:high cascade:decimalValue "50"^^xsd:decimal ; cascade:writtenValue "50" ; cascade:ucumUnit "a" .
