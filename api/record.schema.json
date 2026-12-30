@@ -363,7 +363,7 @@
       "description": "What a patient profile's current version says of the person: each part as the version states it, left out when it states none.",
       "type": "object",
       "properties": {
-        "name": { "description": "The person's name, as `subjects` gives it. Which of its names is the person's: one that is old, anonymous or ended never is; of the others the official one is, else the usual one, else the only one. Left out where no one name is: show every one of `names`.", "type": "string" },
+        "name": { "description": "The person's name, as `subjects` gives it. Which of its names is the person's: one that is old, anonymous or ended never is; of the others the official one is, else the usual one, else one with no use, else any other (nickname, maiden, temp); two of the winning rank that differ, compared without case, spaces or punctuation, leave none, and of two that compare the same the one first in code point order is taken. Left out where no one name is: show every one of `names`.", "type": "string" },
         "names": { "description": "Every name the source gave, previous names too.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/personName" } },
         "addresses": { "description": "Its addresses, one for each the source gave.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/address" } },
         "contactPoints": { "description": "Its telephone numbers, email addresses and the like, one for each the source gave.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/contactPoint" } },

@@ -90,7 +90,7 @@
       "type": "object",
       "properties": {
         "name": {
-          "description": "Its first given name and its family name, a space between, where the file gives both, else its whole name, else the one part it gives. Which of its names is the person's: one that is old, anonymous or ended never is; of the others the official one is, else the usual one, else the only one. Left out where no one name is, and where it gives none.",
+          "description": "Its first given name and its family name, a space between, where the file gives both, else its whole name, else the one part it gives. Which of its names is the person's: one that is old, anonymous or ended never is; of the others the official one is, else the usual one, else one with no use, else any other (nickname, maiden, temp); two of the winning rank that differ, compared without case, spaces or punctuation, leave none, and of two that compare the same the one first in code point order is taken. Left out where no one name is, and where it gives none.",
           "type": "string"
         },
         "names": {

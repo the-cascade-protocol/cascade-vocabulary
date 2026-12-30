@@ -174,7 +174,7 @@ SUBSTITUTED_MEMBER = {**DISPENSE_MEMBER, "dispensedSubstitution": {
 NOTE_MEMBER = {**MEMBER, "ref": "note@r:25a4876c740b", "versionRef": "note@v:25a4876c740b", "name": "Procedure note",
                "noteCategories": ONE_CODE, "documentedActs": {"texts": ["Colonoscopy"]}, "facilityType": CODED,
                "practiceSetting": CODED, "replaces": [{"record": ID, "ref": "note@r:25a4876c740b"}],
-               "appends": [{"record": OTHER}]}
+               "appends": [{"record": OTHER}, {"identifier": {"system": "urn:oid:2.16.840.1.113883.19.5", "value": "CCD-0041"}}]}
 # A relative: every field a family history states, and one whose conditions are absent for a reason.
 FAMILY_MEMBER = {**MEMBER, "ref": "family-history@r:25a4876c740b", "versionRef": "family-history@v:25a4876c740b",
                  "name": "Maternal aunt", "familyHistoryStatus": "partial", "relationship": CODED, "relativeName": "Aunt Susan",
@@ -234,7 +234,8 @@ HEADER_FROM = {**FROM, "documents": [{"id": DOCUMENT, "title": "Continuity of Ca
                               "identifiers": [{"system": "urn:oid:2.16.840.1.113883.19.5", "value": "CCD-0042"}],
                               "setIdentifier": {"system": "urn:oid:2.16.840.1.113883.19.5", "value": "SET-7"},
                               "version": "2", "type": CODED, "documentedActs": {"texts": ["Care provision"]},
-                              "replaces": [{"record": ID}], "appends": [{"record": OTHER}]}]}
+                              "replaces": [{"identifier": {"system": "urn:oid:2.16.840.1.113883.19.5", "value": "CCD-0041"},
+                                            "ref": "note@r:25a4876c740b"}], "appends": [{"record": OTHER}]}]}
 JUDGED = [{"record": ID, "ref": "medication@r:25a4876c740b",
            "judgments": [{**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Same", "members": ["medication@r:25a4876c740b"]},
                          {**JUDGMENT, "verdict": "https://ns.cascadeprotocol.org/cascade#Before", "earlier": ID}]},

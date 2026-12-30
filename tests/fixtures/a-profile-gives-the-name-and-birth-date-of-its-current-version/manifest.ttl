@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-profile-gives-the-name-and-birth-date-of-its-current-version" ;
-  rdfs:comment "One subject, and an About tying seventeen profiles to them: a hospital's whose version's one name node holds a first given name, a family name and a whole name, beside a day of birth; a portal's holding a whole name and a year; a lab's holding a family name alone; a clinic's with two revisions, the later naming Gus and a month where the earlier named Gustav and a day; one the pod holds no version of; and twelve whose versions hold names of several uses, old and ended ones among them." ;
+  rdfs:comment "One subject, and an About tying twenty-two profiles to them: a hospital's whose version's one name node holds a first given name, a family name and a whole name, beside a day of birth; a portal's holding a whole name and a year; a lab's holding a family name alone; a clinic's with two revisions, the later naming Gus and a month where the earlier named Gustav and a day; one the pod holds no version of; and seventeen whose versions hold names of several uses, old and ended ones among them." ;
   mf:entries (
     <#the-subjects-profiles>
   ) .
 
 <#the-subjects-profiles> a mf:QueryEvaluationTest ;
   mf:name "the-subjects-profiles" ;
-  rdfs:comment "Each profile gives its current version's name, its first given name and family name before its whole name, else its whole name, else the one part it holds, and its date of birth as written; the clinic's gives its later revision's; the one with no version gives neither (M2b). Of several names, one that is old, anonymous or ended is never the person's; of the others the official one is, else the usual one, else the only one. Where none is, as of two official names or one anonymous, the profile gives no name and lists each name with its use and end." ;
+  rdfs:comment "Each profile gives its current version's name, its first given name and family name before its whole name, else its whole name, else the one part it holds, and its date of birth as written; the clinic's gives its later revision's; the one with no version gives neither (M2b). Of several names, one that is old, anonymous or ended is never the person's; of the others the official one is, else the usual one, else one with no use, else any other. Where none is, as of two official names that differ or one anonymous, the profile gives no name and lists each name with its use and end." ;
   mf:action [ qt:query <../../../queries/reads/subject.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-subjects-profiles.tsv> .

@@ -84,6 +84,16 @@ cascade:PatientProfileShape a sh:NodeShape ;
 # What a version of a patient profile states, reached from the profile's class, so that no other record or node is held to it.
 cascade:PatientProfileFieldShape a sh:NodeShape ;
     sh:property [
+        sh:path org:identifier ;
+        sh:maxCount 0 ;
+        sh:message "org:identifier is an organization's: a patient profile's identifier is dct:identifier"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path dct:isPartOf ;
+        sh:maxCount 0 ;
+        sh:message "A patient profile is part of no organization"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path foaf:givenName ;
         sh:maxCount 0 ;
         sh:message "A patient profile's name is a node, cascade:name, one for each name the source gave: no version states a name itself"@en ;
@@ -593,23 +603,23 @@ cascade:StatedOnsetAndAbatementShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:ageAtOnset ;
         sh:nodeKind sh:IRI ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one age at onset, a quantity node of its version, never a string or a date"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one age at onset, a quantity node of its version, never a string or a date, in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtOnsetRangeLow ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtOnsetRangeHigh ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at onset, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:onsetPeriodStart ;
@@ -633,23 +643,23 @@ cascade:StatedOnsetAndAbatementShape a sh:NodeShape ;
     ] , [
         sh:path cascade:ageAtAbatement ;
         sh:nodeKind sh:IRI ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one age at abatement, a quantity node of its version, never a string or a date"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one age at abatement, a quantity node of its version, never a string or a date, in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtAbatementRangeLow ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one low bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtAbatementRangeHigh ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A condition, an allergy or a relative's condition states at most one high bound of a range of ages at abatement, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:abatementPeriodStart ;
@@ -1073,23 +1083,23 @@ cascade:ProcedureFieldShape a sh:NodeShape ;
     ] , [
         sh:path cascade:ageAtProcedure ;
         sh:nodeKind sh:IRI ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A procedure states at most one age at procedure, a quantity node of its version, never a string or a date"@en ;
+        sh:message "A procedure states at most one age at procedure, a quantity node of its version, never a string or a date, in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtProcedureRangeLow ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A procedure states at most one low bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A procedure states at most one low bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:ageAtProcedureRangeHigh ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:SimpleQuantityShape ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
         sh:maxCount 1 ;
-        sh:message "A procedure states at most one high bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity)"@en ;
+        sh:message "A procedure states at most one high bound of a range of ages at procedure, a quantity node of its version with no comparator (FHIR's SimpleQuantity), in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:procedurePerformedText ;
@@ -2060,7 +2070,7 @@ cascade:IngredientShape a sh:NodeShape ;
         [ sh:property [ sh:path cascade:ingredientText ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:ingredientCode ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:ingredientCodeInOtherSystem ; sh:minCount 1 ] ]
-        [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:hasValue cascade:ingredientCode ] ; sh:qualifiedMinCount 1 ] ]
     ) ;
     sh:message "An ingredient says what it is, in words or a code, or why that is absent"@en ;
     sh:severity sh:Violation ;
@@ -2122,7 +2132,7 @@ cascade:BatchShape a sh:NodeShape ;
     sh:or (
         [ sh:property [ sh:path cascade:batchLotNumber ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:batchExpirationDate ; sh:minCount 1 ] ]
-        [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:in ( cascade:batchLotNumber cascade:batchExpirationDate ) ] ; sh:qualifiedMinCount 1 ] ]
     ) ;
     sh:message "A batch states its lot number or its expiration date, or why that is absent"@en ;
     sh:severity sh:Violation ;
@@ -2156,7 +2166,7 @@ cascade:RequestedSubstitutionShape a sh:NodeShape ;
         [ sh:property [ sh:path cascade:substitutionAllowedText ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:substitutionAllowedCode ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:substitutionAllowedCodeInOtherSystem ; sh:minCount 1 ] ]
-        [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:in ( cascade:substitutionAllowed cascade:substitutionAllowedCode ) ] ; sh:qualifiedMinCount 1 ] ]
     ) ;
     sh:message "A requested substitution says whether substitution is allowed, as a boolean or a concept, or why that is absent"@en ;
     sh:severity sh:Violation ;
@@ -2209,7 +2219,7 @@ cascade:DispensedSubstitutionShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:wasSubstituted , cascade:substitutionTypeText , cascade:substitutionTypeCode , cascade:substitutionTypeCodeInOtherSystem ;
     sh:or (
         [ sh:property [ sh:path cascade:wasSubstituted ; sh:minCount 1 ] ]
-        [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:hasValue cascade:wasSubstituted ] ; sh:qualifiedMinCount 1 ] ]
     ) ;
     sh:message "A dispensed substitution says whether one was made, or why that is absent"@en ;
     sh:severity sh:Violation ;
@@ -2336,7 +2346,7 @@ cascade:InitialFillShape a sh:NodeShape ;
 # What a note or a document says of itself
 
 cascade:NoteAndDocumentTermsShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:noteOrDocumentCategory , cascade:facilityTypeText , cascade:facilityTypeCode , cascade:facilityTypeCodeInOtherSystem , cascade:practiceSettingText , cascade:practiceSettingCode , cascade:practiceSettingCodeInOtherSystem , cascade:documentedActText , cascade:documentedActCode , cascade:documentedActCodeInOtherSystem , cascade:appends , cascade:documentSetIdentifier ;
+    sh:targetSubjectsOf cascade:noteOrDocumentCategory , cascade:facilityTypeText , cascade:facilityTypeCode , cascade:facilityTypeCodeInOtherSystem , cascade:practiceSettingText , cascade:practiceSettingCode , cascade:practiceSettingCodeInOtherSystem , cascade:documentedActText , cascade:documentedActCode , cascade:documentedActCodeInOtherSystem , cascade:appends , cascade:documentSetIdentifier , cascade:replacesDocumentIdentifier , cascade:appendsToDocumentIdentifier ;
     sh:or (
         [ sh:path prov:specializationOf ; sh:class cascade:ClinicalNoteOrDocument ; sh:minCount 1 ]
         [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
@@ -2419,6 +2429,22 @@ cascade:NoteAndDocumentTermsShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] ;
     sh:property [
+        sh:path cascade:replacesDocumentIdentifier ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A document named by its identifier is a literal typed by the system that issued it, one for each"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:appendsToDocumentIdentifier ;
+        sh:nodeKind sh:Literal ;
+        sh:minLength 1 ;
+        sh:not cascade:LiteralTypedByAnXsdOrRdfDatatypeShape ;
+        sh:message "A document named by its identifier is a literal typed by the system that issued it, one for each"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
         sh:path cascade:documentSetIdentifier ;
         sh:nodeKind sh:Literal ;
         sh:minLength 1 ;
@@ -2427,6 +2453,19 @@ cascade:NoteAndDocumentTermsShape a sh:NodeShape ;
         sh:message "A document's set identifier is at most one, a literal typed by the system that issued it"@en ;
         sh:severity sh:Violation
     ] .
+
+cascade:DocumentReplacesShape a sh:NodeShape ;
+    sh:targetSubjectsOf dct:replaces ;
+    sh:or (
+        [ sh:class cascade:Judgment ]
+        [ sh:property [ sh:path dct:replaces ; sh:nodeKind sh:IRI ; sh:pattern "^urn:uuid:" ] ;
+          sh:or (
+              [ sh:path prov:specializationOf ; sh:class cascade:ClinicalNoteOrDocument ; sh:minCount 1 ]
+              [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+          ) ]
+    ) ;
+    sh:message "What is no judgment states dct:replaces only as a version of a note or document, or a kept source document, naming a document's record by its urn:uuid: name"@en ;
+    sh:severity sh:Violation .
 
 cascade:NoteVersionTermsShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:noteOrDocumentCategory , cascade:facilityTypeText , cascade:facilityTypeCode , cascade:facilityTypeCodeInOtherSystem , cascade:practiceSettingText , cascade:practiceSettingCode , cascade:practiceSettingCodeInOtherSystem ;
@@ -2467,6 +2506,31 @@ cascade:DocumentHeaderShape a sh:NodeShape ;
 
 # Family history
 
+cascade:FamilyMemberHistoryClassShape a sh:NodeShape ;
+    sh:targetClass cascade:FamilyMemberHistory ;
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:FamilyMemberHistoryNameShape ;
+        sh:message "Every version of a family history states at most one name of the relative, and the relationship in words at most once"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:FamilyMemberHistoryNameShape a sh:NodeShape ;
+    sh:property [
+        sh:path foaf:name ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A family history states at most one name of the relative, as written"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:relationshipToSubjectText ;
+        sh:maxCount 1 ;
+        sh:message "A family history states the relative's relationship in words at most once"@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:FamilyMemberHistoryShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:familyHistoryStatus , cascade:bornAsWritten , cascade:bornPeriodStart , cascade:bornPeriodEnd , cascade:relativeAge , cascade:relativeAgeRangeLow , cascade:relativeAgeRangeHigh , cascade:relativeAgeText , cascade:relativeAgeIsEstimated , cascade:ageAtDeath , cascade:ageAtDeathRangeLow , cascade:ageAtDeathRangeHigh , cascade:deceasedText , cascade:familyMemberCondition ;
     sh:property [
@@ -2482,20 +2546,6 @@ cascade:FamilyMemberHistoryShape a sh:NodeShape ;
         sh:in ("partial" "completed" "entered-in-error" "health-unknown") ;
         sh:maxCount 1 ;
         sh:message "A family history states at most one status, one of FHIR's history status codes: partial, completed, entered-in-error or health-unknown"@en ;
-        sh:severity sh:Violation
-    ] ;
-    sh:property [
-        sh:path foaf:name ;
-        sh:datatype xsd:string ;
-        sh:minLength 1 ;
-        sh:maxCount 1 ;
-        sh:message "A family history states at most one name of the relative, as written"@en ;
-        sh:severity sh:Violation
-    ] ;
-    sh:property [
-        sh:path cascade:relationshipToSubjectText ;
-        sh:maxCount 1 ;
-        sh:message "A family history states the relative's relationship in words at most once"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
@@ -2524,24 +2574,24 @@ cascade:FamilyMemberHistoryShape a sh:NodeShape ;
         sh:path cascade:relativeAge ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
-        sh:message "A relative's age is at most one quantity node with a decimal value"@en ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
+        sh:message "A relative's age is at most one quantity node with a decimal value, in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:relativeAgeRangeLow ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape ;
-        sh:message "The low of a relative's age range is at most one quantity node with no comparator"@en ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:message "The low of a relative's age range is at most one quantity node with no comparator, in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:relativeAgeRangeHigh ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape ;
-        sh:message "The high of a relative's age range is at most one quantity node with no comparator"@en ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:message "The high of a relative's age range is at most one quantity node with no comparator, in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
@@ -2564,24 +2614,24 @@ cascade:FamilyMemberHistoryShape a sh:NodeShape ;
         sh:path cascade:ageAtDeath ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
-        sh:message "A relative's age at death is at most one quantity node with a decimal value"@en ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] , cascade:UcumTimeQuantityShape ;
+        sh:message "A relative's age at death is at most one quantity node with a decimal value, in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:ageAtDeathRangeLow ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape ;
-        sh:message "The low of a range of ages at death is at most one quantity node with no comparator"@en ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:message "The low of a range of ages at death is at most one quantity node with no comparator, in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
         sh:path cascade:ageAtDeathRangeHigh ;
         sh:nodeKind sh:IRI ;
         sh:maxCount 1 ;
-        sh:node cascade:SimpleQuantityShape ;
-        sh:message "The high of a range of ages at death is at most one quantity node with no comparator"@en ;
+        sh:node cascade:SimpleQuantityShape , cascade:UcumTimeQuantityShape ;
+        sh:message "The high of a range of ages at death is at most one quantity node with no comparator, in a UCUM unit of time"@en ;
         sh:severity sh:Violation
     ] ;
     sh:property [
@@ -2600,9 +2650,12 @@ cascade:FamilyMemberHistoryShape a sh:NodeShape ;
     ] .
 
 cascade:FamilyHistoryWithNoConditionOfThePersonShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:conditionName , cascade:conditionCode , cascade:conditionCodeInOtherSystem ;
-    sh:not [ sh:property [ sh:path prov:specializationOf ; sh:class cascade:FamilyMemberHistory ; sh:minCount 1 ] ] ;
-    sh:message "A family history states no term of the person's own condition, which a query would read as theirs"@en ;
+    sh:targetSubjectsOf cascade:conditionName , cascade:conditionCode , cascade:conditionCodeInOtherSystem , cascade:conditionCategory , cascade:clinicalStatus , cascade:verificationStatus , cascade:statedAbsent , cascade:noneKnownCode , cascade:onsetDate , cascade:abatementDate , cascade:abatementPeriodStart , cascade:abatementPeriodEnd , cascade:abatementText , cascade:ageAtAbatement , cascade:ageAtAbatementRangeLow , cascade:ageAtAbatementRangeHigh , cascade:conditionSeverityText , cascade:conditionSeverityCode , cascade:conditionSeverityCodeInOtherSystem , cascade:conditionTypeText , cascade:conditionTypeCode , cascade:conditionTypeCodeInOtherSystem , cascade:stage , cascade:evidence , cascade:bodySiteText , cascade:bodySiteCode , cascade:bodySiteCodeInOtherSystem ;
+    sh:and (
+        [ sh:not [ sh:property [ sh:path prov:specializationOf ; sh:class cascade:FamilyMemberHistory ; sh:minCount 1 ] ] ]
+        [ sh:property [ sh:path [ sh:inversePath cascade:familyMemberCondition ] ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "A family history and a relative's condition state no term of the person's own condition, which a query would read as theirs"@en ;
     sh:severity sh:Violation .
 
 cascade:FamilyMemberConditionShape a sh:NodeShape ;
@@ -2612,7 +2665,7 @@ cascade:FamilyMemberConditionShape a sh:NodeShape ;
         [ sh:property [ sh:path cascade:familyConditionText ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:familyConditionCode ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:familyConditionCodeInOtherSystem ; sh:minCount 1 ] ]
-        [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:qualifiedValueShape [ sh:hasValue cascade:familyConditionCode ] ; sh:qualifiedMinCount 1 ] ]
     ) ;
     sh:message "A relative's condition says what it is, in words or a code, or why that is absent"@en ;
     sh:severity sh:Violation ;
@@ -2670,24 +2723,6 @@ cascade:FamilyMemberConditionShape a sh:NodeShape ;
         sh:in ( true false ) ;
         sh:maxCount 1 ;
         sh:message "A relative's condition states at most once whether it contributed to the death, true or false"@en ;
-        sh:severity sh:Violation
-    ] ;
-    sh:property [
-        sh:path cascade:conditionName ;
-        sh:maxCount 0 ;
-        sh:message "A relative's condition is never stated in the terms of the person's own condition, which a query would read as theirs"@en ;
-        sh:severity sh:Violation
-    ] ;
-    sh:property [
-        sh:path cascade:conditionCode ;
-        sh:maxCount 0 ;
-        sh:message "A relative's condition is never stated in the terms of the person's own condition, which a query would read as theirs"@en ;
-        sh:severity sh:Violation
-    ] ;
-    sh:property [
-        sh:path cascade:conditionCodeInOtherSystem ;
-        sh:maxCount 0 ;
-        sh:message "A relative's condition is never stated in the terms of the person's own condition, which a query would read as theirs"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -3380,6 +3415,26 @@ cascade:PatientTermsShape a sh:NodeShape ;
         sh:class cascade:PatientProfile ;
         sh:minCount 1 ;
         sh:message "These values are stated by a version of a patient profile"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:PatientOrFamilyHistoryTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:birthSex , cascade:deceased , cascade:dateOfDeath ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:PatientProfile ] [ sh:class cascade:FamilyMemberHistory ] ) ;
+        sh:minCount 1 ;
+        sh:message "A birth sex and a death are stated by a version of a patient profile or of a family history"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:PatientOrRelatedPersonTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:dateOfBirth , cascade:administrativeGender ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:PatientProfile ] [ sh:class cascade:RelatedPerson ] [ sh:class cascade:FamilyMemberHistory ] ) ;
+        sh:minCount 1 ;
+        sh:message "A date of birth and an administrative gender are stated by a version of a patient profile, of a related person or of a family history"@en ;
         sh:severity sh:Violation
     ] .
 
@@ -5948,6 +6003,11 @@ cascade:OrganizationFieldShape a sh:NodeShape ;
         sh:message "The organization an organization is part of is at most one, named by its record, its urn:uuid: record name: never a version, a node or words"@en ;
         sh:severity sh:Violation
     ] , [
+        sh:path dct:isPartOf ;
+        sh:or ( [ sh:class cascade:Organization ] [ sh:closed true ] ) ;
+        sh:message "An organization is part of an organization only"@en ;
+        sh:severity sh:Violation
+    ] , [
         sh:path cascade:patient ;
         sh:maxCount 0 ;
         sh:message "An organization's record names no patient: it is never the subject's"@en ;
@@ -6378,7 +6438,7 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:resultValueDateTime cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
                 cascade:onsetPeriodStart cascade:onsetPeriodEnd cascade:abatementPeriodStart cascade:abatementPeriodEnd
                 cascade:vaccineExpirationDate cascade:vaccinationReactionDate
-                cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd
+                cascade:batchLotNumber cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd
                 cascade:namePeriodStart cascade:namePeriodEnd cascade:addressPeriodStart cascade:addressPeriodEnd
                 cascade:contactPointPeriodStart cascade:contactPointPeriodEnd cascade:contactPartyPeriodStart cascade:contactPartyPeriodEnd
                 cascade:encounterPeriodStart cascade:encounterPeriodEnd cascade:participantPeriodStart cascade:participantPeriodEnd ) ;
@@ -6442,7 +6502,7 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:contactPointPeriodStart cascade:contactPointPeriodEnd cascade:contactPartyPeriodStart cascade:contactPartyPeriodEnd
                 cascade:name dct:language cascade:raceCode cascade:ethnicityCode cascade:sex cascade:birthSex cascade:genderIdentity
                 cascade:maritalStatusCode cascade:tribalAffiliationCode cascade:organizationTypeCode cascade:doseNumber
-                cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd cascade:medicationFormCode cascade:ingredientCode
+                cascade:batchLotNumber cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd cascade:medicationFormCode cascade:ingredientCode
                 cascade:substitutionAllowed cascade:substitutionAllowedCode cascade:wasSubstituted cascade:substitutionTypeCode cascade:substitutionReasonCode
                 cascade:documentedActCode cascade:facilityTypeCode cascade:practiceSettingCode
                 cascade:familyHistoryStatus cascade:relationshipToSubject cascade:familyMemberCondition cascade:familyConditionCode cascade:familyConditionOutcomeCode
@@ -6996,6 +7056,9 @@ cascade:CodeTypedByItsSystemShape a sh:NodeShape ;
         sh:or (
             [ sh:datatype <http://terminology.hl7.org/CodeSystem/v3-NullFlavor> ]
             [ sh:datatype <urn:oid:2.16.840.1.113883.5.1008> ]
+            [ sh:datatype <URN:OID:2.16.840.1.113883.5.1008> ]
+            [ sh:datatype <http://hl7.org/fhir/v3/NullFlavor> ]
+            [ sh:datatype <http://hl7.org/fhir/data-absent-reason> ]
             [ sh:datatype <http://terminology.hl7.org/CodeSystem/data-absent-reason> ]
         )
     ] .

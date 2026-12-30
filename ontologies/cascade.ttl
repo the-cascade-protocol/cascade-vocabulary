@@ -40,8 +40,8 @@ cascade:PatientProfile a owl:Class ;
 
 cascade:dateOfBirth a owl:DatatypeProperty ;
     rdfs:label "date of birth"@en ;
-    rdfs:comment "Of a version of a patient profile, the person's date of birth, and of a version of a family history, the relative's (FHIR's FamilyMemberHistory.born[x] as a date, a C-CDA relatedSubject's birthTime). The person's is as FHIR's Patient.birthDate or C-CDA's patient/birthTime, typed by the precision the source wrote it to: a year an xsd:gYear, a year and month an xsd:gYearMonth, a day an xsd:date, a time an xsd:dateTime."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:FamilyMemberHistory ) ] ;
+    rdfs:comment "Of a version of a patient profile or a related person, the person's date of birth, as FHIR's Patient.birthDate or RelatedPerson.birthDate or C-CDA's patient/birthTime; and of a version of a family history, the relative's (FHIR's FamilyMemberHistory.born[x] as a date, a C-CDA relatedSubject's birthTime). Each is typed by the precision the source wrote it to: a year an xsd:gYear, a year and month an xsd:gYearMonth, a day an xsd:date, a time an xsd:dateTime."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:RelatedPerson cascade:FamilyMemberHistory ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.birthDate> .
 
@@ -78,8 +78,8 @@ foaf:name a owl:DatatypeProperty ;
 
 cascade:administrativeGender a owl:DatatypeProperty ;
     rdfs:label "administrative gender"@en ;
-    rdfs:comment "Of a version of a family history, the relative's, as a C-CDA Family History Organizer's relatedSubject administrativeGenderCode mapped the same way (FHIR's FamilyMemberHistory.sex says the birth sex, so it is cascade:birthSex). Of a version of a patient profile, the gender the person is considered to have for administration and record keeping, as FHIR's Patient.gender holds it, or a C-CDA administrativeGenderCode as C-CDA on FHIR's concept map maps it into FHIR's codes. It is not the person's sex, which cascade:sex holds, nor their cascade:birthSex or cascade:genderIdentity."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:FamilyMemberHistory ) ] ;
+    rdfs:comment "Of a version of a family history, the relative's, as a C-CDA Family History Organizer's relatedSubject administrativeGenderCode mapped the same way (FHIR's FamilyMemberHistory.sex says the birth sex, so it is cascade:birthSex). Of a version of a patient profile or a related person, the gender the person is considered to have for administration and record keeping, as FHIR's Patient.gender or RelatedPerson.gender holds it, or a C-CDA administrativeGenderCode as C-CDA on FHIR's concept map maps it into FHIR's codes. It is not the person's sex, which cascade:sex holds, nor their cascade:birthSex or cascade:genderIdentity."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:RelatedPerson cascade:FamilyMemberHistory ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.gender> .
 
@@ -101,7 +101,7 @@ cascade:dateOfDeath a owl:DatatypeProperty ;
 
 cascade:name a owl:ObjectProperty ;
     rdfs:label "name"@en ;
-    rdfs:comment "Of a version of a patient profile, one name of the person, as FHIR's Patient.name (\"A name associated with the individual.\"); of a contact party, its name, as FHIR's Patient.contact.name: a cascade:PersonName node. Every name a source gives is kept, one node for each, previous names too. Which one is the person's is read by its cascade:nameUse and cascade:namePeriodEnd (queries/reads/subject.rq). An organization, a related person and a practitioner have their name as foaf:name on their version, as written."@en ;
+    rdfs:comment "Of a version of a patient profile, one name of the person, as FHIR's Patient.name (\"A name associated with the individual.\"); of a contact party, its name, as FHIR's Patient.contact.name: a cascade:PersonName node. Every name a source gives is kept, one node for each, previous names too. Which one is the person's is read by its cascade:nameUse and cascade:namePeriodEnd: never an old, anonymous or ended one; of the others official, else usual, else one with no use, else any other, and two of the winning rank that differ leave none (queries/reads/subject.rq). An organization, a related person and a practitioner have their name as foaf:name on their version, as written."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:ContactParty ) ] ;
     rdfs:range cascade:PersonName ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.name> , <https://hl7.org/fhir/R4/patient-definitions.html#Patient.contact.name> .
@@ -375,14 +375,14 @@ cascade:tribalEnrolled a owl:DatatypeProperty ;
 
 cascade:sex a owl:DatatypeProperty ;
     rdfs:label "sex"@en ;
-    rdfs:comment "Of a version of a patient profile, the person's sex as their source documents it, \"a sex value that is not characterized as sex assigned at birth or birth sex\", as US Core's sex extension or a C-CDA Sex Observation (LOINC 46098-0), one literal for each code the source gave, typed by its system's URI, as \"248152002\"^^<http://snomed.info/sct>. It is never read from cascade:administrativeGender, nor from cascade:birthSex. A source that says it is not known has a cascade:ValueAbsentForReason of this term."@en ;
+    rdfs:comment "Of a version of a patient profile, the person's sex as their source documents it, \"a sex value that is not characterized as sex assigned at birth or birth sex\", as US Core's sex extension or a C-CDA Sex Observation (LOINC 46098-0), one literal for each code the source gave, typed by its system's URI, as \"248152002\"^^<http://snomed.info/sct>. US Core's extension is a valueCode, which carries no system, so the system is the one its value set (2.16.840.1.113762.1.4.1240.3) gives the code: 248153007 \"Male\", 248152002 \"Female\", 184115007 \"Patient sex unknown\" and, in the value set's 20230628 expansion beside the four US Core 6.1 names, 33791000087105 \"Identifies as nonbinary gender\", all of http://snomed.info/sct; asked-declined \"Asked But Declined\" of http://terminology.hl7.org/CodeSystem/data-absent-reason. \"Patient sex unknown\" is a code of the value set and stays a sex code as sent; asked-declined is a data absent reason, so a cascade:ValueAbsentForReason of this term, as is a null flavor. It is never read from cascade:administrativeGender, nor from cascade:birthSex."@en ;
     rdfs:domain cascade:PatientProfile ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-sex.html> .
 
 cascade:birthSex a owl:DatatypeProperty ;
     rdfs:label "birth sex"@en ;
-    rdfs:comment "Of a version of a family history, the relative's, as FHIR's FamilyMemberHistory.sex (\"The birth sex of the family member.\"), one literal for each coding. Of a version of a patient profile, \"A code classifying the person's sex assigned at birth\", as US Core's birth sex extension or a C-CDA Birth Sex Observation (LOINC 76689-9), one literal for each code the source gave, typed by its system's URI, as \"F\"^^<http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender>. It is never read from cascade:administrativeGender, nor from cascade:sex. A source that says it is not known has a cascade:ValueAbsentForReason of this term."@en ;
+    rdfs:comment "Of a version of a family history, the relative's, as FHIR's FamilyMemberHistory.sex (\"The birth sex of the family member.\"), one literal for each coding. Of a version of a patient profile, \"A code classifying the person's sex assigned at birth\", as US Core's birth sex extension or a C-CDA Birth Sex Observation (LOINC 76689-9), one literal for each code the source gave, typed by its system's URI, as \"F\"^^<http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender>. US Core's extension is a valueCode, which carries no system, so the system is the one its value set (http://hl7.org/fhir/us/core/ValueSet/birthsex) gives the code: F \"Female\" and M \"Male\" of http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender; ASKU \"asked but unknown\", OTH \"other\" and UNK \"unknown\" of http://terminology.hl7.org/CodeSystem/v3-NullFlavor, which are null flavors, so a cascade:ValueAbsentForReason of this term. It is never read from cascade:administrativeGender, nor from cascade:sex."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:FamilyMemberHistory ) ] ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-birthsex.html> .
@@ -410,13 +410,13 @@ cascade:maritalStatusText a owl:DatatypeProperty ;
 
 cascade:maritalStatusCode a owl:ObjectProperty ;
     rdfs:label "marital status code"@en ;
-    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital, as a coding of FHIR's Patient.maritalStatus: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:maritalStatusCodeInOtherSystem."@en ;
+    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital (civil) status\", as a coding of FHIR's Patient.maritalStatus: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:maritalStatusCodeInOtherSystem."@en ;
     rdfs:domain cascade:PatientProfile ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.maritalStatus> .
 
 cascade:maritalStatusCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:label "marital status code in another system"@en ;
-    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital, as a coding of FHIR's Patient.maritalStatus in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:maritalStatusCode IRI instead."@en ;
+    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital (civil) status\", as a coding of FHIR's Patient.maritalStatus in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:maritalStatusCode IRI instead."@en ;
     rdfs:domain cascade:PatientProfile ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.maritalStatus> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
@@ -1160,7 +1160,7 @@ cascade:basedOn a owl:ObjectProperty ;
 cascade:Specimen a owl:Class ;
     rdfs:label "specimen"@en ;
     cascade:refKind "specimen" ;
-    rdfs:comment "A sample taken from the person to be analysed, as FHIR's Specimen (\"A sample to be used for analysis.\") or the specimen/specimenRole of a C-CDA result, Result Organizer or procedure: what kind of material it is, when it was collected and its status. A record of its own, named by its own id as any record is and, where a C-CDA one has none, by cascade:RecordFromCcdaWithoutIdNamingRule over its type and the time it was collected, else the time of the act it was sent in. A result, a report or a procedure names it by cascade:specimen. How it was collected, how much there is and where on the body it came from are not carried."@en ;
+    rdfs:comment "A sample taken from the person to be analysed, as FHIR's Specimen (\"A sample to be used for analysis.\") or the specimen/specimenRole of a C-CDA result, Result Organizer or procedure: what kind of material it is, when it was collected and its status. A record of its own, named by its own id as any record is and, where a C-CDA one has none, by cascade:RecordFromCcdaWithoutIdNamingRule over its type and the time it was collected, else the time of the act it was sent in. A collection procedure of a Result Organizer states that time for each mention of the specimen in that organizer, so all of them are one record. A result, a report or a procedure names it by cascade:specimen. How it was collected, how much there is and where on the body it came from are not carried."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/specimen-definitions.html#Specimen> , <https://hl7.org/cda/stds/core/StructureDefinition-Specimen.html> .
 
@@ -1586,7 +1586,7 @@ cascade:NegativeStatements a skos:ConceptScheme ;
         cascade:EnteredInErrorWorkflowStatement , cascade:NotDoneStatement , cascade:NotTakenStatement ,
         cascade:DoNotPerformStatement , cascade:NoneKnownStatement , cascade:PlannedStatement ,
         cascade:StatedAbsentStatement , cascade:CancelledStatement , cascade:DeclinedStatement ,
-        cascade:ContentEnteredInErrorStatement .
+        cascade:ContentEnteredInErrorStatement , cascade:FamilyHistoryEnteredInErrorStatement .
 
 cascade:RefutedStatement a skos:Concept ;
     skos:inScheme cascade:NegativeStatements ;
@@ -2264,7 +2264,7 @@ cascade:attachmentUrl a owl:DatatypeProperty ;
 
 cascade:noteOrDocumentCategory a owl:DatatypeProperty ;
     rdfs:label "note or document category"@en ;
-    rdfs:comment "Of a version of a note or document, \"A categorization for the type of document referenced - helps for indexing and searching.\" (FHIR's DocumentReference.category): one literal for each coding the source gave, its code typed by its Coding.system URI; the value set is an example, so a code of any other system is kept the same way. US Core's CF-notes writes clinical-note for every C-CDA note, which no source stated, so it is not written."@en ;
+    rdfs:comment "Of a version of a note or document, \"A categorization for the type of document referenced - helps for indexing and searching.\" (FHIR's DocumentReference.category): one literal for each coding the source gave, its code typed by its Coding.system URI; the value set is an example, so a code of any other system is kept the same way. C-CDA on FHIR's CF-notes writes clinical-note for every C-CDA note, which no source stated, so it is not written."@en ;
     rdfs:domain cascade:ClinicalNoteOrDocument ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.category> .
@@ -2331,9 +2331,23 @@ cascade:practiceSettingCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:appends a owl:ObjectProperty ;
     rdfs:label "appends"@en ;
-    rdfs:comment "Of a version of a note or document, or a kept source document, a document it adds to: the IRI of that document's note or document record, named even where no source of the pod sent it. FHIR's DocumentReference.relatesTo of code appends (\"This document adds additional information to the target document.\"), which leaves the document incomplete on its own, or a C-CDA ClinicalDocument/relatedDocument of typeCode APND (\"An addendum (source) to an existing service object (target), containing supplemental information.\"). A document it supersedes is dct:replaces."@en ;
+    rdfs:comment "Of a version of a note or document, or a kept source document, a document it adds to: the IRI of that document's note or document record, named even where no source of the pod sent it. A target given only by an identifier, a C-CDA document's always, is a cascade:appendsToDocumentIdentifier and not this. FHIR's DocumentReference.relatesTo of code appends (\"This document adds additional information to the target document.\"), which leaves the document incomplete on its own, or a C-CDA ClinicalDocument/relatedDocument of typeCode APND (\"An addendum (source) to an existing service object (target), containing supplemental information.\"). A document it supersedes is dct:replaces. A C-CDA document never writes it."@en ;
     rdfs:domain prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.relatesTo> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/> .
+
+cascade:replacesDocumentIdentifier a owl:DatatypeProperty ;
+    rdfs:label "replaces document identifier"@en ;
+    rdfs:comment "Of a version of a note or document, or a kept source document, the identifier of a document it supersedes, where its source names that document by identifier alone: a C-CDA ClinicalDocument/relatedDocument/parentDocument/id of typeCode RPLC, or a FHIR DocumentReference.relatesTo of code replaces whose target gives only an identifier. A literal typed by its system, as dct:identifier is, one for each id. The document it names is one held with an equal dct:identifier. A C-CDA structured document has no record to point at, so a C-CDA document states this and never dct:replaces."@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.relatesTo> , <https://build.fhir.org/ig/HL7/CDA-core-sd/StructureDefinition-ClinicalDocument.html> .
+
+cascade:appendsToDocumentIdentifier a owl:DatatypeProperty ;
+    rdfs:label "appends to document identifier"@en ;
+    rdfs:comment "Of a version of a note or document, or a kept source document, the identifier of a document it adds to, where its source names that document by identifier alone: a C-CDA ClinicalDocument/relatedDocument/parentDocument/id of typeCode APND, or a FHIR DocumentReference.relatesTo of code appends whose target gives only an identifier. A literal typed by its system, as dct:identifier is, one for each id. The document it names is one held with an equal dct:identifier. A C-CDA document states this and never cascade:appends."@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.relatesTo> , <https://build.fhir.org/ig/HL7/CDA-core-sd/StructureDefinition-ClinicalDocument.html> .
 
 cascade:documentSetIdentifier a owl:DatatypeProperty ;
     rdfs:label "document set identifier"@en ;
@@ -6201,6 +6215,7 @@ cascade:AIAssisted a skos:Concept ;
 
 dct:replaces a rdf:Property ;
     rdfs:label "Replaces"@en ;
+    rdfs:comment "Of a judgment, an earlier judgment it replaces. Of a version of a note or document, or a kept source document, the record of a document its source says it supersedes: the source's statement about its document, no judgment. A document named by identifier alone is a cascade:replacesDocumentIdentifier."@en ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
     rdfs:subPropertyOf dct:relation ;
     dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;

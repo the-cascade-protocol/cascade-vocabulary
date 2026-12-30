@@ -10,11 +10,15 @@
 # and which of them is the person's is read so: a name whose use is old or anonymous, or that has an end
 # (cascade:namePeriodEnd), is never it, for US Core says a previous name has the use old, an end, or both. The end is
 # not compared with today, for a query has no clock: a name whose end is still to come is read as ended. Of the others
-# it is the one whose use is official, else the one whose use is usual, else the only one. A name is its first given
-# name and its family name, a space between, where it holds both, else its whole name (foaf:name), else the one part it
-# holds; one that holds none of the three is no name here. Where no one name is the person's, as of two official names
-# or one anonymous, ?name is unbound and each name is a row of its own: ?listedName, its use and its end, each as
-# written. A profile with no version, or whose version holds no name, gives none.
+# they rank official, then usual, then one with no use, then any other use (nickname, maiden, temp), for FHIR says "a
+# name is current unless it explicitly says that it is temporary or old". A name is its first given name and its family
+# name, a space between, where it holds both, else its whole name (foaf:name), else the one part it holds; one that
+# holds none of the three is no name here. Two names of the winning rank block the pick only when they differ once
+# compared without case, spaces or punctuation (an accent counts as a difference, for a query cannot decompose a
+# letter); of names that compare the same, the one first in code point order is taken, so "AMY BAXTER" before "Amy
+# Baxter". Where no one name is the person's, as of two different official names or one anonymous, ?name is unbound and
+# each name is a row of its own: ?listedName, its use and its end, each as written. A profile with no version, or whose
+# version holds no name, gives none.
 #
 # The runtime's call is GET /subjects.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -41,12 +45,24 @@ WHERE {
     FILTER NOT EXISTS {
       ?version cascade:name ?other .
       ?other foaf:givenName|foaf:familyName|foaf:name ?part .
+      OPTIONAL { ?other foaf:givenName ?otherGiven }
+      OPTIONAL { ?other foaf:familyName ?otherFamily }
+      OPTIONAL { ?other foaf:name ?otherWhole }
+      OPTIONAL { ?picked foaf:givenName ?pickedGiven }
+      OPTIONAL { ?picked foaf:familyName ?pickedFamily }
+      OPTIONAL { ?picked foaf:name ?pickedWhole }
       OPTIONAL { ?other cascade:nameUse ?otherUse }
       OPTIONAL { ?other cascade:namePeriodEnd ?otherEnd }
       OPTIONAL { ?picked cascade:nameUse ?pickedUse }
+      BIND (COALESCE(CONCAT(?otherGiven, " ", ?otherFamily), ?otherWhole, ?otherGiven, ?otherFamily, "") AS ?otherName)
+      BIND (COALESCE(CONCAT(?pickedGiven, " ", ?pickedFamily), ?pickedWhole, ?pickedGiven, ?pickedFamily, "") AS ?pickedName)
+      BIND (IF(!BOUND(?otherUse), 2, IF(?otherUse = "official", 0, IF(?otherUse = "usual", 1, 3))) AS ?otherRank)
+      BIND (IF(!BOUND(?pickedUse), 2, IF(?pickedUse = "official", 0, IF(?pickedUse = "usual", 1, 3))) AS ?pickedRank)
       FILTER (?other != ?picked && !BOUND(?otherEnd) && !(COALESCE(?otherUse, "") IN ("old", "anonymous"))
-              && IF(COALESCE(?otherUse, "") = "official", 0, IF(COALESCE(?otherUse, "") = "usual", 1, 2))
-                 <= IF(COALESCE(?pickedUse, "") = "official", 0, IF(COALESCE(?pickedUse, "") = "usual", 1, 2)))
+              && (?otherRank < ?pickedRank
+                  || (?otherRank = ?pickedRank
+                      && (REPLACE(LCASE(?otherName), "[\\W_]+", "") != REPLACE(LCASE(?pickedName), "[\\W_]+", "")
+                          || ?otherName < ?pickedName))))
     }
     OPTIONAL { ?picked foaf:givenName ?given }
     OPTIONAL { ?picked foaf:familyName ?family }

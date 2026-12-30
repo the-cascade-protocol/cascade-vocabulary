@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:2816885d-a3c9-85bc-98d8-ec074274842b> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:2816885d-a3c9-85bc-98d8-ec074274842b> ;
+    cascade:contactParty :version-mother .
+:version-mother cascade:administrativeGender "female" .
