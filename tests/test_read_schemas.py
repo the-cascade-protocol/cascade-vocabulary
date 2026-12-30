@@ -184,7 +184,7 @@ PROFILE = {
         "codesInOtherSystem": [{"system": "http://terminology.hl7.org/CodeSystem/v3-TribalEntityUS", "code": "39"}]}}],
     "sex": [{"system": "http://snomed.info/sct", "code": "248152002"}],
     "birthSex": [{"system": "http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender", "code": "F"}],
-    "genderIdentity": {"codes": [{"system": "http://snomed.info/sct", "code": "446141000124107"}], "text": "Woman"},
+    "genderIdentity": {"codes": [{"system": "http://snomed.info/sct", "code": "446141000124107"}], "texts": ["Woman"]},
     "maritalStatus": {"text": "Married"}, "multipleBirth": True, "birthOrder": 2,
     "contactParties": [{"node": f"{OTHER}#contact-party-VbYvQgkzZ1uWq0aT", "relationshipTexts": ["Mother"], "relationships": [
         {"system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode", "code": "MTH"}],

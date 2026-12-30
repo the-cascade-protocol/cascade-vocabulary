@@ -195,9 +195,14 @@ Feature: The matcher's procedure
   Rule: M2b. A file's patient is the subject when a profile counted as theirs agrees in name and date of birth, someone else when the dates of birth of all of them differ, and unknown otherwise
     Asked for patients, a look (api/look.schema.json) names, for each source of the files, each patient they are about:
     a FHIR Patient, a C-CDA recordTarget's patientRole. It writes nothing. A patient is read as its import would write
-    the version of its patient profile (foaf:givenName, foaf:familyName, foaf:name and cascade:dateOfBirth): its name is
-    its first given name and its family name, a space between, where it has both, else its whole name, else the one
-    part it has; its date of birth is as the file wrote it, to the precision it wrote. It is compared with each profile
+    the version of its patient profile, whose names are cascade:name nodes, one for each the file gives. A name whose
+    use is old or anonymous, or that has an end (cascade:namePeriodEnd), is never the patient's name: US Core says a
+    previous name has the use old, an end, or both. Of the others it is the one whose use is official, else the one
+    whose use is usual, else the only one; where that picks none, as of two official names, the patient has no name to
+    compare, and the look lists each name with its use and its end. The name is its first given name (foaf:givenName) and
+    its family name (foaf:familyName), a space between, where it has both, else its whole name (foaf:name), else the one
+    part it has; the date of birth (cascade:dateOfBirth) is as the file wrote it, to the precision it wrote. It is
+    compared with each profile
     queries/reads/subject.rq gives as counted for a subject of the pod (M2, M2a), whose name and date of birth that read
     gives from the profile's current version in the same way.
 

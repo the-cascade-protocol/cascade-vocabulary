@@ -4,6 +4,18 @@
   "title": "What the calls that read share",
   "description": "The forms the calls that read (pod.store's and pod.refs') share: a page's cursor and limit, who did or said something, and a judgment as a record or a subject lists it. A read's schema, api/<call>.schema.json, has its request and its answer in $defs, the answer as the JavaScript call gives it (the HTTP route of the same name wraps some answers in an object: counts in `kinds`, review and leftOut in `items`, subjects in `subjects`, refOf in `ref`, refResolve in `resolved`, refFind in `found`); where a call has no answer, the JavaScript call gives undefined, which these schemas write as null. A read that a query of queries/reads/ gives the rows of says so in its answer's x-cascade-reads, each selected column against the key it fills, or null for a column the answer leaves out; x-cascade-runtime-adds lists every key the runtime adds that no column gives. A path names a key from the answer's root: a name for an object's key, [] for each item of a list, so items[].ref. An arm of `entries.schema.json` for a kind of entry says in x-cascade-default-fields the keys a row of that kind holds without being asked, and in x-cascade-class the class, as cascade:Name, whose cascade:refKind is the word of the arm.",
   "$defs": {
+    "listedName": {
+      "description": "One name of a patient of whom no one name is the person's (runtime/matcher.feature, M2b), as a node cascade:name holds it.",
+      "type": "object",
+      "properties": {
+        "name": { "description": "Its first given name and its family name, a space between, where it holds both, else its whole name, else the one part it holds.", "type": "string" },
+        "use": { "description": "What the name is for, a code of FHIR's name use (cascade:nameUse). Left out where the source gave none.", "$ref": "#/$defs/nameUse" },
+        "end": { "description": "Until when the name was the person's (cascade:namePeriodEnd), as its source wrote it: a name with one is a previous name. Left out where the source gave none.", "type": "string" }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "nameUse": { "enum": ["usual", "official", "temp", "nickname", "anonymous", "old", "maiden"] },
     "cursor": {
       "description": "The `next` of the page before: opaque to the caller, the query it pages and the last item's sort key as unpadded base64url. It holds only for the same filters and sort.",
       "type": "string",

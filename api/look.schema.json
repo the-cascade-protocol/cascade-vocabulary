@@ -90,8 +90,14 @@
       "type": "object",
       "properties": {
         "name": {
-          "description": "Its first given name and its family name, a space between, where the file gives both, else its whole name, else the one part it gives. Left out where it gives none.",
+          "description": "Its first given name and its family name, a space between, where the file gives both, else its whole name, else the one part it gives. Which of its names is the person's: one that is old, anonymous or ended never is; of the others the official one is, else the usual one, else the only one. Left out where no one name is, and where it gives none.",
           "type": "string"
+        },
+        "names": {
+          "description": "Each name the file gives, where none of them is the person's one name. Left out where `name` is given, and where the file gives no name.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "reads.schema.json#/$defs/listedName" }
         },
         "birthDate": {
           "description": "Its date of birth as the file wrote it, to the precision it wrote: a year, a year and month, a day, or a time. Left out where it gives none.",

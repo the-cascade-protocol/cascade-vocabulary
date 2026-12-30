@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/record.schema.json",
   "title": "record",
-  "description": "pod.store.record(record, options): one record with its heads, its current version, the entry that holds it and the judgments that name it or a revision of it, and with `history`, every revision; the rest read as queries/reads/record.rq reads it. The request is $defs/request, the answer $defs/answer; for a record the pod does not hold the JavaScript call gives undefined, which this schema writes as null (the HTTP route refuses it). The call's second argument is the request's `history`.",
+  "description": "pod.store.record(record, options): one record with its heads, its current version, the entry that holds it and the judgments that name it or a revision of it, and with `history`, every revision; the rest read as queries/reads/record.rq reads it. The request is $defs/request, the answer $defs/answer; for a record the pod does not hold the JavaScript call gives undefined, which this schema writes as null (the HTTP route refuses it). The call's second argument is the request's `history` and `include`.",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -16,6 +16,12 @@
         "history": {
           "description": "Give every revision of the record, in the order the pod wrote them; false when left out.",
           "type": "boolean"
+        },
+        "include": {
+          "description": "What to give beside the rest, each once, by name: `identifiers`, the identifiers of a patient profile or an organization, which are never given unasked.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "enum": ["identifiers"] }
         }
       },
       "required": ["record"],
@@ -43,7 +49,62 @@
         "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf",
         "revisions[].documentRefs[]", "revisions[].acts[]", "revisions[].follows[]",
         "judgments[].id", "judgments[].ref", "judgments[].verdict", "judgments[].by", "judgments[].at", "judgments[].stands",
-        "judgments[].from", "judgments[].fromRef", "judgments[].earlier", "judgments[].earlierRef", "judgments[].members[]"
+        "judgments[].from", "judgments[].fromRef", "judgments[].earlier", "judgments[].earlierRef", "judgments[].members[]",
+        "profile.name", "profile.names[].node", "profile.names[].use", "profile.names[].given", "profile.names[].otherGiven",
+        "profile.names[].family", "profile.names[].prefix", "profile.names[].suffix", "profile.names[].text", "profile.names[].periodStart",
+        "profile.names[].periodEnd", "profile.names[].notKnown[].property", "profile.names[].notKnown[].reasons[]",
+        "profile.addresses[].node", "profile.addresses[].use", "profile.addresses[].type", "profile.addresses[].street",
+        "profile.addresses[].locality", "profile.addresses[].district", "profile.addresses[].region", "profile.addresses[].postalCode",
+        "profile.addresses[].country", "profile.addresses[].text", "profile.addresses[].periodStart", "profile.addresses[].periodEnd",
+        "profile.addresses[].notKnown[].property", "profile.addresses[].notKnown[].reasons[]", "profile.contactPoints[].node",
+        "profile.contactPoints[].system", "profile.contactPoints[].value", "profile.contactPoints[].use", "profile.contactPoints[].rank",
+        "profile.contactPoints[].periodStart", "profile.contactPoints[].periodEnd", "profile.contactPoints[].notKnown[].property",
+        "profile.contactPoints[].notKnown[].reasons[]", "profile.identifiersHeld", "profile.identifiers[].system",
+        "profile.identifiers[].value", "profile.birthDate", "profile.administrativeGender", "profile.sex[].system", "profile.sex[].code",
+        "profile.birthSex[].system", "profile.birthSex[].code", "profile.genderIdentity.codes[].system",
+        "profile.genderIdentity.codes[].code", "profile.genderIdentity.texts[]", "profile.race[].node", "profile.race[].codes[].system",
+        "profile.race[].codes[].code", "profile.race[].text", "profile.race[].notKnown[].property", "profile.race[].notKnown[].reasons[]",
+        "profile.ethnicity[].node", "profile.ethnicity[].codes[].system", "profile.ethnicity[].codes[].code", "profile.ethnicity[].text",
+        "profile.ethnicity[].notKnown[].property", "profile.ethnicity[].notKnown[].reasons[]", "profile.tribalAffiliations[].node",
+        "profile.tribalAffiliations[].affiliation.text", "profile.tribalAffiliations[].affiliation.codes[]",
+        "profile.tribalAffiliations[].affiliation.codesInOtherSystem[].system",
+        "profile.tribalAffiliations[].affiliation.codesInOtherSystem[].code", "profile.tribalAffiliations[].enrolled",
+        "profile.tribalAffiliations[].notKnown[].property", "profile.tribalAffiliations[].notKnown[].reasons[]",
+        "profile.communications[].node", "profile.communications[].language", "profile.communications[].preferred",
+        "profile.communications[].notKnown[].property", "profile.communications[].notKnown[].reasons[]", "profile.maritalStatus.text",
+        "profile.maritalStatus.codes[]", "profile.maritalStatus.codesInOtherSystem[].system",
+        "profile.maritalStatus.codesInOtherSystem[].code", "profile.multipleBirth", "profile.birthOrder", "profile.deceased",
+        "profile.dateOfDeath", "profile.contactParties[].node", "profile.contactParties[].relationships[].system",
+        "profile.contactParties[].relationships[].code", "profile.contactParties[].relationshipTexts[]",
+        "profile.contactParties[].names[].node", "profile.contactParties[].names[].use", "profile.contactParties[].names[].given",
+        "profile.contactParties[].names[].otherGiven", "profile.contactParties[].names[].family", "profile.contactParties[].names[].prefix",
+        "profile.contactParties[].names[].suffix", "profile.contactParties[].names[].text", "profile.contactParties[].names[].periodStart",
+        "profile.contactParties[].names[].periodEnd", "profile.contactParties[].names[].notKnown[].property",
+        "profile.contactParties[].names[].notKnown[].reasons[]", "profile.contactParties[].addresses[].node",
+        "profile.contactParties[].addresses[].use", "profile.contactParties[].addresses[].type",
+        "profile.contactParties[].addresses[].street", "profile.contactParties[].addresses[].locality",
+        "profile.contactParties[].addresses[].district", "profile.contactParties[].addresses[].region",
+        "profile.contactParties[].addresses[].postalCode", "profile.contactParties[].addresses[].country",
+        "profile.contactParties[].addresses[].text", "profile.contactParties[].addresses[].periodStart",
+        "profile.contactParties[].addresses[].periodEnd", "profile.contactParties[].addresses[].notKnown[].property",
+        "profile.contactParties[].addresses[].notKnown[].reasons[]", "profile.contactParties[].contactPoints[].node",
+        "profile.contactParties[].contactPoints[].system", "profile.contactParties[].contactPoints[].value",
+        "profile.contactParties[].contactPoints[].use", "profile.contactParties[].contactPoints[].rank",
+        "profile.contactParties[].contactPoints[].periodStart", "profile.contactParties[].contactPoints[].periodEnd",
+        "profile.contactParties[].contactPoints[].notKnown[].property", "profile.contactParties[].contactPoints[].notKnown[].reasons[]",
+        "profile.contactParties[].periodStart", "profile.contactParties[].periodEnd", "profile.contactParties[].notKnown[].property",
+        "profile.contactParties[].notKnown[].reasons[]", "profile.notKnown[].property", "profile.notKnown[].reasons[]", "organization.name",
+        "organization.addresses[].node", "organization.addresses[].use", "organization.addresses[].type", "organization.addresses[].street",
+        "organization.addresses[].locality", "organization.addresses[].district", "organization.addresses[].region",
+        "organization.addresses[].postalCode", "organization.addresses[].country", "organization.addresses[].text",
+        "organization.addresses[].periodStart", "organization.addresses[].periodEnd", "organization.addresses[].notKnown[].property",
+        "organization.addresses[].notKnown[].reasons[]", "organization.contactPoints[].node", "organization.contactPoints[].system",
+        "organization.contactPoints[].value", "organization.contactPoints[].use", "organization.contactPoints[].rank",
+        "organization.contactPoints[].periodStart", "organization.contactPoints[].periodEnd",
+        "organization.contactPoints[].notKnown[].property", "organization.contactPoints[].notKnown[].reasons[]",
+        "organization.identifiersHeld", "organization.identifiers[].system", "organization.identifiers[].value", "organization.type.texts[]",
+        "organization.type.codes[]", "organization.type.codesInOtherSystem[].system", "organization.type.codesInOtherSystem[].code",
+        "organization.partOf", "organization.notKnown[].property", "organization.notKnown[].reasons[]"
       ]
     },
     "read": {
@@ -93,6 +154,14 @@
           "type": "array",
           "items": { "$ref": "#/$defs/revision" }
         },
+        "profile": {
+          "description": "What its current version says of the person; only of a patient profile, and left out when the pod holds no version of it.",
+          "$ref": "#/$defs/profile"
+        },
+        "organization": {
+          "description": "What its current version says of it; only of an organization, and left out when the pod holds no version of it.",
+          "$ref": "#/$defs/organization"
+        },
         "judgments": {
           "description": "The judgments naming it as a member, or a revision of it, oldest first, each once.",
           "type": "array",
@@ -141,6 +210,200 @@
         }
       },
       "required": ["id", "version", "written", "sourceChanged", "observedAsOf", "documents", "acts", "follows"],
+      "additionalProperties": false
+    },
+    "identifier": {
+      "description": "An identifier a source gave a person or an organization.",
+      "type": "object",
+      "properties": {
+        "system": { "description": "The system that issued it, the literal's datatype IRI.", "type": "string" },
+        "value": { "description": "The identifier, as written.", "type": "string" }
+      },
+      "required": ["system", "value"],
+      "additionalProperties": false
+    },
+    "notKnown": {
+      "description": "A value a source gave a reason for not giving.",
+      "type": "object",
+      "properties": {
+        "property": { "description": "The property the value is absent for, its IRI (cascade:absentValueProperty).", "type": "string" },
+        "reasons": { "description": "The reasons, each the IRI of a FHIR data absent reason or an HL7 v3 null flavor, as the source gave it: .../nullflavor/ASKU is asked but not found, never declined (cascade:absentReasonCode).", "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/fullName" } }
+      },
+      "required": ["property", "reasons"],
+      "additionalProperties": false
+    },
+    "personName": {
+      "description": "One name, a cascade:PersonName node: each part as the version states it, left out when it states none.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "entry.schema.json#/$defs/node" },
+        "use": { "description": "What the name is for (cascade:nameUse).", "$ref": "reads.schema.json#/$defs/nameUse" },
+        "given": { "description": "The first given name (foaf:givenName).", "type": "string" },
+        "otherGiven": { "description": "The other given names, a space between (cascade:otherGivenNames).", "type": "string" },
+        "family": { "description": "The family name (foaf:familyName).", "type": "string" },
+        "prefix": { "description": "The titles before the name (cascade:namePrefix).", "type": "string" },
+        "suffix": { "description": "The titles and the like after the name (cascade:nameSuffix).", "type": "string" },
+        "text": { "description": "The whole name as the source displays it (foaf:name), never built from the parts.", "type": "string" },
+        "periodStart": { "description": "From when it held (cascade:namePeriodStart), to the precision the source wrote.", "type": "string" },
+        "periodEnd": { "description": "Until when it held (cascade:namePeriodEnd), to the precision the source wrote.", "type": "string" },
+        "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "address": {
+      "description": "One address, a cascade:Address node: each part as the version states it, left out when it states none.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "entry.schema.json#/$defs/node" },
+        "use": { "description": "What the address is for (cascade:addressUse).", "enum": ["home", "work", "temp", "old", "billing"] },
+        "type": { "description": "Whether it can be visited, takes mail, or both (cascade:addressType).", "enum": ["postal", "physical", "both"] },
+        "street": { "description": "The street lines in order, a line feed between (vcard:street-address).", "type": "string" },
+        "locality": { "description": "The city or town (vcard:locality).", "type": "string" },
+        "district": { "description": "The county (cascade:addressDistrict).", "type": "string" },
+        "region": { "description": "The state or province (vcard:region).", "type": "string" },
+        "postalCode": { "description": "The postal code (vcard:postal-code).", "type": "string" },
+        "country": { "description": "The country, a name or a code as written (vcard:country-name).", "type": "string" },
+        "text": { "description": "The whole address as the source displays it (cascade:addressText), never built from the parts.", "type": "string" },
+        "periodStart": { "description": "From when it held (cascade:addressPeriodStart), to the precision the source wrote.", "type": "string" },
+        "periodEnd": { "description": "Until when it held (cascade:addressPeriodEnd), to the precision the source wrote.", "type": "string" },
+        "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "contactPoint": {
+      "description": "One way to reach a person or an organization, a cascade:ContactPoint node: each part as the version states it, left out when it states none.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "entry.schema.json#/$defs/node" },
+        "system": { "description": "What the value is (cascade:contactPointSystem).", "enum": ["phone", "fax", "email", "pager", "url", "sms", "other"] },
+        "value": { "description": "The number, the address or the link, as written (cascade:contactPointValue).", "type": "string" },
+        "use": { "description": "What it is for (cascade:contactPointUse).", "enum": ["home", "work", "temp", "old", "mobile"] },
+        "rank": { "description": "Its place in the order of preference, the lowest first (cascade:contactPointRank).", "type": "integer", "minimum": 1 },
+        "periodStart": { "description": "From when it held (cascade:contactPointPeriodStart), to the precision the source wrote.", "type": "string" },
+        "periodEnd": { "description": "Until when it held (cascade:contactPointPeriodEnd), to the precision the source wrote.", "type": "string" },
+        "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "communication": {
+      "description": "A language the person can be spoken with in, a cascade:Communication node.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "entry.schema.json#/$defs/node" },
+        "language": { "description": "A BCP 47 language tag, as written (dct:language).", "type": "string" },
+        "preferred": { "description": "Whether the person prefers it (cascade:languagePreferred). Left out when the source said neither.", "type": "boolean" },
+        "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "raceOrEthnicity": {
+      "description": "A race or an ethnicity as its source stated it, a cascade:Race or cascade:Ethnicity node: exactly as coded, no code derived from another, grouped or rolled up.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "entry.schema.json#/$defs/node" },
+        "codes": { "description": "Every code the source gave, a category or a more detailed one alike: its code and its system (cascade:raceCode, cascade:ethnicityCode).", "type": "array", "minItems": 1, "items": { "$ref": "entry.schema.json#/$defs/codeInOtherSystem" } },
+        "text": { "description": "The words the source gave (cascade:raceText, cascade:ethnicityText).", "type": "string" },
+        "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "tribalAffiliation": {
+      "description": "A tribe or band the person associates with, a cascade:TribalAffiliation node.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "entry.schema.json#/$defs/node" },
+        "affiliation": { "description": "The tribe or band, in words, in codes or in both.", "$ref": "entry.schema.json#/$defs/coded" },
+        "enrolled": { "description": "Whether the person is an enrolled member (cascade:tribalEnrolled). Left out when the source said neither.", "type": "boolean" },
+        "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "contactParty": {
+      "description": "Someone to contact about the patient, a cascade:ContactParty node of the patient's version and no record of its own.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "entry.schema.json#/$defs/node" },
+        "relationships": { "description": "What they are to the patient, each code with its system (cascade:relationshipToSubject).", "type": "array", "minItems": 1, "items": { "$ref": "entry.schema.json#/$defs/codeInOtherSystem" } },
+        "relationshipTexts": { "description": "What they are to the patient in the source's words (cascade:relationshipToSubjectText).", "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "names": { "description": "Their names, one for each the source gave.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/personName" } },
+        "addresses": { "description": "Its addresses, one for each the source gave.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/address" } },
+        "contactPoints": { "description": "Its telephone numbers, email addresses and the like, one for each the source gave.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/contactPoint" } },
+        "periodStart": { "description": "From when it held (cascade:contactPartyPeriodStart), to the precision the source wrote.", "type": "string" },
+        "periodEnd": { "description": "Until when it held (cascade:contactPartyPeriodEnd), to the precision the source wrote.", "type": "string" },
+        "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
+    "profile": {
+      "description": "What a patient profile's current version says of the person: each part as the version states it, left out when it states none.",
+      "type": "object",
+      "properties": {
+        "name": { "description": "The person's name, as `subjects` gives it. Which of its names is the person's: one that is old, anonymous or ended never is; of the others the official one is, else the usual one, else the only one. Left out where no one name is: show every one of `names`.", "type": "string" },
+        "names": { "description": "Every name the source gave, previous names too.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/personName" } },
+        "addresses": { "description": "Its addresses, one for each the source gave.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/address" } },
+        "contactPoints": { "description": "Its telephone numbers, email addresses and the like, one for each the source gave.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/contactPoint" } },
+        "identifiersHeld": { "description": "How many identifiers the version holds, whether or not the request asked for them. Left out when none.", "type": "integer", "minimum": 1 },
+        "identifiers": { "description": "Its identifiers, each with its system: only when the request's `include` names `identifiers`, for one may be a Social Security or an insurance number.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/identifier" } },
+        "birthDate": { "description": "The date of birth, to the precision the source wrote (cascade:dateOfBirth).", "type": "string" },
+        "administrativeGender": { "description": "The gender for administration and record keeping (cascade:administrativeGender), which is not the person's sex.", "enum": ["male", "female", "other", "unknown"] },
+        "sex": { "description": "The person's sex as documented, not characterized as sex assigned at birth, each code with its system (cascade:sex).", "type": "array", "minItems": 1, "items": { "$ref": "entry.schema.json#/$defs/codeInOtherSystem" } },
+        "birthSex": { "description": "Sex assigned at birth, each code with its system (cascade:birthSex).", "type": "array", "minItems": 1, "items": { "$ref": "entry.schema.json#/$defs/codeInOtherSystem" } },
+        "genderIdentity": { "description": "The person's gender identity, in codes (cascade:genderIdentity), in words (cascade:genderIdentityText) or in both.", "$ref": "#/$defs/genderIdentity" },
+        "race": { "description": "The person's race, one for each node the version holds: in practice one.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/raceOrEthnicity" } },
+        "ethnicity": { "description": "The person's ethnicity, one for each node the version holds: in practice one.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/raceOrEthnicity" } },
+        "tribalAffiliations": { "description": "The tribes or bands the person associates with.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/tribalAffiliation" } },
+        "communications": { "description": "The languages the person can be spoken with in.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/communication" } },
+        "maritalStatus": { "description": "The marital status (cascade:maritalStatusText and its codes).", "$ref": "entry.schema.json#/$defs/coded" },
+        "multipleBirth": { "description": "Whether the person is part of a multiple birth (cascade:multipleBirth).", "type": "boolean" },
+        "birthOrder": { "description": "The place in a multiple birth, from 1 (cascade:birthOrder).", "type": "integer", "minimum": 1 },
+        "deceased": { "description": "Whether the person has died (cascade:deceased).", "type": "boolean" },
+        "dateOfDeath": { "description": "The date of death, to the precision the source wrote (cascade:dateOfDeath).", "type": "string" },
+        "contactParties": { "description": "Whom to contact about the person.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/contactParty" } },
+        "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
+      },
+      "additionalProperties": false
+    },
+    "genderIdentity": {
+      "description": "A gender identity as its source stated it.",
+      "type": "object",
+      "properties": {
+        "codes": { "description": "The codes, each with its system.", "type": "array", "minItems": 1, "items": { "$ref": "entry.schema.json#/$defs/codeInOtherSystem" } },
+        "texts": { "description": "The source's words, one for each.", "type": "array", "minItems": 1, "items": { "type": "string" } }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "organization": {
+      "description": "What an organization's current version says of it: each part as the version states it, left out when it states none.",
+      "type": "object",
+      "properties": {
+        "name": { "description": "Its name (foaf:name).", "type": "string" },
+        "addresses": { "description": "Its addresses, one for each the source gave.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/address" } },
+        "contactPoints": { "description": "Its telephone numbers, email addresses and the like, one for each the source gave.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/contactPoint" } },
+        "identifiersHeld": { "description": "How many identifiers the version holds, whether or not the request asked for them. Left out when none.", "type": "integer", "minimum": 1 },
+        "identifiers": { "description": "Its identifiers, each with its system: only when the request's `include` names `identifiers`, for one may be a Social Security or an insurance number.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/identifier" } },
+        "type": { "description": "What kind of organization it is (cascade:organizationTypeText and its codes).", "$ref": "#/$defs/organizationType" },
+        "partOf": { "description": "The organization it is part of, its record (dct:isPartOf).", "$ref": "common.schema.json#/$defs/fullName" },
+        "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
+      },
+      "additionalProperties": false
+    },
+    "organizationType": {
+      "description": "The kinds of organization a version says it is.",
+      "type": "object",
+      "properties": {
+        "texts": { "description": "In the source's words, one for each.", "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "codes": { "description": "The codes, their IRIs.", "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "codesInOtherSystem": { "description": "The codes in a system with no IRI form, each with its system.", "type": "array", "minItems": 1, "items": { "$ref": "entry.schema.json#/$defs/codeInOtherSystem" } }
+      },
+      "minProperties": 1,
       "additionalProperties": false
     }
   }

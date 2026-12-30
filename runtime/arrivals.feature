@@ -944,7 +944,8 @@ Feature: Arrivals
     Organization and its id, whatever names it, unless another entry holds an Organization with that id, when neither is
     a record. Like any record from a server it states its cascade:sourceUrl, <base>/Organization/<id>, and its
     cascade:sourceRecordId, and its version holds what the resource says, as A2 to A5 write any record's: its name as
-    foaf:name, each identifier as org:identifier, typed by its system, and each address as cascade:organizationAddress.
+    foaf:name, each identifier as org:identifier, typed by its system, and each address and each telecom as a node,
+    cascade:address and cascade:contactPoint.
     A lab result from a pull whose performers name one Organization, as Organization/<id> or <base>/Organization/<id>,
     a version's /_history/ dropped, holds that organization's record as prov:wasAttributedTo on its version. The
     reference alone names it, so the result is attributed whether or not the pull holds the Organization, unlike a
@@ -964,15 +965,18 @@ Feature: Arrivals
         SELECT ?organization ?predicate ?value WHERE {
           GRAPH <urn:cascade:steps> { <urn:cascade:step:hospital-pull-with-a-lab> prov:generated ?recordFile, ?versionFile }
           GRAPH ?recordFile { ?organization a cascade:Organization }
-          GRAPH ?versionFile { [] prov:specializationOf ?organization ; ?predicate ?value }
-          FILTER (?predicate != prov:specializationOf)
+          GRAPH ?versionFile {
+            ?version prov:specializationOf ?organization .
+            { ?version ?predicate ?value } UNION { ?version cascade:address ?address . ?address ?predicate ?value }
+          }
+          FILTER (?predicate NOT IN (prov:specializationOf, cascade:address))
         }
         """
       Then it answers:
         | organization                                    | predicate                   | value                                             |
         | <urn:uuid:7b40ed6a-7e98-86bb-aa22-26e771ea51a3> | foaf:name                   | "Example Hospital Laboratory"                     |
         | <urn:uuid:7b40ed6a-7e98-86bb-aa22-26e771ea51a3> | org:identifier              | "1234567893"^^<http://hl7.org/fhir/sid/us-npi>    |
-        | <urn:uuid:7b40ed6a-7e98-86bb-aa22-26e771ea51a3> | cascade:organizationAddress | "12 Harbour Road, Bellingham, WA 98225"           |
+        | <urn:uuid:7b40ed6a-7e98-86bb-aa22-26e771ea51a3> | cascade:addressText         | "12 Harbour Road, Bellingham, WA 98225"           |
 
     Example: a pulled lab result's version is attributed to the organization its performer names
       Given a new pod for Finn on 2026-06-01 at 09:00
