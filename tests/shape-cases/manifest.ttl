@@ -279,6 +279,49 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:RevisionShape ; sh:resultPath cascade:observedAsOf ] ] .
 
+<#revision/observed-from-document-created> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-document-created.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-answered> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-answered.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-retrieved> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-retrieved.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-source-changed> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-source-changed.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-import-started> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-import-started.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-entry-session-started> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-entry-session-started.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/observed-from-connect-started> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observed-from-connect-started.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#revision/no-observation-basis> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/no-observation-basis.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RevisionShape ; sh:resultPath cascade:observedAsOfBasis ] ] .
+
+<#revision/two-observation-bases> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/two-observation-bases.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RevisionShape ; sh:resultPath cascade:observedAsOfBasis ] ] .
+
+<#revision/observation-basis-outside-the-scheme> a sht:Validate ;
+  mf:action [ sht:dataGraph <revision/observation-basis-outside-the-scheme.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RevisionShape ; sh:resultPath cascade:observedAsOfBasis ] ] .
+
 <#revision/change-time-with-no-zone> a sht:Validate ;
   mf:action [ sht:dataGraph <revision/change-time-with-no-zone.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
@@ -3340,3 +3383,16 @@
   mf:action [ sht:dataGraph <record-patient-profile/birth-sex-beside-its-reason.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:VersionWithValueAbsentForReasonShape ] ] .
+
+<#record-condition/category-screening-assessments> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/category-screening-assessments.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-immunization/dose-number-absent-for-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/dose-number-absent-for-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-condition/age-in-a-unit-that-is-no-ucum-code> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/age-in-a-unit-that-is-no-ucum-code.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:QuantityShape ; sh:resultPath cascade:ucumUnit ; sh:resultSeverity sh:Warning ] ] .

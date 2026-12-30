@@ -12,7 +12,7 @@
     cascade:rxNormCode rxnorm:197361 ;
     cascade:medicationUseStartDate "2024-01-02"^^xsd:date ; cascade:medicationUseEndDate "2024-12-27"^^xsd:date .
 :earlierRevision a cascade:Revision ; cascade:revisionOf :earlier ; cascade:version :earlierVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :renewal a cascade:PrescribedOrReportedMedication .
 :renewalVersion prov:specializationOf :renewal ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, renewed 2025" ;
@@ -21,7 +21,7 @@
     cascade:priorPrescription :earlier ;
     cascade:medicationUseStartDate "2025-01-20"^^xsd:date .
 :renewalRevision a cascade:Revision ; cascade:revisionOf :renewal ; cascade:version :renewalVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :unlinked a cascade:PrescribedOrReportedMedication .
 :unlinkedVersion prov:specializationOf :unlinked ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, 2025, no link" ;
@@ -29,7 +29,7 @@
     cascade:rxNormCode rxnorm:197361 ;
     cascade:medicationUseStartDate "2025-01-20"^^xsd:date .
 :unlinkedRevision a cascade:Revision ; cascade:revisionOf :unlinked ; cascade:version :unlinkedVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :otherStrength a cascade:PrescribedOrReportedMedication .
 :otherStrengthVersion prov:specializationOf :otherStrength ; cascade:patient :subject ; cascade:drugName "amlodipine 10 MG Oral Tablet, following the 5 MG" ;
@@ -38,7 +38,7 @@
     cascade:priorPrescription :earlier ;
     cascade:medicationUseStartDate "2025-02-03"^^xsd:date .
 :otherStrengthRevision a cascade:Revision ; cascade:revisionOf :otherStrength ; cascade:version :otherStrengthVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :overlapping a cascade:PrescribedOrReportedMedication .
 :overlappingVersion prov:specializationOf :overlapping ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, within 2024" ;
@@ -47,7 +47,7 @@
     cascade:priorPrescription :earlier ;
     cascade:medicationUseStartDate "2024-06-03"^^xsd:date ; cascade:medicationUseEndDate "2024-08-30"^^xsd:date .
 :overlappingRevision a cascade:Revision ; cascade:revisionOf :overlapping ; cascade:version :overlappingVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :undatedRenewal a cascade:PrescribedOrReportedMedication .
 :undatedRenewalVersion prov:specializationOf :undatedRenewal ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, undated renewal" ;
@@ -55,7 +55,7 @@
     cascade:rxNormCode rxnorm:197361 ;
     cascade:priorPrescription :renewal .
 :undatedRenewalRevision a cascade:Revision ; cascade:revisionOf :undatedRenewal ; cascade:version :undatedRenewalVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :third a cascade:PrescribedOrReportedMedication .
 :thirdVersion prov:specializationOf :third ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, third in the chain" ;
@@ -64,7 +64,7 @@
     cascade:priorPrescription :renewal ;
     cascade:medicationUseStartDate "2025-03-17"^^xsd:date .
 :thirdRevision a cascade:Revision ; cascade:revisionOf :third ; cascade:version :thirdVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :ndcFirst a cascade:PrescribedOrReportedMedication .
 :ndcFirstVersion prov:specializationOf :ndcFirst ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, NDC, 2023" ;
@@ -73,7 +73,7 @@
     cascade:ndcCode <https://ns.cascadeprotocol.org/codes/ndc11/00378520905> ;
     cascade:medicationUseStartDate "2023-01-02"^^xsd:date ; cascade:medicationUseEndDate "2023-03-01"^^xsd:date .
 :ndcFirstRevision a cascade:Revision ; cascade:revisionOf :ndcFirst ; cascade:version :ndcFirstVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :ndcGap a cascade:PrescribedOrReportedMedication .
 :ndcGapVersion prov:specializationOf :ndcGap ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, NDC, after a gap" ;
@@ -83,7 +83,7 @@
     cascade:priorPrescription :ndcFirst ;
     cascade:medicationUseStartDate "2023-05-01"^^xsd:date ; cascade:medicationUseEndDate "2023-06-30"^^xsd:date .
 :ndcGapRevision a cascade:Revision ; cascade:revisionOf :ndcGap ; cascade:version :ndcGapVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :ndcOverlapFirst a cascade:PrescribedOrReportedMedication .
 :ndcOverlapFirstVersion prov:specializationOf :ndcOverlapFirst ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, NDC, overlap first" ;
@@ -92,7 +92,7 @@
     cascade:ndcCode <https://ns.cascadeprotocol.org/codes/ndc11/00378520905> ;
     cascade:medicationUseStartDate "2023-07-03"^^xsd:date ; cascade:medicationUseEndDate "2023-09-29"^^xsd:date .
 :ndcOverlapFirstRevision a cascade:Revision ; cascade:revisionOf :ndcOverlapFirst ; cascade:version :ndcOverlapFirstVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :ndcOverlap a cascade:PrescribedOrReportedMedication .
 :ndcOverlapVersion prov:specializationOf :ndcOverlap ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, NDC, overlap second" ;
@@ -102,7 +102,7 @@
     cascade:priorPrescription :ndcOverlapFirst ;
     cascade:medicationUseStartDate "2023-08-01"^^xsd:date ; cascade:medicationUseEndDate "2023-10-31"^^xsd:date .
 :ndcOverlapRevision a cascade:Revision ; cascade:revisionOf :ndcOverlap ; cascade:version :ndcOverlapVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :strayLink a cascade:PrescribedOrReportedMedication .
 :strayLinkVersion prov:specializationOf :strayLink ; cascade:patient :subject ; cascade:drugName "amlodipine 5 MG Oral Tablet, names a record the pod lacks" ;
@@ -111,4 +111,4 @@
     cascade:priorPrescription <urn:x:notInPod> ;
     cascade:medicationUseStartDate "2025-06-02"^^xsd:date .
 :strayLinkRevision a cascade:Revision ; cascade:revisionOf :strayLink ; cascade:version :strayLinkVersion ;
-    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

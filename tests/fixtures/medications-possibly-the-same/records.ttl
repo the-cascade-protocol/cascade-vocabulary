@@ -10,14 +10,14 @@
     cascade:drugName "Lisinopril" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/29046> .
 :ingredientARevision a cascade:Revision ; cascade:revisionOf :ingredientA ; cascade:version :ingredientAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :ingredientB a cascade:PrescribedOrReportedMedication .
 :ingredientBVersion prov:specializationOf :ingredientB ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Lisinopril tablets" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/29046> .
 :ingredientBRevision a cascade:Revision ; cascade:revisionOf :ingredientB ; cascade:version :ingredientBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :strengthA a cascade:PrescribedOrReportedMedication .
 :strengthAVersion prov:specializationOf :strengthA ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
@@ -25,7 +25,7 @@
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/197361> ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/370573> .
 :strengthARevision a cascade:Revision ; cascade:revisionOf :strengthA ; cascade:version :strengthAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :strengthB a cascade:PrescribedOrReportedMedication .
 :strengthBVersion prov:specializationOf :strengthB ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
@@ -33,56 +33,56 @@
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/308135> ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/370573> .
 :strengthBRevision a cascade:Revision ; cascade:revisionOf :strengthB ; cascade:version :strengthBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :joinedA a cascade:PrescribedOrReportedMedication .
 :joinedAVersion prov:specializationOf :joinedA ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "lisinopril 10 MG Oral Tablet" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/314076> .
 :joinedARevision a cascade:Revision ; cascade:revisionOf :joinedA ; cascade:version :joinedAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :joinedB a cascade:PrescribedOrReportedMedication .
 :joinedBVersion prov:specializationOf :joinedB ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Lisinopril 10 mg tablet" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/314076> .
 :joinedBRevision a cascade:Revision ; cascade:revisionOf :joinedB ; cascade:version :joinedBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :differentA a cascade:PrescribedOrReportedMedication .
 :differentAVersion prov:specializationOf :differentA ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Metformin" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/6809> .
 :differentARevision a cascade:Revision ; cascade:revisionOf :differentA ; cascade:version :differentAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :differentB a cascade:PrescribedOrReportedMedication .
 :differentBVersion prov:specializationOf :differentB ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Metformin tablets" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/6809> .
 :differentBRevision a cascade:Revision ; cascade:revisionOf :differentB ; cascade:version :differentBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :lapsedA a cascade:PrescribedOrReportedMedication .
 :lapsedAVersion prov:specializationOf :lapsedA ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Acetaminophen" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/161> .
 :lapsedARevision a cascade:Revision ; cascade:revisionOf :lapsedA ; cascade:version :lapsedAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :lapsedB a cascade:PrescribedOrReportedMedication .
 :lapsedBVersion prov:specializationOf :lapsedB ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Acetaminophen tablets" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/161> .
 :lapsedBRevision a cascade:Revision ; cascade:revisionOf :lapsedB ; cascade:version :lapsedBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :bridgeA a cascade:PrescribedOrReportedMedication .
 :bridgeAVersion prov:specializationOf :bridgeA ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Product X" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/1000001> .
 :bridgeARevision a cascade:Revision ; cascade:revisionOf :bridgeA ; cascade:version :bridgeAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :bridgeB a cascade:PrescribedOrReportedMedication .
 :bridgeBVersion prov:specializationOf :bridgeB ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
@@ -90,14 +90,14 @@
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/1000001> ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/1000002> .
 :bridgeBRevision a cascade:Revision ; cascade:revisionOf :bridgeB ; cascade:version :bridgeBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :bridgeC a cascade:PrescribedOrReportedMedication .
 :bridgeCVersion prov:specializationOf :bridgeC ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Product Y" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/1000002> .
 :bridgeCRevision a cascade:Revision ; cascade:revisionOf :bridgeC ; cascade:version :bridgeCVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :refill a cascade:PrescribedOrReportedMedication .
 :refillVersion prov:specializationOf :refill ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
@@ -105,42 +105,42 @@
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/861007> ;
     cascade:ndcCode <https://ns.cascadeprotocol.org/codes/ndc11/00093104801> .
 :refillRevision a cascade:Revision ; cascade:revisionOf :refill ; cascade:version :refillVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :fill a cascade:PrescribedOrReportedMedication .
 :fillVersion prov:specializationOf :fill ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Metformin 500 mg, fill" ;
     cascade:ndcCode <https://ns.cascadeprotocol.org/codes/ndc11/00093104801> .
 :fillRevision a cascade:Revision ; cascade:revisionOf :fill ; cascade:version :fillVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :listed a cascade:PrescribedOrReportedMedication .
 :listedVersion prov:specializationOf :listed ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "metformin 500 MG Oral Tablet" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/861007> .
 :listedRevision a cascade:Revision ; cascade:revisionOf :listed ; cascade:version :listedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :brand a cascade:PrescribedOrReportedMedication .
 :brandVersion prov:specializationOf :brand ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Brand Z" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/1000010> .
 :brandRevision a cascade:Revision ; cascade:revisionOf :brand ; cascade:version :brandVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :genericOne a cascade:PrescribedOrReportedMedication .
 :genericOneVersion prov:specializationOf :genericOne ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Generic Z" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/1000011> .
 :genericOneRevision a cascade:Revision ; cascade:revisionOf :genericOne ; cascade:version :genericOneVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :genericTwo a cascade:PrescribedOrReportedMedication .
 :genericTwoVersion prov:specializationOf :genericTwo ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Generic Z, list" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/1000011> .
 :genericTwoRevision a cascade:Revision ; cascade:revisionOf :genericTwo ; cascade:version :genericTwoVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :ndcFirstCourse a cascade:PrescribedOrReportedMedication .
 :ndcFirstCourseVersion prov:specializationOf :ndcFirstCourse ; cascade:patient :subject ; cascade:prescribedOrReported "reportedUse" ;
@@ -148,7 +148,7 @@
     cascade:ndcCode <https://ns.cascadeprotocol.org/codes/ndc11/00093111310> ;
     cascade:medicationUseStartDate "2019-01-10"^^xsd:date ; cascade:medicationUseEndDate "2021-07-30"^^xsd:date .
 :ndcFirstCourseRevision a cascade:Revision ; cascade:revisionOf :ndcFirstCourse ; cascade:version :ndcFirstCourseVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :ndcSecondCourse a cascade:PrescribedOrReportedMedication .
 :ndcSecondCourseVersion prov:specializationOf :ndcSecondCourse ; cascade:patient :subject ; cascade:prescribedOrReported "reportedUse" ;
@@ -156,62 +156,62 @@
     cascade:ndcCode <https://ns.cascadeprotocol.org/codes/ndc11/00093111310> ;
     cascade:medicationUseStartDate "2026-09-20"^^xsd:date .
 :ndcSecondCourseRevision a cascade:Revision ; cascade:revisionOf :ndcSecondCourse ; cascade:version :ndcSecondCourseVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :acknowledgedA a cascade:PrescribedOrReportedMedication .
 :acknowledgedAVersion prov:specializationOf :acknowledgedA ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Ibuprofen" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/5640> .
 :acknowledgedARevision a cascade:Revision ; cascade:revisionOf :acknowledgedA ; cascade:version :acknowledgedAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :acknowledgedB a cascade:PrescribedOrReportedMedication .
 :acknowledgedBVersion prov:specializationOf :acknowledgedB ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Ibuprofen tablets" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/5640> .
 :acknowledgedBRevision a cascade:Revision ; cascade:revisionOf :acknowledgedB ; cascade:version :acknowledgedBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :withdrawnA a cascade:PrescribedOrReportedMedication .
 :withdrawnAVersion prov:specializationOf :withdrawnA ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Naproxen" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/7258> .
 :withdrawnARevision a cascade:Revision ; cascade:revisionOf :withdrawnA ; cascade:version :withdrawnAVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :withdrawnB a cascade:PrescribedOrReportedMedication .
 :withdrawnBVersion prov:specializationOf :withdrawnB ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ;
     cascade:drugName "Naproxen tablets" ;
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/7258> .
 :withdrawnBRevision a cascade:Revision ; cascade:revisionOf :withdrawnB ; cascade:version :withdrawnBVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :cancelledYes a cascade:PrescribedOrReportedMedication .
 :cancelledYesVersion prov:specializationOf :cancelledYes ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "cancelled, active" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000001> ; cascade:workflowStatus "active" .
 :cancelledYesRevision a cascade:Revision ; cascade:revisionOf :cancelledYes ; cascade:version :cancelledYesVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :cancelledNo a cascade:PrescribedOrReportedMedication .
 :cancelledNoVersion prov:specializationOf :cancelledNo ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "cancelled, no" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000001> ; cascade:workflowStatus "cancelled" .
 :cancelledNoRevision a cascade:Revision ; cascade:revisionOf :cancelledNo ; cascade:version :cancelledNoVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :notPerformedYes a cascade:PrescribedOrReportedMedication .
 :notPerformedYesVersion prov:specializationOf :notPerformedYes ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "notPerformed, active" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000002> ; cascade:workflowStatus "active" .
 :notPerformedYesRevision a cascade:Revision ; cascade:revisionOf :notPerformedYes ; cascade:version :notPerformedYesVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :notPerformedNo a cascade:PrescribedOrReportedMedication .
 :notPerformedNoVersion prov:specializationOf :notPerformedNo ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "notPerformed, no" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000002> ; cascade:doNotPerform true .
 :notPerformedNoRevision a cascade:Revision ; cascade:revisionOf :notPerformedNo ; cascade:version :notPerformedNoVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :enteredInErrorYes a cascade:PrescribedOrReportedMedication .
 :enteredInErrorYesVersion prov:specializationOf :enteredInErrorYes ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "enteredInError, active" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000003> ; cascade:workflowStatus "active" .
 :enteredInErrorYesRevision a cascade:Revision ; cascade:revisionOf :enteredInErrorYes ; cascade:version :enteredInErrorYesVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :enteredInErrorNo a cascade:PrescribedOrReportedMedication .
 :enteredInErrorNoVersion prov:specializationOf :enteredInErrorNo ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "enteredInError, no" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000003> ; cascade:workflowStatus "entered-in-error" .
 :enteredInErrorNoRevision a cascade:Revision ; cascade:revisionOf :enteredInErrorNo ; cascade:version :enteredInErrorNoVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

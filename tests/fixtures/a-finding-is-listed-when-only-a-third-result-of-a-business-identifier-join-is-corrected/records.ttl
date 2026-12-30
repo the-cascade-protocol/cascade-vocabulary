@@ -11,7 +11,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:chlorideFirstVersion#result-quantity-m7PAUTNLZQYbQIU6> .
 <urn:x:chlorideFirstVersion#result-quantity-m7PAUTNLZQYbQIU6> cascade:decimalValue "98"^^xsd:decimal ; cascade:writtenValue "98" ; cascade:ucumUnit "mmol/L" .
 :chlorideFirstRevision a cascade:Revision ; cascade:revisionOf :chlorideFirst ; cascade:version <urn:x:chlorideFirstVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :chlorideSecond a cascade:LaboratoryTestResult .
 <urn:x:chlorideSecondVersion> prov:specializationOf :chlorideSecond ; cascade:patient :subject ; cascade:testName "Chloride, other channel" ;
@@ -19,7 +19,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:chlorideSecondVersion#result-quantity-iDtq0hIS1k3f9nLQ> .
 <urn:x:chlorideSecondVersion#result-quantity-iDtq0hIS1k3f9nLQ> cascade:decimalValue "101"^^xsd:decimal ; cascade:writtenValue "101" ; cascade:ucumUnit "mmol/L" .
 :chlorideSecondRevision a cascade:Revision ; cascade:revisionOf :chlorideSecond ; cascade:version <urn:x:chlorideSecondVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :chlorideCorrected a cascade:LaboratoryTestResult .
 <urn:x:chlorideCorrectedVersion> prov:specializationOf :chlorideCorrected ; cascade:patient :subject ; cascade:testName "Chloride, corrected" ;
@@ -28,4 +28,4 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:chlorideCorrectedVersion#result-quantity-YiX7-9xef_3meJYp> .
 <urn:x:chlorideCorrectedVersion#result-quantity-YiX7-9xef_3meJYp> cascade:decimalValue "99"^^xsd:decimal ; cascade:writtenValue "99" ; cascade:ucumUnit "mmol/L" .
 :chlorideCorrectedRevision a cascade:Revision ; cascade:revisionOf :chlorideCorrected ; cascade:version <urn:x:chlorideCorrectedVersion> ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

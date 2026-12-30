@@ -919,8 +919,9 @@ Feature: The matcher's procedure
     other not (M26). A person answers it with
     a Same or a Different. tests/fixtures/conditions-whose-dates-cannot-tell shows it.
 
-    A concern, a condition whose only stated category is `health-concern`, joins only another concern. One that states
-    `problem-list-item` or `encounter-diagnosis`, `health-concern` beside it or not, or no category, joins only one that
+    A concern, a condition that says `health-concern` and neither `problem-list-item` nor `encounter-diagnosis`, joins
+    only another concern, a screening category such as `sdoh` beside it or not. Every other condition, one that states no
+    category included, joins only one that
     is not a concern, so a problem-list item that also says health-concern joins its copy. Nobody has said that a worry
     and a diagnosis are one condition, so only a person's judgment joins them.
 

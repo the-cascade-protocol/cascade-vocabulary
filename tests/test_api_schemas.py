@@ -533,11 +533,13 @@ PINNED["0.27.0"] = PINNED["0.26.0"]
 PINNED["0.28.0"] = PINNED["0.27.0"]
 # So did one that added what an entry's date was read from, and a member's issue and effective dates.
 PINNED["0.29.0"] = PINNED["0.28.0"]
-# So did one that added whether a result is a laboratory's, the value kinds a result can have, how, where and on what specimen it was made, and specimens.
+# So did one that added what a revision's observation time was read from, and when a document was made.
 PINNED["0.30.0"] = PINNED["0.29.0"]
+# So did one that added whether a result is a laboratory's, the value kinds a result can have, how, where and on what specimen it was made, and specimens.
+PINNED["0.31.0"] = PINNED["0.30.0"]
 # What conditions, allergies, vaccinations and procedures say, and what every kind has, are answers alone: no request
-# changes. 0.31.0 is taken by the step beside this one.
-PINNED["0.32.0"] = PINNED["0.30.0"]
+# changes.
+PINNED["0.32.0"] = PINNED["0.31.0"]
 # So did one that added what a patient profile's and an organization's version says, and the names of a patient with no one name.
 PINNED["0.33.0"] = PINNED["0.32.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],

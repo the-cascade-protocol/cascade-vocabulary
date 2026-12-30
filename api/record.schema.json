@@ -46,7 +46,7 @@
       ],
       "x-cascade-runtime-adds": [
         "ref", "kind", "sourceRecordId", "heads[]", "current.revisionRef", "current.version", "current.versionRef", "entry", "entryRef",
-        "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf",
+        "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf", "revisions[].observedAsOfBasis",
         "revisions[].documentRefs[]", "revisions[].acts[]", "revisions[].follows[]",
         "judgments[].id", "judgments[].ref", "judgments[].verdict", "judgments[].by", "judgments[].at", "judgments[].stands",
         "judgments[].from", "judgments[].fromRef", "judgments[].earlier", "judgments[].earlierRef", "judgments[].members[]",
@@ -186,7 +186,14 @@
           "description": "When its source says the record last changed (pav:lastUpdateOn).",
           "$ref": "reads.schema.json#/$defs/textOrNull"
         },
-        "observedAsOf": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "observedAsOf": {
+          "description": "When its source is taken to have said its state (cascade:observedAsOf): a ranking key, not a time a source said. What a reader shows is the basis, and the document's `created`, or its `createdAsWritten` where it has one.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
+        },
+        "observedAsOfBasis": {
+          "description": "What `observedAsOf` was read from, the skos:notation of its concept of cascade:ObservedAsOfBases: the time the document was made; the instant a live pull's source answered as of; when the document was retrieved; when the source says the record last changed; or the start of the import, hand entry session or connect that wrote it.",
+          "anyOf": [{ "$ref": "#/$defs/observedAsOfBasis" }, { "type": "null" }]
+        },
         "documents": {
           "description": "The documents it was read from.",
           "type": "array",
@@ -209,7 +216,7 @@
           "items": { "$ref": "common.schema.json#/$defs/fullName" }
         }
       },
-      "required": ["id", "version", "written", "sourceChanged", "observedAsOf", "documents", "acts", "follows"],
+      "required": ["id", "version", "written", "sourceChanged", "observedAsOf", "observedAsOfBasis", "documents", "acts", "follows"],
       "additionalProperties": false
     },
     "identifier": {
@@ -405,6 +412,9 @@
       },
       "minProperties": 1,
       "additionalProperties": false
+    },
+    "observedAsOfBasis": {
+      "enum": ["document-created", "answered", "retrieved", "source-changed", "import-started", "entry-session-started", "connect-started"]
     }
   }
 }

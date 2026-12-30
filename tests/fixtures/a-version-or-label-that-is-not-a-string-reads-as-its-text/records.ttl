@@ -23,10 +23,10 @@
 :feverVersion prov:specializationOf :fever ; cascade:patient :subject ; cascade:conditionName "Fever" .
 :feverRevision a cascade:Revision ; cascade:revisionOf :fever ; cascade:version :feverVersion ;
     prov:wasGeneratedBy :modelsSession ;
-    prov:generatedAtTime "2026-01-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromEntrySessionStarted .
 
 :cough a cascade:ProblemOrDiagnosis .
 :coughVersion prov:specializationOf :cough ; cascade:patient :subject ; cascade:conditionName "Cough" .
 :coughRevision a cascade:Revision ; cascade:revisionOf :cough ; cascade:version :coughVersion ;
     prov:wasGeneratedBy :numberedSession ;
-    prov:generatedAtTime "2026-01-03T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-03T09:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-03T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-03T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromEntrySessionStarted .

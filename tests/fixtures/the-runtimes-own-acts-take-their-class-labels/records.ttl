@@ -12,7 +12,7 @@
 :serverV1 prov:specializationOf <urn:uuid:2a9d950c-1569-8bcd-82c8-498ead29a162> ; cascade:serverSoftwareName "Example EHR" .
 :serverR1 a cascade:Revision ; cascade:revisionOf <urn:uuid:2a9d950c-1569-8bcd-82c8-498ead29a162> ; cascade:version :serverV1 ;
     prov:wasGeneratedBy :connect ;
-    prov:generatedAtTime "2026-03-01T08:55:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T08:55:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-03-01T08:55:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T08:55:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromConnectStarted .
 
 :otherWritersImport a prov:Activity , cascade:DocumentImport ; prov:startedAtTime "2026-03-02T10:00:00Z"^^xsd:dateTime .
 :sync a prov:Activity , cascade:SyncFromAnotherWriter ; prov:wasInformedBy :otherWritersImport ;

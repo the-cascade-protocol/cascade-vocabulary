@@ -9,90 +9,90 @@
 :activeVersion prov:specializationOf :active ; cascade:patient :subject ; cascade:drugName "status: active" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "active" .
 :activeRevision a cascade:Revision ; cascade:revisionOf :active ; cascade:version :activeVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :onHold a cascade:PrescribedOrReportedMedication .
 :onHoldVersion prov:specializationOf :onHold ; cascade:patient :subject ; cascade:drugName "status: on-hold" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "on-hold" .
 :onHoldRevision a cascade:Revision ; cascade:revisionOf :onHold ; cascade:version :onHoldVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :notTaken a cascade:PrescribedOrReportedMedication .
 :notTakenVersion prov:specializationOf :notTaken ; cascade:patient :subject ; cascade:drugName "status: not-taken" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "not-taken" .
 :notTakenRevision a cascade:Revision ; cascade:revisionOf :notTaken ; cascade:version :notTakenVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :completed a cascade:PrescribedOrReportedMedication .
 :completedVersion prov:specializationOf :completed ; cascade:patient :subject ; cascade:drugName "status: completed" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "completed" .
 :completedRevision a cascade:Revision ; cascade:revisionOf :completed ; cascade:version :completedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :stopped a cascade:PrescribedOrReportedMedication .
 :stoppedVersion prov:specializationOf :stopped ; cascade:patient :subject ; cascade:drugName "status: stopped" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "stopped" .
 :stoppedRevision a cascade:Revision ; cascade:revisionOf :stopped ; cascade:version :stoppedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :cancelled a cascade:PrescribedOrReportedMedication .
 :cancelledVersion prov:specializationOf :cancelled ; cascade:patient :subject ; cascade:drugName "status: cancelled" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "cancelled" .
 :cancelledRevision a cascade:Revision ; cascade:revisionOf :cancelled ; cascade:version :cancelledVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :draft a cascade:PrescribedOrReportedMedication .
 :draftVersion prov:specializationOf :draft ; cascade:patient :subject ; cascade:drugName "status: draft" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "draft" .
 :draftRevision a cascade:Revision ; cascade:revisionOf :draft ; cascade:version :draftVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :none a cascade:PrescribedOrReportedMedication .
 :noneVersion prov:specializationOf :none ; cascade:patient :subject ; cascade:drugName "status: none" ; cascade:prescribedOrReported "prescribed" .
 :noneRevision a cascade:Revision ; cascade:revisionOf :none ; cascade:version :noneVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :aborted a cascade:PrescribedOrReportedMedication .
 :abortedVersion prov:specializationOf :aborted ; cascade:patient :subject ; cascade:drugName "status: aborted" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "aborted" .
 :abortedRevision a cascade:Revision ; cascade:revisionOf :aborted ; cascade:version :abortedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :suspended a cascade:PrescribedOrReportedMedication .
 :suspendedVersion prov:specializationOf :suspended ; cascade:patient :subject ; cascade:drugName "status: suspended" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "suspended" .
 :suspendedRevision a cascade:Revision ; cascade:revisionOf :suspended ; cascade:version :suspendedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :discontinued a cascade:PrescribedOrReportedMedication .
 :discontinuedVersion prov:specializationOf :discontinued ; cascade:patient :subject ; cascade:drugName "status: discontinued" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "discontinued" .
 :discontinuedRevision a cascade:Revision ; cascade:revisionOf :discontinued ; cascade:version :discontinuedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noLongerTaking a cascade:PrescribedOrReportedMedication .
 :noLongerTakingVersion prov:specializationOf :noLongerTaking ; cascade:patient :subject ; cascade:drugName "status: no longer taking" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "no longer taking" .
 :noLongerTakingRevision a cascade:Revision ; cascade:revisionOf :noLongerTaking ; cascade:version :noLongerTakingVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :seePharmacy a cascade:PrescribedOrReportedMedication .
 :seePharmacyVersion prov:specializationOf :seePharmacy ; cascade:patient :subject ; cascade:drugName "status: see pharmacy" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "see pharmacy" .
 :seePharmacyRevision a cascade:Revision ; cascade:revisionOf :seePharmacy ; cascade:version :seePharmacyVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :enteredInError a cascade:PrescribedOrReportedMedication .
 :enteredInErrorVersion prov:specializationOf :enteredInError ; cascade:patient :subject ; cascade:drugName "status: entered-in-error" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "entered-in-error" .
 :enteredInErrorRevision a cascade:Revision ; cascade:revisionOf :enteredInError ; cascade:version :enteredInErrorVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :nullified a cascade:PrescribedOrReportedMedication .
 :nullifiedVersion prov:specializationOf :nullified ; cascade:patient :subject ; cascade:drugName "status: nullified" ; cascade:prescribedOrReported "prescribed" ;
     cascade:workflowStatus "nullified" .
 :nullifiedRevision a cascade:Revision ; cascade:revisionOf :nullified ; cascade:version :nullifiedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 
 
@@ -101,60 +101,60 @@
     cascade:medicationRequestIntent "order" ;
     cascade:workflowStatus "completed" .
 :requestCompletedRevision a cascade:Revision ; cascade:revisionOf :requestCompleted ; cascade:version :requestCompletedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :reportedRequestCompleted a cascade:PrescribedOrReportedMedication .
 :reportedRequestCompletedVersion prov:specializationOf :reportedRequestCompleted ; cascade:patient :subject ; cascade:drugName "reported request: completed" ; cascade:prescribedOrReported "reportedUse" ;
     cascade:medicationRequestIntent "order" ;
     cascade:workflowStatus "completed" .
 :reportedRequestCompletedRevision a cascade:Revision ; cascade:revisionOf :reportedRequestCompleted ; cascade:version :reportedRequestCompletedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :statementCompleted a cascade:PrescribedOrReportedMedication .
 :statementCompletedVersion prov:specializationOf :statementCompleted ; cascade:patient :subject ; cascade:drugName "statement: completed" ; cascade:prescribedOrReported "reportedUse" ;
     cascade:workflowStatus "completed" .
 :statementCompletedRevision a cascade:Revision ; cascade:revisionOf :statementCompleted ; cascade:version :statementCompletedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :statementNotTaken a cascade:PrescribedOrReportedMedication .
 :statementNotTakenVersion prov:specializationOf :statementNotTaken ; cascade:patient :subject ; cascade:drugName "statement: not-taken" ; cascade:prescribedOrReported "reportedUse" ;
     cascade:workflowStatus "not-taken" .
 :statementNotTakenRevision a cascade:Revision ; cascade:revisionOf :statementNotTaken ; cascade:version :statementNotTakenVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :neverStarted a cascade:PrescribedOrReportedMedication .
 :neverStartedVersion prov:specializationOf :neverStarted ; cascade:patient :subject ; cascade:drugName "status: never started" ; cascade:prescribedOrReported "reportedUse" ;
     cascade:workflowStatus "never started" .
 :neverStartedRevision a cascade:Revision ; cascade:revisionOf :neverStarted ; cascade:version :neverStartedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :notTaking a cascade:PrescribedOrReportedMedication .
 :notTakingVersion prov:specializationOf :notTaking ; cascade:patient :subject ; cascade:drugName "status: not taking" ; cascade:prescribedOrReported "reportedUse" ;
     cascade:workflowStatus "not taking" .
 :notTakingRevision a cascade:Revision ; cascade:revisionOf :notTaking ; cascade:version :notTakingVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :requestExpired a cascade:PrescribedOrReportedMedication .
 :requestExpiredVersion prov:specializationOf :requestExpired ; cascade:patient :subject ; cascade:drugName "request: expired" ; cascade:prescribedOrReported "prescribed" ;
     cascade:medicationRequestIntent "order" ;
     cascade:workflowStatus "expired" .
 :requestExpiredRevision a cascade:Revision ; cascade:revisionOf :requestExpired ; cascade:version :requestExpiredVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :statementExpired a cascade:PrescribedOrReportedMedication .
 :statementExpiredVersion prov:specializationOf :statementExpired ; cascade:patient :subject ; cascade:drugName "statement: expired" ; cascade:prescribedOrReported "reportedUse" ;
     cascade:workflowStatus "expired" .
 :statementExpiredRevision a cascade:Revision ; cascade:revisionOf :statementExpired ; cascade:version :statementExpiredVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :dispenseInProgress a cascade:MedicationDispense .
 :dispenseInProgressVersion prov:specializationOf :dispenseInProgress ; cascade:patient :subject ; cascade:drugName "dispense: in-progress" ;
     cascade:workflowStatus "in-progress" .
 :dispenseInProgressRevision a cascade:Revision ; cascade:revisionOf :dispenseInProgress ; cascade:version :dispenseInProgressVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :dispenseCompleted a cascade:MedicationDispense .
 :dispenseCompletedVersion prov:specializationOf :dispenseCompleted ; cascade:patient :subject ; cascade:drugName "dispense: completed" ;
     cascade:workflowStatus "completed" .
 :dispenseCompletedRevision a cascade:Revision ; cascade:revisionOf :dispenseCompleted ; cascade:version :dispenseCompletedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

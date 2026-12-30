@@ -8,9 +8,9 @@
 :r a cascade:AllergyOrIntolerance .
 :rFirst prov:specializationOf :r ; cascade:patient :subject ; cascade:allergenName "Peanut" .
 :rR1 a cascade:Revision ; cascade:revisionOf :r ; cascade:version :rFirst ; prov:wasDerivedFrom :januaryDocument ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :s a cascade:AllergyOrIntolerance .
 :sFirst prov:specializationOf :s ; cascade:patient :subject ; cascade:allergenName "Latex" .
 :sR1 a cascade:Revision ; cascade:revisionOf :s ; cascade:version :sFirst ; prov:wasDerivedFrom :januaryDocument ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

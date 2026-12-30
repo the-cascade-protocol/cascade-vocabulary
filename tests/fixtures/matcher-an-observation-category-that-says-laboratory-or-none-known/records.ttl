@@ -18,7 +18,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:laboratoryResultVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:laboratoryResultVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :laboratoryResultRevision a cascade:Revision ; cascade:revisionOf :laboratoryResult ; cascade:version <urn:x:laboratoryResultVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :saysLaboratory a cascade:Observation .
 <urn:x:saysLaboratoryVersion> prov:specializationOf :saysLaboratory ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -29,7 +29,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:saysLaboratoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:saysLaboratoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :saysLaboratoryRevision a cascade:Revision ; cascade:revisionOf :saysLaboratory ; cascade:version <urn:x:saysLaboratoryVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :saysLab a cascade:Observation .
 <urn:x:saysLabVersion> prov:specializationOf :saysLab ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -40,7 +40,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:saysLabVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:saysLabVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :saysLabRevision a cascade:Revision ; cascade:revisionOf :saysLab ; cascade:version <urn:x:saysLabVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :ownCategory a cascade:Observation .
 <urn:x:ownCategoryVersion> prov:specializationOf :ownCategory ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -51,7 +51,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:ownCategoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:ownCategoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :ownCategoryRevision a cascade:Revision ; cascade:revisionOf :ownCategory ; cascade:version <urn:x:ownCategoryVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :imagingAndLab a cascade:Observation .
 <urn:x:imagingAndLabVersion> prov:specializationOf :imagingAndLab ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -63,7 +63,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:imagingAndLabVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:imagingAndLabVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :imagingAndLabRevision a cascade:Revision ; cascade:revisionOf :imagingAndLab ; cascade:version <urn:x:imagingAndLabVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :imaging a cascade:Observation .
 <urn:x:imagingVersion> prov:specializationOf :imaging ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -74,7 +74,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:imagingVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:imagingVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :imagingRevision a cascade:Revision ; cascade:revisionOf :imaging ; cascade:version <urn:x:imagingVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :vitalSignAndOwnCategory a cascade:Observation .
 <urn:x:vitalSignAndOwnCategoryVersion> prov:specializationOf :vitalSignAndOwnCategory ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -86,7 +86,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:vitalSignAndOwnCategoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:vitalSignAndOwnCategoryVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :vitalSignAndOwnCategoryRevision a cascade:Revision ; cascade:revisionOf :vitalSignAndOwnCategory ; cascade:version <urn:x:vitalSignAndOwnCategoryVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :otherValue a cascade:Observation .
 <urn:x:otherValueVersion> prov:specializationOf :otherValue ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -96,7 +96,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:otherValueVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:otherValueVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "5.2"^^xsd:decimal ; cascade:writtenValue "5.2" ; cascade:ucumUnit "mmol/L" .
 :otherValueRevision a cascade:Revision ; cascade:revisionOf :otherValue ; cascade:version <urn:x:otherValueVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :otherUnit a cascade:Observation .
 <urn:x:otherUnitVersion> prov:specializationOf :otherUnit ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -106,7 +106,7 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:otherUnitVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:otherUnitVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "16"^^xsd:decimal ; cascade:writtenValue "16" ; cascade:ucumUnit "mg/dL" .
 :otherUnitRevision a cascade:Revision ; cascade:revisionOf :otherUnit ; cascade:version <urn:x:otherUnitVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :thatDay a cascade:Observation .
 <urn:x:thatDayVersion> prov:specializationOf :thatDay ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -116,4 +116,4 @@
     cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:thatDayVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
 <urn:x:thatDayVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
 :thatDayRevision a cascade:Revision ; cascade:revisionOf :thatDay ; cascade:version <urn:x:thatDayVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

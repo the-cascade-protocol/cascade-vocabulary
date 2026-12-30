@@ -16,7 +16,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:BooleanResultValue ; cascade:resultValueBoolean true .
 :yesRevision a cascade:Revision ; cascade:revisionOf :yes ; cascade:version <urn:x:yesVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :yesAgain a cascade:Observation .
 <urn:x:yesAgainVersion> prov:specializationOf :yesAgain ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -24,7 +24,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:BooleanResultValue ; cascade:resultValueBoolean true .
 :yesAgainRevision a cascade:Revision ; cascade:revisionOf :yesAgain ; cascade:version <urn:x:yesAgainVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :no a cascade:Observation .
 <urn:x:noVersion> prov:specializationOf :no ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -32,7 +32,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:BooleanResultValue ; cascade:resultValueBoolean false .
 :noRevision a cascade:Revision ; cascade:revisionOf :no ; cascade:version <urn:x:noVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :inWords a cascade:Observation .
 <urn:x:inWordsVersion> prov:specializationOf :inWords ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -40,7 +40,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "negative" .
 :inWordsRevision a cascade:Revision ; cascade:revisionOf :inWords ; cascade:version <urn:x:inWordsVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :tenUtc a cascade:Observation .
 <urn:x:tenUtcVersion> prov:specializationOf :tenUtc ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -48,7 +48,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:DateTimeResultValue ; cascade:resultValueDateTime "2024-03-01T10:00:00Z"^^xsd:dateTime .
 :tenUtcRevision a cascade:Revision ; cascade:revisionOf :tenUtc ; cascade:version <urn:x:tenUtcVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :elevenCet a cascade:Observation .
 <urn:x:elevenCetVersion> prov:specializationOf :elevenCet ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -56,7 +56,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:DateTimeResultValue ; cascade:resultValueDateTime "2024-03-01T11:00:00+01:00"^^xsd:dateTime .
 :elevenCetRevision a cascade:Revision ; cascade:revisionOf :elevenCet ; cascade:version <urn:x:elevenCetVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :nextDay a cascade:Observation .
 <urn:x:nextDayVersion> prov:specializationOf :nextDay ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -64,7 +64,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:DateTimeResultValue ; cascade:resultValueDateTime "2024-03-02T10:00:00Z"^^xsd:dateTime .
 :nextDayRevision a cascade:Revision ; cascade:revisionOf :nextDay ; cascade:version <urn:x:nextDayVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :dayAlone a cascade:Observation .
 <urn:x:dayAloneVersion> prov:specializationOf :dayAlone ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -72,7 +72,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:DateTimeResultValue ; cascade:resultValueDateTime "2024-03-01"^^xsd:date .
 :dayAloneRevision a cascade:Revision ; cascade:revisionOf :dayAlone ; cascade:version <urn:x:dayAloneVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :morning a cascade:Observation .
 <urn:x:morningVersion> prov:specializationOf :morning ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -80,7 +80,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TimeResultValue ; cascade:resultValueTimeOfDay "08:30:00"^^xsd:time .
 :morningRevision a cascade:Revision ; cascade:revisionOf :morning ; cascade:version <urn:x:morningVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :morningAgain a cascade:Observation .
 <urn:x:morningAgainVersion> prov:specializationOf :morningAgain ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -88,7 +88,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TimeResultValue ; cascade:resultValueTimeOfDay "08:30:00"^^xsd:time .
 :morningAgainRevision a cascade:Revision ; cascade:revisionOf :morningAgain ; cascade:version <urn:x:morningAgainVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :evening a cascade:Observation .
 <urn:x:eveningVersion> prov:specializationOf :evening ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -96,7 +96,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:TimeResultValue ; cascade:resultValueTimeOfDay "20:30:00"^^xsd:time .
 :eveningRevision a cascade:Revision ; cascade:revisionOf :evening ; cascade:version <urn:x:eveningVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :fiveDays a cascade:Observation .
 <urn:x:fiveDaysVersion> prov:specializationOf :fiveDays ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -104,7 +104,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:PeriodResultValue ; cascade:resultValuePeriodStart "2024-01-01"^^xsd:date ; cascade:resultValuePeriodEnd "2024-01-05"^^xsd:date .
 :fiveDaysRevision a cascade:Revision ; cascade:revisionOf :fiveDays ; cascade:version <urn:x:fiveDaysVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :fiveDaysAgain a cascade:Observation .
 <urn:x:fiveDaysAgainVersion> prov:specializationOf :fiveDaysAgain ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -112,7 +112,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:PeriodResultValue ; cascade:resultValuePeriodStart "2024-01-01"^^xsd:date ; cascade:resultValuePeriodEnd "2024-01-05"^^xsd:date .
 :fiveDaysAgainRevision a cascade:Revision ; cascade:revisionOf :fiveDaysAgain ; cascade:version <urn:x:fiveDaysAgainVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :sixDays a cascade:Observation .
 <urn:x:sixDaysVersion> prov:specializationOf :sixDays ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -120,7 +120,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:PeriodResultValue ; cascade:resultValuePeriodStart "2024-01-01"^^xsd:date ; cascade:resultValuePeriodEnd "2024-01-06"^^xsd:date .
 :sixDaysRevision a cascade:Revision ; cascade:revisionOf :sixDays ; cascade:version <urn:x:sixDaysVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noEnd a cascade:Observation .
 <urn:x:noEndVersion> prov:specializationOf :noEnd ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -128,7 +128,7 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:PeriodResultValue ; cascade:resultValuePeriodStart "2024-01-01"^^xsd:date .
 :noEndRevision a cascade:Revision ; cascade:revisionOf :noEnd ; cascade:version <urn:x:noEndVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :fromTheMonth a cascade:Observation .
 <urn:x:fromTheMonthVersion> prov:specializationOf :fromTheMonth ; cascade:patient :subject ; cascade:testName "Test" ;
@@ -136,4 +136,4 @@
     cascade:resultClinicallyRelevantTime "2025-03-27T12:00:00Z"^^xsd:dateTime ;
     cascade:resultValueKind cascade:PeriodResultValue ; cascade:resultValuePeriodStart "2024-01"^^xsd:gYearMonth ; cascade:resultValuePeriodEnd "2024-01-05"^^xsd:date .
 :fromTheMonthRevision a cascade:Revision ; cascade:revisionOf :fromTheMonth ; cascade:version <urn:x:fromTheMonthVersion> ; prov:wasDerivedFrom :summary ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

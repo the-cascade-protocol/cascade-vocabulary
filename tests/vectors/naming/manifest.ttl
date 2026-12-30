@@ -707,14 +707,14 @@
   rdfs:comment "A revision: the same hash over its triples, its subject urn:cascade:this-revision." ;
   bridge:namingRule cascade:RevisionNamingRule ;
   mf:action [ bridge:input <content/revision.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;HTiLmGhUF1bggRnXC4kHY5LvWcHPWGCixV9yDxSO8NQ> ; bridge:canonicalContent <content/revision.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;1GqUCErUj5I1zEFr4_M_FKAjObbk9l-Wm14j5sQXbms> ; bridge:canonicalContent <content/revision.nq> ] .
 
 <#revision-with-selector> a bridge:NamingTest ;
   mf:name "revision-with-selector" ;
-  rdfs:comment "A revision of a record named by its document: the arrival's oa:hasSource and prov:wasDerivedFrom are kept, and its selector is the revision's own node, urn:cascade:this-revision#selector, hashed under the placeholder." ;
+  rdfs:comment "A revision of a record named by its document: the arrival's oa:hasSource and prov:wasDerivedFrom are kept, and its selector is the revision's own node, urn:cascade:this-revision#selector, hashed under the placeholder. Its observation time and that time's basis are two of its own triples; the time is a document's creation day, ranked as the day's first instant at +14:00." ;
   bridge:namingRule cascade:RevisionNamingRule ;
   mf:action [ bridge:input <content/revision-with-selector.nt> ] ;
-  mf:result [ bridge:expectedName <ni:///sha-256;w3JLCnjHuRIR5yzsamDfTnL4qjNb8ksy0orBhJUyoWQ> ; bridge:canonicalContent <content/revision-with-selector.nq> ] .
+  mf:result [ bridge:expectedName <ni:///sha-256;pfLnR8rOYIqdWAlJzihXLGGklYQFaVItaXr5ZGIArO8> ; bridge:canonicalContent <content/revision-with-selector.nq> ] .
 
 <#finding> a bridge:NamingTest ;
   mf:name "finding" ;

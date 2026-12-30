@@ -15,13 +15,13 @@ _:northgate rdfs:label "Northgate" .
 :second prov:specializationOf :record ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "resolved" .
 :january a cascade:Revision ; cascade:revisionOf :record ; cascade:version :first ; prov:wasDerivedFrom :document ;
     pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :february a cascade:Revision ; cascade:revisionOf :record ; cascade:version :second ; prov:wasDerivedFrom :document ; prov:wasRevisionOf :january ;
     pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-02T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 
 :other a cascade:ProblemOrDiagnosis .
 :otherVersion prov:specializationOf :other ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "active" .
 :otherRevision a cascade:Revision ; cascade:revisionOf :other ; cascade:version :otherVersion ; prov:wasDerivedFrom :document ;
     pav:lastUpdateOn "2026-01-15T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-01-16T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-16T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-16T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-15T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .

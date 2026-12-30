@@ -31,17 +31,17 @@ _:northgate4 rdfs:label "Northgate" .
 :directSecond prov:specializationOf :direct ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "resolved" .
 :directEarlier a cascade:Revision ; cascade:revisionOf :direct ; cascade:version :directFirst ;
     prov:wasDerivedFrom :pulledFirst ; prov:wasGeneratedBy :firstPull ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
 :directLater a cascade:Revision ; cascade:revisionOf :direct ; cascade:version :directSecond ; prov:wasRevisionOf :directEarlier ;
     prov:wasDerivedFrom :pulledAgain ; prov:wasGeneratedBy :skewedPull ;
-    prov:generatedAtTime "2025-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-20T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2025-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
 
 :relayed a cascade:ProblemOrDiagnosis .
 :relayedFirstVersion prov:specializationOf :relayed ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "active" .
 :relayedSecondVersion prov:specializationOf :relayed ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "inactive" .
 :relayedEarlier a cascade:Revision ; cascade:revisionOf :relayed ; cascade:version :relayedFirstVersion ;
     prov:wasDerivedFrom :relayedFirst ; prov:wasGeneratedBy :firstPull ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
 :relayedLater a cascade:Revision ; cascade:revisionOf :relayed ; cascade:version :relayedSecondVersion ; prov:wasRevisionOf :relayedEarlier ;
     prov:wasDerivedFrom :relayedAgain ; prov:wasGeneratedBy :skewedPull ;
-    prov:generatedAtTime "2025-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-20T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2025-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2025-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
