@@ -104,7 +104,17 @@
         "organization.contactPoints[].notKnown[].property", "organization.contactPoints[].notKnown[].reasons[]",
         "organization.identifiersHeld", "organization.identifiers[].system", "organization.identifiers[].value", "organization.type.texts[]",
         "organization.type.codes[]", "organization.type.codesInOtherSystem[].system", "organization.type.codesInOtherSystem[].code",
-        "organization.partOf", "organization.notKnown[].property", "organization.notKnown[].reasons[]"
+        "organization.partOf", "organization.notKnown[].property", "organization.notKnown[].reasons[]",
+        "profile.generalPractitioners[].node", "profile.generalPractitioners[].name",
+        "profile.generalPractitioners[].practitioner.record", "profile.generalPractitioners[].practitioner.ref",
+        "profile.generalPractitioners[].organization.record", "profile.generalPractitioners[].organization.ref", "profile.generalPractitioners[].organizationName",
+        "profile.generalPractitioners[].types[].system", "profile.generalPractitioners[].types[].code",
+        "profile.generalPractitioners[].specialty.texts[]", "profile.generalPractitioners[].specialty.codes[]",
+        "profile.generalPractitioners[].specialty.codesInOtherSystem[].system",
+        "profile.generalPractitioners[].specialty.codesInOtherSystem[].code", "profile.generalPractitioners[].periodStart",
+        "profile.generalPractitioners[].periodEnd", "profile.generalPractitioners[].notKnown[].property",
+        "profile.generalPractitioners[].notKnown[].reasons[]", "profile.managingOrganization.record",
+        "profile.managingOrganization.ref"
       ]
     },
     "read": {
@@ -112,10 +122,11 @@
       "properties": {
         "id": { "$ref": "common.schema.json#/$defs/fullName" },
         "ref": {
-          "description": "The record's reference: a clinical record's, a patient profile's, or a related person's.",
+          "description": "The record's reference: a clinical record's, a patient profile's, an organization's, or a related person's.",
           "anyOf": [
             { "$ref": "common.schema.json#/$defs/recordReference" },
             { "$ref": "common.schema.json#/$defs/patientProfileReference" },
+            { "$ref": "common.schema.json#/$defs/organizationReference" },
             { "$ref": "common.schema.json#/$defs/personReference" }
           ]
         },
@@ -373,6 +384,8 @@
         "deceased": { "description": "Whether the person has died (cascade:deceased).", "type": "boolean" },
         "dateOfDeath": { "description": "The date of death, to the precision the source wrote (cascade:dateOfDeath).", "type": "string" },
         "contactParties": { "description": "Whom to contact about the person.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/contactParty" } },
+        "generalPractitioners": { "description": "Whom the person named as their care provider (cascade:generalPractitioner).", "type": "array", "minItems": 1, "items": { "$ref": "entry.schema.json#/$defs/participant" } },
+        "managingOrganization": { "description": "The organization that keeps the patient record it was read from (cascade:managingOrganization).", "$ref": "entry.schema.json#/$defs/linkedRecord" },
         "notKnown": { "description": "What its source said it does not know, one for each property (cascade:valueAbsentForReason).", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/notKnown" } }
       },
       "additionalProperties": false

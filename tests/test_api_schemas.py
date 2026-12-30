@@ -544,6 +544,8 @@ PINNED["0.32.0"] = PINNED["0.31.0"]
 PINNED["0.33.0"] = PINNED["0.32.0"]
 # So did one that added what a medication's product and order, a note, a document and a family history say.
 PINNED["0.34.0"] = PINNED["0.33.0"]
+# So did one that added visits, clinicians and who took part in what each record says.
+PINNED["0.35.0"] = PINNED["0.34.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
@@ -906,8 +908,8 @@ class TestApiSchemas:
             cascade:ConditionStage, cascade:ConditionEvidence, cascade:VaccinationProtocol, cascade:VaccinationReaction,
             cascade:FocalDevice, cascade:PersonName, cascade:Address, cascade:ContactPoint, cascade:Communication, cascade:Race,
             cascade:Ethnicity, cascade:TribalAffiliation, cascade:ContactParty, cascade:Ingredient, cascade:Batch,
-            cascade:RequestedSubstitution, cascade:DispensedSubstitution, cascade:InitialFill, cascade:FamilyMemberCondition
-            or cascade:Quantity and whose domain is a record kind, not one of those node classes
+            cascade:RequestedSubstitution, cascade:DispensedSubstitution, cascade:InitialFill, cascade:FamilyMemberCondition,
+            cascade:HealthcareParticipant or cascade:Quantity and whose domain is a record kind, not one of those node classes
             (a dosage's doseQuantity and a range's low bound are keys of the nested value, not of the record). A property
             added for a new node-valued key that the list lacks fails here, not as a key that silently cannot be entered.
             """
@@ -918,7 +920,7 @@ class TestApiSchemas:
                      CASCADE.ContactPoint, CASCADE.Communication, CASCADE.Race, CASCADE.Ethnicity,
                      CASCADE.TribalAffiliation, CASCADE.ContactParty, CASCADE.Ingredient, CASCADE.Batch,
                      CASCADE.RequestedSubstitution, CASCADE.DispensedSubstitution, CASCADE.InitialFill,
-                     CASCADE.FamilyMemberCondition}
+                     CASCADE.FamilyMemberCondition, CASCADE.HealthcareParticipant}
             holders = {each for each in terms().subjects(RDFS.range, None)
                        if set(terms().objects(each, RDFS.range)) & nodes
                        and set(terms().objects(each, RDFS.domain)) and not set(terms().objects(each, RDFS.domain)) & nodes}

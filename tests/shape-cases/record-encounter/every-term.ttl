@@ -1,0 +1,48 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-002a00000009> a cascade:HealthcareEncounter .
+
+:version prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-002a00000009> ;
+    cascade:patient :patient ;
+    dct:identifier "V-1001"^^<urn:oid:2.16.840.1.113883.19.5.99999.7> ;
+    cascade:workflowStatus "finished" ;
+    cascade:encounterClassCode "AMB"^^<http://terminology.hl7.org/CodeSystem/v3-ActCode> ;
+    cascade:encounterTypeName "Office visit" , "Follow-up" ;
+    cascade:encounterTypeCode <http://snomed.info/id/390906007> ;
+    cascade:encounterTypeCodeInOtherSystem "OV-15"^^<urn:oid:2.16.840.1.113883.19.5.99999.8> ;
+    cascade:encounterPeriodStart "2025-03-04T09:00:00Z"^^xsd:dateTime ;
+    cascade:encounterPeriodEnd "2025-03-04"^^xsd:date ;
+    cascade:encounterDischargeDispositionText "Discharged to home" ;
+    cascade:encounterDischargeDispositionCode <http://snomed.info/id/306689006> ;
+    cascade:encounterDischargeDispositionCodeInOtherSystem "home"^^<http://terminology.hl7.org/CodeSystem/discharge-disposition> ;
+    cascade:encounterDiagnosis <urn:uuid:c1b0a5e2-1111-8111-a111-002a00000002> ;
+    cascade:encounterParticipant :version-attending , :version-unnamed , :version-masked ;
+    cascade:informationSource :version-attending ;
+    cascade:author :version-attending ;
+    prov:wasAttributedTo <urn:uuid:c1b0a5e2-1111-8111-a111-002a00000004> ;
+    dct:isPartOf <urn:uuid:c1b0a5e2-1111-8111-a111-002a00000005> ;
+    cascade:locationName "Fernhill Clinic, room 4" , "Fernhill imaging" ;
+    cascade:reasonText "Knee pain" ;
+    cascade:reasonCode <http://snomed.info/id/30989003> ;
+    cascade:reasonCondition <urn:uuid:c1b0a5e2-1111-8111-a111-002a00000002> ;
+    cascade:narrativeText "Seen for knee pain." .
+
+:version-attending <http://xmlns.com/foaf/0.1/name> "Dr. Rosa Lind" ;
+    cascade:participantPractitioner <urn:uuid:c1b0a5e2-1111-8111-a111-002a00000003> ;
+    cascade:participantOrganization <urn:uuid:c1b0a5e2-1111-8111-a111-002a00000004> ;
+    cascade:participantTypeCode "ATND"^^<http://terminology.hl7.org/CodeSystem/v3-ParticipationType> ;
+    cascade:participantPeriodStart "2025-03-04T09:05:00Z"^^xsd:dateTime ;
+    cascade:participantPeriodEnd "2025-03-04T09:30:00Z"^^xsd:dateTime ;
+    cascade:specialtyText "Family medicine" ;
+    cascade:specialtyCode <http://snomed.info/id/419772000> ;
+    cascade:specialtyCodeInOtherSystem "207Q00000X"^^<http://nucc.org/provider-taxonomy> .
+
+:version-unnamed cascade:participantTypeCode "CON"^^<http://terminology.hl7.org/CodeSystem/v3-ParticipationType> .
+
+:version-masked cascade:valueAbsentForReason :version-masked-absent-name .
+:version-masked-absent-name cascade:absentValueProperty <http://xmlns.com/foaf/0.1/name> ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/MSK> .

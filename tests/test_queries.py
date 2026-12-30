@@ -410,6 +410,7 @@ class TestKindsOfRecord:
                 "PatientProfileJudgedNotAbout": ["derivations/excluded-for-their-patient.rq"],
                 "PatientProfileJudgedBothAboutAndNotAbout": ["derivations/excluded-for-their-patient.rq"],
                 "NoPatient": ["derivations/excluded-for-their-patient.rq"],
+                "NamedByNoKeptRecord": ["derivations/excluded-as-named-by-no-record.rq"],
             }
 
 

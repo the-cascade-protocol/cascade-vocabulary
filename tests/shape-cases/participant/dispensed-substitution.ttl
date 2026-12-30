@@ -1,0 +1,13 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-000e00000009> a cascade:MedicationDispense .
+
+:version prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000e00000009> ;
+    cascade:patient :patient ;
+    cascade:dispensedSubstitution :version-substitution .
+
+:version-who foaf:name "Dr. Rosa Lind" .
+:version-substitution cascade:wasSubstituted true ; cascade:substitutionResponsibleParty :version-who .

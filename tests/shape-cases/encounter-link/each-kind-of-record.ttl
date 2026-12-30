@@ -1,0 +1,26 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000020> a cascade:MedicalProcedure .
+:procedure prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000020> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000021> a cascade:Vaccination .
+:vaccination prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000021> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000022> a cascade:PrescribedOrReportedMedication .
+:medication cascade:prescribedOrReported "reportedUse" ; prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000022> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000023> a cascade:MedicationDispense .
+:dispense prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000023> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000024> a cascade:LaboratoryTestResult .
+:lab prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000024> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000025> a cascade:Observation .
+:observation prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000025> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000026> a cascade:DiagnosticReport .
+:report prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000026> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000027> a cascade:ProblemOrDiagnosis .
+:condition prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000027> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000028> a cascade:AllergyOrIntolerance .
+:allergy prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000028> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000040> a cascade:GeneticVariantFinding .
+:variant prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000040> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .
+<urn:uuid:c1b0a5e2-1111-8111-a111-000600000041> a cascade:VariantInterpretation .
+:interpretation prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000600000041> ; cascade:encounter <urn:uuid:c1b0a5e2-1111-8111-a111-000600000001> .

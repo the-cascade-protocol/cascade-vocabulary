@@ -1,0 +1,30 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-000f00000009> a cascade:Specimen .
+
+:version prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-000f00000009> ;
+    cascade:patient :patient ;
+    cascade:performer :version-who ;
+    cascade:resultPerformer :version-who ;
+    cascade:reportIssuer :version-who ;
+    cascade:requester :version-who ;
+    cascade:intendedPerformer :version-who ;
+    cascade:intendedDispenser :version-who ;
+    cascade:recorder :version-who ;
+    cascade:asserter :version-who ;
+    cascade:author :version-who ;
+    cascade:authenticator :version-who ;
+    cascade:medicationReceiver :version-who ;
+    cascade:substitutionResponsibleParty :version-who ;
+    cascade:manufacturer :version-maker ;
+    cascade:generalPractitioner :version-who ;
+    cascade:encounterParticipant :version-who ;
+    cascade:informationSource :version-who ;
+    cascade:managingOrganization <urn:uuid:c1b0a5e2-1111-8111-a111-000f00000004> ;
+    cascade:locationName "Fernhill" .
+
+:version-who foaf:name "Fernhill Labs" .
+:version-maker cascade:participantOrganizationName "Fernhill Labs" .

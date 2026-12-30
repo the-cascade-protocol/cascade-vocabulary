@@ -189,10 +189,24 @@ def listed_by_a_shape(path):
 
 
 def classes_read_on(predicate):
-    """The classes a property is stated of: those its domain names, else those a shape targets by subjects of it."""
+    """The classes a property is stated of: those its domain names, else those a shape targets by subjects of it, else
+    those the alternatives of such a shape list: the class of the record a version is of, or, of a node, the range of the
+    link that reaches it."""
     named = {c for domain in vocabulary().objects(predicate, RDFS.domain) for c in members(vocabulary(), domain)}
     shapes = shape_graphs()
-    return named or {c for s in shapes.subjects(SH.targetSubjectsOf, predicate) for c in shapes.objects(s, SH.targetClass)}
+    targeted = {c for s in shapes.subjects(SH.targetSubjectsOf, predicate) for c in shapes.objects(s, SH.targetClass)}
+    return named or targeted or {c for s in shapes.subjects(SH.targetSubjectsOf, predicate) for c in listed_holders(shapes, s)}
+
+
+def listed_holders(shapes, shape):
+    """The classes the `sh:or` of a shape lists as holders, by prov:specializationOf or by the inverse of a link."""
+    for holder in (each for either in shapes.objects(shape, SH["or"]) for each in Collection(shapes, either)):
+        path = shapes.value(holder, SH.path)
+        if path == PROV.specializationOf:
+            yield from (shapes.value(each, SH["class"]) for either in shapes.objects(holder, SH["or"])
+                        for each in Collection(shapes, either))
+        elif path is not None and (link := shapes.value(path, SH.inversePath)) is not None:
+            yield from vocabulary().objects(link, RDFS.range)
 
 
 def partial_date_properties():
@@ -614,6 +628,28 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             pytest.param("initialFill", "InitialFill", {"DispenseRequest"}, id="a first fill"),
             pytest.param("familyMemberCondition", "FamilyMemberCondition", {"FamilyMemberHistory"}, id="a relative's condition"),
             pytest.param("name", "PersonName", {"PatientProfile", "ContactParty"}, id="a person's name"),
+            pytest.param("performer", "HealthcareParticipant", {"MedicalProcedure", "Vaccination", "MedicationDispense", "PrescribedOrReportedMedication"}, id="who performed an act"),
+            pytest.param("resultPerformer", "HealthcareParticipant", {"LaboratoryTestResult", "Observation", "GeneticVariantFinding", "VariantInterpretation"}, id="who is responsible for a result"),
+            pytest.param("reportIssuer", "HealthcareParticipant", {"DiagnosticReport"}, id="who issued a report"),
+            pytest.param("resultsInterpreter", "HealthcareParticipant", {"DiagnosticReport"}, id="who interpreted a report's results"),
+            pytest.param("requester", "HealthcareParticipant", {"PrescribedOrReportedMedication", "DispenseRequest"}, id="who made a request"),
+            pytest.param("intendedPerformer", "HealthcareParticipant", {"PrescribedOrReportedMedication"}, id="who is meant to perform a treatment"),
+            pytest.param("intendedDispenser", "HealthcareParticipant", {"DispenseRequest"}, id="who is meant to dispense"),
+            pytest.param("recorder", "HealthcareParticipant", {"ProblemOrDiagnosis", "AllergyOrIntolerance", "MedicalProcedure", "PrescribedOrReportedMedication"}, id="who recorded a record"),
+            pytest.param("asserter", "HealthcareParticipant", {"ProblemOrDiagnosis", "MedicalProcedure"}, id="who made a statement"),
+            pytest.param("informationSource", "HealthcareParticipant", {"AllergyOrIntolerance", "ProblemOrDiagnosis", "Vaccination", "MedicalProcedure", "PrescribedOrReportedMedication", "MedicationDispense", "LaboratoryTestResult", "Observation", "GeneticVariantFinding", "VariantInterpretation", "DiagnosticReport", "ClinicalNoteOrDocument", "HealthcareEncounter"}, id="who gave the information"),
+            pytest.param("author", "HealthcareParticipant", {"ClinicalNoteOrDocument", "LaboratoryTestResult", "Observation", "Vaccination", "PrescribedOrReportedMedication", "MedicationDispense", "DiagnosticReport", "HealthcareEncounter"}, id="who authored an entry"),
+            pytest.param("authenticator", "HealthcareParticipant", {"ClinicalNoteOrDocument"}, id="who attested a document"),
+            pytest.param("custodian", "HealthcareParticipant", {"ClinicalNoteOrDocument"}, id="who keeps a document"),
+            pytest.param("legalAuthenticator", "HealthcareParticipant", {"ClinicalNoteOrDocument"}, id="who is legally responsible for a document"),
+            pytest.param("dataEnterer", "HealthcareParticipant", {"ClinicalNoteOrDocument"}, id="who entered a document"),
+            pytest.param("intendedRecipient", "HealthcareParticipant", {"ClinicalNoteOrDocument"}, id="whom a document is for"),
+            pytest.param("documentedServicePerformer", "HealthcareParticipant", {"ClinicalNoteOrDocument"}, id="who performed a documented service"),
+            pytest.param("medicationReceiver", "HealthcareParticipant", {"MedicationDispense"}, id="who picked a medication up"),
+            pytest.param("substitutionResponsibleParty", "HealthcareParticipant", {"DispensedSubstitution"}, id="who is responsible for a substitution"),
+            pytest.param("manufacturer", "HealthcareParticipant", {"Vaccination", "PrescribedOrReportedMedication", "MedicationDispense"}, id="who made a product"),
+            pytest.param("generalPractitioner", "HealthcareParticipant", {"PatientProfile"}, id="a patient's care provider"),
+            pytest.param("encounterParticipant", "HealthcareParticipant", {"HealthcareEncounter"}, id="who took part in a visit"),
             pytest.param("address", "Address", {"PatientProfile", "Organization", "RelatedPerson", "ContactParty"}, id="an address"),
             pytest.param("contactPoint", "ContactPoint", {"PatientProfile", "Organization", "RelatedPerson", "ContactParty"}, id="a contact point"),
             pytest.param("communication", "Communication", {"PatientProfile"}, id="a patient's language"),

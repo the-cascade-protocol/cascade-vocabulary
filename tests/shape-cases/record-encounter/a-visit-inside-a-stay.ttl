@@ -1,0 +1,21 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-010000000001> a cascade:HealthcareEncounter .
+<urn:uuid:c1b0a5e2-1111-8111-a111-010000000002> a cascade:HealthcareEncounter .
+
+:stay prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-010000000001> ;
+    cascade:patient :patient ;
+    cascade:workflowStatus "in-progress" ;
+    cascade:encounterTypeName "Inpatient stay" ;
+    cascade:encounterPeriodStart "2025-03-04T09:00:00Z"^^xsd:dateTime .
+
+:visit prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-010000000002> ;
+    cascade:patient :patient ;
+    cascade:workflowStatus "finished" ;
+    cascade:encounterTypeName "Cardiology consultation" ;
+    cascade:encounterPeriodStart "2025-03-05T10:00:00Z"^^xsd:dateTime ;
+    dct:isPartOf <urn:uuid:c1b0a5e2-1111-8111-a111-010000000001> .

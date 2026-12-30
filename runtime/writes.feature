@@ -107,8 +107,8 @@ Feature: The calls that write
     The body is { id, records, saidBy }: records is a list of at least one { kind, fields }. kind is the word the
     runtime's API names a kind of record by (allergy, condition, medication, lab-result, related-person) or its class's
     IRI; a kind the pod files nowhere is refused (A14). fields holds the version's content, each key the name of a
-    property the vocabulary defines in its namespace (conditionName, onsetDate), or, of a related person or a family
-    history only, name for
+    property the vocabulary defines in its namespace (conditionName, onsetDate), or, of a related person, a family
+    history or a practitioner only, name for
     foaf:name (no other FOAF key is taken; a patient profile's name is cascade:name, a node), and each value:
     - for a property whose values are literals, a JSON string, number or boolean, typed by the property's declared
       range: a string for xsd:string, rdfs:Literal or no range, a whole number for xsd:integer, a number for
@@ -135,11 +135,13 @@ Feature: The calls that write
       (a related person's, an organization's, a patient profile's or a contact party's address and contactPoint),
       cascade:PersonName (a patient profile's or a contact party's name), cascade:Communication, cascade:Race,
       cascade:Ethnicity, cascade:TribalAffiliation and cascade:ContactParty (a patient profile's communication, race,
-      ethnicity, tribalAffiliation and contactParty) and
+      ethnicity, tribalAffiliation and contactParty), cascade:HealthcareParticipant (every property whose range it is: a
+      procedure's performer, a visit's encounterParticipant, a dispense request's intendedDispenser and the others) and
       cascade:Quantity (every property whose range it is: a dosage's doseQuantity, a range's referenceRangeLow, a
       vaccination's vaccineDoseQuantity, a lab result's resultQuantity, an ageAtOnset and the others). A node of any other class
-      (cascade:Attachment, a padded time, a value absent for a reason) is not entered. Three classes hold properties of
-      another vocabulary, whose keys are their local names too: of a name, givenName, familyName and name (FOAF); of an
+      (cascade:Attachment, a padded time, a value absent for a reason) is not entered. Four classes hold properties of
+      another vocabulary, whose keys are their local names too: of a name, givenName, familyName and name (FOAF); of a
+      participant, name (FOAF); of an
       address, street-address, locality, region, postal-code and country-name (vCard); of a communication, language
       (dct:language). The runtime names each node from its content by N3, so two identical ones in one
       list are one node, and of a reaction, a component, a range or a quantity that merges the answer says nothing

@@ -3,7 +3,7 @@
 # a person filed after it, or another person's, holds the profile back for review, and lifts nothing. A clinical record
 # is about the subject too when a counting ImportedFor names for them the import that generated its current revision,
 # and its current version names no patient, or a patient profile the pod holds no revision of and no counting NotAbout
-# names for them: a profile any import brought is answered by About alone.
+# names for them: a profile any import brought is answered by About alone. A practitioner's record is about no subject.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -19,6 +19,7 @@ WHERE {
     ?s a cascade:Subject . }
   UNION
   { ?record a cascade:Record ; cascade:currentRevision ?revision ; pav:hasCurrentVersion ?version .
+    FILTER NOT EXISTS { ?record cascade:recordKind "Practitioner" }
     ?revision prov:wasGeneratedBy ?import .
     ?named cascade:countsUnderLens true ; cascade:verdict cascade:ImportedFor ; prov:hadMember ?import ; cascade:subject ?s .
     OPTIONAL { ?version cascade:patient ?profile }

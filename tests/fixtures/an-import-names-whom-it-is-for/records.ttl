@@ -61,3 +61,8 @@
 :momsAllergyVersion prov:specializationOf :momsAllergy ; cascade:allergenName "Shellfish" ; cascade:patient :mom .
 :momsAllergyRevision a cascade:Revision ; cascade:revisionOf :momsAllergy ; cascade:version :momsAllergyVersion ;
     prov:wasGeneratedBy :named ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:practitioner a cascade:HealthcarePractitioner .
+:practitionerVersion prov:specializationOf :practitioner ; <http://xmlns.com/foaf/0.1/name> "Rosa Lind, MD" .
+:practitionerRevision a cascade:Revision ; cascade:revisionOf :practitioner ; cascade:version :practitionerVersion ;
+    prov:wasGeneratedBy :named ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

@@ -1,0 +1,31 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-004500000009> a cascade:Vaccination .
+
+:EP prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-004500000009> ;
+    cascade:patient :patient ;
+    cascade:performer :EP-who .
+
+:EP-who foaf:name "Rosa Lind" ;
+    cascade:participantTypeCode "EP"^^<http://terminology.hl7.org/CodeSystem/v2-0443> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-004600000009> a cascade:Vaccination .
+
+:RP prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-004600000009> ;
+    cascade:patient :patient ;
+    cascade:performer :RP-who .
+
+:RP-who foaf:name "Rosa Lind" ;
+    cascade:participantTypeCode "RP"^^<http://terminology.hl7.org/CodeSystem/v2-0443> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-004700000009> a cascade:Vaccination .
+
+:TR prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-004700000009> ;
+    cascade:patient :patient ;
+    cascade:performer :TR-who .
+
+:TR-who foaf:name "Rosa Lind" ;
+    cascade:participantTypeCode "TR"^^<http://terminology.hl7.org/CodeSystem/v2-0443> .

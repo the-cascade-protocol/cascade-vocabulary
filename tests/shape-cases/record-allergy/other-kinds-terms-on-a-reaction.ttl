@@ -1,0 +1,31 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-002600000009> a cascade:AllergyOrIntolerance .
+
+:version prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-002600000009> ;
+    cascade:patient :patient ;
+    cascade:reaction :version-reaction .
+
+:version-reaction cascade:reactionManifestationText "Hives" ;
+    cascade:noneKnownCode <http://snomed.info/id/716186003> ;
+    cascade:conditionTypeText "Diagnosis" ;
+    cascade:onsetText "in childhood" ;
+    cascade:subpotent false ;
+    cascade:procedureOutcomeText "Successful" ;
+    cascade:bodySiteText "Left arm" ;
+    cascade:observationCategory "vital-signs"^^<http://terminology.hl7.org/CodeSystem/observation-category> ;
+    cascade:statedAbsent false ;
+    cascade:observationMethodText "By eye" ;
+    cascade:specimen <urn:uuid:c1b0a5e2-1111-8111-a111-002600000001> ;
+    cascade:basedOn <urn:uuid:c1b0a5e2-1111-8111-a111-002600000001> ;
+    cascade:specimenTypeText "Serum" ;
+    cascade:planned false ;
+    cascade:doNotPerform false ;
+    cascade:primarySource true ;
+    cascade:variantPresenceCode <http://loinc.org/rdf/LA9633-4> ;
+    cascade:media :version-reaction-media ;
+    cascade:reasonText "Itching" ;
+    cascade:statusReasonText "Itching" .
+:version-reaction-media cascade:mediaComment "A picture" .

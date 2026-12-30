@@ -42,11 +42,12 @@ Feature: Naming
     cascade:VersionNamingRule, as tests/vectors/naming/ shows. An entry's versions are named by the
     same rule, with a reference to a draft record replaced by that record's name.
 
-    A node of a version, such as a dosage, an attachment, a dose quantity, a padded time or a value absent for a reason,
-    is named by cascade:NestedNodeNamingRule from what it says, never from its place in the source. Its name is its path
+    A node of a version, such as a dosage, an attachment, a dose quantity, a participant, a padded time or a value absent
+    for a reason, is named by cascade:NestedNodeNamingRule from what it says, never from its place in the source. Its name is its path
     from its version, one step for each link down:
     - A node the version links is the version's name, then #, then its step. A node under a node is its parent's name,
-      then a hyphen, then its step.
+      then a hyphen, then its step. A node a kept source document links, such as who entered it, is the document's name
+      (N5), then #, then its step.
     - A node that stands for one property of its parent, a padded time or a value absent for a reason, has the step
       padded- or absent- and that property's local name: #padded-abatementDate under a version, and
       -padded-dosageBoundsPeriodStart under a dosage.
@@ -65,7 +66,7 @@ Feature: Naming
 
     No example here names a node: no runtime writes one yet, as entering takes no nested value, and the node-* vectors
     under tests/vectors/naming/ name them: a reordered pair, one dosage listed twice, equal children of two parents, a
-    padded time under a dosage and a node three levels down. A source's two identical dosages are one node, and the
+    padded time under a dosage, a node three levels down and a participant of a version and of a dispense request. A source's two identical dosages are one node, and the
     adapter that reads them reports that two were kept as one.
 
     Example: an entry's versions are named from their content, a draft's reference replaced by its record's name

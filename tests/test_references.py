@@ -192,7 +192,7 @@ class TestShortReferences:
             """has exactly one word
 
             Collects each class with the property; one with two words, or with a word that is no plain string, fails. The
-            classes named in the vectors, the fourteen clinical records and the judgment, annotation and person classes,
+            classes named in the vectors, the sixteen clinical records and the judgment, annotation and person classes,
             are among them.
             """
             words = kind_words()
@@ -232,8 +232,8 @@ class TestShortReferences:
             kinds = vectors()["kinds"]
             assert {word for [word] in kind_words().values()} == {*kinds["marked"], *kinds["unmarked"]} - CITED_BY_NO_CLASS
 
-        def test_is_marked_where_it_is_one_of_the_fourteen_clinical_classes_of_the_records_query(self):
-            """is one of the marked kinds where it is one of the fourteen clinical classes of the records query
+        def test_is_marked_where_it_is_one_of_the_sixteen_clinical_classes_of_the_records_query(self):
+            """is one of the marked kinds where it is one of the sixteen clinical classes of the records query
 
             The classes of `queries/derivations/records.rq`'s first table are the clinical records; each has a kind of
             the vectors' marked list, and no other class has one.
@@ -241,7 +241,7 @@ class TestShortReferences:
             kinds = vectors()["kinds"]
             clinical = classes_of_the_records_query()
             words = {cls: word for cls, [word] in kind_words().items()}
-            assert len(clinical) == 14
+            assert len(clinical) == 16
             assert {cls for cls, word in words.items() if word in kinds["marked"]} == clinical
             assert {cls: words[cls] for cls in clinical}[CASCADE.ClinicalNoteOrDocument] == "note"
             assert {words[cls] for cls in clinical} == set(kinds["marked"])
@@ -249,20 +249,22 @@ class TestShortReferences:
         def test_names_the_other_classes_a_pod_cites(self):
             """names the other classes a pod cites
 
-            The judgment, the web annotation, the subject and a related person, a patient profile and a revision.
+            The judgment, the web annotation, the subject and a related person, a patient profile, an organization
+            and a revision.
             """
             words = {cls: word for cls, [word] in kind_words().items()}
             assert {cls: word for cls, word in words.items() if word in vectors()["kinds"]["unmarked"]} == {
                 CASCADE.Judgment: "judgment", OA.Annotation: "annotation", CASCADE.Subject: "person",
-                CASCADE.RelatedPerson: "person", CASCADE.PatientProfile: "patient-profile", CASCADE.Revision: "revision"}
+                CASCADE.RelatedPerson: "person", CASCADE.PatientProfile: "patient-profile",
+                CASCADE.Organization: "organization", CASCADE.Revision: "revision"}
 
-        def test_is_none_of_an_organization_or_a_server(self):
-            """is none of an organization and a server
+        def test_is_none_of_a_server(self):
+            """is none of a server
 
             The classes the vectors list as having no kind have no `cascade:refKind`.
             """
             classes = [URIRef(CASCADE[name.removeprefix("cascade:")]) for name in vectors()["kinds"]["classesWithNoKind"]]
-            assert len(classes) == 2
+            assert len(classes) == 1
             assert [cls for cls in classes if (cls, RDF.type, None) not in ontology()] == []
             assert [cls for cls in classes if (cls, CASCADE.refKind, None) in ontology()] == []
 

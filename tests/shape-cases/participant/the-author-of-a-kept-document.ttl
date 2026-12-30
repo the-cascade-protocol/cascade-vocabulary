@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<ni:///sha-256;mQ7dVbYH1rTqkP0cXs2eJfA9uLzN5gWi8oE4yRtC6hM> a prov:Entity ;
+    cascade:author :document-who .
+
+:document-who foaf:name "Rosa Lind" .

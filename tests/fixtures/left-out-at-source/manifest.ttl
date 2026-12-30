@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "left-out-at-source" ;
-  rdfs:comment "The subject's records whose current versions their source marks entered in error, a report, a note or document, a note whose content is in error, an observation, a medication dispense and a family history among them; a family history of a relative whose health is unknown; an allergy and a condition it marks refuted; and one whose earlier version it marked entered in error." ;
+  rdfs:comment "The subject's records whose current versions their source marks entered in error, a report, a note or document, a note whose content is in error, an observation, a medication dispense, a family history and a visit among them; a cancelled visit; a practitioner, who is never about the subject and names no patient; a family history of a relative whose health is unknown; an allergy and a condition it marks refuted; and one whose earlier version it marked entered in error." ;
   mf:entries (
     <#left-out-for-the-status-of-its-current-version>
   ) .
 
 <#left-out-for-the-status-of-its-current-version> a mf:QueryEvaluationTest ;
   mf:name "left-out-for-the-status-of-its-current-version" ;
-  rdfs:comment "A record whose current version is entered in error is left out for that reason; a refuted allergy and a refuted condition, which say no and are kept with their status (cascade-vocabulary#820), a record whose earlier version was in error, and a family history of unknown health, are not." ;
+  rdfs:comment "A record whose current version is entered in error is left out for that reason; a refuted allergy and a refuted condition, which say no and are kept with their status (cascade-vocabulary#820), a record whose earlier version was in error, a family history of unknown health, a cancelled visit, which says no and is kept with its status, and a practitioner the cancelled visit names, whose record names no patient by its nature, are not." ;
   mf:action [ qt:query <../../../queries/reads/left-out.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <left-out-for-the-status-of-its-current-version.tsv> .

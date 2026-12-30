@@ -466,7 +466,7 @@ class TestHl7Hierarchies:
             assert (listed, {p for p, _ in listed if CASCADE[p] not in held}) == (
                 {**{statement: [] for statement in every},
                  ("workflowStatus", Literal("cancelled")): [
-                     "DiagnosticReport", "GeneticVariantFinding", "LaboratoryTestResult", "MedicationDispense",
+                     "DiagnosticReport", "GeneticVariantFinding", "HealthcareEncounter", "LaboratoryTestResult", "MedicationDispense",
                      "Observation", "PrescribedOrReportedMedication", "VariantInterpretation"],
                  ("workflowStatus", Literal("declined")): ["MedicationDispense"],
                  ("noteOrDocumentContentStatus", Literal("entered-in-error")): ["ClinicalNoteOrDocument"],
