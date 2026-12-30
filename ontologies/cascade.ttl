@@ -148,7 +148,7 @@ cascade:namePeriodStart a owl:DatatypeProperty ;
 
 cascade:namePeriodEnd a owl:DatatypeProperty ;
     rdfs:label "name period end"@en ;
-    rdfs:comment "Of a person's name, \"the period of time when this name was valid for the named person\" (FHIR's HumanName.period), the end of that period, typed by the precision the source wrote it to. A name that has one is a previous name, as US Core says: \"Previous name is represented by setting Patient.name.use to 'old' or providing an end date in Patient.name.period or doing both.\""@en ;
+    rdfs:comment "Of a person's name, \"the period of time when this name was valid for the named person\" (FHIR's HumanName.period), the end of that period, typed by the precision the source wrote it to. A name that has one is a previous name, as US Core says: \"Previous name is represented by setting Patient.name.use to 'old' or providing an end date in Patient.name.period or doing both.\" No read compares the end with today: a name whose end is still to come is read as a previous one."@en ;
     rdfs:domain cascade:PersonName ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#HumanName.period> .
@@ -3837,7 +3837,7 @@ cascade:timeAsWritten a owl:DatatypeProperty ;
 
 cascade:ValueAbsentForReason a owl:Class ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property, but for a property whose codes a source states one by one (cascade:raceCode, cascade:ethnicityCode, cascade:sex, cascade:birthSex and cascade:genderIdentity), where one place of the source may give a code and another say that it is not known: both are kept. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
+    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property, but for a property whose codes a source states one by one (cascade:raceCode, cascade:ethnicityCode and cascade:genderIdentity), where one place of the source may give a code and another say that it is not known: both are kept. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/extension-data-absent-reason.html> , <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> .
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;

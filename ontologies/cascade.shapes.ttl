@@ -2043,6 +2043,7 @@ cascade:PatientTermsShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:PatientProfile ;
+        sh:minCount 1 ;
         sh:message "These values are stated by a version of a patient profile"@en ;
         sh:severity sh:Violation
     ] .
@@ -2052,6 +2053,7 @@ cascade:OrganizationTypeShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:Organization ;
+        sh:minCount 1 ;
         sh:message "An organization's type is stated by a version of an organization"@en ;
         sh:severity sh:Violation
     ] .
@@ -2085,6 +2087,7 @@ cascade:RelationshipToSubjectSinceShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:RelatedPerson ;
+        sh:minCount 1 ;
         sh:message "Since when a relationship has held is stated by a version of a related person"@en ;
         sh:severity sh:Violation
     ] .
@@ -5069,15 +5072,15 @@ cascade:VersionWithValueAbsentForReasonShape a sh:NodeShape ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "A value absent for a reason is the node <version>#absent- and its property's local name, or, of a node whose IRI has a fragment already, <node>-absent- and the local name; and stands only where its subject holds no value for that property, but for a race, an ethnicity, a sex, a birth sex or a gender identity, whose source may give a code in one place and say in another that it is not known: {?node} is not."@en ;
+        sh:message "A value absent for a reason is the node <version>#absent- and its property's local name, or, of a node whose IRI has a fragment already, <node>-absent- and the local name; and stands only where its subject holds no value for that property, but for a race, an ethnicity or a gender identity, whose source may give a code in one place and say in another that it is not known: {?node} is not."@en ;
         sh:severity sh:Violation ;
         sh:select """SELECT $this ?node WHERE {
   $this <https://ns.cascadeprotocol.org/cascade#valueAbsentForReason> ?node .
   OPTIONAL { ?node <https://ns.cascadeprotocol.org/cascade#absentValueProperty> ?property }
   FILTER (!BOUND(?property)
           || STR(?node) != CONCAT(STR($this), IF(CONTAINS(STR($this), "#"), "-absent-", "#absent-"), REPLACE(STR(?property), "^.*[#/]", ""))
-          || (?property NOT IN (<https://ns.cascadeprotocol.org/cascade#raceCode>, <https://ns.cascadeprotocol.org/cascade#ethnicityCode>, <https://ns.cascadeprotocol.org/cascade#sex>,
-                                <https://ns.cascadeprotocol.org/cascade#birthSex>, <https://ns.cascadeprotocol.org/cascade#genderIdentity>)
+          || (?property NOT IN (<https://ns.cascadeprotocol.org/cascade#raceCode>, <https://ns.cascadeprotocol.org/cascade#ethnicityCode>,
+                                <https://ns.cascadeprotocol.org/cascade#genderIdentity>)
               && EXISTS { $this ?property ?value }))
 }"""
     ] .

@@ -197,14 +197,14 @@ Feature: The matcher's procedure
     a FHIR Patient, a C-CDA recordTarget's patientRole. It writes nothing. A patient is read as its import would write
     the version of its patient profile, whose names are cascade:name nodes, one for each the file gives. A name whose
     use is old or anonymous, or that has an end (cascade:namePeriodEnd), is never the patient's name: US Core says a
-    previous name has the use old, an end, or both. Of the others it is the one whose use is official, else the one
-    whose use is usual, else the only one; where that picks none, as of two official names, the patient has no name to
-    compare, and the look lists each name with its use and its end. The name is its first given name (foaf:givenName) and
-    its family name (foaf:familyName), a space between, where it has both, else its whole name (foaf:name), else the one
-    part it has; the date of birth (cascade:dateOfBirth) is as the file wrote it, to the precision it wrote. It is
-    compared with each profile
-    queries/reads/subject.rq gives as counted for a subject of the pod (M2, M2a), whose name and date of birth that read
-    gives from the profile's current version in the same way.
+    previous name has the use old, an end, or both. The end is not compared with today: a name whose end is still to
+    come is read as ended. Of the others it is the one whose use is official, else the one whose use is usual, else the
+    only one; where that picks none, as of two official names, the patient has no name to compare, and the look lists
+    each name with its use and its end. The name is its first given name (foaf:givenName) and its family name
+    (foaf:familyName), a space between, where it has both, else its whole name (foaf:name), else the one part it has;
+    the date of birth (cascade:dateOfBirth) is as the file wrote it, to the precision it wrote. It is compared with
+    each profile queries/reads/subject.rq gives as counted for a subject of the pod (M2, M2a), whose name and date of
+    birth that read gives from the profile's current version in the same way.
 
     Two names agree when they are equal once each is normalised: decomposed (Unicode NFKD), its combining marks dropped,
     case-folded, and every character that is not a letter or a digit dropped, so that "gus LINDQVIST" agrees with

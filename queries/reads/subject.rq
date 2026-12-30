@@ -8,12 +8,13 @@
 # Each profile gives the name and the date of birth its current version holds, as M2b compares them with a file's
 # patient; the date of birth as its source wrote it. A version holds each name its source gave as a cascade:name node,
 # and which of them is the person's is read so: a name whose use is old or anonymous, or that has an end
-# (cascade:namePeriodEnd), is never it, for US Core says a previous name has the use old, an end, or both; of the
-# others it is the one whose use is official, else the one whose use is usual, else the only one. A name is its first
-# given name and its family name, a space between, where it holds both, else its whole name (foaf:name), else the one
-# part it holds; one that holds none of the three is no name here. Where no one name is the person's, as of two
-# official names or one anonymous, ?name is unbound and each name is a row of its own: ?listedName, its use and its
-# end, each as written. A profile with no version, or whose version holds no name, gives none.
+# (cascade:namePeriodEnd), is never it, for US Core says a previous name has the use old, an end, or both. The end is
+# not compared with today, for a query has no clock: a name whose end is still to come is read as ended. Of the others
+# it is the one whose use is official, else the one whose use is usual, else the only one. A name is its first given
+# name and its family name, a space between, where it holds both, else its whole name (foaf:name), else the one part it
+# holds; one that holds none of the three is no name here. Where no one name is the person's, as of two official names
+# or one anonymous, ?name is unbound and each name is a row of its own: ?listedName, its use and its end, each as
+# written. A profile with no version, or whose version holds no name, gives none.
 #
 # The runtime's call is GET /subjects.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
