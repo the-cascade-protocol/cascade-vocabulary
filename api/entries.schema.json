@@ -418,11 +418,11 @@
           "$ref": "reads.schema.json#/$defs/recordFromAsked"
         },
         "report": {
-          "description": "An include (`report`): the newest report that names the entry's records, as the runtime gives it; left out when none does.",
+          "description": "An include (`report`): the newest report that names the entry's records, as the runtime gives it; left out when none does. A report that says no (`negative`, as on a row) holds `negative: true` and its `status` beside it, whether or not they were asked for.",
           "type": "object"
         },
         "results": {
-          "description": "A report's result entries, each as its full name; with the include (`results`), each of them as the runtime gives it with its own fields. Left out when it links none.",
+          "description": "A report's result entries, each as its full name; with the include (`results`), each of them as the runtime gives it with its own fields. Left out when it links none. A result that says no (`negative`, as on a row), as one stated absent, keeps its value and holds `negative: true` and its `status` word beside it, whether or not they were asked for, so the value is never read as one the person has.",
           "type": "array",
           "minItems": 1,
           "items": { "anyOf": [{ "type": "string" }, { "type": "object" }] }
