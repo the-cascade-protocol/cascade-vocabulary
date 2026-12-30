@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:3a8c762e-1172-8d2a-92de-8609d5277fef> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:3a8c762e-1172-8d2a-92de-8609d5277fef> ;
+    cascade:race :version-race .
+:version-race cascade:raceCode "UNK"^^<http://hl7.org/fhir/v3/NullFlavor> .

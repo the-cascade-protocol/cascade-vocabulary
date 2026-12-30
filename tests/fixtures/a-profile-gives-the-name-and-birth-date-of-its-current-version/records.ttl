@@ -121,3 +121,38 @@
 :officialOfAPrefixAloneVersion-name-2 cascade:nameUse "usual" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
 :officialOfAPrefixAloneRevision a cascade:Revision ; cascade:revisionOf :officialOfAPrefixAlone ; cascade:version :officialOfAPrefixAloneVersion ;
     prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:unlabelledBesideMaiden a cascade:PatientProfile .
+:unlabelledBesideMaidenVersion prov:specializationOf :unlabelledBesideMaiden ; cascade:name :unlabelledBesideMaidenVersion-name-1 , :unlabelledBesideMaidenVersion-name-2 .
+:unlabelledBesideMaidenVersion-name-1 foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:unlabelledBesideMaidenVersion-name-2 cascade:nameUse "maiden" ; foaf:givenName "Amy" ; foaf:familyName "Shaw" .
+:unlabelledBesideMaidenRevision a cascade:Revision ; cascade:revisionOf :unlabelledBesideMaiden ; cascade:version :unlabelledBesideMaidenVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:usualBesideUnlabelled a cascade:PatientProfile .
+:usualBesideUnlabelledVersion prov:specializationOf :usualBesideUnlabelled ; cascade:name :usualBesideUnlabelledVersion-name-1 , :usualBesideUnlabelledVersion-name-2 .
+:usualBesideUnlabelledVersion-name-1 cascade:nameUse "usual" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:usualBesideUnlabelledVersion-name-2 foaf:givenName "Ames" ; foaf:familyName "Baxter" .
+:usualBesideUnlabelledRevision a cascade:Revision ; cascade:revisionOf :usualBesideUnlabelled ; cascade:version :usualBesideUnlabelledVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:unlabelledBesideTemporary a cascade:PatientProfile .
+:unlabelledBesideTemporaryVersion prov:specializationOf :unlabelledBesideTemporary ; cascade:name :unlabelledBesideTemporaryVersion-name-1 , :unlabelledBesideTemporaryVersion-name-2 .
+:unlabelledBesideTemporaryVersion-name-1 cascade:nameUse "temp" ; foaf:name "Ames" .
+:unlabelledBesideTemporaryVersion-name-2 foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:unlabelledBesideTemporaryRevision a cascade:Revision ; cascade:revisionOf :unlabelledBesideTemporary ; cascade:version :unlabelledBesideTemporaryVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:twoOfficialOfOneName a cascade:PatientProfile .
+:twoOfficialOfOneNameVersion prov:specializationOf :twoOfficialOfOneName ; cascade:name :twoOfficialOfOneNameVersion-name-1 , :twoOfficialOfOneNameVersion-name-2 .
+:twoOfficialOfOneNameVersion-name-1 cascade:nameUse "official" ; cascade:namePrefix "Dr." ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:twoOfficialOfOneNameVersion-name-2 cascade:nameUse "official" ; foaf:name "Amy Baxter" .
+:twoOfficialOfOneNameRevision a cascade:Revision ; cascade:revisionOf :twoOfficialOfOneName ; cascade:version :twoOfficialOfOneNameVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:twoOfficialInTwoCases a cascade:PatientProfile .
+:twoOfficialInTwoCasesVersion prov:specializationOf :twoOfficialInTwoCases ; cascade:name :twoOfficialInTwoCasesVersion-name-1 , :twoOfficialInTwoCasesVersion-name-2 .
+:twoOfficialInTwoCasesVersion-name-1 cascade:nameUse "official" ; foaf:givenName "Amy" ; foaf:familyName "Baxter" .
+:twoOfficialInTwoCasesVersion-name-2 cascade:nameUse "official" ; foaf:name "AMY BAXTER" .
+:twoOfficialInTwoCasesRevision a cascade:Revision ; cascade:revisionOf :twoOfficialInTwoCases ; cascade:version :twoOfficialInTwoCasesVersion ;
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

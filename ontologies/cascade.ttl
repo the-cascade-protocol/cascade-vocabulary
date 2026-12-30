@@ -40,8 +40,8 @@ cascade:PatientProfile a owl:Class ;
 
 cascade:dateOfBirth a owl:DatatypeProperty ;
     rdfs:label "date of birth"@en ;
-    rdfs:comment "Of a version of a patient profile, the person's date of birth, as FHIR's Patient.birthDate or C-CDA's patient/birthTime, typed by the precision the source wrote it to: a year an xsd:gYear, a year and month an xsd:gYearMonth, a day an xsd:date, a time an xsd:dateTime."@en ;
-    rdfs:domain cascade:PatientProfile ;
+    rdfs:comment "Of a version of a patient profile or a related person, the person's date of birth, as FHIR's Patient.birthDate or RelatedPerson.birthDate or C-CDA's patient/birthTime, typed by the precision the source wrote it to: a year an xsd:gYear, a year and month an xsd:gYearMonth, a day an xsd:date, a time an xsd:dateTime."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:RelatedPerson ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.birthDate> .
 
@@ -78,8 +78,8 @@ foaf:name a owl:DatatypeProperty ;
 
 cascade:administrativeGender a owl:DatatypeProperty ;
     rdfs:label "administrative gender"@en ;
-    rdfs:comment "Of a version of a patient profile, the gender the person is considered to have for administration and record keeping, as FHIR's Patient.gender holds it, or a C-CDA administrativeGenderCode as C-CDA on FHIR's concept map maps it into FHIR's codes. It is not the person's sex, which cascade:sex holds, nor their cascade:birthSex or cascade:genderIdentity."@en ;
-    rdfs:domain cascade:PatientProfile ;
+    rdfs:comment "Of a version of a patient profile or a related person, the gender the person is considered to have for administration and record keeping, as FHIR's Patient.gender or RelatedPerson.gender holds it, or a C-CDA administrativeGenderCode as C-CDA on FHIR's concept map maps it into FHIR's codes. It is not the person's sex, which cascade:sex holds, nor their cascade:birthSex or cascade:genderIdentity."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:RelatedPerson ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.gender> .
 
@@ -101,7 +101,7 @@ cascade:dateOfDeath a owl:DatatypeProperty ;
 
 cascade:name a owl:ObjectProperty ;
     rdfs:label "name"@en ;
-    rdfs:comment "Of a version of a patient profile, one name of the person, as FHIR's Patient.name (\"A name associated with the individual.\"); of a contact party, its name, as FHIR's Patient.contact.name: a cascade:PersonName node. Every name a source gives is kept, one node for each, previous names too. Which one is the person's is read by its cascade:nameUse and cascade:namePeriodEnd (queries/reads/subject.rq). An organization, a related person and a practitioner have their name as foaf:name on their version, as written."@en ;
+    rdfs:comment "Of a version of a patient profile, one name of the person, as FHIR's Patient.name (\"A name associated with the individual.\"); of a contact party, its name, as FHIR's Patient.contact.name: a cascade:PersonName node. Every name a source gives is kept, one node for each, previous names too. Which one is the person's is read by its cascade:nameUse and cascade:namePeriodEnd: never an old, anonymous or ended one; of the others official, else usual, else one with no use, else any other, and two of the winning rank that differ leave none (queries/reads/subject.rq). An organization, a related person and a practitioner have their name as foaf:name on their version, as written."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:ContactParty ) ] ;
     rdfs:range cascade:PersonName ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.name> , <https://hl7.org/fhir/R4/patient-definitions.html#Patient.contact.name> .
@@ -375,14 +375,14 @@ cascade:tribalEnrolled a owl:DatatypeProperty ;
 
 cascade:sex a owl:DatatypeProperty ;
     rdfs:label "sex"@en ;
-    rdfs:comment "Of a version of a patient profile, the person's sex as their source documents it, \"a sex value that is not characterized as sex assigned at birth or birth sex\", as US Core's sex extension or a C-CDA Sex Observation (LOINC 46098-0), one literal for each code the source gave, typed by its system's URI, as \"248152002\"^^<http://snomed.info/sct>. It is never read from cascade:administrativeGender, nor from cascade:birthSex. A source that says it is not known has a cascade:ValueAbsentForReason of this term."@en ;
+    rdfs:comment "Of a version of a patient profile, the person's sex as their source documents it, \"a sex value that is not characterized as sex assigned at birth or birth sex\", as US Core's sex extension or a C-CDA Sex Observation (LOINC 46098-0), one literal for each code the source gave, typed by its system's URI, as \"248152002\"^^<http://snomed.info/sct>. US Core's extension is a valueCode, which carries no system, so the system is the one its value set (2.16.840.1.113762.1.4.1240.3) gives the code: 248153007 \"Male\", 248152002 \"Female\", 184115007 \"Patient sex unknown\" and, in the value set's 20230628 expansion beside the four US Core 6.1 names, 33791000087105 \"Identifies as nonbinary gender\", all of http://snomed.info/sct; asked-declined \"Asked But Declined\" of http://terminology.hl7.org/CodeSystem/data-absent-reason. \"Patient sex unknown\" is a code of the value set and stays a sex code as sent; asked-declined is a data absent reason, so a cascade:ValueAbsentForReason of this term, as is a null flavor. It is never read from cascade:administrativeGender, nor from cascade:birthSex."@en ;
     rdfs:domain cascade:PatientProfile ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-sex.html> .
 
 cascade:birthSex a owl:DatatypeProperty ;
     rdfs:label "birth sex"@en ;
-    rdfs:comment "Of a version of a patient profile, \"A code classifying the person's sex assigned at birth\", as US Core's birth sex extension or a C-CDA Birth Sex Observation (LOINC 76689-9), one literal for each code the source gave, typed by its system's URI, as \"F\"^^<http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender>. It is never read from cascade:administrativeGender, nor from cascade:sex. A source that says it is not known has a cascade:ValueAbsentForReason of this term."@en ;
+    rdfs:comment "Of a version of a patient profile, \"A code classifying the person's sex assigned at birth\", as US Core's birth sex extension or a C-CDA Birth Sex Observation (LOINC 76689-9), one literal for each code the source gave, typed by its system's URI, as \"F\"^^<http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender>. US Core's extension is a valueCode, which carries no system, so the system is the one its value set (http://hl7.org/fhir/us/core/ValueSet/birthsex) gives the code: F \"Female\" and M \"Male\" of http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender; ASKU \"asked but unknown\" and UNK \"unknown\" of http://terminology.hl7.org/CodeSystem/v3-NullFlavor, which are null flavors, so a cascade:ValueAbsentForReason of this term. It is never read from cascade:administrativeGender, nor from cascade:sex."@en ;
     rdfs:domain cascade:PatientProfile ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-birthsex.html> .
@@ -410,13 +410,13 @@ cascade:maritalStatusText a owl:DatatypeProperty ;
 
 cascade:maritalStatusCode a owl:ObjectProperty ;
     rdfs:label "marital status code"@en ;
-    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital, as a coding of FHIR's Patient.maritalStatus: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:maritalStatusCodeInOtherSystem."@en ;
+    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital (civil) status\", as a coding of FHIR's Patient.maritalStatus: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is. A code in a system no cascade:CodeSystem names is a cascade:maritalStatusCodeInOtherSystem."@en ;
     rdfs:domain cascade:PatientProfile ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.maritalStatus> .
 
 cascade:maritalStatusCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:label "marital status code in another system"@en ;
-    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital, as a coding of FHIR's Patient.maritalStatus in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:maritalStatusCode IRI instead."@en ;
+    rdfs:comment "Of a version of a patient profile, a code for the person's \"most recent marital (civil) status\", as a coding of FHIR's Patient.maritalStatus in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for is a cascade:maritalStatusCode IRI instead."@en ;
     rdfs:domain cascade:PatientProfile ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.maritalStatus> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .

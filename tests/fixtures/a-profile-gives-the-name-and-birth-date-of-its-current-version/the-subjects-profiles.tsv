@@ -20,3 +20,8 @@
 <urn:x:subject>	<urn:x:twoUnlabelled>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Amy Baxter"		
 <urn:x:subject>	<urn:x:twoUnlabelled>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>			"Amy Shaw"		
 <urn:x:subject>	<urn:x:officialOfAPrefixAlone>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Amy Baxter"				
+<urn:x:subject>	<urn:x:unlabelledBesideMaiden>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Amy Baxter"				
+<urn:x:subject>	<urn:x:usualBesideUnlabelled>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Amy Baxter"				
+<urn:x:subject>	<urn:x:unlabelledBesideTemporary>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Amy Baxter"				
+<urn:x:subject>	<urn:x:twoOfficialOfOneName>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"Amy Baxter"				
+<urn:x:subject>	<urn:x:twoOfficialInTwoCases>	"true"^^<http://www.w3.org/2001/XMLSchema#boolean>	"AMY BAXTER"				
