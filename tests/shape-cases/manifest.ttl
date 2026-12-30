@@ -2750,6 +2750,10 @@
   mf:action [ sht:dataGraph <dates-and-absent-values/absent-note-indexed-date.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#dates-and-absent-values/absent-note-service-period> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-note-service-period.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#dates-and-absent-values/absent-test-code> a sht:Validate ;
   mf:action [ sht:dataGraph <dates-and-absent-values/absent-test-code.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .

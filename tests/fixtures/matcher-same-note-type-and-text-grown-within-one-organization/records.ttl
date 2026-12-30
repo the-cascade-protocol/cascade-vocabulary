@@ -250,3 +250,57 @@
     prov:wasDerivedFrom :clinicMarch ;
     prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
+
+:kneeTemplate a cascade:ClinicalNoteOrDocument .
+<urn:x:kneeTemplateVersion> prov:specializationOf :kneeTemplate ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/18776-5> ;
+    cascade:narrativeText "Physiotherapy after a total knee replacement: the knee was examined for range of movement, swelling and the wound, the walking aid was reviewed, and the home exercise sheet of heel slides, straight leg raises and step ups was gone through with the patient." ;
+    cascade:noteOrDocumentDate "2026-05-04"^^xsd:date .
+:kneeTemplateRevision a cascade:Revision ; cascade:revisionOf :kneeTemplate ; cascade:version <urn:x:kneeTemplateVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:kneeVisitA a cascade:ClinicalNoteOrDocument .
+<urn:x:kneeVisitAVersion> prov:specializationOf :kneeVisitA ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/18776-5> ;
+    cascade:narrativeText "Physiotherapy after a total knee replacement: the knee was examined for range of movement, swelling and the wound, the walking aid was reviewed, and the home exercise sheet of heel slides, straight leg raises and step ups was gone through with the patient.\nFlexion reached ninety degrees." ;
+    cascade:noteOrDocumentDate "2026-08-03"^^xsd:date .
+:kneeVisitARevision a cascade:Revision ; cascade:revisionOf :kneeVisitA ; cascade:version <urn:x:kneeVisitAVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:kneeVisitB a cascade:ClinicalNoteOrDocument .
+<urn:x:kneeVisitBVersion> prov:specializationOf :kneeVisitB ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/18776-5> ;
+    cascade:narrativeText "Physiotherapy after a total knee replacement: the knee was examined for range of movement, swelling and the wound, the walking aid was reviewed, and the home exercise sheet of heel slides, straight leg raises and step ups was gone through with the patient.\nStairs were managed with one rail." ;
+    cascade:noteOrDocumentIndexedDate "2026-09-07"^^xsd:date .
+:kneeVisitBRevision a cascade:Revision ; cascade:revisionOf :kneeVisitB ; cascade:version <urn:x:kneeVisitBVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:shoulderTemplate a cascade:ClinicalNoteOrDocument .
+<urn:x:shoulderTemplateVersion> prov:specializationOf :shoulderTemplate ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/18776-5> ;
+    cascade:narrativeText "Physiotherapy after a shoulder repair: the sling was checked, passive range of movement was measured lying flat, the portal wounds were inspected, and the pendulum, table slide and pulley exercises were demonstrated and repeated back by the patient." ;
+    cascade:noteOrDocumentDate "2026-05-04"^^xsd:date .
+:shoulderTemplateRevision a cascade:Revision ; cascade:revisionOf :shoulderTemplate ; cascade:version <urn:x:shoulderTemplateVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:shoulderVisitA a cascade:ClinicalNoteOrDocument .
+<urn:x:shoulderVisitAVersion> prov:specializationOf :shoulderVisitA ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/18776-5> ;
+    cascade:narrativeText "Physiotherapy after a shoulder repair: the sling was checked, passive range of movement was measured lying flat, the portal wounds were inspected, and the pendulum, table slide and pulley exercises were demonstrated and repeated back by the patient.\nElevation reached one hundred degrees." ;
+    cascade:noteOrDocumentDate "2026-08-03"^^xsd:date .
+:shoulderVisitARevision a cascade:Revision ; cascade:revisionOf :shoulderVisitA ; cascade:version <urn:x:shoulderVisitAVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:shoulderVisitB a cascade:ClinicalNoteOrDocument .
+<urn:x:shoulderVisitBVersion> prov:specializationOf :shoulderVisitB ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/18776-5> ;
+    cascade:narrativeText "Physiotherapy after a shoulder repair: the sling was checked, passive range of movement was measured lying flat, the portal wounds were inspected, and the pendulum, table slide and pulley exercises were demonstrated and repeated back by the patient.\nThe sling was discontinued." ;
+    cascade:noteOrDocumentDate "2026"^^xsd:gYear .
+:shoulderVisitBRevision a cascade:Revision ; cascade:revisionOf :shoulderVisitB ; cascade:version <urn:x:shoulderVisitBVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .

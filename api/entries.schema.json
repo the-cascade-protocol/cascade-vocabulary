@@ -130,7 +130,7 @@
     },
     "conditionStatusGroup": { "enum": ["current", "past", "says-no", "unstated"] },
     "exposureStartBasis": {
-      "description": "What a member's exposure start was read from, the skos:notation of its concept of cascade:MedicationExposureStartBases: the start of use the source states, a time it says the medication was being taken (which does not say use began then), the dosage's planned start, or the day the prescription was written, from which the start is an estimate.",
+      "description": "What a member's exposure start was read from, the skos:notation of its concept of cascade:MedicationExposureStartBases: the start of use the source states, a time the statement is about (which does not say use began then), the dosage's planned start, or the day the prescription was written, from which the start is an estimate.",
       "enum": ["use-start", "use-time", "planned-start", "written-date"]
     },
     "dateBasis": {
@@ -285,7 +285,7 @@
       ]
     },
     "row": {
-      "description": "One entry. Its kind's default fields (x-cascade-default-fields of the arm of its kind) are there when the entry has a value for them, then each field the request asked for under the word it was asked by. An entry whose reference two entries share has no `ref`. A kind's fields are optional, so an arm is not a check that an entry holds them: the arm's `ref` pattern is all that tells the arms apart.",
+      "description": "One entry. Its kind's default fields (x-cascade-default-fields of the arm of its kind) are there when the entry has a value for them, then each field the request asked for under the word it was asked by; a row asked for `date` holds `dateBasis` too, where its date has one. An entry whose reference two entries share has no `ref`. A kind's fields are optional, so an arm is not a check that an entry holds them: the arm's `ref` pattern is all that tells the arms apart.",
       "anyOf": [
         { "$ref": "#/$defs/allergy" },
         { "$ref": "#/$defs/condition" },
@@ -328,7 +328,7 @@
         },
         "date": { "type": "string" },
         "dateBasis": {
-          "description": "Beside `date`, what it was read from, so it is never taken for another date: on every medication's and note's date and on a planned act's; left out on a date of a kind read from one property.",
+          "description": "Beside `date`, what it was read from, so it is never taken for another date: on every medication's and note's date and on a planned act's; left out on a date of a kind read from one property. A row holds it wherever it holds `date`: by default, or because the request asked for `date`.",
           "$ref": "#/$defs/dateBasis"
         },
         "abatement": { "description": "A condition's abatement date.", "type": "string" },
@@ -517,22 +517,24 @@
       "description": "A vaccination's row.",
       "type": "object",
       "x-cascade-class": "cascade:Vaccination",
-      "x-cascade-default-fields": ["date"],
+      "x-cascade-default-fields": ["date", "dateBasis"],
       "allOf": [{ "$ref": "#/$defs/summary" }],
       "properties": {
         "ref": { "type": "string", "pattern": "^immunization@e:[0-9a-f]{12}$" },
-        "date": { "type": "string" }
+        "date": { "type": "string" },
+        "dateBasis": { "$ref": "#/$defs/dateBasis" }
       }
     },
     "procedure": {
       "description": "A medical procedure's row.",
       "type": "object",
       "x-cascade-class": "cascade:MedicalProcedure",
-      "x-cascade-default-fields": ["date"],
+      "x-cascade-default-fields": ["date", "dateBasis"],
       "allOf": [{ "$ref": "#/$defs/summary" }],
       "properties": {
         "ref": { "type": "string", "pattern": "^procedure@e:[0-9a-f]{12}$" },
-        "date": { "type": "string" }
+        "date": { "type": "string" },
+        "dateBasis": { "$ref": "#/$defs/dateBasis" }
       }
     },
     "medication": {
@@ -632,7 +634,7 @@
       "description": "A clinical note or document's row.",
       "type": "object",
       "x-cascade-class": "cascade:ClinicalNoteOrDocument",
-      "x-cascade-default-fields": ["date"],
+      "x-cascade-default-fields": ["date", "dateBasis"],
       "allOf": [
         { "$ref": "#/$defs/summary" },
         {
@@ -643,7 +645,8 @@
       ],
       "properties": {
         "ref": { "type": "string", "pattern": "^note@e:[0-9a-f]{12}$" },
-        "date": { "type": "string" }
+        "date": { "type": "string" },
+        "dateBasis": { "$ref": "#/$defs/dateBasis" }
       }
     },
     "dispense": {
