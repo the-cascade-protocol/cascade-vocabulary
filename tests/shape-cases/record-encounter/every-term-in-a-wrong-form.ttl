@@ -19,7 +19,7 @@
     cascade:encounterDischargeDispositionCode "home" ;
     cascade:encounterDischargeDispositionCodeInOtherSystem "home" ;
     cascade:encounterDiagnosis "Knee pain" ;
-    cascade:encounterParticipant "Dr. Rosa Lind" ;
+    cascade:encounterParticipant "a visit's participant in words" ;
     dct:isPartOf <urn:uuid:c1b0a5e2-1111-8111-a111-002900000001> , <urn:uuid:c1b0a5e2-1111-8111-a111-002900000005> ;
     prov:wasAttributedTo <urn:uuid:c1b0a5e2-1111-8111-a111-002900000004> , <urn:uuid:c1b0a5e2-1111-8111-a111-002900000005> ;
     cascade:locationName 4 ;

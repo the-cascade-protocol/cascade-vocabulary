@@ -2950,7 +2950,7 @@
 <#record-specimen/type-of-a-lab-result> a sht:Validate ;
   mf:action [ sht:dataGraph <record-specimen/type-of-a-lab-result.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:SpecimenShape ; sh:resultPath prov:specializationOf ] ] .
+              sh:result [ sh:sourceShape cascade:SpecimenTermsShape ; sh:resultPath prov:specializationOf ] ] .
 
 <#record-specimen/media-of-a-specimen> a sht:Validate ;
   mf:action [ sht:dataGraph <record-specimen/media-of-a-specimen.ttl> ] ;
@@ -3211,7 +3211,8 @@
 <#record-patient-profile/whole-name-on-the-version> a sht:Validate ;
   mf:action [ sht:dataGraph <record-patient-profile/whole-name-on-the-version.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:PatientProfileShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+              sh:result [ sh:sourceShape cascade:PatientProfileShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ,
+                          [ sh:sourceShape cascade:NameAsWrittenShape ] ] .
 
 <#record-patient-profile/name-a-string> a sht:Validate ;
   mf:action [ sht:dataGraph <record-patient-profile/name-a-string.ttl> ] ;
@@ -3286,7 +3287,8 @@
 <#record-patient-profile/contact-party-with-a-flat-name> a sht:Validate ;
   mf:action [ sht:dataGraph <record-patient-profile/contact-party-with-a-flat-name.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:ContactPartyShape ; sh:resultPath foaf:name ] ] .
+              sh:result [ sh:sourceShape cascade:ContactPartyShape ; sh:resultPath foaf:name ] ,
+                          [ sh:sourceShape cascade:NameAsWrittenShape ] ] .
 
 <#record-patient-profile/contact-party-relationship-a-plain-string> a sht:Validate ;
   mf:action [ sht:dataGraph <record-patient-profile/contact-party-relationship-a-plain-string.ttl> ] ;

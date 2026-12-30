@@ -189,10 +189,24 @@ def listed_by_a_shape(path):
 
 
 def classes_read_on(predicate):
-    """The classes a property is stated of: those its domain names, else those a shape targets by subjects of it."""
+    """The classes a property is stated of: those its domain names, else those a shape targets by subjects of it, else
+    those the alternatives of such a shape list: the class of the record a version is of, or, of a node, the range of the
+    link that reaches it."""
     named = {c for domain in vocabulary().objects(predicate, RDFS.domain) for c in members(vocabulary(), domain)}
     shapes = shape_graphs()
-    return named or {c for s in shapes.subjects(SH.targetSubjectsOf, predicate) for c in shapes.objects(s, SH.targetClass)}
+    targeted = {c for s in shapes.subjects(SH.targetSubjectsOf, predicate) for c in shapes.objects(s, SH.targetClass)}
+    return named or targeted or {c for s in shapes.subjects(SH.targetSubjectsOf, predicate) for c in listed_holders(shapes, s)}
+
+
+def listed_holders(shapes, shape):
+    """The classes the `sh:or` of a shape lists as holders, by prov:specializationOf or by the inverse of a link."""
+    for holder in (each for either in shapes.objects(shape, SH["or"]) for each in Collection(shapes, either)):
+        path = shapes.value(holder, SH.path)
+        if path == PROV.specializationOf:
+            yield from (shapes.value(each, SH["class"]) for either in shapes.objects(holder, SH["or"])
+                        for each in Collection(shapes, either))
+        elif path is not None and (link := shapes.value(path, SH.inversePath)) is not None:
+            yield from vocabulary().objects(link, RDFS.range)
 
 
 def partial_date_properties():

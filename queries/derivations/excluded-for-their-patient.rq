@@ -38,7 +38,7 @@ WHERE {
   UNION
   { ?record a cascade:Record .
     FILTER NOT EXISTS { ?record cascade:subject [] }
-    FILTER NOT EXISTS { ?record a cascade:HealthcarePractitioner }
+    FILTER NOT EXISTS { ?record cascade:recordKind "Practitioner" }
     OPTIONAL { ?record pav:hasCurrentVersion/cascade:patient ?profile }
     MINUS { ?denial cascade:countsUnderLens true ; cascade:verdict cascade:NotAbout ; prov:hadMember ?profile }
     BIND (IF(BOUND(?profile), cascade:PatientProfileNotClaimed, cascade:NoPatient) AS ?reason)

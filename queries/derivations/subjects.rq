@@ -19,7 +19,7 @@ WHERE {
     ?s a cascade:Subject . }
   UNION
   { ?record a cascade:Record ; cascade:currentRevision ?revision ; pav:hasCurrentVersion ?version .
-    FILTER NOT EXISTS { ?record a cascade:HealthcarePractitioner }
+    FILTER NOT EXISTS { ?record cascade:recordKind "Practitioner" }
     ?revision prov:wasGeneratedBy ?import .
     ?named cascade:countsUnderLens true ; cascade:verdict cascade:ImportedFor ; prov:hadMember ?import ; cascade:subject ?s .
     OPTIONAL { ?version cascade:patient ?profile }

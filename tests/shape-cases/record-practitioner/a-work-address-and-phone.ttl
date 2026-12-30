@@ -9,4 +9,4 @@
     cascade:contactPoint :version-phone .
 
 :version-address <http://www.w3.org/2006/vcard/ns#locality> "Mounds" .
-:version-phone cascade:contactPointValue "(555) 555-0148" .
+:version-phone cascade:contactPointSystem "phone" ; cascade:contactPointValue "(555) 555-0148" .
