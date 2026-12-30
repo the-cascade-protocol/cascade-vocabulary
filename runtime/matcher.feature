@@ -1438,8 +1438,10 @@ Feature: The matcher's procedure
     note that states only when it was written and one that states only when it was indexed are not joined; by instant
     when both are times and by day otherwise. A note that states neither date is held to none. A note grows at an end, after its last visit or before its first, newest first;
     a text held in the middle of another is a template's, not a growth. Growth is a chain: a shorter note that two notes
-    of its type and organization hold, dated no earlier, neither of which holds the other, joins neither, since two notes
-    grown apart from one text are two visits written from one template. So the notes R19 joins into one entry are a
+    of its type and organization hold, neither of which holds the other, joins neither, since two notes grown apart from
+    one text are two visits written from one template; unless a comparison of like with like, written date with written
+    date or else indexed with indexed, to the day or to the year or month where that is all the note states, shows one of
+    the two dated earlier. One whose date cannot be compared so is counted. So the notes R19 joins into one entry are a
     chain, each holding the one before it, and the entry leads with the latest, which holds every line of the others. R20
     joins two notes of one type, read as R19 reads it, whose texts are the same once every run of white space is one
     space and the ends are trimmed, from any sources and whatever their dates, one note with two copies; it never joins
