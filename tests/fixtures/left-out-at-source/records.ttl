@@ -9,55 +9,55 @@
 :inErrorVersion prov:specializationOf :inError ; cascade:patient :subject ;
     cascade:verificationStatus "entered-in-error" .
 :inErrorRevision a cascade:Revision ; cascade:revisionOf :inError ; cascade:version :inErrorVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :refuted a cascade:AllergyOrIntolerance .
 :refutedVersion prov:specializationOf :refuted ; cascade:patient :subject ; cascade:verificationStatus "refuted" .
 :refutedRevision a cascade:Revision ; cascade:revisionOf :refuted ; cascade:version :refutedVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :corrected a cascade:AllergyOrIntolerance .
 :correctedBefore prov:specializationOf :corrected ; cascade:patient :subject ;
     cascade:verificationStatus "entered-in-error" .
 :correctedAfter prov:specializationOf :corrected ; cascade:patient :subject ; cascade:verificationStatus "confirmed" .
 :correctedFirst a cascade:Revision ; cascade:revisionOf :corrected ; cascade:version :correctedBefore ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :correctedSecond a cascade:Revision ; cascade:revisionOf :corrected ; cascade:version :correctedAfter ;
-    prov:wasRevisionOf :correctedFirst ; prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime .
+    prov:wasRevisionOf :correctedFirst ; prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :reportInError a cascade:DiagnosticReport .
 :reportInErrorVersion prov:specializationOf :reportInError ; cascade:patient :subject ; cascade:reportName "Cobalamin" ;
     cascade:workflowStatus "entered-in-error" .
 :reportInErrorRevision a cascade:Revision ; cascade:revisionOf :reportInError ; cascade:version :reportInErrorVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noteInError a cascade:ClinicalNoteOrDocument .
 :noteInErrorVersion prov:specializationOf :noteInError ; cascade:patient :subject ; cascade:noteOrDocumentTypeName "Progress note" ;
     cascade:workflowStatus "entered-in-error" .
 :noteInErrorRevision a cascade:Revision ; cascade:revisionOf :noteInError ; cascade:version :noteInErrorVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noteContentInError a cascade:ClinicalNoteOrDocument .
 :noteContentInErrorVersion prov:specializationOf :noteContentInError ; cascade:patient :subject ;
     cascade:noteOrDocumentTypeName "Discharge summary" ; cascade:workflowStatus "current" ;
     cascade:noteOrDocumentContentStatus "entered-in-error" .
 :noteContentInErrorRevision a cascade:Revision ; cascade:revisionOf :noteContentInError ; cascade:version :noteContentInErrorVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :dispenseInError a cascade:MedicationDispense .
 :dispenseInErrorVersion prov:specializationOf :dispenseInError ; cascade:patient :subject ; cascade:drugName "metformin 500 MG Oral Tablet" ;
     cascade:workflowStatus "entered-in-error" .
 :dispenseInErrorRevision a cascade:Revision ; cascade:revisionOf :dispenseInError ; cascade:version :dispenseInErrorVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :refutedCondition a cascade:ProblemOrDiagnosis .
 :refutedConditionVersion prov:specializationOf :refutedCondition ; cascade:patient :subject ; cascade:conditionName "Pulmonary embolism" ;
     cascade:verificationStatus "refuted" .
 :refutedConditionRevision a cascade:Revision ; cascade:revisionOf :refutedCondition ; cascade:version :refutedConditionVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :observationInError a cascade:Observation .
 :observationInErrorVersion prov:specializationOf :observationInError ; cascade:patient :subject ; cascade:testName "Heart rate" ;
     cascade:workflowStatus "entered-in-error" .
 :observationInErrorRevision a cascade:Revision ; cascade:revisionOf :observationInError ; cascade:version :observationInErrorVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

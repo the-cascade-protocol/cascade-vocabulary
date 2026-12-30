@@ -10,6 +10,6 @@
     cascade:severityStatedForAllergy "severe" ;
     cascade:reaction :hives .
 :clinicRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "mild" .

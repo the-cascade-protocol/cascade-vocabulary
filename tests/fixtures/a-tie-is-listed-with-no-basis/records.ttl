@@ -20,7 +20,7 @@ _:northgate2 rdfs:label "Northgate" .
 :tieSecond prov:specializationOf :tie ; cascade:patient :subject ; cascade:conditionName "Cough" ; cascade:clinicalStatus "resolved" .
 :tieB a cascade:Revision ; cascade:revisionOf :tie ; cascade:version :tieFirst ;
     prov:wasDerivedFrom :pulledByMe ; prov:wasGeneratedBy :myPull ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
 :tieA a cascade:Revision ; cascade:revisionOf :tie ; cascade:version :tieSecond ;
     prov:wasDerivedFrom :pulledByThem ; prov:wasGeneratedBy :otherWritersPull ;
-    prov:generatedAtTime "2026-01-03T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-03T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .

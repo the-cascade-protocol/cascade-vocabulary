@@ -10,17 +10,17 @@
 :c1 a cascade:AllergyOrIntolerance .
 :c1Version prov:specializationOf :c1 ; cascade:patient :subject ; cascade:allergenName "Sulfamethoxazole" .
 :c1Revision a cascade:Revision ; cascade:revisionOf :c1 ; cascade:version :c1Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :c2 a cascade:AllergyOrIntolerance .
 :c2Version prov:specializationOf :c2 ; cascade:patient :subject ; cascade:allergenName "Bactrim" .
 :c2Revision a cascade:Revision ; cascade:revisionOf :c2 ; cascade:version :c2Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :c3 a cascade:AllergyOrIntolerance .
 :c3Version prov:specializationOf :c3 ; cascade:patient :subject ; cascade:allergenName "Septra" .
 :c3Revision a cascade:Revision ; cascade:revisionOf :c3 ; cascade:version :c3Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :rules a cascade:ReferenceSeries ; rdfs:label "Rules" .
 :rules1 prov:specializationOf :rules ; pav:version "1" .
@@ -41,9 +41,9 @@
 :c4 a cascade:AllergyOrIntolerance .
 :c4Version prov:specializationOf :c4 ; cascade:patient :subject ; cascade:allergenName "Gantrisin" .
 :c4Revision a cascade:Revision ; cascade:revisionOf :c4 ; cascade:version :c4Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :c5 a cascade:AllergyOrIntolerance .
 :c5Version prov:specializationOf :c5 ; cascade:patient :subject ; cascade:allergenName "Gantanol" .
 :c5Revision a cascade:Revision ; cascade:revisionOf :c5 ; cascade:version :c5Version ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

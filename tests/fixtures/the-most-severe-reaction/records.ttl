@@ -9,7 +9,7 @@
     cascade:allergenName "Peanut" ;
     cascade:reaction :hives , :wheezing .
 :peanutRevision a cascade:Revision ; cascade:revisionOf :peanut ; cascade:version :peanutVersion ;
-    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 # Hives, mild, and wheezing, severe: two reactions of one version, each with its own words and severity.
 :hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "mild" .
