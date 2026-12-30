@@ -54,6 +54,17 @@
 :vitalSignRevision a cascade:Revision ; cascade:revisionOf :vitalSign ; cascade:version <urn:x:vitalSignVersion> ; prov:wasDerivedFrom :summary ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
+:vitalSignWithNoTime a cascade:Observation .
+<urn:x:vitalSignWithNoTimeVersion> prov:specializationOf :vitalSignWithNoTime ; cascade:patient :subject ; cascade:testName "Potassium at the bedside, no time" ;
+    cascade:testCode <http://loinc.org/rdf/2823-3> ;
+    dct:identifier "K-0327"^^<https://hospital.example/results> ;
+    cascade:observationCategory "vital-signs"^^<http://terminology.hl7.org/CodeSystem/observation-category> ;
+    cascade:resultValueKind cascade:QuantityResultValue ;
+    cascade:resultQuantity <urn:x:vitalSignWithNoTimeVersion#result-quantity-i5G6KVx_Lbs8wNxU> .
+<urn:x:vitalSignWithNoTimeVersion#result-quantity-i5G6KVx_Lbs8wNxU> cascade:decimalValue "4.1"^^xsd:decimal ; cascade:writtenValue "4.1" ; cascade:ucumUnit "mmol/L" .
+:vitalSignWithNoTimeRevision a cascade:Revision ; cascade:revisionOf :vitalSignWithNoTime ; cascade:version <urn:x:vitalSignWithNoTimeVersion> ; prov:wasDerivedFrom :summary ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
 :noCategoryOtherValue a cascade:Observation .
 <urn:x:noCategoryOtherValueVersion> prov:specializationOf :noCategoryOtherValue ; cascade:patient :subject ; cascade:testName "Potassium repeat" ;
     cascade:testCode <http://loinc.org/rdf/2823-3> ;

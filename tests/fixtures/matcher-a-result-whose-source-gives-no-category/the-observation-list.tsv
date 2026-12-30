@@ -5,3 +5,4 @@
 <urn:cascade:entry:be9bd17f7a71a910231665d82cb1dce46b3d9664d91dbfca7fa2d2bb81b21451>	<urn:x:noCategoryOtherUnit>	"Potassium, other unit"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					
 <urn:cascade:entry:ca26876113b9271d45c8e31adf09c9afceffbd4f44e4d3984edadd045f866ddd>	<urn:x:noCategoryThatDay>	"Potassium that day"					"2025-03-27"^^<http://www.w3.org/2001/XMLSchema#date>					
 <urn:cascade:entry:14cdc04b01c64cd0064f8dfe64342c64cde72d8c1834b5dee0039de393a0b8fc>	<urn:x:noCategoryBoolean>	"Antigen, no"					"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>					
+<urn:cascade:entry:0b233874d48bc6b0face6aac0aba39e823965d619d9c407bd9090d44c9feee69>	<urn:x:vitalSignWithNoTime>	"Potassium at the bedside, no time"										

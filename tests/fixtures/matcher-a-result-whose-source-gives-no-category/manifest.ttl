@@ -6,7 +6,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "matcher-a-result-whose-source-gives-no-category" ;
-  rdfs:comment "Potassiums of one code from one hospital's summary: a lab result, an observation whose source gave it no category, another such, and one its source calls a vital sign, all at one instant and of one value in one unit, three of them carrying one business identifier; observations with no category of another value, in another unit, and stamped with the day alone. An antigen as a lab result that is a boolean, as an observation with no category that is the other boolean, and as a lab result in words. The person judged the lab result and the first observation the same." ;
+  rdfs:comment "Potassiums of one code from one hospital's summary: a lab result, an observation whose source gave it no category, another such, and one its source calls a vital sign, all at one instant and of one value in one unit, three of them carrying one business identifier; a vital sign that carries it too and states no time; observations with no category of another value, in another unit, and stamped with the day alone. An antigen as a lab result that is a boolean, as an observation with no category that is the other boolean, and as a lab result in words. The person judged the lab result and the first observation the same." ;
   mf:entries (
     <#same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant>
     <#same-code-day-or-padded-time-value-and-unit-others-by-code-and-day>
@@ -28,6 +28,7 @@
                                   <urn:x:noCategory> ,
                                   <urn:x:noCategoryAgain> ,
                                   <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
                                   <urn:x:noCategoryOtherValue> ,
                                   <urn:x:noCategoryOtherUnit> ,
                                   <urn:x:noCategoryThatDay> ,
@@ -45,6 +46,7 @@
                                   <urn:x:noCategory> ,
                                   <urn:x:noCategoryAgain> ,
                                   <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
                                   <urn:x:noCategoryOtherValue> ,
                                   <urn:x:noCategoryOtherUnit> ,
                                   <urn:x:noCategoryThatDay> ,
@@ -62,6 +64,7 @@
                                   <urn:x:noCategory> ,
                                   <urn:x:noCategoryAgain> ,
                                   <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
                                   <urn:x:noCategoryOtherValue> ,
                                   <urn:x:noCategoryOtherUnit> ,
                                   <urn:x:noCategoryThatDay> ,
@@ -79,6 +82,7 @@
                                   <urn:x:noCategory> ,
                                   <urn:x:noCategoryAgain> ,
                                   <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
                                   <urn:x:noCategoryOtherValue> ,
                                   <urn:x:noCategoryOtherUnit> ,
                                   <urn:x:noCategoryThatDay> ,
@@ -89,13 +93,14 @@
 
 <#same-business-identifier-and-test-code-within-one-organization-bound-per-side> a mf:QueryEvaluationTest ;
   mf:name "same-business-identifier-and-test-code-within-one-organization-bound-per-side" ;
-  rdfs:comment "The lab result and the observation with no category that carry one identifier match; the vital sign that carries it too matches neither." ;
+  rdfs:comment "The lab result and the observation with no category that carry one identifier match; the two vital signs that carry it too, one with a time and one with none, match neither." ;
   mf:action [ qt:query <../../../queries/matcher/same-business-identifier-and-test-code-within-one-organization-bound-per-side.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
               ctm:boundRecord <urn:x:laboratory> ,
                                   <urn:x:noCategory> ,
                                   <urn:x:noCategoryAgain> ,
                                   <urn:x:vitalSign> ,
+                                  <urn:x:vitalSignWithNoTime> ,
                                   <urn:x:noCategoryOtherValue> ,
                                   <urn:x:noCategoryOtherUnit> ,
                                   <urn:x:noCategoryThatDay> ,
@@ -129,7 +134,7 @@
 
 <#the-counts> a mf:QueryEvaluationTest ;
   mf:name "the-counts" ;
-  rdfs:comment "Three lab results in three entries and seven observations in seven, the entry that holds one of each counted under both: nine entries in all." ;
+  rdfs:comment "Three lab results in three entries and eight observations in eight, the entry that holds one of each counted under both: ten entries in all." ;
   mf:action [ qt:query <../../../queries/reads/counts.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-counts.tsv> .
