@@ -1,0 +1,17 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:878f0000-0000-8000-8000-000000000001> a cascade:ClinicalNoteOrDocument .
+
+:version prov:specializationOf <urn:uuid:878f0000-0000-8000-8000-000000000001> ;
+    cascade:patient :patient ;
+    cascade:replacesDocumentIdentifier "DOC-1"^^<urn:oid:2.16.840.1.113883.19.5> ;
+    cascade:appendsToDocumentIdentifier "DOC-2"^^<urn:oid:2.16.840.1.113883.19.5> , "DOC-3"^^<urn:oid:2.16.840.1.113883.19.5> .
+
+<ni:///sha-256;878-kept-by-identifier> a prov:Entity ;
+    cascade:replacesDocumentIdentifier "DOC-1"^^<urn:oid:2.16.840.1.113883.19.5> .

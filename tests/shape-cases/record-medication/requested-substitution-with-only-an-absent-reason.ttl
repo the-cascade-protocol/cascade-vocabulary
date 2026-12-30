@@ -1,0 +1,18 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:878f0000-0000-8000-8000-000000000003> a cascade:PrescribedOrReportedMedication .
+
+:version prov:specializationOf <urn:uuid:878f0000-0000-8000-8000-000000000003> ;
+    cascade:patient :patient ;
+    cascade:drugName "amoxicillin 250 MG Oral Capsule" ;
+    cascade:prescribedOrReported "prescribed" ;
+    cascade:requestedSubstitution :requested .
+:requested cascade:valueAbsentForReason :requested-absent-substitutionReasonCode .
+:requested-absent-substitutionReasonCode cascade:absentValueProperty cascade:substitutionReasonCode ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .

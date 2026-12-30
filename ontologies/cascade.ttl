@@ -1585,7 +1585,7 @@ cascade:NegativeStatements a skos:ConceptScheme ;
         cascade:EnteredInErrorWorkflowStatement , cascade:NotDoneStatement , cascade:NotTakenStatement ,
         cascade:DoNotPerformStatement , cascade:NoneKnownStatement , cascade:PlannedStatement ,
         cascade:StatedAbsentStatement , cascade:CancelledStatement , cascade:DeclinedStatement ,
-        cascade:ContentEnteredInErrorStatement .
+        cascade:ContentEnteredInErrorStatement , cascade:FamilyHistoryEnteredInErrorStatement .
 
 cascade:RefutedStatement a skos:Concept ;
     skos:inScheme cascade:NegativeStatements ;
@@ -2262,7 +2262,7 @@ cascade:attachmentUrl a owl:DatatypeProperty ;
 
 cascade:noteOrDocumentCategory a owl:DatatypeProperty ;
     rdfs:label "note or document category"@en ;
-    rdfs:comment "Of a version of a note or document, \"A categorization for the type of document referenced - helps for indexing and searching.\" (FHIR's DocumentReference.category): one literal for each coding the source gave, its code typed by its Coding.system URI; the value set is an example, so a code of any other system is kept the same way. US Core's CF-notes writes clinical-note for every C-CDA note, which no source stated, so it is not written."@en ;
+    rdfs:comment "Of a version of a note or document, \"A categorization for the type of document referenced - helps for indexing and searching.\" (FHIR's DocumentReference.category): one literal for each coding the source gave, its code typed by its Coding.system URI; the value set is an example, so a code of any other system is kept the same way. C-CDA on FHIR's CF-notes writes clinical-note for every C-CDA note, which no source stated, so it is not written."@en ;
     rdfs:domain cascade:ClinicalNoteOrDocument ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.category> .
@@ -2329,9 +2329,23 @@ cascade:practiceSettingCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:appends a owl:ObjectProperty ;
     rdfs:label "appends"@en ;
-    rdfs:comment "Of a version of a note or document, or a kept source document, a document it adds to: the IRI of that document's note or document record, named even where no source of the pod sent it. FHIR's DocumentReference.relatesTo of code appends (\"This document adds additional information to the target document.\"), which leaves the document incomplete on its own, or a C-CDA ClinicalDocument/relatedDocument of typeCode APND (\"An addendum (source) to an existing service object (target), containing supplemental information.\"). A document it supersedes is dct:replaces."@en ;
+    rdfs:comment "Of a version of a note or document, or a kept source document, a document it adds to: the IRI of that document's note or document record, named even where no source of the pod sent it. A target given only by an identifier, a C-CDA document's always, is a cascade:appendsToDocumentIdentifier and not this. FHIR's DocumentReference.relatesTo of code appends (\"This document adds additional information to the target document.\"), which leaves the document incomplete on its own, or a C-CDA ClinicalDocument/relatedDocument of typeCode APND (\"An addendum (source) to an existing service object (target), containing supplemental information.\"). A document it supersedes is dct:replaces. A C-CDA document never writes it."@en ;
     rdfs:domain prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.relatesTo> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/> .
+
+cascade:replacesDocumentIdentifier a owl:DatatypeProperty ;
+    rdfs:label "replaces document identifier"@en ;
+    rdfs:comment "Of a version of a note or document, or a kept source document, the identifier of a document it supersedes, where its source names that document by identifier alone: a C-CDA ClinicalDocument/relatedDocument/parentDocument/id of typeCode RPLC, or a FHIR DocumentReference.relatesTo of code replaces whose target gives only an identifier. A literal typed by its system, as dct:identifier is, one for each id. The document it names is one held with an equal dct:identifier. A C-CDA structured document has no record to point at, so a C-CDA document states this and never dct:replaces."@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.relatesTo> , <https://build.fhir.org/ig/HL7/CDA-core-sd/StructureDefinition-ClinicalDocument.html> .
+
+cascade:appendsToDocumentIdentifier a owl:DatatypeProperty ;
+    rdfs:label "appends to document identifier"@en ;
+    rdfs:comment "Of a version of a note or document, or a kept source document, the identifier of a document it adds to, where its source names that document by identifier alone: a C-CDA ClinicalDocument/relatedDocument/parentDocument/id of typeCode APND, or a FHIR DocumentReference.relatesTo of code appends whose target gives only an identifier. A literal typed by its system, as dct:identifier is, one for each id. The document it names is one held with an equal dct:identifier. A C-CDA document states this and never cascade:appends."@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.relatesTo> , <https://build.fhir.org/ig/HL7/CDA-core-sd/StructureDefinition-ClinicalDocument.html> .
 
 cascade:documentSetIdentifier a owl:DatatypeProperty ;
     rdfs:label "document set identifier"@en ;
@@ -6199,6 +6213,7 @@ cascade:AIAssisted a skos:Concept ;
 
 dct:replaces a rdf:Property ;
     rdfs:label "Replaces"@en ;
+    rdfs:comment "Of a judgment, an earlier judgment it replaces. Of a version of a note or document, or a kept source document, the record of a document its source says it supersedes: the source's statement about its document, no judgment. A document named by identifier alone is a cascade:replacesDocumentIdentifier."@en ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
     rdfs:subPropertyOf dct:relation ;
     dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;
