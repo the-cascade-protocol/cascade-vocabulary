@@ -45,7 +45,7 @@ SHOWN = {"id": ID, "ref": "medication@e:25a4876c740b", "kind": "medication", "na
          "fields": [FACT, {**FACT, "part": "dosage", "valueLabel": "Daily"},
                     {**FACT, "part": "dosage", "node": NODE}]}
 FROM = {"label": "Clinic export", "from": [OTHER], "arrived": "2025-03-04T10:00:00Z", "writers": [AGENT],
-        "documents": [{"id": DOCUMENT, "label": "Visit", "created": "2023-05-31", "retrieved": "2025-03-01", "retrievedFrom": "https://clinic.example/"}],
+        "documents": [{"id": DOCUMENT, "label": "Visit", "created": "2023-05-31T14:30:00-05:00", "createdAsWritten": "202305311430-0500", "retrieved": "2025-03-01", "retrievedFrom": "https://clinic.example/"}],
         "activities": ["Pull"], "sessions": [{"id": ID, "kind": "import", "label": None}]}
 LEAD = {"record": ID, "statements": [{"predicate": "cascade:displayName", "value": "Metformin", "literal": True},
                                      {"predicate": "cascade:medicationCode", "value": "https://identifiers.org/rxnorm:6809",

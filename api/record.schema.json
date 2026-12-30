@@ -118,7 +118,7 @@
           "$ref": "reads.schema.json#/$defs/textOrNull"
         },
         "observedAsOf": {
-          "description": "When its source is taken to have said its state (cascade:observedAsOf): a ranking key, not a time a source said. What a reader shows is the basis, and the document's `created`.",
+          "description": "When its source is taken to have said its state (cascade:observedAsOf): a ranking key, not a time a source said. What a reader shows is the basis, and the document's `created`, or its `createdAsWritten` where it has one.",
           "$ref": "reads.schema.json#/$defs/textOrNull"
         },
         "observedAsOfBasis": {

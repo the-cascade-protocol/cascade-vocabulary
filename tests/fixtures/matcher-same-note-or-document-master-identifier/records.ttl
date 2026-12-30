@@ -17,7 +17,7 @@
     cascade:noteOrDocumentMasterIdentifier "CCD-2026-1005"^^<urn:oid:2.16.840.1.113883.19.5.99999.1> .
 :fromCcdaRevision a cascade:Revision ; cascade:revisionOf :fromCcda ; cascade:version <urn:x:fromCcdaVersion> ;
     prov:wasDerivedFrom :unstructured ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :fromFhir a cascade:ClinicalNoteOrDocument .
 <urn:x:fromFhirVersion> prov:specializationOf :fromFhir ;
@@ -25,7 +25,7 @@
     cascade:noteOrDocumentMasterIdentifier "CCD-2026-1005"^^<urn:oid:2.16.840.1.113883.19.5.99999.1> .
 :fromFhirRevision a cascade:Revision ; cascade:revisionOf :fromFhir ; cascade:version <urn:x:fromFhirVersion> ;
     prov:wasDerivedFrom :pull ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :fromFhirTypedOtherwise a cascade:ClinicalNoteOrDocument .
 <urn:x:fromFhirTypedOtherwiseVersion> prov:specializationOf :fromFhirTypedOtherwise ;
@@ -33,7 +33,7 @@
     cascade:noteOrDocumentMasterIdentifier "CCD-2026-1005"^^<urn:oid:2.16.840.1.113883.19.5.99999.1> .
 :fromFhirTypedOtherwiseRevision a cascade:Revision ; cascade:revisionOf :fromFhirTypedOtherwise ; cascade:version <urn:x:fromFhirTypedOtherwiseVersion> ;
     prov:wasDerivedFrom :otherPull ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :otherSystem a cascade:ClinicalNoteOrDocument .
 <urn:x:otherSystemVersion> prov:specializationOf :otherSystem ;
@@ -41,7 +41,7 @@
     cascade:noteOrDocumentMasterIdentifier "CCD-2026-1005"^^<urn:oid:2.16.840.1.113883.19.5.99999.9> .
 :otherSystemRevision a cascade:Revision ; cascade:revisionOf :otherSystem ; cascade:version <urn:x:otherSystemVersion> ;
     prov:wasDerivedFrom :pull ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :nextVersion a cascade:ClinicalNoteOrDocument .
 <urn:x:nextVersionVersion> prov:specializationOf :nextVersion ;
@@ -49,7 +49,7 @@
     cascade:noteOrDocumentMasterIdentifier "CCD-2026-1006"^^<urn:oid:2.16.840.1.113883.19.5.99999.1> .
 :nextVersionRevision a cascade:Revision ; cascade:revisionOf :nextVersion ; cascade:version <urn:x:nextVersionVersion> ;
     prov:wasDerivedFrom :pull ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noSystemFirst a cascade:ClinicalNoteOrDocument .
 <urn:x:noSystemFirstVersion> prov:specializationOf :noSystemFirst ;
@@ -57,7 +57,7 @@
     cascade:noteOrDocumentMasterIdentifier "DOC-77" .
 :noSystemFirstRevision a cascade:Revision ; cascade:revisionOf :noSystemFirst ; cascade:version <urn:x:noSystemFirstVersion> ;
     prov:wasDerivedFrom :pull ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noSystemSecond a cascade:ClinicalNoteOrDocument .
 <urn:x:noSystemSecondVersion> prov:specializationOf :noSystemSecond ;
@@ -65,14 +65,14 @@
     cascade:noteOrDocumentMasterIdentifier "DOC-77" .
 :noSystemSecondRevision a cascade:Revision ; cascade:revisionOf :noSystemSecond ; cascade:version <urn:x:noSystemSecondVersion> ;
     prov:wasDerivedFrom :otherPull ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :noIdentifier a cascade:ClinicalNoteOrDocument .
 <urn:x:noIdentifierVersion> prov:specializationOf :noIdentifier ;
     cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/11506-3> .
 :noIdentifierRevision a cascade:Revision ; cascade:revisionOf :noIdentifier ; cascade:version <urn:x:noIdentifierVersion> ;
     prov:wasDerivedFrom :otherPull ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :rootAloneFromCcda a cascade:ClinicalNoteOrDocument .
 <urn:x:rootAloneFromCcdaVersion> prov:specializationOf :rootAloneFromCcda ;
@@ -80,7 +80,7 @@
     cascade:noteOrDocumentMasterIdentifier "urn:uuid:5b1f7c2e-8d3a-4e6b-9f10-2a7c4d8e6b31"^^<urn:ietf:rfc:3986> .
 :rootAloneFromCcdaRevision a cascade:Revision ; cascade:revisionOf :rootAloneFromCcda ; cascade:version <urn:x:rootAloneFromCcdaVersion> ;
     prov:wasDerivedFrom :unstructured ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :rootAloneFromFhir a cascade:ClinicalNoteOrDocument .
 <urn:x:rootAloneFromFhirVersion> prov:specializationOf :rootAloneFromFhir ;
@@ -88,5 +88,5 @@
     cascade:noteOrDocumentMasterIdentifier "urn:uuid:5b1f7c2e-8d3a-4e6b-9f10-2a7c4d8e6b31"^^<urn:ietf:rfc:3986> .
 :rootAloneFromFhirRevision a cascade:Revision ; cascade:revisionOf :rootAloneFromFhir ; cascade:version <urn:x:rootAloneFromFhirVersion> ;
     prov:wasDerivedFrom :pull ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 

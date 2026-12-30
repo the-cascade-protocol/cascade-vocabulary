@@ -46,7 +46,7 @@
     cascade:noteOrDocumentDate "2026-05-20T09:00:00-05:00"^^xsd:dateTime .
 :planMayRevision a cascade:Revision ; cascade:revisionOf :planMay ; cascade:version <urn:x:planMayVersion> ;
     prov:wasDerivedFrom :clinicMay ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-05-20T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-05-20T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-05-20T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :planJune a cascade:ClinicalNoteOrDocument .
 <urn:x:planJuneVersion> prov:specializationOf :planJune ;
@@ -55,7 +55,7 @@
     cascade:noteOrDocumentDate "2026-06-15T09:00:00-05:00"^^xsd:dateTime .
 :planJuneRevision a cascade:Revision ; cascade:revisionOf :planJune ; cascade:version <urn:x:planJuneVersion> ;
     prov:wasDerivedFrom :clinicJune ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-15T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-06-15T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-06-15T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :planMayEdited a cascade:ClinicalNoteOrDocument .
 <urn:x:planMayEditedVersion> prov:specializationOf :planMayEdited ;
@@ -64,7 +64,7 @@
     cascade:noteOrDocumentDate "2026-07-01T09:00:00-05:00"^^xsd:dateTime .
 :planMayEditedRevision a cascade:Revision ; cascade:revisionOf :planMayEdited ; cascade:version <urn:x:planMayEditedVersion> ;
     prov:wasDerivedFrom :clinicJuly ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-07-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :planAugust a cascade:ClinicalNoteOrDocument .
 <urn:x:planAugustVersion> prov:specializationOf :planAugust ;
@@ -73,7 +73,7 @@
     cascade:noteOrDocumentDate "2026-08-12T09:00:00-05:00"^^xsd:dateTime .
 :planAugustRevision a cascade:Revision ; cascade:revisionOf :planAugust ; cascade:version <urn:x:planAugustVersion> ;
     prov:wasDerivedFrom :clinicAugust ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :planAugustSentAgain a cascade:ClinicalNoteOrDocument .
 <urn:x:planAugustSentAgainVersion> prov:specializationOf :planAugustSentAgain ;
@@ -82,7 +82,7 @@
     cascade:noteOrDocumentDate "2026-08-12T09:00:00-05:00"^^xsd:dateTime .
 :planAugustSentAgainRevision a cascade:Revision ; cascade:revisionOf :planAugustSentAgain ; cascade:version <urn:x:planAugustSentAgainVersion> ;
     prov:wasDerivedFrom :clinicAugustAgain ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :assessmentAugust a cascade:ClinicalNoteOrDocument .
 <urn:x:assessmentAugustVersion> prov:specializationOf :assessmentAugust ;
@@ -91,7 +91,7 @@
     cascade:noteOrDocumentDate "2026-08-12T09:00:00-05:00"^^xsd:dateTime .
 :assessmentAugustRevision a cascade:Revision ; cascade:revisionOf :assessmentAugust ; cascade:version <urn:x:assessmentAugustVersion> ;
     prov:wasDerivedFrom :clinicAugust ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :planApril a cascade:ClinicalNoteOrDocument .
 <urn:x:planAprilVersion> prov:specializationOf :planApril ;
@@ -100,7 +100,7 @@
     cascade:noteOrDocumentDate "2026-04-01T09:00:00-05:00"^^xsd:dateTime .
 :planAprilRevision a cascade:Revision ; cascade:revisionOf :planApril ; cascade:version <urn:x:planAprilVersion> ;
     prov:wasDerivedFrom :clinicApril ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-04-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-04-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-04-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :hospitalPlan a cascade:ClinicalNoteOrDocument .
 <urn:x:hospitalPlanVersion> prov:specializationOf :hospitalPlan ;
@@ -109,7 +109,7 @@
     cascade:noteOrDocumentDate "2026-09-01T09:00:00-05:00"^^xsd:dateTime .
 :hospitalPlanRevision a cascade:Revision ; cascade:revisionOf :hospitalPlan ; cascade:version <urn:x:hospitalPlanVersion> ;
     prov:wasDerivedFrom :hospitalSummary ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-09-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-09-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-09-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :exchangePlan a cascade:ClinicalNoteOrDocument .
 <urn:x:exchangePlanVersion> prov:specializationOf :exchangePlan ;
@@ -118,7 +118,7 @@
     cascade:noteOrDocumentDate "2026-09-01T09:00:00-05:00"^^xsd:dateTime .
 :exchangePlanRevision a cascade:Revision ; cascade:revisionOf :exchangePlan ; cascade:version <urn:x:exchangePlanVersion> ;
     prov:wasDerivedFrom :exchangeSummary ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-09-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-09-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-09-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :localPlanMay a cascade:ClinicalNoteOrDocument .
 <urn:x:localPlanMayVersion> prov:specializationOf :localPlanMay ;
@@ -127,7 +127,7 @@
     cascade:noteOrDocumentDate "2026-05-20T09:00:00-05:00"^^xsd:dateTime .
 :localPlanMayRevision a cascade:Revision ; cascade:revisionOf :localPlanMay ; cascade:version <urn:x:localPlanMayVersion> ;
     prov:wasDerivedFrom :clinicMay ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-05-20T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-05-20T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-05-20T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :localPlanAugust a cascade:ClinicalNoteOrDocument .
 <urn:x:localPlanAugustVersion> prov:specializationOf :localPlanAugust ;
@@ -136,7 +136,7 @@
     cascade:noteOrDocumentDate "2026-08-12T09:00:00-05:00"^^xsd:dateTime .
 :localPlanAugustRevision a cascade:Revision ; cascade:revisionOf :localPlanAugust ; cascade:version <urn:x:localPlanAugustVersion> ;
     prov:wasDerivedFrom :clinicAugust ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-08-12T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :planMiddle a cascade:ClinicalNoteOrDocument .
 <urn:x:planMiddleVersion> prov:specializationOf :planMiddle ;
@@ -145,7 +145,7 @@
     cascade:noteOrDocumentDate "2026-09-15T09:00:00-05:00"^^xsd:dateTime .
 :planMiddleRevision a cascade:Revision ; cascade:revisionOf :planMiddle ; cascade:version <urn:x:planMiddleVersion> ;
     prov:wasDerivedFrom :clinicSeptember ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-09-15T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-09-15T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-09-15T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :templateMarch a cascade:ClinicalNoteOrDocument .
 <urn:x:templateMarchVersion> prov:specializationOf :templateMarch ;
@@ -154,7 +154,7 @@
     cascade:noteOrDocumentDate "2026-03-01T09:00:00-05:00"^^xsd:dateTime .
 :templateMarchRevision a cascade:Revision ; cascade:revisionOf :templateMarch ; cascade:version <urn:x:templateMarchVersion> ;
     prov:wasDerivedFrom :clinicMarch ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-03-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :templateJune a cascade:ClinicalNoteOrDocument .
 <urn:x:templateJuneVersion> prov:specializationOf :templateJune ;
@@ -163,7 +163,7 @@
     cascade:noteOrDocumentDate "2026-06-01T09:00:00-05:00"^^xsd:dateTime .
 :templateJuneRevision a cascade:Revision ; cascade:revisionOf :templateJune ; cascade:version <urn:x:templateJuneVersion> ;
     prov:wasDerivedFrom :clinicJune ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-06-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :templateSeptember a cascade:ClinicalNoteOrDocument .
 <urn:x:templateSeptemberVersion> prov:specializationOf :templateSeptember ;
@@ -172,7 +172,7 @@
     cascade:noteOrDocumentDate "2026-09-01T09:00:00-05:00"^^xsd:dateTime .
 :templateSeptemberRevision a cascade:Revision ; cascade:revisionOf :templateSeptember ; cascade:version <urn:x:templateSeptemberVersion> ;
     prov:wasDerivedFrom :clinicSeptember ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-09-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-09-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-09-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :longMorning a cascade:ClinicalNoteOrDocument .
 <urn:x:longMorningVersion> prov:specializationOf :longMorning ;
@@ -181,7 +181,7 @@
     cascade:noteOrDocumentDate "2026-07-01T09:00:00-05:00"^^xsd:dateTime .
 :longMorningRevision a cascade:Revision ; cascade:revisionOf :longMorning ; cascade:version <urn:x:longMorningVersion> ;
     prov:wasDerivedFrom :clinicJuly ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-07-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :shortAfternoon a cascade:ClinicalNoteOrDocument .
 <urn:x:shortAfternoonVersion> prov:specializationOf :shortAfternoon ;
@@ -190,7 +190,7 @@
     cascade:noteOrDocumentDate "2026-07-01T15:00:00-05:00"^^xsd:dateTime .
 :shortAfternoonRevision a cascade:Revision ; cascade:revisionOf :shortAfternoon ; cascade:version <urn:x:shortAfternoonVersion> ;
     prov:wasDerivedFrom :clinicJuly ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T15:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-07-01T15:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T15:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :progressCodedAsPn a cascade:ClinicalNoteOrDocument .
 <urn:x:progressCodedAsPnVersion> prov:specializationOf :progressCodedAsPn ;
@@ -200,7 +200,7 @@
     cascade:noteOrDocumentDate "2026-03-01T09:00:00-05:00"^^xsd:dateTime .
 :progressCodedAsPnRevision a cascade:Revision ; cascade:revisionOf :progressCodedAsPn ; cascade:version <urn:x:progressCodedAsPnVersion> ;
     prov:wasDerivedFrom :clinicMarch ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-03-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :consultCodedAsPn a cascade:ClinicalNoteOrDocument .
 <urn:x:consultCodedAsPnVersion> prov:specializationOf :consultCodedAsPn ;
@@ -210,7 +210,7 @@
     cascade:noteOrDocumentDate "2026-06-01T09:00:00-05:00"^^xsd:dateTime .
 :consultCodedAsPnRevision a cascade:Revision ; cascade:revisionOf :consultCodedAsPn ; cascade:version <urn:x:consultCodedAsPnVersion> ;
     prov:wasDerivedFrom :clinicJune ;
-    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-06-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T09:00:00-05:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 
 # Discharge summaries dated only by when they were indexed, and one by when it was written.
