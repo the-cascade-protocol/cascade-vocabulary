@@ -908,8 +908,8 @@ class TestApiSchemas:
             cascade:ConditionStage, cascade:ConditionEvidence, cascade:VaccinationProtocol, cascade:VaccinationReaction,
             cascade:FocalDevice, cascade:PersonName, cascade:Address, cascade:ContactPoint, cascade:Communication, cascade:Race,
             cascade:Ethnicity, cascade:TribalAffiliation, cascade:ContactParty, cascade:Ingredient, cascade:Batch,
-            cascade:RequestedSubstitution, cascade:DispensedSubstitution, cascade:InitialFill, cascade:FamilyMemberCondition
-            or cascade:Quantity and whose domain is a record kind, not one of those node classes
+            cascade:RequestedSubstitution, cascade:DispensedSubstitution, cascade:InitialFill, cascade:FamilyMemberCondition,
+            cascade:HealthcareParticipant or cascade:Quantity and whose domain is a record kind, not one of those node classes
             (a dosage's doseQuantity and a range's low bound are keys of the nested value, not of the record). A property
             added for a new node-valued key that the list lacks fails here, not as a key that silently cannot be entered.
             """
@@ -920,7 +920,7 @@ class TestApiSchemas:
                      CASCADE.ContactPoint, CASCADE.Communication, CASCADE.Race, CASCADE.Ethnicity,
                      CASCADE.TribalAffiliation, CASCADE.ContactParty, CASCADE.Ingredient, CASCADE.Batch,
                      CASCADE.RequestedSubstitution, CASCADE.DispensedSubstitution, CASCADE.InitialFill,
-                     CASCADE.FamilyMemberCondition}
+                     CASCADE.FamilyMemberCondition, CASCADE.HealthcareParticipant}
             holders = {each for each in terms().subjects(RDFS.range, None)
                        if set(terms().objects(each, RDFS.range)) & nodes
                        and set(terms().objects(each, RDFS.domain)) and not set(terms().objects(each, RDFS.domain)) & nodes}

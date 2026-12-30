@@ -104,7 +104,7 @@
           "items": { "$ref": "#/$defs/writer" }
         },
         "documents": {
-          "description": "The documents it came from, each once, by its content (`id`); a label, the time its source made it (dct:created, `created`, and where its source wrote it to the hour or the minute, the time exactly as written, `createdAsWritten`), the day it was retrieved and where from only when its import wrote them; what its own header says of it, from its title to what it replaces or adds to, each left out when it states none.",
+          "description": "The documents it came from, each once, by its content (`id`); a label, the time its source made it (dct:created, `created`, and where its source wrote it to the hour or the minute, the time exactly as written, `createdAsWritten`), the day it was retrieved and where from only when its import wrote them; what its own header says of it, from its title to what it replaces or adds to and who took part in it, each left out when it states none.",
           "type": "array",
           "items": {
             "type": "object",
@@ -123,7 +123,14 @@
               "type": {"description": "What kind of document it says it is (cascade:noteOrDocumentTypeCode).", "$ref": "entry.schema.json#/$defs/coded"},
               "documentedActs": {"description": "The clinical acts it documents (cascade:documentedActText and its codes).", "$ref": "entry.schema.json#/$defs/pooled"},
               "replaces": {"description": "The documents it says it replaces (dct:replaces).", "type": "array", "minItems": 1, "items": {"$ref": "entry.schema.json#/$defs/linkedRecord"}},
-              "appends": {"description": "The documents it says it adds to (cascade:appends).", "type": "array", "minItems": 1, "items": {"$ref": "entry.schema.json#/$defs/linkedRecord"}}
+              "appends": {"description": "The documents it says it adds to (cascade:appends).", "type": "array", "minItems": 1, "items": {"$ref": "entry.schema.json#/$defs/linkedRecord"}},
+              "legalAuthenticator": {"description": "Who is legally responsible for it (cascade:legalAuthenticator).", "$ref": "entry.schema.json#/$defs/participant"},
+              "authenticators": {"description": "Who attested it (cascade:authenticator).", "type": "array", "minItems": 1, "items": {"$ref": "entry.schema.json#/$defs/participant"}},
+              "custodian": {"description": "Who keeps it (cascade:custodian).", "$ref": "entry.schema.json#/$defs/participant"},
+              "dataEnterer": {"description": "Who entered its content (cascade:dataEnterer).", "$ref": "entry.schema.json#/$defs/participant"},
+              "informationSources": {"description": "Who its information came from (cascade:informationSource).", "type": "array", "minItems": 1, "items": {"$ref": "entry.schema.json#/$defs/participant"}},
+              "intendedRecipients": {"description": "Whom it was meant for (cascade:intendedRecipient), never a statement that they received it.", "type": "array", "minItems": 1, "items": {"$ref": "entry.schema.json#/$defs/participant"}},
+              "documentedServicePerformers": {"description": "Who performed the service it documents (cascade:documentedServicePerformer).", "type": "array", "minItems": 1, "items": {"$ref": "entry.schema.json#/$defs/participant"}}
             },
             "required": ["id"],
             "additionalProperties": false

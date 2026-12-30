@@ -69,7 +69,7 @@ foaf:familyName a owl:DatatypeProperty ;
     dct:license <http://creativecommons.org/licenses/by/1.0/> .
 
 foaf:name a owl:DatatypeProperty ;
-    rdfs:comment "Of a cascade:PersonName, the entire name as its source displays it, as FHIR's HumanName.text. Of a version of an organization, a related person or a practitioner, its name as written. Of a version of a family history, the relative's name or description as written, \"e.g. \"Aunt Susan\", \"my cousin with the red hair\".\" (FHIR's FamilyMemberHistory.name): it is shown on that record alone, never in a list, a count or another record."@en ;
+    rdfs:comment "Of a cascade:PersonName, the entire name as its source displays it, as FHIR's HumanName.text. Of a version of an organization, a related person or a practitioner, its name as written. Of a version of a family history, the relative's name or description as written, \"e.g. \"Aunt Susan\", \"my cousin with the red hair\".\" (FHIR's FamilyMemberHistory.name): it is shown on that record alone, never in a list, a count or another record. Of a cascade:HealthcareParticipant, who took part, as written. Every other kind has a name term of its own."@en ;
     rdfs:isDefinedBy <http://xmlns.com/foaf/0.1/> ;
     dct:source <http://xmlns.com/foaf/spec/20140114.rdf> ;
     dct:license <http://creativecommons.org/licenses/by/1.0/> .
@@ -798,12 +798,13 @@ cascade:clinicalStatus a owl:DatatypeProperty ;
 
 cascade:workflowStatus a owl:DatatypeProperty ;
     rdfs:label "workflow status"@en ;
-    rdfs:comment "Of a version, where the act or statement it records stands, as the status code FHIR gives the resource it is: Immunization.status, Procedure.status, Observation.status, MedicationRequest.status, MedicationStatement.status, MedicationDispense.status, DiagnosticReport.status, DocumentReference.status or Specimen.status. Each kind's shape lists its codes. A specimen's say whether it can be used (available, unavailable, unsatisfactory), never where the test stands. From C-CDA, an entry's statusCode mapped into them, or not-done for a vaccination or procedure the entry negates; a vaccination or procedure in a planned mood states cascade:planned instead, since its statusCode says where the plan stands, which no FHIR status of a done act names. Those of cascade:NegativeStatements make a version negative: entered-in-error, not-done and not-taken, and, for the kinds their concepts name, cancelled and declined."@en ;
+    rdfs:comment "Of a version, where the act or statement it records stands, as the status code FHIR gives the resource it is: Immunization.status, Procedure.status, Observation.status, MedicationRequest.status, MedicationStatement.status, MedicationDispense.status, DiagnosticReport.status, DocumentReference.status, Specimen.status or Encounter.status. Each kind's shape lists its codes. A specimen's say whether it can be used (available, unavailable, unsatisfactory), never where the test stands. From C-CDA, an entry's statusCode mapped into them, or not-done for a vaccination or procedure the entry negates; a vaccination or procedure in a planned mood states cascade:planned instead, since its statusCode says where the plan stands, which no FHIR status of a done act names. A visit's own codes do name a plan, so one FHIR calls planned states that code beside cascade:planned true; no status is worked out from a visit's dates. Those of cascade:NegativeStatements make a version negative: entered-in-error, not-done and not-taken, and, for the kinds their concepts name, cancelled and declined."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure cascade:LaboratoryTestResult cascade:Observation
         cascade:PrescribedOrReportedMedication cascade:GeneticVariantFinding cascade:VariantInterpretation
-        cascade:DiagnosticReport cascade:ClinicalNoteOrDocument cascade:MedicationDispense cascade:Specimen ) ] ;
+        cascade:DiagnosticReport cascade:ClinicalNoteOrDocument cascade:MedicationDispense cascade:Specimen
+        cascade:HealthcareEncounter ) ] ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.status> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.status> , <https://hl7.org/fhir/R4/observation-definitions.html#Observation.status> , <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.status> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.status> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.status> , <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.status> , <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.status> , <https://hl7.org/fhir/R4/specimen-definitions.html#Specimen.status> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.status> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.status> , <https://hl7.org/fhir/R4/observation-definitions.html#Observation.status> , <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.status> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.status> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.status> , <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.status> , <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.status> , <https://hl7.org/fhir/R4/specimen-definitions.html#Specimen.status> , <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.status> .
 
 cascade:conditionCode a owl:ObjectProperty ;
     rdfs:label "condition code"@en ;
@@ -1428,8 +1429,8 @@ cascade:procedureReport a owl:ObjectProperty ;
 
 cascade:planned a owl:DatatypeProperty ;
     rdfs:label "planned"@en ;
-    rdfs:comment "Of a version of a vaccination or a procedure, true when its source records the act as planned, not as given or done: from C-CDA, an Immunization Activity whose moodCode is INT, which C-CDA R2.1 calls \"reflections of immunizations a clinician intends a patient to receive\", or a procedure whose moodCode is one of the Planned moodCode value set 2.16.840.1.113883.11.20.9.23, which the Planned Procedure binds (\"represents planned alterations of the patient's physical condition\"): INT (intent), ARQ (appointment request), PRMS (promise), PRP (proposal), RQO (request) or APT (appointment). FHIR holds neither as an Immunization or a Procedure (C-CDA on FHIR: \"Mapping is from @moodCode=\"EVN\" (i.e. historical) immunizations, not INT (future / planned) immunizations\"), so a FHIR version states none. A planned version states no cascade:workflowStatus, and the time it is meant for is cascade:plannedTime, never cascade:procedureDate, cascade:procedureEndDate or cascade:vaccinationOccurrenceTime, which are times of a done act. False, or none stated, records the act itself. A version that states it true is negative (cascade:NegativeStatements): a planned act is never counted as given or done, and never joins a record of the act itself."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure ) ] ;
+    rdfs:comment "Of a version of a vaccination, a procedure or a visit, true when its source records the act as planned, not as given, done or held: from C-CDA, an Immunization Activity whose moodCode is INT, which C-CDA R2.1 calls \"reflections of immunizations a clinician intends a patient to receive\", or a procedure whose moodCode is one of the Planned moodCode value set 2.16.840.1.113883.11.20.9.23, which the Planned Procedure binds (\"represents planned alterations of the patient's physical condition\"): INT (intent), ARQ (appointment request), PRMS (promise), PRP (proposal), RQO (request) or APT (appointment); or a Planned Encounter. Of a visit it is also FHIR's Encounter.status planned, \"The Encounter has not yet started.\", which the version states too. FHIR holds neither of the others as an Immunization or a Procedure (C-CDA on FHIR: \"Mapping is from @moodCode=\"EVN\" (i.e. historical) immunizations, not INT (future / planned) immunizations\"), so a FHIR version of one states none. A planned version states no cascade:workflowStatus but a visit's planned, and the time it is meant for is cascade:plannedTime, never cascade:procedureDate, cascade:procedureEndDate, cascade:vaccinationOccurrenceTime, cascade:encounterPeriodStart or cascade:encounterPeriodEnd, which are times of a done act. False, or none stated, records the act itself. A version that states it true is negative (cascade:NegativeStatements): a planned act is never counted as given or done, and never joins a record of the act itself."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure cascade:HealthcareEncounter ) ] ;
     rdfs:range xsd:boolean ;
     rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ImmunizationActivity.html> ,
         <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-PlannedProcedure.html> ,
@@ -1437,8 +1438,8 @@ cascade:planned a owl:DatatypeProperty ;
 
 cascade:plannedTime a owl:DatatypeProperty ;
     rdfs:label "planned time"@en ;
-    rdfs:comment "Of a version that states cascade:planned true, the time its source intends the act to take place: a C-CDA Planned Procedure's effectiveTime (\"The effectiveTime indicates the time when the procedure is intended to take place\") or a planned Immunization Activity's, its value or else its low, typed by the precision the source wrote it to. Not when the plan was written down. A high is not written: no reader asks for a planned end (PRINCIPLES.md 8)."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure ) ] ;
+    rdfs:comment "Of a version that states cascade:planned true, the time its source intends the act to take place: a C-CDA Planned Procedure's effectiveTime (\"The effectiveTime indicates the time when the procedure is intended to take place\") or a planned Immunization Activity's or Planned Encounter's, its value or else its low, or the start of the period of a FHIR Encounter whose status is planned, typed by the precision the source wrote it to. Not when the plan was written down. A high is not written: no reader asks for a planned end (PRINCIPLES.md 8)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure cascade:HealthcareEncounter ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-PlannedProcedure.html> ,
         <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ImmunizationActivity.html> .
@@ -1604,7 +1605,7 @@ cascade:EnteredInErrorVerificationStatement a skos:Concept ;
 cascade:EnteredInErrorWorkflowStatement a skos:Concept ;
     skos:inScheme cascade:NegativeStatements ;
     skos:prefLabel "status entered in error"@en ;
-    skos:definition "A workflow status of entered-in-error, as each kind's FHIR status codes define it; FHIR R4's EventStatus, of an immunization or a procedure: \"This electronic record should never have existed, though it is possible that real-world decisions were based on it.\" Of a specimen: \"The specimen was entered in error and therefore nullified.\""@en ;
+    skos:definition "A workflow status of entered-in-error, as each kind's FHIR status codes define it; FHIR R4's EventStatus, of an immunization or a procedure: \"This electronic record should never have existed, though it is possible that real-world decisions were based on it.\" Of a specimen: \"The specimen was entered in error and therefore nullified.\" Of a visit: \"This instance should not have been part of this patient's medical record.\""@en ;
     cascade:negativeProperty cascade:workflowStatus ;
     cascade:negativeValue "entered-in-error" .
 
@@ -1638,7 +1639,7 @@ cascade:NoneKnownStatement a skos:Concept ;
 cascade:PlannedStatement a skos:Concept ;
     skos:inScheme cascade:NegativeStatements ;
     skos:prefLabel "planned"@en ;
-    skos:definition "cascade:planned true, of a vaccination or a procedure: the source records the act as planned, not as given or done. C-CDA R2.1 Immunization Activity: \"Immunization Activities in \"INT\" mood are reflections of immunizations a clinician intends a patient to receive.\" Planned Procedure: \"This template represents planned alterations of the patient's physical condition.\""@en ;
+    skos:definition "cascade:planned true, of a vaccination, a procedure or a visit: the source records the act as planned, not as given, done or held. C-CDA R2.1 Immunization Activity: \"Immunization Activities in \"INT\" mood are reflections of immunizations a clinician intends a patient to receive.\" Planned Procedure: \"This template represents planned alterations of the patient's physical condition.\" FHIR R4's EncounterStatus planned: \"The Encounter has not yet started.\""@en ;
     cascade:negativeProperty cascade:planned ;
     cascade:negativeValue true .
 
@@ -1653,12 +1654,12 @@ cascade:StatedAbsentStatement a skos:Concept ;
 cascade:CancelledStatement a skos:Concept ;
     skos:inScheme cascade:NegativeStatements ;
     skos:prefLabel "cancelled"@en ;
-    skos:definition "A workflow status of cancelled, of the kinds whose own status codes define it as not done. FHIR R4, of a DiagnosticReport: \"The report is unavailable because the measurement was not started or not completed (also sometimes called \"aborted\").\" Of an Observation, so of a lab result, an observation, a variant and a variant interpretation: \"The observation is unavailable because the measurement was not started or not completed (also sometimes called \"aborted\").\" Of a MedicationRequest: \"The prescription has been withdrawn before any administrations have occurred\"; the one medication class also holds statements and administrations reported by C-CDA, so the scope is wider than that sentence, as runtime/lifecycle.feature's L1 is. Of a MedicationDispense: \"The dispensed product was not and will never be picked up by the patient.\""@en ;
+    skos:definition "A workflow status of cancelled, of the kinds whose own status codes define it as not done. FHIR R4, of a DiagnosticReport: \"The report is unavailable because the measurement was not started or not completed (also sometimes called \"aborted\").\" Of an Observation, so of a lab result, an observation, a variant and a variant interpretation: \"The observation is unavailable because the measurement was not started or not completed (also sometimes called \"aborted\").\" Of a MedicationRequest: \"The prescription has been withdrawn before any administrations have occurred\"; the one medication class also holds statements and administrations reported by C-CDA, so the scope is wider than that sentence, as runtime/lifecycle.feature's L1 is. Of a MedicationDispense: \"The dispensed product was not and will never be picked up by the patient.\" Of an Encounter: \"The Encounter has ended before it has begun.\""@en ;
     cascade:negativeProperty cascade:workflowStatus ;
     cascade:negativeValue "cancelled" ;
     cascade:appliesToClass cascade:DiagnosticReport , cascade:LaboratoryTestResult , cascade:Observation ,
         cascade:GeneticVariantFinding , cascade:VariantInterpretation , cascade:PrescribedOrReportedMedication ,
-        cascade:MedicationDispense .
+        cascade:MedicationDispense , cascade:HealthcareEncounter .
 
 cascade:DeclinedStatement a skos:Concept ;
     skos:inScheme cascade:NegativeStatements ;
@@ -1926,27 +1927,27 @@ cascade:medicationUseTime a owl:DatatypeProperty ;
 
 cascade:reasonCondition a owl:ObjectProperty ;
     rdfs:label "reason condition"@en ;
-    rdfs:comment "Of a version of a medication, a procedure or a vaccination, a condition it was given or done for, as FHIR's reasonReference to a Condition or a C-CDA Indication whose id is that of a Problem Observation of the same document: the IRI of that condition's record, one for each the source named. It names a record, never a version, and may name a record no source of the pod sent. A reason given only as a code is a cascade:reasonCode."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicalProcedure cascade:Vaccination ) ] ;
+    rdfs:comment "Of a version of a medication, a procedure, a vaccination or a visit, a condition it was given, done or held for, as FHIR's reasonReference to a Condition or a C-CDA Indication whose id is that of a Problem Observation of the same document: the IRI of that condition's record, one for each the source named. It names a record, never a version, and may name a record no source of the pod sent. A reason given only as a code is a cascade:reasonCode."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicalProcedure cascade:Vaccination cascade:HealthcareEncounter ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reasonReference> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.reasonReference> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.reasonReference> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reasonReference> .
 
 cascade:reasonCode a owl:ObjectProperty ;
     rdfs:label "reason code"@en ;
-    rdfs:comment "Of a version of a medication, a procedure or a vaccination, a code for why it was given or done, as a coding of FHIR's reasonCode or the value of a C-CDA Indication and its translations: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is: SNOMED CT, ICD-10-CM. A code in a system no cascade:CodeSystem names is a cascade:reasonCodeInOtherSystem; a condition's record the source names is a cascade:reasonCondition."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicalProcedure cascade:Vaccination ) ] ;
+    rdfs:comment "Of a version of a medication, a procedure, a vaccination or a visit, a code for why it was given, done or held, as a coding of FHIR's reasonCode or the value of a C-CDA Indication and its translations: a code IRI, one for each such coding in a code system cascade:CodeSystem names, whichever the system is: SNOMED CT, ICD-10-CM. A code in a system no cascade:CodeSystem names is a cascade:reasonCodeInOtherSystem; a condition's record the source names is a cascade:reasonCondition."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicalProcedure cascade:Vaccination cascade:HealthcareEncounter ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reasonCode> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.reasonCode> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.reasonCode> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reasonCode> .
 
 cascade:reasonCodeInOtherSystem a owl:DatatypeProperty ;
     rdfs:label "reason code in another system"@en ;
-    rdfs:comment "Of a version of a medication, a procedure or a vaccination, a code for why it was given or done in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for, such as SNOMED CT or ICD-10-CM, is a cascade:reasonCode IRI instead."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicalProcedure cascade:Vaccination ) ] ;
+    rdfs:comment "Of a version of a medication, a procedure, a vaccination or a visit, a code for why it was given, done or held in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is. A code in a system it does list one for, such as SNOMED CT or ICD-10-CM, is a cascade:reasonCode IRI instead."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicalProcedure cascade:Vaccination cascade:HealthcareEncounter ) ] ;
     rdfs:range rdfs:Literal ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reasonCode> , <https://hl7.org/fhir/R4/datatypes-definitions.html#Coding.system> .
 
 cascade:reasonText a owl:DatatypeProperty ;
     rdfs:label "reason text"@en ;
-    rdfs:comment "Of a version of a medication, a procedure or a vaccination, why it was given or done, in words, as the text of FHIR's reasonCode (CodeableConcept.text: \"A human language representation of the concept as seen/selected/uttered by the user\") or of a C-CDA Indication, one for each reason the source gave. Its codes are cascade:reasonCode; a condition's record the source names is a cascade:reasonCondition. A visit's reason is this term too, when the vocabulary has a visit."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicalProcedure cascade:Vaccination ) ] ;
+    rdfs:comment "Of a version of a medication, a procedure, a vaccination or a visit, why it was given, done or held, in words, as the text of FHIR's reasonCode (CodeableConcept.text: \"A human language representation of the concept as seen/selected/uttered by the user\") or of a C-CDA Indication, one for each reason the source gave. Its codes are cascade:reasonCode; a condition's record the source names is a cascade:reasonCondition."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicalProcedure cascade:Vaccination cascade:HealthcareEncounter ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.reasonCode> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reasonCode> , <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reasonCode> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
 
@@ -2219,7 +2220,8 @@ cascade:narrativeText a owl:DatatypeProperty ;
     rdfs:comment "Of a version of a record of any kind, the text its source wrote for it, markup removed, in document order. FHIR's DomainResource.text is read only where its status is additional, whose narrative \"may contain additional information not found in the structured data\": one that is generated is \"entirely generated from the core elements in the content\", so it restates what is already held. A note's or report's is the text of a C-CDA section that no entry references, else that FHIR text.div with its tags stripped or an inline text attachment's decoded text; any other kind's is the text its C-CDA statement's own text/reference points at, such as a procedure row's finding, a result's label or a medication's stop reason. A PDF's text is not read. Of a record a person entered, the words they typed for that version, as they typed them."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis cascade:Vaccination
         cascade:MedicalProcedure cascade:LaboratoryTestResult cascade:Observation cascade:PrescribedOrReportedMedication cascade:MedicationDispense
-        cascade:GeneticVariantFinding cascade:VariantInterpretation cascade:DiagnosticReport cascade:ClinicalNoteOrDocument cascade:FamilyMemberHistory ) ] ;
+        cascade:GeneticVariantFinding cascade:VariantInterpretation cascade:DiagnosticReport cascade:ClinicalNoteOrDocument cascade:FamilyMemberHistory
+        cascade:HealthcareEncounter ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/domainresource-definitions.html#DomainResource.text> .
 
@@ -3280,7 +3282,7 @@ cascade:displayName a owl:DatatypeProperty ;
 
 cascade:displayDate a owl:DatatypeProperty ;
     rdfs:label "display date"@en ;
-    rdfs:comment "Derived: the version's date, copied from the property its kind dates things with, if it has one. A medication's is its start of use (cascade:medicationUseStartDate), else a time its statement is about (cascade:medicationUseTime), else the day its prescription was written; a note's is when it was written, else when it was indexed; a planned vaccination's or procedure's is its cascade:plannedTime; a variant interpretation's is when it was issued, never when it took effect; a dispense's is when it was handed over, never when it was prepared. Where the date could be taken for another, cascade:displayDateBasis says which it is."@en .
+    rdfs:comment "Derived: the version's date, copied from the property its kind dates things with, if it has one. A medication's is its start of use (cascade:medicationUseStartDate), else a time its statement is about (cascade:medicationUseTime), else the day its prescription was written; a note's is when it was written, else when it was indexed; a planned vaccination's, procedure's or visit's is its cascade:plannedTime; a visit's that is not planned is when it started; a variant interpretation's is when it was issued, never when it took effect; a dispense's is when it was handed over, never when it was prepared. Where the date could be taken for another, cascade:displayDateBasis says which it is."@en .
 
 cascade:displayDateBasis a owl:ObjectProperty ;
     rdfs:label "display date basis"@en ;
@@ -4241,7 +4243,7 @@ cascade:ValueAbsentForReason a owl:Class ;
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "Of a version, of an allergy's or a vaccination's reaction, of an observation's component, of a prescription's dispense request, of a condition's stage or evidence, of a vaccination protocol, of a focal device, of a person's name, of an address, of a contact point, of a communication, of a family history, of a relative's condition, of a medication's ingredient or batch, of a requested or dispensed substitution, of a race, of an ethnicity, of a tribal affiliation or of a contact party, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
+    rdfs:comment "Of a version, of an allergy's or a vaccination's reaction, of an observation's component, of a prescription's dispense request, of a condition's stage or evidence, of a vaccination protocol, of a focal device, of a person's name, of an address, of a contact point, of a communication, of a family history, of a relative's condition, of a medication's ingredient or batch, of a requested or dispensed substitution, of a race, of an ethnicity, of a tribal affiliation, of a contact party or of a participant, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
@@ -4251,7 +4253,7 @@ cascade:valueAbsentForReason a owl:ObjectProperty ;
         cascade:Organization cascade:PersonName cascade:Address cascade:ContactPoint cascade:Communication
         cascade:Race cascade:Ethnicity cascade:TribalAffiliation cascade:ContactParty
         cascade:FamilyMemberHistory cascade:FamilyMemberCondition cascade:Ingredient cascade:Batch cascade:RequestedSubstitution
-        cascade:DispensedSubstitution ) ] ;
+        cascade:DispensedSubstitution cascade:HealthcareEncounter cascade:HealthcarePractitioner cascade:HealthcareParticipant ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;
@@ -6325,7 +6327,7 @@ cascade:VersionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 
 cascade:NestedNodeNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "nested node naming rule"@en ;
-    rdfs:comment "A node of a version, such as a dosage, an attachment, a reaction, a component, a person's name, an address, a contact point, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. A node states no rdf:type: its class is what the range of the link that reaches it says, and no writer states one, so its hash holds none. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
+    rdfs:comment "A node of a version or of a kept source document, such as a dosage, an attachment, a reaction, a participant, a component, a person's name, an address, a contact point, a dose quantity, a padded time or a value absent for a reason, is named by its path from its version and never by its position in the source. A node the version links is <version>#step, one a kept source document links is <document>#step, and a node under a node is <its parent's name>-step. The step of a node that stands for one property of its parent, a cascade:PaddedDateTime or a cascade:ValueAbsentForReason, is padded- or absent- and that property's local name. The step of every other node is its link's local name in kebab case (a hyphen before each letter A to Z but a first one, every letter A to Z in lower case), a hyphen and its content hash: the first 16 characters of the unpadded base64url SHA-256 of the lines of the node's statements and of those of every node under it, each as RDFC-1.0 canonical N-Quads (no graph) writes it, ending in a line feed, the node written urn:cascade:this-node and each node under it by its path from there (urn:cascade:this-node-dosage-dose-quantity- and its hash), each line once, in code point order, a literal's lexical form as written and a language tag in lower case. A node states no rdf:type: its class is what the range of the link that reaches it says, and no writer states one, so its hash holds none. Children are named first, then their parent. Two siblings that hash alike are one node, with one name and its lines written once; nodes that differ in anything are two. The version's name is then cascade:VersionNamingRule's, over lines that write each node by its name, urn:cascade:this-version# and the path."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc4648#section-5> , <https://www.w3.org/TR/rdf11-concepts/#section-skolemization> .
 
 cascade:RevisionNamingRule a owl:NamedIndividual , cascade:NamingRule ;
@@ -6367,6 +6369,11 @@ cascade:ServerNamingRule a owl:NamedIndividual , cascade:NamingRule ;
 cascade:OrganizationNamingRule a owl:NamedIndividual , cascade:NamingRule ;
     rdfs:label "organization naming rule"@en ;
     rdfs:comment "An organization, as a record. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, from a server, in order: the normalised base URL, Organization, the resource's id; from a document, in order: the IRI of the datatype and the lexical form of the org:identifier literal its version carries, so the name and the version state the identifier alike: a FHIR Organization.identifier's system and value; a C-CDA id as HL7's CDA-to-FHIR identifier mapping makes it one, a root and extension as the root's registered URI and the extension where the FHIR identifier registry gives the root one (http://hl7.org/fhir/sid/us-npi for the NPI's 2.16.840.1.113883.4.6), else as urn:oid: and the root (urn:uuid: and the root in lower case, for a UUID root) and the extension, a root alone that registers no identifier system as urn:ietf:rfc:3986 and the root's urn:oid: or urn:uuid: IRI; a FHIR system urn:oid: and a registered root is that root's URI too, so one NPI names one organization in either format."@en ;
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9562#section-5.8> .
+
+cascade:PractitionerNamingRule a owl:NamedIndividual , cascade:NamingRule ;
+    rdfs:label "practitioner naming rule"@en ;
+    rdfs:comment "A practitioner a document names, as a record. A version 8 UUID as cascade:RecordFromServerNamingRule says, over this rule's IRI and, in order: the IRI of the datatype and the lexical form of one dct:identifier literal its version carries, an identifier with a system, made from a FHIR Practitioner.identifier or a C-CDA id as cascade:OrganizationNamingRule makes an organization's. Of several, it is the one whose datatype is http://hl7.org/fhir/sid/us-npi, else the least by code point of the datatype's IRI, then of the lexical form; two NPIs are ordered by lexical form. So one NPI names one practitioner in every document, in either format. A practitioner a server sent is named by cascade:RecordFromServerNamingRule instead, and one with no such identifier has no record."@en ;
     rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc9562#section-5.8> .
 
 cascade:MatcherJudgmentNamingRule a owl:NamedIndividual , cascade:NamingRule ;
@@ -6604,6 +6611,7 @@ cascade:connectClientId a owl:DatatypeProperty ;
 
 cascade:Organization a owl:Class ;
     rdfs:label "organization"@en ;
+    cascade:refKind "organization" ;
     rdfs:subClassOf prov:Organization , org:Organization , prov:Entity ;
     rdfs:comment "An organization as a record named by cascade:OrganizationNamingRule: a provider, a custodian, a payer. Its name, addresses, contact points, types, identifiers and the organization it is part of are on its versions."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/organization.html> .
@@ -6614,6 +6622,335 @@ cascade:RelatedPerson a owl:Class ;
     rdfs:subClassOf prov:Person , prov:Entity ;
     rdfs:comment "A person other than the subject, as a record an entry made (cascade:EnteredRecordNamingRule): a parent, a carer, a coach. Their name, addresses, contact points, their relationship to the subject and since when it has held are on its versions, each stated by an act with its maker, and they act in the pod under the record's IRI."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/relatedperson.html> .
+
+# Visits
+
+cascade:HealthcareEncounter a owl:Class ;
+    rdfs:label "healthcare encounter"@en ;
+    cascade:refKind "encounter" ;
+    rdfs:comment "A visit: \"An interaction between a patient and healthcare provider(s) for the purpose of providing healthcare service(s) or assessing the health status of a patient.\" (FHIR R4 Encounter), or a C-CDA Encounter Activity. A stay is one, and so is each visit inside it, which names it by dct:isPartOf. One that is planned or cancelled is a record too, negative (cascade:NegativeStatements): only its own statements say whether it took place. FHIR's EpisodeOfCare is no visit."@en ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-EncounterActivity.html> .
+
+cascade:encounter a owl:ObjectProperty ;
+    rdfs:label "encounter"@en ;
+    rdfs:comment "Of a version, the visit its source ties it to: the IRI of that visit's record, stated whether or not a source sent the visit. It never says more than the element it was read from. FHIR R4, of a condition: \"The Encounter during which this Condition was created or to which the creation of this record is tightly associated.\"; of a procedure: \"The Encounter during which this Procedure was created or performed or to which the creation of this record is tightly associated.\"; of a medication request: \"The Encounter during which this [x] was created or to which the creation of this record is tightly associated.\"; of an allergy: \"The encounter when the allergy or intolerance was asserted.\"; of an immunization: \"The visit or admission or other contact between patient and health care provider the immunization was performed as part of.\"; of a medication statement or a dispense, the visit that establishes its context; of an observation, the visit during which it was made; of a report, the visit it is about; of a document, the visits its content is associated with. From C-CDA, an entry's own entryRelationship to an encounter; a note's is that one, else the Encounter Activity the note is inside, else the header's encompassingEncounter, and a note that negates its encounter with a null flavor of NA has none. A version states one; only a note or document may state several. A specimen and a family history state none, since FHIR gives neither an element for it."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis cascade:Vaccination cascade:MedicalProcedure
+        cascade:PrescribedOrReportedMedication cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation
+        cascade:GeneticVariantFinding cascade:VariantInterpretation cascade:DiagnosticReport cascade:ClinicalNoteOrDocument ) ] ;
+    rdfs:range cascade:HealthcareEncounter ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.encounter> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.encounter> , <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.encounter> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.encounter> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.encounter> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.context> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.context> , <https://hl7.org/fhir/R4/observation-definitions.html#Observation.encounter> , <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.encounter> , <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.context.encounter> .
+
+cascade:encounterClassCode a owl:DatatypeProperty ;
+    rdfs:label "encounter class code"@en ;
+    rdfs:comment "Of a version of a visit, its class, FHIR's Encounter.class: \"Concepts representing classification of patient encounter such as ambulatory (outpatient), inpatient, emergency, home health or others due to local variations.\" A literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is, whichever the system is; from C-CDA, the encounter code or translation drawn from HL7's ActCode. At most one; every other coding is a cascade:encounterTypeCode."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.class> .
+
+cascade:encounterTypeName a owl:DatatypeProperty ;
+    rdfs:label "encounter type name"@en ;
+    rdfs:comment "Of a version of a visit, its type in words, one for each type the source gave: \"Specific type of encounter (e.g. e-mail consultation, surgical day-care, skilled nursing, rehabilitation).\" (FHIR's Encounter.type). It is the visit's name; of several, a list shows the least by code point, and the visit states them all."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.type> .
+
+cascade:encounterTypeCode a owl:ObjectProperty ;
+    rdfs:label "encounter type code"@en ;
+    rdfs:comment "Of a version of a visit, a code for its type: a code IRI, one for each coding in a code system cascade:CodeSystem names. A code in a system it does not name is a cascade:encounterTypeCodeInOtherSystem."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.type> .
+
+cascade:encounterTypeCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "encounter type code in another system"@en ;
+    rdfs:comment "Of a version of a visit, a code for its type in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.type> .
+
+cascade:encounterPeriodStart a owl:DatatypeProperty ;
+    rdfs:label "encounter period start"@en ;
+    rdfs:comment "Of a version of a visit, when it started, typed by the precision the source wrote it to: the start of FHIR's Encounter.period, \"The start and end time of the encounter.\", or a C-CDA Encounter Activity's effectiveTime, its low or else its value. A visit that states cascade:planned true states none: its time is a cascade:plannedTime, since it has not taken place. A cancelled visit keeps the period its source gave, and is negative."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.period> .
+
+cascade:encounterPeriodEnd a owl:DatatypeProperty ;
+    rdfs:label "encounter period end"@en ;
+    rdfs:comment "Of a version of a visit, when it ended, typed by the precision the source wrote it to: the end of FHIR's Encounter.period, or the high of a C-CDA Encounter Activity's effectiveTime. Where the source gives none it is absent: nothing says the visit is still going on but its cascade:workflowStatus. A visit that states cascade:planned true states none."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.period> .
+
+cascade:encounterDischargeDispositionText a owl:DatatypeProperty ;
+    rdfs:label "encounter discharge disposition text"@en ;
+    rdfs:comment "Of a version of a visit, where the person went after it, in words: FHIR's Encounter.hospitalization.dischargeDisposition, \"Category or kind of location after discharge.\", or C-CDA's dischargeDispositionCode, the header's or an Encounter Activity's own (sdtc). At most one."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.hospitalization.dischargeDisposition> .
+
+cascade:encounterDischargeDispositionCode a owl:ObjectProperty ;
+    rdfs:label "encounter discharge disposition code"@en ;
+    rdfs:comment "Of a version of a visit, a code for where the person went after it: a code IRI, one for each coding in a code system cascade:CodeSystem names. A code in a system it does not name is a cascade:encounterDischargeDispositionCodeInOtherSystem."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.hospitalization.dischargeDisposition> .
+
+cascade:encounterDischargeDispositionCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "encounter discharge disposition code in another system"@en ;
+    rdfs:comment "Of a version of a visit, a code for where the person went after it in a system the vocabulary lists no IRI form for, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.hospitalization.dischargeDisposition> .
+
+cascade:encounterDiagnosis a owl:ObjectProperty ;
+    rdfs:label "encounter diagnosis"@en ;
+    rdfs:comment "Of a version of a visit, a condition its source lists for it: the IRI of that condition's record, whether or not a source sent it. FHIR's Encounter.diagnosis, \"The list of diagnosis relevant to this encounter.\", whose condition is a Condition, or a C-CDA Encounter Diagnosis. It says the condition bears on the visit, never that it was the reason for it, which is a cascade:reasonCondition, nor what part it played. A procedure FHIR lists there is not one."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:range cascade:ProblemOrDiagnosis ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.diagnosis> , <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.diagnosis.condition> .
+
+cascade:encounterParticipant a owl:ObjectProperty ;
+    rdfs:label "encounter participant"@en ;
+    rdfs:comment "Of a version of a visit, a node for each who took part in providing it: FHIR's Encounter.participant, \"The list of people responsible for providing the service.\", or a C-CDA Encounter Activity's performer. What each did is the node's cascade:participantTypeCode."@en ;
+    rdfs:domain cascade:HealthcareEncounter ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.participant> .
+
+cascade:locationName a owl:DatatypeProperty ;
+    rdfs:label "location name"@en ;
+    rdfs:comment "Of a version of a visit, a procedure, a vaccination or a dispense, the name of the place it took place, as written, one for each place: the name of the Location FHIR's Encounter.location (\"The location where the encounter takes place.\"), Procedure.location (\"The location where the procedure actually happened.  E.g. a newborn at home, a tracheostomy at a restaurant.\"), Immunization.location (\"The service delivery location where the vaccine administration occurred.\") or MedicationDispense.location (\"The principal physical location where the dispense was performed.\") names, or a C-CDA participant of type LOC. Never the name of the organization that gave the service, which is the visit's prov:wasAttributedTo."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:HealthcareEncounter cascade:MedicalProcedure cascade:Vaccination cascade:MedicationDispense ) ] ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.location.location> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.location> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.location> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.location> , <https://hl7.org/fhir/R4/location-definitions.html#Location.name> .
+
+# Clinicians
+
+cascade:HealthcarePractitioner a owl:Class ;
+    rdfs:label "healthcare practitioner"@en ;
+    cascade:refKind "practitioner" ;
+    rdfs:comment "A clinician, as a record: \"A person who is directly or indirectly involved in the provisioning of healthcare.\" (FHIR R4 Practitioner), or the person of a C-CDA assignedEntity or assignedAuthor whose id has a system. One a server sent is named by cascade:RecordFromServerNamingRule, one a document names by cascade:PractitionerNamingRule. Its versions state a foaf:name as written and dct:identifiers. It is no one's health record: it names no cascade:patient, and no read leaves it out for that. A source gives a phone or a work address for the clinician at one organization, and FHIR says of Practitioner.address that work addresses are not typically entered there, so a version states neither. A clinician the source gives no such id is a cascade:HealthcareParticipant alone."@en ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/practitioner-definitions.html#Practitioner> .
+
+# Who took part
+
+cascade:HealthcareParticipant a owl:Class ;
+    rdfs:label "healthcare participant"@en ;
+    rdfs:comment "Who took one part in what a version or a kept source document states, a node named by cascade:NestedNodeNamingRule: the version, #, the part's name in kebab case, such as performer-, and the node's content hash. It says who as far as the source does: a foaf:name as written, a cascade:participantPractitioner, a cascade:participantOrganization, a cascade:participantTypeCode or a specialty, or why the name is absent. The part is the link that reaches the node, so one person who recorded and performed an act is two nodes, and a node never says a part of its own. A device, a patient or a related person FHIR names there is held by name."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/practitioner-definitions.html#Practitioner> , <https://hl7.org/fhir/R4/practitionerrole-definitions.html#PractitionerRole> .
+
+cascade:participantPractitioner a owl:ObjectProperty ;
+    rdfs:label "participant practitioner"@en ;
+    rdfs:comment "Of a participant, the clinician: the IRI of their record, whether or not a source sent it. At most one."@en ;
+    rdfs:domain cascade:HealthcareParticipant ;
+    rdfs:range cascade:HealthcarePractitioner ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/practitionerrole-definitions.html#PractitionerRole.practitioner> .
+
+cascade:participantOrganization a owl:ObjectProperty ;
+    rdfs:label "participant organization"@en ;
+    rdfs:comment "Of a participant, the organization that took the part, or the one the person took it for: FHIR's performer.onBehalfOf (\"The organization the device or practitioner was acting on behalf of.\"), PractitionerRole.organization (\"The organization where the Practitioner performs the roles associated.\") or C-CDA's representedOrganization. The IRI of its record. At most one."@en ;
+    rdfs:domain cascade:HealthcareParticipant ;
+    rdfs:range cascade:Organization ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performer.onBehalfOf> , <https://hl7.org/fhir/R4/practitionerrole-definitions.html#PractitionerRole.organization> .
+
+cascade:participantTypeCode a owl:DatatypeProperty ;
+    rdfs:label "participant type code"@en ;
+    rdfs:comment "Of a participant, a code for what they did in the part, a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is, whichever the system is, one for each coding: FHIR's Encounter.participant.type (\"Role of participant in encounter.\"), a performer's function (\"Distinguishes the type of involvement of the performer in the procedure. For example, surgeon, anaesthetist, endoscopist.\", of a Procedure) or C-CDA's sdtc:functionCode. A CDA typeCode is one only where its template does not fix it."@en ;
+    rdfs:domain cascade:HealthcareParticipant ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.participant.type> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performer.function> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.performer.function> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.performer.function> .
+
+cascade:participantPeriodStart a owl:DatatypeProperty ;
+    rdfs:label "participant period start"@en ;
+    rdfs:comment "Of a participant, when they began to take part, typed by the precision the source wrote it to: the start of FHIR's Encounter.participant.period, \"The period of time that the specified participant participated in the encounter.\""@en ;
+    rdfs:domain cascade:HealthcareParticipant ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.participant.period> .
+
+cascade:participantPeriodEnd a owl:DatatypeProperty ;
+    rdfs:label "participant period end"@en ;
+    rdfs:comment "Of a participant, when they stopped taking part, typed by the precision the source wrote it to: the end of FHIR's Encounter.participant.period."@en ;
+    rdfs:domain cascade:HealthcareParticipant ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/encounter-definitions.html#Encounter.participant.period> .
+
+cascade:specialtyText a owl:DatatypeProperty ;
+    rdfs:label "specialty text"@en ;
+    rdfs:comment "Of a participant, their specialty in words, one for each: FHIR's PractitionerRole.specialty, \"Specific specialty of the practitioner.\" From C-CDA, an assignedEntity's code only where its system is the NUCC provider taxonomy, since that code may as well be a role or a relationship."@en ;
+    rdfs:domain cascade:HealthcareParticipant ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/practitionerrole-definitions.html#PractitionerRole.specialty> .
+
+cascade:specialtyCode a owl:ObjectProperty ;
+    rdfs:label "specialty code"@en ;
+    rdfs:comment "Of a participant, a code for their specialty: a code IRI, one for each coding in a code system cascade:CodeSystem names. A code in a system it does not name is a cascade:specialtyCodeInOtherSystem."@en ;
+    rdfs:domain cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/practitionerrole-definitions.html#PractitionerRole.specialty> .
+
+cascade:specialtyCodeInOtherSystem a owl:DatatypeProperty ;
+    rdfs:label "specialty code in another system"@en ;
+    rdfs:comment "Of a participant, a code for their specialty in a system the vocabulary lists no IRI form for, such as the NUCC provider taxonomy, as a literal typed by its Coding.system URI, as cascade:testCodeInOtherSystem is."@en ;
+    rdfs:domain cascade:HealthcareParticipant ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/practitionerrole-definitions.html#PractitionerRole.specialty> .
+
+cascade:performer a owl:ObjectProperty ;
+    rdfs:label "performer"@en ;
+    rdfs:comment "Of a version of a procedure, a vaccination, a dispense or a medication taken, a participant who did the act: FHIR's Procedure.performer (\"Limited to \"real\" people rather than equipment.\"), Immunization.performer (\"Indicates who performed the immunization event.\") or MedicationDispense.performer (\"Indicates who or what performed the event.\"), or a C-CDA performer of an entry in the EVN mood. Only who did it: a request and a planned act state none, since nobody has done them (cascade:intendedPerformer), and whom FHIR lists as the ordering provider of an immunization is not one. Who answers for a result is cascade:resultPerformer."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:MedicalProcedure cascade:Vaccination cascade:MedicationDispense cascade:PrescribedOrReportedMedication ) ] ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performer> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.performer> , <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.performer> .
+
+cascade:resultPerformer a owl:ObjectProperty ;
+    rdfs:label "result performer"@en ;
+    rdfs:comment "Of a version of a lab result, an observation, a variant or a variant interpretation, a participant who answers for the result: FHIR's Observation.performer, \"Who was responsible for asserting the observed value as \"true\".\" Not who took the sample or ran the test. An organization among them is the version's prov:wasAttributedTo too."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:GeneticVariantFinding cascade:VariantInterpretation ) ] ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.performer> .
+
+cascade:reportIssuer a owl:ObjectProperty ;
+    rdfs:label "report issuer"@en ;
+    rdfs:comment "Of a version of a report, a participant who issued it: FHIR's DiagnosticReport.performer, \"The diagnostic service that is responsible for issuing the report.\""@en ;
+    rdfs:domain cascade:DiagnosticReport ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.performer> .
+
+cascade:resultsInterpreter a owl:ObjectProperty ;
+    rdfs:label "results interpreter"@en ;
+    rdfs:comment "Of a version of a report, a participant who interpreted its results: FHIR's DiagnosticReport.resultsInterpreter, \"The practitioner or organization that is responsible for the report's conclusions and interpretations.\""@en ;
+    rdfs:domain cascade:DiagnosticReport ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.resultsInterpreter> .
+
+cascade:requester a owl:ObjectProperty ;
+    rdfs:label "requester"@en ;
+    rdfs:comment "Of a version of a medication that is prescribed, a participant who asked for it: FHIR's MedicationRequest.requester, \"The individual, organization, or device that initiated the request and has responsibility for its activation.\", or the author of a C-CDA Medication Activity in the INT mood. Of a dispense request, the author of the C-CDA Medication Supply Order it was read from. An act that was done has none."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:DispenseRequest ) ] ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.requester> .
+
+cascade:intendedPerformer a owl:ObjectProperty ;
+    rdfs:label "intended performer"@en ;
+    rdfs:comment "Of a version of a medication that is prescribed, a participant its prescriber means to give the treatment: FHIR's MedicationRequest.performer, \"The specified desired performer of the medication treatment (e.g. the performer of the medication administration).\" An intention: it never says they did, which is cascade:performer."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.performer> .
+
+cascade:intendedDispenser a owl:ObjectProperty ;
+    rdfs:label "intended dispenser"@en ;
+    rdfs:comment "Of a dispense request, a participant its prescriber means to dispense: FHIR's MedicationRequest.dispenseRequest.performer, \"Indicates the intended dispensing Organization specified by the prescriber.\" An intention: who dispensed is the dispense's cascade:performer."@en ;
+    rdfs:domain cascade:DispenseRequest ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.dispenseRequest.performer> .
+
+cascade:recorder a owl:ObjectProperty ;
+    rdfs:label "recorder"@en ;
+    rdfs:comment "Of a version of a condition, an allergy or a procedure, the participant who recorded it: \"Individual who recorded the record and takes responsibility for its content.\" (FHIR's Condition.recorder, AllergyIntolerance.recorder and Procedure.recorder), or the latest author of the C-CDA entry. Of a version of a medication, FHIR's MedicationRequest.recorder, who may act for another: \"The person who entered the order on behalf of another individual for example in the case of a verbal or a telephone order.\" At most one."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:MedicalProcedure cascade:PrescribedOrReportedMedication ) ] ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.recorder> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.recorder> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.recorder> , <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.recorder> .
+
+cascade:asserter a owl:ObjectProperty ;
+    rdfs:label "asserter"@en ;
+    rdfs:comment "Of a version of a condition or a procedure, the participant who made the statement: FHIR's Condition.asserter (\"Individual who is making the condition statement.\") or Procedure.asserter (\"Individual who is making the procedure statement.\"). At most one. FHIR's AllergyIntolerance.asserter is defined as the source of the information, so it is a cascade:informationSource."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:MedicalProcedure ) ] ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.asserter> , <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.asserter> .
+
+cascade:informationSource a owl:ObjectProperty ;
+    rdfs:label "information source"@en ;
+    rdfs:comment "Of a version or a kept source document, a participant the information came from: FHIR's MedicationStatement.informationSource (\"The person or organization that provided the information about the taking of this medication.\"), AllergyIntolerance.asserter (\"The source of the information about the allergy that is recorded.\"), or the reference FHIR's MedicationRequest.reported[x] gives, which \"may also indicate the source of the report\", or a C-CDA informant, of an entry or of the header. That FHIR says only that a request was reported is cascade:primarySource false. Not who wrote it down."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis cascade:Vaccination cascade:MedicalProcedure
+        cascade:PrescribedOrReportedMedication cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation
+        cascade:GeneticVariantFinding cascade:VariantInterpretation cascade:DiagnosticReport cascade:ClinicalNoteOrDocument
+        cascade:HealthcareEncounter ) ] ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.informationSource> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.asserter> , <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reported_x_> .
+
+cascade:author a owl:ObjectProperty ;
+    rdfs:label "author"@en ;
+    rdfs:comment "Of a version, a participant who authored it: of a note or document, FHIR's DocumentReference.author (\"Identifies who is responsible for adding the information to the document.\") or a C-CDA Note Activity's author; of a result, a vaccination, a medication taken, a dispense, a report or a visit, a C-CDA entry's author. A C-CDA author of a condition, an allergy or a procedure is its cascade:recorder, and of a prescription its cascade:requester."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ClinicalNoteOrDocument cascade:LaboratoryTestResult cascade:Observation cascade:Vaccination
+        cascade:PrescribedOrReportedMedication cascade:MedicationDispense cascade:DiagnosticReport cascade:HealthcareEncounter ) ] ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.author> .
+
+cascade:authenticator a owl:ObjectProperty ;
+    rdfs:label "authenticator"@en ;
+    rdfs:comment "Of a version of a note or document or a kept source document, a participant who attested it: FHIR's DocumentReference.authenticator, \"Which person or organization authenticates that this document is valid.\", or a C-CDA header's authenticator. The one who answers for the document in law is its cascade:legalAuthenticator."@en ;
+    rdfs:domain cascade:ClinicalNoteOrDocument ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.authenticator> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-USRealmHeader.html> .
+
+cascade:custodian a owl:ObjectProperty ;
+    rdfs:label "custodian"@en ;
+    rdfs:comment "Of a version of a note or document or a kept source document, the organization that keeps it: FHIR's DocumentReference.custodian, \"Identifies the organization or group who is responsible for ongoing maintenance of and access to the document.\", or a C-CDA header's custodian. At most one, stated by a name or an organization alone."@en ;
+    rdfs:domain cascade:ClinicalNoteOrDocument ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.custodian> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-USRealmHeader.html> .
+
+cascade:legalAuthenticator a owl:ObjectProperty ;
+    rdfs:label "legal authenticator"@en ;
+    rdfs:comment "Of a version of a note or document or a kept source document, the participant legally responsible for it: a C-CDA header's legalAuthenticator. At most one."@en ;
+    rdfs:domain cascade:ClinicalNoteOrDocument ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-USRealmHeader.html> .
+
+cascade:dataEnterer a owl:ObjectProperty ;
+    rdfs:label "data enterer"@en ;
+    rdfs:comment "Of a version of a note or document or a kept source document, the participant who entered its content, written or dictated by another, into it: a C-CDA header's dataEnterer. At most one."@en ;
+    rdfs:domain cascade:ClinicalNoteOrDocument ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-USRealmHeader.html> .
+
+cascade:intendedRecipient a owl:ObjectProperty ;
+    rdfs:label "intended recipient"@en ;
+    rdfs:comment "Of a version of a note or document or a kept source document, a participant it was meant for when it was made: a C-CDA header's informationRecipient. An intention: it never says they received it."@en ;
+    rdfs:domain cascade:ClinicalNoteOrDocument ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-USRealmHeader.html> .
+
+cascade:documentedServicePerformer a owl:ObjectProperty ;
+    rdfs:label "documented service performer"@en ;
+    rdfs:comment "Of a version of a note or document or a kept source document, a participant who performed the service it documents: the performer of a C-CDA header's documentationOf/serviceEvent. Not who wrote the document."@en ;
+    rdfs:domain cascade:ClinicalNoteOrDocument ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-USRealmHeader.html> .
+
+cascade:medicationReceiver a owl:ObjectProperty ;
+    rdfs:label "medication receiver"@en ;
+    rdfs:comment "Of a version of a dispense, a participant who picked the medication up: FHIR's MedicationDispense.receiver, \"Identifies the person who picked up the medication.  This will usually be a patient or their caregiver, but some cases exist where it can be a healthcare professional.\""@en ;
+    rdfs:domain cascade:MedicationDispense ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.receiver> .
+
+cascade:substitutionResponsibleParty a owl:ObjectProperty ;
+    rdfs:label "substitution responsible party"@en ;
+    rdfs:comment "Of a dispensed substitution, a participant responsible for it: FHIR's MedicationDispense.substitution.responsibleParty, \"The person or organization that has primary responsibility for the substitution.\""@en ;
+    rdfs:domain cascade:DispensedSubstitution ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.substitution.responsibleParty> .
+
+cascade:manufacturer a owl:ObjectProperty ;
+    rdfs:label "manufacturer"@en ;
+    rdfs:comment "Of a version of a vaccination, a medication or a dispense, who made the product: FHIR's Immunization.manufacturer (\"Name of vaccine manufacturer.\") or Medication.manufacturer (\"Describes the details of the manufacturer of the medication product.  This is not intended to represent the distributor of a medication product.\"), or a C-CDA manufacturerOrganization. At most one, stated by a name or an organization alone."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.manufacturer> , <https://hl7.org/fhir/R4/medication-definitions.html#Medication.manufacturer> .
+
+cascade:generalPractitioner a owl:ObjectProperty ;
+    rdfs:label "general practitioner"@en ;
+    rdfs:comment "Of a version of a patient profile, a participant the person named as their care provider: FHIR's Patient.generalPractitioner, \"Patient's nominated care provider.\", a clinician or an organization."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range cascade:HealthcareParticipant ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.generalPractitioner> .
+
+cascade:managingOrganization a owl:ObjectProperty ;
+    rdfs:label "managing organization"@en ;
+    rdfs:comment "Of a version of a patient profile, the organization that keeps the patient record it was read from: FHIR's Patient.managingOrganization, \"Organization that is the custodian of the patient record.\", or a C-CDA patientRole's providerOrganization. The IRI of its record. At most one. Not a care provider."@en ;
+    rdfs:domain cascade:PatientProfile ;
+    rdfs:range cascade:Organization ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/patient-definitions.html#Patient.managingOrganization> .
 
 # Family history: what a source says of a relative, never of the person
 
@@ -6978,7 +7315,7 @@ cascade:ConversationMessage a owl:Class ;
 
 dct:isPartOf a rdf:Property ;
     rdfs:label "Is Part Of"@en ;
-    rdfs:comment "Of a cascade:ConversationMessage, the conversation it is a message of: an IRI its messages share. Of a version of a cascade:Organization, \"The organization of which this organization forms a part.\", as FHIR's Organization.partOf: that organization's record. At most one."@en ;
+    rdfs:comment "Of a cascade:ConversationMessage, the conversation it is a message of: an IRI its messages share. Of a version of a cascade:Organization, \"The organization of which this organization forms a part.\", as FHIR's Organization.partOf: that organization's record. Of a version of a cascade:HealthcareEncounter, \"Another Encounter of which this encounter is a part of (administratively or in time).\", as FHIR's Encounter.partOf: that visit's record, such as the stay a consultation was part of. At most one."@en ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> ;
     rdfs:subPropertyOf dct:relation ;
     dct:source <https://www.dublincore.org/specifications/dublin-core/dcmi-terms/2020-01-20/> ;

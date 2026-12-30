@@ -37,7 +37,7 @@ Feature: Short references
         | version 1 of condition "Asthma" | ni:///sha-256;yxMHROzm5nKt316d0UTtdz7zZREMPszlUlDd1guPhes                          | condition@v:cb130744ece6 |
 
   Rule: R2. A kind is the word of a class a pod cites, and only a clinical record's kind takes a marker
-    A class's word is its cascade:refKind in ontologies/cascade.ttl. A clinical record is one of the fourteen classes of
+    A class's word is its cascade:refKind in ontologies/cascade.ttl. A clinical record is one of the sixteen classes of
     queries/derivations/records.rq. Each such kind takes a marker, and is cited with one: `@r` for the record, one
     source's account of one thing, `@v` for one version of it, `@e` for its entry, the records the pod groups as one
     thing. The words are allergy (cascade:AllergyOrIntolerance), condition (cascade:ProblemOrDiagnosis), immunization
@@ -45,7 +45,8 @@ Feature: Short references
     lab-result (cascade:LaboratoryTestResult), observation (cascade:Observation), variant
     (cascade:GeneticVariantFinding), variant-interpretation (cascade:VariantInterpretation), report
     (cascade:DiagnosticReport), note (cascade:ClinicalNoteOrDocument), dispense (cascade:MedicationDispense), specimen
-    (cascade:Specimen) and family-history (cascade:FamilyMemberHistory).
+    (cascade:Specimen), family-history (cascade:FamilyMemberHistory), encounter (cascade:HealthcareEncounter) and
+    practitioner (cascade:HealthcarePractitioner).
 
     The word is of the class the record is stored as, and never of what a read works out: a C-CDA result whose source
     gives no category is a cascade:Observation, so it is cited as observation@r even where its LOINC code's class says it
@@ -55,11 +56,12 @@ Feature: Short references
     A thing that is never revised takes no marker: judgment (cascade:Judgment), annotation (oa:Annotation, the free text
     a person or a model adds, never `note`, which is the clinical kind), person (cascade:Subject and cascade:RelatedPerson,
     one word for both), patient-profile (cascade:PatientProfile, a source's description of the person, which About and
-    NotAbout take as their member), revision (cascade:Revision, an arrival of a record, which Before takes) and doc. A
-    patient profile is cited whole, never by one of its versions, and a revision is never itself revised. A doc is a source
+    NotAbout take as their member), organization (cascade:Organization), revision (cascade:Revision, an arrival of a
+    record, which Before takes) and doc. A patient profile and an organization are cited whole, never by one of their
+    versions, and a revision is never itself revised. A doc is a source
     document: a prov:Entity named by cascade:DocumentNamingRule (N5) and filed in provenance/documents/ (pod-layout.ttl).
-    It has no class of its own, so it has no cascade:refKind, and no other thing is cited as one. An organization and a
-    server have no kind, and no reference.
+    It has no class of its own, so it has no cascade:refKind, and no other thing is cited as one. A server has
+    no kind, and no reference.
 
     Example: a note a person filed, a judgment and the people carry a kind and an id, and no marker
       Given a new pod for Ben on 2026-02-01 at 08:00

@@ -26,7 +26,7 @@
         "iri": {
           "description": "The model's full name, an IRI of the app's choosing, which is no short reference.",
           "type": "string",
-          "pattern": "^(?!(?:allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history)@[rve]:[0-9a-f]{12}$|(?:doc|judgment|annotation|person|patient-profile|revision):[0-9a-f]{12}$)[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>\"{}|\\\\^`]+$",
+          "pattern": "^(?!(?:allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history|encounter|practitioner)@[rve]:[0-9a-f]{12}$|(?:doc|judgment|annotation|person|patient-profile|organization|revision):[0-9a-f]{12}$)[A-Za-z][A-Za-z0-9+.-]*:[^\\s<>\"{}|\\\\^`]+$",
           "x-cascade-property": "@id"
         },
         "label": {
@@ -48,17 +48,17 @@
     "recordReference": {
       "description": "A clinical record, its kind word and @r.",
       "type": "string",
-      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history)@r:[0-9a-f]{12}$"
+      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history|encounter|practitioner)@r:[0-9a-f]{12}$"
     },
     "versionReference": {
       "description": "One version of a clinical record, its kind word and @v.",
       "type": "string",
-      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history)@v:[0-9a-f]{12}$"
+      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history|encounter|practitioner)@v:[0-9a-f]{12}$"
     },
     "entryReference": {
       "description": "The entry that holds a clinical record, its kind word and @e.",
       "type": "string",
-      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history)@e:[0-9a-f]{12}$"
+      "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history|encounter|practitioner)@e:[0-9a-f]{12}$"
     },
     "medicationReference": {
       "description": "A medication record.",
@@ -90,6 +90,11 @@
       "type": "string",
       "pattern": "^patient-profile:[0-9a-f]{12}$"
     },
+    "organizationReference": {
+      "description": "An organization a source names.",
+      "type": "string",
+      "pattern": "^organization:[0-9a-f]{12}$"
+    },
     "revisionReference": {
       "description": "A revision: an arrival of a record, which Before takes.",
       "type": "string",
@@ -106,6 +111,7 @@
         { "$ref": "#/$defs/annotationReference" },
         { "$ref": "#/$defs/docReference" },
         { "$ref": "#/$defs/patientProfileReference" },
+        { "$ref": "#/$defs/organizationReference" },
         { "$ref": "#/$defs/revisionReference" }
       ]
     },
@@ -118,7 +124,7 @@
           { "$ref": "#/$defs/reference" },
           {
             "description": "A kind word as its scheme, however the rest is written: a short reference badly made, not a full name.",
-            "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history)(@[rve])?:|^(doc|judgment|annotation|person|patient-profile|revision):"
+            "pattern": "^(allergy|condition|immunization|procedure|medication|lab-result|observation|variant|variant-interpretation|report|note|dispense|specimen|family-history|encounter|practitioner)(@[rve])?:|^(doc|judgment|annotation|person|patient-profile|organization|revision):"
           }
         ]
       }

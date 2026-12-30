@@ -3,7 +3,8 @@
 # for review; or a counting NotAbout names the profile; or no counting About ties the profile to the subject. A person's
 # About stands against a NotAbout for its subject unless a counting NotAbout of the same maker was made after it. A
 # record whose current version names no patient, or that has no current version, is left out for that. A record a
-# counting ImportedFor makes the subject's (subjects.rq) is about the subject, and none of these.
+# counting ImportedFor makes the subject's (subjects.rq) is about the subject, and none of these. A practitioner's
+# record is about no one's health and names no patient by its nature, so it is never left out for that.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -37,6 +38,7 @@ WHERE {
   UNION
   { ?record a cascade:Record .
     FILTER NOT EXISTS { ?record cascade:subject [] }
+    FILTER NOT EXISTS { ?record a cascade:HealthcarePractitioner }
     OPTIONAL { ?record pav:hasCurrentVersion/cascade:patient ?profile }
     MINUS { ?denial cascade:countsUnderLens true ; cascade:verdict cascade:NotAbout ; prov:hadMember ?profile }
     BIND (IF(BOUND(?profile), cascade:PatientProfileNotClaimed, cascade:NoPatient) AS ?reason)

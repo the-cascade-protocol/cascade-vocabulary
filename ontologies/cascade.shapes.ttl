@@ -1803,6 +1803,7 @@ cascade:NoneKnownShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] ) ;
+        sh:minCount 1 ;
         sh:message "A cascade:noneKnownCode is stated by a version of an allergy or intolerance or of a condition"@en ;
         sh:severity sh:Violation
     ] ;
@@ -2690,6 +2691,579 @@ cascade:FamilyMemberConditionShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+# Visits
+
+cascade:HealthcareEncounterShape a sh:NodeShape ;
+    sh:targetClass cascade:HealthcareEncounter ;
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:HealthcareEncounterFieldShape ;
+        sh:message "Every version of a visit states its status, class, type, period and the rest as cascade:HealthcareEncounterFieldShape says"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:HealthcareEncounterTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:encounterClassCode , cascade:encounterTypeName , cascade:encounterTypeCode , cascade:encounterTypeCodeInOtherSystem , cascade:encounterPeriodStart , cascade:encounterPeriodEnd , cascade:encounterDischargeDispositionText , cascade:encounterDischargeDispositionCode , cascade:encounterDischargeDispositionCodeInOtherSystem , cascade:encounterDiagnosis , cascade:encounterParticipant ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:HealthcareEncounter ;
+        sh:minCount 1 ;
+        sh:message "These values are stated by a version of a visit"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:HealthcareEncounterFieldShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:encounterClassCode , cascade:encounterTypeName , cascade:encounterTypeCode , cascade:encounterTypeCodeInOtherSystem , cascade:encounterPeriodStart , cascade:encounterPeriodEnd , cascade:encounterDischargeDispositionText , cascade:encounterDischargeDispositionCode , cascade:encounterDischargeDispositionCodeInOtherSystem , cascade:encounterDiagnosis , cascade:encounterParticipant ;
+    sh:or (
+        [ sh:not [ sh:path cascade:workflowStatus ; sh:hasValue "planned" ] ]
+        [ sh:path cascade:planned ; sh:hasValue true ]
+    ) ;
+    sh:message "A visit whose status is planned states cascade:planned true: it has not taken place"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path cascade:workflowStatus ;
+        sh:datatype xsd:string ;
+        sh:in ( "planned" "arrived" "triaged" "in-progress" "onleave" "finished" "cancelled" "entered-in-error" "unknown" ) ;
+        sh:maxCount 1 ;
+        sh:message "A visit's status is at most one of FHIR's EncounterStatus codes: planned, arrived, triaged, in-progress, onleave, finished, cancelled, entered-in-error or unknown"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterClassCode ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:maxCount 1 ;
+        sh:message "A visit's class is at most one non-empty literal typed by its system's URI"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterTypeName ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A visit's type in words is a non-empty xsd:string, one for each type"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterTypeCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A visit's type code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterTypeCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A visit's type code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterPeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A visit started at one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterPeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A visit ended at one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterDischargeDispositionText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A visit states at most one discharge disposition in words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterDischargeDispositionCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A discharge disposition code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterDischargeDispositionCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A discharge disposition code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:encounterDiagnosis ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A visit's diagnosis is a condition's record, its urn:uuid: record name: never a version, a node or words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path dct:isPartOf ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:maxCount 1 ;
+        sh:message "The visit a visit is part of is at most one, named by its record, its urn:uuid: record name: never a version, a node or words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path prov:wasAttributedTo ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "A visit is attributed to at most one organization, the one primarily responsible for its services"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:EncounterLinkShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:encounter ;
+    sh:or (
+        [ sh:path cascade:encounter ; sh:maxCount 1 ]
+        [ sh:path prov:specializationOf ; sh:class cascade:ClinicalNoteOrDocument ; sh:minCount 1 ]
+    ) ;
+    sh:message "A version names one visit, and only a note or document may name several"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path cascade:encounter ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:message "A visit is named by its record, its urn:uuid: record name, whether or not the visit was sent: never a version, a node or words"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:GeneticVariantFinding ] [ sh:class cascade:VariantInterpretation ] [ sh:class cascade:DiagnosticReport ] [ sh:class cascade:ClinicalNoteOrDocument ] ) ;
+        sh:minCount 1 ;
+        sh:message "A cascade:encounter is stated by a version of an allergy, a condition, a vaccination, a procedure, a medication, a dispense, a lab result, an observation, a variant, a variant interpretation, a report or a note or document"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:LocationNameShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:locationName ;
+    sh:property [
+        sh:path cascade:locationName ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A place is named by a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:HealthcareEncounter ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicationDispense ] ) ;
+        sh:minCount 1 ;
+        sh:message "The name of a place is stated by a version of a visit, a procedure, a vaccination or a dispense"@en ;
+        sh:severity sh:Violation
+    ] .
+
+# Clinicians
+
+cascade:HealthcarePractitionerShape a sh:NodeShape ;
+    sh:targetClass cascade:HealthcarePractitioner ;
+    sh:property [
+        sh:path [ sh:inversePath prov:specializationOf ] ;
+        sh:node cascade:HealthcarePractitionerFieldShape ;
+        sh:message "Every version of a practitioner states its name as cascade:HealthcarePractitionerFieldShape says, and no patient"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:HealthcarePractitionerFieldShape a sh:NodeShape ;
+    sh:property [
+        sh:path foaf:name ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A practitioner's name is at most one non-empty string, as written"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:patient ;
+        sh:maxCount 0 ;
+        sh:message "A practitioner's record names no patient: it is never the subject's"@en ;
+        sh:severity sh:Violation
+    ] .
+
+# Who took part
+
+cascade:HealthcareParticipantShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:performer , cascade:resultPerformer , cascade:reportIssuer , cascade:resultsInterpreter , cascade:requester , cascade:intendedPerformer , cascade:intendedDispenser , cascade:recorder , cascade:asserter , cascade:informationSource , cascade:author , cascade:authenticator , cascade:custodian , cascade:medicationReceiver , cascade:substitutionResponsibleParty , cascade:manufacturer , cascade:generalPractitioner , cascade:encounterParticipant , cascade:legalAuthenticator , cascade:dataEnterer , cascade:intendedRecipient , cascade:documentedServicePerformer ;
+    sh:nodeKind sh:IRI ;
+    sh:or (
+        [ sh:path foaf:name ; sh:minCount 1 ]
+        [ sh:path cascade:participantPractitioner ; sh:minCount 1 ]
+        [ sh:path cascade:participantOrganization ; sh:minCount 1 ]
+        [ sh:path cascade:participantTypeCode ; sh:minCount 1 ]
+        [ sh:path cascade:specialtyText ; sh:minCount 1 ]
+        [ sh:path cascade:specialtyCode ; sh:minCount 1 ]
+        [ sh:path cascade:specialtyCodeInOtherSystem ; sh:minCount 1 ]
+        [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:hasValue foaf:name ]
+    ) ;
+    sh:message "A participant is a node that says who took part, by a name, a practitioner, an organization, a type or a specialty, or why the name is absent: never a record, a string, or a period alone"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path foaf:name ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:maxCount 1 ;
+        sh:message "A participant states at most one name, a non-empty string as written"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:participantPractitioner ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:maxCount 1 ;
+        sh:message "A participant names at most one practitioner, by its record, its urn:uuid: record name"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:participantOrganization ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:maxCount 1 ;
+        sh:message "A participant names at most one organization, by its record, its urn:uuid: record name"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:participantTypeCode ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:message "A participant's type is a non-empty literal typed by its system's URI, one for each coding the source gave"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:participantPeriodStart ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A participant took part from one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:participantPeriodEnd ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A participant took part until one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:specialtyText ;
+        sh:datatype xsd:string ;
+        sh:minLength 1 ;
+        sh:message "A participant's specialty in words is a non-empty xsd:string, one for each"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:specialtyCode ;
+        sh:node cascade:CodeInAListedSystemShape ;
+        sh:message "A specialty code is a code IRI of a code system the vocabulary lists, in that system's form, one per coding; a null flavor or data absent reason is a value absent for a reason"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:specialtyCodeInOtherSystem ;
+        sh:node cascade:CodeTypedByItsSystemShape ;
+        sh:not cascade:LiteralTypedByAListedSystemUriShape ;
+        sh:message "A specialty code in another system is a non-empty literal typed by its system's URI, one per coding, never a system the vocabulary gives a code IRI form, a null flavor or a data absent reason"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:HealthcareParticipantTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:participantPractitioner , cascade:participantOrganization , cascade:participantTypeCode , cascade:participantPeriodStart , cascade:participantPeriodEnd , cascade:specialtyText , cascade:specialtyCode , cascade:specialtyCodeInOtherSystem ;
+    sh:or (
+        [ sh:path [ sh:inversePath cascade:performer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:resultPerformer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:reportIssuer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:resultsInterpreter ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:requester ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:intendedPerformer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:intendedDispenser ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:recorder ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:asserter ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:informationSource ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:author ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:authenticator ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:custodian ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:medicationReceiver ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:substitutionResponsibleParty ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:manufacturer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:generalPractitioner ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:encounterParticipant ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:legalAuthenticator ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:dataEnterer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:intendedRecipient ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:documentedServicePerformer ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "These values are stated by a participant, a node a version, a kept source document, a dispense request or a dispensed substitution reaches by the part it took"@en .
+
+cascade:OrganizationParticipantShape a sh:NodeShape ;
+    sh:targetObjectsOf cascade:manufacturer , cascade:custodian ;
+    sh:property [
+        sh:path cascade:participantPractitioner ;
+        sh:maxCount 0 ;
+        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:participantTypeCode ;
+        sh:maxCount 0 ;
+        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:participantPeriodStart ;
+        sh:maxCount 0 ;
+        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:participantPeriodEnd ;
+        sh:maxCount 0 ;
+        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:specialtyText ;
+        sh:maxCount 0 ;
+        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:specialtyCode ;
+        sh:maxCount 0 ;
+        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:specialtyCodeInOtherSystem ;
+        sh:maxCount 0 ;
+        sh:message "A manufacturer or a custodian is an organization: it states a name or an organization, and nothing of a person"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:PerformerShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:performer ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:PrescribedOrReportedMedication ] ) ;
+        sh:minCount 1 ;
+        sh:message "Who performed an act is stated by a version of a procedure, a vaccination, a dispense or a medication taken"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:prescribedOrReported ;
+        sh:in ( "reportedUse" ) ;
+        sh:message "A request has no performer: who is meant to do it is its cascade:intendedPerformer"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:planned ;
+        sh:in ( false ) ;
+        sh:message "A planned act has no performer: nobody has done it"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path ( cascade:performer cascade:participantTypeCode ) ;
+        sh:not [ sh:in ( "OP"^^<http://terminology.hl7.org/CodeSystem/v2-0443> ) ] ;
+        sh:message "An ordering provider did not perform the act"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ResultPerformerShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:resultPerformer ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:GeneticVariantFinding ] [ sh:class cascade:VariantInterpretation ] ) ;
+        sh:minCount 1 ;
+        sh:message "Who is responsible for a result is stated by a version of a lab result, an observation, a variant or a variant interpretation"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:ReportParticipantShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:reportIssuer , cascade:resultsInterpreter ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:DiagnosticReport ;
+        sh:minCount 1 ;
+        sh:message "Who issued a report and who interpreted its results are stated by a version of a report"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:RequesterShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:requester ;
+    sh:or (
+        [ sh:and ( [ sh:path prov:specializationOf ; sh:class cascade:PrescribedOrReportedMedication ; sh:minCount 1 ] [ sh:path cascade:prescribedOrReported ; sh:hasValue "prescribed" ] ) ]
+        [ sh:path [ sh:inversePath cascade:dispenseRequest ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "Who made a request is stated by a version of a medication request, or by a dispense request"@en .
+
+cascade:IntendedPerformerShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:intendedPerformer ;
+    sh:or (
+        [ sh:and ( [ sh:path prov:specializationOf ; sh:class cascade:PrescribedOrReportedMedication ; sh:minCount 1 ] [ sh:path cascade:prescribedOrReported ; sh:hasValue "prescribed" ] ) ]
+    ) ;
+    sh:message "Who is meant to perform a treatment is stated by a version of a medication request"@en .
+
+cascade:IntendedDispenserShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:intendedDispenser ;
+    sh:or (
+        [ sh:path [ sh:inversePath cascade:dispenseRequest ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "Who is meant to dispense is stated by a dispense request"@en .
+
+cascade:RecorderShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:recorder ;
+    sh:property [
+        sh:path cascade:recorder ;
+        sh:maxCount 1 ;
+        sh:message "A version states at most one recorder"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:PrescribedOrReportedMedication ] ) ;
+        sh:minCount 1 ;
+        sh:message "A recorder is stated by a version of a condition, an allergy, a procedure or a medication"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:AsserterShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:asserter ;
+    sh:property [
+        sh:path cascade:asserter ;
+        sh:maxCount 1 ;
+        sh:message "A version states at most one asserter"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:MedicalProcedure ] ) ;
+        sh:minCount 1 ;
+        sh:message "An asserter is stated by a version of a condition or a procedure: of an allergy, FHIR's asserter is its cascade:informationSource"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:InformationSourceShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:informationSource ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:GeneticVariantFinding ] [ sh:class cascade:VariantInterpretation ] [ sh:class cascade:DiagnosticReport ] [ sh:class cascade:ClinicalNoteOrDocument ] [ sh:class cascade:HealthcareEncounter ] ) ; sh:minCount 1 ]
+        [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "Who gave the information is stated by a version of a clinical record or of a visit, or by a kept source document"@en .
+
+cascade:AuthorShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:author ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:ClinicalNoteOrDocument ] [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:Vaccination ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:DiagnosticReport ] [ sh:class cascade:HealthcareEncounter ] ) ;
+        sh:minCount 1 ;
+        sh:message "An author is stated by a version of a note or document, a lab result, an observation, a vaccination, a medication, a dispense, a report or a visit: of a condition, an allergy or a procedure it is the cascade:recorder"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:DocumentParticipantShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:authenticator , cascade:custodian , cascade:legalAuthenticator , cascade:dataEnterer , cascade:intendedRecipient , cascade:documentedServicePerformer ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:class cascade:ClinicalNoteOrDocument ; sh:minCount 1 ]
+        [ sh:nodeKind sh:IRI ; sh:pattern "^[^#]*$" ; sh:property [ sh:path prov:specializationOf ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "These parts are stated by a version of a note or document, or by a kept source document"@en ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path cascade:custodian ;
+        sh:maxCount 1 ;
+        sh:message "A document has at most one custodian"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:legalAuthenticator ;
+        sh:maxCount 1 ;
+        sh:message "A document has at most one legal authenticator"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:dataEnterer ;
+        sh:maxCount 1 ;
+        sh:message "A document has at most one data enterer"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:MedicationReceiverShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:medicationReceiver ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:MedicationDispense ;
+        sh:minCount 1 ;
+        sh:message "Who picked up a medication is stated by a version of a dispense"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:SubstitutionResponsiblePartyShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:substitutionResponsibleParty ;
+    sh:or (
+        [ sh:path [ sh:inversePath cascade:dispensedSubstitution ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "Who is responsible for a substitution is stated by a dispensed substitution"@en .
+
+cascade:ManufacturerShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:manufacturer ;
+    sh:property [
+        sh:path cascade:manufacturer ;
+        sh:maxCount 1 ;
+        sh:message "A version states at most one manufacturer"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:or ( [ sh:class cascade:Vaccination ] [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] ) ;
+        sh:minCount 1 ;
+        sh:message "A manufacturer is stated by a version of a vaccination, a medication or a dispense"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:PatientCareProviderShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:generalPractitioner , cascade:managingOrganization ;
+    sh:property [
+        sh:path prov:specializationOf ;
+        sh:class cascade:PatientProfile ;
+        sh:minCount 1 ;
+        sh:message "A nominated care provider and a managing organization are stated by a version of a patient profile"@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:managingOrganization ;
+        sh:nodeKind sh:IRI ;
+        sh:pattern "^urn:uuid:" ;
+        sh:maxCount 1 ;
+        sh:message "A patient record's managing organization is at most one, named by its record, its urn:uuid: record name"@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:NameAsWrittenShape a sh:NodeShape ;
+    sh:targetSubjectsOf foaf:name ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:or ( [ sh:class cascade:Organization ] [ sh:class cascade:RelatedPerson ] [ sh:class cascade:HealthcarePractitioner ] [ sh:class cascade:FamilyMemberHistory ] ) ; sh:minCount 1 ]
+        [ sh:class cascade:Subject ]
+        [ sh:path [ sh:inversePath cascade:name ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:performer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:resultPerformer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:reportIssuer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:resultsInterpreter ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:requester ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:intendedPerformer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:intendedDispenser ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:recorder ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:asserter ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:informationSource ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:author ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:authenticator ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:custodian ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:medicationReceiver ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:substitutionResponsibleParty ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:manufacturer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:generalPractitioner ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:encounterParticipant ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:legalAuthenticator ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:dataEnterer ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:intendedRecipient ] ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:documentedServicePerformer ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "A foaf:name is stated by a version of an organization, a related person, a practitioner or a family history, by a person's name node, by a participant, or by the subject: every other kind has a name of its own"@en .
+
 # Which kinds state what
 
 cascade:ConditionTermsShape a sh:NodeShape ;
@@ -2697,12 +3271,19 @@ cascade:ConditionTermsShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:ProblemOrDiagnosis ;
+        sh:minCount 1 ;
         sh:message "A condition's severity, type, stage and evidence are stated by a version of a condition"@en ;
         sh:severity sh:Violation
     ] .
 
 cascade:OnsetAndAbatementTermsShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:ageAtOnset , cascade:ageAtOnsetRangeLow , cascade:ageAtOnsetRangeHigh , cascade:ageAtAbatement , cascade:ageAtAbatementRangeLow , cascade:ageAtAbatementRangeHigh , cascade:onsetPeriodStart , cascade:onsetPeriodEnd , cascade:abatementPeriodStart , cascade:abatementPeriodEnd , cascade:onsetText , cascade:abatementText ;
+    sh:or (
+        [ sh:path prov:specializationOf ; sh:minCount 1 ]
+        [ sh:path [ sh:inversePath cascade:familyMemberCondition ] ; sh:minCount 1 ]
+    ) ;
+    sh:message "An onset or an abatement given as an age, a period or words is stated by a version, or by a relative's condition"@en ;
+    sh:severity sh:Violation ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:AllergyOrIntolerance ] ) ;
@@ -2715,6 +3296,7 @@ cascade:VaccinationTermsShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:Vaccination ;
+        sh:minCount 1 ;
         sh:message "These values are stated by a version of a vaccination"@en ;
         sh:severity sh:Violation
     ] .
@@ -2724,6 +3306,7 @@ cascade:ProcedureTermsShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:MedicalProcedure ;
+        sh:minCount 1 ;
         sh:message "These values are stated by a version of a procedure"@en ;
         sh:severity sh:Violation
     ] .
@@ -2733,6 +3316,7 @@ cascade:BodySiteShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:Vaccination ] ) ;
+        sh:minCount 1 ;
         sh:message "A body site is stated by a version of a lab result, an observation, a condition, a procedure or a vaccination"@en ;
         sh:severity sh:Violation
     ] .
@@ -3151,6 +3735,7 @@ cascade:ObservationCategoryShape a sh:NodeShape ;
     ] , [
         sh:path prov:specializationOf ;
         sh:class cascade:Observation ;
+        sh:minCount 1 ;
         sh:message "A cascade:observationCategory is stated by a version of an observation"@en ;
         sh:severity sh:Violation
     ] .
@@ -3169,6 +3754,7 @@ cascade:StatedAbsentShape a sh:NodeShape ;
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:AllergyOrIntolerance ] [ sh:class cascade:ProblemOrDiagnosis ] [ sh:class cascade:Observation ]
                 [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:GeneticVariantFinding ] ) ;
+        sh:minCount 1 ;
         sh:message "A cascade:statedAbsent is stated by a version of an allergy or intolerance, a condition, an observation, a lab result or a genetic variant finding"@en ;
         sh:severity sh:Violation
     ] .
@@ -3309,6 +3895,7 @@ cascade:ObservationMethodAndSiteShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] ) ;
+        sh:minCount 1 ;
         sh:message "How an observation was made is stated by a version of a lab result or an observation"@en ;
         sh:severity sh:Violation
     ] .
@@ -3318,6 +3905,7 @@ cascade:SpecimenLinkShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:DiagnosticReport ] [ sh:class cascade:MedicalProcedure ] ) ;
+        sh:minCount 1 ;
         sh:message "A cascade:specimen is stated by a version of a lab result, an observation, a report or a procedure"@en ;
         sh:severity sh:Violation
     ] .
@@ -3327,6 +3915,7 @@ cascade:BasedOnShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] [ sh:class cascade:DiagnosticReport ] ) ;
+        sh:minCount 1 ;
         sh:message "A cascade:basedOn is stated by a version of a lab result, an observation or a report"@en ;
         sh:severity sh:Violation
     ] .
@@ -3335,15 +3924,19 @@ cascade:BasedOnShape a sh:NodeShape ;
 
 cascade:SpecimenShape a sh:NodeShape ;
     sh:targetClass cascade:Specimen ;
-    sh:targetSubjectsOf cascade:specimenTypeText , cascade:specimenTypeCode , cascade:specimenTypeCodeInOtherSystem , cascade:specimenCollectedTime ;
     sh:property [
         sh:path [ sh:inversePath prov:specializationOf ] ;
         sh:node cascade:SpecimenVersionShape ;
         sh:message "Every version of a specimen states its type, the time it was collected and its status as cascade:SpecimenVersionShape says"@en ;
         sh:severity sh:Violation
-    ] , [
+    ] .
+
+cascade:SpecimenTermsShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:specimenTypeText , cascade:specimenTypeCode , cascade:specimenTypeCodeInOtherSystem , cascade:specimenCollectedTime ;
+    sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:Specimen ;
+        sh:minCount 1 ;
         sh:message "A specimen's type and the time it was collected are stated by a version of a specimen"@en ;
         sh:severity sh:Violation
     ] .
@@ -3489,22 +4082,27 @@ cascade:PlannedShape a sh:NodeShape ;
         sh:in ( true false ) ;
         sh:pattern "^(true|false)$" ;
         sh:maxCount 1 ;
-        sh:message "A vaccination or a procedure states at most one planned, the boolean true or false: true for a C-CDA act in a planned mood, INT, ARQ, PRMS, PRP, RQO or APT"@en ;
+        sh:message "A vaccination, a procedure or a visit states at most one planned, the boolean true or false: true for a C-CDA act in a planned mood, INT, ARQ, PRMS, PRP, RQO or APT, and for a FHIR visit whose status is planned"@en ;
         sh:severity sh:Violation
     ] ;
 
     sh:property [
         sh:path prov:specializationOf ;
-        sh:or ( [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] ) ;
-        sh:message "A cascade:planned is stated by a version of a vaccination or a procedure"@en ;
+        sh:or ( [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:HealthcareEncounter ] ) ;
+        sh:minCount 1 ;
+        sh:message "A cascade:planned is stated by a version of a vaccination, a procedure or a visit"@en ;
         sh:severity sh:Violation
     ] ;
 
     sh:or (
         [ sh:path cascade:planned ; sh:hasValue false ]
         [ sh:path cascade:workflowStatus ; sh:maxCount 0 ]
+        [ sh:and (
+            [ sh:path prov:specializationOf ; sh:class cascade:HealthcareEncounter ; sh:minCount 1 ]
+            [ sh:path cascade:workflowStatus ; sh:in ( "planned" ) ]
+        ) ]
     ) ;
-    sh:message "A planned version states no cascade:workflowStatus: where a plan stands is not an event status"@en .
+    sh:message "A planned version states no cascade:workflowStatus, but a visit's may be planned: where a plan stands is not the status of an act that was done"@en .
 
 cascade:PlannedActTimeShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:planned ;
@@ -3519,9 +4117,11 @@ cascade:PlannedActTimeShape a sh:NodeShape ;
             [ sh:path cascade:ageAtProcedureRangeHigh ; sh:maxCount 0 ]
             [ sh:path cascade:procedurePerformedText ; sh:maxCount 0 ]
             [ sh:path cascade:vaccinationOccurrenceText ; sh:maxCount 0 ]
+            [ sh:path cascade:encounterPeriodStart ; sh:maxCount 0 ]
+            [ sh:path cascade:encounterPeriodEnd ; sh:maxCount 0 ]
         ) ]
     ) ;
-    sh:message "A planned version states no cascade:procedureDate, cascade:procedureEndDate or cascade:vaccinationOccurrenceTime, and no age at which or words for when it was performed or administered: those are times of a done act, and its own is cascade:plannedTime"@en .
+    sh:message "A planned version states no cascade:procedureDate, cascade:procedureEndDate, cascade:vaccinationOccurrenceTime, cascade:encounterPeriodStart or cascade:encounterPeriodEnd, and no age at which or words for when it was performed or administered: those are times of a done act, and its own is cascade:plannedTime"@en .
 
 cascade:PlannedTimeShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:plannedTime ;
@@ -3544,6 +4144,7 @@ cascade:DoNotPerformShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:PrescribedOrReportedMedication ;
+        sh:minCount 1 ;
         sh:message "A cascade:doNotPerform is stated by a version of a medication request or statement, not of a dispense"@en ;
         sh:severity sh:Violation
     ] .
@@ -3561,6 +4162,7 @@ cascade:PrimarySourceShape a sh:NodeShape ;
     ] , [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:Vaccination ] [ sh:class cascade:PrescribedOrReportedMedication ] ) ;
+        sh:minCount 1 ;
         sh:message "A cascade:primarySource is stated by a version of a vaccination or a medication"@en ;
         sh:severity sh:Violation
     ] .
@@ -3810,9 +4412,11 @@ cascade:DispenseRequestShape a sh:NodeShape ;
         [ sh:property [ sh:path cascade:dispenseInterval ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodStart ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:dispenseRequestValidityPeriodEnd ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:intendedDispenser ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path cascade:requester ; sh:minCount 1 ] ]
         [ sh:property [ sh:path cascade:valueAbsentForReason ; sh:minCount 1 ] ]
     ) ;
-    sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration, first fill, dispense interval and validity period, or the reason one is absent"@en ;
+    sh:message "A dispense request holds at least one of its quantity, repeats, expected supply duration, first fill, dispense interval, validity period, intended dispenser and requester, or the reason one is absent"@en ;
     sh:severity sh:Violation ;
 
     sh:property [
@@ -4525,6 +5129,7 @@ cascade:VariantPresenceShape a sh:NodeShape ;
     ] , [
         sh:path prov:specializationOf ;
         sh:class cascade:GeneticVariantFinding ;
+        sh:minCount 1 ;
         sh:message "A cascade:variantPresenceCode is stated by a version of a genetic variant finding"@en ;
         sh:severity sh:Violation
     ] ;
@@ -4971,6 +5576,7 @@ cascade:ReportMediaLinkShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:class cascade:DiagnosticReport ;
+        sh:minCount 1 ;
         sh:message "A cascade:media is stated by a version of a report"@en ;
         sh:severity sh:Violation
     ] .
@@ -5045,13 +5651,14 @@ cascade:VersionWithReasonShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] , [
         sh:path prov:specializationOf ;
-        sh:or ( [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:Vaccination ] ) ;
-        sh:message "Why something was given or done is stated by a version of a medication, a procedure or a vaccination"@en ;
+        sh:or ( [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicalProcedure ] [ sh:class cascade:Vaccination ] [ sh:class cascade:HealthcareEncounter ] ) ;
+        sh:minCount 1 ;
+        sh:message "Why something was given, done or held is stated by a version of a medication, a procedure, a vaccination or a visit"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:reasonCondition ;
         sh:nodeKind sh:IRI ;
-        sh:message "A version names a condition it was given for by the IRI of that condition's record, one for each the source named"@en ;
+        sh:message "A version names a condition it was given, done or held for by the IRI of that condition's record, one for each the source named"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:reasonCode ;
@@ -5082,6 +5689,7 @@ cascade:VersionWithStatusReasonShape a sh:NodeShape ;
     sh:property [
         sh:path prov:specializationOf ;
         sh:or ( [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:MedicationDispense ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] ) ;
+        sh:minCount 1 ;
         sh:message "A status reason is stated by a version of a medication, a dispense, a vaccination or a procedure"@en ;
         sh:severity sh:Violation
     ] , [
@@ -5772,7 +6380,8 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:vaccineExpirationDate cascade:vaccinationReactionDate
                 cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd
                 cascade:namePeriodStart cascade:namePeriodEnd cascade:addressPeriodStart cascade:addressPeriodEnd
-                cascade:contactPointPeriodStart cascade:contactPointPeriodEnd cascade:contactPartyPeriodStart cascade:contactPartyPeriodEnd ) ;
+                cascade:contactPointPeriodStart cascade:contactPointPeriodEnd cascade:contactPartyPeriodStart cascade:contactPartyPeriodEnd
+                cascade:encounterPeriodStart cascade:encounterPeriodEnd cascade:participantPeriodStart cascade:participantPeriodEnd ) ;
         sh:message "A padded time names the one property that holds it, a property whose value may be a time."@en ;
         sh:severity sh:Violation
     ] , [
@@ -5836,7 +6445,10 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:batchExpirationDate cascade:bornPeriodStart cascade:bornPeriodEnd cascade:medicationFormCode cascade:ingredientCode
                 cascade:substitutionAllowed cascade:substitutionAllowedCode cascade:wasSubstituted cascade:substitutionTypeCode cascade:substitutionReasonCode
                 cascade:documentedActCode cascade:facilityTypeCode cascade:practiceSettingCode
-                cascade:familyHistoryStatus cascade:relationshipToSubject cascade:familyMemberCondition cascade:familyConditionCode cascade:familyConditionOutcomeCode ) ;
+                cascade:familyHistoryStatus cascade:relationshipToSubject cascade:familyMemberCondition cascade:familyConditionCode cascade:familyConditionOutcomeCode
+                cascade:encounterPeriodStart cascade:encounterPeriodEnd cascade:participantPeriodStart cascade:participantPeriodEnd
+                cascade:encounterClassCode cascade:encounterTypeCode cascade:encounterDischargeDispositionCode
+                foaf:name cascade:participantTypeCode cascade:specialtyCode ) ;
         sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, a dose number, a person's name, a language, or a code, such as a test's, a condition's, a body site's or a route's."@en ;
         sh:severity sh:Violation
     ] , [

@@ -112,7 +112,335 @@
         "members[].reactions[].substance.codesInOtherSystem[].system", "members[].reactions[].substance.codesInOtherSystem[].code",
         "members[].reactions[].exposureRoute.text", "members[].reactions[].exposureRoute.codes[]",
         "members[].reactions[].exposureRoute.codesInOtherSystem[].system", "members[].reactions[].exposureRoute.codesInOtherSystem[].code",
-        "members[].reactions[].abatement"
+        "members[].reactions[].abatement",
+        "from.documents[].legalAuthenticator.node", "from.documents[].legalAuthenticator.name",
+        "from.documents[].legalAuthenticator.practitioner.record", "from.documents[].legalAuthenticator.practitioner.ref",
+        "from.documents[].legalAuthenticator.organization.record", "from.documents[].legalAuthenticator.organization.ref",
+        "from.documents[].legalAuthenticator.types[].system", "from.documents[].legalAuthenticator.types[].code",
+        "from.documents[].legalAuthenticator.specialty.texts[]", "from.documents[].legalAuthenticator.specialty.codes[]",
+        "from.documents[].legalAuthenticator.specialty.codesInOtherSystem[].system",
+        "from.documents[].legalAuthenticator.specialty.codesInOtherSystem[].code", "from.documents[].legalAuthenticator.periodStart",
+        "from.documents[].legalAuthenticator.periodEnd", "from.documents[].legalAuthenticator.notKnown[].property",
+        "from.documents[].legalAuthenticator.notKnown[].reasons[]", "from.documents[].authenticators[].node",
+        "from.documents[].authenticators[].name", "from.documents[].authenticators[].practitioner.record",
+        "from.documents[].authenticators[].practitioner.ref", "from.documents[].authenticators[].organization.record",
+        "from.documents[].authenticators[].organization.ref", "from.documents[].authenticators[].types[].system",
+        "from.documents[].authenticators[].types[].code", "from.documents[].authenticators[].specialty.texts[]",
+        "from.documents[].authenticators[].specialty.codes[]",
+        "from.documents[].authenticators[].specialty.codesInOtherSystem[].system",
+        "from.documents[].authenticators[].specialty.codesInOtherSystem[].code", "from.documents[].authenticators[].periodStart",
+        "from.documents[].authenticators[].periodEnd", "from.documents[].authenticators[].notKnown[].property",
+        "from.documents[].authenticators[].notKnown[].reasons[]", "from.documents[].custodian.node", "from.documents[].custodian.name",
+        "from.documents[].custodian.practitioner.record", "from.documents[].custodian.practitioner.ref",
+        "from.documents[].custodian.organization.record", "from.documents[].custodian.organization.ref",
+        "from.documents[].custodian.types[].system", "from.documents[].custodian.types[].code",
+        "from.documents[].custodian.specialty.texts[]", "from.documents[].custodian.specialty.codes[]",
+        "from.documents[].custodian.specialty.codesInOtherSystem[].system",
+        "from.documents[].custodian.specialty.codesInOtherSystem[].code", "from.documents[].custodian.periodStart",
+        "from.documents[].custodian.periodEnd", "from.documents[].custodian.notKnown[].property",
+        "from.documents[].custodian.notKnown[].reasons[]", "from.documents[].dataEnterer.node", "from.documents[].dataEnterer.name",
+        "from.documents[].dataEnterer.practitioner.record", "from.documents[].dataEnterer.practitioner.ref",
+        "from.documents[].dataEnterer.organization.record", "from.documents[].dataEnterer.organization.ref",
+        "from.documents[].dataEnterer.types[].system", "from.documents[].dataEnterer.types[].code",
+        "from.documents[].dataEnterer.specialty.texts[]", "from.documents[].dataEnterer.specialty.codes[]",
+        "from.documents[].dataEnterer.specialty.codesInOtherSystem[].system",
+        "from.documents[].dataEnterer.specialty.codesInOtherSystem[].code", "from.documents[].dataEnterer.periodStart",
+        "from.documents[].dataEnterer.periodEnd", "from.documents[].dataEnterer.notKnown[].property",
+        "from.documents[].dataEnterer.notKnown[].reasons[]", "from.documents[].informationSources[].node",
+        "from.documents[].informationSources[].name", "from.documents[].informationSources[].practitioner.record",
+        "from.documents[].informationSources[].practitioner.ref", "from.documents[].informationSources[].organization.record",
+        "from.documents[].informationSources[].organization.ref", "from.documents[].informationSources[].types[].system",
+        "from.documents[].informationSources[].types[].code", "from.documents[].informationSources[].specialty.texts[]",
+        "from.documents[].informationSources[].specialty.codes[]",
+        "from.documents[].informationSources[].specialty.codesInOtherSystem[].system",
+        "from.documents[].informationSources[].specialty.codesInOtherSystem[].code",
+        "from.documents[].informationSources[].periodStart", "from.documents[].informationSources[].periodEnd",
+        "from.documents[].informationSources[].notKnown[].property", "from.documents[].informationSources[].notKnown[].reasons[]",
+        "from.documents[].intendedRecipients[].node", "from.documents[].intendedRecipients[].name",
+        "from.documents[].intendedRecipients[].practitioner.record", "from.documents[].intendedRecipients[].practitioner.ref",
+        "from.documents[].intendedRecipients[].organization.record", "from.documents[].intendedRecipients[].organization.ref",
+        "from.documents[].intendedRecipients[].types[].system", "from.documents[].intendedRecipients[].types[].code",
+        "from.documents[].intendedRecipients[].specialty.texts[]", "from.documents[].intendedRecipients[].specialty.codes[]",
+        "from.documents[].intendedRecipients[].specialty.codesInOtherSystem[].system",
+        "from.documents[].intendedRecipients[].specialty.codesInOtherSystem[].code",
+        "from.documents[].intendedRecipients[].periodStart", "from.documents[].intendedRecipients[].periodEnd",
+        "from.documents[].intendedRecipients[].notKnown[].property", "from.documents[].intendedRecipients[].notKnown[].reasons[]",
+        "from.documents[].documentedServicePerformers[].node", "from.documents[].documentedServicePerformers[].name",
+        "from.documents[].documentedServicePerformers[].practitioner.record",
+        "from.documents[].documentedServicePerformers[].practitioner.ref",
+        "from.documents[].documentedServicePerformers[].organization.record",
+        "from.documents[].documentedServicePerformers[].organization.ref",
+        "from.documents[].documentedServicePerformers[].types[].system", "from.documents[].documentedServicePerformers[].types[].code",
+        "from.documents[].documentedServicePerformers[].specialty.texts[]",
+        "from.documents[].documentedServicePerformers[].specialty.codes[]",
+        "from.documents[].documentedServicePerformers[].specialty.codesInOtherSystem[].system",
+        "from.documents[].documentedServicePerformers[].specialty.codesInOtherSystem[].code",
+        "from.documents[].documentedServicePerformers[].periodStart", "from.documents[].documentedServicePerformers[].periodEnd",
+        "from.documents[].documentedServicePerformers[].notKnown[].property",
+        "from.documents[].documentedServicePerformers[].notKnown[].reasons[]", "members[].from.documents[].legalAuthenticator.node",
+        "members[].from.documents[].legalAuthenticator.name", "members[].from.documents[].legalAuthenticator.practitioner.record",
+        "members[].from.documents[].legalAuthenticator.practitioner.ref",
+        "members[].from.documents[].legalAuthenticator.organization.record",
+        "members[].from.documents[].legalAuthenticator.organization.ref",
+        "members[].from.documents[].legalAuthenticator.types[].system", "members[].from.documents[].legalAuthenticator.types[].code",
+        "members[].from.documents[].legalAuthenticator.specialty.texts[]",
+        "members[].from.documents[].legalAuthenticator.specialty.codes[]",
+        "members[].from.documents[].legalAuthenticator.specialty.codesInOtherSystem[].system",
+        "members[].from.documents[].legalAuthenticator.specialty.codesInOtherSystem[].code",
+        "members[].from.documents[].legalAuthenticator.periodStart", "members[].from.documents[].legalAuthenticator.periodEnd",
+        "members[].from.documents[].legalAuthenticator.notKnown[].property",
+        "members[].from.documents[].legalAuthenticator.notKnown[].reasons[]", "members[].from.documents[].authenticators[].node",
+        "members[].from.documents[].authenticators[].name", "members[].from.documents[].authenticators[].practitioner.record",
+        "members[].from.documents[].authenticators[].practitioner.ref",
+        "members[].from.documents[].authenticators[].organization.record",
+        "members[].from.documents[].authenticators[].organization.ref", "members[].from.documents[].authenticators[].types[].system",
+        "members[].from.documents[].authenticators[].types[].code", "members[].from.documents[].authenticators[].specialty.texts[]",
+        "members[].from.documents[].authenticators[].specialty.codes[]",
+        "members[].from.documents[].authenticators[].specialty.codesInOtherSystem[].system",
+        "members[].from.documents[].authenticators[].specialty.codesInOtherSystem[].code",
+        "members[].from.documents[].authenticators[].periodStart", "members[].from.documents[].authenticators[].periodEnd",
+        "members[].from.documents[].authenticators[].notKnown[].property",
+        "members[].from.documents[].authenticators[].notKnown[].reasons[]", "members[].from.documents[].custodian.node",
+        "members[].from.documents[].custodian.name", "members[].from.documents[].custodian.practitioner.record",
+        "members[].from.documents[].custodian.practitioner.ref", "members[].from.documents[].custodian.organization.record",
+        "members[].from.documents[].custodian.organization.ref", "members[].from.documents[].custodian.types[].system",
+        "members[].from.documents[].custodian.types[].code", "members[].from.documents[].custodian.specialty.texts[]",
+        "members[].from.documents[].custodian.specialty.codes[]",
+        "members[].from.documents[].custodian.specialty.codesInOtherSystem[].system",
+        "members[].from.documents[].custodian.specialty.codesInOtherSystem[].code", "members[].from.documents[].custodian.periodStart",
+        "members[].from.documents[].custodian.periodEnd", "members[].from.documents[].custodian.notKnown[].property",
+        "members[].from.documents[].custodian.notKnown[].reasons[]", "members[].from.documents[].dataEnterer.node",
+        "members[].from.documents[].dataEnterer.name", "members[].from.documents[].dataEnterer.practitioner.record",
+        "members[].from.documents[].dataEnterer.practitioner.ref", "members[].from.documents[].dataEnterer.organization.record",
+        "members[].from.documents[].dataEnterer.organization.ref", "members[].from.documents[].dataEnterer.types[].system",
+        "members[].from.documents[].dataEnterer.types[].code", "members[].from.documents[].dataEnterer.specialty.texts[]",
+        "members[].from.documents[].dataEnterer.specialty.codes[]",
+        "members[].from.documents[].dataEnterer.specialty.codesInOtherSystem[].system",
+        "members[].from.documents[].dataEnterer.specialty.codesInOtherSystem[].code",
+        "members[].from.documents[].dataEnterer.periodStart", "members[].from.documents[].dataEnterer.periodEnd",
+        "members[].from.documents[].dataEnterer.notKnown[].property", "members[].from.documents[].dataEnterer.notKnown[].reasons[]",
+        "members[].from.documents[].informationSources[].node", "members[].from.documents[].informationSources[].name",
+        "members[].from.documents[].informationSources[].practitioner.record",
+        "members[].from.documents[].informationSources[].practitioner.ref",
+        "members[].from.documents[].informationSources[].organization.record",
+        "members[].from.documents[].informationSources[].organization.ref",
+        "members[].from.documents[].informationSources[].types[].system",
+        "members[].from.documents[].informationSources[].types[].code",
+        "members[].from.documents[].informationSources[].specialty.texts[]",
+        "members[].from.documents[].informationSources[].specialty.codes[]",
+        "members[].from.documents[].informationSources[].specialty.codesInOtherSystem[].system",
+        "members[].from.documents[].informationSources[].specialty.codesInOtherSystem[].code",
+        "members[].from.documents[].informationSources[].periodStart", "members[].from.documents[].informationSources[].periodEnd",
+        "members[].from.documents[].informationSources[].notKnown[].property",
+        "members[].from.documents[].informationSources[].notKnown[].reasons[]", "members[].from.documents[].intendedRecipients[].node",
+        "members[].from.documents[].intendedRecipients[].name", "members[].from.documents[].intendedRecipients[].practitioner.record",
+        "members[].from.documents[].intendedRecipients[].practitioner.ref",
+        "members[].from.documents[].intendedRecipients[].organization.record",
+        "members[].from.documents[].intendedRecipients[].organization.ref",
+        "members[].from.documents[].intendedRecipients[].types[].system",
+        "members[].from.documents[].intendedRecipients[].types[].code",
+        "members[].from.documents[].intendedRecipients[].specialty.texts[]",
+        "members[].from.documents[].intendedRecipients[].specialty.codes[]",
+        "members[].from.documents[].intendedRecipients[].specialty.codesInOtherSystem[].system",
+        "members[].from.documents[].intendedRecipients[].specialty.codesInOtherSystem[].code",
+        "members[].from.documents[].intendedRecipients[].periodStart", "members[].from.documents[].intendedRecipients[].periodEnd",
+        "members[].from.documents[].intendedRecipients[].notKnown[].property",
+        "members[].from.documents[].intendedRecipients[].notKnown[].reasons[]",
+        "members[].from.documents[].documentedServicePerformers[].node",
+        "members[].from.documents[].documentedServicePerformers[].name",
+        "members[].from.documents[].documentedServicePerformers[].practitioner.record",
+        "members[].from.documents[].documentedServicePerformers[].practitioner.ref",
+        "members[].from.documents[].documentedServicePerformers[].organization.record",
+        "members[].from.documents[].documentedServicePerformers[].organization.ref",
+        "members[].from.documents[].documentedServicePerformers[].types[].system",
+        "members[].from.documents[].documentedServicePerformers[].types[].code",
+        "members[].from.documents[].documentedServicePerformers[].specialty.texts[]",
+        "members[].from.documents[].documentedServicePerformers[].specialty.codes[]",
+        "members[].from.documents[].documentedServicePerformers[].specialty.codesInOtherSystem[].system",
+        "members[].from.documents[].documentedServicePerformers[].specialty.codesInOtherSystem[].code",
+        "members[].from.documents[].documentedServicePerformers[].periodStart",
+        "members[].from.documents[].documentedServicePerformers[].periodEnd",
+        "members[].from.documents[].documentedServicePerformers[].notKnown[].property",
+        "members[].from.documents[].documentedServicePerformers[].notKnown[].reasons[]",
+        "members[].dispensedSubstitution.responsibleParties[].node", "members[].dispensedSubstitution.responsibleParties[].name",
+        "members[].dispensedSubstitution.responsibleParties[].practitioner.record",
+        "members[].dispensedSubstitution.responsibleParties[].practitioner.ref",
+        "members[].dispensedSubstitution.responsibleParties[].organization.record",
+        "members[].dispensedSubstitution.responsibleParties[].organization.ref",
+        "members[].dispensedSubstitution.responsibleParties[].types[].system",
+        "members[].dispensedSubstitution.responsibleParties[].types[].code",
+        "members[].dispensedSubstitution.responsibleParties[].specialty.texts[]",
+        "members[].dispensedSubstitution.responsibleParties[].specialty.codes[]",
+        "members[].dispensedSubstitution.responsibleParties[].specialty.codesInOtherSystem[].system",
+        "members[].dispensedSubstitution.responsibleParties[].specialty.codesInOtherSystem[].code",
+        "members[].dispensedSubstitution.responsibleParties[].periodStart",
+        "members[].dispensedSubstitution.responsibleParties[].periodEnd",
+        "members[].dispensedSubstitution.responsibleParties[].notKnown[].property",
+        "members[].dispensedSubstitution.responsibleParties[].notKnown[].reasons[]", "members[].performers[].node",
+        "members[].performers[].name", "members[].performers[].practitioner.record", "members[].performers[].practitioner.ref",
+        "members[].performers[].organization.record", "members[].performers[].organization.ref",
+        "members[].performers[].types[].system", "members[].performers[].types[].code", "members[].performers[].specialty.texts[]",
+        "members[].performers[].specialty.codes[]", "members[].performers[].specialty.codesInOtherSystem[].system",
+        "members[].performers[].specialty.codesInOtherSystem[].code", "members[].performers[].periodStart",
+        "members[].performers[].periodEnd", "members[].performers[].notKnown[].property", "members[].performers[].notKnown[].reasons[]",
+        "members[].resultPerformers[].node", "members[].resultPerformers[].name", "members[].resultPerformers[].practitioner.record",
+        "members[].resultPerformers[].practitioner.ref", "members[].resultPerformers[].organization.record",
+        "members[].resultPerformers[].organization.ref", "members[].resultPerformers[].types[].system",
+        "members[].resultPerformers[].types[].code", "members[].resultPerformers[].specialty.texts[]",
+        "members[].resultPerformers[].specialty.codes[]", "members[].resultPerformers[].specialty.codesInOtherSystem[].system",
+        "members[].resultPerformers[].specialty.codesInOtherSystem[].code", "members[].resultPerformers[].periodStart",
+        "members[].resultPerformers[].periodEnd", "members[].resultPerformers[].notKnown[].property",
+        "members[].resultPerformers[].notKnown[].reasons[]", "members[].reportIssuers[].node", "members[].reportIssuers[].name",
+        "members[].reportIssuers[].practitioner.record", "members[].reportIssuers[].practitioner.ref",
+        "members[].reportIssuers[].organization.record", "members[].reportIssuers[].organization.ref",
+        "members[].reportIssuers[].types[].system", "members[].reportIssuers[].types[].code",
+        "members[].reportIssuers[].specialty.texts[]", "members[].reportIssuers[].specialty.codes[]",
+        "members[].reportIssuers[].specialty.codesInOtherSystem[].system",
+        "members[].reportIssuers[].specialty.codesInOtherSystem[].code", "members[].reportIssuers[].periodStart",
+        "members[].reportIssuers[].periodEnd", "members[].reportIssuers[].notKnown[].property",
+        "members[].reportIssuers[].notKnown[].reasons[]", "members[].resultsInterpreters[].node",
+        "members[].resultsInterpreters[].name", "members[].resultsInterpreters[].practitioner.record",
+        "members[].resultsInterpreters[].practitioner.ref", "members[].resultsInterpreters[].organization.record",
+        "members[].resultsInterpreters[].organization.ref", "members[].resultsInterpreters[].types[].system",
+        "members[].resultsInterpreters[].types[].code", "members[].resultsInterpreters[].specialty.texts[]",
+        "members[].resultsInterpreters[].specialty.codes[]", "members[].resultsInterpreters[].specialty.codesInOtherSystem[].system",
+        "members[].resultsInterpreters[].specialty.codesInOtherSystem[].code", "members[].resultsInterpreters[].periodStart",
+        "members[].resultsInterpreters[].periodEnd", "members[].resultsInterpreters[].notKnown[].property",
+        "members[].resultsInterpreters[].notKnown[].reasons[]", "members[].requesters[].node", "members[].requesters[].name",
+        "members[].requesters[].practitioner.record", "members[].requesters[].practitioner.ref",
+        "members[].requesters[].organization.record", "members[].requesters[].organization.ref",
+        "members[].requesters[].types[].system", "members[].requesters[].types[].code", "members[].requesters[].specialty.texts[]",
+        "members[].requesters[].specialty.codes[]", "members[].requesters[].specialty.codesInOtherSystem[].system",
+        "members[].requesters[].specialty.codesInOtherSystem[].code", "members[].requesters[].periodStart",
+        "members[].requesters[].periodEnd", "members[].requesters[].notKnown[].property", "members[].requesters[].notKnown[].reasons[]",
+        "members[].dispenseRequesters[].node", "members[].dispenseRequesters[].name",
+        "members[].dispenseRequesters[].practitioner.record", "members[].dispenseRequesters[].practitioner.ref",
+        "members[].dispenseRequesters[].organization.record", "members[].dispenseRequesters[].organization.ref",
+        "members[].dispenseRequesters[].types[].system", "members[].dispenseRequesters[].types[].code",
+        "members[].dispenseRequesters[].specialty.texts[]", "members[].dispenseRequesters[].specialty.codes[]",
+        "members[].dispenseRequesters[].specialty.codesInOtherSystem[].system",
+        "members[].dispenseRequesters[].specialty.codesInOtherSystem[].code", "members[].dispenseRequesters[].periodStart",
+        "members[].dispenseRequesters[].periodEnd", "members[].dispenseRequesters[].notKnown[].property",
+        "members[].dispenseRequesters[].notKnown[].reasons[]", "members[].intendedPerformers[].node",
+        "members[].intendedPerformers[].name", "members[].intendedPerformers[].practitioner.record",
+        "members[].intendedPerformers[].practitioner.ref", "members[].intendedPerformers[].organization.record",
+        "members[].intendedPerformers[].organization.ref", "members[].intendedPerformers[].types[].system",
+        "members[].intendedPerformers[].types[].code", "members[].intendedPerformers[].specialty.texts[]",
+        "members[].intendedPerformers[].specialty.codes[]", "members[].intendedPerformers[].specialty.codesInOtherSystem[].system",
+        "members[].intendedPerformers[].specialty.codesInOtherSystem[].code", "members[].intendedPerformers[].periodStart",
+        "members[].intendedPerformers[].periodEnd", "members[].intendedPerformers[].notKnown[].property",
+        "members[].intendedPerformers[].notKnown[].reasons[]", "members[].intendedDispensers[].node",
+        "members[].intendedDispensers[].name", "members[].intendedDispensers[].practitioner.record",
+        "members[].intendedDispensers[].practitioner.ref", "members[].intendedDispensers[].organization.record",
+        "members[].intendedDispensers[].organization.ref", "members[].intendedDispensers[].types[].system",
+        "members[].intendedDispensers[].types[].code", "members[].intendedDispensers[].specialty.texts[]",
+        "members[].intendedDispensers[].specialty.codes[]", "members[].intendedDispensers[].specialty.codesInOtherSystem[].system",
+        "members[].intendedDispensers[].specialty.codesInOtherSystem[].code", "members[].intendedDispensers[].periodStart",
+        "members[].intendedDispensers[].periodEnd", "members[].intendedDispensers[].notKnown[].property",
+        "members[].intendedDispensers[].notKnown[].reasons[]", "members[].recorder.node", "members[].recorder.name",
+        "members[].recorder.practitioner.record", "members[].recorder.practitioner.ref", "members[].recorder.organization.record",
+        "members[].recorder.organization.ref", "members[].recorder.types[].system", "members[].recorder.types[].code",
+        "members[].recorder.specialty.texts[]", "members[].recorder.specialty.codes[]",
+        "members[].recorder.specialty.codesInOtherSystem[].system", "members[].recorder.specialty.codesInOtherSystem[].code",
+        "members[].recorder.periodStart", "members[].recorder.periodEnd", "members[].recorder.notKnown[].property",
+        "members[].recorder.notKnown[].reasons[]", "members[].asserter.node", "members[].asserter.name",
+        "members[].asserter.practitioner.record", "members[].asserter.practitioner.ref", "members[].asserter.organization.record",
+        "members[].asserter.organization.ref", "members[].asserter.types[].system", "members[].asserter.types[].code",
+        "members[].asserter.specialty.texts[]", "members[].asserter.specialty.codes[]",
+        "members[].asserter.specialty.codesInOtherSystem[].system", "members[].asserter.specialty.codesInOtherSystem[].code",
+        "members[].asserter.periodStart", "members[].asserter.periodEnd", "members[].asserter.notKnown[].property",
+        "members[].asserter.notKnown[].reasons[]", "members[].informationSources[].node", "members[].informationSources[].name",
+        "members[].informationSources[].practitioner.record", "members[].informationSources[].practitioner.ref",
+        "members[].informationSources[].organization.record", "members[].informationSources[].organization.ref",
+        "members[].informationSources[].types[].system", "members[].informationSources[].types[].code",
+        "members[].informationSources[].specialty.texts[]", "members[].informationSources[].specialty.codes[]",
+        "members[].informationSources[].specialty.codesInOtherSystem[].system",
+        "members[].informationSources[].specialty.codesInOtherSystem[].code", "members[].informationSources[].periodStart",
+        "members[].informationSources[].periodEnd", "members[].informationSources[].notKnown[].property",
+        "members[].informationSources[].notKnown[].reasons[]", "members[].authors[].node", "members[].authors[].name",
+        "members[].authors[].practitioner.record", "members[].authors[].practitioner.ref", "members[].authors[].organization.record",
+        "members[].authors[].organization.ref", "members[].authors[].types[].system", "members[].authors[].types[].code",
+        "members[].authors[].specialty.texts[]", "members[].authors[].specialty.codes[]",
+        "members[].authors[].specialty.codesInOtherSystem[].system", "members[].authors[].specialty.codesInOtherSystem[].code",
+        "members[].authors[].periodStart", "members[].authors[].periodEnd", "members[].authors[].notKnown[].property",
+        "members[].authors[].notKnown[].reasons[]", "members[].authenticators[].node", "members[].authenticators[].name",
+        "members[].authenticators[].practitioner.record", "members[].authenticators[].practitioner.ref",
+        "members[].authenticators[].organization.record", "members[].authenticators[].organization.ref",
+        "members[].authenticators[].types[].system", "members[].authenticators[].types[].code",
+        "members[].authenticators[].specialty.texts[]", "members[].authenticators[].specialty.codes[]",
+        "members[].authenticators[].specialty.codesInOtherSystem[].system",
+        "members[].authenticators[].specialty.codesInOtherSystem[].code", "members[].authenticators[].periodStart",
+        "members[].authenticators[].periodEnd", "members[].authenticators[].notKnown[].property",
+        "members[].authenticators[].notKnown[].reasons[]", "members[].legalAuthenticator.node", "members[].legalAuthenticator.name",
+        "members[].legalAuthenticator.practitioner.record", "members[].legalAuthenticator.practitioner.ref",
+        "members[].legalAuthenticator.organization.record", "members[].legalAuthenticator.organization.ref",
+        "members[].legalAuthenticator.types[].system", "members[].legalAuthenticator.types[].code",
+        "members[].legalAuthenticator.specialty.texts[]", "members[].legalAuthenticator.specialty.codes[]",
+        "members[].legalAuthenticator.specialty.codesInOtherSystem[].system",
+        "members[].legalAuthenticator.specialty.codesInOtherSystem[].code", "members[].legalAuthenticator.periodStart",
+        "members[].legalAuthenticator.periodEnd", "members[].legalAuthenticator.notKnown[].property",
+        "members[].legalAuthenticator.notKnown[].reasons[]", "members[].custodian.node", "members[].custodian.name",
+        "members[].custodian.practitioner.record", "members[].custodian.practitioner.ref", "members[].custodian.organization.record",
+        "members[].custodian.organization.ref", "members[].custodian.types[].system", "members[].custodian.types[].code",
+        "members[].custodian.specialty.texts[]", "members[].custodian.specialty.codes[]",
+        "members[].custodian.specialty.codesInOtherSystem[].system", "members[].custodian.specialty.codesInOtherSystem[].code",
+        "members[].custodian.periodStart", "members[].custodian.periodEnd", "members[].custodian.notKnown[].property",
+        "members[].custodian.notKnown[].reasons[]", "members[].dataEnterer.node", "members[].dataEnterer.name",
+        "members[].dataEnterer.practitioner.record", "members[].dataEnterer.practitioner.ref",
+        "members[].dataEnterer.organization.record", "members[].dataEnterer.organization.ref", "members[].dataEnterer.types[].system",
+        "members[].dataEnterer.types[].code", "members[].dataEnterer.specialty.texts[]", "members[].dataEnterer.specialty.codes[]",
+        "members[].dataEnterer.specialty.codesInOtherSystem[].system", "members[].dataEnterer.specialty.codesInOtherSystem[].code",
+        "members[].dataEnterer.periodStart", "members[].dataEnterer.periodEnd", "members[].dataEnterer.notKnown[].property",
+        "members[].dataEnterer.notKnown[].reasons[]", "members[].intendedRecipients[].node", "members[].intendedRecipients[].name",
+        "members[].intendedRecipients[].practitioner.record", "members[].intendedRecipients[].practitioner.ref",
+        "members[].intendedRecipients[].organization.record", "members[].intendedRecipients[].organization.ref",
+        "members[].intendedRecipients[].types[].system", "members[].intendedRecipients[].types[].code",
+        "members[].intendedRecipients[].specialty.texts[]", "members[].intendedRecipients[].specialty.codes[]",
+        "members[].intendedRecipients[].specialty.codesInOtherSystem[].system",
+        "members[].intendedRecipients[].specialty.codesInOtherSystem[].code", "members[].intendedRecipients[].periodStart",
+        "members[].intendedRecipients[].periodEnd", "members[].intendedRecipients[].notKnown[].property",
+        "members[].intendedRecipients[].notKnown[].reasons[]", "members[].documentedServicePerformers[].node",
+        "members[].documentedServicePerformers[].name", "members[].documentedServicePerformers[].practitioner.record",
+        "members[].documentedServicePerformers[].practitioner.ref", "members[].documentedServicePerformers[].organization.record",
+        "members[].documentedServicePerformers[].organization.ref", "members[].documentedServicePerformers[].types[].system",
+        "members[].documentedServicePerformers[].types[].code", "members[].documentedServicePerformers[].specialty.texts[]",
+        "members[].documentedServicePerformers[].specialty.codes[]",
+        "members[].documentedServicePerformers[].specialty.codesInOtherSystem[].system",
+        "members[].documentedServicePerformers[].specialty.codesInOtherSystem[].code",
+        "members[].documentedServicePerformers[].periodStart", "members[].documentedServicePerformers[].periodEnd",
+        "members[].documentedServicePerformers[].notKnown[].property", "members[].documentedServicePerformers[].notKnown[].reasons[]",
+        "members[].medicationReceivers[].node", "members[].medicationReceivers[].name",
+        "members[].medicationReceivers[].practitioner.record", "members[].medicationReceivers[].practitioner.ref",
+        "members[].medicationReceivers[].organization.record", "members[].medicationReceivers[].organization.ref",
+        "members[].medicationReceivers[].types[].system", "members[].medicationReceivers[].types[].code",
+        "members[].medicationReceivers[].specialty.texts[]", "members[].medicationReceivers[].specialty.codes[]",
+        "members[].medicationReceivers[].specialty.codesInOtherSystem[].system",
+        "members[].medicationReceivers[].specialty.codesInOtherSystem[].code", "members[].medicationReceivers[].periodStart",
+        "members[].medicationReceivers[].periodEnd", "members[].medicationReceivers[].notKnown[].property",
+        "members[].medicationReceivers[].notKnown[].reasons[]", "members[].manufacturer.node", "members[].manufacturer.name",
+        "members[].manufacturer.practitioner.record", "members[].manufacturer.practitioner.ref",
+        "members[].manufacturer.organization.record", "members[].manufacturer.organization.ref",
+        "members[].manufacturer.types[].system", "members[].manufacturer.types[].code", "members[].manufacturer.specialty.texts[]",
+        "members[].manufacturer.specialty.codes[]", "members[].manufacturer.specialty.codesInOtherSystem[].system",
+        "members[].manufacturer.specialty.codesInOtherSystem[].code", "members[].manufacturer.periodStart",
+        "members[].manufacturer.periodEnd", "members[].manufacturer.notKnown[].property", "members[].manufacturer.notKnown[].reasons[]",
+        "members[].encounters[].record", "members[].encounters[].ref", "members[].locationNames[]", "members[].encounterClass.system",
+        "members[].encounterClass.code", "members[].encounterTypes.texts[]", "members[].encounterTypes.codes[]",
+        "members[].encounterTypes.codesInOtherSystem[].system", "members[].encounterTypes.codesInOtherSystem[].code",
+        "members[].encounterPeriod.start", "members[].encounterPeriod.end", "members[].dischargeDisposition.text",
+        "members[].dischargeDisposition.codes[]", "members[].dischargeDisposition.codesInOtherSystem[].system",
+        "members[].dischargeDisposition.codesInOtherSystem[].code", "members[].encounterDiagnoses[].record",
+        "members[].encounterDiagnoses[].ref", "members[].encounterParticipants[].node", "members[].encounterParticipants[].name",
+        "members[].encounterParticipants[].practitioner.record", "members[].encounterParticipants[].practitioner.ref",
+        "members[].encounterParticipants[].organization.record", "members[].encounterParticipants[].organization.ref",
+        "members[].encounterParticipants[].types[].system", "members[].encounterParticipants[].types[].code",
+        "members[].encounterParticipants[].specialty.texts[]", "members[].encounterParticipants[].specialty.codes[]",
+        "members[].encounterParticipants[].specialty.codesInOtherSystem[].system",
+        "members[].encounterParticipants[].specialty.codesInOtherSystem[].code", "members[].encounterParticipants[].periodStart",
+        "members[].encounterParticipants[].periodEnd", "members[].encounterParticipants[].notKnown[].property",
+        "members[].encounterParticipants[].notKnown[].reasons[]", "members[].serviceProvider.record", "members[].serviceProvider.ref",
+        "members[].partOf.record", "members[].partOf.ref", "members[].recordsOfVisit[].record", "members[].recordsOfVisit[].ref",
+        "members[].partsOfVisit[].record", "members[].partsOfVisit[].ref"
       ]
     },
     "shown": {
@@ -311,7 +639,7 @@
           "$ref": "#/$defs/dispenseType"
         },
         "performer": {
-          "description": "With `include: [\"members\"]`: the organization that performed a dispense, the full name of its organization record (the version's prov:wasAttributedTo); left out when it states none. A performer's function is not carried.",
+          "description": "With `include: [\"members\"]`: the organization that performed a dispense, the full name of its organization record (the version's prov:wasAttributedTo); left out when it states none. Who did it, with what they did, is `performers`.",
           "$ref": "common.schema.json#/$defs/fullName"
         },
         "reactions": {
@@ -359,7 +687,7 @@
           "items": { "type": "string" }
         },
         "reason": {
-          "description": "With `include: [\"members\"]`: why a medication, a procedure or a vaccination was given or done (cascade:reasonText, the codes of cascade:reasonCode and the conditions of cascade:reasonCondition); left out when it states none.",
+          "description": "With `include: [\"members\"]`: why a medication, a procedure, a vaccination or a visit was given, done or held (cascade:reasonText, the codes of cascade:reasonCode and the conditions of cascade:reasonCondition); left out when it states none.",
           "$ref": "#/$defs/reason"
         },
         "conditionSeverity": {
@@ -619,12 +947,183 @@
           }
         },
         "notKnown": {
-          "description": "With `include: [\"members\"]`: the values of a family history its source gave a reason for not giving, as its conditions'. Left out when it states none.",
+          "description": "With `include: [\"members\"]`: the values of a family history, a visit or a practitioner its source gave a reason for not giving, as a family history's conditions. Left out when it states none.",
           "type": "array",
           "minItems": 1,
           "items": {
             "$ref": "record.schema.json#/$defs/notKnown"
           }
+        },
+        "performers": {
+          "description": "With `include: [\"members\"]`: who did the act a procedure, a vaccination, a dispense or a medication taken states (cascade:performer), never who asked for it or is meant to. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "resultPerformers": {
+          "description": "With `include: [\"members\"]`: who answers for a result (cascade:resultPerformer), which is not who ran the test. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "reportIssuers": {
+          "description": "With `include: [\"members\"]`: who issued a report (cascade:reportIssuer). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "resultsInterpreters": {
+          "description": "With `include: [\"members\"]`: who interpreted a report's results (cascade:resultsInterpreter). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "requesters": {
+          "description": "With `include: [\"members\"]`: who asked for a medication (cascade:requester of the version). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "dispenseRequesters": {
+          "description": "With `include: [\"members\"]`: who asked for its dispensing (cascade:requester of the dispense request), where the source makes the supply an order of its own. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "intendedPerformers": {
+          "description": "With `include: [\"members\"]`: who is meant to give the treatment (cascade:intendedPerformer), never a statement that they did. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "intendedDispensers": {
+          "description": "With `include: [\"members\"]`: who is meant to dispense it (cascade:intendedDispenser of the dispense request), never a statement that they did. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "recorder": {
+          "description": "With `include: [\"members\"]`: who recorded a condition, an allergy, a procedure or a medication (cascade:recorder). Left out when it states none.",
+          "$ref": "#/$defs/participant"
+        },
+        "asserter": {
+          "description": "With `include: [\"members\"]`: who made the statement of a condition or a procedure (cascade:asserter); an allergy's is among `informationSources`. Left out when it states none.",
+          "$ref": "#/$defs/participant"
+        },
+        "informationSources": {
+          "description": "With `include: [\"members\"]`: who the information came from (cascade:informationSource), where the source says. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "authors": {
+          "description": "With `include: [\"members\"]`: who authored the entry or the note (cascade:author). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "authenticators": {
+          "description": "With `include: [\"members\"]`: who attested a note or document (cascade:authenticator). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "legalAuthenticator": {
+          "description": "With `include: [\"members\"]`: who is legally responsible for a note or document (cascade:legalAuthenticator). Left out when it states none.",
+          "$ref": "#/$defs/participant"
+        },
+        "custodian": {
+          "description": "With `include: [\"members\"]`: who keeps a note or document (cascade:custodian). Left out when it states none.",
+          "$ref": "#/$defs/participant"
+        },
+        "dataEnterer": {
+          "description": "With `include: [\"members\"]`: who entered a note's or document's content (cascade:dataEnterer). Left out when it states none.",
+          "$ref": "#/$defs/participant"
+        },
+        "intendedRecipients": {
+          "description": "With `include: [\"members\"]`: whom a note or document was meant for (cascade:intendedRecipient), never a statement that they received it. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "documentedServicePerformers": {
+          "description": "With `include: [\"members\"]`: who performed the service a note or document documents (cascade:documentedServicePerformer). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "medicationReceivers": {
+          "description": "With `include: [\"members\"]`: who picked a dispensed medication up (cascade:medicationReceiver). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "manufacturer": {
+          "description": "With `include: [\"members\"]`: who made a vaccine or a medication (cascade:manufacturer). Left out when it states none.",
+          "$ref": "#/$defs/participant"
+        },
+        "encounters": {
+          "description": "With `include: [\"members\"]`: the visit its source ties the record to, or a note's visits (cascade:encounter), in the order of their records' names, sent or not. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
+        },
+        "locationNames": {
+          "description": "With `include: [\"members\"]`: where a visit, a procedure, a vaccination or a dispense took place, by name (cascade:locationName). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "encounterClass": {
+          "description": "With `include: [\"members\"]`: a visit's class (cascade:encounterClassCode): ambulatory, inpatient, emergency and the like. Left out when it states none.",
+          "$ref": "#/$defs/codeInOtherSystem"
+        },
+        "encounterTypes": {
+          "description": "With `include: [\"members\"]`: a visit's types (cascade:encounterTypeName and its codes). Left out when it states none.",
+          "$ref": "#/$defs/pooled"
+        },
+        "encounterPeriod": {
+          "description": "With `include: [\"members\"]`: when a visit started (cascade:encounterPeriodStart) and ended (cascade:encounterPeriodEnd), each to the precision the source wrote. A planned visit has none: its time is the entry's `date`. Left out when it states none.",
+          "type": "object",
+          "properties": { "start": { "type": "string" }, "end": { "type": "string" } },
+          "minProperties": 1,
+          "additionalProperties": false
+        },
+        "dischargeDisposition": {
+          "description": "With `include: [\"members\"]`: where the person went after a visit (cascade:encounterDischargeDispositionText and its codes). Left out when it states none.",
+          "$ref": "#/$defs/coded"
+        },
+        "encounterDiagnoses": {
+          "description": "With `include: [\"members\"]`: the conditions a visit lists (cascade:encounterDiagnosis), in the order of their records' names. Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
+        },
+        "encounterParticipants": {
+          "description": "With `include: [\"members\"]`: who took part in a visit (cascade:encounterParticipant). Left out when it states none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
+        },
+        "serviceProvider": {
+          "description": "With `include: [\"members\"]`: the organization primarily responsible for a visit's services (the version's prov:wasAttributedTo). Left out when it states none.",
+          "$ref": "#/$defs/linkedRecord"
+        },
+        "partOf": {
+          "description": "With `include: [\"members\"]`: the visit a visit is part of (dct:isPartOf), sent or not. Left out when it states none.",
+          "$ref": "#/$defs/linkedRecord"
+        },
+        "recordsOfVisit": {
+          "description": "With `include: [\"members\"]`: the records whose current versions name this visit (cascade:encounter), in the order of their names. Left out when there are none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
+        },
+        "partsOfVisit": {
+          "description": "With `include: [\"members\"]`: the visits whose current versions say they are part of this one, in the order of their names. Left out when there are none.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/linkedRecord" }
         }
       },
       "required": ["record", "revision", "version", "documents", "lead", "name", "status"],
@@ -1008,6 +1507,51 @@
       "else": { "properties": { "values": true }, "required": ["values"] },
       "additionalProperties": false
     },
+    "participant": {
+      "description": "Who took one part in what a version or a document states (cascade:HealthcareParticipant): each piece as the node states it, left out when it states none. The key that holds it says which part.",
+      "type": "object",
+      "properties": {
+        "node": { "$ref": "#/$defs/node" },
+        "name": {
+          "description": "The name as written (foaf:name).",
+          "type": "string"
+        },
+        "practitioner": {
+          "description": "The clinician's record (cascade:participantPractitioner).",
+          "$ref": "#/$defs/linkedRecord"
+        },
+        "organization": {
+          "description": "The organization that took the part, or that the person took it for (cascade:participantOrganization).",
+          "$ref": "#/$defs/linkedRecord"
+        },
+        "types": {
+          "description": "What they did in it, each code with its system (cascade:participantTypeCode).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/codeInOtherSystem" }
+        },
+        "specialty": {
+          "description": "Their specialty (cascade:specialtyText and its codes).",
+          "$ref": "#/$defs/pooled"
+        },
+        "periodStart": {
+          "description": "From when they took part (cascade:participantPeriodStart).",
+          "type": "string"
+        },
+        "periodEnd": {
+          "description": "Until when they took part (cascade:participantPeriodEnd).",
+          "type": "string"
+        },
+        "notKnown": {
+          "description": "The values its source gave a reason for not giving.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "record.schema.json#/$defs/notKnown" }
+        }
+      },
+      "required": ["node"],
+      "additionalProperties": false
+    },
     "linkedRecord": {
       "description": "A record a version names.",
       "type": "object",
@@ -1015,7 +1559,10 @@
         "record": { "$ref": "common.schema.json#/$defs/fullName" },
         "ref": {
           "description": "The record's short reference; left out when the pod holds no such record.",
-          "$ref": "common.schema.json#/$defs/recordReference"
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/recordReference" },
+            { "$ref": "common.schema.json#/$defs/organizationReference" }
+          ]
         }
       },
       "required": ["record"],
@@ -1459,6 +2006,12 @@
         "reason": {
           "description": "Each reason (cascade:substitutionReasonText and its codes).",
           "$ref": "#/$defs/pooled"
+        },
+        "responsibleParties": {
+          "description": "Who is responsible for it (cascade:substitutionResponsibleParty).",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/participant" }
         }
       },
       "required": [

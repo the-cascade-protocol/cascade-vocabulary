@@ -19,6 +19,8 @@
 [] a cascade:Placement ; solid:forClass cascade:Observation ; solid:instanceContainer <records/observations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Observations" .
 [] a cascade:Placement ; solid:forClass cascade:Specimen ; solid:instanceContainer <records/specimens/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Specimens" .
 [] a cascade:Placement ; solid:forClass cascade:FamilyMemberHistory ; solid:instanceContainer <records/family-history/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Family history" .
+[] a cascade:Placement ; solid:forClass cascade:HealthcareEncounter ; solid:instanceContainer <records/encounters/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Visits" .
+[] a cascade:Placement ; solid:forClass cascade:HealthcarePractitioner ; solid:instanceContainer <records/practitioners/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Practitioners" .
 [] a cascade:Placement ; solid:forClass cascade:GeneticVariantFinding ; solid:instanceContainer <records/variants/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Variants" .
 [] a cascade:Placement ; solid:forClass cascade:VariantInterpretation ; solid:instanceContainer <records/variant-interpretations/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Variant interpretations" .
 [] a cascade:Placement ; solid:forClass cascade:DiagnosticReport ; solid:instanceContainer <records/reports/> ; cascade:holdsRecords true ; cascade:subfolderPrefixLength 2 ; dct:title "Reports" .

@@ -3882,7 +3882,7 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath prov:specializationOf ] ,
                           [ sh:sourceShape cascade:ConditionTermsShape ; sh:resultPath prov:specializationOf ] ,
-                          [ sh:sourceShape cascade:OnsetAndAbatementTermsShape ; sh:resultPath prov:specializationOf ] ,
+                          [ sh:sourceShape cascade:OnsetAndAbatementTermsShape ] ,
                           [ sh:sourceShape cascade:VaccinationTermsShape ; sh:resultPath prov:specializationOf ] ,
                           [ sh:sourceShape cascade:ProcedureTermsShape ; sh:resultPath prov:specializationOf ] ,
                           [ sh:sourceShape cascade:BodySiteShape ; sh:resultPath prov:specializationOf ] ,
