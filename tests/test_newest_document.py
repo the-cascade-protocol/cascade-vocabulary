@@ -503,6 +503,58 @@ class TestWhichStateIsNewest:
             pod.import_(file("stopped", "2026-07-21", changed="2026-07-20"))
             assert pod.reads() == pod.reads("rdflib") == "active"
 
+        MOVED = (file("active", "2026-01-11", changed="2026-01-10"), file("active", "2026-03-11", changed="2026-03-10"),
+                 file("stopped", "2026-03-20", changed="2026-02-10"))
+
+        @pytest.mark.parametrize("order", [*permutations(MOVED)], ids=["1 2 3", "1 3 2", "2 1 3", "2 3 1", "3 1 2", "3 2 1"])
+        def test_keeps_a_change_time_the_pod_held_when_the_state_was_placed_out(self, order):
+            """keeps a document out whose change time the pod held when the state was placed, though no revision carries it"""
+            pod = self.placed(order)
+            for each in (pull("active", "2026-06-20", made="2026-06-20", changed="2026-03-10"), file("active", "2026-06-21")):
+                pod.import_(each)
+                assert pod.reads() == pod.reads("rdflib") == "stopped"
+
+        @pytest.mark.parametrize("order", [*permutations(MOVED)], ids=["1 2 3", "1 3 2", "2 1 3", "2 3 1", "3 1 2", "3 2 1"])
+        def test_counts_a_change_time_after_every_one_held_when_the_state_was_placed(self, order):
+            """counts a document whose change time is after each the pod held when the state was placed"""
+            pod = self.placed(order)
+            pod.import_(file("active", "2026-06-20", changed="2026-03-12"))
+            assert pod.reads() == pod.reads("rdflib") == "active"
+
+        def test_leaves_a_restart_the_pod_held_and_the_person_did_not_name(self):
+            """leaves a later restart of the state where the person placed only its first revision before another"""
+            pod = imported_one_by_one(*self.STAMPED, file("active", "2026-05-11", changed="2026-05-10"))
+            first, stopped, _ = pod.revisions
+            pod.judged(CASCADE.Before, first, stopped, earlier=first)
+            assert pod.reads() == pod.reads("rdflib") == "active"
+            pod.import_(file("active", "2026-06-11"))
+            assert pod.reads() == "active" and pod.review() == []
+
+        def test_counts_a_restart_once_given_with_no_change_time_first(self):
+            """reads one state whichever of two later documents, one with a change time and one with none, came first"""
+            later = [file("active", "2026-06-11"), file("active", "2026-05-11", changed="2026-05-10"), file("stopped", "2026-06-05")]
+            for order in permutations(later):
+                pod = self.placed(self.STAMPED)
+                for each in order:
+                    pod.import_(each)
+                assert pod.reads() == "active"
+
+        def test_counts_every_document_once_the_state_was_restarted(self):
+            """reads one state whichever of the documents the pod held, one with no change time, wrote the revision placed"""
+            held = [file("active", "2026-05-20"), file("active", "2026-02-11", changed="2026-02-10"), file("stopped", "2026-01-05")]
+            later = [file("active", "2026-03-11", changed="2026-03-10"), file("stopped", "2026-04-10")]
+            for order in permutations(held):
+                pod = self.placed(order)
+                for each in later:
+                    pod.import_(each)
+                assert pod.reads() == pod.reads("rdflib") == "active"
+
+        def test_keeps_a_state_out_that_a_clock_behind_the_import_placed(self):
+            """keeps the state out where the judgment's clock was behind the import that brought it"""
+            pod = self.placed(self.STAMPED, at="2026-05-01")
+            pod.import_(file("active", "2026-06-20", changed="2026-01-10"))
+            assert pod.reads() == pod.reads("rdflib") == "stopped"
+
         def test_counts_a_later_change_time_that_wrote_no_revision(self):
             """counts a later change time given while an entry the person made before is current, so no revision holds it"""
             pod = imported_one_by_one(*self.STAMPED)
@@ -532,11 +584,27 @@ class TestWhichStateIsNewest:
             pytest.param("2026-03-10", "2026-03-10T06:00:00-05:00", True, id="a day and an earlier time that day"),
             pytest.param("2026-03-10T09:00:00", "2026-03-10T09:00:00-05:00", True, id="a time with no zone and one with a zone"),
             pytest.param("2026-03-10-05:00", "2026-03-10T09:00:00-05:00", True, id="a day in a zone and a time that day"),
+            pytest.param("2026-03-10", "2026-03-11T01:00:00+14:00", True, id="a day and a time the next day far east"),
+            pytest.param("2026-03-10T20:00:00", "2026-03-11T00:30:00Z", True, id="a time with no zone and one after midnight"),
+            pytest.param("2026-03-10T09:00:00", "2026-03-10T09:00:00-12:00", True, id="a time with no zone and the last it can be"),
+            pytest.param("2026-03-10T09:00:00", "2026-03-09T18:59:59Z", False, id="a time with no zone and one before the first it can be"),
+            pytest.param("2026-03-10", "2026-03-10T20:00:00", True, id="a day and a time that day, neither with a zone"),
+            pytest.param("2026-03-10", "2026-03-11T00:00:00", False, id="a day and a time the next day, neither with a zone"),
+            pytest.param("2026-03-10", "2026-03-11", False, id="two days with no zone"),
+            pytest.param("2026-03-10+14:00", "2026-03-11", True, id="a day in a zone and the next day with none"),
+            pytest.param("2026", "2026-05-10", True, id="a year and a day in it"),
+            pytest.param("2026-05", "2026-05-10", True, id="a month and a day in it"),
+            pytest.param("2024-02", "2024-03-01T11:59:59Z", True, id="a leap February and its last second"),
+            pytest.param("2026-02", "2026-02-28T23:00:00-12:00", True, id="a February and its last hour"),
+            pytest.param("2026-02", "2026-03-01T12:00:00Z", False, id="a February and the first instant after it"),
+            pytest.param("2026-04-05:00", "2026-05-01T04:59:59Z", True, id="a month in a zone and its last second"),
+            pytest.param("2025", "2026-05-10", False, id="a year and a day after it"),
+            pytest.param("2026-03-10-05:00", "2026-03-11T05:00:00Z", False, id="a day in a zone and the first instant after it"),
             pytest.param("2026-03-10T08:00:00-05:00", "2026-03-10T09:00:00-05:00", False, id="two times with a zone that day"),
-            pytest.param("2026-03-10", "2026-03-11T09:00:00-05:00", False, id="a day and a time the next day"),
-            pytest.param("2026-03-10T09:00:00", "2026-03-11T09:00:00", False, id="two times with no zone on two days")])
-        def test_lists_a_pick_on_one_day_the_dates_do_not_settle(self, one, other, listed):
-            """lists a pick between two dates of one day, where one has no time of day or no zone"""
+            pytest.param("2026-03-10T09:00:00", "2026-03-10T10:00:00", False, id="two times with no zone that day"),
+            pytest.param("2026-03-10", "2026-03-11T09:00:00-05:00", False, id="a day and a time after its end everywhere")])
+        def test_lists_a_pick_the_dates_do_not_settle(self, one, other, listed):
+            """lists a pick between two dates that can mean one time: any of a day, month or year, in any zone where one has none"""
             pod = imported_one_by_one(file("active", one), file("stopped", other))
             assert pod.review() == pod.review("rdflib") == (self.BOTH if listed else [])
 
@@ -563,20 +631,60 @@ class TestWhichStateIsNewest:
             undated.judged(CASCADE.ClockDiscounted, undated.import_(file("stopped")))
             assert [each.review() for each in (same, followed, undated)] == [[], [], []]
 
-        def test_lists_an_erroneous_state_given_with_a_change_time_after_the_judgment(self):
-            """lists a state marked erroneous that a document gives as changed since, until the person says again"""
-            pod = imported_one_by_one(file("active", "2026-01-10", changed="2026-01-09"), file("stopped", "2026-02-10", changed="2026-02-09"))
+        @staticmethod
+        def answered(pod, answer):
+            """The pod once the person answers of "stopped", in one of the ways there are."""
+            pod = copy.deepcopy(pod)
+            if answer == "erroneous":
+                pod.judged(CASCADE.Erroneous, *pod.saying("stopped")[:1])
+            elif answer == "before":
+                pod.placed_before("stopped", "active")
+            else:
+                pod.enters(answer, f"{pod.now + timedelta(hours=1):%Y-%m-%dT%H:%M:%SZ}")
+            return pod
+
+        WRONG = (file("active", "2026-01-10", changed="2026-01-09"), file("stopped", "2026-02-10", changed="2026-02-09"))
+
+        def wrong(self):
+            pod = imported_one_by_one(*self.WRONG)
             pod.judged(CASCADE.Erroneous, *pod.saying("stopped"))
-            pod.import_(file("stopped", "2026-05-10", changed="2026-05-09"), file("stopped", "2026-12-10"))
-            assert pod.review() == []
-            pod.import_(file("stopped", "2026-12-10", changed="2026-12-09"))
+            return pod
+
+        @pytest.mark.parametrize("answer", ["erroneous", "before", "active", "stopped"])
+        def test_lists_an_erroneous_state_given_as_changed_since(self, answer):
+            """lists a state marked erroneous that a document imported since gives as changed since, until the person says again"""
+            pod = self.wrong()
+            pod.import_(file("stopped", "2026-05-10", changed="2026-05-09"))
             assert pod.reads() == "active"
             assert pod.review() == pod.review("rdflib") == self.BOTH
-            asked_again = copy.deepcopy(pod)
-            asked_again.judged(CASCADE.Erroneous, *asked_again.saying("stopped")[:1], at="2026-12-20")
-            assert asked_again.review() == []
-            pod.enters("stopped", "2026-12-20")
-            assert pod.reads() == "stopped" and pod.review() == []
+            pod = self.answered(pod, answer)
+            assert pod.review() == pod.review("rdflib") == []
+            pod.import_(file("stopped", "2026-05-20", changed="2026-05-09"))
+            assert pod.review() == []
+
+        @pytest.mark.parametrize("since", [
+            pytest.param(file("stopped", "2026-05-10"), id="no change time"),
+            pytest.param(file("stopped", "2026-05-10", changed="2026-02-09"), id="the judged change time"),
+            pytest.param(file("stopped", "2026-01-09", changed="2026-01-08"), id="an earlier change time")])
+        def test_does_not_list_an_erroneous_state_that_did_not_change(self, since):
+            """does not list a state marked erroneous that a document gives again with no later change time"""
+            pod = self.wrong()
+            pod.import_(since)
+            assert pod.review() == pod.review("rdflib") == []
+
+        def test_does_not_list_an_erroneous_state_older_than_the_one_shown(self):
+            """does not list a state marked erroneous that changed since, but before the state shown did"""
+            pod = self.wrong()
+            pod.import_(file("active", "2026-06-10", changed="2026-06-09"), file("stopped", "2026-05-10", changed="2026-05-09"))
+            assert pod.review() == pod.review("rdflib") == []
+
+        def test_compares_an_erroneous_state_with_every_change_time_known_when_it_was_judged(self):
+            """does not list a change time the pod held for the state when it was judged, whichever document came first"""
+            for order in permutations([file("stopped", "2026-02-10", changed="2026-02-09"), file("stopped", "2026-04-10", changed="2026-04-09")]):
+                pod = imported_one_by_one(self.WRONG[0], *order)
+                pod.judged(CASCADE.Erroneous, pod.saying("stopped")[0])
+                pod.import_(file("stopped", "2026-05-10", changed="2026-04-09"))
+                assert pod.reads() == "active" and pod.review() == []
 
         def test_lists_an_erroneous_state_alone_where_the_record_has_no_other(self):
             """lists the judged state alone where the record has no current one"""
@@ -586,17 +694,80 @@ class TestWhichStateIsNewest:
             assert pod.reads() is None
             assert pod.review() == pod.review("rdflib") == [("no-basis", "stopped")]
 
-        def test_lists_a_state_placed_before_another_that_a_later_document_gives(self):
-            """lists a state placed before another that a document made since gives again, until the person places it again"""
-            pod = imported_one_by_one(file("active", "2026-01-10"), file("stopped", "2025-12-10"))
-            pod.placed_before("active", "stopped", at="2026-03-10")
-            pod.import_(file("active", "2026-02-10"))
+        UNDATED = (file("stopped", "2026-01-10"), file("active", "2025-12-10"))
+
+        @pytest.mark.parametrize("answer", ["erroneous", "before", "active", "stopped"])
+        @pytest.mark.parametrize("since", [
+            pytest.param(file("stopped", "2026-06-10"), id="a document made since"),
+            pytest.param(file("stopped", "2026-02-10"), id="a document made before the judgment")])
+        def test_lists_a_state_placed_before_another_that_a_document_imported_since_gives(self, since, answer):
+            """lists a state placed before another that a newest document imported since gives again, until the person says again"""
+            pod = imported_one_by_one(*self.UNDATED)
+            pod.placed_before("stopped", "active")
             assert pod.review() == []
-            pod.import_(file("active", "2026-06-10"))
-            assert pod.reads() == "stopped"
+            pod.import_(since)
+            assert pod.reads() == "active"
             assert pod.review() == pod.review("rdflib") == self.BOTH
-            pod.placed_before("active", "stopped", at="2026-07-10")
-            assert pod.reads() == "stopped" and pod.review() == []
+            pod = self.answered(pod, answer)
+            assert pod.reads() == ("stopped" if answer == "stopped" else "active")
+            assert ("no-basis", "stopped") not in pod.review() and pod.review() == pod.review("rdflib")
+
+        def test_asks_again_after_a_newer_document_with_no_change_time(self):
+            """lists the state again for each newer document with no change time: a medicine may really have been started again"""
+            pod = imported_one_by_one(*self.UNDATED)
+            for day in ("2026-06-10", "2026-06-11"):
+                pod.placed_before("stopped", "active")
+                assert pod.review() == []
+                pod.import_(file("stopped", day))
+                assert pod.review() == self.BOTH
+
+        def test_does_not_list_a_state_a_dated_answer_says_did_not_change(self):
+            """does not list a state placed before another that each day's answer gives with the change time it had"""
+            pod = imported_one_by_one(file("active", "2026-01-11", changed="2026-01-05"), file("stopped", "2026-02-11", changed="2026-01-10"))
+            pod.placed_before("stopped", "active")
+            pod.import_(pull("stopped", "2026-06-20", made="2026-06-20", changed="2026-01-10"))
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == []
+
+        @pytest.mark.parametrize("documents, since", [
+            pytest.param(UNDATED, file("stopped", "2026-01-05"), id="older than the state had been given"),
+            pytest.param(UNDATED, file("stopped", received="2026-06-10"), id="a file with no date"),
+            pytest.param((file("active", "2026-02-10", changed="2026-02-09"), file("stopped", "2026-03-10")), file("stopped", "2026-01-20"),
+                         id="older than the state shown")])
+        def test_does_not_list_a_document_that_would_not_win(self, documents, since):
+            """does not list a state placed before another that a document gives which its date alone would not make the newest"""
+            pod = imported_one_by_one(*documents)
+            pod.placed_before("stopped", "active")
+            pod.import_(since)
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == []
+
+        def test_lists_a_pull_with_no_date_whose_source_changed_its_answer(self):
+            """lists a pull with no date where the pull before it of that source gave another state, and never one that repeats"""
+            pod = imported_one_by_one(*self.UNDATED, pull("active", "2026-06-01"))
+            pod.placed_before("stopped", "active")
+            pod.import_(pull("stopped", "2026-06-10", server="https://b.example/fhir"))
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == []
+            pod.import_(pull("stopped", "2026-06-11"))
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == self.BOTH
+            pod.import_(pull("stopped", "2026-06-12"))
+            assert pod.review() == pod.review("rdflib") == self.BOTH
+            pod.placed_before("stopped", "active")
+            pod.import_(pull("stopped", "2026-06-13"))
+            assert pod.review() == pod.review("rdflib") == []
+
+        def test_does_not_list_a_pull_answered_as_of_a_time(self):
+            """does not list each pull whose source says when it answered and nothing of a change"""
+            pod = imported_one_by_one(*self.UNDATED)
+            pod.placed_before("stopped", "active")
+            pod.import_(pull("stopped", "2026-06-10", answered="2026-06-10"))
+            assert pod.reads() == "active" and pod.review() == []
+
+        def test_does_not_list_a_pull_that_a_later_pull_follows(self):
+            """does not list a pull that another of its source followed, though its clock says it is the newest"""
+            pod = imported_one_by_one(*self.UNDATED, pull("active", "2026-06-01"))
+            pod.placed_before("stopped", "active")
+            pod.import_(pull("stopped", "2026-06-20"))
+            pod.import_(pull("active", "2026-06-10"))
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == []
 
         def test_does_not_list_a_state_placed_before_another_that_was_restarted(self):
             """does not list a state placed before another once a later change time brought it back"""
@@ -970,3 +1141,55 @@ class Story:
 
     def newest(self, seen):
         return min(self.newest_of(seen))
+
+
+class JudgedStory(Story):
+    """Documents of one record imported before and after a person judges a state of it: every date is of any month, so that a
+    document brought in after the judgment may be older than it."""
+
+    def __init__(self, rng):
+        self.rng, self.records, self.action = rng, "a", rng.choice(("erroneous", "before"))
+        judged, self.other = rng.sample(("a active", "a resolved"), 2)
+        self.about = Document(judged, of="a")
+        self.early = [self.document("a", says=says) for says in (judged, self.other, rng.choice((judged, judged, self.other)))]
+        self.late = [self.document("a", says=says) for says in (judged, rng.choice((judged, self.other)))]
+
+    def document(self, name, late=False, says=None):
+        day = self.day(self.rng.randint(1, 12))
+        changed = {"changed": min(day, self.day(self.rng.randint(1, 12)))} if self.rng.random() < .5 else {}
+        kind = self.rng.choice(("made", "made", "made", "gathered", "received", "pulled"))
+        return pull(says, day, of=name, **changed) if kind == "pulled" else Document(says, of=name, **{kind: day}, **changed)
+
+    def rule(self, early, late):
+        """The state shown, and whether the review asks about the judged one: None where the state counts again."""
+        seen = [self.seen(each, place) for place, each in enumerate([*early, *late])]
+        judged, others = ([each for each in seen if (each.says == self.about.says) == about] for about in (True, False))
+        held, given = ([each for each in judged if (each in seen[:len(early)]) == early_one] for early_one in (True, False))
+        since = max((each.changed for each in held if each.changed), default=max(each.when for each in held))
+        restarted = [each for each in given if each.changed and each.changed > since]
+        if self.action == "before" and restarted:
+            return self.newest(self.standing(others + restarted + [each for each in judged if not each.changed])), None
+        left = self.standing(others + judged)
+        wins = any(each in left and each.when == max(one.when for one in left) for each in given)
+        pulls = [each for each in seen if each.pull is not None]
+        repeats = [each for before, each in zip([None, *pulls], pulls) if before is None or before.says == each.says]
+        news = restarted if self.action == "erroneous" else [each for each in given if not each.changed and each not in repeats]
+        return self.newest(self.standing(others)), wins and bool(news)
+
+
+class TestWhatAJudgmentLeavesInEveryOrder:
+    """What a person's judgment of a state leaves, and what the review asks · runtime/currency.feature C2, C5"""
+
+    class TestGivenRandomDocumentsBeforeAndAfterIt:
+        """given random documents of one record, imported in every order before and after the judgment"""
+
+        @pytest.mark.parametrize("seed", range(40))
+        def test_shows_and_asks_what_the_rule_says_in_every_order(self, seed):
+            """shows the state, and lists the judged one, as the rule written out above does"""
+            story = JudgedStory(random.Random(seed))
+            for early in permutations(story.early):
+                for late in permutations(story.late):
+                    pod, (shown, asks) = story.told(early, late), story.rule(early, late)
+                    assert pod.reads() == shown, (story, early, late)
+                    if asks is not None:
+                        assert (("no-basis", story.about.says) in pod.review()) == asks, (story, early, late)
