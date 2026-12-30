@@ -3320,3 +3320,23 @@
   mf:action [ sht:dataGraph <record-related-person/two-relationships.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:RelatedPersonShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ] ] .
+
+<#record-patient-profile/contact-party-with-a-since> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/contact-party-with-a-since.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RelationshipToSubjectSinceShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-patient-profile/sex-of-a-contact-party> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/sex-of-a-contact-party.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PatientTermsShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-patient-profile/sex-beside-its-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/sex-beside-its-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithValueAbsentForReasonShape ] ] .
+
+<#record-patient-profile/birth-sex-beside-its-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-patient-profile/birth-sex-beside-its-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithValueAbsentForReasonShape ] ] .

@@ -10,7 +10,7 @@
     cascade:ethnicity :version-ethnicity ;
     cascade:communication :version-communication ;
     cascade:genderIdentityText "Unknown" ;
-    cascade:birthSex "F"^^<http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender> ;
+    cascade:genderIdentity "446141000124107"^^<http://snomed.info/sct> ;
     cascade:valueAbsentForReason :version-absent-genderIdentity , :version-absent-birthSex , :version-absent-name , :version-absent-maritalStatusCode .
 :version-absent-genderIdentity cascade:absentValueProperty cascade:genderIdentity ;
     cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> .

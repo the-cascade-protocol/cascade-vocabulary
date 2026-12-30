@@ -1,0 +1,9 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:71e0b6a4-c28d-8f59-b3a6-0d9f4e7c1b28> a cascade:PatientProfile .
+
+:version prov:specializationOf <urn:uuid:71e0b6a4-c28d-8f59-b3a6-0d9f4e7c1b28> ;
+    cascade:contactParty :version-mother .
+:version-mother cascade:sex "248152002"^^<http://snomed.info/sct> .
