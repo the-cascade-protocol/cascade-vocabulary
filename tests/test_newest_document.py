@@ -54,14 +54,15 @@ def as_written(text):
 
 def ranked(text):
     """C1: a creation time as the instant it is ranked at."""
-    if len(text) > 10 and (text.endswith("Z") or text[-6] in "+-"):
-        return time(text)
-    return time(text + {4: "-01-01T00:00:00", 7: "-01T00:00:00", 10: "T00:00:00"}.get(len(text), "") + "+14:00")
+    if len(text) > 10:
+        return time(text if text.endswith("Z") or text[-6] in "+-" else text + "Z")
+    return time(text + {4: "-01-01", 7: "-01", 10: ""}[len(text)] + "T00:00:00-12:00")
 
 
 class Pod:
     def __init__(self):
         self.triples, self.acts, self.revisions, self.kept, self.last = set(), 0, {}, {}, None
+        self.sighted_when_changed = set()
 
     def add(self, *triples):
         self.triples |= set(triples)
@@ -118,9 +119,13 @@ class Pod:
                  (version, CASCADE.conditionName, Literal(each.says)))
         held = {revision: stamp for revision, (says, stamp) in self.revisions.items() if says == each.says}
         same = [revision for revision, stamp in held.items() if stamp == changed]
+        ranks_as_one_held = changed and not each.made and (each.says, changed) in self.sighted_when_changed
+        if changed and not each.made:
+            self.sighted_when_changed.add((each.says, changed))
+        if ranks_as_one_held:
+            return
         if same:
-            if not changed or each.made:
-                self.add(*((document, CASCADE.repeatsState, revision) for revision in same))
+            self.add(*((document, CASCADE.repeatsState, revision) for revision in same))
         elif held and (not changed or each.says == before):
             state = BNode()
             self.add((document, CASCADE.repeatsState, state), (state, RDF.type, CASCADE.RepeatedState),
@@ -141,6 +146,19 @@ class Pod:
                      (revision, CASCADE.observedAsOf, observed), (revision, CASCADE.observedAsOfBasis, basis),
                      *([(revision, CHANGED, changed)] if changed else []))
             self.revisions[revision] = (each.says, changed)
+
+    def enters(self, says, day):
+        """A person's entry of a state (A12)."""
+        session, revision, version = (URIRef(f"urn:x:session-{day}"), URIRef(f"urn:x:entered-{day}"), URIRef(f"urn:x:version:{says}"))
+        self.add((session, RDF.type, CASCADE.HandEntrySession), (session, PROV.startedAtTime, time(day)),
+                 (RECORD, RDF.type, CASCADE.ProblemOrDiagnosis), (version, PROV.specializationOf, RECORD),
+                 (version, CASCADE.conditionName, Literal(says)),
+                 (revision, RDF.type, CASCADE.Revision), (revision, CASCADE.revisionOf, RECORD),
+                 (revision, CASCADE.version, version), (revision, PROV.generatedAtTime, time(day)),
+                 (revision, PROV.wasGeneratedBy, session), (revision, CASCADE.observedAsOf, time(day)),
+                 (revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromEntrySessionStarted))
+        self.revisions[revision] = (says, None)
+        return session
 
     def judged(self, verdict, *members, earlier=None):
         judgment = URIRef(f"urn:x:judgment-{len(self.triples)}")
@@ -185,7 +203,15 @@ IN_ANY_ORDER = {
     "documents dated to the year, the month and the day": ("active", [
         file("active", "2023"), file("stopped", "2025-12"), file("active", "2026-01-02")]),
     "a document's time with no zone and one with a zone": ("active", [
-        file("stopped", "2026-01-02T10:00:00"), file("active", "2026-01-02T10:00:00Z"), file("active", "2025")]),
+        file("stopped", "2026-01-02T10:00:00"), file("active", "2026-01-02T10:00:01Z"), file("active", "2025")]),
+    "a document of a day and one made at a time the day before": ("active", [
+        file("active", "2026-03-10"), file("stopped", "2026-03-09T11:00:00-05:00")]),
+    "a document made before the change time it carries, and one with that change time and no date": ("active", [
+        file("active", "2026-01-10T03:00:00Z", changed="2026-01-10T12:00:00Z"), file("active", changed="2026-01-10T12:00:00Z"),
+        file("stopped", "2026-01-10T06:00:00Z")]),
+    "two states dated the same day": ("active", [file("active", "2026-01-10"), file("stopped", "2026-01-10")]),
+    "two states dated the same day, each after an older document": ("active", [
+        file("active", "2026-01-10"), file("stopped", "2026-01-10"), file("active", "2025-01-10"), file("stopped", "2025-02-10")]),
     "a source that answered as of a time": ("stopped", [
         pull("active", "2026-06-05", answered="2026-01-01"), file("stopped", "2026-02-01"),
         pull("active", "2026-06-06", answered="2026-01-02")]),
@@ -291,8 +317,18 @@ class TestWhichStateIsNewest:
                                         for month in ("01", "02", "03") for changed in (None, f"2026-{month}-09")))
             assert len(pod.revisions) == 1
 
+        def test_writes_nothing_for_a_pull_that_changes_nothing_after_a_stamp_moved(self):
+            """writes nothing for each unchanged pull, also where the change time once moved and the state did not"""
+            pod = imported_one_by_one(pull("active", "2026-01-11", changed="2026-01-10"), pull("active", "2026-05-02", changed="2026-05-01"))
+            repeats = lambda: sum(p == CASCADE.repeatsState for _, p, _ in pod.triples)
+            assert repeats() == 1
+            for day in range(10, 20):
+                pod.import_(pull("active", f"2026-05-{day}", changed="2026-05-01"))
+            assert repeats() == 1 == len(pod.revisions)
+
         @pytest.mark.parametrize("again", [
-            pytest.param(file("active", "2026-05-10"), id="a document"), pytest.param(pull("active", "2026-05-10"), id="a pull")])
+            pytest.param(file("active", "2026-05-10"), id="a document"), pytest.param(pull("active", "2026-05-10"), id="a pull"),
+            pytest.param(pull("active", "2026-05-10", changed="2026-05-09"), id="a pull with a new change time")])
         def test_keeps_a_state_marked_erroneous_out(self, again):
             """keeps a state a person marked erroneous out when a later document repeats it"""
             pod = imported_one_by_one(file("active", "2026-01-10"))
@@ -300,6 +336,25 @@ class TestWhichStateIsNewest:
             pod.import_(file("stopped", "2025-12-10"))
             pod.import_(again)
             assert pod.reads() == "stopped"
+
+        def test_reads_a_state_marked_erroneous_that_the_person_enters_later(self):
+            """reads a state a person marked erroneous once the person enters it, and keeps a document's out"""
+            pod = imported_one_by_one(file("active", "2026-01-10"))
+            pod.judged(CASCADE.Erroneous, *pod.revisions)
+            pod.import_(file("stopped", "2026-02-10"))
+            pod.enters("active", "2026-03-10")
+            assert pod.reads() == pod.reads("rdflib") == "active"
+            pod.import_(file("stopped", "2026-04-10"))
+            pod.import_(file("active", "2026-05-10"))
+            assert pod.reads() == "stopped"
+
+        def test_reads_a_state_placed_before_another_that_is_given_with_a_new_change_time(self):
+            """reads a state a person placed before another once its source gives it with a new change time"""
+            pod = imported_one_by_one(pull("active", "2026-01-11", changed="2026-01-10"), pull("stopped", "2026-02-11", changed="2026-02-10"))
+            active, stopped = pod.revisions
+            pod.judged(CASCADE.Before, active, stopped, earlier=active)
+            pod.import_(pull("active", "2026-05-11", changed="2026-05-10"))
+            assert pod.reads() == "active"
 
         def test_keeps_a_state_placed_before_another_out(self):
             """keeps a state a person placed before another out when a later document repeats it"""
@@ -331,3 +386,58 @@ class TestWhichStateIsNewest:
             assert pod.reads() == "active"
             pod.judged(CASCADE.ClockDiscounted, act)
             assert pod.reads() == "stopped"
+
+        def test_reads_a_dated_document_over_a_discounted_pull(self):
+            """reads a document's state over a discounted pull's, though the pull's state has the lesser name"""
+            pod = Pod()
+            act = pod.import_(pull("active", "2026-03-10"))
+            pod.import_(file("stopped", "2020-02-10"))
+            pod.judged(CASCADE.ClockDiscounted, act)
+            assert pod.reads() == "stopped"
+
+        def test_stands_a_persons_entry_beside_a_dated_document(self):
+            """stands what a person entered on a discounted clock beside a dated document's state, by the least name"""
+            pod = imported_one_by_one(file("stopped", "2019-02-10"))
+            pod.judged(CASCADE.ClockDiscounted, pod.enters("active", "2026-03-10"))
+            assert pod.reads() == pod.reads("rdflib") == "active"
+
+        def test_stands_a_discounted_pull_beside_another_servers(self):
+            """stands a discounted pull's state beside another server's pull and beside a file with no date, by the least name"""
+            for other in (pull("stopped", "2026-03-20", server="https://b.example/fhir"), file("stopped")):
+                pod = Pod()
+                act = pod.import_(pull("active", "2026-03-10"))
+                pod.import_(other)
+                assert pod.reads() == ("stopped" if other.server else "active")
+                pod.judged(CASCADE.ClockDiscounted, act)
+                assert pod.reads() == "active"
+
+        def test_leaves_the_time_a_file_says_it_was_retrieved(self):
+            """leaves the time a file says its record was retrieved, as an Apple Health export does"""
+            pod = Pod()
+            act = pod.import_(file("active", pulled="2026-01-10"))
+            pod.import_(file("stopped", pulled="2026-02-10"))
+            pod.judged(CASCADE.ClockDiscounted, act)
+            assert pod.reads() == "stopped"
+
+    class TestGivenManyPullsThatChangeNothing:
+        """given many live pulls of one server that give no date and change nothing"""
+
+        def test_orders_the_pulls_once_for_every_record(self):
+            """orders the pulls once for every record, and marks each sighting once"""
+            pulls, records = 20, 30
+            pod = imported_one_by_one(*(pull("active", f"2026-03-{day + 1:02}") for day in range(pulls)))
+            (first, (says, _)), = pod.revisions.items()
+            triples = set(pod.triples)
+            for number in range(1, records):
+                names = {node: URIRef(f"{node}:{number}") for node in (RECORD, first, URIRef(f"urn:x:version:{says}"))}
+                triples |= {tuple(names.get(term, term) for term in triple) for triple in pod.triples}
+            store = ENGINES["oxigraph"]()
+            store.add(triples)
+            written = {}
+            for relative in TO_THE_PICK:
+                written[relative] = list(store.construct(query(relative)))
+                store.add(written[relative])
+            sightings = sum(p == CASCADE.sightingOf for _, p, _ in store.triples())
+            ordered = [name for name in TO_THE_PICK if "later-pulls" in name or "ancestry" in name]
+            assert sightings == pulls * records
+            assert ordered and sum(len(written[name]) for name in ordered) <= pulls * pulls + sightings

@@ -14,3 +14,7 @@
 :sameAsthma a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :asthmaAtNorthgate , :asthmaAtFernhill ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-06-03T09:00:00Z"^^xsd:dateTime .
+
+:sameEczema a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :eczemaAtNorthgate , :eczemaAtFernhill ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-06-03T09:00:00Z"^^xsd:dateTime .

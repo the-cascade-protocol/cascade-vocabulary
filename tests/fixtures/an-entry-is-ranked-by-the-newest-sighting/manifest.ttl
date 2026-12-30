@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "an-entry-is-ranked-by-the-newest-sighting" ;
-  rdfs:comment "Two conditions, each of two records the person joined. Gout is resolved in a document of 2023 and active in a file, imported a day later, that says no date it was made. Asthma is active in a hospital's document of January and resolved in another's of February, and the first hospital's document of March gives its state again." ;
+  rdfs:comment "Three conditions, each of two records the person joined. Gout is resolved in a document of 2023 and active in a file, imported a day later, that says no date it was made. Asthma is active in a hospital's document of January and resolved in another's of February, and the first hospital's document of March gives its state again. Eczema is resolved in the first hospital's document of February, changed then, and in its document of March, which gives no change time; and active in the second's of April, last changed in January." ;
   mf:entries (
     <#the-entries>
   ) .
 
 <#the-entries> a mf:QueryEvaluationTest ;
   mf:name "the-entries" ;
-  rdfs:comment "Gout's lead, status and onset date come from the document of 2023: the file rests on the day it was imported. Asthma's come from the first hospital's record, last seen in March." ;
+  rdfs:comment "Gout's lead, status and onset date come from the document of 2023: the file rests on the day it was imported. Asthma's come from the first hospital's record, last seen in March. So do eczema's: the second hospital's April document is a copy of a state it last changed in January, before the first changed its own, and the document of March confirms the first's and never hands the entry to the other." ;
   mf:action [ qt:query <the-entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entries.tsv> .

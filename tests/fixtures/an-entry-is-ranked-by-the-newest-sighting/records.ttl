@@ -10,13 +10,15 @@
 :ofNoDate a prov:Entity .
 :madeInJanuary dct:created "2026-01-10T10:00:00Z"^^xsd:dateTime .
 :madeInFebruary dct:created "2026-02-10T10:00:00Z"^^xsd:dateTime .
-:madeInMarch dct:created "2026-03-10T10:00:00Z"^^xsd:dateTime ; cascade:repeatsState :asthmaAtNorthgateInJanuary .
+:madeInMarch dct:created "2026-03-10T10:00:00Z"^^xsd:dateTime ;
+    cascade:repeatsState :asthmaAtNorthgateInJanuary , [ a cascade:RepeatedState ; cascade:version :eczemaAtNorthgateVersion ] .
+:madeInApril dct:created "2026-04-10T10:00:00Z"^^xsd:dateTime .
 
 :goutDated a cascade:ProblemOrDiagnosis .
 :goutDatedVersion prov:specializationOf :goutDated ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "resolved" ; cascade:onsetDate "2020-01-01"^^xsd:date .
 :goutDatedRevision a cascade:Revision ; cascade:revisionOf :goutDated ; cascade:version :goutDatedVersion ;
     prov:wasDerivedFrom :madeIn2023 ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-06-01T09:00:00Z"^^xsd:dateTime ;
-    cascade:observedAsOf "2023-05-31T00:00:00+14:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+    cascade:observedAsOf "2023-05-31T00:00:00-12:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
 
 :goutAFile a cascade:ProblemOrDiagnosis .
 :goutAFileVersion prov:specializationOf :goutAFile ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "active" ; cascade:onsetDate "2021-01-01"^^xsd:date .
@@ -35,3 +37,15 @@
 :asthmaAtFernhillInFebruary a cascade:Revision ; cascade:revisionOf :asthmaAtFernhill ; cascade:version :asthmaAtFernhillVersion ;
     prov:wasDerivedFrom :madeInFebruary ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-06-01T09:00:00Z"^^xsd:dateTime ;
     cascade:observedAsOf "2026-02-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:eczemaAtNorthgate a cascade:ProblemOrDiagnosis .
+:eczemaAtNorthgateVersion prov:specializationOf :eczemaAtNorthgate ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "resolved" ; cascade:onsetDate "2020-01-01"^^xsd:date .
+:eczemaAtNorthgateInFebruary a cascade:Revision ; cascade:revisionOf :eczemaAtNorthgate ; cascade:version :eczemaAtNorthgateVersion ; pav:lastUpdateOn "2026-02-09T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :madeInFebruary ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-06-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:eczemaAtFernhill a cascade:ProblemOrDiagnosis .
+:eczemaAtFernhillVersion prov:specializationOf :eczemaAtFernhill ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "active" ; cascade:onsetDate "2021-01-01"^^xsd:date .
+:eczemaAtFernhillInApril a cascade:Revision ; cascade:revisionOf :eczemaAtFernhill ; cascade:version :eczemaAtFernhillVersion ; pav:lastUpdateOn "2026-01-09T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :madeInApril ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-06-02T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-04-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

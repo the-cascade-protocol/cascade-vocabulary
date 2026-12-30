@@ -9,7 +9,7 @@
 :snapshot1 a cascade:Snapshot ; prov:wasGeneratedBy :import1 ;
     cascade:setHash "1111111111111111111111111111111111111111111111111111111111111111" ;
     cascade:fileAddedToSet "provenance/imports/11/import-1.ttl" .
-:import2 a cascade:DocumentImport ; prov:startedAtTime "2026-06-02T09:00:00Z"^^xsd:dateTime ; prov:used :ofNoDate , :madeInMarch .
+:import2 a cascade:DocumentImport ; prov:startedAtTime "2026-06-02T09:00:00Z"^^xsd:dateTime ; prov:used :ofNoDate , :madeInMarch , :madeInApril .
 :snapshot2 a cascade:Snapshot ; prov:wasGeneratedBy :import2 ; cascade:firstParentSnapshot :snapshot1 ;
     cascade:setHash "2222222222222222222222222222222222222222222222222222222222222222" ;
     cascade:fileAddedToSet "provenance/imports/22/import-2.ttl" .

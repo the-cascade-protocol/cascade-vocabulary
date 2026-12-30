@@ -25,7 +25,7 @@
     cascade:observedAsOf "2026-05-30T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
 :goutIn2023 a cascade:Revision ; cascade:revisionOf :gout ; cascade:version :goutActive ; prov:wasRevisionOf :goutInMay ;
     prov:wasDerivedFrom :madeIn2023 ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-06-02T09:00:00Z"^^xsd:dateTime ;
-    cascade:observedAsOf "2023-05-31T00:00:00+14:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+    cascade:observedAsOf "2023-05-31T00:00:00-12:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
 
 :asthma a cascade:ProblemOrDiagnosis .
 :asthmaInactive prov:specializationOf :asthma ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "inactive" .
@@ -55,7 +55,7 @@
     cascade:observedAsOf "2026-05-31T12:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromReceived .
 :migraineIn2023 a cascade:Revision ; cascade:revisionOf :migraine ; cascade:version :migraineResolved ; prov:wasRevisionOf :migraineOfNoDate ;
     prov:wasDerivedFrom :madeIn2023 ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-06-02T09:00:00Z"^^xsd:dateTime ;
-    cascade:observedAsOf "2023-05-31T00:00:00+14:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+    cascade:observedAsOf "2023-05-31T00:00:00-12:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
 
 :cough a cascade:ProblemOrDiagnosis .
 :coughActive prov:specializationOf :cough ; cascade:patient :subject ; cascade:conditionName "Cough" ; cascade:clinicalStatus "active" .
