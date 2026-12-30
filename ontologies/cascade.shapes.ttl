@@ -5855,6 +5855,18 @@ cascade:ClockBehindShape a sh:NodeShape ;
     sh:message "A finding of a clock behind names how many days behind, and its targets are revisions."@en ;
     sh:severity sh:Violation .
 
+# The matcher's test of an observation (runtime/matcher.feature, M3), of a version: it says laboratory, HL7's
+# observation-category laboratory or v2-0074's LAB, or states no code of HL7's observation-category system at all. A
+# category of any other system says nothing.
+cascade:VersionThatMayBeALaboratorysShape a sh:NodeShape ;
+    sh:or (
+        [ sh:property [ sh:path cascade:observationCategory ; sh:qualifiedMinCount 1 ;
+                        sh:qualifiedValueShape [ sh:in ( "laboratory"^^<http://terminology.hl7.org/CodeSystem/observation-category>
+                                                         "LAB"^^<http://terminology.hl7.org/CodeSystem/v2-0074> ) ] ] ]
+        [ sh:property [ sh:path cascade:observationCategory ; sh:qualifiedMaxCount 0 ;
+                        sh:qualifiedValueShape [ sh:datatype <http://terminology.hl7.org/CodeSystem/observation-category> ] ] ]
+    ) .
+
 cascade:FindingOfTwoLabResultsShape a sh:NodeShape ;
     sh:targetClass cascade:FindingForReview ;
     sh:or (
@@ -5862,11 +5874,11 @@ cascade:FindingOfTwoLabResultsShape a sh:NodeShape ;
                                  sh:in ( cascade:DifferentResultValuesAtOneInstant cascade:DifferentResultUnitsAtOneInstant ) ] ] ]
         [ sh:property [ sh:path oa:hasTarget ; sh:minCount 2 ; sh:maxCount 2 ;
                         sh:or ( [ sh:class cascade:LaboratoryTestResult ] [ sh:class cascade:Observation ] ) ] ,
-                      [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 2 ; sh:maxCount 2 ] ,
-                      [ sh:path ( prov:wasDerivedFrom cascade:observationCategory ) ; sh:maxCount 0 ] ,
+                      [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ; sh:minCount 2 ; sh:maxCount 2 ;
+                        sh:node cascade:VersionThatMayBeALaboratorysShape ] ,
                       [ sh:path cascade:noLongerReachedUnderRuleListVersion ; sh:maxCount 0 ] ]
     ) ;
-    sh:message "A finding of different result values or units at one instant names two results, each a lab result or an observation, and the two versions it compared, none of which states an observation category, and no rule list version."@en ;
+    sh:message "A finding of different result values or units at one instant names two results, each a lab result or an observation, and the two versions it compared, each one that may be a laboratory's (none that a code of HL7's observation-category system other than laboratory puts elsewhere and nothing says is a laboratory's), and no rule list version."@en ;
     sh:severity sh:Violation .
 
 cascade:DocumentImportShape a sh:NodeShape ;
