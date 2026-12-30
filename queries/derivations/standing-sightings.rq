@@ -1,0 +1,28 @@
+# The sightings the person's judgments leave, the ladder's first two steps (C2). Out are the sightings of a revision an
+# Erroneous that stands takes out, and every sighting in a document of a state such an Erroneous names; and those of a
+# revision a Before takes out (revisions-taken-out-by-a-before.rq). A Before takes out a revision and not its state for
+# good, since a medicine is started again; but a document that says nothing new of the state must not undo it. So a
+# document's sighting of another revision at that version is out too, unless it carries a source change time later than the
+# one taken out does, or its revision does: then the state was given again since, and a document with no change time that
+# repeats it counts. One taken out that carries no change time is compared by when it was observed. A revision the person
+# placed as the later of two keeps its sightings, so a record is never left with nothing.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?record cascade:standingSighting ?s }
+WHERE {
+  ?r cascade:revisionOf ?record . ?s cascade:sightingOf ?r .
+  MINUS { ?r cascade:revisionJudgedErroneousBy ?wrong }
+  MINUS { ?s cascade:sightedInDocument ?document ; cascade:sightingOf/cascade:stateJudgedErroneousBy ?wrongState }
+  MINUS { ?r cascade:takenOutByBefore ?before }
+  MINUS {
+    ?takenOut cascade:takenOutByBefore ?itsBefore ; cascade:version ?version ; cascade:observedAsOf ?itsObserved .
+    ?r cascade:version ?version .
+    ?s cascade:sightingOf ?r ; cascade:sightedInDocument ?givenIn .
+    OPTIONAL { ?takenOut pav:lastUpdateOn ?itsChange }
+    OPTIONAL { ?s pav:lastUpdateOn ?given }
+    OPTIONAL { ?r pav:lastUpdateOn ?changed }
+    FILTER (!COALESCE(?given > COALESCE(?itsChange, ?itsObserved), false) && !COALESCE(?changed > COALESCE(?itsChange, ?itsObserved), false))
+    FILTER NOT EXISTS { ?placedEarlier cascade:judgedBeforeRevisionOfSameRecord ?r }
+  }
+}

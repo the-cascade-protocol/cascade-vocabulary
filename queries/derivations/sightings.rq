@@ -3,7 +3,9 @@
 # holding the version and the change time it gave, or a cascade:RepeatedState where no revision holds both. A sighting
 # of a cascade:RepeatedState is of every revision at its version. A live pull that answered with bytes the pod keeps
 # gave each state of that document again, at its import's cascade:retrievedAgainOn, wherever the revision's own time is
-# not a date of its source's: also of a document that came as a file first.
+# not a date of its source's: also of a document that came as a file first. Where a person placed the revision a repeat
+# names before another of its record (cascade:placedEarlierBy), the repeat is a sighting of every revision at its version,
+# so that it is not lost with that revision once the state was given again since (standing-sightings.rq).
 # A sighting's time is the first there is of its document's dct:created; the source change time it carries; the
 # document's cascade:answeredAsOf, cascade:gatheredOn, pav:retrievedOn (or the import's cascade:retrievedAgainOn) and
 # cascade:receivedOn; and its import's start. A year, a month or a day is ranked at its
@@ -32,16 +34,18 @@ WHERE {
     OPTIONAL { ?revision prov:wasDerivedFrom ?document }
     OPTIONAL { ?revision prov:wasGeneratedBy ?act }
   } UNION {
-    ?revision prov:wasDerivedFrom ?document ; cascade:observedAsOfBasis ?firstBasis ; prov:wasGeneratedBy ?firstAct .
+    ?given prov:wasDerivedFrom ?document ; cascade:observedAsOfBasis ?firstBasis ; prov:wasGeneratedBy ?firstAct ; cascade:version ?givenVersion .
     ?act prov:used ?document ; cascade:retrievedAgainOn ?observed .
     FILTER (?firstBasis IN (cascade:ObservedFromRetrieved, cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)
             && ?act != ?firstAct)
+    ?revision cascade:version ?givenVersion .
+    FILTER (?revision = ?given || EXISTS { ?given cascade:placedEarlierBy ?itsBefore })
     BIND (cascade:ObservedFromRetrieved AS ?basis)
   } UNION {
     ?document cascade:repeatsState ?state .
     ?state cascade:version ?version .
     ?revision cascade:version ?version ; cascade:revisionOf ?record .
-    FILTER (?revision = ?state || NOT EXISTS { ?state cascade:revisionOf ?itself })
+    FILTER (?revision = ?state || NOT EXISTS { ?state cascade:revisionOf ?itself } || EXISTS { ?state cascade:placedEarlierBy ?placedBefore })
     ?act prov:used ?document ; prov:startedAtTime ?started .
     OPTIONAL { ?state pav:lastUpdateOn ?changed }
     OPTIONAL { ?document dct:created ?created }

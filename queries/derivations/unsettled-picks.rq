@@ -1,0 +1,69 @@
+# The states a record's current one was picked over though the sources' own dates did not settle it, each at another
+# version, which the review lists (C5). By time (cascade:pickedByTimeOver): a candidate last seen at another time, where the
+# two times are not both dates a source gave. With no basis (cascade:pickedWithNoBasisOver):
+#   a candidate where either has no such time or the two are one instant;
+#   a candidate where both are dates a source gave on one calendar day, as each was written, and a document that gave one
+#     of them wrote no time of day or no time zone: how such a date is ranked is a convention, and no source's word;
+#   a state a pull gave that gave way because a ClockDiscounted discounts its time (cascade:sightingThatGaveWay), unless a
+#     later pull of its source follows it;
+#   the state a person marked Erroneous, where a document gives it with a source change time after every such judgment;
+#   the state a Before took out, where a document's own date is after every such Before and nothing brought the state back:
+#     a source that gives no change time cannot say a medicine was started again, so the person is asked.
+# A judgment made after such a document answers the last two, and so does the person entering the state.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?record cascade:pickedByTimeOver ?byTime ; cascade:pickedWithNoBasisOver ?noBasis }
+WHERE {
+  {
+    ?record cascade:currentRevision ?shown ; cascade:currentRevisionCandidate ?other .
+    ?shown cascade:version ?version ; cascade:lastObservedAsOfBasis ?basis .
+    ?other cascade:version ?otherVersion ; cascade:lastObservedAsOfBasis ?otherBasis .
+    FILTER (?otherVersion != ?version)
+    OPTIONAL { ?shown cascade:lastObservedAsOf ?seen }
+    OPTIONAL { ?other cascade:lastObservedAsOf ?otherSeen }
+    BIND (COALESCE(?seen = ?otherSeen, true) AS ?tied)
+    BIND (?basis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged)
+          && ?otherBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged) AS ?bothTheSources)
+    BIND (?bothTheSources && COALESCE(SUBSTR(STR(?seen), 1, 10) = SUBSTR(STR(?otherSeen), 1, 10), false) && EXISTS {
+            ?ranked cascade:lastObservedAsOf ?at ; cascade:lastObservedAsOfBasis cascade:ObservedFromDocumentCreated .
+            FILTER (?ranked = ?shown || ?ranked = ?other)
+            ?sighting cascade:sightingOf ?ranked ; cascade:observedAsOf ?sightedAt ;
+                      cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated ; cascade:sightedInDocument/dct:created ?written .
+            FILTER (?sightedAt = ?at && !REGEX(STR(?written), "T.*(Z|[+-][0-9][0-9]:[0-9][0-9])$"))
+          } AS ?onOneDay)
+    FILTER (?tied || ?onOneDay || !?bothTheSources)
+    BIND (IF(?tied || ?onOneDay, ?other, 1/0) AS ?noBasis)
+    BIND (IF(?tied || ?onOneDay, 1/0, ?other) AS ?byTime)
+  } UNION {
+    ?record cascade:sightingThatGaveWay ?gone ; pav:hasCurrentVersion ?version .
+    ?gone cascade:sightingOf ?noBasis ; cascade:sightedInAct ?act .
+    ?noBasis cascade:version ?itsVersion .
+    FILTER (?itsVersion != ?version)
+    FILTER NOT EXISTS {
+      ?gone cascade:pulledFrom ?source .
+      ?record cascade:candidateSighting|cascade:sightingThatGaveWay ?following .
+      ?following cascade:pulledFrom ?source ; cascade:sightedInAct ?followingAct .
+      ?followingAct cascade:laterPullThan ?act .
+    }
+  } UNION {
+    ?holding cascade:stateJudgedErroneousBy ?judgment ; cascade:revisionOf ?record ; cascade:version ?itsVersion .
+    ?given cascade:sightingOf ?holding ; cascade:sightedInDocument ?document ; pav:lastUpdateOn ?changed .
+    ?judgment prov:hadMember ?noBasis . ?noBasis cascade:version ?itsVersion .
+    FILTER NOT EXISTS { ?holding cascade:stateJudgedErroneousBy ?newer . ?newer prov:generatedAtTime ?judgedAt FILTER (?judgedAt >= ?changed) }
+    FILTER NOT EXISTS { ?record pav:hasCurrentVersion ?itsVersion }
+  } UNION {
+    ?noBasis cascade:takenOutByBefore ?before ; cascade:revisionOf ?record ; cascade:version ?itsVersion .
+    ?holding cascade:version ?itsVersion .
+    ?given cascade:sightingOf ?holding ; cascade:sightedInDocument ?document ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?givenBasis .
+    FILTER (?givenBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
+    FILTER NOT EXISTS {
+      ?anyTakenOut cascade:version ?itsVersion ; cascade:takenOutByBefore ?newer .
+      ?newer prov:generatedAtTime ?placedAt FILTER (?placedAt >= ?observed)
+    }
+    FILTER NOT EXISTS { ?record cascade:standingSighting ?standing . ?standing cascade:sightingOf ?standingRevision . ?standingRevision cascade:version ?itsVersion }
+    FILTER NOT EXISTS { ?holding cascade:stateJudgedErroneousBy ?wrong }
+  }
+}

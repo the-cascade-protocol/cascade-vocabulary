@@ -1,7 +1,7 @@
 # The members of an entry in the running for its lead, before the sources' dates rank them (entry-picks.rq). A record the
 # person entered, whose current revision is derived from no document, leads any entry it is in, so where an entry holds
-# one, a member derived from a document is out. Of the members left, one is out when a Before that stands places its
-# current revision before another such member's, unless that one is placed before it in turn, directly or through others.
+# one, a member derived from a document is out. A Before between two of those left is entry-sightings.rq's to read, as it
+# reads one for the status and the dates.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
@@ -15,11 +15,5 @@ WHERE {
       } }
     ?shadowed cascade:inEntry ?entry ; cascade:currentRevision ?r .
     ?r prov:wasDerivedFrom [] .
-  }
-  MINUS {
-    ?r cascade:judgedBefore ?later .
-    ?other cascade:inEntry ?entry ; cascade:currentRevision ?later .
-    FILTER (NOT EXISTS { ?later prov:wasDerivedFrom [] } || EXISTS { ?r prov:wasDerivedFrom [] })
-    FILTER NOT EXISTS { ?later cascade:judgedBefore+ ?r }
   }
 }

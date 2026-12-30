@@ -28,7 +28,7 @@ WHERE {
       OPTIONAL { ?s cascade:observationTimeDiscountedBy ?discount }
       FILTER (IF(BOUND(?discount), NOT EXISTS {
         ?entry ?left ?timed .
-        ?timed cascade:sightingOf ?revision .
+        ?timed cascade:sightingOf ?timedRevision . ?timedRevision cascade:revisionOf ?member .
         FILTER NOT EXISTS { ?timed cascade:observationTimeDiscountedBy ?anyDiscount }
       }, ?observed = ?greatest))
     }
