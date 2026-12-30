@@ -1,5 +1,5 @@
 # Each medication record in an entry is given the span its current version's dates and supply cover: from its start of
-# use, else its one dosage's bounds' start, else the day its prescription was written; to its end of use, else its start
+# use, else a time its statement is about, else its one dosage's bounds' start, else the day its prescription was written; to its end of use, else its start
 # plus its first fill (its initial fill's duration where stated, else one supply) and one supply for each repeat, less a
 # day, in whole days, else its one dosage's bounds' end, which is its planned end and never a day it was stopped. For a
 # request this is the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod, but for two things:
@@ -8,7 +8,7 @@
 # matcher can compare two copies that each say no, and a read of exposure leaves out a negative member, one not taken and
 # a proposal (runtime rule L5).
 # Each date says what it was read from, so a reader can word it: the start's cascade:medicationExposureStartBasis is the
-# start of use, the dosage's planned start or the written date, and the end's cascade:medicationExposureEndBasis is the
+# start of use, the time of use, the dosage's planned start or the written date, and the end's cascade:medicationExposureEndBasis is the
 # end of use, the end of the supply or the dosage's planned end.
 # A version with several dosages is read from its own dates and supply without any dosage's bounds, where the library's
 # `singleton from` raises an error and gives no period. A supply under a day ends on its start. A start given only to the
@@ -32,6 +32,7 @@ CONSTRUCT {
 WHERE {
   ?record a cascade:PrescribedOrReportedMedication ; cascade:inEntry [] ; pav:hasCurrentVersion ?version .
   OPTIONAL { ?version cascade:medicationUseStartDate ?useStart }
+  OPTIONAL { ?version cascade:medicationUseTime ?useTime }
   OPTIONAL { ?version cascade:structuredDosage ?startDosage . ?startDosage cascade:dosageBoundsPeriodStart ?boundsStart
              FILTER NOT EXISTS { ?version cascade:structuredDosage ?otherStartDosage FILTER (!sameTerm(?otherStartDosage, ?startDosage)) } }
   OPTIONAL { ?version cascade:prescriptionWrittenDate ?written }
@@ -45,9 +46,10 @@ WHERE {
              OPTIONAL { ?initial cascade:decimalValue ?initialValue ; cascade:ucumUnit ?initialUnit
                         FILTER NOT EXISTS { ?initial cascade:quantityComparator ?initialComparator } } }
   OPTIONAL { ?record cascade:currentVersionStatusLifecycle ?lifecycle }
-  BIND (COALESCE(?useStart, ?boundsStart, ?written) AS ?from)
+  BIND (COALESCE(?useStart, ?useTime, ?boundsStart, ?written) AS ?from)
   BIND (IF(BOUND(?useStart), cascade:ExposureFromUseStart,
-           IF(BOUND(?boundsStart), cascade:ExposureFromPlannedStart, cascade:ExposureFromWrittenDate)) AS ?startBasis)
+           IF(BOUND(?useTime), cascade:ExposureFromUseTime,
+           IF(BOUND(?boundsStart), cascade:ExposureFromPlannedStart, cascade:ExposureFromWrittenDate))) AS ?startBasis)
   BIND (xsd:integer(SUBSTR(STR(?from), 1, 4)) AS ?year)
   BIND (SUBSTR(STR(?from), 6, 2) AS ?month)
   BIND (?year - 4 * FLOOR(?year / 4) = 0 && (?year - 100 * FLOOR(?year / 100) != 0 || ?year - 400 * FLOOR(?year / 400) = 0)

@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "severity-stated-for-the-allergy-counts" ;
-  rdfs:comment "An allergy entry whose clinic states moderate for the allergy, whose hospital states mild on a reaction, and whose third record states none." ;
+  rdfs:comment "An allergy entry whose clinic states moderate for the allergy, whose hospital states mild on a reaction, whose third record states none and whose fourth states the allergy absent with a mild reaction." ;
   mf:entries (
     <#the-top-severity>
     <#review>
@@ -20,7 +20,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists the entry, naming the hospital, which said less; the clinic said the most and the record that said none is not named." ;
+  rdfs:comment "GET /review lists the entry, naming the hospital, which said less; the clinic said the most and neither the record that said none nor the one stating it absent is named." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

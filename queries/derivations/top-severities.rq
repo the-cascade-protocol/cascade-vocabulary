@@ -2,11 +2,11 @@
 # highest criticality. A member states a severity on each of its reactions (cascade:reactionSeverity) and one for the
 # allergy itself (cascade:severityStatedForAllergy, a Severity Observation C-CDA places directly under the allergy):
 # both are severities the source stated and both count. Each member is read from its current version, and a member that
-# is negative states none that counts (M26 and cascade-vocabulary#820): one its source refutes, or one that says none is
-# known. A reaction is never given the severity of the allergy, and the severity of one reaction never goes to another.
+# is negative states none that counts (M26 and cascade-vocabulary#820): one its source refutes or states as absent, or
+# one that says none is known. A reaction is never given the severity of the allergy, and the severity of one reaction never goes to another.
 #
-# Why two negatives and no more: M26 names cascade:NegativeStatements, and for an allergy a refuted verificationStatus and
-# a noneKnownCode are the two that count here; an entered-in-error record is excluded at source (excluded-at-source.rq)
+# Why three negatives and no more: M26 names cascade:NegativeStatements, and for an allergy a refuted verificationStatus,
+# cascade:statedAbsent true and a noneKnownCode are the three that count here; an entered-in-error record is excluded at source (excluded-at-source.rq)
 # and is in no entry, and no other negative statement is written on an allergy. Add one here when one is.
 #
 # A severity the source stated that could not be ranked is a code with no word (cascade:reactionSeverityCode and no
@@ -23,6 +23,7 @@ WHERE {
       ?r cascade:inEntry ?entry ;
          pav:hasCurrentVersion ?version .
       FILTER NOT EXISTS { ?version cascade:verificationStatus "refuted" }
+      FILTER NOT EXISTS { ?version cascade:statedAbsent true }
       FILTER NOT EXISTS { ?version cascade:noneKnownCode ?none }
       { ?version cascade:reaction/cascade:reactionSeverity ?word } UNION { ?version cascade:severityStatedForAllergy ?word }
       VALUES (?word ?rank) { ("mild" 1) ("moderate" 2) ("severe" 3) }
@@ -35,6 +36,7 @@ WHERE {
     ?r cascade:inEntry ?entry ;
        pav:hasCurrentVersion ?version .
     FILTER NOT EXISTS { ?version cascade:verificationStatus "refuted" }
+    FILTER NOT EXISTS { ?version cascade:statedAbsent true }
     FILTER NOT EXISTS { ?version cascade:noneKnownCode ?none }
     { ?version cascade:reaction ?reaction .
       ?reaction cascade:reactionSeverityCode ?code .

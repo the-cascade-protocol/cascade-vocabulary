@@ -137,7 +137,8 @@ Feature: The calls that write
     names, and any other object, are refused. Among them, which the schema cannot tell from a node and the pod must: an
     empty object `{}` given as a node, and a `{system, code}` object given as a node (a code is not a node of a range's
     or a dosage's class). A medication's fields say whether
-    it came from a prescription or a list (cascade:prescribedOrReported), the one content every version needs. Each
+    it is a request for the medication or a report of its use (cascade:prescribedOrReported), the one content every
+    version needs. Each
     version of a clinical record names the pod's subject as its cascade:patient unless its fields name one.
 
     A related person is a record of kind related-person, or of the full name of cascade:RelatedPerson, whose own fields are

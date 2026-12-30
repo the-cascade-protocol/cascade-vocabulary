@@ -1,0 +1,12 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000034> a cascade:PrescribedOrReportedMedication .
+
+<ni:///sha-256;dates-absent-medication-use-time> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000034> ;
+    cascade:drugName "ibuprofen" ;
+    cascade:prescribedOrReported "reportedUse" ;
+    cascade:valueAbsentForReason <ni:///sha-256;dates-absent-medication-use-time#absent-medicationUseTime> .
+<ni:///sha-256;dates-absent-medication-use-time#absent-medicationUseTime> cascade:absentValueProperty cascade:medicationUseTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> .

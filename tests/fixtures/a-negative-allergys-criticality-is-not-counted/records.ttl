@@ -1,0 +1,21 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:low a cascade:AllergyOrIntolerance .
+:lowVersion prov:specializationOf :low ; cascade:patient :subject ; cascade:allergenName "Peanut" ; cascade:allergyCriticality "low" .
+:lowRevision a cascade:Revision ; cascade:revisionOf :low ; cascade:version :lowVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:absent a cascade:AllergyOrIntolerance .
+:absentVersion prov:specializationOf :absent ; cascade:patient :subject ; cascade:allergenName "Peanut" ; cascade:allergyCriticality "high" ; cascade:statedAbsent true .
+:absentRevision a cascade:Revision ; cascade:revisionOf :absent ; cascade:version :absentVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:refuted a cascade:AllergyOrIntolerance .
+:refutedVersion prov:specializationOf :refuted ; cascade:patient :subject ; cascade:allergenName "Peanut" ; cascade:allergyCriticality "high" ; cascade:verificationStatus "refuted" .
+:refutedRevision a cascade:Revision ; cascade:revisionOf :refuted ; cascade:version :refutedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

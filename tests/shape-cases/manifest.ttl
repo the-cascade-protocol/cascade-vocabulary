@@ -2577,3 +2577,155 @@
   mf:action [ sht:dataGraph <record-medication-dispense/type-text-empty.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:MedicationDispenseShape ; sh:resultPath cascade:dispenseTypeText ] ] .
+
+<#record-allergy/stated-absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/stated-absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-allergy/stated-absent-one> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/stated-absent-one.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentShape ; sh:resultPath cascade:statedAbsent ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-procedure/stated-absent-on-a-procedure> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/stated-absent-on-a-procedure.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentShape ; sh:resultPath prov:specializationOf ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-procedure/planned> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/planned.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-procedure/planned-with-a-procedure-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/planned-with-a-procedure-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedActTimeShape ] ] .
+
+<#record-immunization/planned-with-an-occurrence-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/planned-with-an-occurrence-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedActTimeShape ] ] .
+
+<#record-procedure/planned-time-of-an-act-not-planned> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/planned-time-of-an-act-not-planned.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PlannedTimeShape ; sh:resultPath cascade:planned ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-observation/status-outside-the-list> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/status-outside-the-list.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationShape ; sh:resultPath [ sh:inversePath prov:specializationOf ] ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-observation/category-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/category-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ObservationCategoryShape ; sh:resultPath cascade:observationCategory ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-variant/absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant/absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-variant/absent-without-stated-absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant/absent-without-stated-absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VariantPresenceShape ] ] .
+
+<#record-variant/presence-outside-the-list> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant/presence-outside-the-list.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VariantPresenceShape ; sh:resultPath cascade:variantPresenceCode ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-procedure/primary-source-on-a-procedure> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/primary-source-on-a-procedure.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrimarySourceShape ; sh:resultPath prov:specializationOf ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-note-or-document/two-descriptions> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-note-or-document/two-descriptions.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ClinicalNoteOrDocumentShape ; sh:resultPath cascade:noteOrDocumentDescription ; sh:resultSeverity sh:Violation ] ] .
+
+<#dates-and-absent-values/padded-planned-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-planned-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-planned-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-planned-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-allergy/stated-absent-naming-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/stated-absent-naming-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentNamedShape ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-condition/stated-absent-naming-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/stated-absent-naming-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentNamedShape ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-observation/stated-absent-naming-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-observation/stated-absent-naming-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentNamedShape ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-lab-result/stated-absent-naming-nothing> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-lab-result/stated-absent-naming-nothing.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:StatedAbsentNamedShape ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-allergy/none-known-and-stated-absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-allergy/none-known-and-stated-absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NoneKnownShape ; sh:resultPath cascade:statedAbsent ; sh:resultSeverity sh:Violation ] ] .
+
+<#record-variant/present-and-stated-absent> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-variant/present-and-stated-absent.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VariantPresentShape ; sh:resultSeverity sh:Violation ] ] .
+
+<#dates-and-absent-values/padded-asserted-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-asserted-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-asserted-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-asserted-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/padded-medication-use-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-medication-use-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-medication-use-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-medication-use-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/padded-note-indexed-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/padded-note-indexed-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-note-indexed-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-note-indexed-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-note-service-period> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-note-service-period.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-test-code> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-test-code.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-medication/asserted-date-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/asserted-date-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AssertedDateShape ; sh:resultPath cascade:assertedDate ] ] .
+
+<#record-medication/medication-use-time-two> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-medication/medication-use-time-two.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PrescribedOrReportedMedicationShape ; sh:resultPath cascade:medicationUseTime ] ] .
+
+<#record-note-or-document/indexed-date-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-note-or-document/indexed-date-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ClinicalNoteOrDocumentShape ; sh:resultPath cascade:noteOrDocumentIndexedDate ] ] .

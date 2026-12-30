@@ -1,2 +1,2 @@
-?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment
-<urn:cascade:entry:2dda9f7a08f807fb233a050bd6c5d483ea4e1a25d6280f21590dbdf0e22d3ec2>	<urn:x:peanut>	"Peanut"			"severe"						
+?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?dateBasis	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment
+<urn:cascade:entry:2dda9f7a08f807fb233a050bd6c5d483ea4e1a25d6280f21590dbdf0e22d3ec2>	<urn:x:peanut>	"Peanut"			"severe"							

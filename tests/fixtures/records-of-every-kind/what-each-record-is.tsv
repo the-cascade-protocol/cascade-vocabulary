@@ -12,3 +12,7 @@
 <urn:x:report>	"Report"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:x:note>	"Note or document"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:x:dispense>	"Medication dispense"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:interpretationOnlyIssued>	"Variant interpretation"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:statement>	"Medication"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:indexedNote>	"Note or document"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:x:planned>	"Immunization"	"false"^^<http://www.w3.org/2001/XMLSchema#boolean>

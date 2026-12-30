@@ -1,0 +1,9 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000039> a cascade:ClinicalNoteOrDocument .
+
+<ni:///sha-256;indexed-date-a-string> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000039> ;
+    cascade:noteOrDocumentTypeName "Progress note" ;
+    cascade:noteOrDocumentIndexedDate "2025-08-09" .

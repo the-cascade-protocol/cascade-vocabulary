@@ -185,3 +185,33 @@
     cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/7258> .
 :withdrawnBRevision a cascade:Revision ; cascade:revisionOf :withdrawnB ; cascade:version :withdrawnBVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:cancelledYes a cascade:PrescribedOrReportedMedication .
+:cancelledYesVersion prov:specializationOf :cancelledYes ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "cancelled, active" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000001> ; cascade:workflowStatus "active" .
+:cancelledYesRevision a cascade:Revision ; cascade:revisionOf :cancelledYes ; cascade:version :cancelledYesVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:cancelledNo a cascade:PrescribedOrReportedMedication .
+:cancelledNoVersion prov:specializationOf :cancelledNo ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "cancelled, no" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000001> ; cascade:workflowStatus "cancelled" .
+:cancelledNoRevision a cascade:Revision ; cascade:revisionOf :cancelledNo ; cascade:version :cancelledNoVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:notPerformedYes a cascade:PrescribedOrReportedMedication .
+:notPerformedYesVersion prov:specializationOf :notPerformedYes ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "notPerformed, active" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000002> ; cascade:workflowStatus "active" .
+:notPerformedYesRevision a cascade:Revision ; cascade:revisionOf :notPerformedYes ; cascade:version :notPerformedYesVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:notPerformedNo a cascade:PrescribedOrReportedMedication .
+:notPerformedNoVersion prov:specializationOf :notPerformedNo ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "notPerformed, no" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000002> ; cascade:doNotPerform true .
+:notPerformedNoRevision a cascade:Revision ; cascade:revisionOf :notPerformedNo ; cascade:version :notPerformedNoVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:enteredInErrorYes a cascade:PrescribedOrReportedMedication .
+:enteredInErrorYesVersion prov:specializationOf :enteredInErrorYes ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "enteredInError, active" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000003> ; cascade:workflowStatus "active" .
+:enteredInErrorYesRevision a cascade:Revision ; cascade:revisionOf :enteredInErrorYes ; cascade:version :enteredInErrorYesVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:enteredInErrorNo a cascade:PrescribedOrReportedMedication .
+:enteredInErrorNoVersion prov:specializationOf :enteredInErrorNo ; cascade:patient :subject ; cascade:prescribedOrReported "prescribed" ; cascade:drugName "enteredInError, no" ; cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/9000003> ; cascade:workflowStatus "entered-in-error" .
+:enteredInErrorNoRevision a cascade:Revision ; cascade:revisionOf :enteredInErrorNo ; cascade:version :enteredInErrorNoVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

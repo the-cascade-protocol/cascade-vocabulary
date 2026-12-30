@@ -8,7 +8,6 @@
 <urn:x:procedureVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Colonoscopy"
 <urn:x:medicationVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2023-06-15"^^<http://www.w3.org/2001/XMLSchema#date>
 <urn:x:immunizationVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-10-01"^^<http://www.w3.org/2001/XMLSchema#date>
-<urn:x:interpretationVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2024-03-12"^^<http://www.w3.org/2001/XMLSchema#date>
 <urn:x:interpretationIssuedVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2024-03-12T09:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
 <urn:x:labResultVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-03-27T12:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
 <urn:x:procedureVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2024-03-01"^^<http://www.w3.org/2001/XMLSchema#date>
@@ -20,4 +19,20 @@
 <urn:x:noteVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Progress note"
 <urn:x:noteVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-05-06"^^<http://www.w3.org/2001/XMLSchema#date>
 <urn:x:dispenseVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"amoxicillin 500 MG Oral Capsule"
-<urn:x:dispenseVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2024-02-11"^^<http://www.w3.org/2001/XMLSchema#date>
+<urn:x:medicationVersion>	<https://ns.cascadeprotocol.org/cascade#displayDateBasis>	<https://ns.cascadeprotocol.org/cascade#DateFromUseStart>
+<urn:x:prescriptionVersion>	<https://ns.cascadeprotocol.org/cascade#displayDateBasis>	<https://ns.cascadeprotocol.org/cascade#DateFromWrittenDate>
+<urn:x:noteVersion>	<https://ns.cascadeprotocol.org/cascade#displayDateBasis>	<https://ns.cascadeprotocol.org/cascade#DateFromWrittenDate>
+<urn:x:interpretationVersion>	<https://ns.cascadeprotocol.org/cascade#displayEffectiveDate>	"2024-03-12"^^<http://www.w3.org/2001/XMLSchema#date>
+<urn:x:interpretationIssuedVersion>	<https://ns.cascadeprotocol.org/cascade#displayIssuedTime>	"2024-03-12T09:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
+<urn:x:interpretationIssuedVersion>	<https://ns.cascadeprotocol.org/cascade#displayEffectiveDate>	"2024-03-10"^^<http://www.w3.org/2001/XMLSchema#date>
+<urn:x:interpretationOnlyIssuedVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2024-04-02T09:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
+<urn:x:interpretationOnlyIssuedVersion>	<https://ns.cascadeprotocol.org/cascade#displayIssuedTime>	"2024-04-02T09:30:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>
+<urn:x:statementVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"ibuprofen 200 MG Oral Tablet"
+<urn:x:statementVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-07-04"^^<http://www.w3.org/2001/XMLSchema#date>
+<urn:x:statementVersion>	<https://ns.cascadeprotocol.org/cascade#displayDateBasis>	<https://ns.cascadeprotocol.org/cascade#DateFromUseTime>
+<urn:x:indexedNoteVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Discharge summary"
+<urn:x:indexedNoteVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2025-08-09"^^<http://www.w3.org/2001/XMLSchema#date>
+<urn:x:indexedNoteVersion>	<https://ns.cascadeprotocol.org/cascade#displayDateBasis>	<https://ns.cascadeprotocol.org/cascade#DateFromIndexedDate>
+<urn:x:plannedVersion>	<https://ns.cascadeprotocol.org/cascade#displayName>	"Tetanus"
+<urn:x:plannedVersion>	<https://ns.cascadeprotocol.org/cascade#displayDate>	"2027-01-15"^^<http://www.w3.org/2001/XMLSchema#date>
+<urn:x:plannedVersion>	<https://ns.cascadeprotocol.org/cascade#displayDateBasis>	<https://ns.cascadeprotocol.org/cascade#DateFromPlannedTime>

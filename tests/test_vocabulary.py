@@ -344,11 +344,10 @@ class TestTermsTheShapesAndOntologyAgreeOn:
 
             Each property whose range is the union of the four date types is compared with the `sh:in` list of
             `cascade:absentValueProperty`; one that the list leaves out fails, but the two bounds and the events of a structured
-            dosage and the two of a document's service period, which no adapter writes an absent reason for and nothing reads.
+            dosage, which no adapter writes an absent reason for and nothing reads.
             """
             dated = partial_date_properties() - {CASCADE_NS.dosageBoundsPeriodStart, CASCADE_NS.dosageBoundsPeriodEnd,
-                                                 CASCADE_NS.dosageEvent,
-                                                 CASCADE_NS.documentServicePeriodStart, CASCADE_NS.documentServicePeriodEnd}
+                                                 CASCADE_NS.dosageEvent}
             assert dated and sorted(dated - listed_by_a_shape(CASCADE_NS.absentValueProperty)) == []
 
     class TestGivenAnyPropertyAValueCanBeAbsentFor:
@@ -368,13 +367,14 @@ class TestTermsTheShapesAndOntologyAgreeOn:
             """has for its domain exactly the classes of those properties
 
             The classes that the properties a value can be absent for are read on are compared with the classes in the
-            domain of `cascade:valueAbsentForReason`; a class on one side only fails.
+            domain of `cascade:valueAbsentForReason`; a class on one side only fails. `prov:Entity` is left out: the two
+            ends of a service period are read on a kept document too, which is given no absent value.
             """
             graph = vocabulary()
             of_those = {c for p in listed_by_a_shape(CASCADE_NS.absentValueProperty) for c in classes_read_on(p)}
             stated = {c for domain in graph.objects(CASCADE_NS.valueAbsentForReason, RDFS.domain)
                       for c in members(graph, domain)}
-            assert len(of_those) > 9 and stated == of_those
+            assert len(of_those) > 9 and stated == of_those - {PROV.Entity}
 
     class TestGivenAPropertyForACodeInAnotherSystem:
         @pytest.mark.parametrize("path", [

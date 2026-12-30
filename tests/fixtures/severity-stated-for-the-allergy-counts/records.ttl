@@ -23,4 +23,13 @@
 :quietRevision a cascade:Revision ; cascade:revisionOf :quiet ; cascade:version :quietVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
 
+:unseen a cascade:AllergyOrIntolerance .
+:unseenVersion prov:specializationOf :unseen ; cascade:patient :subject ;
+    cascade:allergenName "Peanut" ;
+    cascade:statedAbsent true ;
+    cascade:reaction :cough .
+:unseenRevision a cascade:Revision ; cascade:revisionOf :unseen ; cascade:version :unseenVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:cough cascade:reactionManifestationText "Cough" ; cascade:reactionSeverity "mild" .
 :hives cascade:reactionManifestationText "Hives" ; cascade:reactionSeverity "mild" .

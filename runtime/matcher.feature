@@ -899,7 +899,8 @@ Feature: The matcher's procedure
 
     Where R8's dates cannot tell whether two conditions of one code in two entries are one, the review lists the pair
     (dates-cannot-tell): either has no onset, or one has no end it can read and began on or before the other's end,
-    each date read as the days its precision covers, unless the two are currently different. A person answers it with
+    each date read as the days its precision covers, unless the two are currently different or one is negative and the
+    other not (M26). A person answers it with
     a Same or a Different. tests/fixtures/conditions-whose-dates-cannot-tell shows it.
 
     A concern, a condition of the category `health-concern`, joins only another concern. A diagnosis, or a condition
@@ -974,7 +975,7 @@ Feature: The matcher's procedure
 
     With no drug products version held, no RxNorm code joins. A pair that shares a code and is left apart, such as two
     records of one ingredient, one dose form, one brand name or a product the table does not list, is "possibly the same
-    medication" on the review, for a person to confirm. No step asks a question, so the vocabulary's fixtures
+    medication" on the review, for a person to confirm, unless one is negative and the other not (M26). No step asks a question, so the vocabulary's fixtures
     show it. R10 joins only records that share no code, so a brand and its generic that also share a code that is not a
     product are left to a person too. So are a pair of one product or one NDC that the period test (M15) keeps apart,
     as two courses or one course with a gap.
@@ -1432,11 +1433,15 @@ Feature: The matcher's procedure
     when neither has a LOINC code, from documents naming one organization record, or two currently the same
     organization, as custodian or author, as R18 reads them, when the shorter one's text, read as lines with the white
     space in each line made one space and trimmed, and blank lines dropped, begins or ends the longer one's as whole
-    lines, and the longer one is dated no earlier (cascade:noteOrDocumentDate), by instant when both are times and by
-    day otherwise, when both are dated. A note grows at an end, after its last visit or before its first, newest first;
+    lines, and the longer one is dated no earlier: by when the two were written (cascade:noteOrDocumentDate), else by
+    when they were indexed (cascade:noteOrDocumentIndexedDate), never one by the first and the other by the second, so a
+    note that states only when it was written and one that states only when it was indexed are not joined; by instant
+    when both are times and by day otherwise. A note that states neither date is held to none. A note grows at an end, after its last visit or before its first, newest first;
     a text held in the middle of another is a template's, not a growth. Growth is a chain: a shorter note that two notes
-    of its type and organization hold, dated no earlier, neither of which holds the other, joins neither, since two notes
-    grown apart from one text are two visits written from one template. So the notes R19 joins into one entry are a
+    of its type and organization hold, neither of which holds the other, joins neither, since two notes grown apart from
+    one text are two visits written from one template; unless a comparison of like with like, written date with written
+    date or else indexed with indexed, to the day or to the year or month where that is all the note states, shows one of
+    the two dated earlier. One whose date cannot be compared so is counted. So the notes R19 joins into one entry are a
     chain, each holding the one before it, and the entry leads with the latest, which holds every line of the others. R20
     joins two notes of one type, read as R19 reads it, whose texts are the same once every run of white space is one
     space and the ends are trimmed, from any sources and whatever their dates, one note with two copies; it never joins
@@ -1501,12 +1506,16 @@ Feature: The matcher's procedure
         | same product code and prior prescription | medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025" | Drug products table version 1, version 1 of medication RxNorm 197361 "amlodipine 5 MG, January to April 2025", version 1 of medication RxNorm 197361 "amlodipine 5 MG, renewed in May 2025" |
 
   Rule: M26. A negative record is never the same as one that is not
-    cascade-vocabulary#820, the ruling of 2026-12-28: a record that says no is kept with its status, never dropped, and
-    a negative never joins a positive. A version is negative when it states one of the statements
+    cascade-vocabulary#820. A record that says no is a claim its source made, so it is kept with its status and never
+    dropped, and it says the opposite of one that does not, so a negative never joins a positive and the disagreement
+    stays visible (PRINCIPLES.md 4: "Where two sources disagree, both stay"). A version is negative when it states one of the statements
     cascade:NegativeStatements lists: its cascade:negativeProperty with its cascade:negativeValue, or with any value where
-    the statement gives none. They are a verification status refuted or entered-in-error, a workflow status
-    entered-in-error, not-done or not-taken, cascade:doNotPerform true, cascade:planned true, and any cascade:noneKnownCode. A record is
-    negative when its current version is. A row (record, other) of a comparison (M4) is a match only when both are
+    the statement gives none, and, where the statement names kinds by cascade:appliesToClass, a version of one of those
+    kinds. They are a verification status refuted or entered-in-error, a workflow status entered-in-error, not-done or
+    not-taken, cascade:doNotPerform true, cascade:planned true, cascade:statedAbsent true and any
+    cascade:noneKnownCode, of any kind; a workflow status cancelled of a report, a lab result, an observation, a variant,
+    a variant interpretation, a medication or a medication dispense; a workflow status declined of a medication dispense;
+    and a note's content status entered-in-error. A record is negative when its current version is. A row (record, other) of a comparison (M4) is a match only when both are
     negative or neither is, so the matcher writes no judgment that holds a negative and a record that is not, whatever
     rule would join them, and two negatives a rule joins, as two allergies of one code that their sources each refute,
     are the same. A planned vaccination or procedure is negative: it never joins a record of the act itself, and a

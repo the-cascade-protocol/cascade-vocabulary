@@ -8,6 +8,7 @@
 :version prov:specializationOf <urn:uuid:3c5e7a91-2b4d-8f60-a1c3-5d7e9f1b3a52> ;
     cascade:patient :patient ;
     cascade:testName "Body temperature" ;
+    cascade:observationCategory "vital-signs"^^<http://terminology.hl7.org/CodeSystem/observation-category> ;
     cascade:resultValueKind cascade:QuantityResultValue ;
     cascade:resultQuantity :value ;
     cascade:resultClinicallyRelevantTime "2026-03-02T07:30:00Z"^^xsd:dateTime .

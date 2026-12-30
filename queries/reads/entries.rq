@@ -4,13 +4,15 @@
 # (queries/reads/entry.rq). Its lead is the member the ladder ranks first, a member the person entered before any read
 # from a document (queries/derivations/lead-members.rq), and the entry is named by its lead's current version
 # (cascade:displayName, queries/derivations/records.rq). Its status is the one stated by the member status-sources.rq
-# picks: a verification status of refuted rules the record out and reads "refuted"; a medication's or a dispense's
+# picks: a verification status of refuted rules the record out and reads "refuted"; cascade:statedAbsent true reads
+# "stated-absent"; a medication's or a dispense's
 # status is its entry's cascade:statusLifecycle, the class rules L1 and L2 give (medication-lifecycles.rq,
 # medication-dispense-lifecycles.rq), as a word; any other kind's is its clinical or workflow status as written. A note's
 # content status (preliminary, final, amended) is a field of its version, never an entry's status.
 # Its date is the cascade:displayDate of the member queries/derivations/date-sources.rq picks among those that state one,
 # ranked as C7 ranks the members an entry takes its dates from; an allergy, which has no display date, takes its onset
-# date from the member picked the same way.
+# date from the member picked the same way. ?dateBasis is the word for what that member's date was read from
+# (cascade:displayDateBasis, by its concept's skos:notation), unbound where the date names none.
 #
 # Its taking answer is the answer to "are you taking this?" that a person's counting judgment of the verdict Taking,
 # StoppedTaking or NotSureIfTaking gives over any member of the entry, beside the status and never in it. Of the answers
@@ -27,7 +29,7 @@ PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
-SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?severity ?severityNotRanked ?date ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment
+SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?severity ?severityNotRanked ?date ?dateBasis ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment
 WHERE {
   VALUES (?kind ?wanted) { (UNDEF UNDEF) }
   ?entry cascade:leadMember ?lead .
@@ -37,6 +39,7 @@ WHERE {
     ?entry cascade:statusFrom ?from .
     ?from pav:hasCurrentVersion ?stating .
     OPTIONAL { ?stating cascade:verificationStatus ?verification }
+    OPTIONAL { ?stating cascade:statedAbsent ?absent }
     OPTIONAL { ?stating cascade:clinicalStatus ?clinical }
     OPTIONAL { ?stating cascade:workflowStatus ?workflow }
   }
@@ -44,12 +47,21 @@ WHERE {
   # cascade:MedicationEnteredInError reads "entered-in-error", cascade:MedicationDispenseInProgress "in-progress".
   BIND (LCASE(REPLACE(REPLACE(STRAFTER(STR(?class), "#Medication"), "^Dispense", ""), "([a-z])([A-Z])", "$1-$2"))
         AS ?classWord)
-  BIND (IF(COALESCE(?verification = "refuted", false), "refuted", COALESCE(?classWord, ?clinical, ?workflow))
+  BIND (IF(COALESCE(?verification = "refuted", false), "refuted",
+           IF(COALESCE(?absent = true, false), "stated-absent", COALESCE(?classWord, ?clinical, ?workflow)))
         AS ?status)
   OPTIONAL { ?entry cascade:topCriticality ?criticality }
   OPTIONAL { ?entry cascade:topSeverity ?severity }
   OPTIONAL { ?entry cascade:topSeverityNotRanked ?severityNotRanked }
-  OPTIONAL { ?entry cascade:dateFrom/pav:hasCurrentVersion/cascade:displayDate ?displayed }
+  OPTIONAL {
+    ?entry cascade:dateFrom/pav:hasCurrentVersion ?dated .
+    ?dated cascade:displayDate ?displayed .
+    OPTIONAL {
+      ?dated cascade:displayDateBasis ?basis .
+      VALUES (?basis ?dateBasis) { (cascade:DateFromUseStart "use-start") (cascade:DateFromUseTime "use-time") (cascade:DateFromWrittenDate "written-date")
+                                   (cascade:DateFromIndexedDate "indexed-date") (cascade:DateFromPlannedTime "planned-time") }
+    }
+  }
   OPTIONAL { ?entry cascade:onsetDateFrom/pav:hasCurrentVersion/cascade:onsetDate ?onset }
   BIND (COALESCE(?displayed, ?onset) AS ?date)
   OPTIONAL {

@@ -131,7 +131,7 @@ cascade:allergenCode a owl:ObjectProperty ;
 
 cascade:noneKnownCode a owl:ObjectProperty ;
     rdfs:label "none known code"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance or of a condition, the code by which its source says the person has none known, of any kind or of one kind: a version that states it records no allergy and no condition, so it states no cascade:allergenCode, cascade:conditionCode or cascade:conditionCodeInOtherSystem. A code IRI, one for each coding the source gave of it. From FHIR, a coding of AllergyIntolerance.code, \"Code for an allergy or intolerance statement (either a positive or a negated/excluded statement)\", that is a SNOMED CT no-known-allergy situation: 716186003 No known allergy, 409137002 No known drug allergy, 429625007 No known food allergy, 428607008 No known environmental allergy. US Core 6.1: \"If a patient has been asked, but has indicated they have no known allergies, this would be represented as: AllergyIntolerance.code = \"716186003\" (No known allergy (situation)) AllergyIntolerance.verificationStatus = \"confirmed\"\". From C-CDA, of an Allergy - Intolerance Observation its entry negates with no allergen (\"Use negationInd=\"true\" to indicate that the allergy was not observed\"), the code C-CDA on FHIR's ConceptMap CF-NoKnownAllergies maps its value to: 419199007 Allergy to substance to 716186003, 416098002 Allergy to drug to 409137002, 414285001 Allergy to food to 429625007. Of a Problem Observation its entry negates whose value is SNOMED CT 64572001 Disease or 55607006 Problem, that value: C-CDA R2.1 says \"A negationInd of \"true\" coupled with an observation/value of SNOMED code 64572001 \"Disease (disorder)\" indicates that the patient has no known conditions\", and sources write 55607006 Problem so (cascade-bridge-adapter-ccda#58). Every status the source gives stays on its own term. A version that states it is negative (cascade:NegativeStatements)."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, the code by which its source says the person has none known, of any kind or of one kind: a version that states it records no allergy and no condition, so it states no cascade:allergenCode, cascade:conditionCode or cascade:conditionCodeInOtherSystem. A code IRI, one for each coding the source gave of it. From FHIR, a coding of AllergyIntolerance.code, \"Code for an allergy or intolerance statement (either a positive or a negated/excluded statement)\", that is a SNOMED CT no-known-allergy situation: 716186003 No known allergy, 409137002 No known drug allergy, 429625007 No known food allergy, 428607008 No known environmental allergy, 1003774007 No known latex allergy. US Core 6.1: \"If a patient has been asked, but has indicated they have no known allergies, this would be represented as: AllergyIntolerance.code = \"716186003\" (No known allergy (situation)) AllergyIntolerance.verificationStatus = \"confirmed\"\". From C-CDA, of an Allergy - Intolerance Observation its entry negates with no allergen (\"Use negationInd=\"true\" to indicate that the allergy was not observed\"), the code C-CDA on FHIR's ConceptMap CF-NoKnownAllergies maps its value to: 419199007 Allergy to substance to 716186003, 416098002 Allergy to drug to 409137002, 414285001 Allergy to food to 429625007, or, where the negated substance has a negated concept of its own, that concept (CF-allergies: \"use equivalent negated concept\"), as 1003774007 for latex. Of a Problem Observation its entry negates whose value is SNOMED CT 64572001 Disease or 55607006 Problem, that value: C-CDA R2.1 says \"A negationInd of \"true\" coupled with an observation/value of SNOMED code 64572001 \"Disease (disorder)\" indicates that the patient has no known conditions\", and sources write 55607006 Problem so (cascade-bridge-adapter-ccda#58). Every status the source gives stays on its own term. A version that states it names no allergen and states no cascade:statedAbsent: the code says it. A version that states it is negative (cascade:NegativeStatements)."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.code> ,
         <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-allergyintolerance.html> ,
@@ -219,22 +219,29 @@ cascade:allergyCategory a owl:DatatypeProperty ;
 
 cascade:onsetDate a owl:DatatypeProperty ;
     rdfs:label "onset date"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance or of a condition, or of a reaction of an allergy, when it began, as FHIR's AllergyIntolerance.onsetDateTime, AllergyIntolerance.reaction.onset (\"Record of the date and/or time of the onset of the Reaction.\") or Condition.onsetDateTime, or a C-CDA observation's effectiveTime, its value or else its low, a Reaction Observation's included, typed by the precision the source wrote it to. An onset given as an age, a period or a string is not held."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, or of a reaction of an allergy, its onset as its source means it, as FHIR's AllergyIntolerance.onsetDateTime, AllergyIntolerance.reaction.onset (\"Record of the date and/or time of the onset of the Reaction.\") or Condition.onsetDateTime, or a C-CDA observation's effectiveTime, its value or else its low, a Reaction Observation's included, typed by the precision the source wrote it to. It states one of two things, by what it is of: of a condition, when the condition began (FHIR's onset[x]: \"the condition began, in the opinion of the clinician\"; a Problem Observation's low \"asserts when the condition became biologically active\"); of an allergy, FHIR's \"when allergy or intolerance was identified\" or, from C-CDA, the Allergy - Intolerance Observation's low, \"the time at which the observation holds for the patient\", neither of which says when the reaction to the substance began. The matcher compares the one term. An onset given as an age, a period or a string is not held."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:AllergyReaction ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.onset_x_> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.onset_x_> .
 
 cascade:recordedDate a owl:DatatypeProperty ;
     rdfs:label "recorded date"@en ;
-    rdfs:comment "Of a version of a condition, an allergy or intolerance, a vaccination or a medication statement, when its source first recorded the statement, not when the thing happened and not when the source last changed it (pav:lastUpdateOn): FHIR's Condition.recordedDate or AllergyIntolerance.recordedDate (\"when this particular ... record was created in the system\") Immunization.recorded (\"The date the occurrence of the immunization was first captured in the record\") or MedicationStatement.dateAsserted (\"The date when the medication statement was asserted by the information source\"). C-CDA has no source for it: an entry's author/time is a change time (#816, 2026-12-23). Typed by the precision the source wrote it to. Not pav:authoredOn, whose PAV definition is \"the last time of authoring\", and which FHIR's MedicationRequest.authoredOn would collide with."@en ;
+    rdfs:comment "Of a version of a condition, an allergy or intolerance, a vaccination or a medication, when its source first recorded the statement: not when the thing happened, not when its information source asserted it (cascade:assertedDate) and not when the source last changed it (pav:lastUpdateOn). FHIR's Condition.recordedDate or AllergyIntolerance.recordedDate (\"when this particular ... record was created in the system\") or Immunization.recorded (\"The date the occurrence of the immunization was first captured in the record\"), or a C-CDA entry's earliest author/time, as HL7's C-CDA on FHIR maps it: for an allergy \"/author/time → .recordedDate: Only map earliest author/time\", for a problem \"Earliest, if more than one\", for an immunization \"/author/time | .recorded | Earliest, if more than one.\" An EVN Medication Activity's earliest author/time is the statement's recorded date in the same way. An author stated only on the concern act is read too, as CF-allergies and CF-problems both say \"it is recommended that those data be mapped\". Typed by the precision the source wrote it to. Not pav:authoredOn, whose PAV definition is \"the last time of authoring\", and which FHIR's MedicationRequest.authoredOn would collide with."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination cascade:PrescribedOrReportedMedication ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.recordedDate> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.recordedDate> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.recorded> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.dateAsserted> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.recordedDate> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.recordedDate> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.recorded> , <https://hl7.org/fhir/us/ccda/CF-allergies.html> , <https://hl7.org/fhir/us/ccda/CF-problems.html> , <https://hl7.org/fhir/us/ccda/CF-immunizations.html> .
+
+cascade:assertedDate a owl:DatatypeProperty ;
+    rdfs:label "asserted date"@en ;
+    rdfs:comment "Of a version of a medication or of a condition, when its information source asserted it: FHIR's MedicationStatement.dateAsserted (\"The date when the medication statement was asserted by the information source.\"), or a condition's assertedDate extension (\"The date on which the existence of the Condition was first asserted or acknowledged.\"), which C-CDA on FHIR's CF-problems also fills from a C-CDA Date of Diagnosis act (LOINC 77975-1), its effectiveTime. Not when a system recorded the statement (cascade:recordedDate), and not when the use or the condition began. Typed by the precision the source wrote it to."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:PrescribedOrReportedMedication ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.dateAsserted> , <https://hl7.org/fhir/R4/extension-condition-asserteddate.html> , <https://hl7.org/fhir/us/ccda/CF-problems.html> .
 
 cascade:addedNoteText a owl:DatatypeProperty ;
     rdfs:label "added note text"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance, a condition, a vaccination or a lab result, the text of one note a person added to it, as FHIR's note, one for each note; and of a reaction of an allergy, each note a person added to it, as FHIR's reaction note (\"Additional text about the adverse reaction event not captured in other fields.\"), on the reaction, so the value says which reaction it is about. The text a source wrote for the record itself is cascade:narrativeText."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination cascade:AllergyReaction ) ] ;
+    rdfs:comment "Of a version of an allergy or intolerance, a condition, a vaccination, a lab result or an observation, the text of one note a person added to it, as FHIR's note, one for each note; and of a reaction of an allergy, each note a person added to it, as FHIR's reaction note (\"Additional text about the adverse reaction event not captured in other fields.\"), on the reaction, so the value says which reaction it is about. The text a source wrote for the record itself is cascade:narrativeText."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:LaboratoryTestResult cascade:Observation cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance cascade:Vaccination cascade:AllergyReaction ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.note> , <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.reaction.note> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.note> , <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.note> , <https://hl7.org/fhir/R4/observation-definitions.html#Observation.note> .
 
@@ -254,8 +261,8 @@ cascade:clinicalStatus a owl:DatatypeProperty ;
 
 cascade:workflowStatus a owl:DatatypeProperty ;
     rdfs:label "workflow status"@en ;
-    rdfs:comment "Of a version, where the act or statement it records stands, as the status code FHIR gives the resource it is: Immunization.status, Procedure.status, Observation.status, MedicationRequest.status, MedicationStatement.status, MedicationDispense.status, DiagnosticReport.status or DocumentReference.status. Each kind's shape lists its codes. From C-CDA, an entry's statusCode mapped into them, or not-done for a vaccination or procedure the entry negates; a vaccination or procedure in INT mood states cascade:planned instead, since its statusCode says where the plan stands, which no FHIR status of a done act names. Those of cascade:NegativeStatements make a version negative: entered-in-error, not-done and not-taken."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure cascade:LaboratoryTestResult
+    rdfs:comment "Of a version, where the act or statement it records stands, as the status code FHIR gives the resource it is: Immunization.status, Procedure.status, Observation.status, MedicationRequest.status, MedicationStatement.status, MedicationDispense.status, DiagnosticReport.status or DocumentReference.status. Each kind's shape lists its codes. From C-CDA, an entry's statusCode mapped into them, or not-done for a vaccination or procedure the entry negates; a vaccination or procedure in a planned mood states cascade:planned instead, since its statusCode says where the plan stands, which no FHIR status of a done act names. Those of cascade:NegativeStatements make a version negative: entered-in-error, not-done and not-taken, and, for the kinds their concepts name, cancelled and declined."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure cascade:LaboratoryTestResult cascade:Observation
         cascade:PrescribedOrReportedMedication cascade:GeneticVariantFinding cascade:VariantInterpretation
         cascade:DiagnosticReport cascade:ClinicalNoteOrDocument cascade:MedicationDispense ) ] ;
     rdfs:range xsd:string ;
@@ -289,7 +296,7 @@ cascade:vaccineCode a owl:ObjectProperty ;
 
 cascade:vaccinationOccurrenceTime a owl:DatatypeProperty ;
     rdfs:label "vaccination occurrence time"@en ;
-    rdfs:comment "Of a version of a vaccination, when the vaccine was given, as FHIR's Immunization.occurrenceDateTime or a C-CDA Immunization Activity's effectiveTime, its value or else its low, typed by the precision the source wrote it to."@en ;
+    rdfs:comment "Of a version of a vaccination, the \"Date vaccine administered or was to be administered\", as FHIR's Immunization.occurrenceDateTime gives it, or a C-CDA Immunization Activity's effectiveTime, its value or else its low, typed by the precision the source wrote it to. A vaccination its source says was not given states the time as sent, the time it was to be given, so this time alone never says the vaccine was given. A planned version states cascade:plannedTime instead."@en ;
     rdfs:domain cascade:Vaccination ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.occurrence_x_> .
@@ -325,18 +332,25 @@ cascade:vaccinationBodySiteText a owl:DatatypeProperty ;
 cascade:LaboratoryTestResult a owl:Class ;
     rdfs:label "laboratory test result"@en ;
     cascade:refKind "lab-result" ;
-    rdfs:comment "One result of a laboratory test, as a FHIR Observation in the laboratory category, or with no category and a LOINC code that is not a vital sign's, or a C-CDA Result Observation inside a Result Organizer: the test's name and codes, its value and unit, its reference ranges, the time it is about and its status. A vital sign is not one. A laboratory panel, a FHIR Observation in the laboratory category whose hasMember names its tests (\"This observation is a group observation (e.g. a battery, a panel of tests, a set of vital sign measurements)\"), is a lab result too, with no value where its source gave none, naming each member by obo:RO_0002351: its kind follows its category, never the link (2026-12-29)."@en ;
+    rdfs:comment "One result of a laboratory test, as a FHIR Observation in the laboratory category (\"The results of observations generated by laboratories.\"), or a C-CDA Result Observation inside a Result Organizer: the test's name and codes, its value and unit, its reference ranges, the time it is about and its status. A FHIR Observation with no category states no kind, so it is a cascade:Observation. C-CDA states no laboratory flag, so a C-CDA Result Observation is held as a lab result without its source stating laboratory, until it is classified from the LOINC table the pod names: until then a result that is not a laboratory's, such as a clinical test, is read as a lab result and is missing from the observations. A vital sign is not one. A laboratory panel, a FHIR Observation in the laboratory category whose hasMember names its tests (\"This observation is a group observation (e.g. a battery, a panel of tests, a set of vital sign measurements)\"), is a lab result too, with no value where its source gave none, naming each member by obo:RO_0002351: its kind follows its category, never the link (2026-12-29)."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> .
 
 cascade:Observation a owl:Class ;
     rdfs:label "observation"@en ;
     cascade:refKind "observation" ;
-    rdfs:comment "Something someone measured or noticed that is not a laboratory test result, whoever made it: a temperature a parent took at home, a limp noticed after practice, a hospital's vital sign, a watch's heart rate, a smoking status. As FHIR R4 sends one, an Observation in the vital-signs category (\"Clinical observations measure the body's basic functions such as blood pressure, heart rate, respiratory rate\" and the rest, the vital signs profile's), in the social-history category (\"Social History Observations define the patient's occupational, personal (e.g., lifestyle), social, familial\" and environmental history, as US Core's smoking status, LOINC 72166-2, is), or in no category that is laboratory; a survey (\"Assessment tool/survey instrument observations\") is part 9's and not one yet. As C-CDA R2.1 sends one, a Vital Sign Observation (2.16.840.1.113883.10.20.22.4.27), a Smoking Status - Meaningful Use observation (...4.78) or a Tobacco Use observation (...4.85), each a record of its own. What was observed is named by cascade:testName and its codes, and its value is of one of the five kinds of cascade:ResultValueKinds, as a lab result's is: a smoking status is coded, its answer a SNOMED CT code. A blood pressure as FHIR sends it (85354-9) is one observation whose systolic and diastolic are its cascade:component nodes. A panel is an observation of its own that names its members, records of observations or of lab results, by obo:RO_0002351: a FHIR Observation's hasMember, or a C-CDA Vital Signs Organizer (...4.26), \"a mechanism for grouping vital signs\", whose Vital Sign Observations are each a member; a vital-signs panel is a cascade:Observation and a laboratory panel a cascade:LaboratoryTestResult (2026-12-29)."@en ;
+    rdfs:comment "Something someone measured or noticed whose source does not say it is a laboratory result, whoever made it: a temperature a parent took at home, a limp noticed after practice, a hospital's vital sign, a watch's heart rate, a smoking status. As FHIR R4 sends one, an Observation in the vital-signs category (\"Clinical observations measure the body's basic functions such as blood pressure, heart rate, respiratory rate\" and the rest, the vital signs profile's), in the social-history category (\"Social History Observations define the patient's occupational, personal (e.g., lifestyle), social, familial\" and environmental history, as US Core's smoking status, LOINC 72166-2, is), or in no category at all, or in none that is laboratory; a survey (\"Assessment tool/survey instrument observations\") is one too, as is an Observation in any category other than laboratory, each with its cascade:observationCategory. As C-CDA R2.1 sends one, a Vital Sign Observation (2.16.840.1.113883.10.20.22.4.27), a Smoking Status - Meaningful Use observation (...4.78) or a Tobacco Use observation (...4.85), each a record of its own. What was observed is named by cascade:testName and its codes, and its value is of one of the five kinds of cascade:ResultValueKinds, as a lab result's is: a smoking status is coded, its answer a SNOMED CT code. A blood pressure as FHIR sends it (85354-9) is one observation whose systolic and diastolic are its cascade:component nodes. The categories a source gave are cascade:observationCategory. A panel is an observation of its own that names its members, records of observations or of lab results, by obo:RO_0002351: a FHIR Observation's hasMember, or a C-CDA Vital Signs Organizer (...4.26), \"a mechanism for grouping vital signs\", whose Vital Sign Observations are each a member; a vital-signs panel is a cascade:Observation and a laboratory panel a cascade:LaboratoryTestResult (2026-12-29)."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation> , <https://hl7.org/fhir/R4/observation-vitalsigns.html> ,
         <https://hl7.org/fhir/R4/codesystem-observation-category.html> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-VitalSignsOrganizer.html> ,
         <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-SmokingStatusMeaningfulUse.html> , <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-TobaccoUse.html> .
+
+cascade:observationCategory a owl:DatatypeProperty ;
+    rdfs:label "observation category"@en ;
+    rdfs:comment "Of a version of an observation, a classification of what was observed, as FHIR R4's Observation.category (\"A code that classifies the general type of observation being made.\"): one literal for each coding the source gave, its code typed by its Coding.system URI, as \"vital-signs\"^^<http://terminology.hl7.org/CodeSystem/observation-category>, as cascade:reportCategory holds a report's. None stated where the source gave none."@en ;
+    rdfs:domain cascade:Observation ;
+    rdfs:range rdfs:Literal ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.category> .
 
 cascade:ObservationComponent a owl:Class ;
     rdfs:label "observation component"@en ;
@@ -443,18 +457,37 @@ cascade:procedureCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:planned a owl:DatatypeProperty ;
     rdfs:label "planned"@en ;
-    rdfs:comment "Of a version of a vaccination or a procedure, true when its source records the act as planned, not as given or done: from C-CDA, an Immunization Activity whose moodCode is INT, which C-CDA R2.1 calls \"reflections of immunizations a clinician intends a patient to receive\", or a procedure whose moodCode is INT, as a Planned Procedure, which \"represents planned alterations of the patient's physical condition\". FHIR holds neither as an Immunization or a Procedure (C-CDA on FHIR: \"Mapping is from @moodCode=\"EVN\" (i.e. historical) immunizations, not INT (future / planned) immunizations\"), so a FHIR version states none. A planned version states no cascade:workflowStatus. False, or none stated, records the act itself. A version that states it true is negative (cascade:NegativeStatements): a planned act is never counted as given or done, and never joins a record of the act itself."@en ;
+    rdfs:comment "Of a version of a vaccination or a procedure, true when its source records the act as planned, not as given or done: from C-CDA, an Immunization Activity whose moodCode is INT, which C-CDA R2.1 calls \"reflections of immunizations a clinician intends a patient to receive\", or a procedure whose moodCode is one of the Planned moodCode value set 2.16.840.1.113883.11.20.9.23, which the Planned Procedure binds (\"represents planned alterations of the patient's physical condition\"): INT (intent), ARQ (appointment request), PRMS (promise), PRP (proposal), RQO (request) or APT (appointment). FHIR holds neither as an Immunization or a Procedure (C-CDA on FHIR: \"Mapping is from @moodCode=\"EVN\" (i.e. historical) immunizations, not INT (future / planned) immunizations\"), so a FHIR version states none. A planned version states no cascade:workflowStatus, and the time it is meant for is cascade:plannedTime, never cascade:procedureDate, cascade:procedureEndDate or cascade:vaccinationOccurrenceTime, which are times of a done act. False, or none stated, records the act itself. A version that states it true is negative (cascade:NegativeStatements): a planned act is never counted as given or done, and never joins a record of the act itself."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure ) ] ;
     rdfs:range xsd:boolean ;
     rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ImmunizationActivity.html> ,
         <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-PlannedProcedure.html> ,
         <https://hl7.org/fhir/us/ccda/CF-immunizations.html> .
 
+cascade:plannedTime a owl:DatatypeProperty ;
+    rdfs:label "planned time"@en ;
+    rdfs:comment "Of a version that states cascade:planned true, the time its source intends the act to take place: a C-CDA Planned Procedure's effectiveTime (\"The effectiveTime indicates the time when the procedure is intended to take place\") or a planned Immunization Activity's, its value or else its low, typed by the precision the source wrote it to. Not when the plan was written down. A high is not written: no reader asks for a planned end (PRINCIPLES.md 8)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure ) ] ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-PlannedProcedure.html> ,
+        <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ImmunizationActivity.html> .
+
 cascade:verificationStatus a owl:DatatypeProperty ;
     rdfs:label "verification status"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance or of a condition, how certain the source is that it is real, as the code of FHIR's AllergyIntolerance.verificationStatus or Condition.verificationStatus, such as unconfirmed, confirmed or refuted. From C-CDA, refuted for a Problem Observation or an Allergy - Intolerance Observation the entry negates, and otherwise absent; one that names no particular condition or allergen states a cascade:noneKnownCode only, and no refuted, since its negation says none is known and no condition or allergen was ruled out, as C-CDA on FHIR CF-problems gives one or the other for a negation: \"set .verificationStatus=\"refuted\" or adjust .code for negated concept\". Refuted and entered-in-error make a version negative (cascade:NegativeStatements), and a refuted record is kept with its status in an entry of its own kind."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, how certain the source is that it is real, as the code of FHIR's AllergyIntolerance.verificationStatus or Condition.verificationStatus, such as unconfirmed, confirmed or refuted. refuted is FHIR's own code and comes from FHIR only: a C-CDA entry its source negates says the thing was not observed, which is cascade:statedAbsent, not refuted. Refuted and entered-in-error make a version negative (cascade:NegativeStatements), and a refuted record is kept with its status in an entry of its own kind."@en ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.verificationStatus> , <https://hl7.org/fhir/R4/condition-definitions.html#Condition.verificationStatus> .
+
+cascade:statedAbsent a owl:DatatypeProperty ;
+    rdfs:label "stated as absent"@en ;
+    rdfs:comment "Of a version of an allergy or intolerance, a condition, an observation, a lab result or a genetic variant finding, true when its source says the thing is absent: the allergy was not observed (C-CDA Allergy - Intolerance Observation: \"Use negationInd=\"true\" to indicate that the allergy was not observed.\"), the person does not have the condition (Problem Observation: \"The negationInd is used to indicate the absence of the condition in observation/value.\"), the observation is negated (CDA: negationInd \"is a positive assertion that the Observation as a whole is negated\"), or the variant is Absent (cascade:variantPresenceCode). Not observed is not disproven (PRINCIPLES.md 9), so this is not a cascade:verificationStatus of refuted. C-CDA on FHIR's CF-problems maps a negation to refuted, and this departs from it because R4's condition refuted is \"ruled out by diagnostic and clinical evidence\", which a negation does not state. FHIR's other form of an absent allergy is the substanceExposureRisk extension at no-known-reaction-risk. A value the version holds is what was not observed. A version that says none is known states cascade:noneKnownCode, whose code says it, and not this. A version that states it true is negative (cascade:NegativeStatements); a read gives its status as stated-absent."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis cascade:Observation
+        cascade:LaboratoryTestResult cascade:GeneticVariantFinding ) ] ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-AllergyIntoleranceObservation.html> ,
+        <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-ProblemObservation.html> ,
+        <https://hl7.org/fhir/us/ccda/CF-problems.html> ,
+        <http://hl7.org/fhir/StructureDefinition/allergyintolerance-substanceExposureRisk> .
 
 cascade:ConditionClinicalStatuses a skos:ConceptScheme ;
     rdfs:label "condition clinical statuses"@en ;
@@ -537,7 +570,7 @@ cascade:ConditionEnteredInError a skos:Concept ;
 
 cascade:ConditionStatusGroups a skos:ConceptScheme ;
     rdfs:label "condition status groups"@en ;
-    rdfs:comment "The groups a reader filters a condition's entries by, so it names no status code. A group takes the status it matches by skos:exactMatch, each it matches by skos:narrowMatch, and each status under one of those by skos:broader. An entry is in the group that takes its status as the entries read gives it: a verification status of refuted reads refuted, and otherwise the clinical status stands. The one group whose cascade:takesTheRest is true matches no status and takes every entry no other group takes: one that states no status, and one whose status no group matches (HL7's unknown). So each entry is in exactly one group. Its skos:notation is the word a read takes."@en ;
+    rdfs:comment "The groups a reader filters a condition's entries by, so it names no status code. A group takes the status it matches by skos:exactMatch, each it matches by skos:narrowMatch, and each status under one of those by skos:broader. An entry is in the group that takes its status as the entries read gives it: a verification status of refuted reads refuted, a version stated as absent (cascade:statedAbsent) reads stated-absent, and otherwise the clinical status stands. The one group whose cascade:takesTheRest is true matches no status and takes every entry no other group takes: one that states no status, and one whose status no group matches (HL7's unknown). So each entry is in exactly one group. Its skos:notation is the word a read takes."@en ;
     skos:hasTopConcept cascade:CurrentConditions , cascade:PastConditions , cascade:RefutedConditions ,
         cascade:UnstatedConditions .
 
@@ -557,16 +590,16 @@ cascade:PastConditions a skos:Concept ;
 
 cascade:RefutedConditions a skos:Concept ;
     skos:inScheme cascade:ConditionStatusGroups ;
-    skos:prefLabel "refuted"@en ;
-    skos:notation "refuted" ;
-    skos:definition "A condition the source says the person never had: refuted, or entered in error. An entered-in-error record is left out of every entry (cascade:EnteredInErrorAtSource), so of entries this group holds the refuted."@en ;
-    skos:narrowMatch cascade:ConditionRefuted , cascade:ConditionEnteredInError .
+    skos:prefLabel "says no"@en ;
+    skos:notation "says-no" ;
+    skos:definition "A condition its source says no to: refuted, stated as absent, or entered in error. Each member keeps its own status word. An entered-in-error record is left out of every entry (cascade:EnteredInErrorAtSource), so of entries this group holds the refuted and the stated-absent."@en ;
+    skos:narrowMatch cascade:ConditionRefuted , cascade:ConditionEnteredInError , cascade:StatedAbsentStatement .
 
 cascade:UnstatedConditions a skos:Concept ;
     skos:inScheme cascade:ConditionStatusGroups ;
     skos:prefLabel "unstated"@en ;
     skos:notation "unstated" ;
-    skos:definition "A condition whose source says neither that the person has it now, nor had it, nor never had it: it states no clinical status, as a hospital's health concern often does, or one no other group takes, such as unknown, and it is not refuted."@en ;
+    skos:definition "A condition whose source says neither that the person has it now, nor had it, nor never had it: it states no clinical status, as a hospital's health concern often does, or one no other group takes, such as unknown, and its source does not say no to it."@en ;
     cascade:takesTheRest true .
 
 cascade:takesTheRest a owl:AnnotationProperty ;
@@ -576,10 +609,12 @@ cascade:takesTheRest a owl:AnnotationProperty ;
 
 cascade:NegativeStatements a skos:ConceptScheme ;
     rdfs:label "negative statements"@en ;
-    rdfs:comment "The statements by which a version says no: that the person does not have the allergy or the condition, that the act was not done, that the medication was not taken or is not to be given, that none is known, that the act is only planned, or that the record should never have been. Each is a concept naming the version's property, by cascade:negativeProperty, and its value, by cascade:negativeValue; one with no value is stated by any value of the property. A version is negative when it states one of them, and a record when its current version is. The record is kept with its status, never dropped; a matcher never joins a negative record with one that is not (runtime/matcher.feature, M26); and a read of what the person has, takes or was given counts none (cascade-vocabulary#820). A reader takes the statements from this scheme and names no status code."@en ;
+    rdfs:comment "The statements by which a version says no: that the person does not have the allergy or the condition, that what was looked for was not observed, that the act was not done, was not completed or was withdrawn, that the medication was not taken or is not to be given, that none is known, that the act is only planned, or that the record should never have been. Each is a concept naming the version's property, by cascade:negativeProperty, and its value, by cascade:negativeValue; one with no value is stated by any value of the property. A concept that names classes by cascade:appliesToClass is stated by a version of those kinds alone; one that names none, by a version of any kind. A version is negative when it states one of them, and a record when its current version is. The record is kept with its status, never dropped; a matcher never joins a negative record with one that is not (runtime/matcher.feature, M26); and a read of what the person has, takes or was given counts none (cascade-vocabulary#820). A reader takes the statements from this scheme and names no status code."@en ;
     skos:hasTopConcept cascade:RefutedStatement , cascade:EnteredInErrorVerificationStatement ,
         cascade:EnteredInErrorWorkflowStatement , cascade:NotDoneStatement , cascade:NotTakenStatement ,
-        cascade:DoNotPerformStatement , cascade:NoneKnownStatement , cascade:PlannedStatement .
+        cascade:DoNotPerformStatement , cascade:NoneKnownStatement , cascade:PlannedStatement ,
+        cascade:StatedAbsentStatement , cascade:CancelledStatement , cascade:DeclinedStatement ,
+        cascade:ContentEnteredInErrorStatement .
 
 cascade:RefutedStatement a skos:Concept ;
     skos:inScheme cascade:NegativeStatements ;
@@ -636,6 +671,40 @@ cascade:PlannedStatement a skos:Concept ;
     cascade:negativeProperty cascade:planned ;
     cascade:negativeValue true .
 
+cascade:StatedAbsentStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "stated as absent"@en ;
+    skos:notation "stated-absent" ;
+    skos:definition "cascade:statedAbsent true: the source says what was looked for is not there, as C-CDA's \"Use negationInd=\"true\" to indicate that the allergy was not observed.\""@en ;
+    cascade:negativeProperty cascade:statedAbsent ;
+    cascade:negativeValue true .
+
+cascade:CancelledStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "cancelled"@en ;
+    skos:definition "A workflow status of cancelled, of the kinds whose own status codes define it as not done. FHIR R4, of a DiagnosticReport: \"The report is unavailable because the measurement was not started or not completed (also sometimes called \"aborted\").\" Of an Observation, so of a lab result, an observation, a variant and a variant interpretation: \"The observation is unavailable because the measurement was not started or not completed (also sometimes called \"aborted\").\" Of a MedicationRequest: \"The prescription has been withdrawn before any administrations have occurred\"; the one medication class also holds statements and administrations reported by C-CDA, so the scope is wider than that sentence, as runtime/lifecycle.feature's L1 is. Of a MedicationDispense: \"The dispensed product was not and will never be picked up by the patient.\""@en ;
+    cascade:negativeProperty cascade:workflowStatus ;
+    cascade:negativeValue "cancelled" ;
+    cascade:appliesToClass cascade:DiagnosticReport , cascade:LaboratoryTestResult , cascade:Observation ,
+        cascade:GeneticVariantFinding , cascade:VariantInterpretation , cascade:PrescribedOrReportedMedication ,
+        cascade:MedicationDispense .
+
+cascade:DeclinedStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "declined"@en ;
+    skos:definition "A workflow status of declined, of a medication dispense. FHIR R4's MedicationDispense.status: \"The dispense was declined and not performed.\""@en ;
+    cascade:negativeProperty cascade:workflowStatus ;
+    cascade:negativeValue "declined" ;
+    cascade:appliesToClass cascade:MedicationDispense .
+
+cascade:ContentEnteredInErrorStatement a skos:Concept ;
+    skos:inScheme cascade:NegativeStatements ;
+    skos:prefLabel "content status entered in error"@en ;
+    skos:definition "A content status of entered-in-error, of a note or document. FHIR R4's CompositionStatus: \"The composition or document was originally created/issued in error, and this is an amendment that marks that the entire series should not be considered as valid.\""@en ;
+    cascade:negativeProperty cascade:noteOrDocumentContentStatus ;
+    cascade:negativeValue "entered-in-error" ;
+    cascade:appliesToClass cascade:ClinicalNoteOrDocument .
+
 cascade:negativeProperty a owl:AnnotationProperty ;
     rdfs:label "negative property"@en ;
     rdfs:comment "Of a concept of cascade:NegativeStatements, the property of a version that states it."@en ;
@@ -679,7 +748,7 @@ cascade:abatementDate a owl:DatatypeProperty ;
 cascade:PrescribedOrReportedMedication a owl:Class ;
     rdfs:label "prescribed or reported medication"@en ;
     cascade:refKind "medication" ;
-    rdfs:comment "A medication the person was prescribed or reports taking, as FHIR's MedicationRequest or MedicationStatement, or a C-CDA Medication Activity: the drug, its dosage, when its use started and ended, its status, and on every version whether it came from a prescription or from a list of what the person takes. A pharmacy's dispense is a cascade:MedicationDispense instead."@en ;
+    rdfs:comment "A medication the person was prescribed or reports taking, as FHIR's MedicationRequest or MedicationStatement, or a C-CDA Medication Activity: the drug, its dosage, when its use started and ended, its status, and on every version whether it is a request for the medication or a report of its use. A pharmacy's dispense is a cascade:MedicationDispense instead."@en ;
     rdfs:subClassOf prov:Entity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest> , <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement> .
 
@@ -698,10 +767,19 @@ cascade:rxNormCode a owl:ObjectProperty ;
 
 cascade:prescribedOrReported a owl:DatatypeProperty ;
     rdfs:label "prescribed or reported"@en ;
-    rdfs:comment "Of every version of a medication, whether it came from a prescription or from a list of what the person takes: prescribed for a FHIR MedicationRequest not marked reported, or a C-CDA Medication Activity in INT mood; reportedUse for a FHIR MedicationStatement, a MedicationRequest marked reported, or a C-CDA Medication Activity in EVN mood."@en ;
+    rdfs:comment "Of every version of a medication, whether it is a request for the medication or a report of its use. prescribed is a request for the medication, self-prescribed included: a FHIR MedicationRequest, reported or not, or a C-CDA Medication Activity in INT mood. A reported MedicationRequest is still prescribed, since its intent is 1..1: US Core's medication list takes \"all prescribed and \"self-prescribed\" MedicationRequest resources\", with \"intent = \"plan\" representing reported medications\". reportedUse is a FHIR MedicationStatement or a C-CDA Medication Activity in EVN mood, and nothing else. Whether a request was captured second hand is cascade:primarySource."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reported_x_> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.intent> ,
+        <https://hl7.org/fhir/us/core/STU6.1/medication-list.html> .
+
+cascade:primarySource a owl:DatatypeProperty ;
+    rdfs:label "primary source"@en ;
+    rdfs:comment "Of a version of a vaccination or a medication, true when its content is first hand and false when it is a second-hand report. FHIR R4's Immunization.primarySource is \"An indication that the content of the record is based on information from the person who administered the vaccine. This reflects the context under which the data was originally recorded.\" MedicationRequest.reported[x] says the same with the opposite polarity (\"Indicates if this record was captured as a secondary 'reported' record rather than as an original primary source-of-truth record. It may also indicate the source of the report.\"), so reported true, or a reporter named, is primarySource false, and reported false is true (PRINCIPLES.md 7). None stated says neither."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:PrescribedOrReportedMedication ) ] ;
+    rdfs:range xsd:boolean ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.primarySource> ,
+        <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.reported_x_> .
 
 cascade:supplement a owl:DatatypeProperty ;
     rdfs:label "supplement"@en ;
@@ -711,13 +789,20 @@ cascade:supplement a owl:DatatypeProperty ;
 
 cascade:medicationUseStartDate a owl:DatatypeProperty ;
     rdfs:label "medication use start date"@en ;
-    rdfs:comment "Of a version of a medication, when the person started taking it, as FHIR's MedicationStatement.effectiveDateTime or effectivePeriod start, or the effectiveTime, its low or else its value, of a C-CDA Medication Activity in EVN mood (the template: \"the Medication activities in the 'EVN' mood would reflect actual use\"), typed by the precision the source wrote it to. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime low goes to cascade:dosageBoundsPeriodStart and not here. When a prescription was written is cascade:prescriptionWrittenDate."@en ;
+    rdfs:comment "Of a version of a medication, when the person started taking it, as the start of FHIR's MedicationStatement.effectivePeriod, or the low of the effectiveTime of a C-CDA Medication Activity in EVN mood (which \"indicates when medication started\"; the template: \"the Medication activities in the 'EVN' mood would reflect actual use\"), typed by the precision the source wrote it to. A time the source gives as a point and not a period is no start: it is cascade:medicationUseTime. On a version its source says was not taken, this is the start of the period it was not taken in. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime low goes to cascade:dosageBoundsPeriodStart and not here. When a prescription was written is cascade:prescriptionWrittenDate."@en ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.effective_x_> .
 
 cascade:medicationUseEndDate a owl:DatatypeProperty ;
     rdfs:label "medication use end date"@en ;
-    rdfs:comment "Of a version of a medication, when the person stopped or is to stop taking it, as FHIR's MedicationStatement.effectivePeriod end or the effectiveTime high of a C-CDA Medication Activity in EVN mood, typed by the precision the source wrote it to. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime high goes to cascade:dosageBoundsPeriodEnd and not here."@en ;
+    rdfs:comment "Of a version of a medication, when the person stopped or is to stop taking it, as FHIR's MedicationStatement.effectivePeriod end or the effectiveTime high of a C-CDA Medication Activity in EVN mood, typed by the precision the source wrote it to. An activity in INT mood states planned dates (\"Medication activities in 'INT' mood are reflections of what a clinician intends a patient to be taking.\"), so its effectiveTime high goes to cascade:dosageBoundsPeriodEnd and not here. On a version its source says was not taken, this is the end of the period it was not taken in."@en ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.effective_x_> .
+
+cascade:medicationUseTime a owl:DatatypeProperty ;
+    rdfs:label "medication use time"@en ;
+    rdfs:comment "Of a version of a medication, the time its statement is about, where its source gives a point and not a period: FHIR's MedicationStatement.effectiveDateTime (effective[x] is \"The interval of time during which it is being asserted that the patient is/was/will be taking the medication\"), or the effectiveTime/@value of a C-CDA Medication Activity in EVN mood, which \"indicates a single-administration timestamp\". A point is not a start, so it is never cascade:medicationUseStartDate. On a version its source says was not taken, this is when it was not taken. Typed by the precision the source wrote it to."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationstatement-definitions.html#MedicationStatement.effective_x_> .
 
@@ -744,10 +829,8 @@ cascade:reasonCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:statusChangedTime a owl:DatatypeProperty ;
     rdfs:label "status changed time"@en ;
-    rdfs:comment "Of a version, when the status it states (cascade:workflowStatus) was changed, as FHIR R5's MedicationRequest.statusChanged (\"The date (and perhaps time) when the status was changed.\", 0..1 dateTime), typed by the precision the source wrote it to. FHIR R4 has no element for it: an R4 source sends it in HL7's cross-version extension for R5's MedicationRequest.statusChanged, and it is filled from nothing else. It says when the status changed, whatever it changed to, so it is not by itself the day use stopped (cascade:medicationUseEndDate), and it is never a dosage's planned end (cascade:dosageBoundsPeriodEnd). Absent when no source sends it, never worked out from another date."@en ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:Vaccination cascade:MedicalProcedure cascade:LaboratoryTestResult
-        cascade:PrescribedOrReportedMedication cascade:GeneticVariantFinding cascade:VariantInterpretation
-        cascade:DiagnosticReport cascade:ClinicalNoteOrDocument cascade:MedicationDispense ) ] ;
+    rdfs:comment "Of a version of a medication or of a medication dispense, when the status it states (cascade:workflowStatus) was changed, as FHIR R5's MedicationRequest.statusChanged (\"The date (and perhaps time) when the status was changed.\", 0..1 dateTime), typed by the precision the source wrote it to. FHIR R4 has no element for it: an R4 source sends it in HL7's cross-version extension for R5's MedicationRequest.statusChanged, and it is the only source an adapter reads, so it is filled from nothing else. R5's MedicationDispense has a statusChanged of its own. It says when the status changed, whatever it changed to, so it is not by itself the day use stopped (cascade:medicationUseEndDate), and it is never a dosage's planned end (cascade:dosageBoundsPeriodEnd). Absent when no source sends it, never worked out from another date."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:MedicationDispense ) ] ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R5/medicationrequest-definitions.html#MedicationRequest.statusChanged> .
 
@@ -776,7 +859,7 @@ cascade:statusReasonCodeInOtherSystem a owl:DatatypeProperty ;
 cascade:GeneticVariantFinding a owl:Class ;
     rdfs:label "genetic variant finding"@en ;
     cascade:refKind "variant" ;
-    rdfs:comment "A genetic variant found in the person, as a FHIR Observation coded LOINC 69548-6: its HGVS coding DNA expression, its ClinVar Variation ID and its gene. What the variant means is a cascade:VariantInterpretation of it."@en ;
+    rdfs:comment "A genetic variant observation of the person, as a FHIR Observation coded LOINC 69548-6: its HGVS coding DNA expression, its ClinVar Variation ID, its gene and whether the variant is there (cascade:variantPresenceCode). Only one whose presence is Present says the variant was found in the person; one that is Absent states cascade:statedAbsent. What the variant means is a cascade:VariantInterpretation of it."@en ;
     rdfs:subClassOf prov:Entity .
 
 cascade:hgvsCodingDnaExpression a owl:DatatypeProperty ;
@@ -797,10 +880,17 @@ cascade:geneSymbol a owl:DatatypeProperty ;
     rdfs:domain cascade:GeneticVariantFinding ;
     rdfs:range xsd:string .
 
+cascade:variantPresenceCode a owl:ObjectProperty ;
+    rdfs:label "variant presence code"@en ;
+    rdfs:comment "Of a version of a genetic variant finding, whether the variant is there, as the answer its source gave from LOINC's answer list LL1971-2, the code's IRI: LA9633-4 Present, LA9634-2 Absent, LA18198-4 No call or LA11884-6 Indeterminate. FHIR Genomics Reporting's Variant value[x], bound to that list (required), 0..1: \"The presence or absence of the variant described in the components. If not searching for specific variations and merely reporting what's found, the profile's value should be set to 'Present'.\" One at most; a source that gave no value states none, which says nothing either way. Absent states cascade:statedAbsent true too."@en ;
+    rdfs:domain cascade:GeneticVariantFinding ;
+    rdfs:seeAlso <https://hl7.org/fhir/uv/genomics-reporting/STU3/StructureDefinition-variant.html> ,
+        <https://loinc.org/LL1971-2> .
+
 cascade:VariantInterpretation a owl:Class ;
     rdfs:label "variant interpretation"@en ;
     cascade:refKind "variant-interpretation" ;
-    rdfs:comment "A classification of what a genetic variant means for the person's health, by a lab's report, as a FHIR Observation coded diagnostic-implication: its ACMG/AMP class, the variant it interprets, the condition it is for, its evidence codes and when it was made. Two calls on one variant are two records; neither replaces the other."@en ;
+    rdfs:comment "A classification of what a genetic variant means for the person's health, by a lab's report, as a FHIR Observation coded diagnostic-implication: its ACMG/AMP class, the variant it interprets, the condition it is for, its evidence codes, when its source made it available (dct:issued, as FHIR's Observation.issued, when this version \"was made available to providers\") and when it took effect (cascade:variantInterpretationDate, as Observation.effective[x], the time the value \"is asserted as being true\"). The two are different dates: neither is ever read as the other. Two calls on one variant are two records; neither replaces the other."@en ;
     rdfs:subClassOf prov:Entity .
 
 cascade:subjectVariant a owl:ObjectProperty ;
@@ -861,14 +951,14 @@ cascade:reportCategory a owl:DatatypeProperty ;
 
 cascade:reportEffectiveTime a owl:DatatypeProperty ;
     rdfs:label "report effective time"@en ;
-    rdfs:comment "Of a version of a report, the time its results are about, as FHIR's DiagnosticReport.effective[x]: the effectiveDateTime, or the start of the effectivePeriod; never when it was issued."@en ;
+    rdfs:comment "Of a version of a report, the time its results are about, as FHIR's DiagnosticReport.effective[x]: the effectiveDateTime, or the start of the effectivePeriod, or, from C-CDA, a Result Organizer's effectiveTime, its value or else its low; never when it was issued."@en ;
     rdfs:domain cascade:DiagnosticReport ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.effective_x_> .
 
 cascade:reportEffectiveEndTime a owl:DatatypeProperty ;
     rdfs:label "report effective end time"@en ;
-    rdfs:comment "Of a version of a report, when the period its results are about ended, as the end of FHIR's DiagnosticReport.effectivePeriod, typed by the precision the source wrote it to; never when it was issued (dct:issued). A report about one time has none: that time is cascade:reportEffectiveTime."@en ;
+    rdfs:comment "Of a version of a report, when the period its results are about ended, as the end of FHIR's DiagnosticReport.effectivePeriod or the high of a C-CDA Result Organizer's effectiveTime, typed by the precision the source wrote it to; never when it was issued (dct:issued). A report about one time has none: that time is cascade:reportEffectiveTime."@en ;
     rdfs:domain cascade:DiagnosticReport ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/diagnosticreport-definitions.html#DiagnosticReport.effective_x_> .
@@ -915,35 +1005,49 @@ cascade:noteOrDocumentTypeName a owl:DatatypeProperty ;
 
 cascade:noteOrDocumentTitle a owl:DatatypeProperty ;
     rdfs:label "note or document title"@en ;
-    rdfs:comment "Of a version of a note or document, its title as the source wrote it: FHIR's DocumentReference.description, or a C-CDA section's title."@en ;
+    rdfs:comment "Of a version of a note or document, its title as the source wrote it: a C-CDA section's title. A FHIR DocumentReference has a description, not a title (cascade:noteOrDocumentDescription)."@en ;
+    rdfs:domain cascade:ClinicalNoteOrDocument ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/StructureDefinition-NoteActivity.html> .
+
+cascade:noteOrDocumentDescription a owl:DatatypeProperty ;
+    rdfs:label "note or document description"@en ;
+    rdfs:comment "Of a version of a note or document, FHIR's DocumentReference.description (\"Human-readable description of the source document.\"), as the source wrote it. Not a title: cascade:noteOrDocumentTitle is the title a source gave."@en ;
     rdfs:domain cascade:ClinicalNoteOrDocument ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.description> .
 
 cascade:noteOrDocumentContentStatus a owl:DatatypeProperty ;
     rdfs:label "note or document content status"@en ;
-    rdfs:comment "Of a version of a note or document, how far its content is finished, as FHIR's DocumentReference.docStatus: one of CompositionStatus's preliminary, final, amended and entered-in-error. Not cascade:workflowStatus, which says whether the reference itself is current. A C-CDA note states none."@en ;
+    rdfs:comment "Of a version of a note or document, how far its content is finished, as FHIR's DocumentReference.docStatus: one of CompositionStatus's preliminary, final, amended and entered-in-error. Not cascade:workflowStatus, which says whether the reference itself is current. From C-CDA, a Note Activity's statusCode, 1..1 (\"The most common statusCode is completed indicating the note is signed and finalized\"), completed being CompositionStatus's final. entered-in-error makes a version negative (cascade:NegativeStatements)."@en ;
     rdfs:domain cascade:ClinicalNoteOrDocument ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.docStatus> , <https://hl7.org/fhir/R4/valueset-composition-status.html> .
 
 cascade:noteOrDocumentDate a owl:DatatypeProperty ;
     rdfs:label "note or document date"@en ;
-    rdfs:comment "Of a version of a note or document, when it was written, as FHIR's DocumentReference.date, a C-CDA Note Activity's author time, or, for the text of a section that no entry references, its document's effectiveTime."@en ;
+    rdfs:comment "Of a version of a note or document, when it was written: FHIR's DocumentReference.content.attachment.creation (\"The date that the attachment was first created.\"), a C-CDA Note Activity's author/time, the earliest where it states several, or, for the text of a section that no entry references, its document's effectiveTime. C-CDA on FHIR's CF-notes maps a Note Activity's author/time to DocumentReference.date, which is cascade:noteOrDocumentIndexedDate here; it is the written date because the template says \"The precise timestamp of creation / updating should be conveyed in author/time\". Never when a note was indexed."@en ;
+    rdfs:domain cascade:ClinicalNoteOrDocument ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#Attachment.creation> , <https://hl7.org/fhir/us/ccda/CF-notes.html> .
+
+cascade:noteOrDocumentIndexedDate a owl:DatatypeProperty ;
+    rdfs:label "note or document indexed date"@en ;
+    rdfs:comment "Of a version of a note or document, when its source's reference to it was created, as FHIR's DocumentReference.date (\"When the document reference was created.\"). It says when the note was indexed, not when it was written (cascade:noteOrDocumentDate), and it never fills that."@en ;
     rdfs:domain cascade:ClinicalNoteOrDocument ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.date> .
 
 cascade:documentServicePeriodStart a owl:DatatypeProperty ;
     rdfs:label "document service period start"@en ;
-    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about began. Two subjects, one meaning: on the kept document, a C-CDA's documentationOf/serviceEvent/effectiveTime low (a US Realm Header's serviceEvent effectiveTime is 1..1 with its low 1..1); on a note's version, FHIR's DocumentReference.context.period start (\"The time period over which the service that is described by the document was provided\"). Typed by the precision the source wrote it to. Not when the document was made (dct:created) nor when a note was written (cascade:noteOrDocumentDate)."@en ;
+    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about began. Two subjects, one meaning: on the kept document, a C-CDA's documentationOf/serviceEvent/effectiveTime low (a US Realm Header's serviceEvent effectiveTime is 1..1 with its low 1..1); on a note's version, FHIR's DocumentReference.context.period start (\"The time period over which the service that is described by the document was provided\"), or a C-CDA Note Activity's effectiveTime, its value or else its low (it \"represents the clinically relevant time of the note\"). Typed by the precision the source wrote it to. Not when the document was made (dct:created) nor when a note was written (cascade:noteOrDocumentDate)."@en ;
     rdfs:domain prov:Entity ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso dct:temporal , <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.context.period> .
 
 cascade:documentServicePeriodEnd a owl:DatatypeProperty ;
     rdfs:label "document service period end"@en ;
-    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about ended: the high of a C-CDA's documentationOf/serviceEvent/effectiveTime on the kept document, or the end of FHIR's DocumentReference.context.period on a note's version. Typed by the precision the source wrote it to. A document about one moment has none."@en ;
+    rdfs:comment "Of a document, or of a version of a note or document, when the period the document is about ended: the high of a C-CDA's documentationOf/serviceEvent/effectiveTime on the kept document, or, on a note's version, the end of FHIR's DocumentReference.context.period or the high of a C-CDA Note Activity's effectiveTime. Typed by the precision the source wrote it to. A document about one moment has none."@en ;
     rdfs:domain prov:Entity ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso dct:temporal , <https://hl7.org/fhir/R4/documentreference-definitions.html#DocumentReference.context.period> .
@@ -963,9 +1067,9 @@ cascade:noteOrDocumentMasterIdentifier a owl:DatatypeProperty ;
 
 cascade:narrativeText a owl:DatatypeProperty ;
     rdfs:label "narrative text"@en ;
-    rdfs:comment "Of a version of a record of any kind, the text its source wrote for it, as FHIR's DomainResource.text, markup removed, in document order. A note's or report's is the text of a C-CDA section that no entry references, else FHIR's text.div with its tags stripped or an inline text attachment's decoded text; any other kind's is the text its C-CDA statement's own text/reference points at, such as a procedure row's finding, a result's label or a medication's stop reason. A PDF's text is not read. Of a record a person entered, the words they typed for that version, as they typed them."@en ;
+    rdfs:comment "Of a version of a record of any kind, the text its source wrote for it, markup removed, in document order. FHIR's DomainResource.text is read only where its status is additional, whose narrative \"may contain additional information not found in the structured data\": one that is generated is \"entirely generated from the core elements in the content\", so it restates what is already held. A note's or report's is the text of a C-CDA section that no entry references, else that FHIR text.div with its tags stripped or an inline text attachment's decoded text; any other kind's is the text its C-CDA statement's own text/reference points at, such as a procedure row's finding, a result's label or a medication's stop reason. A PDF's text is not read. Of a record a person entered, the words they typed for that version, as they typed them."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis cascade:Vaccination
-        cascade:MedicalProcedure cascade:LaboratoryTestResult cascade:PrescribedOrReportedMedication cascade:MedicationDispense
+        cascade:MedicalProcedure cascade:LaboratoryTestResult cascade:Observation cascade:PrescribedOrReportedMedication cascade:MedicationDispense
         cascade:GeneticVariantFinding cascade:VariantInterpretation cascade:DiagnosticReport cascade:ClinicalNoteOrDocument ) ] ;
     rdfs:range xsd:string ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/domainresource-definitions.html#DomainResource.text> .
@@ -1020,7 +1124,7 @@ cascade:authorizingPrescription a owl:ObjectProperty ;
 
 cascade:dispensePreparedTime a owl:DatatypeProperty ;
     rdfs:label "dispense prepared time"@en ;
-    rdfs:comment "Of a version of a medication dispense, when the dispensed product was packaged and reviewed, as FHIR's MedicationDispense.whenPrepared; never when it was handed over."@en ;
+    rdfs:comment "Of a version of a medication dispense, when the dispensed product was packaged and reviewed, as FHIR's MedicationDispense.whenPrepared; never when it was handed over. A dispense is not dated by it (cascade:displayDate)."@en ;
     rdfs:domain cascade:MedicationDispense ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/medicationdispense-definitions.html#MedicationDispense.whenPrepared> .
@@ -1637,7 +1741,57 @@ cascade:displayName a owl:DatatypeProperty ;
 
 cascade:displayDate a owl:DatatypeProperty ;
     rdfs:label "display date"@en ;
-    rdfs:comment "Derived: the version's date, copied from the property its kind dates things with, if it has one."@en .
+    rdfs:comment "Derived: the version's date, copied from the property its kind dates things with, if it has one. A medication's is its start of use (cascade:medicationUseStartDate), else a time its statement is about (cascade:medicationUseTime), else the day its prescription was written; a note's is when it was written, else when it was indexed; a planned vaccination's or procedure's is its cascade:plannedTime; a variant interpretation's is when it was issued, never when it took effect; a dispense's is when it was handed over, never when it was prepared. Where the date could be taken for another, cascade:displayDateBasis says which it is."@en .
+
+cascade:displayDateBasis a owl:ObjectProperty ;
+    rdfs:label "display date basis"@en ;
+    rdfs:comment "Derived: of a version with a cascade:displayDate, what that date was read from, a concept of cascade:DisplayDateBases, so a reader never takes one date for another: every medication's and note's date names one, and a planned act's. A date of a kind that is read from one property names none."@en ;
+    rdfs:range skos:Concept .
+
+cascade:displayIssuedTime a owl:DatatypeProperty ;
+    rdfs:label "display issued time"@en ;
+    rdfs:comment "Derived: of a version of a variant interpretation, when its source made it available (dct:issued). Never read from when it took effect."@en ;
+    rdfs:domain cascade:VariantInterpretation .
+
+cascade:displayEffectiveDate a owl:DatatypeProperty ;
+    rdfs:label "display effective date"@en ;
+    rdfs:comment "Derived: of a version of a variant interpretation, when it took effect (cascade:variantInterpretationDate). Never read from when it was issued."@en ;
+    rdfs:domain cascade:VariantInterpretation .
+
+cascade:DisplayDateBases a skos:ConceptScheme ;
+    rdfs:label "display date bases"@en ;
+    rdfs:comment "What a version's derived date was read from. Each concept's skos:notation is the word a read gives, and its skos:prefLabel what a reader calls the day. A word an exposure's start basis also gives means the same there."@en ;
+    skos:hasTopConcept cascade:DateFromUseStart , cascade:DateFromUseTime , cascade:DateFromWrittenDate , cascade:DateFromIndexedDate , cascade:DateFromPlannedTime .
+
+cascade:DateFromUseStart a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "start of use"@en ;
+    skos:notation "use-start" ;
+    skos:definition "The start of use the source states (cascade:medicationUseStartDate)."@en .
+
+cascade:DateFromUseTime a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "time of use"@en ;
+    skos:notation "use-time" ;
+    skos:definition "No start of use is stated: a time the statement is about (cascade:medicationUseTime), which does not say use began then."@en .
+
+cascade:DateFromWrittenDate a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "written date"@en ;
+    skos:notation "written-date" ;
+    skos:definition "When the thing was written: a prescription with no start or time of use stated (cascade:prescriptionWrittenDate), or a note (cascade:noteOrDocumentDate)."@en .
+
+cascade:DateFromIndexedDate a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "indexed date"@en ;
+    skos:notation "indexed-date" ;
+    skos:definition "A note states no date it was written: when its source's reference to it was created (cascade:noteOrDocumentIndexedDate)."@en .
+
+cascade:DateFromPlannedTime a skos:Concept ;
+    skos:inScheme cascade:DisplayDateBases ;
+    skos:prefLabel "planned time"@en ;
+    skos:notation "planned-time" ;
+    skos:definition "The act is planned, not given or done: the time it is intended to take place (cascade:plannedTime)."@en .
 
 cascade:currentRevision a owl:ObjectProperty ;
     rdfs:label "current revision"@en ;
@@ -2349,7 +2503,7 @@ cascade:referenceRangeTypeText a owl:DatatypeProperty ;
 
 cascade:referenceRangeAppliesToCode a owl:ObjectProperty ;
     rdfs:label "reference range applies to code"@en ;
-    rdfs:comment "Of a reference range, a code for the population it applies to, as a coding of FHIR's Observation.referenceRange.appliesTo (\"Codes to indicate the target population this reference range applies to. For example, a reference range may be based on the normal population or a particular sex or race. Multiple appliesTo are interpreted as an \"AND\" of the target populations.\", example binding Observation Reference Range Applies To Codes: SNOMED CT male, female or pregnant, or a code of HL7 v3 Race): a code IRI, one for each such coding in a system the vocabulary lists an IRI form for. A range with none applies to the normal population (\"If this element is not present then the normal population is assumed\"). Several are an AND, as FHIR says: the codings of one appliesTo concept are equivalent and all hold of the same population, and each further concept narrows it. C-CDA's observationRange has no such element."@en ;
+    rdfs:comment "Of a reference range, a code for the population it applies to, as a coding of FHIR's Observation.referenceRange.appliesTo (\"Codes to indicate the target population this reference range applies to. For example, a reference range may be based on the normal population or a particular sex or race. Multiple appliesTo are interpreted as an \"AND\" of the target populations.\", example binding Observation Reference Range Applies To Codes: SNOMED CT male, female or pregnant, or a code of HL7 v3 Race): a code IRI, one for each such coding in a system the vocabulary lists an IRI form for. A range with none applies to the normal population (\"If this element is not present then the normal population is assumed\"). Several are an AND, as FHIR says: the codings of one appliesTo concept are equivalent and all hold of the same population, and each further concept narrows it. CDA states such a condition on an observationRange as sdtc:precondition1, which \"allows the expression in a lab report that a reference range is conditional on some criterion such as patient sex or age (or a combination of criterion)\": criteria joined by AND are held as FHIR's, and ones joined by OR or XOR cannot be, since appliesTo is an AND."@en ;
     rdfs:domain cascade:ReferenceRange ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.appliesTo> , <https://hl7.org/fhir/R4/valueset-referencerange-appliesto.html> .
 
@@ -2369,7 +2523,7 @@ cascade:referenceRangeAppliesToText a owl:DatatypeProperty ;
 
 cascade:referenceRangeAgeLow a owl:ObjectProperty ;
     rdfs:label "reference range age low"@en ;
-    rdfs:comment "Of a reference range, the low end of the age it applies to, as FHIR's Observation.referenceRange.age.low (\"The age at which this reference range is applicable. This is a neonatal age (e.g. number of weeks at term) if the meaning says so.\", a Range of SimpleQuantity): a cascade:Quantity with no comparator that is a node of the range, named by the range's name, -reference-range-age-low- and its own content hash (cascade:NestedNodeNamingRule). Its unit is the age's, a UCUM unit of time such as a. C-CDA's observationRange has no such element."@en ;
+    rdfs:comment "Of a reference range, the low end of the age it applies to, as FHIR's Observation.referenceRange.age.low (\"The age at which this reference range is applicable. This is a neonatal age (e.g. number of weeks at term) if the meaning says so.\", a Range of SimpleQuantity): a cascade:Quantity with no comparator that is a node of the range, named by the range's name, -reference-range-age-low- and its own content hash (cascade:NestedNodeNamingRule). Its unit is the age's, a UCUM unit of time such as a. CDA states such a condition on an observationRange as sdtc:precondition1, which \"allows the expression in a lab report that a reference range is conditional on some criterion such as patient sex or age (or a combination of criterion)\": a criterion on age is held here."@en ;
     rdfs:domain cascade:ReferenceRange ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.referenceRange.age> .
@@ -2422,7 +2576,7 @@ cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
-        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:GeneticVariantFinding cascade:VariantInterpretation cascade:AllergyReaction
+        cascade:ClinicalNoteOrDocument cascade:RelatedPerson cascade:VariantInterpretation cascade:AllergyReaction
         cascade:ObservationComponent cascade:DispenseRequest ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
@@ -2462,8 +2616,8 @@ cascade:findingKind a owl:ObjectProperty ;
 
 cascade:appliesToClass a owl:ObjectProperty ;
     rdfs:label "applies to class"@en ;
-    rdfs:comment "A class of record the rule compares, as SHACL's sh:targetClass names a class."@en ;
-    rdfs:domain cascade:RuleListRow ;
+    rdfs:comment "A class of record the rule or statement applies to, as SHACL's sh:targetClass names a class: of a rule list row, a class of record the rule compares; of a concept of cascade:NegativeStatements, a kind whose version it makes negative, where a concept that names none applies to every kind."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:RuleListRow skos:Concept ) ] ;
     rdfs:range owl:Class .
 
 cascade:matcherRule a owl:ObjectProperty ;
@@ -3904,7 +4058,7 @@ cascade:currentVersionStatusLifecycle a owl:ObjectProperty ;
 
 cascade:medicationExposureStart a owl:DatatypeProperty ;
     rdfs:label "medication exposure start"@en ;
-    rdfs:comment "Derived: of a medication record in an entry, the first day of the span its current version's dates and supply cover: its start of use (cascade:medicationUseStartDate, as a MedicationStatement's effective[x] or a C-CDA activity in EVN mood states it), else the start of its one structured dosage's planned course (Dosage.timing.repeat.boundsPeriod), else the day its prescription was written (MedicationRequest.authoredOn). For a request, which states no use, the last two are the order of the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod, without that library's further fallback to the dispensing window: when a prescription may first be filled is never the start of use (cascade:dispenseRequestValidityPeriodStart). That library reads no statement. The span is what the copy's dates cover whatever its status, never a claim that the medication was taken: a statement that it was not taken, a request cancelled or not to be given and a proposal each have one, which a read of exposure leaves out (runtime rule L5) and the matcher compares. Which of these days the start is, is its cascade:medicationExposureStartBasis. A start given only to the year or month is its last day, so exposure is never overstated. A record whose start is not known, or whose end falls before its start, has no exposure."@en ;
+    rdfs:comment "Derived: of a medication record in an entry, the first day of the span its current version's dates and supply cover: its start of use (cascade:medicationUseStartDate, as a MedicationStatement's effectivePeriod or a C-CDA activity in EVN mood states it), else a time its statement is about (cascade:medicationUseTime), else the start of its one structured dosage's planned course (Dosage.timing.repeat.boundsPeriod), else the day its prescription was written (MedicationRequest.authoredOn). For a request, which states no use, the planned start and the written date are the order of the eCQM library CumulativeMedicationDuration 4.1.000's MedicationRequestPeriod, without that library's further fallback to the dispensing window: when a prescription may first be filled is never the start of use (cascade:dispenseRequestValidityPeriodStart). That library reads no statement. The span is what the copy's dates cover whatever its status, never a claim that the medication was taken: a statement that it was not taken, a request cancelled or not to be given and a proposal each have one, which a read of exposure leaves out (runtime rule L5) and the matcher compares. Which of these days the start is, is its cascade:medicationExposureStartBasis. A start given only to the year or month is its last day, so exposure is never overstated. A record whose start is not known, or whose end falls before its start, has no exposure."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:date ;
     rdfs:seeAlso <https://github.com/cqframework/ecqm-content-qicore-2024/blob/07c68e5e76d96d167627469f0face771c702023f/input/cql/CumulativeMedicationDuration.cql> ,
@@ -3943,7 +4097,7 @@ cascade:medicationExposureEndBasis a owl:ObjectProperty ;
 cascade:MedicationExposureStartBases a skos:ConceptScheme ;
     rdfs:label "medication exposure start bases"@en ;
     rdfs:comment "What a derived medication exposure's start is read from: the first of these that the record's current version states, in this order. Each concept's skos:notation is the word a read gives, and its skos:prefLabel what a reader calls the day."@en ;
-    skos:hasTopConcept cascade:ExposureFromUseStart , cascade:ExposureFromPlannedStart , cascade:ExposureFromWrittenDate .
+    skos:hasTopConcept cascade:ExposureFromUseStart , cascade:ExposureFromUseTime , cascade:ExposureFromPlannedStart , cascade:ExposureFromWrittenDate .
 
 cascade:ExposureFromUseStart a skos:Concept ;
     skos:inScheme cascade:MedicationExposureStartBases ;
@@ -3951,17 +4105,23 @@ cascade:ExposureFromUseStart a skos:Concept ;
     skos:notation "use-start" ;
     skos:definition "The start of use the source states (cascade:medicationUseStartDate)."@en .
 
+cascade:ExposureFromUseTime a skos:Concept ;
+    skos:inScheme cascade:MedicationExposureStartBases ;
+    skos:prefLabel "time of use"@en ;
+    skos:notation "use-time" ;
+    skos:definition "No start of use is stated: a time the statement is about (cascade:medicationUseTime), which does not say use began then."@en .
+
 cascade:ExposureFromPlannedStart a skos:Concept ;
     skos:inScheme cascade:MedicationExposureStartBases ;
     skos:prefLabel "planned start"@en ;
     skos:notation "planned-start" ;
-    skos:definition "No start of use is stated: the day the course of the version's one structured dosage was planned to start (cascade:dosageBoundsPeriodStart), which does not say use began."@en .
+    skos:definition "Neither a start nor a time of use is stated: the day the course of the version's one structured dosage was planned to start (cascade:dosageBoundsPeriodStart), which does not say use began."@en .
 
 cascade:ExposureFromWrittenDate a skos:Concept ;
     skos:inScheme cascade:MedicationExposureStartBases ;
     skos:prefLabel "written date"@en ;
     skos:notation "written-date" ;
-    skos:definition "Neither a start of use nor a planned start is read: the day the prescription was written (cascade:prescriptionWrittenDate), so the start is an estimate."@en .
+    skos:definition "No start of use, time of use or planned start is read: the day the prescription was written (cascade:prescriptionWrittenDate), so the start is an estimate."@en .
 
 cascade:MedicationExposureEndBases a skos:ConceptScheme ;
     rdfs:label "medication exposure end bases"@en ;
@@ -4218,7 +4378,7 @@ cascade:SameMappedCodeAndDate a owl:NamedIndividual ;
 
 cascade:SameMedicationCode a owl:NamedIndividual ;
     rdfs:label "same medication code"@en ;
-    rdfs:comment "Both medication records share an NDC code, whether each came from a prescription or from a list of what the person takes. Their exposure periods (cascade:medicationExposureStart) share at least one day as well."@en ;
+    rdfs:comment "Both medication records share an NDC code, whether each version is prescribed (a request for the medication, self-prescribed included) or reported. Their exposure periods (cascade:medicationExposureStart) share at least one day as well."@en ;
     skos:broadMatch semapv:LexicalMatching .
 
 cascade:SameProductCode a owl:NamedIndividual ;
@@ -4263,7 +4423,7 @@ cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization a owl:NamedIndivi
 
 cascade:SameNoteTypeAndTextGrownWithinOneOrganization a owl:NamedIndividual ;
     rdfs:label "same note type and text grown within one organization"@en ;
-    rdfs:comment "Both notes carry one note type, a LOINC code, or a code of another system when neither has a LOINC code, documents they came from name one organization record, or two currently the same organization, as custodian or author, and the shorter one's text, of at least 200 characters, begins or ends the longer one's as whole lines, the longer dated no earlier, and no other note of the type and organization holding the shorter grew apart from the longer: one note its source sent again as it grew."@en ;
+    rdfs:comment "Both notes carry one note type, a LOINC code, or a code of another system when neither has a LOINC code, documents they came from name one organization record, or two currently the same organization, as custodian or author, and the shorter one's text, of at least 200 characters, begins or ends the longer one's as whole lines, the longer dated no earlier, written date compared with written date or indexed with indexed, never one with the other, and no other note of the type and organization holding the shorter grew apart from the longer: one note its source sent again as it grew."@en ;
     skos:broadMatch semapv:LexicalMatching .
 
 cascade:SameNoteTypeAndText a owl:NamedIndividual ;

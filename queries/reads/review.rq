@@ -24,7 +24,7 @@
 #     and not acknowledged as no longer reached, with the least such Same; it names both. When a release withdrew that
 #     Same, ?release is the release, the least if more than one retracted its assertions.
 #   possibly-same-medication (M16): two medications in two entries whose current versions share an RxNorm code or an NDC,
-#     not judged different and of no lapsed or withdrawn Same: that pair is no-longer-joined until answered, and an
+#     not judged different, not one negative and the other not (M26), and of no lapsed or withdrawn Same: that pair is no-longer-joined until answered, and an
 #     acknowledgement leaves it apart (M19). It names both, the lesser first as what it is about.
 #   different-result-values, different-result-units (M21): a finding of two results at one instant, while both are at the
 #     versions it compared (a record with no current version is at none), until a person acknowledges it naming the two alone or judges them; and not while a counting
@@ -32,14 +32,15 @@
 #     stands only while both are the subject's (M2c).
 #   joined-on-one-day (M21): a counting Same of a result on one day (R15); it names its members, and stands only while
 #     each is the subject's (M2c).
-#   criticality-disagrees (C6): an entry whose members' current versions state more than one allergy criticality; it
-#     names each member.
+#   criticality-disagrees (C6): an entry whose members' current versions state more than one allergy criticality, a negative
+#     member's not among them; it names each member.
 #   severity-disagrees (C6): an entry whose members state severities of more than one rank (cascade:topSeverity,
 #     queries/derivations/top-severities.rq); it names each member that states a severity less severe than the entry's, a
 #     member that states none or one that could not be ranked not among them.
 #   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
 #     other Sames still join in one entry, with the least of the counting Differents and Separates that keep both apart.
-#   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, whose dates cannot
+#   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, not one negative and
+#     the other not (M26), whose dates cannot
 #     tell whether they are one: either has no onset, or one has no end it can read and began on or before the other's
 #     end, each date read as the days its precision covers, as R8 reads it. It names both, the lesser first as what it
 #     is about.
@@ -111,7 +112,14 @@ WHERE {
   } UNION {
     BIND ("criticality-disagrees" AS ?kind)
     { SELECT ?about
-      WHERE { ?member cascade:inEntry ?about ; pav:hasCurrentVersion/cascade:allergyCriticality ?criticality }
+      WHERE {
+        ?member cascade:inEntry ?about ; pav:hasCurrentVersion ?stating .
+        ?stating cascade:allergyCriticality ?criticality .
+        # The negatives, as in queries/derivations/top-criticalities.rq.
+        FILTER NOT EXISTS { ?stating cascade:verificationStatus "refuted" }
+        FILTER NOT EXISTS { ?stating cascade:statedAbsent true }
+        FILTER NOT EXISTS { ?stating cascade:noneKnownCode ?none }
+      }
       GROUP BY ?about
       HAVING (COUNT(DISTINCT ?criticality) > 1) }
     ?named cascade:inEntry ?about .
@@ -122,9 +130,11 @@ WHERE {
     { SELECT ?named (MAX(?rank) AS ?own)
       WHERE {
         ?named cascade:inEntry ?entry ; pav:hasCurrentVersion ?stating .
-        # The negatives that count for an allergy, as in queries/derivations/top-severities.rq: refuted and none known
+        # The negatives that count for an allergy, as in queries/derivations/top-severities.rq: refuted, stated as
+        # absent and none known
         # (entered-in-error is excluded at source and is in no entry).
         FILTER NOT EXISTS { ?stating cascade:verificationStatus "refuted" }
+        FILTER NOT EXISTS { ?stating cascade:statedAbsent true }
         FILTER NOT EXISTS { ?stating cascade:noneKnownCode ?none }
         { ?stating cascade:reaction/cascade:reactionSeverity ?word } UNION { ?stating cascade:severityStatedForAllergy ?word }
         VALUES (?word ?rank) { ("mild" 1) ("moderate" 2) ("severe" 3) }
@@ -249,6 +259,12 @@ WHERE {
         ?about cascade:recordKind "Medication" ; pav:hasCurrentVersion ?aboutNow .
         ?other cascade:recordKind "Medication" ; pav:hasCurrentVersion ?otherNow .
         ?aboutNow ?code ?shared . ?otherNow ?code ?shared .
+        # A negative and a positive are not one (M26): the negatives a medication's version can state.
+        BIND (EXISTS { { ?aboutNow cascade:workflowStatus ?no . VALUES ?no { "not-done" "not-taken" "cancelled" "entered-in-error" } }
+                       UNION { ?aboutNow cascade:doNotPerform true } } AS ?aboutSaysNo)
+        BIND (EXISTS { { ?otherNow cascade:workflowStatus ?no . VALUES ?no { "not-done" "not-taken" "cancelled" "entered-in-error" } }
+                       UNION { ?otherNow cascade:doNotPerform true } } AS ?otherSaysNo)
+        FILTER (?aboutSaysNo = ?otherSaysNo)
         FILTER (STR(?about) < STR(?other))
         ?about cascade:inEntry ?oneEntry . ?other cascade:inEntry ?otherEntry .
         FILTER (?oneEntry != ?otherEntry)
@@ -307,10 +323,12 @@ WHERE {
     BIND ("dates-cannot-tell" AS ?kind)
     { SELECT ?about ?other
       WHERE {
-        { SELECT ?record ?code ?entry ?from ?to ?open
+        { SELECT ?record ?code ?entry ?from ?to ?open ?saysNo
           WHERE {
             ?record cascade:recordKind "Condition" ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
             ?version cascade:conditionCode ?code .
+            BIND (EXISTS { { ?version cascade:verificationStatus "refuted" } UNION { ?version cascade:statedAbsent true }
+                           UNION { ?version cascade:noneKnownCode ?none } } AS ?saysNo)
             OPTIONAL { ?version cascade:onsetDate ?onset }
             OPTIONAL { ?version cascade:abatementDate ?end }
             OPTIONAL { ?version cascade:clinicalStatus ?status }
@@ -326,10 +344,12 @@ WHERE {
             BIND (IF(?ends, ?endTo, IF(?keepsGoing, "9999-12-31", ?onsetTo)) AS ?to)
             BIND (!?ends && !?keepsGoing AS ?open)
           } }
-        { SELECT (?record AS ?other) ?code (?entry AS ?otherEntry) (?from AS ?otherFrom) (?to AS ?otherTo) (?open AS ?otherOpen)
+        { SELECT (?record AS ?other) ?code (?entry AS ?otherEntry) (?from AS ?otherFrom) (?to AS ?otherTo) (?open AS ?otherOpen) (?saysNo AS ?otherSaysNo)
           WHERE {
             ?record cascade:recordKind "Condition" ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
             ?version cascade:conditionCode ?code .
+            BIND (EXISTS { { ?version cascade:verificationStatus "refuted" } UNION { ?version cascade:statedAbsent true }
+                           UNION { ?version cascade:noneKnownCode ?none } } AS ?saysNo)
             OPTIONAL { ?version cascade:onsetDate ?onset }
             OPTIONAL { ?version cascade:abatementDate ?end }
             OPTIONAL { ?version cascade:clinicalStatus ?status }
@@ -347,6 +367,7 @@ WHERE {
           } }
         BIND (?record AS ?about)
         FILTER (STR(?about) < STR(?other) && ?entry != ?otherEntry)
+        FILTER (?saysNo = ?otherSaysNo)
         FILTER (!BOUND(?from) || !BOUND(?otherFrom) || (?open && ?from <= ?otherTo) || (?otherOpen && ?otherFrom <= ?to))
         FILTER NOT EXISTS { ?about cascade:currentlyDifferent ?other }
       }

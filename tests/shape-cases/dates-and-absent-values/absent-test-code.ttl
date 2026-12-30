@@ -1,0 +1,11 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000061> a cascade:Observation .
+
+<ni:///sha-256;dates-absent-test-code> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000061> ;
+    cascade:testName "Smoking status" ;
+    cascade:valueAbsentForReason <ni:///sha-256;dates-absent-test-code#absent-testCode> .
+<ni:///sha-256;dates-absent-test-code#absent-testCode> cascade:absentValueProperty cascade:testCode ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> .

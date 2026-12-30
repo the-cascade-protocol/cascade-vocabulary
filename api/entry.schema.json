@@ -41,8 +41,8 @@
       ],
       "x-cascade-runtime-adds": [
         "takingAnswer.answer", "takingAnswer.saidBy", "takingAnswer.at", "takingAnswer.judgment", "takingAnswers[].saidBy", "takingAnswers[].judgment",
-        "ref", "kind", "name", "status", "criticality", "severity", "severityNotRanked", "date", "sources", "codes[]", "statusFrom", "abatement",
-        "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].exposure.start", "members[].exposure.startBasis", "members[].exposure.end", "members[].exposure.endBasis", "members[].exposure.ongoing", "members[].statusReason.texts[]", "members[].statusReason.codes[]", "members[].statusReason.codesInOtherSystem[].system", "members[].statusReason.codesInOtherSystem[].code", "members[].dispenseType.text", "members[].dispenseType.codes[]", "members[].dispenseType.codesInOtherSystem[].system", "members[].dispenseType.codesInOtherSystem[].code", "members[].performer", "members[].lead", "members[].name", "members[].status",
+        "ref", "kind", "name", "status", "criticality", "severity", "severityNotRanked", "date", "dateBasis", "sources", "codes[]", "statusFrom", "abatement",
+        "members[].ref", "members[].versionRef", "members[].documentRefs[]", "members[].issued", "members[].effective", "members[].exposure.start", "members[].exposure.startBasis", "members[].exposure.end", "members[].exposure.endBasis", "members[].exposure.ongoing", "members[].statusReason.texts[]", "members[].statusReason.codes[]", "members[].statusReason.codesInOtherSystem[].system", "members[].statusReason.codesInOtherSystem[].code", "members[].dispenseType.text", "members[].dispenseType.codes[]", "members[].dispenseType.codesInOtherSystem[].system", "members[].dispenseType.codesInOtherSystem[].code", "members[].performer", "members[].lead", "members[].name", "members[].status",
         "fields[].entry", "fields[].field", "fields[].value", "fields[].record", "fields[].version", "fields[].lead", "fields[].node", "fields[].part", "fields[].valueLabel",
         "from.activities[]", "from.arrived", "from.documents[].id", "from.documents[].label", "from.documents[].retrieved", "from.documents[].retrievedFrom", "from.from[]", "from.label", "from.sessions[].id", "from.sessions[].kind", "from.sessions[].label", "from.writers[].id", "from.writers[].kind", "from.writers[].name",
         "history.code", "history.ended", "history.lead", "history.lifecycle", "history.medication", "history.started", "history.status", "history.written",
@@ -73,6 +73,10 @@
           "type": "boolean"
         },
         "date": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "dateBasis": {
+          "description": "What `date` was read from, as a row of `entries` gives it; left out where it names none.",
+          "$ref": "entries.schema.json#/$defs/dateBasis"
+        },
         "sources": {
           "description": "How many records, one per source's copy, the entry joins.",
           "type": "integer",
@@ -145,6 +149,14 @@
         "lead": { "type": "boolean" },
         "name": { "$ref": "reads.schema.json#/$defs/textOrNull" },
         "status": { "$ref": "reads.schema.json#/$defs/textOrNull" },
+        "issued": {
+          "description": "With `include: [\"members\"]`: a variant interpretation's cascade:displayIssuedTime, when its source made it available, as written; left out when it states none. Never filled from `effective`.",
+          "type": "string"
+        },
+        "effective": {
+          "description": "With `include: [\"members\"]`: a variant interpretation's cascade:displayEffectiveDate, when it took effect, as written; left out when it states none. Never filled from `issued`.",
+          "type": "string"
+        },
         "fields": {
           "description": "With `include: [\"members\"]`: the member's own facts, as `fields` shows an entry's, without the entry, record, version and lead each names.",
           "type": "array",

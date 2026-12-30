@@ -31,6 +31,10 @@
 # effectiveTime to the day, the month or the year) must also be written alike: rdflib's `=` ignores a date's offset and
 # Oxigraph's does not. A date never pairs with a dateTime, and a member that states no time pairs with none. A component
 # stating both 8480-6 and 8462-4 pairs with nothing (`?systolic != ?diastolic`).
+#
+# A negative version gives no reading (cascade:NegativeStatements, M26): an observation or a lab result stated as absent
+# keeps the value that was not observed, and one cancelled or entered in error reports none. So a negative observation's
+# components are not paired, a negative member or panel pairs nothing, and neither stands against another's pairing.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX obo: <http://purl.obolibrary.org/obo/>
 PREFIX pav: <http://purl.org/pav/>
@@ -40,6 +44,8 @@ CONSTRUCT { ?systolic cascade:pairedDiastolic ?diastolic }
 WHERE {
   {
     ?record pav:hasCurrentVersion ?version .
+    FILTER NOT EXISTS { { ?version cascade:statedAbsent true } UNION { ?version cascade:workflowStatus "cancelled" }
+                        UNION { ?version cascade:workflowStatus "entered-in-error" } }
     ?version cascade:component ?systolic , ?diastolic .
     ?systolic cascade:testCode <http://loinc.org/rdf/8480-6> .
     ?diastolic cascade:testCode <http://loinc.org/rdf/8462-4> .
@@ -53,20 +59,34 @@ WHERE {
   {
     ?panel pav:hasCurrentVersion ?panelVersion .
     ?panelVersion (cascade:testName|cascade:testCode|cascade:testCodeInOtherSystem) ?panelName .
+    FILTER NOT EXISTS { { ?panelVersion cascade:statedAbsent true } UNION { ?panelVersion cascade:workflowStatus "cancelled" }
+                        UNION { ?panelVersion cascade:workflowStatus "entered-in-error" } }
     ?panelVersion obo:RO_0002351 ?systolic , ?diastolic .
-    ?systolic pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8480-6> .
-    ?diastolic pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8462-4> .
+    ?systolic pav:hasCurrentVersion ?systolicVersion . ?systolicVersion cascade:testCode <http://loinc.org/rdf/8480-6> .
+    ?diastolic pav:hasCurrentVersion ?diastolicVersion . ?diastolicVersion cascade:testCode <http://loinc.org/rdf/8462-4> .
+    FILTER NOT EXISTS { { ?systolicVersion cascade:statedAbsent true } UNION { ?systolicVersion cascade:workflowStatus "cancelled" }
+                        UNION { ?systolicVersion cascade:workflowStatus "entered-in-error" } }
+    FILTER NOT EXISTS { { ?diastolicVersion cascade:statedAbsent true } UNION { ?diastolicVersion cascade:workflowStatus "cancelled" }
+                        UNION { ?diastolicVersion cascade:workflowStatus "entered-in-error" } }
     FILTER (?systolic != ?diastolic)
     FILTER NOT EXISTS { ?otherPanel pav:hasCurrentVersion ?otherPanelVersion .
                         ?otherPanelVersion (cascade:testName|cascade:testCode|cascade:testCodeInOtherSystem) ?otherPanelName .
                         { ?otherPanelVersion obo:RO_0002351 ?systolic } UNION { ?otherPanelVersion obo:RO_0002351 ?diastolic }
+                        FILTER NOT EXISTS { { ?otherPanelVersion cascade:statedAbsent true } UNION { ?otherPanelVersion cascade:workflowStatus "cancelled" }
+                                            UNION { ?otherPanelVersion cascade:workflowStatus "entered-in-error" } }
                         FILTER (?otherPanelVersion != ?panelVersion) }
     OPTIONAL { ?systolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?systolicTime }
     OPTIONAL { ?diastolic pav:hasCurrentVersion/cascade:resultClinicallyRelevantTime ?diastolicTime }
     FILTER (
-      (NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8480-6> .
+      (NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion ?otherVersion .
+                    ?otherVersion cascade:testCode <http://loinc.org/rdf/8480-6> .
+                    FILTER NOT EXISTS { { ?otherVersion cascade:statedAbsent true } UNION { ?otherVersion cascade:workflowStatus "cancelled" }
+                                        UNION { ?otherVersion cascade:workflowStatus "entered-in-error" } }
                     FILTER (?other != ?systolic) }
-       && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion/cascade:testCode <http://loinc.org/rdf/8462-4> .
+       && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other . ?other pav:hasCurrentVersion ?otherVersion .
+                       ?otherVersion cascade:testCode <http://loinc.org/rdf/8462-4> .
+                       FILTER NOT EXISTS { { ?otherVersion cascade:statedAbsent true } UNION { ?otherVersion cascade:workflowStatus "cancelled" }
+                                           UNION { ?otherVersion cascade:workflowStatus "entered-in-error" } }
                        FILTER (?other != ?diastolic) })
       || (BOUND(?systolicTime) && BOUND(?diastolicTime)
           && datatype(?systolicTime) = datatype(?diastolicTime) && ?systolicTime = ?diastolicTime
@@ -74,6 +94,8 @@ WHERE {
           && NOT EXISTS { ?panelVersion obo:RO_0002351 ?other .
                           ?other pav:hasCurrentVersion ?otherVersion .
                           ?otherVersion cascade:testCode ?code ; cascade:resultClinicallyRelevantTime ?otherTime .
+                          FILTER NOT EXISTS { { ?otherVersion cascade:statedAbsent true } UNION { ?otherVersion cascade:workflowStatus "cancelled" }
+                                              UNION { ?otherVersion cascade:workflowStatus "entered-in-error" } }
                           VALUES ?code { <http://loinc.org/rdf/8480-6> <http://loinc.org/rdf/8462-4> }
                           FILTER (?other != ?systolic && ?other != ?diastolic
                                   && datatype(?otherTime) = datatype(?systolicTime) && ?otherTime = ?systolicTime

@@ -80,3 +80,28 @@
     cascade:dispensePreparedTime "2024-02-11"^^xsd:date ; cascade:authorizingPrescription :prescription .
 :dispenseRevision a cascade:Revision ; cascade:revisionOf :dispense ; cascade:version :dispenseVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:interpretationOnlyIssued a cascade:VariantInterpretation .
+:interpretationOnlyIssuedVersion prov:specializationOf :interpretationOnlyIssued ; cascade:acmgClassification cascade:LikelyPathogenic ;
+    dct:issued "2024-04-02T09:30:00Z"^^xsd:dateTime ; cascade:workflowStatus "final" .
+:interpretationOnlyIssuedRevision a cascade:Revision ; cascade:revisionOf :interpretationOnlyIssued ; cascade:version :interpretationOnlyIssuedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:statement a cascade:PrescribedOrReportedMedication .
+:statementVersion prov:specializationOf :statement ; cascade:drugName "ibuprofen 200 MG Oral Tablet" ;
+    cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseTime "2025-07-04"^^xsd:date ;
+    cascade:assertedDate "2025-07-20"^^xsd:date .
+:statementRevision a cascade:Revision ; cascade:revisionOf :statement ; cascade:version :statementVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:indexedNote a cascade:ClinicalNoteOrDocument .
+:indexedNoteVersion prov:specializationOf :indexedNote ; cascade:noteOrDocumentTypeName "Discharge summary" ;
+    cascade:noteOrDocumentIndexedDate "2025-08-09"^^xsd:date .
+:indexedNoteRevision a cascade:Revision ; cascade:revisionOf :indexedNote ; cascade:version :indexedNoteVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .
+
+:planned a cascade:Vaccination .
+:plannedVersion prov:specializationOf :planned ; cascade:vaccineName "Tetanus" ; cascade:planned true ;
+    cascade:plannedTime "2027-01-15"^^xsd:date .
+:plannedRevision a cascade:Revision ; cascade:revisionOf :planned ; cascade:version :plannedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime .

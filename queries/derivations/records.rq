@@ -1,17 +1,21 @@
 # The first table is the one place that says which types are records and, for each kind, the word for it and whether
 # its status comes only from documents; the tables after it give, by kind, the properties that hold a version's name
 # and date. A thing of one of those types the pod holds a revision or a version of becomes a cascade:Record, and
-# every version of one gets cascade:displayName and cascade:displayDate, so later steps read any record alike. A
-# medication's date is its start of use, else the day its prescription was written, and a dispense's the time it was
-# handed over, else the time it was prepared, and a variant interpretation's the time it was issued, else the day it took
-# effect.
+# every version of one gets cascade:displayName and cascade:displayDate, so later steps read any record alike. No date
+# is read as one its source did not state: where a kind's date can come from more than one property, the first the
+# version states, in the order given, and cascade:displayDateBasis says which. A medication's is its start of use, else
+# a time its statement is about, else the day its prescription was written; a note's when it was written, else when it was
+# indexed; a planned act's the time it is planned for. A dispense is dated only by the time it was handed over, and a
+# variant interpretation only by the time it was issued; that gives its two dates as cascade:displayIssuedTime and
+# cascade:displayEffectiveDate, neither filled from the other.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT {
   ?record a cascade:Record ; cascade:recordKind ?kind ; cascade:statusOnlyFromDocuments ?statusOnlyFromDocuments .
-  ?version cascade:displayName ?name ; cascade:displayDate ?date .
+  ?version cascade:displayName ?name ; cascade:displayDate ?date ; cascade:displayDateBasis ?basis ;
+           cascade:displayIssuedTime ?issued ; cascade:displayEffectiveDate ?effective .
 }
 WHERE {
   {
@@ -48,28 +52,47 @@ WHERE {
     ?record a ?type .
     ?version prov:specializationOf ?record ; ?nameProperty ?name .
   } UNION {
-    VALUES (?type ?dateProperty) {
-      (cascade:ProblemOrDiagnosis             cascade:onsetDate)
-      (cascade:Vaccination                    cascade:vaccinationOccurrenceTime)
-      (cascade:MedicalProcedure               cascade:procedureDate)
-      (cascade:PrescribedOrReportedMedication cascade:medicationUseStartDate)
-      (cascade:LaboratoryTestResult           cascade:resultClinicallyRelevantTime)
-      (cascade:Observation                    cascade:resultClinicallyRelevantTime)
-      (cascade:VariantInterpretation          dct:issued)
-      (cascade:DiagnosticReport               cascade:reportEffectiveTime)
-      (cascade:ClinicalNoteOrDocument         cascade:noteOrDocumentDate)
-      (cascade:MedicationDispense             cascade:dispenseHandedOverTime)
+    VALUES (?type ?dateProperty ?basis) {
+      (cascade:ProblemOrDiagnosis             cascade:onsetDate                    UNDEF)
+      (cascade:Vaccination                    cascade:vaccinationOccurrenceTime    UNDEF)
+      (cascade:MedicalProcedure               cascade:procedureDate                UNDEF)
+      (cascade:PrescribedOrReportedMedication cascade:medicationUseStartDate       cascade:DateFromUseStart)
+      (cascade:LaboratoryTestResult           cascade:resultClinicallyRelevantTime UNDEF)
+      (cascade:Observation                    cascade:resultClinicallyRelevantTime UNDEF)
+      (cascade:VariantInterpretation          dct:issued                           UNDEF)
+      (cascade:DiagnosticReport               cascade:reportEffectiveTime          UNDEF)
+      (cascade:ClinicalNoteOrDocument         cascade:noteOrDocumentDate           cascade:DateFromWrittenDate)
+      (cascade:MedicationDispense             cascade:dispenseHandedOverTime       UNDEF)
     }
     ?record a ?type .
     ?version prov:specializationOf ?record ; ?dateProperty ?date .
   } UNION {
-    VALUES (?type ?dateProperty ?fallbackDateProperty) {
-      (cascade:PrescribedOrReportedMedication cascade:medicationUseStartDate cascade:prescriptionWrittenDate)
-      (cascade:MedicationDispense             cascade:dispenseHandedOverTime cascade:dispensePreparedTime)
-      (cascade:VariantInterpretation          dct:issued cascade:variantInterpretationDate)
+    VALUES (?type ?dateProperty ?basis) {
+      (cascade:PrescribedOrReportedMedication cascade:medicationUseTime         cascade:DateFromUseTime)
+      (cascade:PrescribedOrReportedMedication cascade:prescriptionWrittenDate   cascade:DateFromWrittenDate)
+      (cascade:ClinicalNoteOrDocument         cascade:noteOrDocumentIndexedDate cascade:DateFromIndexedDate)
+      (cascade:Vaccination                    cascade:plannedTime               cascade:DateFromPlannedTime)
+      (cascade:MedicalProcedure               cascade:plannedTime               cascade:DateFromPlannedTime)
     }
     ?record a ?type .
-    ?version prov:specializationOf ?record ; ?fallbackDateProperty ?date .
-    FILTER NOT EXISTS { ?version ?dateProperty ?firstDate }
+    ?version prov:specializationOf ?record ; ?dateProperty ?date .
+    # Only where the version states none of the properties that come before this one.
+    FILTER NOT EXISTS {
+      VALUES (?dateProperty ?earlier) {
+        (cascade:medicationUseTime         cascade:medicationUseStartDate)
+        (cascade:prescriptionWrittenDate   cascade:medicationUseStartDate)
+        (cascade:prescriptionWrittenDate   cascade:medicationUseTime)
+        (cascade:noteOrDocumentIndexedDate cascade:noteOrDocumentDate)
+        (cascade:plannedTime               cascade:vaccinationOccurrenceTime)
+        (cascade:plannedTime               cascade:procedureDate)
+      }
+      ?version ?earlier ?earlierDate .
+    }
+  } UNION {
+    ?record a cascade:VariantInterpretation .
+    ?version prov:specializationOf ?record ; dct:issued ?issued .
+  } UNION {
+    ?record a cascade:VariantInterpretation .
+    ?version prov:specializationOf ?record ; cascade:variantInterpretationDate ?effective .
   }
 }

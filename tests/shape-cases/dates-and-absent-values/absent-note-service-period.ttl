@@ -1,0 +1,13 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5a0b1c2d-0000-4000-8000-000000000062> a cascade:ClinicalNoteOrDocument .
+
+<ni:///sha-256;dates-absent-note-service-period> prov:specializationOf <urn:uuid:5a0b1c2d-0000-4000-8000-000000000062> ;
+    cascade:noteOrDocumentTypeName "Progress note" ;
+    cascade:valueAbsentForReason <ni:///sha-256;dates-absent-note-service-period#absent-documentServicePeriodStart> , <ni:///sha-256;dates-absent-note-service-period#absent-documentServicePeriodEnd> .
+<ni:///sha-256;dates-absent-note-service-period#absent-documentServicePeriodStart> cascade:absentValueProperty cascade:documentServicePeriodStart ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> .
+<ni:///sha-256;dates-absent-note-service-period#absent-documentServicePeriodEnd> cascade:absentValueProperty cascade:documentServicePeriodEnd ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> .
