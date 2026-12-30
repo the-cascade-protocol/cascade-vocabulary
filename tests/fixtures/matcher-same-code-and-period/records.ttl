@@ -205,3 +205,13 @@
 :listConcernVersion prov:specializationOf :listConcern ; cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "problem-list-item" , "health-concern" ; cascade:onsetDate "2025-06-01"^^xsd:date ; cascade:clinicalStatus "active" .
 :listConcernRevision a cascade:Revision ; cascade:revisionOf :listConcern ; cascade:version :listConcernVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:screeningConcern a cascade:ProblemOrDiagnosis .
+:screeningConcernVersion prov:specializationOf :screeningConcern ; cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "health-concern" , "sdoh" ; cascade:onsetDate "2025-07-01"^^xsd:date ; cascade:clinicalStatus "active" .
+:screeningConcernRevision a cascade:Revision ; cascade:revisionOf :screeningConcern ; cascade:version :screeningConcernVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:diagnosisConcern a cascade:ProblemOrDiagnosis .
+:diagnosisConcernVersion prov:specializationOf :diagnosisConcern ; cascade:conditionCode icd:G47.30 ; cascade:conditionCategory "encounter-diagnosis" , "health-concern" ; cascade:onsetDate "2025-08-01"^^xsd:date ; cascade:clinicalStatus "active" .
+:diagnosisConcernRevision a cascade:Revision ; cascade:revisionOf :diagnosisConcern ; cascade:version :diagnosisConcernVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

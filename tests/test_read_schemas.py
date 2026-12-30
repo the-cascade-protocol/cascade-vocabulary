@@ -376,9 +376,24 @@ VALID = {
 }
 VALID["entries answer"].append({"items": [{"ref": "medication@e:25a4876c740b", "name": "Metformin",
                                            "from": {**FROM, "writers": WRITERS}}]})
+# What a source gave in place of a date, and a vaccination's reaction: an age's unit is its code and its words, a range's
+# bounds have no comparator, and a procedure has no stated period (its period is `procedureDate` and `procedureEndDate`).
+AGE = {"value": "40", "unit": "a", "unitText": "years"}
+STATED = {"age": {**AGE, "comparator": ">"}, "ageRange": {"low": AGE, "high": AGE}, "text": "as a child"}
+REACTION_AFTER = {"node": f"{OTHER}#vaccination-reaction-Xt3kQ9wLmP2vRb7_",
+                  "manifestationCodesInOtherSystem": [{"system": "http://example.org/reactions", "code": "FEVER"}]}
+VALID["entry answer"].append({**SHOWN, "members": [{
+    **MEMBER, "statedOnset": {**STATED, "period": {"start": "2019"}}, "statedPerformed": STATED,
+    "vaccinationReactions": [REACTION_AFTER]}]})
 SAMPLES = [pytest.param(*key.split(" "), value, id=f"{key}[{at}]") for key, values in VALID.items()
            for at, value in enumerate(values)]
 BROKEN = {
+    "an entry whose performed time is stated as a period": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "statedPerformed": {"period": {"start": "2019"}}}]}),
+    "an entry whose age range bound has a comparator": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "statedOnset": {"ageRange": {"low": {"value": "40", "comparator": ">"}}}}]}),
+    "an entry whose vaccination reaction has a code with no system": ("entry", "answer", {**SHOWN, "members": [{
+        **MEMBER, "vaccinationReactions": [{**REACTION_AFTER, "manifestationCodesInOtherSystem": ["FEVER"]}]}]}),
     "an entries request of a kind that has no entries": ("entries", "request", {"kind": "organization"}),
     "an entries request of no page": ("entries", "request", {"limit": 0}),
     "an entries request sorted by a word that is none": ("entries", "request", {"sort": "size"}),

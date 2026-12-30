@@ -67,15 +67,15 @@
         "members[].stages[].assessments[].ref", "members[].evidence[].node", "members[].evidence[].code.texts[]",
         "members[].evidence[].code.codes[]", "members[].evidence[].code.codesInOtherSystem[].system",
         "members[].evidence[].code.codesInOtherSystem[].code", "members[].evidence[].details[].record", "members[].evidence[].details[].ref",
-        "members[].statedOnset.age.value", "members[].statedOnset.age.unit", "members[].statedOnset.age.comparator",
+        "members[].statedOnset.age.value", "members[].statedOnset.age.unit", "members[].statedOnset.age.unitText", "members[].statedOnset.age.comparator",
         "members[].statedOnset.ageRange.low.value", "members[].statedOnset.ageRange.low.unit",
-        "members[].statedOnset.ageRange.low.comparator", "members[].statedOnset.ageRange.high.value",
-        "members[].statedOnset.ageRange.high.unit", "members[].statedOnset.ageRange.high.comparator", "members[].statedOnset.period.start",
+        "members[].statedOnset.ageRange.low.unitText", "members[].statedOnset.ageRange.high.value",
+        "members[].statedOnset.ageRange.high.unit", "members[].statedOnset.ageRange.high.unitText", "members[].statedOnset.period.start",
         "members[].statedOnset.period.end", "members[].statedOnset.text", "members[].statedAbatement.age.value",
-        "members[].statedAbatement.age.unit", "members[].statedAbatement.age.comparator", "members[].statedAbatement.ageRange.low.value",
-        "members[].statedAbatement.ageRange.low.unit", "members[].statedAbatement.ageRange.low.comparator",
+        "members[].statedAbatement.age.unit", "members[].statedAbatement.age.unitText", "members[].statedAbatement.age.comparator", "members[].statedAbatement.ageRange.low.value",
+        "members[].statedAbatement.ageRange.low.unit", "members[].statedAbatement.ageRange.low.unitText",
         "members[].statedAbatement.ageRange.high.value", "members[].statedAbatement.ageRange.high.unit",
-        "members[].statedAbatement.ageRange.high.comparator", "members[].statedAbatement.period.start",
+        "members[].statedAbatement.ageRange.high.unitText", "members[].statedAbatement.period.start",
         "members[].statedAbatement.period.end", "members[].statedAbatement.text", "members[].bodySites.texts[]",
         "members[].bodySites.codes[]", "members[].bodySites.codesInOtherSystem[].system", "members[].bodySites.codesInOtherSystem[].code",
         "members[].vaccineExpirationDate", "members[].route.text", "members[].route.codes[]", "members[].route.codesInOtherSystem[].system",
@@ -90,7 +90,7 @@
         "members[].vaccinationReactions[].date", "members[].vaccinationReactions[].detail.record",
         "members[].vaccinationReactions[].detail.ref", "members[].vaccinationReactions[].reported",
         "members[].vaccinationReactions[].manifestationTexts[]", "members[].vaccinationReactions[].manifestationCodes[]",
-        "members[].vaccinationReactions[].manifestationCodesInOtherSystem[]", "members[].outcome.text", "members[].outcome.codes[]",
+        "members[].vaccinationReactions[].manifestationCodesInOtherSystem[].system", "members[].vaccinationReactions[].manifestationCodesInOtherSystem[].code", "members[].outcome.text", "members[].outcome.codes[]",
         "members[].outcome.codesInOtherSystem[].system", "members[].outcome.codesInOtherSystem[].code", "members[].complication.texts[]",
         "members[].complication.codes[]", "members[].complication.codesInOtherSystem[].system",
         "members[].complication.codesInOtherSystem[].code", "members[].complicationConditions[].record",
@@ -103,11 +103,11 @@
         "members[].focalDevices[].action.text", "members[].focalDevices[].action.codes[]",
         "members[].focalDevices[].action.codesInOtherSystem[].system", "members[].focalDevices[].action.codesInOtherSystem[].code",
         "members[].focalDevices[].text", "members[].focalDevices[].link", "members[].reports[].record", "members[].reports[].ref",
-        "members[].statedPerformed.age.value", "members[].statedPerformed.age.unit", "members[].statedPerformed.age.comparator",
+        "members[].statedPerformed.age.value", "members[].statedPerformed.age.unit", "members[].statedPerformed.age.unitText", "members[].statedPerformed.age.comparator",
         "members[].statedPerformed.ageRange.low.value", "members[].statedPerformed.ageRange.low.unit",
-        "members[].statedPerformed.ageRange.low.comparator", "members[].statedPerformed.ageRange.high.value",
-        "members[].statedPerformed.ageRange.high.unit", "members[].statedPerformed.ageRange.high.comparator",
-        "members[].statedPerformed.period.start", "members[].statedPerformed.period.end", "members[].statedPerformed.text",
+        "members[].statedPerformed.ageRange.low.unitText", "members[].statedPerformed.ageRange.high.value",
+        "members[].statedPerformed.ageRange.high.unit", "members[].statedPerformed.ageRange.high.unitText",
+        "members[].statedPerformed.text",
         "members[].reactions[].substance.text", "members[].reactions[].substance.codes[]",
         "members[].reactions[].substance.codesInOtherSystem[].system", "members[].reactions[].substance.codesInOtherSystem[].code",
         "members[].reactions[].exposureRoute.text", "members[].reactions[].exposureRoute.codes[]",
@@ -476,7 +476,7 @@
         },
         "statedPerformed": {
           "description": "With `include: [\"members\"]`: when a procedure was performed, as its source gave it where that is no date: an age, a range of ages or words. Never a date. Left out when it states none.",
-          "$ref": "#/$defs/statedTime"
+          "$ref": "#/$defs/statedPerformedTime"
         }
       },
       "required": ["record", "revision", "version", "documents", "lead", "name", "status"],
@@ -1075,8 +1075,20 @@
       "type": "object",
       "properties": {
         "value": { "type": "string" },
-        "unit": { "type": "string" },
+        "unit": { "description": "The UCUM code (cascade:ucumUnit).", "type": "string" },
+        "unitText": { "description": "The unit in the source's words (cascade:unitText).", "type": "string" },
         "comparator": { "enum": ["<", "<=", ">=", ">"] }
+      },
+      "required": ["value"],
+      "additionalProperties": false
+    },
+    "ageBound": {
+      "description": "One bound of a range of ages: an age with no comparator. Never a date.",
+      "type": "object",
+      "properties": {
+        "value": { "type": "string" },
+        "unit": { "description": "The UCUM code (cascade:ucumUnit).", "type": "string" },
+        "unitText": { "description": "The unit in the source's words (cascade:unitText).", "type": "string" }
       },
       "required": ["value"],
       "additionalProperties": false
@@ -1089,7 +1101,7 @@
         "ageRange": {
           "description": "A range of ages; a bound the source did not give is left out.",
           "type": "object",
-          "properties": { "low": {"$ref": "#/$defs/age"}, "high": {"$ref": "#/$defs/age"} },
+          "properties": { "low": {"$ref": "#/$defs/ageBound"}, "high": {"$ref": "#/$defs/ageBound"} },
           "minProperties": 1,
           "additionalProperties": false
         },
@@ -1097,6 +1109,23 @@
           "description": "A span within which it happened, each end to the precision written; an end the source did not give is left out. Neither end is its one date.",
           "type": "object",
           "properties": { "start": {"type": "string"}, "end": {"type": "string"} },
+          "minProperties": 1,
+          "additionalProperties": false
+        },
+        "text": { "description": "In words, as written.", "type": "string" }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "statedPerformedTime": {
+      "description": "A procedure's time where its source gave no date, its period being `procedureDate` and `procedureEndDate`: each part as the version states it, left out when it states none. No reader turns any of it into a date.",
+      "type": "object",
+      "properties": {
+        "age": { "description": "The age at which it happened.", "$ref": "#/$defs/age" },
+        "ageRange": {
+          "description": "A range of ages; a bound the source did not give is left out.",
+          "type": "object",
+          "properties": { "low": {"$ref": "#/$defs/ageBound"}, "high": {"$ref": "#/$defs/ageBound"} },
           "minProperties": 1,
           "additionalProperties": false
         },
@@ -1132,7 +1161,7 @@
       "type": "object",
       "properties": {
         "node": { "$ref": "#/$defs/node" },
-        "date": { "description": "When it started, to the precision written.", "type": "string" },
+        "date": { "description": "Date of reaction to the immunization, to the precision written.", "type": "string" },
         "detail": {
           "description": "The record of what was observed (cascade:vaccinationReactionDetail).",
           "$ref": "#/$defs/linkedRecord"
@@ -1151,10 +1180,10 @@
           "items": { "type": "string" }
         },
         "manifestationCodesInOtherSystem": {
-          "description": "The manifestation codes in a system with no IRI form, each as the literal the version states, its code.",
+          "description": "The manifestation codes in a system with no IRI form, each as the literal the version states: its code, and its system, the literal's datatype IRI.",
           "type": "array",
           "minItems": 1,
-          "items": { "type": "string" }
+          "items": { "$ref": "#/$defs/codeInOtherSystem" }
         }
       },
       "required": ["node"],

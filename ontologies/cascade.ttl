@@ -308,7 +308,7 @@ cascade:onsetText a owl:DatatypeProperty ;
 
 cascade:ageAtAbatement a owl:ObjectProperty ;
     rdfs:label "age at abatement"@en ;
-    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved (of a condition, or went into remission), as FHIR's Condition.abatement[x] or the allergyintolerance-abatement extension's Age gives it, or a C-CDA Age Observation (SNOMED CT 445518008): a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
+    rdfs:comment "Of a version of a condition or of an allergy or intolerance, when it resolved (of a condition, or went into remission), as FHIR's Condition.abatement[x] or the allergyintolerance-abatement extension's Age gives it: a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:ProblemOrDiagnosis cascade:AllergyOrIntolerance ) ] ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_> , <http://hl7.org/fhir/StructureDefinition/allergyintolerance-abatement> .
@@ -534,7 +534,7 @@ cascade:VaccinationProtocol a owl:Class ;
 
 cascade:doseNumber a owl:DatatypeProperty ;
     rdfs:label "dose number"@en ;
-    rdfs:comment "Of a vaccination protocol, the dose's \"Nominal position in a series.\", as FHIR's Immunization.protocolApplied.doseNumber[x], or a C-CDA Immunization Activity's repeatNumber in EVN mood (\"a repeatNumber of \"3\" in a substance administration event means that the current administration is the 3rd in a series\"): an xsd:integer where the source gave a number, an xsd:string as written where it gave words. The repeatNumber of an act not yet done counts administrations allowed and is no dose number."@en ;
+    rdfs:comment "Of a vaccination protocol, the dose's \"Nominal position in a series.\", as FHIR's Immunization.protocolApplied.doseNumber[x], or a C-CDA Immunization Activity's repeatNumber in EVN mood (\"a repeatNumber of \"3\" in a substance administration event means that the current administration is the 3rd in a series\"), else the sequenceNumber of its supply or Substance Administered Act, \"the order of this particular administration in that medication series\" (where the two differ, the sequenceNumber is reported as not carried): an xsd:integer where the source gave a number, an xsd:string as written where it gave words. The repeatNumber of an act not yet done counts administrations allowed and is no dose number."@en ;
     rdfs:domain cascade:VaccinationProtocol ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:integer xsd:string ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.protocolApplied.doseNumber_x_> , <https://hl7.org/fhir/us/ccda/CF-immunizations.html> .
@@ -587,7 +587,7 @@ cascade:VaccinationReaction a owl:Class ;
 
 cascade:vaccinationReactionDate a owl:DatatypeProperty ;
     rdfs:label "vaccination reaction date"@en ;
-    rdfs:comment "Of a vaccination's reaction, when it started, as FHIR's Immunization.reaction.date or a C-CDA Reaction Observation's effectiveTime, its value or else its low, typed by the precision the source wrote it to."@en ;
+    rdfs:comment "Of a vaccination's reaction, its \"Date of reaction to the immunization.\", as FHIR's Immunization.reaction.date or a C-CDA Reaction Observation's effectiveTime, its value or else its low, typed by the precision the source wrote it to."@en ;
     rdfs:domain cascade:VaccinationReaction ;
     rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/immunization-definitions.html#Immunization.reaction.date> .
@@ -822,7 +822,7 @@ cascade:procedureCodeInOtherSystem a owl:DatatypeProperty ;
 
 cascade:ageAtProcedure a owl:ObjectProperty ;
     rdfs:label "age at procedure"@en ;
-    rdfs:comment "Of a version of a procedure, when it was performed, as FHIR's Procedure.performed[x]'s Age gives it, or a C-CDA Age Observation (SNOMED CT 445518008): a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
+    rdfs:comment "Of a version of a procedure, when it was performed, as FHIR's Procedure.performed[x]'s Age gives it: a cascade:Quantity node of the version, the age in a UCUM unit of time as its source states it. It is an age and never a date: no date is worked out from it and a date of birth."@en ;
     rdfs:domain cascade:MedicalProcedure ;
     rdfs:range cascade:Quantity ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/procedure-definitions.html#Procedure.performed_x_> .
@@ -1293,9 +1293,9 @@ cascade:lastReactionDate a owl:DatatypeProperty ;
 
 cascade:conditionCategory a owl:DatatypeProperty ;
     rdfs:label "condition category"@en ;
-    rdfs:comment "Of a version of a condition, whether it is an item of the person's problem list, a diagnosis made at an encounter, or a health concern: problem-list-item or encounter-diagnosis, one for each of FHIR's Condition.category (0..*, \"A category assigned to the condition.\"), or mapped from the code of the C-CDA section that holds it, or health-concern, as US Core's code for additional health concerns from other stakeholders. A concern is a condition whose only stated category is health-concern: one that states problem-list-item or encounter-diagnosis beside it is a problem all the same. The C-CDA problem type is not a category: it is cascade:conditionTypeText and its codes."@en ;
+    rdfs:comment "Of a version of a condition, whether it is an item of the person's problem list, a diagnosis made at an encounter, or a health concern: problem-list-item or encounter-diagnosis, one for each of FHIR's Condition.category (0..*, \"A category assigned to the condition.\"), or mapped from the code of the C-CDA section that holds it, or health-concern, as US Core's code for additional health concerns from other stakeholders, or one of the codes of US Core's screening-assessment categories: sdoh, functional-status, disability-status and cognitive-status. A category of any other system is not written. A concern is a condition that says health-concern and neither problem-list-item nor encounter-diagnosis, a screening-assessment category beside it or not: one that states either of those two is a problem all the same. The C-CDA problem type is not a category: it is cascade:conditionTypeText and its codes."@en ;
     rdfs:range xsd:string ;
-    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.category> , <https://hl7.org/fhir/us/core/CodeSystem-condition-category.html> .
+    rdfs:seeAlso <https://hl7.org/fhir/R4/condition-definitions.html#Condition.category> , <https://hl7.org/fhir/us/core/CodeSystem-condition-category.html> , <https://hl7.org/fhir/us/core/STU6.1/ValueSet-us-core-screening-assessment-condition-category.html> .
 
 cascade:abatementDate a owl:DatatypeProperty ;
     rdfs:label "abatement date"@en ;

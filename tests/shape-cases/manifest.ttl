@@ -3185,3 +3185,16 @@
   mf:action [ sht:dataGraph <record-medication-dispense/reason-text-of-a-dispense.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:VersionWithReasonShape ; sh:resultPath prov:specializationOf ] ] .
+
+<#record-condition/category-screening-assessments> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/category-screening-assessments.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-immunization/dose-number-absent-for-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/dose-number-absent-for-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-condition/age-in-a-unit-that-is-no-ucum-code> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-condition/age-in-a-unit-that-is-no-ucum-code.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:QuantityShape ; sh:resultPath cascade:ucumUnit ; sh:resultSeverity sh:Warning ] ] .

@@ -108,7 +108,7 @@ cascade:StatedOnsetAndAbatementShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:ageAtOnset ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:QuantityShape ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
         sh:maxCount 1 ;
         sh:message "A condition or an allergy states at most one age at onset, a quantity node of its version, never a string or a date"@en ;
         sh:severity sh:Violation
@@ -148,7 +148,7 @@ cascade:StatedOnsetAndAbatementShape a sh:NodeShape ;
     ] , [
         sh:path cascade:ageAtAbatement ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:QuantityShape ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
         sh:maxCount 1 ;
         sh:message "A condition or an allergy states at most one age at abatement, a quantity node of its version, never a string or a date"@en ;
         sh:severity sh:Violation
@@ -588,7 +588,7 @@ cascade:ProcedureFieldShape a sh:NodeShape ;
     ] , [
         sh:path cascade:ageAtProcedure ;
         sh:nodeKind sh:IRI ;
-        sh:node cascade:QuantityShape ;
+        sh:node [ sh:property [ sh:path cascade:decimalValue ; sh:minCount 1 ] ] ;
         sh:maxCount 1 ;
         sh:message "A procedure states at most one age at procedure, a quantity node of its version, never a string or a date"@en ;
         sh:severity sh:Violation
@@ -1248,8 +1248,8 @@ cascade:ProblemOrDiagnosisShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:conditionCategory ;
         sh:datatype xsd:string ;
-        sh:in ("problem-list-item" "encounter-diagnosis" "health-concern") ;
-        sh:message "Condition category should be one of the two FHIR R4 condition-category codes, problem-list-item and encounter-diagnosis (https://hl7.org/fhir/R4/valueset-condition-category.html), or US Core's health-concern (https://hl7.org/fhir/us/core/CodeSystem-condition-category.html). C-CDA section words such as \"diagnosis\" or \"problem\" are not members of these value sets."@en ;
+        sh:in ("problem-list-item" "encounter-diagnosis" "health-concern" "sdoh" "functional-status" "disability-status" "cognitive-status") ;
+        sh:message "Condition category should be one of the two FHIR R4 condition-category codes, problem-list-item and encounter-diagnosis (https://hl7.org/fhir/R4/valueset-condition-category.html), or US Core's health-concern (https://hl7.org/fhir/us/core/CodeSystem-condition-category.html) or one of its screening-assessment categories, sdoh, functional-status, disability-status and cognitive-status (https://hl7.org/fhir/us/core/STU6.1/ValueSet-us-core-screening-assessment-condition-category.html). C-CDA section words such as \"diagnosis\" or \"problem\" are not members of these value sets."@en ;
         sh:severity sh:Warning
     ] ;
 
@@ -4437,8 +4437,9 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:conditionSeverityCode cascade:conditionTypeCode cascade:stageSummaryCode cascade:stageTypeCode cascade:evidenceCode
                 cascade:reactionSubstanceCode cascade:reactionExposureRouteCode cascade:vaccinationRouteCode cascade:subpotentReasonCode cascade:reportOriginCode
                 cascade:targetDiseaseCode cascade:procedureOutcomeCode cascade:procedureComplicationCode cascade:procedureFollowUpCode cascade:procedureMethodCode
-                cascade:procedureUsedCode cascade:focalDeviceActionCode ) ;
-        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, or a code, such as a test's, a condition's, a body site's or a route's."@en ;
+                cascade:procedureUsedCode cascade:focalDeviceActionCode
+                cascade:doseNumber ) ;
+        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, a dose number, or a code, such as a test's, a condition's, a body site's or a route's."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:absentReasonCode ;
