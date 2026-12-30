@@ -1,0 +1,101 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "matcher-an-observation-category-that-says-laboratory-or-none-known" ;
+  rdfs:comment "Potassiums of one code, instant, value and unit from one hospital's summary: a lab result, and observations whose source's category is HL7's laboratory, v2-0074's LAB, a code of the hospital's own, imaging with LAB, imaging alone, and vital-signs with the hospital's own. Only an observation a non-laboratory code of HL7's observation-category system puts elsewhere, with no statement that it is a laboratory's, is left out of the five comparisons. Beside them a potassium of another value, one in another unit and one stamped with the day alone." ;
+  mf:entries (
+    <#same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant>
+    <#same-code-day-or-padded-time-value-and-unit-others-by-code-and-day>
+    <#same-code-instant-to-the-second-different-values-others-by-code-and-instant>
+    <#same-code-instant-to-the-second-different-units-others-by-code-and-instant>
+    <#same-business-identifier-and-test-code-within-one-organization-bound-per-side>
+  ) .
+
+<#same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant> a mf:QueryEvaluationTest ;
+  mf:name "same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant" ;
+  rdfs:comment "The lab result and the four observations that say laboratory, or a category nobody can read, match one another; the two another category of HL7's puts elsewhere match nothing." ;
+  mf:action [ qt:query <../../../queries/matcher/same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratoryResult> ,
+                      <urn:x:saysLaboratory> ,
+                      <urn:x:saysLab> ,
+                      <urn:x:ownCategory> ,
+                      <urn:x:imagingAndLab> ,
+                      <urn:x:imaging> ,
+                      <urn:x:vitalSignAndOwnCategory> ,
+                      <urn:x:otherValue> ,
+                      <urn:x:otherUnit> ,
+                      <urn:x:thatDay> ] ;
+  mf:result <same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant.tsv> .
+
+<#same-code-day-or-padded-time-value-and-unit-others-by-code-and-day> a mf:QueryEvaluationTest ;
+  mf:name "same-code-day-or-padded-time-value-and-unit-others-by-code-and-day" ;
+  rdfs:comment "The potassium stamped with the day alone matches each of the five." ;
+  mf:action [ qt:query <../../../queries/matcher/same-code-day-or-padded-time-value-and-unit-others-by-code-and-day.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratoryResult> ,
+                      <urn:x:saysLaboratory> ,
+                      <urn:x:saysLab> ,
+                      <urn:x:ownCategory> ,
+                      <urn:x:imagingAndLab> ,
+                      <urn:x:imaging> ,
+                      <urn:x:vitalSignAndOwnCategory> ,
+                      <urn:x:otherValue> ,
+                      <urn:x:otherUnit> ,
+                      <urn:x:thatDay> ] ;
+  mf:result <same-code-day-or-padded-time-value-and-unit-others-by-code-and-day.tsv> .
+
+<#same-code-instant-to-the-second-different-values-others-by-code-and-instant> a mf:QueryEvaluationTest ;
+  mf:name "same-code-instant-to-the-second-different-values-others-by-code-and-instant" ;
+  rdfs:comment "The other value gives a finding with each of the five." ;
+  mf:action [ qt:query <../../../queries/matcher/same-code-instant-to-the-second-different-values-others-by-code-and-instant.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratoryResult> ,
+                      <urn:x:saysLaboratory> ,
+                      <urn:x:saysLab> ,
+                      <urn:x:ownCategory> ,
+                      <urn:x:imagingAndLab> ,
+                      <urn:x:imaging> ,
+                      <urn:x:vitalSignAndOwnCategory> ,
+                      <urn:x:otherValue> ,
+                      <urn:x:otherUnit> ,
+                      <urn:x:thatDay> ] ;
+  mf:result <same-code-instant-to-the-second-different-values-others-by-code-and-instant.tsv> .
+
+<#same-code-instant-to-the-second-different-units-others-by-code-and-instant> a mf:QueryEvaluationTest ;
+  mf:name "same-code-instant-to-the-second-different-units-others-by-code-and-instant" ;
+  rdfs:comment "The other unit gives a finding with each of the five and with the other value." ;
+  mf:action [ qt:query <../../../queries/matcher/same-code-instant-to-the-second-different-units-others-by-code-and-instant.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratoryResult> ,
+                      <urn:x:saysLaboratory> ,
+                      <urn:x:saysLab> ,
+                      <urn:x:ownCategory> ,
+                      <urn:x:imagingAndLab> ,
+                      <urn:x:imaging> ,
+                      <urn:x:vitalSignAndOwnCategory> ,
+                      <urn:x:otherValue> ,
+                      <urn:x:otherUnit> ,
+                      <urn:x:thatDay> ] ;
+  mf:result <same-code-instant-to-the-second-different-units-others-by-code-and-instant.tsv> .
+
+<#same-business-identifier-and-test-code-within-one-organization-bound-per-side> a mf:QueryEvaluationTest ;
+  mf:name "same-business-identifier-and-test-code-within-one-organization-bound-per-side" ;
+  rdfs:comment "Of the records carrying one identifier, the five match; the two vital and imaging observations do not." ;
+  mf:action [ qt:query <../../../queries/matcher/same-business-identifier-and-test-code-within-one-organization-bound-per-side.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:laboratoryResult> ,
+                      <urn:x:saysLaboratory> ,
+                      <urn:x:saysLab> ,
+                      <urn:x:ownCategory> ,
+                      <urn:x:imagingAndLab> ,
+                      <urn:x:imaging> ,
+                      <urn:x:vitalSignAndOwnCategory> ,
+                      <urn:x:otherValue> ,
+                      <urn:x:otherUnit> ,
+                      <urn:x:thatDay> ] ;
+  mf:result <same-business-identifier-and-test-code-within-one-organization-bound-per-side.tsv> .

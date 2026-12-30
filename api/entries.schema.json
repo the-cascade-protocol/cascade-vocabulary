@@ -152,7 +152,7 @@
       "enum": ["normal", "abnormal", "low", "high", "critical-abnormal", "critical-low", "critical-high"]
     },
     "laboratory": {
-      "description": "Whether a result is a laboratory's, as rule C11 of runtime/currency.feature answers it: `stated` when its source says laboratory (a cascade:LaboratoryTestResult); `by-table` when it does not, and the pod's cascade:CodeClasses table gives its LOINC code the laboratory class; `no` when its source gives it another category, or the table gives its code another class; `unknown` when its source gives no category and no table says. Worked out at the read and never written.",
+      "description": "Whether a result is a laboratory's, as rule C11 of runtime/currency.feature answers it: `stated` when its source says laboratory (a cascade:LaboratoryTestResult, or an observation whose category is HL7's observation-category `laboratory` or v2-0074 `LAB`); `by-table` when it does not, and the pod's cascade:CodeClasses table gives its LOINC code the laboratory class; `no` when its source gives it a category of HL7's observation-category system other than laboratory, or the table gives its code another class; `unknown` otherwise: a category of any other system says nothing. Worked out at the read and never written.",
       "type": "object",
       "properties": {
         "answer": { "enum": ["stated", "by-table", "no", "unknown"] },

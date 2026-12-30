@@ -5,3 +5,5 @@
 <urn:x:noCategoryOtherValue>	<urn:x:noCategory>
 <urn:x:noCategoryAgain>	<urn:x:noCategoryOtherValue>
 <urn:x:noCategoryOtherValue>	<urn:x:noCategoryAgain>
+<urn:x:laboratoryBoolean>	<urn:x:noCategoryBoolean>
+<urn:x:noCategoryBoolean>	<urn:x:laboratoryBoolean>

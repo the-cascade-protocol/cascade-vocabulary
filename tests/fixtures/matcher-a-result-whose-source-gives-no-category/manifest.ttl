@@ -57,7 +57,7 @@
 
 <#same-code-instant-to-the-second-different-values-others-by-code-and-instant> a mf:QueryEvaluationTest ;
   mf:name "same-code-instant-to-the-second-different-values-others-by-code-and-instant" ;
-  rdfs:comment "The observation of another value gives a finding with each of the three, and none with the vital sign. A boolean gives none with another boolean, nor with words: a boolean is a kind no rule compares." ;
+  rdfs:comment "The observation of another value gives a finding with each of the three, and none with the vital sign. A boolean gives one with the other boolean, and none with words, a value of another kind." ;
   mf:action [ qt:query <../../../queries/matcher/same-code-instant-to-the-second-different-values-others-by-code-and-instant.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
               ctm:boundRecord <urn:x:laboratory> ,

@@ -42,7 +42,7 @@
     cascade:justifiedAs cascade:SameResult ;
     cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-code-instant-to-the-second-value-and-unit-others-by-code-and-instant.rq" ;
-    cascade:queryHash <ni:///sha-256;9dfXlfOiwcRa9gxvcudvbQwUSPepRETDEe__EzvMpwc> .
+    cascade:queryHash <ni:///sha-256;Rfrq-Hd7r86RPVunQqVPG8kyBQ6Uapzcod-Z9Bm-Rzo> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameConvertedCodeRule ;
@@ -110,28 +110,28 @@
     cascade:justifiedAs cascade:SameResultOnOneDay ;
     cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-code-day-or-padded-time-value-and-unit-others-by-code-and-day.rq" ;
-    cascade:queryHash <ni:///sha-256;NVwWpTSxvFB40qDYcelqacHeVzqmDz3hxdbpP5pwLj8> .
+    cascade:queryHash <ni:///sha-256;ciiOzmwaxEMsvJvqwzT135b982DvmJQ3qFMvHC4lXM4> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:DifferentResultValuesRule ;
     cascade:findingKind cascade:DifferentResultValuesAtOneInstant ;
     cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-code-instant-to-the-second-different-values-others-by-code-and-instant.rq" ;
-    cascade:queryHash <ni:///sha-256;wNu4bpaMnroK0L8wCZCdAACuU6T2GenMzXfUeapOnJo> .
+    cascade:queryHash <ni:///sha-256;0GFWvfc9D7COWN_C0VWD0meCRLfHfloyFW6w2Ysn2V4> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:DifferentResultUnitsRule ;
     cascade:findingKind cascade:DifferentResultUnitsAtOneInstant ;
     cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-code-instant-to-the-second-different-units-others-by-code-and-instant.rq" ;
-    cascade:queryHash <ni:///sha-256;JvNadbfhHwpP93jH8eunrCbg0NUeFjPbf8hfkqZ0nac> .
+    cascade:queryHash <ni:///sha-256;bAluvWftqNnTm4EOdscbihLW6o16O5S6w1Mq3mQ440E> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganizationRule ;
     cascade:justifiedAs cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization ;
     cascade:appliesToClass cascade:LaboratoryTestResult , cascade:Observation ;
     cascade:queryPath "matcher/same-business-identifier-and-test-code-within-one-organization-bound-per-side.rq" ;
-    cascade:queryHash <ni:///sha-256;SCmZqYtMdK1CAHVGFb5nxATpW91Aeuo1G79LJX-uay8> .
+    cascade:queryHash <ni:///sha-256;Tc6btWWpjX68jdT4rl5YRvSd8qapP3PwMclaxMiu3nI> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameNoteTypeAndTextGrownWithinOneOrganizationRule ;
