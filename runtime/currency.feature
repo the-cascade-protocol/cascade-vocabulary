@@ -1,26 +1,31 @@
 Feature: Currency
   Which revision of a record is current, and which member of an entry leads it: derived, never stored, by the ladder
-  over the two clocks each revision carries, the source's change time and when the source is taken to have said its state, and the person's
-  Befores and Erroneous judgments.
+  over the person's Befores and Erroneous judgments, then the dates the sources gave, and only then the order a record was
+  pulled in. The day a file was brought in never beats a date a source gave.
 
   Each pod starts empty, at https://pod.example/, with Ada as its subject (scripted-input/people.ttl). Ada imports
   Apple Health exports of four allergies, each stamped by its source (pav:lastUpdateOn): first-export, all stamped
   1 December 2025; new-content, the peanut allergy inactive, stamped 5 January; stale-copy, exported on 8 January, a
-  copy of the peanut allergy active as its source stamped it on 4 January: an older state, observed later.
+  copy of the peanut allergy active as its source stamped it on 4 January: an older state, imported later.
 
   Rule: C1. A revision carries when its source is taken to have said its state, and names what that rests on
-    Its cascade:observedAsOf is the first there is of its document's dct:created; its document's cascade:answeredAsOf,
-    else the document's pav:retrievedOn; the source's own change time it carries as pav:lastUpdateOn, which is when the
-    state began and not when the source was last seen saying it; and the start of the act that generated it, an import,
-    a hand entry session or a connect. Its cascade:observedAsOfBasis names which, one of cascade:ObservedAsOfBases.
-    Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
+    Its cascade:observedAsOf is the first there is of these, and its cascade:observedAsOfBasis names which, one of
+    cascade:ObservedAsOfBases. First a date the source gave: its document's dct:created, else the source's own change time
+    it carries as pav:lastUpdateOn. Then the date it was pulled or gathered: its document's cascade:answeredAsOf, else
+    cascade:gatheredOn, else pav:retrievedOn. Then the day a file was brought in: its document's cascade:receivedOn, else
+    the start of the import. A revision a hand entry session or a connect generated has that act's start: the person, or
+    the server, said it then. Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
+
+    A FHIR collection Bundle's timestamp is its document's cascade:gatheredOn, when whoever put it together did, never its
+    dct:created, which a document, searchset or history Bundle's timestamp is. The time an app says a person received a
+    file is its cascade:receivedOn, never a pav:retrievedOn.
 
     cascade:observedAsOf is a ranking key, one xsd:dateTime, not a time a source said. A creation time given only to the
     year, month or day is ranked as that period's first instant at +14:00, or in the zone it states, and one with no time
     zone as that clock time at +14:00: the earliest instant each can be, so that a partial time never outranks a precise
     one it may precede. A reader shows the basis, and the document's dct:created as written.
 
-    Example: the peanut allergy's revision was observed when its export's document was retrieved
+    Example: the peanut allergy's revision was observed when its source says it changed, not when its document was retrieved
       Given a new pod for Ada on 2026-01-01 at 09:00
       When the export "first-export" is imported on 2026-01-02 at 10:00
       When the query is:
@@ -33,8 +38,8 @@ Feature: Currency
         }
         """
       Then it answers:
-        | retrieved                            | observed                             | basis                         |
-        | "2026-01-02T10:00:00Z"^^xsd:dateTime | "2026-01-02T10:00:00Z"^^xsd:dateTime | cascade:ObservedFromRetrieved |
+        | retrieved                            | observed                             | basis                             |
+        | "2026-01-02T10:00:00Z"^^xsd:dateTime | "2025-12-01T00:00:00Z"^^xsd:dateTime | cascade:ObservedFromSourceChanged |
 
     Example: a document made in a year is ranked at the year's first instant at +14:00
       Given a new pod for Finn on 2026-06-01 at 09:00
@@ -160,6 +165,20 @@ Feature: Currency
         | observed | basis |
         | "2026-05-30T12:00:00Z"^^xsd:dateTime | cascade:ObservedFromSourceChanged |
 
+    Example: a file of records gathered on a day was observed when they were gathered
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "tdap-shot-gathered.json" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis WHERE {
+          ?record a cascade:Vaccination .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis .
+        }
+        """
+      Then it answers:
+        | observed | basis |
+        | "2026-06-05T10:00:00Z"^^xsd:dateTime | cascade:ObservedFromGathered |
+
     Example: a download stating no time at all was observed when its import started
       Given a new pod for Finn on 2026-06-01 at 09:00
       When the download "tdap-shot.json" is imported on 2026-06-07 at 09:00
@@ -203,14 +222,28 @@ Feature: Currency
         | "2026-06-08T08:55:00Z"^^xsd:dateTime | cascade:ObservedFromConnectStarted |
 
   Rule: C2. A record's current revision is the ladder's pick
-    Of the record's revisions, whatever revises what: remove each an Erroneous names; remove each a Before places before another still present,
-    unless Befores form a cycle (C4); keep those at the latest source change time with those carrying none; of those,
-    the greatest cascade:observedAsOf, but between two imports from documents reached by one path, the one whose act's
-    snapshot descends from the other's; then the least IRI. queries/derivations/current-revisions.rq and the
-    derivations before it derive it, and a record's current version is its current revision's. A record with nothing
-    left has no current state and is in no entry.
+    The date the source gave decides which state is newest, never the order files were imported or documents were
+    downloaded in. The ladder ranks sightings: each time a source gave a state, which is the arrival that wrote a revision
+    and each later one that repeated its state and wrote none (A1, A3, A4), each with its own time and basis by C1 and the
+    change time it carried. So a state counts as last seen in the newest document that gives it. Whatever revises what:
 
-    Example: a copy of an older state, observed later, does not undo the newer one
+    1. remove each revision an Erroneous names, whatever gave its state again since;
+    2. remove each a Before places before another still present, unless Befores form a cycle (C4);
+    3. keep the sightings at the latest source change time, and those carrying none;
+    4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
+       cascade:ObservedFromImportStarted) when any other is left, whatever its time;
+    5. between two live pulls of one source that give no date, so that each rests on when it was retrieved, remove the one
+       whose act's snapshot the other's descends from, whatever their clocks say;
+    6. keep the greatest time, with each revision whose times a ClockDiscounted all discounts (C7);
+    7. the least IRI.
+
+    A live pull is a document that states pav:retrievedBy, which a file never does, or an import that retrieved a kept
+    document again (cascade:retrievedAgainOn, A1). Two are of one source when both name one transmitter, the same agent,
+    or neither names one and both state one cascade:serverBaseUrl; two that name neither are not. A file is never ordered
+    by when it was imported. queries/derivations/sightings.rq to current-revisions.rq derive it, and a record's current
+    version is its current revision's. A record with nothing left has no current state and is in no entry.
+
+    Example: a copy of an older state, imported later, does not undo the newer one
       Given a new pod for Ada on 2026-01-01 at 09:00
       And the export "first-export" is imported on 2026-01-02 at 10:00
       And the export "new-content" is imported on 2026-01-06 at 10:00
@@ -224,9 +257,33 @@ Feature: Currency
         | record           | field   | value |
         | allergy "Peanut" | version | 2     |
 
-    Example: a record last changed in 2020 and pulled today outranks a 2023 document that says otherwise
-      The hospital's record of the allergy, inactive, is pulled before the 2023 document that calls it active is imported:
-      the document was made in 2023, and the pull is today's, however long ago its record last changed. Gus says both are
+    Example: a state given again by a newer document is current, whichever was imported last, and adds no revision
+      The document made in March says what January's said, and February's, which says otherwise, is imported after both.
+
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      And the download "allergy-active-in-january.xml" is imported on 2026-06-07 at 09:00
+      And the download "allergy-active-in-march.xml" is imported on 2026-06-08 at 09:00
+      When the download "allergy-inactive-in-february.xml" is imported on 2026-06-09 at 09:00
+      Then allergy "Peanut" has these revisions:
+        | arrived             | version | clinical status | after               |
+        | 2026-06-07 at 09:00 | 1       | active          |                     |
+        | 2026-06-09 at 09:00 | 2       | inactive        | 2026-06-07 at 09:00 |
+      And these records have:
+        | record           | field   | value |
+        | allergy "Peanut" | version | 1     |
+
+    Example: imported in the order they were made, the three documents leave the same state current
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      And the download "allergy-active-in-january.xml" is imported on 2026-06-07 at 09:00
+      And the download "allergy-inactive-in-february.xml" is imported on 2026-06-08 at 09:00
+      When the download "allergy-active-in-march.xml" is imported on 2026-06-09 at 09:00
+      Then these records have:
+        | record           | field   | value |
+        | allergy "Peanut" | version | 1     |
+
+    Example: a 2023 document outranks a record last changed in 2020, though it was pulled today
+      The hospital's record of the allergy, inactive, is pulled today and says it last changed in 2020; the document that
+      calls the allergy active was made in 2023, the later of the two dates the sources gave. Gus says both are
       his: the pull holds no Patient, and the summary's profile is his clinic's, which his About of the summaries names.
 
       Given a new pod for Gus on 2026-06-01 at 09:00
@@ -236,8 +293,8 @@ Feature: Currency
       And Gus files the judgment "about-the-summaries" on 2026-06-11 at 09:00
       And the matcher runs on the records of "allergy-summary-2023.xml" on 2026-06-11 at 09:01
       Then these entries have these statuses:
-        | record            | status   |
-        | allergy "Peanuts" | inactive |
+        | record            | status |
+        | allergy "Peanuts" | active |
 
     Example: a document made on a day does not outrank one made at a precise time later that day
       The precise time, 08:00 at +10:00 on 31 May, is imported first; the day alone, 31 May, may be earlier than it, and
@@ -279,20 +336,23 @@ Feature: Currency
         | allergy "Peanut" | version | 2     |
 
   Rule: C5. The review page lists every pick the source's change time did not decide
-    The review lists each record whose current revision was picked from candidates at other versions by the observation time ("observed later") or the
-    least IRI ("no basis"), beside the state shown and each state not shown, but not a pick between two live pulls of
-    one source whose snapshots ancestry orders: documents with a pav:retrievedOn and no cascade:answeredAsOf, naming
-    one transmitter agent or none. Two exports, a file and a pull, or two transmitters are two paths, which ancestry
-    never orders.
+    The review lists each record whose current revision was picked from candidates at other versions by the time each was
+    last seen, cascade:lastObservedAsOf ("observed later"), or by the least IRI ("no basis"), beside the state shown and
+    each state not shown. A state C2's first five steps removed is no candidate: so not one resting on the day a file was
+    brought in beside one that does not, and not the earlier of two live pulls of one source that give no date. Two
+    exports, a file and a pull, two transmitters or two servers are never ordered by ancestry.
 
     No example shows this rule: every export the scripted input holds is stamped by its source, so its change time
     decides. The fixtures under tests/fixtures/ named for ancestry, two writers and a tie show it.
 
   Rule: C6. An entry shows every member, its lead's first
     An entry's cascade:leadMember is a record the person entered when it holds one; otherwise the member left once a
-    Before outside a cycle has placed the others' current revisions before it, ranked as the ladder's last three steps
-    rank revisions. An entry takes its name and codes from its lead, and shows each member's current values, the lead's
-    first. No merged record is stored, and no triple of a version is copied, so no count over the union sees one twice.
+    Before outside a cycle has placed the others' current revisions before it, ranked as C2's steps 3, 4, 6 and 7 rank
+    sightings, each by the time its current revision was last seen, that time's basis and the change time it was seen with
+    (cascade:lastObservedAsOf, cascade:lastObservedAsOfBasis, cascade:lastObservedChangedOn). The entry's status and dates
+    are taken the same way, from the members that state one. An entry takes its name and codes from its lead, and shows
+    each member's current values, the lead's first, then those of the member that would lead the rest, and so on, so a
+    reader orders members by the sources' dates and never by when each arrived. No merged record is stored, and no triple of a version is copied, so no count over the union sees one twice.
 
     The review lists an entry whose members' current versions state more than one allergy criticality, naming each
     member (criticality-disagrees): the entry shows the highest, and the person sees which source said less. A negative
@@ -390,13 +450,15 @@ Feature: Currency
     a-panel-of-readings-at-two-instants-is-one-pair and two-dates-in-two-offsets-are-not-paired show it, and queries/derivations/blood-pressure-pairs.rq
     reads it.
 
-  Rule: C7. A person's ClockDiscounted ranks every revision its act generated as carrying no observation time
+  Rule: C7. A person's ClockDiscounted ranks every sighting whose time its act's clock gave as carrying no time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a
     person, whose one member is an act, says the times its writer's clock gave are known wrong, usually in answer to a
-    finding that the clock was behind (A19). It carries no offset. While it stands, the ladder ranks every revision the
-    act generated as carrying no cascade:observedAsOf (queries/derivations/revision-judgments.rq): at step 4 such a
-    revision stands beside the greatest observation time, so a pick between them falls to the least IRI, and the
-    review lists it with "no basis"; the lead and the members an entry takes
+    finding that the clock was behind (A19). It carries no offset. While it stands, the ladder ranks as carrying no time
+    each sighting in the act whose time is the writer's own clock: the start of the act (cascade:ObservedFromImportStarted,
+    cascade:ObservedFromEntrySessionStarted, cascade:ObservedFromConnectStarted), and when a live pull retrieved the record
+    (cascade:ObservedFromRetrieved). A date the source gave, the document's or the record's, keeps its time. A revision
+    all of whose sightings are discounted stands at step 6 beside the greatest time, so a pick between them falls to the
+    least IRI, and the review lists it with "no basis"; the lead and the members an entry takes
     its status and dates from are ranked the same way. A pick ancestry orders is untouched, ancestry being no clock.
     Nothing is rewritten, and retracting the judgment restores the ranking. It is not Erroneous over the act: the
     content is sound, only its clock is not. The review page lists a finding that a writer's clock was behind with each

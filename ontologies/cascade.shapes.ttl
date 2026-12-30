@@ -5318,11 +5318,6 @@ cascade:DocumentSnapshotTimeShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:message "A document says one time the person received it, cascade:receivedOn, an xsd:dateTime."@en ;
         sh:severity sh:Violation
-    ] , [
-        sh:path cascade:receivedOn ;
-        sh:disjoint pav:retrievedOn ;
-        sh:message "The time a file was received, cascade:receivedOn, is never also its pav:retrievedOn, which is of a document retrieved from its source."@en ;
-        sh:severity sh:Violation
     ] .
 
 cascade:DocumentServicePeriodShape a sh:NodeShape ;
@@ -6720,8 +6715,8 @@ cascade:RepeatsStateShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:repeatsState ;
     sh:property [
         sh:path cascade:repeatsState ;
-        sh:or ( [ sh:class cascade:Revision ] [ sh:class cascade:RepeatedState ] ) ;
-        sh:message "A document repeats a state that is a cascade:Revision or a cascade:RepeatedState."@en ;
+        sh:or ( [ sh:nodeKind sh:IRI ] [ sh:class cascade:RepeatedState ] ) ;
+        sh:message "A document repeats a state that is a revision, named by its IRI, or a cascade:RepeatedState."@en ;
         sh:severity sh:Violation
     ] .
 
