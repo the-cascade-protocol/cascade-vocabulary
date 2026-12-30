@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "picks-no-date-settles-are-listed" ;
+  rdfs:comment "Six conditions, active and resolved. Gout's two documents are of one day, and one says only the day. Asthma is active in a document of 2019 and resolved in a pull whose clock a person discounted. A person marked eczema's and cough's resolved Erroneous in March: a document of August says eczema is resolved, changed that month, and the person entered cough as resolved in July. In March they also placed migraine's active and hives' active before resolved: the document of August gives migraine's active again with no change time, and hives' active changed that month." ;
+  mf:entries (
+    <#the-current-revisions>
+    <#review>
+  ) .
+
+<#the-current-revisions> a mf:QueryEvaluationTest ;
+  mf:name "the-current-revisions" ;
+  rdfs:comment "Gout's is the document that says 09:00 at -05:00, after the day's first instant at -12:00. Asthma's is of 2019: a discounted pull gives way to a date the source gave. Eczema's resolved stays out, whatever change time a document gives it; cough's counts, since the person entered it after judging it. Migraine's active stays out; hives' was given with a later change time, so it counts again." ;
+  mf:action [ qt:query <the-current-revisions.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-current-revisions.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists with no basis (C5) gout, whose dates are of one day; asthma, beside the pull that gave way; eczema, beside the state judged Erroneous that changed after the judgment; and migraine, beside the state the Before removed, which a document made since gives. Cough is observed later: the person's entry picked it over a document's date. Hives is settled by its change time and not listed." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

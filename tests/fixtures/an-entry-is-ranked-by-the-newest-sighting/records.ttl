@@ -49,3 +49,31 @@
 :eczemaAtFernhillInApril a cascade:Revision ; cascade:revisionOf :eczemaAtFernhill ; cascade:version :eczemaAtFernhillVersion ; pav:lastUpdateOn "2026-01-09T10:00:00Z"^^xsd:dateTime ;
     prov:wasDerivedFrom :madeInApril ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-06-02T09:00:00Z"^^xsd:dateTime ;
     cascade:observedAsOf "2026-04-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:hivesAtNorthgate a cascade:ProblemOrDiagnosis .
+:hivesAtNorthgateVersion prov:specializationOf :hivesAtNorthgate ; cascade:patient :subject ; cascade:conditionName "Hives" ; cascade:clinicalStatus "resolved" ; cascade:onsetDate "2020-01-01"^^xsd:date .
+:hivesAtNorthgateReworded prov:specializationOf :hivesAtNorthgate ; cascade:patient :subject ; cascade:conditionName "Hives, chronic" ; cascade:clinicalStatus "resolved" ; cascade:onsetDate "2020-01-01"^^xsd:date .
+:hivesAtNorthgateInFebruary a cascade:Revision ; cascade:revisionOf :hivesAtNorthgate ; cascade:version :hivesAtNorthgateVersion ; pav:lastUpdateOn "2026-02-09T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :madeInFebruary ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-06-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:hivesAtNorthgateInMarch a cascade:Revision ; cascade:revisionOf :hivesAtNorthgate ; cascade:version :hivesAtNorthgateReworded ; prov:wasRevisionOf :hivesAtNorthgateInFebruary ;
+    prov:wasDerivedFrom :madeInMarch ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-06-02T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:hivesAtFernhill a cascade:ProblemOrDiagnosis .
+:hivesAtFernhillVersion prov:specializationOf :hivesAtFernhill ; cascade:patient :subject ; cascade:conditionName "Hives" ; cascade:clinicalStatus "active" ; cascade:onsetDate "2021-01-01"^^xsd:date .
+:hivesAtFernhillInApril a cascade:Revision ; cascade:revisionOf :hivesAtFernhill ; cascade:version :hivesAtFernhillVersion ; pav:lastUpdateOn "2026-01-09T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :madeInApril ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-06-02T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-04-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:migraineAtNorthgate a cascade:ProblemOrDiagnosis .
+:migraineAtNorthgateVersion prov:specializationOf :migraineAtNorthgate ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:clinicalStatus "resolved" ; cascade:onsetDate "2020-01-01"^^xsd:date .
+:migraineAtNorthgateInFebruary a cascade:Revision ; cascade:revisionOf :migraineAtNorthgate ; cascade:version :migraineAtNorthgateVersion ;
+    prov:wasDerivedFrom :madeInFebruary ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-06-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:migraineAtFernhill a cascade:ProblemOrDiagnosis .
+:migraineAtFernhillVersion prov:specializationOf :migraineAtFernhill ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:clinicalStatus "active" ; cascade:onsetDate "2021-01-01"^^xsd:date .
+:migraineAtFernhillInJanuary a cascade:Revision ; cascade:revisionOf :migraineAtFernhill ; cascade:version :migraineAtFernhillVersion ;
+    prov:wasDerivedFrom :madeInJanuary ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-06-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

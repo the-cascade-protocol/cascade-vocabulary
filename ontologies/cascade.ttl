@@ -3438,7 +3438,7 @@ cascade:placedEarlierBy a owl:ObjectProperty ;
     rdfs:range cascade:Judgment .
 
 cascade:takenOutByBefore a owl:ObjectProperty ;
-    rdfs:label "taken out by Before"@en ;
+    rdfs:label "taken out by before"@en ;
     rdfs:comment "Derived: the ladder's second step takes this revision out for this Before (cascade:placedEarlierBy): the revision it is placed before is not taken out by an Erroneous, nor placed before this one in turn."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Judgment .

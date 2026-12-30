@@ -18,3 +18,15 @@
 :sameEczema a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :eczemaAtNorthgate , :eczemaAtFernhill ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-06-03T09:00:00Z"^^xsd:dateTime .
+
+:sameHives a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :hivesAtNorthgate , :hivesAtFernhill ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-06-03T09:00:00Z"^^xsd:dateTime .
+
+:sameMigraine a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :migraineAtNorthgate , :migraineAtFernhill ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-06-03T09:00:00Z"^^xsd:dateTime .
+
+:migraineAtNorthgateFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :migraineAtNorthgateInFebruary , :migraineAtFernhillInJanuary ; cascade:earlierMember :migraineAtNorthgateInFebruary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-06-04T09:00:00Z"^^xsd:dateTime .
