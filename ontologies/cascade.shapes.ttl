@@ -2598,6 +2598,12 @@ cascade:FamilyMemberHistoryShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+cascade:FamilyHistoryWithNoConditionOfThePersonShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:conditionName , cascade:conditionCode , cascade:conditionCodeInOtherSystem ;
+    sh:not [ sh:property [ sh:path prov:specializationOf ; sh:class cascade:FamilyMemberHistory ; sh:minCount 1 ] ] ;
+    sh:message "A family history states no term of the person's own condition, which a query would read as theirs"@en ;
+    sh:severity sh:Violation .
+
 cascade:FamilyMemberConditionShape a sh:NodeShape ;
     sh:targetObjectsOf cascade:familyMemberCondition ;
     sh:targetSubjectsOf cascade:familyConditionText , cascade:familyConditionCode , cascade:familyConditionCodeInOtherSystem , cascade:familyConditionOutcomeText , cascade:familyConditionOutcomeCode , cascade:familyConditionOutcomeCodeInOtherSystem , cascade:contributedToDeath ;

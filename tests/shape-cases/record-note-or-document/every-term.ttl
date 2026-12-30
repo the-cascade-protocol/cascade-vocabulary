@@ -17,6 +17,6 @@
     cascade:facilityTypeText "Outpatient hospital" ;
     cascade:facilityTypeCode <http://snomed.info/id/33022008> ;
     cascade:practiceSettingText "Gastroenterology" ;
-    cascade:practiceSettingCodeInOtherSystem "261QG0250X"^^<http://nucc.org/provider-taxonomy> ;
+    cascade:practiceSettingCodeInOtherSystem "207RG0100X"^^<http://nucc.org/provider-taxonomy> ;
     dct:replaces <urn:uuid:65ed0f37-5495-8cf5-aebf-1b08b831c7c8> ;
     cascade:appends <urn:uuid:801785a3-066b-86fb-84c1-2119dc670fce> .

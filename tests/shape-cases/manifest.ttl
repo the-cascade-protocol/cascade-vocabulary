@@ -3550,7 +3550,7 @@
 <#record-family-history/the-persons-condition-terms-on-a-history> a sht:Validate ;
   mf:action [ sht:dataGraph <record-family-history/the-persons-condition-terms-on-a-history.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:FamilyMemberHistoryShape ; sh:resultPath cascade:conditionName ] ] .
+              sh:result [ sh:sourceShape cascade:FamilyHistoryWithNoConditionOfThePersonShape ] ] .
 
 <#record-family-history/two-outcomes-and-a-death-answer-in-words> a sht:Validate ;
   mf:action [ sht:dataGraph <record-family-history/two-outcomes-and-a-death-answer-in-words.ttl> ] ;
