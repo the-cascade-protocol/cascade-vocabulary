@@ -2929,6 +2929,18 @@
   mf:action [ sht:dataGraph <finding/different-result-values-of-a-lab-result-and-an-observation-with-no-category.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#finding/different-result-values-of-an-observation-that-says-lab> a sht:Validate ;
+  mf:action [ sht:dataGraph <finding/different-result-values-of-an-observation-that-says-lab.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#finding/different-result-values-of-an-observation-that-says-laboratory> a sht:Validate ;
+  mf:action [ sht:dataGraph <finding/different-result-values-of-an-observation-that-says-laboratory.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#finding/different-result-values-of-an-observation-with-the-hospitals-own-category> a sht:Validate ;
+  mf:action [ sht:dataGraph <finding/different-result-values-of-an-observation-with-the-hospitals-own-category.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
 <#finding/different-result-values-of-a-lab-result-and-a-vital-sign> a sht:Validate ;
   mf:action [ sht:dataGraph <finding/different-result-values-of-a-lab-result-and-a-vital-sign.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
