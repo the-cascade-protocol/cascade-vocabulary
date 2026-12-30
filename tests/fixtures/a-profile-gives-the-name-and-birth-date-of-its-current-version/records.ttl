@@ -28,9 +28,9 @@
     cascade:dateOfBirth "1971-03-18"^^xsd:date .
 :clinicEarlierRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicEarlier ;
     pav:lastUpdateOn "2026-01-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-01-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :clinicLater prov:specializationOf :clinic ; foaf:givenName "Gus" ; foaf:familyName "Lindqvist" ;
     cascade:dateOfBirth "1971-03"^^xsd:gYearMonth .
 :clinicLaterRevision a cascade:Revision ; cascade:revisionOf :clinic ; cascade:version :clinicLater ;
     pav:lastUpdateOn "2026-02-01T00:00:00Z"^^xsd:dateTime ;
-    prov:generatedAtTime "2026-02-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+    prov:generatedAtTime "2026-02-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .

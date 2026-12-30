@@ -84,6 +84,22 @@ Feature: Currency
         | observed | basis | created |
         | "2023-05-31T00:00:00+14:00"^^xsd:dateTime | cascade:ObservedFromDocumentCreated | "2023-05-31"^^xsd:date |
 
+    Example: a document made on a day that states a zone is ranked at the day's first instant in that zone
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      When the download "allergy-made-on-a-day-with-a-zone.xml" is imported on 2026-06-07 at 09:00
+      When the query is:
+        """
+        SELECT ?observed ?basis ?created WHERE {
+          ?record a cascade:AllergyOrIntolerance .
+          ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ;
+                    cascade:observedAsOfBasis ?basis ; prov:wasDerivedFrom ?document .
+          ?document dct:created ?created .
+        }
+        """
+      Then it answers:
+        | observed | basis | created |
+        | "2023-05-31T00:00:00-05:00"^^xsd:dateTime | cascade:ObservedFromDocumentCreated | "2023-05-31-05:00"^^xsd:date |
+
     Example: a document made at a time with no zone is ranked at that time at +14:00
       Given a new pod for Finn on 2026-06-01 at 09:00
       When the download "allergy-made-with-no-zone.xml" is imported on 2026-06-07 at 09:00
@@ -210,11 +226,14 @@ Feature: Currency
 
     Example: a record last changed in 2020 and pulled today outranks a 2023 document that says otherwise
       The hospital's record of the allergy, inactive, is pulled before the 2023 document that calls it active is imported:
-      the document was made in 2023, and the pull is today's, however long ago its record last changed.
+      the document was made in 2023, and the pull is today's, however long ago its record last changed. Gus says both are
+      his: the pull holds no Patient, and the summary's profile is his clinic's, which his About of the summaries names.
 
       Given a new pod for Gus on 2026-06-01 at 09:00
       And the pull "allergy-changed-2020" is imported on 2026-06-10 at 09:00
+      And Gus files the judgment "allergy-changed-2020-is-for-gus" on 2026-06-10 at 09:01
       And the download "allergy-summary-2023.xml" is imported on 2026-06-11 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-06-11 at 09:00
       And the matcher runs on the records of "allergy-summary-2023.xml" on 2026-06-11 at 09:01
       Then these entries have these statuses:
         | record            | status   |

@@ -828,7 +828,7 @@ Feature: Arrivals
     prov:generatedAtTime, as a document made after the import that brought it began. The last two cannot tell a writer's
     slow clock from a fast one of the source or of the document's maker.
     After its revisions and before its act (W1), the act files a cascade:FindingForReview whose oa:hasBody is
-    cascade:ClockBehind, whose oa:motivatedBy is oa:classifying, whose oa:hasTarget is each revision either check
+    cascade:ClockBehind, whose oa:motivatedBy is oa:classifying, whose oa:hasTarget is each revision any of the three checks
     found, and whose cascade:writerClockBehindByAtLeastDays is the greatest whole number of days one of them shows; it
     files none when an act in the first-parent ancestry of its snapshot (cascade:firstParentSnapshot, N14) filed one
     that no person's judgment answers: a cascade:Acknowledged of cascade:ClockBehind naming the act that filed it, or a
