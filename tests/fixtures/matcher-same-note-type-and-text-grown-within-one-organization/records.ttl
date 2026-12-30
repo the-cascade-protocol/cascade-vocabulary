@@ -277,3 +277,30 @@
 :kneeVisitBRevision a cascade:Revision ; cascade:revisionOf :kneeVisitB ; cascade:version <urn:x:kneeVisitBVersion> ;
     prov:wasDerivedFrom :clinicSeptember ;
     prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:shoulderTemplate a cascade:ClinicalNoteOrDocument .
+<urn:x:shoulderTemplateVersion> prov:specializationOf :shoulderTemplate ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/18776-5> ;
+    cascade:narrativeText "Physiotherapy after a shoulder repair: the sling was checked, passive range of movement was measured lying flat, the portal wounds were inspected, and the pendulum, table slide and pulley exercises were demonstrated and repeated back by the patient." ;
+    cascade:noteOrDocumentDate "2026-05-04"^^xsd:date .
+:shoulderTemplateRevision a cascade:Revision ; cascade:revisionOf :shoulderTemplate ; cascade:version <urn:x:shoulderTemplateVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:shoulderVisitA a cascade:ClinicalNoteOrDocument .
+<urn:x:shoulderVisitAVersion> prov:specializationOf :shoulderVisitA ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/18776-5> ;
+    cascade:narrativeText "Physiotherapy after a shoulder repair: the sling was checked, passive range of movement was measured lying flat, the portal wounds were inspected, and the pendulum, table slide and pulley exercises were demonstrated and repeated back by the patient.\nElevation reached one hundred degrees." ;
+    cascade:noteOrDocumentDate "2026-08-03"^^xsd:date .
+:shoulderVisitARevision a cascade:Revision ; cascade:revisionOf :shoulderVisitA ; cascade:version <urn:x:shoulderVisitAVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
+
+:shoulderVisitB a cascade:ClinicalNoteOrDocument .
+<urn:x:shoulderVisitBVersion> prov:specializationOf :shoulderVisitB ;
+    cascade:noteOrDocumentTypeCode <http://loinc.org/rdf/18776-5> ;
+    cascade:narrativeText "Physiotherapy after a shoulder repair: the sling was checked, passive range of movement was measured lying flat, the portal wounds were inspected, and the pendulum, table slide and pulley exercises were demonstrated and repeated back by the patient.\nThe sling was discontinued." ;
+    cascade:noteOrDocumentDate "2026"^^xsd:gYear .
+:shoulderVisitBRevision a cascade:Revision ; cascade:revisionOf :shoulderVisitB ; cascade:version <urn:x:shoulderVisitBVersion> ;
+    prov:wasDerivedFrom :clinicSeptember ;
+    prov:generatedAtTime "2026-11-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-01T00:00:00Z"^^xsd:dateTime .
