@@ -8,8 +8,9 @@
 :version prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-002400000009> ;
     cascade:patient :patient ;
     cascade:performer :version-who ;
-    cascade:manufacturer :version-who ;
+    cascade:manufacturer :version-maker ;
     cascade:author :version-who ;
     cascade:informationSource :version-who .
 
 :version-who foaf:name "Fernhill Labs" .
+:version-maker cascade:participantOrganizationName "Fernhill Labs" .

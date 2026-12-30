@@ -4072,3 +4072,40 @@
               sh:result [ sh:sourceShape cascade:FamilyMemberHistoryShape ; sh:resultPath cascade:relativeAge ] ,
                           [ sh:sourceShape cascade:FamilyMemberHistoryShape ; sh:resultPath cascade:ageAtDeath ] ,
                           [ sh:sourceShape cascade:StatedOnsetAndAbatementShape ; sh:resultPath cascade:ageAtOnset ] ] .
+
+<#participant/an-organization-by-its-name-alone> a sht:Validate ;
+  mf:action [ sht:dataGraph <participant/an-organization-by-its-name-alone.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#participant/an-organization-name-in-a-wrong-form> a sht:Validate ;
+  mf:action [ sht:dataGraph <participant/an-organization-name-in-a-wrong-form.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:HealthcareParticipantShape ; sh:resultPath cascade:participantOrganizationName ] ] .
+
+<#participant/an-organization-name-on-a-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <participant/an-organization-name-on-a-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:HealthcareParticipantTermsShape ] ] .
+
+<#participant/an-organization-named-as-a-person> a sht:Validate ;
+  mf:action [ sht:dataGraph <participant/an-organization-named-as-a-person.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:OrganizationParticipantShape ; sh:resultPath foaf:name ] ,
+                          [ sh:sourceShape cascade:OrganizationParticipantShape ; sh:resultPath foaf:name ] ] .
+
+<#participant/performers-who-only-entered-referred-or-transcribed> a sht:Validate ;
+  mf:action [ sht:dataGraph <participant/performers-who-only-entered-referred-or-transcribed.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PerformerShape ; sh:resultPath ( cascade:performer cascade:participantTypeCode ) ] ,
+                          [ sh:sourceShape cascade:PerformerShape ; sh:resultPath ( cascade:performer cascade:participantTypeCode ) ] ,
+                          [ sh:sourceShape cascade:PerformerShape ; sh:resultPath ( cascade:performer cascade:participantTypeCode ) ] ] .
+
+<#participant/the-author-of-a-kept-document> a sht:Validate ;
+  mf:action [ sht:dataGraph <participant/the-author-of-a-kept-document.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#participant/a-documents-parts-on-a-record> a sht:Validate ;
+  mf:action [ sht:dataGraph <participant/a-documents-parts-on-a-record.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentParticipantShape ] ,
+                          [ sh:sourceShape cascade:InformationSourceShape ] ] .

@@ -1,0 +1,5 @@
+?record	?reason	?because
+<urn:x:momsAllergy>	<https://ns.cascadeprotocol.org/cascade#PatientProfileJudgedNotAbout>	<urn:x:mom>
+<urn:x:momsClinician>	<https://ns.cascadeprotocol.org/cascade#NamedByNoKeptRecord>	
+<urn:x:momsGp>	<https://ns.cascadeprotocol.org/cascade#NamedByNoKeptRecord>	
+<urn:x:unnamedClinician>	<https://ns.cascadeprotocol.org/cascade#NamedByNoKeptRecord>	

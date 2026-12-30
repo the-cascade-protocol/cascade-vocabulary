@@ -5,7 +5,7 @@
 
 <ni:///sha-256;Kk1fXbqSx0i2cJ7m9wV3aYtR8zLhNpQeUdGo5sTrB4E> a prov:Entity ;
     cascade:authenticator :document-who ;
-    cascade:custodian :document-who ;
+    cascade:custodian :document-maker ;
     cascade:legalAuthenticator :document-who ;
     cascade:dataEnterer :document-who ;
     cascade:informationSource :document-who ;
@@ -13,3 +13,4 @@
     cascade:documentedServicePerformer :document-who .
 
 :document-who foaf:name "Fernhill Clinic" .
+:document-maker cascade:participantOrganizationName "Fernhill Labs" .

@@ -1,0 +1,20 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-004300000009> a cascade:Vaccination .
+
+:version prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-004300000009> ;
+    cascade:patient :patient ;
+    cascade:manufacturer :version-maker .
+
+:version-maker foaf:name "Fernhill Labs" .
+
+<urn:uuid:c1b0a5e2-1111-8111-a111-004400000009> a cascade:ClinicalNoteOrDocument .
+
+:other prov:specializationOf <urn:uuid:c1b0a5e2-1111-8111-a111-004400000009> ;
+    cascade:patient :patient ;
+    cascade:custodian :other-keeper .
+
+:other-keeper foaf:name "Fernhill Clinic" .

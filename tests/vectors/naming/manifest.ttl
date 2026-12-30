@@ -39,6 +39,9 @@
     <#practitioner-from-npi>
     <#practitioner-from-a-hospitals-own-number>
     <#practitioner-from-an-identifier-with-a-bar>
+    <#practitioner-from-their-own-number-not-the-groups-tax-id>
+    <#practitioner-from-their-own-number-beside-two-npis>
+    <#practitioner-from-a-uuid-root-alone>
     <#matcher-judgment-assertion>
     <#release-retraction>
     <#write-audit-record-succeeded>
@@ -402,6 +405,27 @@
   bridge:namingRule cascade:PractitionerNamingRule ;
   mf:action [ qt:query <PractitionerNamingRule.rq> ; bridge:nameInputs ( "urn:oid:2.16.840.1.113883.19.5.99999.456" "44%71|B" ) ] ;
   mf:result [ bridge:expectedName <urn:uuid:a8a6dbd2-8269-8b10-8129-1a51c36e88df> ] .
+
+<#practitioner-from-their-own-number-not-the-groups-tax-id> a bridge:NamingTest ;
+  mf:name "practitioner-from-their-own-number-not-the-groups-tax-id" ;
+  rdfs:comment "A practitioner a document names by their own number and their group's tax id (root 2.16.840.1.113883.4.2): the tax id names no practitioner, though it sorts first, so the number names them." ;
+  bridge:namingRule cascade:PractitionerNamingRule ;
+  mf:action [ qt:query <PractitionerNamingRule.rq> ; bridge:nameInputs ( "urn:oid:2.16.840.1.113883.19.5.99999.456" "4471" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:6111512f-d592-893a-a1f6-f3d48549d4d3> ] .
+
+<#practitioner-from-their-own-number-beside-two-npis> a bridge:NamingTest ;
+  mf:name "practitioner-from-their-own-number-beside-two-npis" ;
+  rdfs:comment "A practitioner a document gives two different NPIs and their own number: two NPIs name none, so the number names them." ;
+  bridge:namingRule cascade:PractitionerNamingRule ;
+  mf:action [ qt:query <PractitionerNamingRule.rq> ; bridge:nameInputs ( "urn:oid:2.16.840.1.113883.19.5.99999.456" "4471" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:6111512f-d592-893a-a1f6-f3d48549d4d3> ] .
+
+<#practitioner-from-a-uuid-root-alone> a bridge:NamingTest ;
+  mf:name "practitioner-from-a-uuid-root-alone" ;
+  rdfs:comment "A practitioner a document names by a UUID root with no extension, beside an OID root with none, which is an assigning authority's and names no practitioner." ;
+  bridge:namingRule cascade:PractitionerNamingRule ;
+  mf:action [ qt:query <PractitionerNamingRule.rq> ; bridge:nameInputs ( "urn:ietf:rfc:3986" "urn:uuid:7c2d9e41-5a8b-4c3d-9e1f-2a3b4c5d6e7f" ) ] ;
+  mf:result [ bridge:expectedName <urn:uuid:d17f5808-d5e0-8590-91ad-2b81e30c721d> ] .
 
 <#matcher-judgment-assertion> a bridge:NamingTest ;
   mf:name "matcher-judgment-assertion" ;

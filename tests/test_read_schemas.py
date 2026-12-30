@@ -193,7 +193,7 @@ FAMILY_UNKNOWN = {**MEMBER, "ref": "family-history@r:25a4876c740b", "versionRef"
                   "notKnown": [{"property": "https://ns.cascadeprotocol.org/cascade#familyMemberCondition",
                                 "reasons": ["https://ns.cascadeprotocol.org/codes/data-absent-reason/asked-unknown"]}]}
 # Who took part: every part of a participant, and the parts each kind of record gives.
-WHO = {"node": f"{OTHER}#performer-Xt3kQ9wLmP2vRb7_", "name": "Dr. Rosa Lind",
+WHO = {"node": f"{OTHER}#performer-Xt3kQ9wLmP2vRb7_", "name": "Dr. Rosa Lind", "organizationName": "Fernhill Labs",
        "practitioner": {"record": ID, "ref": "practitioner@r:25a4876c740b"},
        "organization": {"record": OTHER, "ref": "organization:7d1b8e35f9c4"},
        "types": [{"system": "http://terminology.hl7.org/CodeSystem/v3-ParticipationType", "code": "ATND"}],
@@ -227,7 +227,7 @@ VISIT_MEMBER = {**MEMBER, "ref": "encounter@r:25a4876c740b", "versionRef": "enco
 PRACTITIONER_MEMBER = {**MEMBER, "ref": "practitioner@r:25a4876c740b", "versionRef": "practitioner@v:25a4876c740b",
                        "name": "Rosa Lind, MD", "status": None,
                        "identifiers": [{"system": "http://hl7.org/fhir/sid/us-npi", "value": "1234567893"}]}
-HEADER_WHO = {"id": DOCUMENT, "legalAuthenticator": WHO, "authenticators": [WHO], "custodian": WHO, "dataEnterer": WHO,
+HEADER_WHO = {"id": DOCUMENT, "authors": [WHO], "legalAuthenticator": WHO, "authenticators": [WHO], "custodian": WHO, "dataEnterer": WHO,
               "informationSources": [WHO], "intendedRecipients": [WHO], "documentedServicePerformers": [WHO]}
 # What a source document's header says of itself, among what a record came from.
 HEADER_FROM = {**FROM, "documents": [{"id": DOCUMENT, "title": "Continuity of Care Document", "language": "en-US",

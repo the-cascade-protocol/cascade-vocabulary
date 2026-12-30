@@ -11,6 +11,7 @@
     cascade:performer :version-who ;
     cascade:informationSource :version-who ;
     cascade:author :version-who ;
-    cascade:manufacturer :version-who .
+    cascade:manufacturer :version-maker .
 
 :version-who foaf:name "Fernhill Labs" .
+:version-maker cascade:participantOrganizationName "Fernhill Labs" .

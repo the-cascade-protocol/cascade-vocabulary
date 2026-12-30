@@ -1,0 +1,71 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:import a cascade:DocumentImport , prov:Activity .
+
+:profile a cascade:PatientProfile .
+:profileVersion prov:specializationOf :profile ; cascade:familyName "Rivera" ; cascade:generalPractitioner <urn:x:profileVersion#general-practitioner-aaaa> .
+:profileRevision a cascade:Revision ; cascade:revisionOf :profile ; cascade:version :profileVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+<urn:x:profileVersion#general-practitioner-aaaa> cascade:participantPractitioner :profileClinician .
+
+:mom a cascade:PatientProfile .
+:momVersion prov:specializationOf :mom ; cascade:familyName "Lindqvist" ; cascade:generalPractitioner <urn:x:momVersion#general-practitioner-bbbb> .
+:momRevision a cascade:Revision ; cascade:revisionOf :mom ; cascade:version :momVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+<urn:x:momVersion#general-practitioner-bbbb> cascade:participantPractitioner :momsGp .
+
+:asthma a cascade:ProblemOrDiagnosis .
+:asthmaVersion prov:specializationOf :asthma ; cascade:conditionName "Asthma" ; cascade:patient :profile ; cascade:recorder <urn:x:asthmaVersion#recorder-aaaa> .
+:asthmaRevision a cascade:Revision ; cascade:revisionOf :asthma ; cascade:version :asthmaVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+<urn:x:asthmaVersion#recorder-aaaa> cascade:participantPractitioner :recorderClinician .
+
+:metformin a cascade:PrescribedOrReportedMedication .
+:metforminVersion prov:specializationOf :metformin ; cascade:drugName "Metformin" ; cascade:patient :profile ; cascade:prescribedOrReported "prescribed" ;
+    cascade:dispenseRequest <urn:x:metforminVersion#dispense-request-aaaa> .
+:metforminRevision a cascade:Revision ; cascade:revisionOf :metformin ; cascade:version :metforminVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+<urn:x:metforminVersion#dispense-request-aaaa> cascade:intendedDispenser <urn:x:metforminVersion#dispense-request-aaaa-intended-dispenser-aaaa> .
+<urn:x:metforminVersion#dispense-request-aaaa-intended-dispenser-aaaa> cascade:participantPractitioner :nestedClinician .
+
+:momsAllergy a cascade:AllergyOrIntolerance .
+:momsAllergyVersion prov:specializationOf :momsAllergy ; cascade:allergenName "Shellfish" ; cascade:patient :mom ; cascade:recorder <urn:x:momsAllergyVersion#recorder-bbbb> .
+:momsAllergyRevision a cascade:Revision ; cascade:revisionOf :momsAllergy ; cascade:version :momsAllergyVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+<urn:x:momsAllergyVersion#recorder-bbbb> cascade:participantPractitioner :momsClinician .
+
+:recorderClinician a cascade:HealthcarePractitioner .
+:recorderClinicianVersion prov:specializationOf :recorderClinician ; foaf:name "Rosa Lind" .
+:recorderClinicianRevision a cascade:Revision ; cascade:revisionOf :recorderClinician ; cascade:version :recorderClinicianVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:nestedClinician a cascade:HealthcarePractitioner .
+:nestedClinicianVersion prov:specializationOf :nestedClinician ; foaf:name "Ana Moss" .
+:nestedClinicianRevision a cascade:Revision ; cascade:revisionOf :nestedClinician ; cascade:version :nestedClinicianVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:profileClinician a cascade:HealthcarePractitioner .
+:profileClinicianVersion prov:specializationOf :profileClinician ; foaf:name "Omar Reed" .
+:profileClinicianRevision a cascade:Revision ; cascade:revisionOf :profileClinician ; cascade:version :profileClinicianVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:momsClinician a cascade:HealthcarePractitioner .
+:momsClinicianVersion prov:specializationOf :momsClinician ; foaf:name "Ines Vale" .
+:momsClinicianRevision a cascade:Revision ; cascade:revisionOf :momsClinician ; cascade:version :momsClinicianVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:momsGp a cascade:HealthcarePractitioner .
+:momsGpVersion prov:specializationOf :momsGp ; foaf:name "Theo Marsh" .
+:momsGpRevision a cascade:Revision ; cascade:revisionOf :momsGp ; cascade:version :momsGpVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:unnamedClinician a cascade:HealthcarePractitioner .
+:unnamedClinicianVersion prov:specializationOf :unnamedClinician ; foaf:name "Lena Frost" .
+:unnamedClinicianRevision a cascade:Revision ; cascade:revisionOf :unnamedClinician ; cascade:version :unnamedClinicianVersion ;
+    prov:wasGeneratedBy :import ; prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+

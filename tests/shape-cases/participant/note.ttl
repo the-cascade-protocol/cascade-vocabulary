@@ -9,7 +9,7 @@
     cascade:patient :patient ;
     cascade:author :version-who ;
     cascade:authenticator :version-who ;
-    cascade:custodian :version-who ;
+    cascade:custodian :version-maker ;
     cascade:informationSource :version-who ;
     cascade:legalAuthenticator :version-who ;
     cascade:dataEnterer :version-who ;
@@ -17,3 +17,4 @@
     cascade:documentedServicePerformer :version-who .
 
 :version-who foaf:name "Fernhill Labs" .
+:version-maker cascade:participantOrganizationName "Fernhill Labs" .
