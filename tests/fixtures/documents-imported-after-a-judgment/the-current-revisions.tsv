@@ -1,0 +1,10 @@
+?record	?revision
+<urn:x:cough>	<urn:x:coughResolvedFebruary>
+<urn:x:sinusitis>	<urn:x:sinusitisActiveEarlyFebruary>
+<urn:x:eczema>	<urn:x:eczemaActiveJanuary>
+<urn:x:migraine>	<urn:x:migraineResolvedJanuary>
+<urn:x:hives>	<urn:x:hivesResolvedJanuary>
+<urn:x:gout>	<urn:x:goutResolvedFirstPull>
+<urn:x:shingles>	<urn:x:shinglesResolvedFebruary>
+<urn:x:sprain>	<urn:x:sprainResolvedMarch>
+<urn:x:rash>	<urn:x:rashResolvedOnTheEleventh>

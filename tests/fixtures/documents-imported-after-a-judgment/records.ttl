@@ -1,0 +1,124 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:firstPull pav:retrievedOn "2026-03-19T08:59:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ; cascade:serverBaseUrl "https://fhir.northgate.example/r4" .
+:january dct:created "2026-01-11T10:00:00Z"^^xsd:dateTime ;
+    cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :sinusitisActive ; pav:lastUpdateOn "2026-01-10T10:00:00Z"^^xsd:dateTime ] .
+:february dct:created "2026-02-11T10:00:00Z"^^xsd:dateTime .
+:march dct:created "2026-03-11T10:00:00Z"^^xsd:dateTime ;
+    cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :coughActive ; pav:lastUpdateOn "2026-03-10T10:00:00Z"^^xsd:dateTime ] .
+:inMarch dct:created "2026-03"^^xsd:gYearMonth .
+:onTheTenth dct:created "2026-03-10"^^xsd:date .
+:onTheEleventh dct:created "2026-03-11"^^xsd:date .
+:earlyFebruary dct:created "2026-02-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:repeatsState :hivesActiveFebruary .
+:lateMarch dct:created "2026-03-25T10:00:00Z"^^xsd:dateTime ;
+    cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :coughActive ; pav:lastUpdateOn "2026-03-10T10:00:00Z"^^xsd:dateTime ] ,
+        :migraineActiveFebruary .
+:secondPull pav:retrievedOn "2026-05-02T08:59:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ; cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
+    cascade:repeatsState :goutActiveJanuary ,
+        :shinglesActiveFirstPull .
+:thirdPull pav:retrievedOn "2026-05-03T08:59:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ; cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
+    cascade:repeatsState :goutActiveJanuary ,
+        :shinglesActiveFirstPull .
+
+:cough a cascade:ProblemOrDiagnosis .
+:coughActive prov:specializationOf :cough ; cascade:patient :subject ; cascade:conditionName "Cough" ; cascade:clinicalStatus "active" .
+:coughResolved prov:specializationOf :cough ; cascade:patient :subject ; cascade:conditionName "Cough" ; cascade:clinicalStatus "resolved" .
+:coughActiveJanuary a cascade:Revision ; cascade:revisionOf :cough ; cascade:version :coughActive ; pav:lastUpdateOn "2026-01-10T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:coughResolvedFebruary a cascade:Revision ; cascade:revisionOf :cough ; cascade:version :coughResolved ; prov:wasRevisionOf :coughActiveJanuary ; pav:lastUpdateOn "2026-02-10T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :february ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:sinusitis a cascade:ProblemOrDiagnosis .
+:sinusitisActive prov:specializationOf :sinusitis ; cascade:patient :subject ; cascade:conditionName "Sinusitis" ; cascade:clinicalStatus "active" .
+:sinusitisResolved prov:specializationOf :sinusitis ; cascade:patient :subject ; cascade:conditionName "Sinusitis" ; cascade:clinicalStatus "resolved" .
+:sinusitisActiveMarch a cascade:Revision ; cascade:revisionOf :sinusitis ; cascade:version :sinusitisActive ;
+    prov:wasDerivedFrom :march ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:sinusitisResolvedFebruary a cascade:Revision ; cascade:revisionOf :sinusitis ; cascade:version :sinusitisResolved ; prov:wasRevisionOf :sinusitisActiveMarch ;
+    prov:wasDerivedFrom :february ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:sinusitisActiveEarlyFebruary a cascade:Revision ; cascade:revisionOf :sinusitis ; cascade:version :sinusitisActive ; prov:wasRevisionOf :sinusitisResolvedFebruary ; pav:lastUpdateOn "2026-01-31T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :earlyFebruary ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-05-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:eczema a cascade:ProblemOrDiagnosis .
+:eczemaActive prov:specializationOf :eczema ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "active" .
+:eczemaResolved prov:specializationOf :eczema ; cascade:patient :subject ; cascade:conditionName "Eczema" ; cascade:clinicalStatus "resolved" .
+:eczemaActiveJanuary a cascade:Revision ; cascade:revisionOf :eczema ; cascade:version :eczemaActive ; pav:lastUpdateOn "2026-01-10T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:eczemaResolvedFebruary a cascade:Revision ; cascade:revisionOf :eczema ; cascade:version :eczemaResolved ; prov:wasRevisionOf :eczemaActiveJanuary ; pav:lastUpdateOn "2026-02-10T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :february ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:eczemaResolvedLateMarch a cascade:Revision ; cascade:revisionOf :eczema ; cascade:version :eczemaResolved ; prov:wasRevisionOf :eczemaResolvedFebruary ; pav:lastUpdateOn "2026-03-24T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :lateMarch ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-05-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-25T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:migraine a cascade:ProblemOrDiagnosis .
+:migraineActive prov:specializationOf :migraine ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:clinicalStatus "active" .
+:migraineResolved prov:specializationOf :migraine ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:clinicalStatus "resolved" .
+:migraineResolvedJanuary a cascade:Revision ; cascade:revisionOf :migraine ; cascade:version :migraineResolved ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:migraineActiveFebruary a cascade:Revision ; cascade:revisionOf :migraine ; cascade:version :migraineActive ; prov:wasRevisionOf :migraineResolvedJanuary ;
+    prov:wasDerivedFrom :february ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:hives a cascade:ProblemOrDiagnosis .
+:hivesActive prov:specializationOf :hives ; cascade:patient :subject ; cascade:conditionName "Hives" ; cascade:clinicalStatus "active" .
+:hivesResolved prov:specializationOf :hives ; cascade:patient :subject ; cascade:conditionName "Hives" ; cascade:clinicalStatus "resolved" .
+:hivesResolvedJanuary a cascade:Revision ; cascade:revisionOf :hives ; cascade:version :hivesResolved ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:hivesActiveFebruary a cascade:Revision ; cascade:revisionOf :hives ; cascade:version :hivesActive ; prov:wasRevisionOf :hivesResolvedJanuary ;
+    prov:wasDerivedFrom :february ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:gout a cascade:ProblemOrDiagnosis .
+:goutActive prov:specializationOf :gout ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "active" .
+:goutResolved prov:specializationOf :gout ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "resolved" .
+:goutResolvedFirstPull a cascade:Revision ; cascade:revisionOf :gout ; cascade:version :goutResolved ;
+    prov:wasDerivedFrom :firstPull ; prov:wasGeneratedBy :import0 ; prov:generatedAtTime "2026-03-19T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-19T08:59:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+:goutActiveJanuary a cascade:Revision ; cascade:revisionOf :gout ; cascade:version :goutActive ; prov:wasRevisionOf :goutResolvedFirstPull ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:shingles a cascade:ProblemOrDiagnosis .
+:shinglesActive prov:specializationOf :shingles ; cascade:patient :subject ; cascade:conditionName "Shingles" ; cascade:clinicalStatus "active" .
+:shinglesResolved prov:specializationOf :shingles ; cascade:patient :subject ; cascade:conditionName "Shingles" ; cascade:clinicalStatus "resolved" .
+:shinglesActiveFirstPull a cascade:Revision ; cascade:revisionOf :shingles ; cascade:version :shinglesActive ;
+    prov:wasDerivedFrom :firstPull ; prov:wasGeneratedBy :import0 ; prov:generatedAtTime "2026-03-19T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-19T08:59:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+:shinglesResolvedFebruary a cascade:Revision ; cascade:revisionOf :shingles ; cascade:version :shinglesResolved ; prov:wasRevisionOf :shinglesActiveFirstPull ;
+    prov:wasDerivedFrom :february ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:sprain a cascade:ProblemOrDiagnosis .
+:sprainActive prov:specializationOf :sprain ; cascade:patient :subject ; cascade:conditionName "Sprain" ; cascade:clinicalStatus "active" .
+:sprainResolved prov:specializationOf :sprain ; cascade:patient :subject ; cascade:conditionName "Sprain" ; cascade:clinicalStatus "resolved" .
+:sprainActiveInMarch a cascade:Revision ; cascade:revisionOf :sprain ; cascade:version :sprainActive ;
+    prov:wasDerivedFrom :inMarch ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T00:00:00-12:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:sprainResolvedMarch a cascade:Revision ; cascade:revisionOf :sprain ; cascade:version :sprainResolved ; prov:wasRevisionOf :sprainActiveInMarch ;
+    prov:wasDerivedFrom :march ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:rash a cascade:ProblemOrDiagnosis .
+:rashActive prov:specializationOf :rash ; cascade:patient :subject ; cascade:conditionName "Rash" ; cascade:clinicalStatus "active" .
+:rashResolved prov:specializationOf :rash ; cascade:patient :subject ; cascade:conditionName "Rash" ; cascade:clinicalStatus "resolved" .
+:rashActiveOnTheTenth a cascade:Revision ; cascade:revisionOf :rash ; cascade:version :rashActive ;
+    prov:wasDerivedFrom :onTheTenth ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-10T00:00:00-12:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:rashResolvedOnTheEleventh a cascade:Revision ; cascade:revisionOf :rash ; cascade:version :rashResolved ; prov:wasRevisionOf :rashActiveOnTheTenth ;
+    prov:wasDerivedFrom :onTheEleventh ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-11T00:00:00-12:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
