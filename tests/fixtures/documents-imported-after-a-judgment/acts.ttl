@@ -9,11 +9,11 @@
 :snapshot0 a cascade:Snapshot ; prov:wasGeneratedBy :import0 ;
     cascade:setHash "1111111111111111111111111111111111111111111111111111111111111111" ;
     cascade:fileAddedToSet "provenance/imports/11/import-0.ttl" .
-:import1 a cascade:DocumentImport ; prov:startedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ; prov:used :january , :february , :march , :inMarch , :onTheTenth , :onTheEleventh .
+:import1 a cascade:DocumentImport ; prov:startedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ; prov:used :january , :february , :march , :inMarch , :onTheTenth , :onTheEleventh , :gathered .
 :snapshot1 a cascade:Snapshot ; prov:wasGeneratedBy :import1 ; cascade:firstParentSnapshot :snapshot0 ;
     cascade:setHash "2222222222222222222222222222222222222222222222222222222222222222" ;
     cascade:fileAddedToSet "provenance/imports/22/import-1.ttl" .
-:import2 a cascade:DocumentImport ; prov:startedAtTime "2026-05-01T09:00:00Z"^^xsd:dateTime ; prov:used :earlyFebruary , :lateMarch .
+:import2 a cascade:DocumentImport ; prov:startedAtTime "2026-05-01T09:00:00Z"^^xsd:dateTime ; prov:used :earlyFebruary , :lateFebruary , :lateMarch .
 :snapshot2 a cascade:Snapshot ; prov:wasGeneratedBy :import2 ; cascade:firstParentSnapshot :snapshot1 ;
     cascade:setHash "3333333333333333333333333333333333333333333333333333333333333333" ;
     cascade:fileAddedToSet "provenance/imports/33/import-2.ttl" .
@@ -25,3 +25,7 @@
 :snapshot4 a cascade:Snapshot ; prov:wasGeneratedBy :import4 ; cascade:firstParentSnapshot :snapshot3 ;
     cascade:setHash "5555555555555555555555555555555555555555555555555555555555555555" ;
     cascade:fileAddedToSet "provenance/imports/55/import-4.ttl" .
+:import5 a cascade:DocumentImport ; prov:startedAtTime "2026-05-04T09:00:00Z"^^xsd:dateTime ; prov:used :fourthPull .
+:snapshot5 a cascade:Snapshot ; prov:wasGeneratedBy :import5 ; cascade:firstParentSnapshot :snapshot4 ;
+    cascade:setHash "6666666666666666666666666666666666666666666666666666666666666666" ;
+    cascade:fileAddedToSet "provenance/imports/66/import-5.ttl" .

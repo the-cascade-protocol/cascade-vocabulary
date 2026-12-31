@@ -231,11 +231,15 @@ Feature: Currency
        whatever change time it carries; what the person enters themselves counts;
     2. remove each a Before places before another still present, unless Befores form a cycle (C4), and with it every
        sighting in a document of another revision at its version, but where the state was given again since: the
-       sighting, or that revision, carries a source change time later than any the pod held for the removed ones when the
-       last such Before was made, or, where it held none, later than when they were last observed. So a medicine started
-       again counts, with each document that gives the state and no change time, whichever wrote the revision placed; and
-       a document that says nothing new does not undo the Before, also where the source's change time had moved and the state had not. A revision the pod held by then that
-       the person did not name, changed later than each they did, stays: a restart they left standing. So does one they
+       sighting, or that revision, carries a source change time later than any the pod held for the removed ones when
+       the last such Before was made, or, where it held none, later than when they were last observed; and later than
+       the state they were placed before: the latest change time the pod held for that state then, or, where it held
+       none, when it was last observed, and what the person entered of it by their entry. Something said before the
+       medicine was stopped is no restart. So one started again counts, with each document that gives the state and no
+       change time, whichever wrote the revision placed; and a document that says nothing new does not undo the Before,
+       also where the source's change time had moved and the state had not. A revision the pod held by then that the
+       person did not name, changed later than each they did (or, where one of those has no change time, than when it
+       was observed) and than the state they placed it before, stays: a restart they left standing. So does one they
        placed as the later of two;
     3. keep the sightings at the latest source change time, and those carrying none;
     4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
@@ -355,13 +359,15 @@ Feature: Currency
 
   Rule: C5. The review page lists every pick the sources' own dates did not decide
     The review lists each record whose current state was picked over another by the time each was last seen,
-    cascade:lastObservedAsOf ("observed later"), or by the least version IRI ("no basis"), beside the state shown and each
-    state not shown. It does not list, or name, a state whose time and the shown state's are both dates a source gave
-    (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged) and differ: those dates settled it. So it
-    lists a pick that rests on when a record was pulled, entered or brought in, and a tie. A state C2's first five steps
-    removed is no candidate: so not one resting on the day a file was brought in beside one that does not, and not the
-    earlier of two live pulls of one source that give no date. Two exports, a file and a pull, two transmitters or two
-    servers are never ordered by ancestry.
+    cascade:lastObservedAsOf ("observed later"), or by the least version IRI ("no basis"), beside the state shown and
+    each state not shown. It does not list, or name, a state whose time and the shown state's are both dates a source
+    gave (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged) and differ: those dates settled it. So
+    it lists a pick that rests on when a record was pulled, entered or brought in, and a tie. A state is named once, and
+    compared by the last time it was seen, and by a revision of it that is left with no time (C7), which stood beside
+    the pick: which of its documents wrote a revision of its own decides nothing. A state C2's first five steps removed
+    is no candidate: so not one resting on the day a file was brought in beside one that does not, and not the earlier
+    of two live pulls of one source that give no date. Two exports, a file and a pull, two transmitters or two servers
+    are never ordered by ancestry.
 
     Four picks are listed with "no basis" though two dates differ or the state is no candidate:
     - two dates a source gave that can mean one time: the way C1 ranks such a date picked, not a date. A day, a month or a
@@ -373,8 +379,9 @@ Feature: Currency
     - a state an Erroneous removed that a document the person had not seen gives as changed since: with a source change time
       later than any the pod held for that state then, or, where it held none, later than when it was last observed. It may
       have become true;
-    - a state a Before removed that a document the person had not seen gives with no change time: such a source cannot say
-      that a medicine was started again, so each newer document asks again. A live pull that gives no date asks only where
+    - a state a Before removed that a document the person had not seen gives as changed since, in that same way, but
+      before the state it was placed before did, so that it is no restart; or gives with no change time: such a source cannot
+      say that a medicine was started again, so each newer document asks again. A live pull that gives no date asks only where
       its source's answer changed: the pull of that source before it that gave the record gave another state. One that
       says only when its source answered (cascade:answeredAsOf) does not ask.
     A document the person had not seen is one imported after the last they said of that state, whenever it was made: a Before

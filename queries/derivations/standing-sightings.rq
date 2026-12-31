@@ -4,11 +4,14 @@
 # good, since a medicine is started again; but a document that says nothing new of the state must not undo it. So a
 # document's sighting of another revision at that version is out too, unless it carries a source change time later than
 # ?since, or its revision does: then the state was given again since, and a document with no change time that repeats it
-# counts. ?since is the latest change time of the revisions taken out and of the sightings of them brought before the last
-# such Before was made, or, where none gave one, the latest time one was observed: never the named revision's own alone,
-# which is whichever document was imported first. A revision the pod held by then that the person did not name, changed
-# later than each they did, is a restart they left standing. A revision the person placed as the later of two keeps its
-# sightings, so a record is never left with nothing.
+# counts. ?since is the latest change time of the revisions taken out and of the sightings of them brought before the
+# last such Before was made, or, where none gave one, the latest time one was observed: never the named revision's own
+# alone, which is whichever document was imported first. It is also no earlier than the state they were placed before
+# (?stop), since what was said before that is no restart: that state's latest change time, read the same way over its
+# revisions, or, where none gave one, the latest time it was observed; what a person entered of it is dated by their
+# entry. A revision the pod held by then that the person did not name, changed later than each they did (or, where one of
+# those has no change time, than when it was observed) and than ?stop, is a restart they left standing. A revision the
+# person placed as the later of two keeps its sightings, so a record is never left with nothing.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -21,8 +24,11 @@ WHERE {
   MINUS { ?s cascade:sightedInDocument ?document ; cascade:sightingOf/cascade:stateJudgedErroneousBy ?wrongState }
   MINUS { ?r cascade:takenOutByBefore ?before }
   MINUS {
-    { SELECT ?version (MAX(COALESCE(?change0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastChange) (MAX(?observed0) AS ?lastObserved)
-             (MAX(COALESCE(?own, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?named) (MAX(?placedAt) AS ?lastPlaced)
+    { SELECT ?version (MAX(COALESCE(?change0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastChange)
+             (MAX(COALESCE(?observed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastObserved)
+             (MAX(COALESCE(?own, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?named)
+             (MAX(COALESCE(?placedAt, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastPlaced)
+             (MAX(COALESCE(?stopAt, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?stop)
       WHERE {
         {
           ?out cascade:takenOutByBefore/prov:generatedAtTime ?placedAt ; cascade:version ?version ; cascade:observedAsOf ?observed0 .
@@ -34,16 +40,36 @@ WHERE {
           ?s0 cascade:sightingOf ?known ; cascade:observedAsOf ?observed0 ; cascade:sightedInAct/prov:startedAtTime ?broughtAt .
           FILTER (?broughtAt < ?placedAt)
           OPTIONAL { ?s0 pav:lastUpdateOn ?change0 }
+        } UNION {
+          { SELECT ?version (MAX(COALESCE(?saidOn, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSaid) (MAX(?seenOn) AS ?lastSeen)
+            WHERE {
+              ?earlier cascade:takenOutByBefore ?placing ; cascade:version ?version .
+              ?placing prov:generatedAtTime ?placedOn ; prov:hadMember ?later . FILTER (?later != ?earlier)
+              ?later cascade:version ?laterVersion .
+              {
+                ?later cascade:observedAsOf ?seenOn ; cascade:observedAsOfBasis ?seenBasis .
+                OPTIONAL { ?later pav:lastUpdateOn ?stated }
+              } UNION {
+                ?heldLater cascade:version ?laterVersion . ?s1 cascade:sightingOf ?heldLater ; cascade:observedAsOf ?seenOn ;
+                  cascade:observedAsOfBasis ?seenBasis ; cascade:sightedInAct/prov:startedAtTime ?heldOn .
+                OPTIONAL { ?s1 pav:lastUpdateOn ?stated }
+              }
+              FILTER (!BOUND(?heldOn) || ?heldOn < ?placedOn)
+              BIND (IF(?seenBasis = cascade:ObservedFromEntrySessionStarted, ?seenOn, ?stated) AS ?saidOn)
+            }
+            GROUP BY ?version ?laterVersion }
+          BIND (IF(?lastSaid = "0001-01-01T00:00:00Z"^^xsd:dateTime, ?lastSeen, ?lastSaid) AS ?stopAt)
         }
       }
       GROUP BY ?version }
     FILTER (BOUND(?lastChange))
-    BIND (IF(?lastChange = "0001-01-01T00:00:00Z"^^xsd:dateTime, ?lastObserved, ?lastChange) AS ?since)
+    BIND (IF(?lastChange = "0001-01-01T00:00:00Z"^^xsd:dateTime, ?lastObserved, ?lastChange) AS ?heldTo)
+    BIND (IF(?stop > ?heldTo, ?stop, ?heldTo) AS ?since)
     ?r cascade:version ?version .
     ?s cascade:sightingOf ?r ; cascade:sightedInDocument ?givenIn .
     OPTIONAL { ?s pav:lastUpdateOn ?given }
     OPTIONAL { ?r pav:lastUpdateOn ?changed ; prov:generatedAtTime ?written }
-    FILTER (!COALESCE(?given > ?since, false) && !COALESCE(?changed > ?since || (?changed > ?named && ?written < ?lastPlaced), false))
+    FILTER (!COALESCE(?given > ?since, false) && !COALESCE(?changed > ?since || (?changed > ?named && ?changed > ?stop && ?written < ?lastPlaced), false))
     FILTER NOT EXISTS { ?placedEarlier cascade:judgedBeforeRevisionOfSameRecord ?r }
   }
 }

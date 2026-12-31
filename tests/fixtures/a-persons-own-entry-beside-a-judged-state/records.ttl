@@ -47,3 +47,16 @@
 :goutActiveEntered a cascade:Revision ; cascade:revisionOf :gout ; cascade:version :goutActive ; prov:wasRevisionOf :goutResolvedFebruary ;
     prov:wasGeneratedBy :entrySession ; prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ;
     cascade:observedAsOf "2026-04-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromEntrySessionStarted .
+
+:hives a cascade:ProblemOrDiagnosis .
+:hivesActive prov:specializationOf :hives ; cascade:patient :subject ; cascade:conditionName "Hives" ; cascade:clinicalStatus "active" .
+:hivesResolved prov:specializationOf :hives ; cascade:patient :subject ; cascade:conditionName "Hives" ; cascade:clinicalStatus "resolved" .
+:hivesActiveJanuary a cascade:Revision ; cascade:revisionOf :hives ; cascade:version :hivesActive ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:hivesResolvedFebruary a cascade:Revision ; cascade:revisionOf :hives ; cascade:version :hivesResolved ; prov:wasRevisionOf :hivesActiveJanuary ;
+    prov:wasDerivedFrom :february ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:hivesActiveEntered a cascade:Revision ; cascade:revisionOf :hives ; cascade:version :hivesActive ; prov:wasRevisionOf :hivesResolvedFebruary ;
+    prov:wasGeneratedBy :laterSession ; prov:generatedAtTime "2026-05-02T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-05-02T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromEntrySessionStarted .

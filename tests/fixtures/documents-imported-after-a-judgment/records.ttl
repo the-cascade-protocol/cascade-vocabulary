@@ -8,21 +8,27 @@
 :subject a cascade:Subject .
 :firstPull pav:retrievedOn "2026-03-19T08:59:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ; cascade:serverBaseUrl "https://fhir.northgate.example/r4" .
 :january dct:created "2026-01-11T10:00:00Z"^^xsd:dateTime ;
-    cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :sinusitisActive ; pav:lastUpdateOn "2026-01-10T10:00:00Z"^^xsd:dateTime ] .
+    cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :sinusitisActive ; pav:lastUpdateOn "2026-01-10T10:00:00Z"^^xsd:dateTime ] ,
+        [ a cascade:RepeatedState ; cascade:version :tonsillitisActive ; pav:lastUpdateOn "2026-01-10T10:00:00Z"^^xsd:dateTime ] .
 :february dct:created "2026-02-11T10:00:00Z"^^xsd:dateTime .
 :march dct:created "2026-03-11T10:00:00Z"^^xsd:dateTime ;
     cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :coughActive ; pav:lastUpdateOn "2026-03-10T10:00:00Z"^^xsd:dateTime ] .
 :inMarch dct:created "2026-03"^^xsd:gYearMonth .
 :onTheTenth dct:created "2026-03-10"^^xsd:date .
 :onTheEleventh dct:created "2026-03-11"^^xsd:date .
+:gathered cascade:gatheredOn "2026-01-11T10:00:00Z"^^xsd:dateTime .
 :earlyFebruary dct:created "2026-02-01T10:00:00Z"^^xsd:dateTime ;
     cascade:repeatsState :hivesActiveFebruary .
+:lateFebruary dct:created "2026-02-20T10:00:00Z"^^xsd:dateTime .
 :lateMarch dct:created "2026-03-25T10:00:00Z"^^xsd:dateTime ;
     cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :coughActive ; pav:lastUpdateOn "2026-03-10T10:00:00Z"^^xsd:dateTime ] ,
         :migraineActiveFebruary .
 :secondPull pav:retrievedOn "2026-05-02T08:59:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ; cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     cascade:repeatsState :goutActiveJanuary ,
-        :shinglesActiveFirstPull .
+        :shinglesActiveFirstPull ,
+        :anemiaActiveJanuary .
+:fourthPull pav:retrievedOn "2026-05-04T08:59:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ; cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
+    cascade:repeatsState :anemiaResolvedFirstPull .
 :thirdPull pav:retrievedOn "2026-05-03T08:59:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ; cascade:serverBaseUrl "https://fhir.northgate.example/r4" ;
     cascade:repeatsState :goutActiveJanuary ,
         :shinglesActiveFirstPull .
@@ -122,3 +128,26 @@
 :rashResolvedOnTheEleventh a cascade:Revision ; cascade:revisionOf :rash ; cascade:version :rashResolved ; prov:wasRevisionOf :rashActiveOnTheTenth ;
     prov:wasDerivedFrom :onTheEleventh ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
     cascade:observedAsOf "2026-03-11T00:00:00-12:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:tonsillitis a cascade:ProblemOrDiagnosis .
+:tonsillitisActive prov:specializationOf :tonsillitis ; cascade:patient :subject ; cascade:conditionName "Tonsillitis" ; cascade:clinicalStatus "active" .
+:tonsillitisResolved prov:specializationOf :tonsillitis ; cascade:patient :subject ; cascade:conditionName "Tonsillitis" ; cascade:clinicalStatus "resolved" .
+:tonsillitisActiveMarch a cascade:Revision ; cascade:revisionOf :tonsillitis ; cascade:version :tonsillitisActive ;
+    prov:wasDerivedFrom :march ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:tonsillitisResolvedFebruary a cascade:Revision ; cascade:revisionOf :tonsillitis ; cascade:version :tonsillitisResolved ; prov:wasRevisionOf :tonsillitisActiveMarch ;
+    prov:wasDerivedFrom :february ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:tonsillitisActiveLateFebruary a cascade:Revision ; cascade:revisionOf :tonsillitis ; cascade:version :tonsillitisActive ; prov:wasRevisionOf :tonsillitisResolvedFebruary ; pav:lastUpdateOn "2026-02-19T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :lateFebruary ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-05-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-02-20T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:anemia a cascade:ProblemOrDiagnosis .
+:anemiaActive prov:specializationOf :anemia ; cascade:patient :subject ; cascade:conditionName "Anemia" ; cascade:clinicalStatus "active" .
+:anemiaResolved prov:specializationOf :anemia ; cascade:patient :subject ; cascade:conditionName "Anemia" ; cascade:clinicalStatus "resolved" .
+:anemiaResolvedFirstPull a cascade:Revision ; cascade:revisionOf :anemia ; cascade:version :anemiaResolved ;
+    prov:wasDerivedFrom :firstPull ; prov:wasGeneratedBy :import0 ; prov:generatedAtTime "2026-03-19T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-19T08:59:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromRetrieved .
+:anemiaActiveJanuary a cascade:Revision ; cascade:revisionOf :anemia ; cascade:version :anemiaActive ; prov:wasRevisionOf :anemiaResolvedFirstPull ;
+    prov:wasDerivedFrom :gathered ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-20T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-11T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromGathered .

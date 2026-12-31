@@ -34,3 +34,15 @@
 :shinglesActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :shinglesActiveFirstPull , :shinglesResolvedFebruary ; cascade:earlierMember :shinglesActiveFirstPull ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:tonsillitisActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :tonsillitisActiveMarch , :tonsillitisResolvedFebruary ; cascade:earlierMember :tonsillitisActiveMarch ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:anemiaActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :anemiaActiveJanuary , :anemiaResolvedFirstPull ; cascade:earlierMember :anemiaActiveJanuary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:theFourthPullsClock a cascade:Judgment ; cascade:verdict cascade:ClockDiscounted ; prov:hadMember :import5 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-05-05T09:00:00Z"^^xsd:dateTime .

@@ -49,7 +49,8 @@
 #     revision judged erroneous; it names the record.
 #   observed-later, no-basis (C5, C7): a record whose current state was picked over another the sources' own dates did not
 #     settle it against (queries/derivations/unsettled-picks.rq): by the latest time each was seen, or with no basis where
-#     that is so of any of them. It names the revision shown, where the record has one, and each it was picked over.
+#     that is so of any of them. It names the revision shown, where the record has one, and for each state it was picked
+#     over the revision of the least IRI, so that it asks of a state once.
 # An entry is named as cascade:inEntry names it (queries/reads/entry.rq).
 # A finding is a cascade:FindingForReview whose oa:hasBody says what was found and whose oa:hasTarget is what it is
 # about. A person's answer counts when the lens counts it (queries/lenses/everyday.rq): it is attributed to a person,
@@ -388,6 +389,11 @@ WHERE {
       WHERE {
         ?about cascade:pickedByTimeOver|cascade:pickedWithNoBasisOver ?over .
         ?about cascade:currentRevision|cascade:pickedByTimeOver|cascade:pickedWithNoBasisOver ?named .
+        ?named cascade:version ?state .
+        FILTER NOT EXISTS {
+          ?about cascade:pickedByTimeOver|cascade:pickedWithNoBasisOver ?instead . ?instead cascade:version ?state .
+          FILTER (STR(?instead) < STR(?named))
+        }
       } }
     BIND (IF(EXISTS { ?about cascade:pickedWithNoBasisOver ?unsettled }, "no-basis", "observed-later") AS ?kind)
   }

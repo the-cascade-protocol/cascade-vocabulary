@@ -1,6 +1,9 @@
 # The states a record's current one was picked over though the sources' own dates did not settle it, each at another
-# version, which the review lists (C5). By time (cascade:pickedByTimeOver): a candidate last seen at another time, where the
-# two times are not both dates a source gave. With no basis (cascade:pickedWithNoBasisOver):
+# version, which the review lists (C5). A state is compared by the last time it was seen: of its candidates, one another
+# was seen later than is passed over, since only the order of import gave it a revision of its own. One with no time,
+# whose every sighting a ClockDiscounted discounts, stood beside the pick whatever the times, and is compared too. By
+# time (cascade:pickedByTimeOver): a candidate last seen at another time, where the two times are not both dates a source
+# gave. With no basis (cascade:pickedWithNoBasisOver):
 #   a candidate where either has no such time or the two are one instant;
 #   a candidate where both are dates a source gave that can mean one time (candidate-date-spans.rq), so how such a date is
 #     ranked is a convention and no source's word: two that both lack a zone are taken to be in one, whichever it is;
@@ -18,6 +21,10 @@ WHERE {
     FILTER (?otherVersion != ?version)
     OPTIONAL { ?shown cascade:lastObservedAsOf ?seen }
     OPTIONAL { ?other cascade:lastObservedAsOf ?otherSeen }
+    FILTER NOT EXISTS {
+      ?record cascade:currentRevisionCandidate ?rather . ?rather cascade:version ?otherVersion ; cascade:lastObservedAsOf ?ratherSeen .
+      FILTER (?ratherSeen > ?otherSeen)
+    }
     BIND (COALESCE(?seen = ?otherSeen, true) AS ?tied)
     BIND (?basis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged)
           && ?otherBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged) AS ?bothTheSources)

@@ -697,8 +697,8 @@ class TestWhichStateIsNewest:
 
         def test_keeps_a_revision_not_named_out_that_changed_before_the_other_state(self):
             """keeps out a revision the person did not name that changed before the other state did"""
-            pod = imported_one_by_one(self.STAMPED[0], file("stopped", "2025-12-11", changed="2025-12-10"), self.OLD, self.STAMPED[1])
-            named, _, _, stopped = pod.revisions
+            pod = imported_one_by_one(*self.STAMPED, self.OLD)
+            named, stopped, _ = pod.revisions
             pod.judged(CASCADE.Before, named, stopped, earlier=named)
             pod.import_(file("active", "2026-06-10"))
             assert pod.reads() == pod.reads("rdflib") == "stopped"
@@ -933,7 +933,7 @@ class TestWhichStateIsNewest:
 
         def test_does_not_list_a_state_whose_source_went_on_to_say_another(self):
             """does not list a state for a pull that a later one of its source follows, also where that one's clock is discounted"""
-            pod = imported_one_by_one(*self.UNDATED, pull("active", "2026-06-01"))
+            pod = imported_one_by_one(file("stopped", gathered="2026-01-10"), file("active", gathered="2025-12-10"), pull("active", "2026-06-01"))
             pod.placed_before("stopped", "active")
             pod.import_(pull("stopped", "2026-06-10"))
             last = pod.import_(pull("active", "2026-06-11"))
@@ -1484,9 +1484,12 @@ class TestWhatNoOrderAndNoOldDocumentChanges:
 
         @pytest.mark.parametrize("seed", range(60))
         def test_reads_the_same_with_a_document_older_than_the_stop(self, seed):
-            """reads the same whether or not a document older than the stop gives the state the person placed first"""
+            """reads the same whether or not a document older than the stop gives the state the person placed first. Left out is one the
+            pod held at the judgment with the state's only change time: what changed since is then read from that, no longer from when
+            the state was last observed"""
             story = AnyStory(random.Random(seed), said="before")
             old, reads = story.an_old_document(), story.told(story.early, story.late).reads()
-            for early, late in [*(([*story.early[:at], old, *story.early[at:]], story.late) for at in range(len(story.early) + 1)),
+            held = not old.changed or any(each.changed for each in story.early if each.says == old.says)
+            for early, late in [*(([*story.early[:at], old, *story.early[at:]], story.late) for at in range(len(story.early) + 1) if held),
                                 *((story.early, [*story.late[:at], old, *story.late[at:]]) for at in range(len(story.late) + 1))]:
                 assert story.told(early, late).reads() == reads, (story, old, early, late)

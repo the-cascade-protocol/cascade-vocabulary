@@ -9,3 +9,4 @@
     cascade:setHash "1111111111111111111111111111111111111111111111111111111111111111" ;
     cascade:fileAddedToSet "provenance/imports/11/import-1.ttl" .
 :entrySession a cascade:HandEntrySession ; prov:startedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+:laterSession a cascade:HandEntrySession ; prov:startedAtTime "2026-05-02T09:00:00Z"^^xsd:dateTime .

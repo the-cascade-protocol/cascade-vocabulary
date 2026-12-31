@@ -1,0 +1,7 @@
+?kind	?about	?named	?release
+"observed-later"	<urn:x:asthma>	<urn:x:asthmaActiveEntered>	
+"observed-later"	<urn:x:asthma>	<urn:x:asthmaResolvedFebruary>	
+"observed-later"	<urn:x:eczema>	<urn:x:eczemaActiveEntered>	
+"observed-later"	<urn:x:eczema>	<urn:x:eczemaResolvedFebruary>	
+"no-basis"	<urn:x:hives>	<urn:x:hivesActiveEntered>	
+"no-basis"	<urn:x:hives>	<urn:x:hivesResolvedFebruary>	

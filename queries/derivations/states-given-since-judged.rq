@@ -5,12 +5,13 @@
 #     judged (cascade:sightingIfNotJudged), no later pull of its source follows it, and none that no later pull follows has a
 #     later time. An older document asks nothing;
 #   one of them says something. Over an Erroneous, that is a source change time later than any the pod held for the state
-#     then, or, where it held none, later than when the state was last observed. Over a Before it is a document with no change
-#     time: one with a later change time has brought the state back (standing-sightings.rq), and one with an old one says
-#     that nothing changed. A live pull that gives no date says something only where its source's answer changed: a pull of
-#     that source before it gave the record another state, and none the pod held gave this one after that. One that says only
-#     when its source answered never does. Only a
-# pull whose clock is no later than that of one it follows can change which time is the greatest, so only those are compared.
+#     then, or, where it held none, later than when the state was last observed. Over a Before it is that too, where the
+#     state changed before the one it was placed before did, and so was not brought back (standing-sightings.rq), or a
+#     document with no change time; one with an old one says that nothing changed. A live pull that gives no date says
+#     something only where its source's answer changed: a pull of that source before it gave the record another state,
+#     and none the pod held gave this one after that. One that says only when its source answered never does.
+# Only a pull whose clock is no later than that of one it follows, or whose own clock a ClockDiscounted discounts, so that its
+# time is not weighed, can change which time is the greatest, so only those are compared.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -35,7 +36,7 @@ WHERE {
                   WHERE { ?anyState cascade:sightingIfNotJudged ?any . ?any cascade:pulledFrom ?anySource ; cascade:sightedInAct ?itsAct ; cascade:observedAsOf ?itsSeen } }
                 { SELECT DISTINCT ?followsAct ?followsSeen
                   WHERE { ?eachState cascade:sightingIfNotJudged ?each . ?each cascade:pulledFrom ?eachSource ; cascade:sightedInAct ?followsAct ; cascade:observedAsOf ?followsSeen } }
-                FILTER (?followsSeen <= ?itsSeen && ?followsAct != ?itsAct)
+                FILTER (?followsAct != ?itsAct && (?followsSeen <= ?itsSeen || EXISTS { ?followsAct cascade:clockDiscountedBy ?itsDiscount }))
                 FILTER EXISTS { ?followsAct cascade:laterPullThan ?itsAct }
               } }
             { SELECT ?version ?s ?source ?itsAct ?itsSeen
@@ -66,8 +67,10 @@ WHERE {
       }
       GROUP BY ?version }
     FILTER (?changedTo > IF(?lastChange = "0001-01-01T00:00:00Z"^^xsd:dateTime, ?lastSeen, ?lastChange))
-    ?named cascade:stateJudgedErroneousBy ?erroneous ; cascade:version ?version ; cascade:revisionOf ?record .
-    ?erroneous prov:hadMember ?named .
+    ?named cascade:version ?version ; cascade:revisionOf ?record .
+    { ?named cascade:stateJudgedErroneousBy ?erroneous . ?erroneous prov:hadMember ?named }
+    UNION
+    { ?named cascade:takenOutByBefore ?placing FILTER NOT EXISTS { ?named cascade:stateJudgedErroneousBy ?wrong } }
   } UNION {
     { SELECT DISTINCT ?version
       WHERE {

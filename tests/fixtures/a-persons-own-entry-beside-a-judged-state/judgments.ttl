@@ -17,3 +17,11 @@
 :goutEntryIsWrong a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :goutActiveEntered ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-03-31T09:00:00Z"^^xsd:dateTime .
+
+:hivesActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :hivesActiveJanuary , :hivesResolvedFebruary ; cascade:earlierMember :hivesActiveJanuary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-05-01T09:00:00Z"^^xsd:dateTime .
+
+:theLaterSessionsClock a cascade:Judgment ; cascade:verdict cascade:ClockDiscounted ; prov:hadMember :laterSession ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-05-03T09:00:00Z"^^xsd:dateTime .
