@@ -80,7 +80,7 @@ class Medicine(Pod):
                         value = URIRef(f"{node}-{term}")
                         self.add((value, CASCADE.decimalValue, Literal(str(number_stated), datatype=XSD.decimal)))
                         if unit:
-                            self.add((value, CASCADE.ucumUnit if unit in ("mg", "g", "mL") else CASCADE.unitText, Literal(unit)))
+                            self.add((value, CASCADE.ucumUnit if unit in ("mg", "g", "mL", "ml", "{tbl}", "{tablet}") else CASCADE.unitText, Literal(unit)))
                     elif isinstance(value, float):
                         value = Literal(str(value), datatype=XSD.decimal)
                     self.add((node, CASCADE[term], value if isinstance(value, (URIRef, Literal)) else Literal(value)))
@@ -264,6 +264,11 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             september = like(june, name="september", written="2026-09-01")
             assert in_every_order([june, september, november], befores=[("september", "june")]).first == "november"
 
+        def test_holds_no_before_over_a_day_for_one_that_states_none(self):
+            """shows November's first where a Before places one with no written day before June's, and says nothing of November"""
+            undated = like(june, name="undated", written=None)
+            assert in_every_order([undated, june, november], befores=[("undated", "june")]).first == "november"
+
         def test_takes_two_befores_that_disagree_for_none(self):
             """shows November's first where two Befores place each before the other"""
             assert in_every_order([june, november], befores=[("november", "june"), ("june", "november")]).first == "november"
@@ -308,6 +313,27 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             assert in_every_order([june, september, november]).differ == {"june", "september", "november"}
 
 
+    class TestGivenARenewalATaperOrADayToCome:
+        """given the harder cases of cascade-vocabulary#889 that nothing above names"""
+
+        def test_shows_the_latest_of_refills_and_lists_nothing(self):
+            """shows the latest of three refills with the same directions first, and lists nothing"""
+            refills = [like(june, name=f"refill-{month}", written=f"2026-{month}-01", made=f"2026-12-{28 - int(month)}") for month in ("06", "08", "10")]
+            shown = in_every_order(refills)
+            assert (shown.first, shown.differ) == ("refill-10", frozenset())
+
+        def test_lists_a_taper_written_as_several_prescriptions(self):
+            """says that the steps of a taper differ where each is an active prescription of its own"""
+            steps = [like(june, name=f"step-{dose}", written="2026-11-02", directions=(dosage(f"{dose} tablets a day", dose, **every(1, "d")),)) for dose in (3, 2, 1)]
+            assert in_every_order(steps).differ == {"step-3", "step-2", "step-1"}
+
+        def test_shows_one_written_for_a_day_to_come(self):
+            """shows a prescription written for January before that day comes, and says that the two differ"""
+            january = like(november, name="january", written="2027-01-04")
+            shown = in_every_order([like(june, made="2026-12-28"), january])
+            assert (shown.first, shown.differ) == ("january", {"june", "january"})
+
+
 ONCE = every(1, "d")
 TAPER = (dosage("2 tablets a day for a week", 2, dosageSequence=1, **ONCE), dosage("then 1 tablet a day", 1, dosageSequence=2, **ONCE))
 ALIKE = {
@@ -330,6 +356,15 @@ ALIKE = {
     "a route beside, in a dosage of its own": ([dosage("a", 1, **ONCE), dosage(None, dosageRouteText="by mouth")], [dosage("b", 1, **ONCE)]),
     "a limit only one states": ([dosage("a", 1, dosageMaxDosePerAdministration=(2, "tablet"), **ONCE)], [dosage("b", 1, **ONCE)]),
     "a taper, twice": (TAPER, TAPER),
+    "a taper numbered from 0, and from 1": ([{**step, "dosageSequence": number} for number, step in enumerate(TAPER)], TAPER),
+    "a full stop at the end": ([dosage("1 tablet once a day.")], [dosage("1 tablet once a day")]),
+    "UCUM annotations in other words": ([dosage("a", 1, "{tbl}", **ONCE)], [dosage("b", 1, "{tablet}", **ONCE)]),
+    "the litre's two symbols": ([dosage("a", 5, "ml", **ONCE)], [dosage("b", 5, "mL", **ONCE)]),
+    "one amount and timing, with other instructions for the patient": (
+        [dosage("a", 1, dosagePatientInstructionText="with food", **ONCE)], [dosage("b", 1, dosagePatientInstructionText="with water", **ONCE)]),
+    "the same instructions for the patient, and nothing more": ([dosage(dosagePatientInstructionText="Take one daily.")], [dosage(dosagePatientInstructionText="take one daily")]),
+    "a timing code and a timing in elements, in the same words that say no amount": (
+        [dosage("as directed", 1, dosageTimingCodeInOtherSystem=QD)], [dosage("as directed", 1, **every(1, "d", 2))]),
     "directions, and none": ([dosage("1 tablet once a day", 1, **ONCE)], []),
     "an amount and no word of when, and both": ([dosage(None, 1)], [dosage("1 tablet once a day", 1, **ONCE)]),
     "as needed, twice, and no word more": ([dosage(None, 1, dosageAsNeeded=True)], [dosage(None, 1, dosageAsNeeded=True)]),
@@ -339,6 +374,11 @@ DIFFERING = {
     "the amount": (JUNE, NOVEMBER),
     "the amount, in the same words": ([dosage("as directed", 1, **ONCE)], [dosage("as directed", 2, **ONCE)]),
     "a range and a dose": ([dosage("a", 1, **ONCE)], [dosage("b", dosageDoseRangeLow=(1, "tablet"), dosageDoseRangeHigh=(2, "tablet"), **ONCE)]),
+    "the instructions for the patient, and nothing more": ([dosage(dosagePatientInstructionText="take one daily")], [dosage(dosagePatientInstructionText="take two daily")]),
+    "the instructions for the patient, in the same words beside": (
+        [dosage("as directed", dosagePatientInstructionText="take one daily")], [dosage("as directed", dosagePatientInstructionText="take two daily")]),
+    "the dose in words, the timing alike in elements": ([dosage("1 tablet", **ONCE)], [dosage("2 tablets", **ONCE)]),
+    "an annotation and a unit": ([dosage("a", 5, "{tablet}", **ONCE)], [dosage("b", 5, "mL", **ONCE)]),
     "the unit": ([dosage("a", 5, "mg", **ONCE)], [dosage("b", 5, "mL", **ONCE)]),
     "how often": ([dosage("a", 1, **ONCE)], [dosage("b", 1, **every(1, "d", 2))]),
     "how often at most": ([dosage("a", 1, **ONCE)], [dosage("b", 1, dosageRepeatFrequencyMax=2, **ONCE)]),
@@ -385,13 +425,13 @@ class TestWhenDirectionsDiffer:
     def test_names_a_list_that_leads_and_the_prescription_it_differs_from(self, a, b):
         """says that a list's directions differ from an active prescription's, where the list leads the entry"""
         shown = in_every_order([a, b])
-        assert (shown.first, shown.status, shown.differ) == ("list", "active", {"list", b.name})
+        assert (shown.lead, shown.status_from, shown.status, shown.differ) == ("list", "list", "active", {"list", b.name})
 
     def test_names_a_list_behind_a_prescription(self):
         """says so too where the prescription, in the newer document, leads"""
         for each in (on_a_list, like(on_a_list, written="2026-12-01")):
             shown = in_every_order([each, like(november, made="2026-12-28")])
-            assert (shown.first, shown.differ) == ("november", {"list", "november"})
+            assert (shown.lead, shown.status_from, shown.differ) == ("november", "november", {"list", "november"})
 
     def test_names_two_lists(self):
         """says that the directions of two lists differ, with no prescription beside them"""
@@ -404,7 +444,7 @@ class TestWhenDirectionsDiffer:
         """says that what a person entered differs from a prescription, and leads with it"""
         entered = like(on_a_list, name="entered", **{"said": "prescribed", **kind})
         shown = in_every_order([november], entered=[(entered, "2026-12-01")])
-        assert (shown.first, shown.differ) == ("entered", {"entered", "november"})
+        assert (shown.lead, shown.differ) == ("entered", {"entered", "november"})
 
     def test_names_a_medicine_a_document_reports_as_self_prescribed(self):
         """compares a request whose intent is plan, as US Core reports a medicine the person takes with no order"""
