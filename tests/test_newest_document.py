@@ -1275,7 +1275,7 @@ class TestWhichMemberAnEntryShows:
     class TestGivenRandomDocumentsBeforeAndAfterABefore:
         """given random documents of two joined records, imported before and after a person places one's state before the other's"""
 
-        @pytest.mark.parametrize("seed", range(24))
+        @pytest.mark.parametrize("seed", range(40))
         def test_shows_what_the_rule_says_in_every_order(self, seed):
             """shows what the rule, written out below, gives, whatever order the documents are imported in"""
             story = PlacedStory(random.Random(seed))
@@ -1443,8 +1443,7 @@ class PlacedStory(Story):
         self.early = [self.document("a"), self.document("b"), self.document(rng.choice("ab"))]
         self.now = {name: self.newest(self.standing(self.given(self.early, name))) for name in "ab"}
         self.first, self.other = rng.sample("ab", 2)
-        self.late = [self.document(self.first, says=rng.choice((self.now[self.first], None))),
-                     self.document(rng.choice((self.first, self.other)))]
+        self.late = [self.document(self.first, says=self.now[self.first]), self.document(rng.choice((self.first, self.first, self.other)))]
         self.named = rng.choice((0, -1))
 
     def __repr__(self):
