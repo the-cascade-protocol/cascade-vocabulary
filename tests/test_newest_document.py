@@ -658,6 +658,51 @@ class TestWhichStateIsNewest:
             pod.judged(CASCADE.Before, stopped, again, earlier=stopped)
             assert pod.reads() == pod.reads("rdflib") == "active"
 
+        OLD = file("active", "2026-01-21", changed="2026-01-20")
+
+        @pytest.mark.parametrize("stopped", [
+            pytest.param([file("stopped", "2026-02-11", changed="2026-02-10")], id="stopped with a change time"),
+            pytest.param([file("stopped", "2026-02-11")], id="stopped with none"),
+            pytest.param([file("stopped", "2025-12-10"), file("stopped", "2026-02-11")], id="stopped in two documents"),
+            pytest.param([file("stopped", "2026-01-14", changed="2026-01-13"), file("stopped", "2026-02-11", changed="2026-02-10")],
+                         id="stopped at two change times")])
+        @pytest.mark.parametrize("newer", [file("active", "2026-06-10"), pull("active", "2026-06-10")], ids=["a document", "a pull"])
+        def test_keeps_the_state_out_that_changed_before_the_other_did(self, stopped, newer):
+            """keeps the state out, whenever a document of before the other state changed comes in beside a newer one"""
+            for before in (stopped, [*stopped, newer], [*stopped, self.OLD], [*stopped, newer, self.OLD], [self.OLD, newer, *stopped]):
+                pod = imported_one_by_one(self.STAMPED[0], *before)
+                pod.placed_before("active", "stopped")
+                for each in (newer, self.OLD):
+                    pod.import_(each)
+                    assert pod.reads() == pod.reads("rdflib") == "stopped"
+
+        def test_counts_a_change_after_the_other_state_did(self):
+            """counts the state given with a change time after the other's, and what repeats it, where the other's newest document gives none"""
+            for order in permutations([self.STAMPED[1], file("stopped", "2026-04-20")]):
+                pod = self.placed((self.STAMPED[0], *order))
+                pod.import_(file("active", "2026-04-02", changed="2026-04-01"))
+                assert pod.reads() == "stopped"
+                pod.import_(file("active", "2026-05-10"))
+                assert pod.reads() == pod.reads("rdflib") == "active"
+
+        @pytest.mark.parametrize("day, expected", [("2026-06-14", "stopped"), ("2026-06-16", "active")])
+        def test_compares_a_change_with_when_the_person_entered_the_other_state(self, day, expected):
+            """keeps the state out that changed before the person entered the other one, and counts it where it changed after"""
+            pod = imported_one_by_one(*self.STAMPED)
+            pod.enters("stopped", "2026-06-15")
+            pod.placed_before("active", "stopped", at="2026-06-20")
+            for each in (file("active", "2026-06-17", changed=day), file("active", "2026-06-25")):
+                pod.import_(each)
+            assert pod.reads() == pod.reads("rdflib") == expected
+
+        def test_keeps_a_revision_not_named_out_that_changed_before_the_other_state(self):
+            """keeps out a revision the person did not name that changed before the other state did"""
+            pod = imported_one_by_one(self.STAMPED[0], file("stopped", "2025-12-11", changed="2025-12-10"), self.OLD, self.STAMPED[1])
+            named, _, _, stopped = pod.revisions
+            pod.judged(CASCADE.Before, named, stopped, earlier=named)
+            pod.import_(file("active", "2026-06-10"))
+            assert pod.reads() == pod.reads("rdflib") == "stopped"
+
     class TestGivenTheReview:
         """given what the review lists of a record's pick · runtime/currency.feature C5"""
 
@@ -785,6 +830,31 @@ class TestWhichStateIsNewest:
             assert pod.reads() is None
             assert pod.review() == pod.review("rdflib") == [("no-basis", "stopped")]
 
+        @pytest.mark.parametrize("documents", [
+            pytest.param([file("active", gathered="2026-06-10"), file("stopped", "2026-10-12"), file("active", "2026-09-20", changed="2026-07-03")],
+                         id="gathered"),
+            pytest.param([pull("active", "2026-06-10"), file("stopped", "2026-10-12"), pull("active", "2026-09-21", changed="2026-09-20")],
+                         id="pulled")])
+        def test_compares_a_state_by_the_last_time_it_was_seen(self, documents):
+            """does not list a state for an earlier time it was seen at, whichever document wrote a revision of its own"""
+            for order in permutations(documents):
+                pod = imported_one_by_one(*order)
+                assert pod.reads() == "stopped" and pod.review() == pod.review("rdflib") == []
+
+        def test_lists_a_state_whose_one_time_is_discounted_beside_one_that_stands(self):
+            """lists a state once, with no basis, for an entry on a discounted clock, which stood beside the pick, not for its document's time"""
+            pod = imported_one_by_one(file("active", "2026-02-10"), file("stopped", "2026-01-10"))
+            pod.judged(CASCADE.ClockDiscounted, pod.enters("stopped", "2026-03-10"))
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == self.BOTH
+
+        def test_names_a_state_once(self):
+            """names a state once where a Before took out two revisions of it"""
+            pod = imported_one_by_one(file("active", "2026-01-11", changed="2026-01-10"), file("stopped", "2026-01-21", changed="2026-01-20"),
+                                      file("active", "2026-02-11", changed="2026-02-10"))
+            pod.placed_before("active", "stopped")
+            pod.import_(file("active", "2026-06-10"))
+            assert len(pod.saying("active")) == 2 and pod.review() == pod.review("rdflib") == self.BOTH
+
         UNDATED = (file("stopped", "2026-01-10"), file("active", "2025-12-10"))
 
         @pytest.mark.parametrize("answer", ["erroneous", "before", "active", "stopped"])
@@ -860,6 +930,26 @@ class TestWhichStateIsNewest:
             pod.judged(CASCADE.ClockDiscounted, pod.import_(pull("active", "2026-09-10")))
             pod.import_(file("stopped", gathered="2026-06-10"))
             assert ("no-basis", "stopped") in pod.review() and pod.review() == pod.review("rdflib")
+
+        def test_does_not_list_a_state_whose_source_went_on_to_say_another(self):
+            """does not list a state for a pull that a later one of its source follows, also where that one's clock is discounted"""
+            pod = imported_one_by_one(*self.UNDATED, pull("active", "2026-06-01"))
+            pod.placed_before("stopped", "active")
+            pod.import_(pull("stopped", "2026-06-10"))
+            last = pod.import_(pull("active", "2026-06-11"))
+            assert pod.reads() == "active" and pod.review() == []
+            pod.judged(CASCADE.ClockDiscounted, last)
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == []
+
+        def test_lists_a_change_before_the_other_state_that_the_dates_make_the_newest(self):
+            """lists a state placed before another whose newest document says it changed since it was known, but before the other did"""
+            pod = imported_one_by_one(file("stopped", "2026-01-11", changed="2026-01-10"), file("active", "2026-02-10"))
+            pod.placed_before("stopped", "active")
+            pod.import_(file("stopped", "2026-06-10", changed="2026-01-20"))
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == self.BOTH
+            pod.placed_before("stopped", "active")
+            pod.import_(file("stopped", "2026-06-11", changed="2026-01-20"))
+            assert pod.review() == []
 
         def test_does_not_list_a_pull_answered_as_of_a_time(self):
             """does not list each pull whose source says when it answered and nothing of a change"""
@@ -1272,15 +1362,17 @@ class JudgedStory(Story):
         seen = [self.seen(each, place) for place, each in enumerate([*early, *late])]
         judged, others = ([each for each in seen if (each.says == self.about.says) == about] for about in (True, False))
         held, given = ([each for each in judged if (each in seen[:len(early)]) == early_one] for early_one in (True, False))
-        since = max((each.changed for each in held if each.changed), default=max(each.when for each in held))
-        restarted = [each for each in given if each.changed and each.changed > since]
+        said = [max((each.changed for each in of if each.changed), default=max(each.when for each in of))
+                for of in (held, [each for each in others if each in seen[:len(early)]])]
+        changed = [each for each in given if each.changed and each.changed > said[0]]
+        restarted = [each for each in changed if each.changed > said[1]]
         if self.action == "before" and restarted:
             return self.newest(self.standing(others + restarted + [each for each in judged if not each.changed])), None
         left = self.standing(others + judged)
         wins = any(each in left and each.when == max(one.when for one in left) for each in given)
         pulls = [each for each in seen if each.pull is not None]
         repeats = [each for before, each in zip([None, *pulls], pulls) if before is None or before.says == each.says]
-        news = restarted if self.action == "erroneous" else [each for each in given if not each.changed and each not in repeats]
+        news = changed if self.action == "erroneous" else [each for each in given if each in changed or not each.changed and each not in repeats]
         return self.newest(self.standing(others)), wins and bool(news)
 
 
@@ -1300,3 +1392,101 @@ class TestWhatAJudgmentLeavesInEveryOrder:
                     assert pod.reads() == shown, (story, early, late)
                     if asks is not None:
                         assert (("no-basis", story.about.says) in pod.review()) == asks, (story, early, late)
+
+
+class AnyStory:
+    """Documents of one or two records, of every kind, before and after what a person says of them at one point."""
+
+    SAID = ("nothing", "before", "before", "before", "erroneous", "enters", "before, then enters", "enters, then before")
+
+    def __init__(self, rng, said=None):
+        self.rng, self.said = rng, said or rng.choice(self.SAID)
+        self.early = [self.document("a active"), self.document("a stopped"), *(self.document() for _ in range(rng.choice((0, 1, 1))))]
+        self.late = [self.document() for _ in range(rng.choice((1, 2, 2)))]
+        self.wrong_clocks = [each for each in (*self.early, *self.late) if rng.random() < .3]
+
+    def __repr__(self):
+        return f"{self.said}, early {self.early}, late {self.late}, wrong clocks {self.wrong_clocks}"
+
+    def day(self):
+        return f"2026-{self.rng.randint(1, 12):02}-{self.rng.randint(1, 28):02}"
+
+    def document(self, says=None):
+        """No file without any date: one is dated by its import, so by the order."""
+        rng, day = self.rng, self.day()
+        says = says or rng.choice(("a active", "a active", "a stopped", "a stopped", "b active"))
+        changed = {"changed": min(day, self.day())} if rng.random() < .45 else {}
+        kind = rng.choice(("made", "made", "made", "gathered", "received", "pulled", "pulled", "pulled", "answered"))
+        if kind in ("pulled", "answered"):
+            return pull(says, day, server=f"https://{rng.choice('aab')}.example/fhir", of=says[0], **changed,
+                        **({"answered": day} if kind == "answered" else {}))
+        return Document(says, of=says[0], **{kind: day}, **changed)
+
+    @staticmethod
+    def orders(documents):
+        """Every order that leaves the pulls of each server as they were: a source is taken at its last word."""
+        for order in permutations(documents):
+            pulls = [each for each in order if each.server]
+            if sorted(pulls, key=lambda each: each.server) == sorted((each for each in documents if each.server), key=lambda each: each.server):
+                yield order
+
+    def told(self, early, late):
+        pod, acts = Pod(), []
+        acts += [(each, pod.import_(each)) for each in early]
+        pod.turn_to("a")
+        for said in self.said.split(", then "):
+            if said == "before":
+                pod.placed_before("a active", "a stopped")
+            elif said == "erroneous":
+                pod.judged(CASCADE.Erroneous, *pod.saying("a active"))
+            elif said == "enters":
+                pod.enters("a stopped", f"{pod.now + timedelta(minutes=30):%Y-%m-%dT%H:%M:%SZ}")
+            pod.now += timedelta(hours=2)
+        acts += [(each, pod.import_(each)) for each in late]
+        for each, act in acts:
+            if each in self.wrong_clocks:
+                pod.judged(CASCADE.ClockDiscounted, act)
+        pod.turn_to("a")
+        return pod
+
+    def an_old_document(self):
+        """One of the state placed first, each of whose dates is before the other state is known to have changed, or else to be so."""
+        stops = [each for each in self.early if each.says == "a stopped"]
+        stop = max((each.changed for each in stops if each.changed), default=None) or max(
+            each.made or each.answered or each.gathered or each.pulled or each.received for each in stops)
+        day, before = sorted((self.day_before(stop), self.day_before(stop)), reverse=True)
+        kind = self.rng.choice(("made", "made", "gathered", "received", "nothing else"))
+        return Document("a active", of="a", **({} if kind == "nothing else" else {kind: day}),
+                        **({"changed": before} if kind == "nothing else" or self.rng.random() < .7 else {}))
+
+    def day_before(self, day):
+        return f"{datetime.fromisoformat(day) - timedelta(days=self.rng.randint(1, 60)):%Y-%m-%d}"
+
+
+class TestWhatNoOrderAndNoOldDocumentChanges:
+    """What holds of any documents, whatever the rule's steps · PRINCIPLES.md, Dates; runtime/currency.feature C2, C5, C6"""
+
+    class TestGivenRandomDocumentsOfEveryKind:
+        """given random documents of every kind, some on a clock a person discounted"""
+
+        @pytest.mark.parametrize("seed", range(60))
+        def test_reads_shows_and_asks_the_same_in_every_order(self, seed):
+            """reads, shows and asks the same in every order of the documents before what the person says, and of those after"""
+            story = AnyStory(random.Random(seed))
+            if story.said == "nothing":
+                story.early, story.late = [*story.early, *story.late], []
+            told = {}
+            for early in list(story.orders(story.early))[:12]:
+                for late in story.orders(story.late):
+                    pod = story.told(early, late)
+                    told.setdefault((pod.reads(), str(entry(pod)), str(pod.review())), (early, late))
+            assert len(told) == 1, (story, told)
+
+        @pytest.mark.parametrize("seed", range(60))
+        def test_reads_the_same_with_a_document_older_than_the_stop(self, seed):
+            """reads the same whether or not a document older than the stop gives the state the person placed first"""
+            story = AnyStory(random.Random(seed), said="before")
+            old, reads = story.an_old_document(), story.told(story.early, story.late).reads()
+            for early, late in [*(([*story.early[:at], old, *story.early[at:]], story.late) for at in range(len(story.early) + 1)),
+                                *((story.early, [*story.late[:at], old, *story.late[at:]]) for at in range(len(story.late) + 1))]:
+                assert story.told(early, late).reads() == reads, (story, old, early, late)
