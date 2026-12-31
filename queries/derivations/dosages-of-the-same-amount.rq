@@ -1,8 +1,8 @@
 # Which dosages of two active prescriptions of one entry state the same amount (cascade:statesSameAmountAs), read from
 # their elements and never their words, so that directions-that-differ.rq can compare the two prescriptions (C6f). The
 # amount is the dose and the rate, each a quantity, a range or a ratio, compared as its source stated it. Two quantities
-# are the same when their numbers and comparators are, and their units: as UCUM codes where both state one, else in
-# lower case as each is shown, and whatever the other says where one states none, as C-CDA states a dose of 1 tablet. No
+# are the same when their numbers and comparators are, and their units: as UCUM codes where both state one, else in any
+# way each writes it, in lower case, and whatever the other says where one states none, as C-CDA states a dose of 1 tablet. No
 # amount is converted, so 500 mg and 0.5 g are not the same. An upper limit on the dose is compared where both state it.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -40,14 +40,13 @@ WHERE {
       cascade:dosageMaxDosePerAdministration cascade:dosageMaxDosePerLifetime
     }
     ?one ?amount ?quantity . ?other ?amount ?otherQuantity .
-    OPTIONAL { ?quantity cascade:decimalValue ?number } OPTIONAL { ?otherQuantity cascade:decimalValue ?otherNumber }
-    OPTIONAL { ?quantity cascade:quantityComparator ?bound } OPTIONAL { ?otherQuantity cascade:quantityComparator ?otherBound }
-    OPTIONAL { ?quantity cascade:ucumUnit ?code } OPTIONAL { ?otherQuantity cascade:ucumUnit ?otherCode }
-    OPTIONAL { ?quantity cascade:unitText ?words } OPTIONAL { ?otherQuantity cascade:unitText ?otherWords }
-    BIND (LCASE(COALESCE(?words, ?code, "")) AS ?unit)
-    BIND (LCASE(COALESCE(?otherWords, ?otherCode, "")) AS ?otherUnit)
-    FILTER (!COALESCE(?number = ?otherNumber, !BOUND(?number) && !BOUND(?otherNumber))
-            || COALESCE(?bound, "") != COALESCE(?otherBound, "")
-            || IF(BOUND(?code) && BOUND(?otherCode), ?code != ?otherCode, ?unit != "" && ?otherUnit != "" && ?unit != ?otherUnit))
+    FILTER (EXISTS { ?quantity cascade:decimalValue ?number . ?otherQuantity cascade:decimalValue ?otherNumber FILTER (?number != ?otherNumber) }
+            || EXISTS { ?quantity cascade:quantityComparator ?bound FILTER NOT EXISTS { ?otherQuantity cascade:quantityComparator ?bound } }
+            || EXISTS { ?otherQuantity cascade:quantityComparator ?bound FILTER NOT EXISTS { ?quantity cascade:quantityComparator ?bound } }
+            || EXISTS { ?quantity cascade:ucumUnit ?code . ?otherQuantity cascade:ucumUnit ?otherCode FILTER (?code != ?otherCode) }
+            || (NOT EXISTS { ?quantity cascade:ucumUnit ?code . ?otherQuantity cascade:ucumUnit ?otherCode }
+                && EXISTS { ?quantity cascade:unitText|cascade:ucumUnit ?unit . ?otherQuantity cascade:unitText|cascade:ucumUnit ?otherUnit }
+                && NOT EXISTS { ?quantity cascade:unitText|cascade:ucumUnit ?unit . ?otherQuantity cascade:unitText|cascade:ucumUnit ?otherUnit
+                                FILTER (LCASE(?unit) = LCASE(?otherUnit)) }))
   }
 }

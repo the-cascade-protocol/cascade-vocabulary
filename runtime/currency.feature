@@ -548,8 +548,8 @@ Feature: Currency
 
     The amount of a dosage is its dose and its rate, each a quantity, a range or a ratio. Two quantities are the same when
     their numbers are equal, they have the same comparator, and their units are the same: as cascade:ucumUnit where both
-    state one, else as cascade:unitText, or the UCUM code where there is none, in lower case, and any where one states no
-    unit. Nothing is converted. An upper limit on the dose differs only where both state one and they are not the same.
+    state one, else when any way the one writes it, cascade:unitText or cascade:ucumUnit, is one of the other's in lower
+    case, and whatever the other says where one states no unit. Nothing is converted. An upper limit on the dose differs only where both state one and they are not the same.
 
     The timing of a dosage is, in elements, its frequency and its period, each with its upper end, its events and offset,
     times of day, days of the week and how long one time lasts. A period is compared as a length of time: 24 h is 1 d. A
