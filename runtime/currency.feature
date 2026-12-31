@@ -410,6 +410,7 @@ Feature: Currency
     change time later than what each of the two was dated when the person judged: the latest change time the pod held for it
     then, what the person entered of it dated by their entry, or, where it held none, when it was last observed. The person's
     own entry of that state, made after they judged it, ends it too (queries/derivations/current-revisions-judged-before.rq).
+    tests/fixtures/a-before-orders-states-not-revisions shows it.
 
     An entry takes its name and codes from its lead, and shows
     each member's current values, the lead's first, then those of the member that would lead the rest, and so on, so a
