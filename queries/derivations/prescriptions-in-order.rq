@@ -1,0 +1,35 @@
+# Which prescriptions of an entry each of its active ones comes after (C6e). By the day each was written
+# (cascade:prescriptionWrittenDate): it was written on a later day than another (cascade:writtenOnLaterDayThan) when the
+# first day its date can mean is after the last day the other's can. The day is the one the source wrote, whatever its
+# time and zone, a month or a year is every day in it, and two times that both state a zone must be in that order too.
+# So two of one day, a month and a day in it, or one with no day are in no order by it. Where neither is later by the
+# day, one that names the other as its prior prescription follows it (cascade:followsPriorPrescription), which FHIR R4
+# says of cascade:priorPrescription: "an earlier order related order or prescription". An active prescription puts
+# another aside (prescriptions-put-aside.rq), so one that is not active comes after none.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?one cascade:writtenOnLaterDayThan ?writtenEarlier ; cascade:followsPriorPrescription ?prior }
+WHERE {
+  ?entry cascade:activePrescription ?one .
+  ?one pav:hasCurrentVersion ?version .
+  ?other cascade:inEntry ?entry ; pav:hasCurrentVersion ?otherVersion .
+  ?otherVersion cascade:prescribedOrReported "prescribed" .
+  FILTER (?one != ?other)
+  OPTIONAL {
+    ?version cascade:prescriptionWrittenDate ?written . ?otherVersion cascade:prescriptionWrittenDate ?otherWritten .
+    VALUES (?dated ?length ?first ?last) { (xsd:gYear 4 "-01-01" "-12-31") (xsd:gYearMonth 7 "-01" "-31") (xsd:date 10 "" "") (xsd:dateTime 10 "" "") }
+    VALUES (?otherDated ?otherLength ?otherFirst ?otherLast) { (xsd:gYear 4 "-01-01" "-12-31") (xsd:gYearMonth 7 "-01" "-31") (xsd:date 10 "" "") (xsd:dateTime 10 "" "") }
+    FILTER (DATATYPE(?written) = ?dated && DATATYPE(?otherWritten) = ?otherDated)
+    BIND (IF(?dated = xsd:dateTime && ?otherDated = xsd:dateTime
+             && REGEX(STR(?written), "(Z|[+-][0-9][0-9]:[0-9][0-9])$") && REGEX(STR(?otherWritten), "(Z|[+-][0-9][0-9]:[0-9][0-9])$"),
+             IF(?written > ?otherWritten, 1, IF(?written < ?otherWritten, -1, 0)), 2) AS ?byInstant)
+    BIND (CONCAT(SUBSTR(STR(?written), 1, ?length), ?first) > CONCAT(SUBSTR(STR(?otherWritten), 1, ?otherLength), ?otherLast)
+          && ?byInstant > 0 AS ?later)
+    BIND (CONCAT(SUBSTR(STR(?otherWritten), 1, ?otherLength), ?otherFirst) > CONCAT(SUBSTR(STR(?written), 1, ?length), ?last)
+          && ?byInstant IN (-1, 2) AS ?earlier)
+  }
+  BIND (IF(COALESCE(?later, false), ?other, 1/0) AS ?writtenEarlier)
+  BIND (IF(!COALESCE(?later, false) && !COALESCE(?earlier, false) && EXISTS { ?version cascade:priorPrescription ?other }, ?other, 1/0) AS ?prior)
+}

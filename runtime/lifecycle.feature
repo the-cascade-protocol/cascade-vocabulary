@@ -10,8 +10,8 @@ Feature: Medication lifecycle
     Each record in an entry is classed by the status of its own current version, derived as
     cascade:currentVersionStatusLifecycle, which a rule reads. The entry has the class of the member it takes its status
     from, and is unknown when no member gives one. The class is the concept of cascade:MedicationLifecycle the entry
-    shows, derived as cascade:statusLifecycle. The rows each step reads, and the precedence of step 5, are in
-    queries/derivations/medication-lifecycles.rq.
+    shows, derived as cascade:statusLifecycle (queries/derivations/medication-and-medication-dispense-entry-lifecycles.rq).
+    The rows each step reads, and the precedence of step 5, are in queries/derivations/medication-lifecycles.rq.
 
     What a record is decides which FHIR list reads its status. It is a request when its current version states a
     cascade:medicationRequestIntent, which FHIR R4 requires of every MedicationRequest, one marked reported included, or

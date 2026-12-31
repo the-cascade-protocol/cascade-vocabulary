@@ -343,6 +343,7 @@ VALID = {
                        {"items": [{"ref": "allergy@e:25a4876c740b", "name": "Peanut", "status": "active", "criticality": "high",
                                    "severity": "mild", "severityNotRanked": True, "members": [ALLERGY_MEMBER]},
                                   {"ref": "allergy@e:25a4876c740b", "name": "Latex", "severityNotRanked": True},
+                                  {"ref": "medication@e:25a4876c740b", "name": "Amlodipine", "status": "active", "directionsDiffer": True},
                                   {"ref": "allergy@e:25a4876c740b", "name": "Shellfish", "severity": "severe"}]},
                        {"items": [{"ref": "observation@e:25a4876c740b", "name": "Blood pressure",
                                    "members": [OBSERVATION_MEMBER, PANEL_MEMBER]}]},
@@ -655,6 +656,9 @@ BROKEN = {
         "name": "x", "severity": "bad"}]}),
     "an entries row whose severity is not ranked, as false": ("entries", "answer", {"items": [{
         "name": "x", "severityNotRanked": False}]}),
+    "an entries row whose directions do not differ, as false": ("entries", "answer", {"items": [{
+        "name": "x", "directionsDiffer": False}]}),
+    "an entry whose directions do not differ, as false": ("entry", "answer", {**SHOWN, "directionsDiffer": False}),
     "an entry whose severity is a word outside the three": ("entry", "answer", {**SHOWN, "severity": "bad"}),
     "an entry with no severity flag": ("entry", "answer", {k: v for k, v in SHOWN.items() if k != "severityNotRanked"}),
     "an entries row whose member holds a reaction with no node": ("entries", "answer", {"items": [{

@@ -1,0 +1,25 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:c27d9e14-6b80-4e95-8f3a-1a7c4d2e8b33> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+<urn:cascade:output-0> a cascade:PrescribedOrReportedMedication .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:drugName "amlodipine 5 MG, on a list" ;
+  cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/197361> ;
+  cascade:prescribedOrReported "reportedUse" ;
+  cascade:workflowStatus "active" ;
+  cascade:medicationUseStartDate "2026-06-01"^^xsd:date ;
+  cascade:structuredDosage <urn:cascade:output-0-version#structured-dosage-CpsAOXmPdAQbka-I> ;
+  cascade:patient <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> .
+<urn:cascade:output-0-version#structured-dosage-CpsAOXmPdAQbka-I> cascade:dosageDoseQuantity <urn:cascade:output-0-version#structured-dosage-CpsAOXmPdAQbka-I-dosage-dose-quantity-zarlAuDZJYSsCJfI> ;
+  cascade:dosageRepeatFrequency "1"^^xsd:integer ;
+  cascade:dosageRepeatPeriod "1"^^xsd:decimal ;
+  cascade:dosageRepeatPeriodUnit "d" ;
+  cascade:dosageText "1 tablet once a day" .
+<urn:cascade:output-0-version#structured-dosage-CpsAOXmPdAQbka-I-dosage-dose-quantity-zarlAuDZJYSsCJfI> cascade:decimalValue "1"^^xsd:decimal ;
+  cascade:unitText "tablet" ;
+  cascade:writtenValue "1" .

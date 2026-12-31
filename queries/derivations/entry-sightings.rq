@@ -2,7 +2,8 @@
 # for all four, the third and fourth steps of the ladder (C2, C6), over their own candidate members (lead-, status-
 # and date-member-candidates.rq). First a candidate is out when a Before that stands places its current revision
 # before another candidate's for the same pick, unless that one is placed before it in turn, directly or through
-# others. Then the sightings the candidates' own records' ladders left are ranked together, and those of any revision
+# others, and so is a prescription that another active one still in the running puts aside, as written later
+# (prescriptions-put-aside.rq, C6e). Then the sightings the candidates' own records' ladders left are ranked together, and those of any revision
 # at each member's current version are pooled. A document that only confirms a member's state must never hand the
 # entry to another member's older one. So a member is not reduced to its newest sighting, nor to its current revision:
 # a document that gives no change time, in the same words or others, would then lose it the change time that shows the
@@ -31,6 +32,7 @@ WHERE {
         ?other0 cascade:currentRevision ?after0 . ?entry ?candidate ?other0 .
         FILTER NOT EXISTS { ?after0 cascade:judgedBefore+ ?placed0 }
       }
+      MINUS { ?member0 cascade:putAsideBy ?instead0 . ?entry ?candidate ?instead0 }
       ?member0 cascade:candidateSighting ?s0 .
       ?s0 cascade:observedAsOfBasis ?basis0 .
       MINUS { ?s0 cascade:supersededByLaterPull true }
@@ -47,6 +49,7 @@ WHERE {
     ?other cascade:currentRevision ?after . ?entry ?candidate ?other .
     FILTER NOT EXISTS { ?after cascade:judgedBefore+ ?placed }
   }
+  MINUS { ?member cascade:putAsideBy ?instead . ?entry ?candidate ?instead }
   ?member cascade:candidateSighting ?s ; pav:hasCurrentVersion ?version .
   ?s cascade:sightingOf ?r ; cascade:observedAsOfBasis ?basis .
   ?r cascade:version ?version .

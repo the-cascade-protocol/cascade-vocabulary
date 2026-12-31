@@ -75,6 +75,8 @@ def state_named(version):
 
 
 class Pod:
+    KIND, NAME = CASCADE.ProblemOrDiagnosis, CASCADE.conditionName
+
     def __init__(self):
         self.triples, self.acts, self.held, self.kept, self.last = set(), 0, {}, {}, None
         self.now = datetime(2026, 6, 1, 9, tzinfo=timezone.utc)
@@ -150,8 +152,8 @@ class Pod:
 
     def arrives(self, act, started, each, document, name, before):
         version, changed = URIRef(f"urn:x:version:{each.says.replace(' ', '-')}"), each.changed and time(each.changed)
-        self.add((self.record, RDF.type, CASCADE.ProblemOrDiagnosis), (version, PROV.specializationOf, self.record),
-                 (version, CASCADE.conditionName, Literal(each.says)))
+        self.add((self.record, RDF.type, self.KIND), (version, PROV.specializationOf, self.record),
+                 (version, self.NAME, Literal(each.says)))
         held = {revision: stamp for revision, (says, stamp) in self.revisions.items() if says == each.says}
         same = [revision for revision, stamp in held.items() if stamp == changed]
         ranks_as_one_held = changed and not each.made and (each.says, changed) in self.sighted_when_changed
@@ -186,8 +188,8 @@ class Pod:
         """A person's entry of a state (A12)."""
         session, revision, version = (URIRef(f"urn:x:session-{day}"), URIRef(f"urn:x:entered-{day}"), URIRef(f"urn:x:version:{says.replace(' ', '-')}"))
         self.add((session, RDF.type, CASCADE.HandEntrySession), (session, PROV.startedAtTime, time(day)),
-                 (self.record, RDF.type, CASCADE.ProblemOrDiagnosis), (version, PROV.specializationOf, self.record),
-                 (version, CASCADE.conditionName, Literal(says)),
+                 (self.record, RDF.type, self.KIND), (version, PROV.specializationOf, self.record),
+                 (version, self.NAME, Literal(says)),
                  (revision, RDF.type, CASCADE.Revision), (revision, CASCADE.revisionOf, self.record),
                  (revision, CASCADE.version, version), (revision, PROV.generatedAtTime, time(day)),
                  (revision, PROV.wasGeneratedBy, session), (revision, CASCADE.observedAsOf, time(day)),
@@ -1479,7 +1481,7 @@ class TestWhatNoOrderAndNoOldDocumentChanges:
             for early in list(story.orders(story.early))[:12]:
                 for late in story.orders(story.late):
                     pod = story.told(early, late)
-                    told.setdefault((pod.reads(), str(entry(pod)), str(pod.review())), (early, late))
+                    told.setdefault((pod.reads(), tuple(sorted(entry(pod).items())), str(pod.review())), (early, late))
             assert len(told) == 1, (story, told)
 
         @pytest.mark.parametrize("seed", range(60))

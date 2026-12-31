@@ -1,0 +1,230 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:aMorning a cascade:PrescribedOrReportedMedication .
+:aMorningVersion prov:specializationOf :aMorning ; cascade:patient :subject ; cascade:drugName "Metformin" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:structuredDosage :aMorningDosage1 .
+:aMorningDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet in the morning" ; cascade:dosageDoseQuantity :aMorningDose1 ; cascade:dosageWhen "MORN" .
+:aMorningDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:aMorningRevision a cascade:Revision ; cascade:revisionOf :aMorning ; cascade:version :aMorningVersion ; prov:wasDerivedFrom :aMorningDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:aNoon a cascade:PrescribedOrReportedMedication .
+:aNoonVersion prov:specializationOf :aNoon ; cascade:patient :subject ; cascade:drugName "Metformin" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:structuredDosage :aNoonDosage1 .
+:aNoonDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet at noon" ; cascade:dosageDoseQuantity :aNoonDose1 ; cascade:dosageWhen "NOON" .
+:aNoonDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:aNoonRevision a cascade:Revision ; cascade:revisionOf :aNoon ; cascade:version :aNoonVersion ; prov:wasDerivedFrom :aNoonDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:bFirst a cascade:PrescribedOrReportedMedication .
+:bFirstVersion prov:specializationOf :bFirst ; cascade:patient :subject ; cascade:drugName "Atenolol" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date ;
+    cascade:structuredDosage :bFirstDosage1 .
+:bFirstDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet once a day" ; cascade:dosageDoseQuantity :bFirstDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:bFirstDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:bFirstRevision a cascade:Revision ; cascade:revisionOf :bFirst ; cascade:version :bFirstVersion ; prov:wasDerivedFrom :bFirstDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:bSecond a cascade:PrescribedOrReportedMedication .
+:bSecondVersion prov:specializationOf :bSecond ; cascade:patient :subject ; cascade:drugName "Atenolol" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:structuredDosage :bSecondDosage1 .
+:bSecondDosage1 a cascade:StructuredDosage ; cascade:dosageText "take one tablet by mouth daily" ; cascade:dosageDoseQuantity :bSecondDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "24"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "h" .
+:bSecondDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:bSecondRevision a cascade:Revision ; cascade:revisionOf :bSecond ; cascade:version :bSecondVersion ; prov:wasDerivedFrom :bSecondDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:cFirst a cascade:PrescribedOrReportedMedication .
+:cFirstVersion prov:specializationOf :cFirst ; cascade:patient :subject ; cascade:drugName "Atorvastatin" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date ;
+    cascade:structuredDosage :cFirstDosage1 .
+:cFirstDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet once a day" .
+:cFirstRevision a cascade:Revision ; cascade:revisionOf :cFirst ; cascade:version :cFirstVersion ; prov:wasDerivedFrom :cFirstDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:cSecond a cascade:PrescribedOrReportedMedication .
+:cSecondVersion prov:specializationOf :cSecond ; cascade:patient :subject ; cascade:drugName "Atorvastatin" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:structuredDosage :cSecondDosage1 .
+:cSecondDosage1 a cascade:StructuredDosage ; cascade:dosageText "take one daily" .
+:cSecondRevision a cascade:Revision ; cascade:revisionOf :cSecond ; cascade:version :cSecondVersion ; prov:wasDerivedFrom :cSecondDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:dFirst a cascade:PrescribedOrReportedMedication .
+:dFirstVersion prov:specializationOf :dFirst ; cascade:patient :subject ; cascade:drugName "Digoxin" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date ;
+    cascade:structuredDosage :dFirstDosage1 .
+:dFirstDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet once a day" ; cascade:dosageDoseQuantity :dFirstDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:dFirstDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:dFirstRevision a cascade:Revision ; cascade:revisionOf :dFirst ; cascade:version :dFirstVersion ; prov:wasDerivedFrom :dFirstDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:dSecond a cascade:PrescribedOrReportedMedication .
+:dSecondVersion prov:specializationOf :dSecond ; cascade:patient :subject ; cascade:drugName "Digoxin" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-09-01"^^xsd:date .
+:dSecondRevision a cascade:Revision ; cascade:revisionOf :dSecond ; cascade:version :dSecondVersion ; prov:wasDerivedFrom :dSecondDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:dThird a cascade:PrescribedOrReportedMedication .
+:dThirdVersion prov:specializationOf :dThird ; cascade:patient :subject ; cascade:drugName "Digoxin" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:structuredDosage :dThirdDosage1 .
+:dThirdDosage1 a cascade:StructuredDosage ; cascade:dosageText "2 tablets once a day" ; cascade:dosageDoseQuantity :dThirdDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:dThirdDose1 a cascade:Quantity ; cascade:decimalValue "2"^^xsd:decimal ; cascade:writtenValue "2" ; cascade:unitText "tablet" .
+:dThirdRevision a cascade:Revision ; cascade:revisionOf :dThird ; cascade:version :dThirdVersion ; prov:wasDerivedFrom :dThirdDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:eFirst a cascade:PrescribedOrReportedMedication .
+:eFirstVersion prov:specializationOf :eFirst ; cascade:patient :subject ; cascade:drugName "Furosemide" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date ;
+    cascade:structuredDosage :eFirstDosage1 .
+:eFirstDosage1 a cascade:StructuredDosage ; cascade:dosageText "as directed" ; cascade:dosageDoseQuantity :eFirstDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:eFirstDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:eFirstRevision a cascade:Revision ; cascade:revisionOf :eFirst ; cascade:version :eFirstVersion ; prov:wasDerivedFrom :eFirstDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:eSecond a cascade:PrescribedOrReportedMedication .
+:eSecondVersion prov:specializationOf :eSecond ; cascade:patient :subject ; cascade:drugName "Furosemide" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:structuredDosage :eSecondDosage1 .
+:eSecondDosage1 a cascade:StructuredDosage ; cascade:dosageText "as directed" ; cascade:dosageDoseQuantity :eSecondDose1 ; cascade:dosageRepeatFrequency 2 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:eSecondDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:eSecondRevision a cascade:Revision ; cascade:revisionOf :eSecond ; cascade:version :eSecondVersion ; prov:wasDerivedFrom :eSecondDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:fTaper a cascade:PrescribedOrReportedMedication .
+:fTaperVersion prov:specializationOf :fTaper ; cascade:patient :subject ; cascade:drugName "Prednisone" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:structuredDosage :fTaperDosage1 ;
+    cascade:structuredDosage :fTaperDosage2 .
+:fTaperDosage1 a cascade:StructuredDosage ; cascade:dosageText "2 tablets a day for a week" ; cascade:dosageDoseQuantity :fTaperDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" ; cascade:dosageSequence 1 .
+:fTaperDose1 a cascade:Quantity ; cascade:decimalValue "2"^^xsd:decimal ; cascade:writtenValue "2" ; cascade:unitText "tablet" .
+:fTaperDosage2 a cascade:StructuredDosage ; cascade:dosageText "then 1 tablet a day" ; cascade:dosageDoseQuantity :fTaperDose2 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" ; cascade:dosageSequence 2 .
+:fTaperDose2 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:fTaperRevision a cascade:Revision ; cascade:revisionOf :fTaper ; cascade:version :fTaperVersion ; prov:wasDerivedFrom :fTaperDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:gFirst a cascade:PrescribedOrReportedMedication .
+:gFirstVersion prov:specializationOf :gFirst ; cascade:patient :subject ; cascade:drugName "Warfarin" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date ;
+    cascade:structuredDosage :gFirstDosage1 .
+:gFirstDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet daily" ; cascade:dosageDoseQuantity :gFirstDose1 .
+:gFirstDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:gFirstRevision a cascade:Revision ; cascade:revisionOf :gFirst ; cascade:version :gFirstVersion ; prov:wasDerivedFrom :gFirstDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:gSecond a cascade:PrescribedOrReportedMedication .
+:gSecondVersion prov:specializationOf :gSecond ; cascade:patient :subject ; cascade:drugName "Warfarin" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:structuredDosage :gSecondDosage1 .
+:gSecondDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet twice daily" ; cascade:dosageDoseQuantity :gSecondDose1 .
+:gSecondDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:gSecondRevision a cascade:Revision ; cascade:revisionOf :gSecond ; cascade:version :gSecondVersion ; prov:wasDerivedFrom :gSecondDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:hList a cascade:PrescribedOrReportedMedication .
+:hListVersion prov:specializationOf :hList ; cascade:patient :subject ; cascade:drugName "Amlodipine" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" ;
+    cascade:structuredDosage :hListDosage1 .
+:hListDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet once a day" ; cascade:dosageDoseQuantity :hListDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:hListDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:hListRevision a cascade:Revision ; cascade:revisionOf :hList ; cascade:version :hListVersion ; prov:wasDerivedFrom :hListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:hPrescription a cascade:PrescribedOrReportedMedication .
+:hPrescriptionVersion prov:specializationOf :hPrescription ; cascade:patient :subject ; cascade:drugName "Amlodipine" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ;
+    cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:workflowStatus "active" ;
+    cascade:structuredDosage :hPrescriptionDosage1 .
+:hPrescriptionDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet twice a day" ; cascade:dosageDoseQuantity :hPrescriptionDose1 ; cascade:dosageRepeatFrequency 2 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:hPrescriptionDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:hPrescriptionRevision a cascade:Revision ; cascade:revisionOf :hPrescription ; cascade:version :hPrescriptionVersion ; prov:wasDerivedFrom :hPrescriptionDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:iFirstList a cascade:PrescribedOrReportedMedication .
+:iFirstListVersion prov:specializationOf :iFirstList ; cascade:patient :subject ; cascade:drugName "Sertraline" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" ;
+    cascade:structuredDosage :iFirstListDosage1 .
+:iFirstListDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet once a day" ; cascade:dosageDoseQuantity :iFirstListDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:iFirstListDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:iFirstListRevision a cascade:Revision ; cascade:revisionOf :iFirstList ; cascade:version :iFirstListVersion ; prov:wasDerivedFrom :iFirstListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:iSecondList a cascade:PrescribedOrReportedMedication .
+:iSecondListVersion prov:specializationOf :iSecondList ; cascade:patient :subject ; cascade:drugName "Sertraline" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" ;
+    cascade:structuredDosage :iSecondListDosage1 .
+:iSecondListDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet twice a day" ; cascade:dosageDoseQuantity :iSecondListDose1 ; cascade:dosageRepeatFrequency 2 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:iSecondListDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:iSecondListRevision a cascade:Revision ; cascade:revisionOf :iSecondList ; cascade:version :iSecondListVersion ; prov:wasDerivedFrom :iSecondListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:jList a cascade:PrescribedOrReportedMedication .
+:jListVersion prov:specializationOf :jList ; cascade:patient :subject ; cascade:drugName "Simvastatin" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" ;
+    cascade:structuredDosage :jListDosage1 .
+:jListDosage1 a cascade:StructuredDosage ; cascade:dosageText "take one daily" ; cascade:dosageDoseQuantity :jListDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:jListDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:jListRevision a cascade:Revision ; cascade:revisionOf :jList ; cascade:version :jListVersion ; prov:wasDerivedFrom :jListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:jPrescription a cascade:PrescribedOrReportedMedication .
+:jPrescriptionVersion prov:specializationOf :jPrescription ; cascade:patient :subject ; cascade:drugName "Simvastatin" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ;
+    cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:workflowStatus "active" ;
+    cascade:structuredDosage :jPrescriptionDosage1 .
+:jPrescriptionDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet once a day" ; cascade:dosageDoseQuantity :jPrescriptionDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:jPrescriptionDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:jPrescriptionRevision a cascade:Revision ; cascade:revisionOf :jPrescription ; cascade:version :jPrescriptionVersion ; prov:wasDerivedFrom :jPrescriptionDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:kList a cascade:PrescribedOrReportedMedication .
+:kListVersion prov:specializationOf :kList ; cascade:patient :subject ; cascade:drugName "Metoprolol" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:workflowStatus "active" .
+:kListRevision a cascade:Revision ; cascade:revisionOf :kList ; cascade:version :kListVersion ; prov:wasDerivedFrom :kListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:kPrescription a cascade:PrescribedOrReportedMedication .
+:kPrescriptionVersion prov:specializationOf :kPrescription ; cascade:patient :subject ; cascade:drugName "Metoprolol" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ;
+    cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:workflowStatus "active" ;
+    cascade:structuredDosage :kPrescriptionDosage1 .
+:kPrescriptionDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet twice a day" ; cascade:dosageDoseQuantity :kPrescriptionDose1 ; cascade:dosageRepeatFrequency 2 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:kPrescriptionDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:kPrescriptionRevision a cascade:Revision ; cascade:revisionOf :kPrescription ; cascade:version :kPrescriptionVersion ; prov:wasDerivedFrom :kPrescriptionDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:lList a cascade:PrescribedOrReportedMedication .
+:lListVersion prov:specializationOf :lList ; cascade:patient :subject ; cascade:drugName "Lisinopril" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:structuredDosage :lListDosage1 .
+:lListDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet once a day" ; cascade:dosageDoseQuantity :lListDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:lListDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:lListRevision a cascade:Revision ; cascade:revisionOf :lList ; cascade:version :lListVersion ; prov:wasDerivedFrom :lListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:lPrescription a cascade:PrescribedOrReportedMedication .
+:lPrescriptionVersion prov:specializationOf :lPrescription ; cascade:patient :subject ; cascade:drugName "Lisinopril" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ;
+    cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:workflowStatus "active" ;
+    cascade:structuredDosage :lPrescriptionDosage1 .
+:lPrescriptionDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet twice a day" ; cascade:dosageDoseQuantity :lPrescriptionDose1 ; cascade:dosageRepeatFrequency 2 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:lPrescriptionDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:lPrescriptionRevision a cascade:Revision ; cascade:revisionOf :lPrescription ; cascade:version :lPrescriptionVersion ; prov:wasDerivedFrom :lPrescriptionDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:lOld a cascade:PrescribedOrReportedMedication .
+:lOldVersion prov:specializationOf :lOld ; cascade:patient :subject ; cascade:drugName "Lisinopril" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ;
+    cascade:prescriptionWrittenDate "2025-11-02"^^xsd:date ;
+    cascade:workflowStatus "completed" ;
+    cascade:structuredDosage :lOldDosage1 .
+:lOldDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet three times a day" ; cascade:dosageDoseQuantity :lOldDose1 ; cascade:dosageRepeatFrequency 3 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:lOldDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:lOldRevision a cascade:Revision ; cascade:revisionOf :lOld ; cascade:version :lOldVersion ; prov:wasDerivedFrom :lOldDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

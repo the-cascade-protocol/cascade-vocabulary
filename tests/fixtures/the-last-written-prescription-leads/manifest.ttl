@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "the-last-written-prescription-leads" ;
+  rdfs:comment "Five medicines, each prescribed one a day in June and two a day in November. June's is always in the newer document." ;
+  mf:entries (
+    <#the-entry-list>
+    <#review>
+  ) .
+
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "Amlodipine shows November's, written later. Lisinopril shows June's, which a person placed after November's, and Metoprolol June's, November's being stopped. Losartan's second states no written day, so June's leads by its document; Ramipril's states none either, and names June's as its prior prescription, so it leads. Every row but Metoprolol's, which has one active prescription, says that the directions differ." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-list.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review names both prescriptions of each medicine with two active ones, whichever leads, and Metoprolol's not at all." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

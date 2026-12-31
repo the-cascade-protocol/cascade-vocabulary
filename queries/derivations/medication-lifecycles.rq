@@ -1,7 +1,6 @@
 # The status of each medication record's current version, however its source wrote it, is classed by the first step of
-# runtime rule L1 that holds; an entry has the class of the record it takes its status from, and one no member gives a
-# status to is unknown. The key is the status lower-cased, each run of other
-# characters than a-z and 0-9 made one space, trimmed.
+# runtime rule L1 that holds; its entry's class is read from it by medication-and-medication-dispense-entry-lifecycles.rq.
+# The key is the status lower-cased, each run of other characters than a-z and 0-9 made one space, trimmed.
 # A step-2 to step-4 row holds when it equals the key, or equals it with the spaces of both removed ('d/c' is dc). A
 # step-5 row, a fragment, holds when the compact key contains the fragment with its spaces removed (so NotActive is read as not active), and the class among those that do is the most conservative: the
 # lowest precedence. Step 6 holds always, so every record has a class.
@@ -17,12 +16,9 @@ PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-CONSTRUCT {
-  ?record cascade:currentVersionStatusLifecycle ?class .
-  ?shown cascade:statusLifecycle ?shownClass .
-}
+CONSTRUCT { ?record cascade:currentVersionStatusLifecycle ?class }
 WHERE {
-  { { SELECT ?record (MIN(?score) AS ?best)
+  { SELECT ?record (MIN(?score) AS ?best)
     WHERE {
       ?record a cascade:PrescribedOrReportedMedication ; cascade:inEntry [] .
       OPTIONAL { ?record pav:hasCurrentVersion/cascade:workflowStatus ?stated }
@@ -133,10 +129,4 @@ WHERE {
     (cascade:MedicationNotTaken 3) (cascade:MedicationUnknown 4) (cascade:MedicationActive 5)
   }
   FILTER (?held = ?best - 10 * ?step)
-  OPTIONAL { ?record cascade:inEntry ?shown . ?shown cascade:statusFrom ?record }
-  BIND (?class AS ?shownClass) }
-  UNION
-  { ?record a cascade:PrescribedOrReportedMedication ; cascade:inEntry ?shown .
-    FILTER NOT EXISTS { ?shown cascade:statusFrom [] }
-    BIND (cascade:MedicationUnknown AS ?shownClass) }
 }

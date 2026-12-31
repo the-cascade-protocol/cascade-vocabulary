@@ -1,0 +1,24 @@
+# The dosages of the current version of a compared member of a medication entry (compared-medications.rq) that state an
+# amount, a timing or any words (cascade:directionsDosage), and each one's words (cascade:directionsWords): its text, else
+# those of its timing code, and beside either its instructions for the patient, each in lower case, each run of spaces
+# made one, with none at either end and no full stop at the end. A dosage of a route alone, say, is none of them.
+# directions-that-differ.rq compares two members by these (C6f).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?version cascade:directionsDosage ?dosage . ?dosage cascade:directionsWords ?words }
+WHERE {
+  { SELECT DISTINCT ?version WHERE { ?entry cascade:comparedMedicationMember/pav:hasCurrentVersion ?version } }
+  ?version cascade:structuredDosage ?dosage .
+  OPTIONAL {
+    { ?dosage cascade:dosageText|cascade:dosagePatientInstructionText ?written }
+    UNION
+    { ?dosage cascade:dosageTimingCodeText ?written FILTER NOT EXISTS { ?dosage cascade:dosageText ?text } }
+  }
+  BIND (REPLACE(REPLACE(LCASE(?written), "\\s+", " "), "^ |[ .]+$", "") AS ?said)
+  BIND (IF(?said != "", ?said, 1/0) AS ?words)
+  FILTER (BOUND(?words)
+          || EXISTS { ?dosage cascade:dosageDoseQuantity|cascade:dosageDoseRangeLow|cascade:dosageDoseRangeHigh|cascade:dosageRateQuantity|cascade:dosageRateRatioNumerator|cascade:dosageRateRatioDenominator|cascade:dosageRateRangeLow|cascade:dosageRateRangeHigh ?amount }
+          || EXISTS { ?dosage cascade:dosageRepeatFrequency|cascade:dosageRepeatPeriod|cascade:dosageWhen|cascade:dosageTimeOfDay|cascade:dosageDayOfWeek|cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem|cascade:dosageAsNeededReasonCode|cascade:dosageAsNeededReasonCodeInOtherSystem|cascade:dosageAsNeededReasonText ?timing }
+          || EXISTS { ?dosage cascade:dosageAsNeeded true })
+}

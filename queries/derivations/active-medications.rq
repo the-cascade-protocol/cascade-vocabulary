@@ -1,0 +1,17 @@
+# The active prescriptions of a medication entry (cascade:activePrescription): each member whose current version is a
+# request to take the medication (cascade:prescribedOrReported "prescribed") of the class active by rule L1
+# (medication-lifecycles.rq), and neither asks that it not be taken (cascade:doNotPerform true, the one negative
+# statement of M26 that can stand beside an active status) nor is a proposal, which FHIR R4 calls "a suggestion made by
+# someone/something that doesn't have an intention to ensure it occurs and without providing an authorization to act".
+# Only these put one another aside (prescriptions-put-aside.rq, C6e).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?entry cascade:activePrescription ?prescription }
+WHERE {
+  ?prescription cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry ;
+                pav:hasCurrentVersion ?version .
+  ?version cascade:prescribedOrReported "prescribed" .
+  FILTER NOT EXISTS { ?version cascade:doNotPerform true }
+  FILTER NOT EXISTS { ?version cascade:medicationRequestIntent "proposal" }
+}
