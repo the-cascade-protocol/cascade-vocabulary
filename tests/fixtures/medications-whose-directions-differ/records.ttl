@@ -200,3 +200,31 @@
 :kPrescriptionDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
 :kPrescriptionRevision a cascade:Revision ; cascade:revisionOf :kPrescription ; cascade:version :kPrescriptionVersion ; prov:wasDerivedFrom :kPrescriptionDocument ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:lList a cascade:PrescribedOrReportedMedication .
+:lListVersion prov:specializationOf :lList ; cascade:patient :subject ; cascade:drugName "Lisinopril" ; cascade:prescribedOrReported "reportedUse" ;
+    cascade:structuredDosage :lListDosage1 .
+:lListDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet once a day" ; cascade:dosageDoseQuantity :lListDose1 ; cascade:dosageRepeatFrequency 1 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:lListDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:lListRevision a cascade:Revision ; cascade:revisionOf :lList ; cascade:version :lListVersion ; prov:wasDerivedFrom :lListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-20T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:lPrescription a cascade:PrescribedOrReportedMedication .
+:lPrescriptionVersion prov:specializationOf :lPrescription ; cascade:patient :subject ; cascade:drugName "Lisinopril" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ;
+    cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+    cascade:workflowStatus "active" ;
+    cascade:structuredDosage :lPrescriptionDosage1 .
+:lPrescriptionDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet twice a day" ; cascade:dosageDoseQuantity :lPrescriptionDose1 ; cascade:dosageRepeatFrequency 2 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:lPrescriptionDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:lPrescriptionRevision a cascade:Revision ; cascade:revisionOf :lPrescription ; cascade:version :lPrescriptionVersion ; prov:wasDerivedFrom :lPrescriptionDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:lOld a cascade:PrescribedOrReportedMedication .
+:lOldVersion prov:specializationOf :lOld ; cascade:patient :subject ; cascade:drugName "Lisinopril" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ;
+    cascade:prescriptionWrittenDate "2025-11-02"^^xsd:date ;
+    cascade:workflowStatus "completed" ;
+    cascade:structuredDosage :lOldDosage1 .
+:lOldDosage1 a cascade:StructuredDosage ; cascade:dosageText "1 tablet three times a day" ; cascade:dosageDoseQuantity :lOldDose1 ; cascade:dosageRepeatFrequency 3 ; cascade:dosageRepeatPeriod "1"^^xsd:decimal ; cascade:dosageRepeatPeriodUnit "d" .
+:lOldDose1 a cascade:Quantity ; cascade:decimalValue "1"^^xsd:decimal ; cascade:writtenValue "1" ; cascade:unitText "tablet" .
+:lOldRevision a cascade:Revision ; cascade:revisionOf :lOld ; cascade:version :lOldVersion ; prov:wasDerivedFrom :lOldDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-12-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

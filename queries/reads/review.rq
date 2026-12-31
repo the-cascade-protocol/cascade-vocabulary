@@ -37,9 +37,10 @@
 #   severity-disagrees (C6): an entry whose members state severities of more than one rank (cascade:topSeverity,
 #     queries/derivations/top-severities.rq); it names each member that states a severity less severe than the entry's, a
 #     member that states none or one that could not be ranked not among them.
-#   directions-differ (C6f): a medication entry two of whose active members, prescriptions, lists of what the person takes
-#     or what the person entered, give directions whose amount or timing differ (cascade:directionsDifferFrom, queries/derivations/directions-that-differ.rq); it names each member whose
-#     directions differ from another's, and says of none that it is the one to follow.
+#   directions-differ (C6f): a medication entry two of whose members that are compared, the active ones and a lead of class
+#     unknown (queries/derivations/compared-medications.rq), give directions whose amount or timing differ
+#     (cascade:directionsDifferFrom, queries/derivations/directions-that-differ.rq); it names each member whose directions
+#     differ from another's, and says of none that it is the one to follow.
 #   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
 #     other Sames still join in one entry, with the least of the counting Differents and Separates that keep both apart.
 #   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, not one negative and

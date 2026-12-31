@@ -59,3 +59,13 @@
     prov:wasDerivedFrom :kListDocument , :kPrescriptionDocument ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
+
+:same12 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :lList , :lPrescription ;
+    prov:wasDerivedFrom :lListDocument , :lPrescriptionDocument ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
+
+:same13 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :lOld , :lPrescription ;
+    prov:wasDerivedFrom :lOldDocument , :lPrescriptionDocument ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .

@@ -521,10 +521,11 @@ Feature: Currency
     2. Where 1 puts neither later, one that names the other as its cascade:priorPrescription comes after it. FHIR R4 says no
        more of the other than that it is "earlier" and "related", so this orders the two and never hides that they differ.
     3. One that comes after another puts it aside, but for what a person said:
-       - by 1, not where a person's Before places the other's current revision after the later one's, directly or through
-         other Befores, or after that of any prescription of the entry that states a written day and that the later one was
-         not itself written on a later day than. So a Before that shows June's over November's shows it over September's as well, and not over one
-         written in December. A Before in a cycle places nothing (C4);
+       - by 1, not where a person's Before, directly or through other Befores, places the other's current revision after
+         the later one's. Nor where it places it after that of any prescription of the entry that states a written day,
+         unless the later one was written on a later day than that prescription. So a Before that shows June's over
+         November's shows it over September's as well, and not over one written in December. A Before in a cycle places
+         nothing (C4);
        - by 2, not where the other comes after it in turn, through any of 1, 2 and Befores;
        - by either, not a member the person entered, where the later one came from a document.
     4. For each of the lead, the status and the date, a prescription is out while one that puts it aside is in the running
@@ -550,13 +551,19 @@ Feature: Currency
         | needs             | records                                                                                              |
         | directions-differ | medication RxNorm 197361 "amlodipine 5 MG, June", medication RxNorm 197361 "amlodipine 5 MG, November" |
 
-  Rule: C6f. An entry says when the directions of its active members differ, and picks neither
-    The members compared (cascade:activeMedicationMember) are those of a medication entry whose current version is of the
-    class active (L1), is no request that it not be taken (cascade:doNotPerform true) and no proposal
-    (cascade:medicationRequestIntent "proposal"). What cascade:prescribedOrReported says makes no difference: an active
-    prescription (C6e) is one, and so are a list of what the person takes, a medication reported as self-prescribed and
-    what the person entered. So a list whose old dose leads its entry is named beside the
-    prescription of the new one.
+  Rule: C6f. An entry says when its members' directions differ, and picks neither
+    The members compared (cascade:comparedMedicationMember) are these of a medication entry:
+    - each whose current version is of the class active (L1);
+    - the entry's lead, when its class is unknown, as that of a list that states no status is, or of a completed request.
+      A person reads the lead's directions first, so they count though no source says that they are current. No other
+      member of class unknown counts: an old completed prescription behind the lead is no difference to report.
+    A request that the medication not be taken (cascade:doNotPerform true) and a proposal
+    (cascade:medicationRequestIntent "proposal") never count, nor does a lead that is stopped, paused, not taken or entered
+    in error. The lead is picked by C6 to C6e, which read nothing of this rule.
+
+    What cascade:prescribedOrReported says makes no difference: an active prescription (C6e) is compared, and so are a list
+    of what the person takes, a medication reported as self-prescribed and what the person entered. So a list whose old
+    dose leads its entry is named beside the prescription of the new one.
 
     Two of them may both be right, as one tablet in the morning and one at noon, or one may
     have taken the other's place without its source saying so. No source says which, so the entry says that they differ:
@@ -570,10 +577,12 @@ Feature: Currency
     and a member with none that counts differs from nothing.
 
     The amount of a dosage is its dose and its rate, each a quantity, a range or a ratio. Two quantities are the same when
-    their numbers are equal, they have the same comparator, and their units are the same: as cascade:ucumUnit where both
-    state one, each annotation in braces dropped, a unit of annotations alone being 1 and the litre's l and L one, as M21
-    compares a result's, so {tbl} is {tablet}; else when any way the one writes it, cascade:unitText or cascade:ucumUnit, is one of the other's in lower
-    case, and whatever the other says where one states no unit. Nothing is converted. An upper limit on the dose differs only where both state one and they are not the same.
+    their numbers are equal, they have the same comparator, and their units are the same. Where both state a
+    cascade:ucumUnit, those are compared as M21 compares a result's: each annotation in braces is dropped, a unit of
+    annotations alone is 1, and the litre's l and L are one, so {tbl} is {tablet}. Else the units are the same when any way
+    the one writes it, cascade:unitText or cascade:ucumUnit, is one of the other's in lower case. A quantity that states no
+    unit has the same one as any other. Nothing is converted. An upper limit on the dose differs only where both state one
+    and they are not the same.
 
     The timing of a dosage is, in elements, its frequency and its period, each with its upper end, its events and offset,
     times of day, days of the week and how long one time lasts. A period is compared as a length of time: 24 h is 1 d. A

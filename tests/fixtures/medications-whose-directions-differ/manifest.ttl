@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "medications-whose-directions-differ" ;
-  rdfs:comment "Eleven medicines, each with members that are all active, prescriptions or lists of what the person takes, whose directions are the same or not." ;
+  rdfs:comment "Twelve medicines, each of prescriptions or lists of what the person takes, whose directions are the same or not. All are active but two of Lisinopril's: the list that leads it states no status, and an old prescription is completed." ;
   mf:entries (
     <#the-entry-list>
     <#review>
@@ -13,14 +13,14 @@
 
 <#the-entry-list> a mf:QueryEvaluationTest ;
   mf:name "the-entry-list" ;
-  rdfs:comment "The row of each medicine whose directions differ says so: Metformin's morning and noon, Atorvastatin's in words alone, Digoxin's one tablet and two, Furosemide's once and twice a day, Warfarin's, whose timing is in words alone, Amlodipine's, led by a list that says once a day beside a prescription of twice, and Sertraline's two lists. Atenolol's one amount and timing, worded otherwise and given as 24 hours, and the two steps of Prednisone's one taper, say nothing; nor do Simvastatin's list, which says the same as its prescription, and Metoprolol's, which states no directions." ;
+  rdfs:comment "The row of each medicine whose directions differ says so: Metformin's morning and noon, Atorvastatin's in words alone, Digoxin's one tablet and two, Furosemide's once and twice a day, Warfarin's, whose timing is in words alone, Amlodipine's, led by a list that says once a day beside a prescription of twice, Sertraline's two lists, and Lisinopril's, led by a list that states no status beside an active prescription. Atenolol's one amount and timing, worded otherwise and given as 24 hours, and the two steps of Prednisone's one taper, say nothing; nor do Simvastatin's list, which says the same as its prescription, and Metoprolol's, which states no directions." ;
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry-list.tsv> .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review names each member whose directions differ from another's, a list as well as a prescription, and so not Digoxin's second, which states none." ;
+  rdfs:comment "GET /review names each member whose directions differ from another's, a list as well as a prescription, and so not Digoxin's second, which states none, nor Lisinopril's completed prescription, which is neither active nor its entry's lead." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

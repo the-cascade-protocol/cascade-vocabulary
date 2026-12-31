@@ -1,5 +1,6 @@
-# How the current version of each active member of a medication entry states the amount and the timing of its directions, where it says anything of
-# them, for directions-that-differ.rq to know what to compare them by (C6f).
+# How the current version of each compared member of a medication entry (compared-medications.rq) states the amount and the
+# timing of its directions, where it says anything of them, for directions-that-differ.rq to know what to compare them by
+# (C6f).
 #   The amount is stated in "elements" when each of its dosages (directions-dosages.rq) has a dose or a rate, as a
 #     quantity, a range or a ratio.
 #   The timing is stated in "elements" when each has a frequency, a period, an event, a time of day or a day of the week,

@@ -1,4 +1,4 @@
-# Which dosages of two active members of one medication entry state the same amount (cascade:statesSameAmountAs), read from
+# Which dosages of two compared members of one medication entry state the same amount (cascade:statesSameAmountAs), read from
 # their elements and never their words, so that directions-that-differ.rq can compare the two members (C6f). The
 # amount is the dose and the rate, each a quantity, a range or a ratio, compared as its source stated it. Two quantities
 # are the same when their numbers and comparators are, and their units: as UCUM codes where both state one, each annotation in braces
@@ -12,7 +12,7 @@ CONSTRUCT { ?one cascade:statesSameAmountAs ?other }
 WHERE {
   { SELECT DISTINCT ?version ?one ?otherVersion ?other
     WHERE {
-      ?entry cascade:activeMedicationMember ?a , ?b .
+      ?entry cascade:comparedMedicationMember ?a , ?b .
       FILTER (?a != ?b)
       ?a pav:hasCurrentVersion ?version . ?version cascade:directionsDosage ?one .
       ?b pav:hasCurrentVersion ?otherVersion . ?otherVersion cascade:directionsDosage ?other .
