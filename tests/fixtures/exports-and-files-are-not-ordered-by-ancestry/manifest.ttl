@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "exports-and-files-are-not-ordered-by-ancestry" ;
-  rdfs:comment "Two conditions whose source stamps no change time, each imported twice, the second import's snapshot descending from the first's: two Apple Health exports, the one imported later answering as of an older day; and a live pull, then a C-CDA file imported on a clock that ran behind." ;
+  rdfs:comment "Two conditions whose source stamps no change time, each imported twice, the second import's snapshot descending from the first's: two Apple Health exports, the one imported later answering as of an older day; and a live pull, then a C-CDA file that says no date it was made." ;
   mf:entries (
     <#the-current-revisions>
     <#review>
@@ -13,14 +13,14 @@
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
   mf:name "the-current-revisions" ;
-  rdfs:comment "Ancestry orders only live pulls, so the older export imported later never un-corrects the newer one, and the C-CDA file never outranks the pull observed later: the clocks pick both." ;
+  rdfs:comment "Ancestry orders only live pulls, so the older export imported later never un-corrects the newer one, and the C-CDA file, which says no date it was made and so rests on the day it was imported, never outranks the pull." ;
   mf:action [ qt:query <the-current-revisions.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revisions.tsv> .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists both conditions as observed later, naming the revision shown and the other (C5): two exports, and a pull and a file, are two paths that ancestry never orders." ;
+  rdfs:comment "GET /review lists the condition of the two exports as observed later, naming the revision shown and the other (C5): ancestry never orders two exports. Not the other: a time resting on the day a file was imported is out before the times are compared (C2)." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

@@ -1,0 +1,48 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+
+:eczemaIsNotResolved a cascade:Judgment ; cascade:verdict cascade:Erroneous ; prov:hadMember :eczemaResolvedFebruary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:coughActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :coughActiveJanuary , :coughResolvedFebruary ; cascade:earlierMember :coughActiveJanuary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:sinusitisActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :sinusitisActiveMarch , :sinusitisResolvedFebruary ; cascade:earlierMember :sinusitisActiveMarch ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:migraineActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :migraineActiveFebruary , :migraineResolvedJanuary ; cascade:earlierMember :migraineActiveFebruary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:hivesActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :hivesActiveFebruary , :hivesResolvedJanuary ; cascade:earlierMember :hivesActiveFebruary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:goutActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :goutActiveJanuary , :goutResolvedFirstPull ; cascade:earlierMember :goutActiveJanuary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:shinglesActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :shinglesActiveFirstPull , :shinglesResolvedFebruary ; cascade:earlierMember :shinglesActiveFirstPull ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:tonsillitisActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :tonsillitisActiveMarch , :tonsillitisResolvedFebruary ; cascade:earlierMember :tonsillitisActiveMarch ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:anemiaActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :anemiaActiveJanuary , :anemiaResolvedFirstPull ; cascade:earlierMember :anemiaActiveJanuary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime .
+
+:theFourthPullsClock a cascade:Judgment ; cascade:verdict cascade:ClockDiscounted ; prov:hadMember :import5 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-05-05T09:00:00Z"^^xsd:dateTime .

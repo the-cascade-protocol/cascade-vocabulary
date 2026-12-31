@@ -1321,6 +1321,39 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:DocumentSnapshotTimeShape ; sh:resultPath pav:retrievedBy ] ] .
 
+<#document/gathered-and-received> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/gathered-and-received.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#document/gathered-on-a-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/gathered-on-a-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentSnapshotTimeShape ; sh:resultPath cascade:gatheredOn ] ] .
+
+<#document/received-twice> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/received-twice.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentSnapshotTimeShape ; sh:resultPath cascade:receivedOn ] ] .
+
+<#document/repeats-states> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/repeats-states.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#document/repeats-a-literal> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/repeats-a-literal.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RepeatsStateShape ; sh:resultPath cascade:repeatsState ] ] .
+
+<#document/repeats-a-state-with-no-version> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/repeats-a-state-with-no-version.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RepeatedStateShape ; sh:resultPath cascade:version ] ] .
+
+<#document/repeats-a-state-changed-at-a-time-with-no-zone> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/repeats-a-state-changed-at-a-time-with-no-zone.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:RepeatedStateShape ; sh:resultPath pav:lastUpdateOn ] ] .
+
 <#document/service-period-start-a-string> a sht:Validate ;
   mf:action [ sht:dataGraph <document/service-period-start-a-string.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
@@ -1551,6 +1584,15 @@
   mf:action [ sht:dataGraph <document-import/no-document.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:DocumentImportShape ; sh:resultPath prov:used ] ] .
+
+<#document-import/retrieved-again> a sht:Validate ;
+  mf:action [ sht:dataGraph <document-import/retrieved-again.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#document-import/retrieved-again-on-a-date> a sht:Validate ;
+  mf:action [ sht:dataGraph <document-import/retrieved-again-on-a-date.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentImportShape ; sh:resultPath cascade:retrievedAgainOn ] ] .
 
 <#hand-entry-session/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <hand-entry-session/valid.ttl> ] ;

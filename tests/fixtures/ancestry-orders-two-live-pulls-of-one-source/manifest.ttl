@@ -8,7 +8,7 @@
   rdfs:comment "Two conditions whose source stamps no change time, each pulled twice, the second pull's snapshot descending from the first's on a clock that ran behind: one pulled directly, one through the same transmitter both times." ;
   mf:entries (
     <#the-current-revisions>
-    <#the-revisions-later-in-ancestry>
+    <#the-revisions-superseded>
     <#the-records>
     <#review>
   ) .
@@ -20,12 +20,12 @@
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revisions.tsv> .
 
-<#the-revisions-later-in-ancestry> a mf:QueryEvaluationTest ;
-  mf:name "the-revisions-later-in-ancestry" ;
-  rdfs:comment "The second pull's snapshot descends from the first's, and the pulls are of one source in each record (no transmitter, and the same one), so each record's second revision is later in ancestry than its first." ;
-  mf:action [ qt:query <the-revisions-later-in-ancestry.rq> ;
+<#the-revisions-superseded> a mf:QueryEvaluationTest ;
+  mf:name "the-revisions-superseded" ;
+  rdfs:comment "The second pull's snapshot descends from the first's, and the pulls are of one source in each record (one server with no transmitter, and the same transmitter), so each record's second pull supersedes its first." ;
+  mf:action [ qt:query <the-revisions-superseded.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
-  mf:result <the-revisions-later-in-ancestry.tsv> .
+  mf:result <the-revisions-superseded.tsv> .
 
 <#the-records> a mf:QueryEvaluationTest ;
   mf:name "the-records" ;

@@ -1,0 +1,59 @@
+# The sightings an entry's lead, its status, its date and its onset date are each picked by (entry-picks.rq): one rule
+# for all four, the third and fourth steps of the ladder (C2, C6), over their own candidate members (lead-, status-
+# and date-member-candidates.rq). First a candidate is out when a Before that stands places its current revision
+# before another candidate's for the same pick, unless that one is placed before it in turn, directly or through
+# others. Then the sightings the candidates' own records' ladders left are ranked together, and those of any revision
+# at each member's current version are pooled. A document that only confirms a member's state must never hand the
+# entry to another member's older one. So a member is not reduced to its newest sighting, nor to its current revision:
+# a document that gives no change time, in the same words or others, would then lose it the change time that shows the
+# other to be older. And the latest source change time and ?best are read from every sighting left of every candidate,
+# whichever state it is of. Of the pool, the sightings at the latest source change time stay, and those carrying none;
+# of those, by ?best as in candidate-sightings.rq, one resting on the day a file was brought in gives way to a date of
+# another kind, and a discounted one to a date a source gave, but for what a person entered. Two members' pulls are
+# not ordered by ancestry.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?entry ?left ?s }
+WHERE {
+  { SELECT ?entry ?candidate ?left (MAX(COALESCE(?changed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest) (MIN(?level0) AS ?best)
+    WHERE {
+      VALUES (?candidate ?left) {
+        (cascade:leadMemberCandidate cascade:leadSighting)
+        (cascade:statusMemberCandidate cascade:statusSighting)
+        (cascade:dateMemberCandidate cascade:dateSighting)
+        (cascade:onsetDateMemberCandidate cascade:onsetDateSighting)
+      }
+      ?entry ?candidate ?member0 .
+      MINUS {
+        ?member0 cascade:currentRevision ?placed0 . ?placed0 cascade:judgedBefore ?after0 .
+        ?other0 cascade:currentRevision ?after0 . ?entry ?candidate ?other0 .
+        FILTER NOT EXISTS { ?after0 cascade:judgedBefore+ ?placed0 }
+      }
+      ?member0 cascade:candidateSighting ?s0 .
+      ?s0 cascade:observedAsOfBasis ?basis0 .
+      MINUS { ?s0 cascade:supersededByLaterPull true }
+      OPTIONAL { ?s0 pav:lastUpdateOn ?changed0 }
+      OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+      BIND (IF(BOUND(?discount0), 4,
+            IF(?basis0 IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged), 1,
+            IF(?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 3, 2))) AS ?level0)
+    }
+    GROUP BY ?entry ?candidate ?left }
+  ?entry ?candidate ?member .
+  MINUS {
+    ?member cascade:currentRevision ?placed . ?placed cascade:judgedBefore ?after .
+    ?other cascade:currentRevision ?after . ?entry ?candidate ?other .
+    FILTER NOT EXISTS { ?after cascade:judgedBefore+ ?placed }
+  }
+  ?member cascade:candidateSighting ?s ; pav:hasCurrentVersion ?version .
+  ?s cascade:sightingOf ?r ; cascade:observedAsOfBasis ?basis .
+  ?r cascade:version ?version .
+  MINUS { ?s cascade:supersededByLaterPull true }
+  OPTIONAL { ?s pav:lastUpdateOn ?changed }
+  OPTIONAL { ?s cascade:observationTimeDiscountedBy ?discount }
+  FILTER (!BOUND(?changed) || ?changed = ?latest)
+  FILTER (IF(?basis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?best > 2,
+             !BOUND(?discount) || ?best > 1 || ?basis = cascade:ObservedFromEntrySessionStarted))
+}

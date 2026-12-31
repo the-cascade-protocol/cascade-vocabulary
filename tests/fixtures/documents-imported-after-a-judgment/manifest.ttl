@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "documents-imported-after-a-judgment" ;
+  rdfs:comment "Eleven conditions, active and resolved. On 1 April the person marked eczema's resolved Erroneous, and placed the active of cough, sinusitis, tonsillitis, migraine, hives, gout, shingles and anemia before resolved. Files of 1 and 20 February and 25 March are imported on 1 May, and one server is pulled in March and on 2, 3 and 4 May, giving no date; the person discounts the clock of the last pull. Sprain and rash carry no judgment, and documents that give only a month or a day." ;
+  mf:entries (
+    <#the-current-revisions>
+    <#review>
+  ) .
+
+<#the-current-revisions> a mf:QueryEvaluationTest ;
+  mf:name "the-current-revisions" ;
+  rdfs:comment "Cough stays resolved: the pod held the change time of 10 March when active was placed, though no revision carries it, so the document of 25 March that repeats it says nothing new. Sinusitis stays resolved: it changed on 31 January, after the 10 January the pod held, but before the document of 11 February that says resolved, so that is no restart. Tonsillitis is active: it changed on 19 February, after that, and then the document of 11 March with no change time, which wrote the revision placed first, counts again. The other judged states stay out. Sprain and rash are what the later date says." ;
+  mf:action [ qt:query <the-current-revisions.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-current-revisions.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review lists with no basis (C5) eczema and migraine, whose removed states a document made before the judgment and imported after it gives: eczema's with a later change time, migraine's as the newest document. Gout is listed since its server's answer went from resolved to active, and the pull that repeats it leaves it there; shingles is not, since its server said active each time, nor anemia, whose server said active on 2 May and resolved in the pull that followed, whatever its clock says. Nor is hives: the document of 1 February is older than the one placed. Sprain is listed, a month and a day in it. Rash is not: two days that both lack a zone are taken to be in one." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

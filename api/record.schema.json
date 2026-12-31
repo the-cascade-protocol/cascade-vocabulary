@@ -46,7 +46,7 @@
       ],
       "x-cascade-runtime-adds": [
         "ref", "kind", "sourceRecordId", "heads[]", "current.revisionRef", "current.version", "current.versionRef", "entry", "entryRef",
-        "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf", "revisions[].observedAsOfBasis",
+        "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf", "revisions[].observedAsOfBasis", "revisions[].lastObservedAsOf", "revisions[].lastObservedAsOfBasis",
         "revisions[].documentRefs[]", "revisions[].acts[]", "revisions[].follows[]",
         "judgments[].id", "judgments[].ref", "judgments[].verdict", "judgments[].by", "judgments[].at", "judgments[].stands",
         "judgments[].from", "judgments[].fromRef", "judgments[].earlier", "judgments[].earlierRef", "judgments[].members[]",
@@ -202,8 +202,16 @@
           "$ref": "reads.schema.json#/$defs/textOrNull"
         },
         "observedAsOfBasis": {
-          "description": "What `observedAsOf` was read from, the skos:notation of its concept of cascade:ObservedAsOfBases: the time the document was made; the instant a live pull's source answered as of; when the document was retrieved; when the source says the record last changed; or the start of the import, hand entry session or connect that wrote it.",
+          "description": "What `observedAsOf` was read from, the skos:notation of its concept of cascade:ObservedAsOfBases: the time the document was made; when the source says the record last changed; the instant a live pull's source answered as of; when whoever put the document together gathered its records; when the document was retrieved; when the person received the file; or the start of the import, hand entry session or connect that wrote it.",
           "anyOf": [{ "$ref": "#/$defs/observedAsOfBasis" }, { "type": "null" }]
+        },
+        "lastObservedAsOf": {
+          "description": "The time the ladder ranks it by (cascade:lastObservedAsOf): `observedAsOf`, or later where a later document gave its state again. A ranking key, as that is. Left out of a revision out of the running for current, and of one a person's ClockDiscounted leaves with no time.",
+          "type": "string"
+        },
+        "lastObservedAsOfBasis": {
+          "description": "What `lastObservedAsOf` was read from. `received` and `import-started` are days the file was brought in, no date of the source's. Left out of a revision out of the running for current.",
+          "$ref": "#/$defs/observedAsOfBasis"
         },
         "documents": {
           "description": "The documents it was read from.",
@@ -427,7 +435,7 @@
       "additionalProperties": false
     },
     "observedAsOfBasis": {
-      "enum": ["document-created", "answered", "retrieved", "source-changed", "import-started", "entry-session-started", "connect-started"]
+      "enum": ["document-created", "source-changed", "answered", "gathered", "retrieved", "received", "import-started", "entry-session-started", "connect-started"]
     }
   }
 }

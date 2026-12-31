@@ -114,6 +114,7 @@
               "created": { "type": "string" },
               "createdAsWritten": { "type": "string" },
               "retrieved": { "type": "string" },
+              "received": {"description": "When the person received it, of a file (cascade:receivedOn), as the app that imported it said.", "type": "string"},
               "retrievedFrom": { "type": "string" },
               "title": {"description": "The document's own title (dct:title).", "type": "string"},
               "language": {"description": "The language it is written in (dct:language).", "type": "string"},

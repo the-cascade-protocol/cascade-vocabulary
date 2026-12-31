@@ -1,6 +1,6 @@
 # Each report that states an ACMG classification, the one row of a version of a variant classifications table that the
 # variant it interprets finds, and one verdict on how the report stands to the row. It reads each entry by its lead's
-# current version (queries/derivations/lead-members.rq), a variant entry by every member's, since codes are identity,
+# current version (queries/derivations/entry-picks.rq), a variant entry by every member's, since codes are identity,
 # and the rows inside GRAPH ?origin, as a rule's query does. ?report is the interpretation's entry, ?variant the entry of
 # the variant its lead interprets, ?row the row's subject, ?origin the version and ?verdict one of four
 # literals. A variant finds its row as rule R13 does: through its ClinVar VariationIDs, as the rows of those variations,

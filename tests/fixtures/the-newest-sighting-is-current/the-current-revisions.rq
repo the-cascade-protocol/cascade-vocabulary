@@ -1,0 +1,7 @@
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+SELECT ?record ?revision ?seen ?basis
+WHERE {
+  ?record cascade:currentRevision ?revision .
+  ?revision cascade:lastObservedAsOf ?seen ; cascade:lastObservedAsOfBasis ?basis .
+}

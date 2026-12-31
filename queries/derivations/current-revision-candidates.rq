@@ -1,33 +1,32 @@
-# The ladder's first three steps over a record's revisions. A revision an Erroneous that stands names is out. So is one a
-# Before that stands places before another revision of the record that no such Erroneous names, unless that other is
-# placed before it in turn, directly or through the record's other revisions: Befores that form a cycle remove nothing.
-# Of what is left, the revisions at the latest source change time stay, and so does every one carrying none: the first
-# instant xsd:dateTime can write stands for none, so a record none of whose revisions carries one keeps them all.
+# What the ladder's first five steps leave (C2). A candidate sighting a later pull supersedes is out, and a revision with a
+# sighting left is a candidate for its record's current one. It is ranked by the greatest time of its sightings left, less
+# those a ClockDiscounted discounts (cascade:lastObservedAsOf), with that time's basis, the least IRI of several. One all
+# of whose sightings are discounted has no such time, and the basis is of them all.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
-PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-CONSTRUCT { ?record cascade:currentRevisionCandidate ?r }
+CONSTRUCT {
+  ?record cascade:currentRevisionCandidate ?r .
+  ?r cascade:lastObservedAsOf ?seen ; cascade:lastObservedAsOfBasis ?basis .
+}
 WHERE {
-  { SELECT ?record (MAX(COALESCE(?changed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest)
+  { SELECT ?record ?r ?greatest (MIN(STR(?basis1)) AS ?leastBasis)
     WHERE {
-      ?r0 cascade:revisionOf ?record .
-      MINUS { ?r0 cascade:revisionJudgedErroneousBy ?wrong0 }
-      MINUS {
-        ?r0 cascade:judgedBeforeRevisionOfSameRecord ?later0 .
-        FILTER NOT EXISTS { ?later0 cascade:revisionJudgedErroneousBy ?laterWrong0 }
-        FILTER NOT EXISTS { ?later0 cascade:judgedBeforeRevisionOfSameRecord+ ?r0 }
-      }
-      OPTIONAL { ?r0 pav:lastUpdateOn ?changed0 }
+      { SELECT ?record ?r (MAX(IF(BOUND(?discount0), "0001-01-01T00:00:00Z"^^xsd:dateTime, ?observed0)) AS ?greatest)
+        WHERE {
+          ?record cascade:candidateSighting ?s0 .
+          MINUS { ?s0 cascade:supersededByLaterPull true }
+          ?s0 cascade:sightingOf ?r ; cascade:observedAsOf ?observed0 .
+          OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+        }
+        GROUP BY ?record ?r }
+      ?record cascade:candidateSighting ?s1 .
+      MINUS { ?s1 cascade:supersededByLaterPull true }
+      ?s1 cascade:sightingOf ?r ; cascade:observedAsOf ?observed1 ; cascade:observedAsOfBasis ?basis1 .
+      OPTIONAL { ?s1 cascade:observationTimeDiscountedBy ?discount1 }
+      FILTER (IF(BOUND(?discount1), "0001-01-01T00:00:00Z"^^xsd:dateTime, ?observed1) = ?greatest)
     }
-    GROUP BY ?record }
-  ?r cascade:revisionOf ?record .
-  MINUS { ?r cascade:revisionJudgedErroneousBy ?wrong }
-  MINUS {
-    ?r cascade:judgedBeforeRevisionOfSameRecord ?later .
-    FILTER NOT EXISTS { ?later cascade:revisionJudgedErroneousBy ?laterWrong }
-    FILTER NOT EXISTS { ?later cascade:judgedBeforeRevisionOfSameRecord+ ?r }
-  }
-  OPTIONAL { ?r pav:lastUpdateOn ?changed }
-  FILTER (!BOUND(?changed) || ?changed = ?latest)
+    GROUP BY ?record ?r ?greatest }
+  BIND (IF(?greatest = "0001-01-01T00:00:00Z"^^xsd:dateTime, 1/0, ?greatest) AS ?seen)
+  BIND (IRI(?leastBasis) AS ?basis)
 }

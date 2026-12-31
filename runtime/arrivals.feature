@@ -11,13 +11,44 @@ Feature: Arrivals
   a backup, and pulls on a clock that ran behind.
 
   Rule: A1. A document whose bytes the pod already keeps brings nothing new
-    It is not converted, and nothing is written but the audit record of the import (U1).
+    It is not converted, and nothing is written but the audit record of the import (U1). But a live pull that answers with
+    the bytes of a document the pod keeps, one that states no time it was made (dct:created), answered as of
+    (cascade:answeredAsOf) or was gathered (cascade:gatheredOn), saw its source give those states again. Its import is
+    written, with prov:used that document and, as cascade:retrievedAgainOn, when the pull retrieved it, so that each state
+    counts as last seen then (C2); it adds no document and no revision. It holds the types, the label and start the pull
+    gives, the runtime's association and its snapshot, and no adapter's association, since nothing was converted. Where
+    every state the document gave carries a source change time, which the pull gives again, nothing is written.
 
     Example: an export bringing a document the pod already keeps writes nothing
       Given a new pod for Ada on 2026-01-01 at 09:00
       And the export "first-export" is imported on 2026-01-02 at 10:00
       When the export "same-bytes" is imported on 2026-01-03 at 10:00
       Then that step wrote no file
+
+    Example: a pull answering with the bytes of an earlier pull makes that pull's state current again, and adds no revision
+      The second pull says the allergy is inactive; the third answers with the first pull's bytes, that it is active.
+
+      Given a new pod for Finn on 2026-05-31 at 09:00
+      And the pull "hospital-unstamped-pull" is imported on 2026-06-10 at 09:00
+      And the pull "hospital-pull-on-a-clock-behind" is imported on 2026-06-11 at 09:00
+      When the pull "hospital-unstamped-pull-again" is imported on 2026-06-12 at 09:00
+      Then allergy "Sesame" has these revisions:
+        | arrived             | version | clinical status | after               |
+        | 2026-06-10 at 09:00 | 1       | active          |                     |
+        | 2026-06-11 at 09:00 | 2       | inactive        | 2026-06-10 at 09:00 |
+      And these records have:
+        | record           | field   | value |
+        | allergy "Sesame" | version | 1     |
+      When the query is:
+        """
+        SELECT ?retrievedAgain ?document WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:hospital-unstamped-pull-again> prov:generated ?file }
+          GRAPH ?file { ?import a cascade:DocumentImport ; prov:used ?document ; cascade:retrievedAgainOn ?retrievedAgain }
+        }
+        """
+      Then it answers:
+        | retrievedAgain                       | document                                            |
+        | "2026-06-12T09:00:00Z"^^xsd:dateTime | the document "hospital-unstamped-pull/bundle.json" |
 
   Rule: A2. A record's first arrival writes the record, its version, and a revision with no prov:wasRevisionOf
 
@@ -37,6 +68,15 @@ Feature: Arrivals
     holds, whatever stamp the revision holding it carries. Either holds whether or not the arrival would be current: it
     would be only if a judgment removed the revision that holds its state, and writing it again would undo the
     judgment. A source version alone tells nothing apart.
+
+    Its document says that it gave the state again, so that the state counts as last seen in the newest document that gives
+    it (C2), and the record's history shows no change that did not happen: cascade:repeatsState, in the import's own
+    description (A11), names each revision of the record that holds the version with the arrival's own source change time,
+    or, like it, with none; or, where none does, a cascade:RepeatedState, a blank node with the version and the
+    arrival's change time, if it has one. It names nothing where the pod already holds a sighting that would rank the same:
+    the document has no dct:created, the arrival carries a change time, and a document with no dct:created gave that
+    version with that change time before, whether it wrote a revision or repeated one. A revision whose document says when
+    it was made does not rank the same, being ranked by that.
 
     Example: an older state the record holds arrives again after a newer one, and writes nothing
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -58,7 +98,8 @@ Feature: Arrivals
         | 2026-01-04 at 10:00 | 2       | 2026-01-02 at 10:00 |
 
   Rule: A4. An arrival whose version is the record's current version writes no revision
-    Even under a new source version or a new source change time.
+    Even under a new source version or a new source change time. Its document says that it gave the state again, as A3 says,
+    a new change time on a cascade:RepeatedState.
     The record's current version is its current revision's, as the ladder picks it before the step (C2).
 
     Example: the peanut allergy arrives again unchanged under a new source version
@@ -146,8 +187,8 @@ Feature: Arrivals
         | cascade:revisionOf   | allergy "Peanut"                     |
         | cascade:version      | version 1 of allergy "Peanut"        |
         | prov:generatedAtTime | "2026-01-02T10:00:00Z"^^xsd:dateTime |
-        | cascade:observedAsOf | "2026-01-02T10:00:00Z"^^xsd:dateTime |
-        | cascade:observedAsOfBasis | cascade:ObservedFromRetrieved |
+        | cascade:observedAsOf | "2025-12-01T00:00:00Z"^^xsd:dateTime |
+        | cascade:observedAsOfBasis | cascade:ObservedFromSourceChanged |
         | prov:wasGeneratedBy  | <urn:cascade:step:first-export>      |
         | pav:version          | "1"                                  |
         | pav:lastUpdateOn     | "2025-12-01T00:00:00Z"^^xsd:dateTime |
@@ -190,10 +231,12 @@ Feature: Arrivals
 
   Rule: A11. An import that kept any document writes its description once
     That description is that it is a cascade:DocumentImport and a prov:Activity; the label, the start and the
-    association the adapter gave; the runtime that performed the import (N7); and prov:used for each kept document. The
-    import's snapshot (N14) is in its file.
-    An import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing but its audit
-    record (U1), not even its own description.
+    association the adapter gave; the runtime that performed the import (N7); prov:used for each kept document; and what
+    each says of a state it gave again (cascade:repeatsState, A3). The import's snapshot (N14) is in its file.
+    A live pull that retrieved a kept document again is written too, with prov:used that document,
+    cascade:retrievedAgainOn and no adapter's association (A1).
+    Any other import that kept nothing, every document it brought being one the pod already keeps (A1), writes nothing but
+    its audit record (U1), not even its own description.
 
     Example: an import writes its label, its start, its association and each document it kept
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -734,9 +777,8 @@ Feature: Arrivals
       Then it answers nothing
 
   Rule: A18. An import whose source reports states older than it reported before files one finding naming each record that went back
-    A live pull is a document retrieved on a date
-    (pav:retrievedOn) that answers as of no other instant (cascade:answeredAsOf); two are of one source when both name
-    one transmitter, the same agent, or neither names one, as the ladder reads them (C2). An arrival from a live pull
+    A live pull is a document that states pav:retrievedBy; two are of one source when both name one transmitter, the same
+    agent, or neither names one and both state one cascade:serverBaseUrl, as the ladder reads them (C2). An arrival from a live pull
     that carries a source change time, of a record holding revisions from live pulls of the same source stamped later,
     contradicts each of those. After its revisions and before its act (W1), the import files one
     cascade:FindingForReview whose oa:hasBody is cascade:SourceReportedOlderStates, whose oa:motivatedBy is
@@ -745,8 +787,8 @@ Feature: Arrivals
     each earlier act and each record that went back. It names no record a finding the pod holds already names with
     each revision the arrival contradicts, acknowledged or not, and is not filed when it would name none: a repeat pull
     of the rolled-back states files nothing. The current pick is unchanged (C2): a state the record held writes
-    nothing, and one it never held is written and ranked below the later stamp. A copy by another path, an export or a
-    transmitter's, contradicts nothing. It carries no time and names no act, and is named by cascade:FindingNamingRule
+    no revision, and one it never held is written and ranked below the later stamp. A copy by another path, a file, an
+    export or a transmitter's, contradicts nothing. It carries no time and names no act, and is named by cascade:FindingNamingRule
     from its triples.
 
     Example: a pull after the hospital restored a backup files one finding, and shows the later states still
@@ -820,13 +862,16 @@ Feature: Arrivals
   Rule: A19. An act whose revisions show the writer's clock behind files one finding, unless an act in its first-parent ancestry filed one no one answered
     A revision's observation time is the writer's own clock when its cascade:observedAsOfBasis (C1) is
     cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted or cascade:ObservedFromConnectStarted, or
-    is cascade:ObservedFromRetrieved and its document is of a live pull that names no transmitter (A18).
+    is cascade:ObservedFromRetrieved and its document is a live pull (A18). A file's dates are never the writer's clock.
     Three checks run on each revision an act writes, each asking for at least one whole day: one whose observation time
     is the writer's clock and precedes the cascade:observedAsOf of a head it names (prov:wasRevisionOf); one from a live
-    pull that names no transmitter whose source change time (pav:lastUpdateOn) is after the pull's pav:retrievedOn; and
+    pull whose source change time (pav:lastUpdateOn) is after the pull's pav:retrievedOn; and
     one whose basis is cascade:ObservedFromDocumentCreated and whose cascade:observedAsOf is after the act's start, its
     prov:generatedAtTime, as a document made after the import that brought it began. The last two cannot tell a writer's
-    slow clock from a fast one of the source or of the document's maker.
+    slow clock from a fast one of the source or of the document's maker. In these checks a creation time with no time of
+    day, or no time zone, counts as the earliest instant it can be, its first instant or its clock time at +14:00, and not
+    as C1 ranks it: a document dated today and imported just after midnight in New Zealand would otherwise show a clock a
+    day behind that was right.
     After its revisions and before its act (W1), the act files a cascade:FindingForReview whose oa:hasBody is
     cascade:ClockBehind, whose oa:motivatedBy is oa:classifying, whose oa:hasTarget is each revision any of the three checks
     found, and whose cascade:writerClockBehindByAtLeastDays is the greatest whole number of days one of them shows; it

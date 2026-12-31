@@ -1,0 +1,34 @@
+# Of a record's candidate sightings in live pulls that give no date, each one that a later pull (cascade:laterPullThan) from
+# the same source follows is superseded, whatever their clocks say (C2): a document that says when it was made, a record
+# that says when it changed and an answer as of a time are ranked by those, never by the order they were pulled in. Each
+# sighting is compared only with the record's furthest-on pull of that source, the one after the most pulls, not with
+# every other: that is all of them where a writer's pulls follow one another, and
+# pulls-superseded-on-another-branch.rq compares the few this leaves. Each side is a SELECT of its own, so an engine works
+# it out once and joins the two, and the cost grows with the sightings and not with their pairs.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+CONSTRUCT { ?sighting cascade:supersededByLaterPull true }
+WHERE {
+  { SELECT DISTINCT ?record ?source ?furthestAct
+    WHERE {
+      { SELECT ?record ?source (MAX(?count) AS ?most)
+        WHERE {
+          ?record cascade:candidateSighting ?any .
+          ?any cascade:pulledFrom ?source ; cascade:sightedInAct ?anyAct .
+          { SELECT ?anyAct (COUNT(?before) AS ?count) WHERE { ?anyAct cascade:laterPullThan ?before } GROUP BY ?anyAct }
+        }
+        GROUP BY ?record ?source }
+      { SELECT ?furthestAct (COUNT(?earlier) AS ?most) WHERE { ?furthestAct cascade:laterPullThan ?earlier } GROUP BY ?furthestAct }
+      { SELECT ?record ?source ?furthestAct
+        WHERE {
+          ?record cascade:candidateSighting ?furthest .
+          ?furthest cascade:pulledFrom ?source ; cascade:sightedInAct ?furthestAct .
+        } }
+    } }
+  { SELECT ?record ?source ?sighting ?act
+    WHERE {
+      ?record cascade:candidateSighting ?sighting .
+      ?sighting cascade:pulledFrom ?source ; cascade:sightedInAct ?act .
+    } }
+  FILTER EXISTS { ?furthestAct cascade:laterPullThan ?act }
+}

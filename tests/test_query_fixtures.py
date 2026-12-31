@@ -3,6 +3,7 @@ from collections import Counter
 
 import pytest
 from rdflib import RDF, Graph, URIRef
+from rdflib.namespace import DCTERMS
 
 from contract import CASCADE, PROV, named, query
 from engines import ENGINES, bound_to_records, marked_groups
@@ -178,15 +179,13 @@ class TestWhatEachQueryGives:
                 (probe(judgment, "wrong"), RDF.type, CASCADE.Revision),
                 (judgment, CASCADE.verdict, CASCADE.Before), (judgment, CASCADE.earlierMember, probe(judgment, "earlier")),
                 (judgment, PROV.hadMember, probe(judgment, "later")),
-                (judgment, CASCADE.verdict, CASCADE.ClockDiscounted), (judgment, PROV.hadMember, probe(judgment, "act")),
-                (probe(judgment, "discounted"), PROV.wasGeneratedBy, probe(judgment, "act")),
-                (probe(judgment, "discounted"), RDF.type, CASCADE.Revision))})
+                (judgment, CASCADE.verdict, CASCADE.ClockDiscounted), (judgment, PROV.hadMember, probe(judgment, "act")))})
             read = store.construct(query("derivations/revision-judgments.rq"))
             counted = {judgment for judgment, _, _ in store.construct(query(named("lenses")["everyday"]))} & judgments
             assert counted and counted != judgments
             assert {j for j in judgments if (probe(j, "wrong"), CASCADE.revisionJudgedErroneousBy, j) in read} == counted
             assert {j for j in judgments if (probe(j, "earlier"), CASCADE.judgedBefore, probe(j, "later")) in read} == counted
-            assert {j for j in judgments if (probe(j, "discounted"), CASCADE.observationTimeDiscountedBy, j) in read} == counted
+            assert {j for j in judgments if (probe(j, "act"), CASCADE.clockDiscountedBy, j) in read} == counted
 
 
 class TestMatcherComparisons:
@@ -207,28 +206,35 @@ class TestMatcherComparisons:
                 assert rows_of(store, bound_to_records(text, records)) == unbound, name
 
 
-# The bases whose time is another triple of the revision or its document. The others name the start of the act that
-# generated the revision, which is its prov:generatedAtTime (N4).
+# The bases whose time is another triple of the revision or its document, in the order C1 takes them. The others name the
+# start of the act that generated the revision, which is its prov:generatedAtTime (N4).
 BASIS_SOURCES = {
-    CASCADE.ObservedFromAnswered: CASCADE.answeredAsOf,
-    CASCADE.ObservedFromRetrieved: URIRef("http://purl.org/pav/retrievedOn"),
+    CASCADE.ObservedFromDocumentCreated: DCTERMS.created,
     CASCADE.ObservedFromSourceChanged: URIRef("http://purl.org/pav/lastUpdateOn"),
+    CASCADE.ObservedFromAnswered: CASCADE.answeredAsOf,
+    CASCADE.ObservedFromGathered: CASCADE.gatheredOn,
+    CASCADE.ObservedFromRetrieved: URIRef("http://purl.org/pav/retrievedOn"),
+    CASCADE.ObservedFromReceived: CASCADE.receivedOn,
 }
 
 
 @pytest.mark.parametrize("fixture", [pytest.param(fixture, id=fixture.name) for fixture in FIXTURES])
 def test_observed_as_of_is_the_time_its_basis_names(fixture):
-    """No shape can see a fixture whose revision states one basis and another time."""
+    """No shape can see a fixture whose revision states one basis and another time, or a basis C1 takes after one it has."""
     graph = Graph()
     for path in fixture.files():
         graph.parse(fixture.folder / path, format="turtle", publicID=ADDRESS + path)
     wrong = []
     for revision, basis in graph.subject_objects(CASCADE.observedAsOfBasis):
+        documents = {*graph.objects(revision, PROV.wasDerivedFrom), *graph.objects(revision, PROV.hadPrimarySource)}
+        subjects = {revision, *documents}
+        first = next((name for name, time in BASIS_SOURCES.items() for subject in subjects
+                      if graph.value(subject, time)), basis)
+        if first != basis and documents:
+            wrong.append((str(revision), str(basis).split("#")[1], "has", str(first).split("#")[1]))
         if basis == CASCADE.ObservedFromDocumentCreated:
             continue  # ranked from a time that may be partial or zoneless (C1), so not equal to it
         if basis in BASIS_SOURCES:
-            document = graph.value(revision, PROV.wasDerivedFrom) or graph.value(revision, PROV.hadPrimarySource)
-            subjects = (revision, document)
             sources = [time for subject in subjects if subject for time in graph.objects(subject, BASIS_SOURCES[basis])]
         else:
             sources = list(graph.objects(revision, PROV.generatedAtTime))

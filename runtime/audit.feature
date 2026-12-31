@@ -31,7 +31,8 @@ Feature: Audit records
     there is no digest to compare: the runtime works out the files the body would write, and where they are all
     already there the call is a retry, answered from what they hold and writing its record alone; otherwise it is
     refused. An import's or a connect's id names nothing in the pod (N7) and is recorded, never compared: each such
-    call is a new call, and a repeat of the same files keeps nothing (A1, A11) and its record names nothing. The digest is of the body as
+    call is a new call, and a repeat of the same files keeps nothing (A1, A11) and its record names nothing, or, of a live pull whose
+    document gives no date, that call's import alone. The digest is of the body as
     cascade:auditRequestBodyDigest says, a call with no body, or one that cannot be written as I-JSON, having the
     digest of no bytes, and being refused; an import's and a connect's body is its files, each as its digest.
     The record is named by N17 and filed where pod-layout.ttl files a cascade:WriteAuditRecord. It is no act, so it

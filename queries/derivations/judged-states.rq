@@ -1,0 +1,69 @@
+# Each state a person's judgment takes out that is not its record's current one: a version a standing Erroneous takes out
+# (cascade:stateJudgedErroneousBy), or a Before a revision of (cascade:takenOutByBefore). Of each, cascade:lastJudgedOn is
+# when the person last said something of it: an Erroneous over it, a Before that places a revision at it earlier, or an entry
+# of it or of the current state. And cascade:sightingIfNotJudged is each sighting the ladder would weigh were it not judged:
+# of the sightings the judgments leave (standing-sightings.rq) and every one of this state, those its third and fourth steps
+# leave, by ?latest and ?best as in candidate-sightings.rq. states-given-since-judged.rq reads both.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?version cascade:lastJudgedOn ?lastSaid ; cascade:sightingIfNotJudged ?weighed }
+WHERE {
+  {
+    SELECT ?version (MAX(?saidAt) AS ?lastSaid)
+    WHERE {
+      { SELECT DISTINCT ?record ?version
+        WHERE {
+          ?out cascade:takenOutByBefore|cascade:stateJudgedErroneousBy ?by ; cascade:revisionOf ?record ; cascade:version ?version .
+          FILTER NOT EXISTS { ?record cascade:currentRevision ?now . ?now cascade:version ?version }
+        } }
+      {
+        ?judged cascade:version ?version ; cascade:placedEarlierBy|cascade:stateJudgedErroneousBy ?judgment .
+        ?judgment prov:generatedAtTime ?saidAt .
+      } UNION {
+        ?entered cascade:version ?version ; prov:wasGeneratedBy ?session .
+        ?session a cascade:HandEntrySession ; prov:startedAtTime ?saidAt .
+      } UNION {
+        ?record cascade:currentRevision ?current . ?current cascade:version ?shown .
+        ?enteredShown cascade:version ?shown ; prov:wasGeneratedBy ?itsSession .
+        ?itsSession a cascade:HandEntrySession ; prov:startedAtTime ?saidAt .
+      }
+    }
+    GROUP BY ?version
+  } UNION {
+    { SELECT ?version (MAX(COALESCE(?changed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest) (MIN(?level0) AS ?best)
+      WHERE {
+        { SELECT DISTINCT ?version ?s0
+          WHERE {
+            { ?out0 cascade:takenOutByBefore|cascade:stateJudgedErroneousBy ?by0 ; cascade:revisionOf ?record0 ; cascade:version ?version .
+              ?record0 cascade:standingSighting ?s0 }
+            UNION
+            { ?out1 cascade:takenOutByBefore|cascade:stateJudgedErroneousBy ?by1 ; cascade:version ?version .
+              ?holding1 cascade:version ?version . ?s0 cascade:sightingOf ?holding1 }
+          } }
+        ?s0 cascade:observedAsOfBasis ?basis0 .
+        OPTIONAL { ?s0 pav:lastUpdateOn ?changed0 }
+        OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+        BIND (IF(BOUND(?discount0), 4,
+              IF(?basis0 IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged), 1,
+              IF(?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 3, 2))) AS ?level0)
+      }
+      GROUP BY ?version }
+    { SELECT DISTINCT ?version ?weighed
+      WHERE {
+        { ?out2 cascade:takenOutByBefore|cascade:stateJudgedErroneousBy ?by2 ; cascade:revisionOf ?record2 ; cascade:version ?version .
+          ?record2 cascade:standingSighting ?weighed }
+        UNION
+        { ?out3 cascade:takenOutByBefore|cascade:stateJudgedErroneousBy ?by3 ; cascade:version ?version .
+          ?holding3 cascade:version ?version . ?weighed cascade:sightingOf ?holding3 }
+      } }
+    ?weighed cascade:observedAsOfBasis ?basis .
+    OPTIONAL { ?weighed pav:lastUpdateOn ?changed }
+    OPTIONAL { ?weighed cascade:observationTimeDiscountedBy ?discount }
+    FILTER (!BOUND(?changed) || ?changed = ?latest)
+    FILTER (IF(?basis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?best > 2,
+               !BOUND(?discount) || ?best > 1 || ?basis = cascade:ObservedFromEntrySessionStarted))
+  }
+}

@@ -1,0 +1,14 @@
+# Which act pulled after which: of two acts that brought sightings of live pulls that give no date (cascade:pulledFrom), the
+# one whose snapshot descends from the other's is the later, whatever their clocks say (C2). It is worked out once for the
+# acts, never for each record's sightings, since a daily pull sights every record again.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?later cascade:laterPullThan ?earlier }
+WHERE {
+  { SELECT DISTINCT ?later WHERE { ?sighting cascade:pulledFrom ?source ; cascade:sightedInAct ?later } }
+  ?laterSnapshot prov:wasGeneratedBy ?later ; a cascade:Snapshot ;
+                 (cascade:firstParentSnapshot|cascade:mergedParentSnapshot)+ ?earlierSnapshot .
+  ?earlierSnapshot prov:wasGeneratedBy ?earlier .
+  { SELECT DISTINCT ?earlier WHERE { ?earlierSighting cascade:pulledFrom ?earlierSource ; cascade:sightedInAct ?earlier } }
+}

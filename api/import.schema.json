@@ -37,7 +37,7 @@
           "x-cascade-path": ["prov:used", "prov:wasAttributedTo", "rdfs:label"]
         },
         "for": {
-          "description": "The person the files are for, as the person bringing them in says: the import files a person's cascade:ImportedFor naming itself, its id the one given, of the subject given, attributed to the session's requesting person, as judge's importedFor arm files it, with that call's own audit record, before it runs the matcher. Whatever that judge call would refuse refuses the import before it writes: a subject that is not the pod's, a session for no one, the import's own id, an id an earlier call carried, or one the pod holds. A record the import brings whose patient the pod holds no revision of is then the subject's while that judgment stands (M2c); retract takes it back, and judge's importedFor names the import again. An import that keeps nothing makes no import, and files none. Left out, the import names no one.",
+          "description": "The person the files are for, as the person bringing them in says: the import files a person's cascade:ImportedFor naming itself, its id the one given, of the subject given, attributed to the session's requesting person, as judge's importedFor arm files it, with that call's own audit record, before it runs the matcher. Whatever that judge call would refuse refuses the import before it writes: a subject that is not the pod's, a session for no one, the import's own id, an id an earlier call carried, or one the pod holds. A record the import brings whose patient the pod holds no revision of is then the subject's while that judgment stands (M2c); retract takes it back, and judge's importedFor names the import again. An import that writes no import of its own (A11) files none. Left out, the import names no one.",
           "type": "object",
           "properties": {
             "id": {
@@ -55,10 +55,10 @@
           "x-cascade-property": []
         },
         "receivedAt": {
-          "description": "For a FHIR Bundle or NDJSON file: when the person received it, a time in UTC. Left out, the file's records state no time they were received.",
+          "description": "For a FHIR Bundle or NDJSON file: when the person received it, a time in UTC. Left out, the document states no time it was received. It is no date of the source's: a state resting on it ranks below any that rests on a date the source gave or on a pull (C2).",
           "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
-          "x-cascade-path": ["prov:used", "pav:retrievedOn"]
+          "x-cascade-path": ["prov:used", "cascade:receivedOn"]
         }
       },
       "required": ["files"],
@@ -71,7 +71,7 @@
       ]
     },
     "written": {
-      "description": "What the import did. An import of documents the pod already keeps (A1, A11) wrote nothing, made no import and names no profile; it succeeded, and its audit record names nothing.",
+      "description": "What the import did. An import of documents the pod already keeps (A1, A11) wrote nothing, made no import and names no profile; it succeeded, and its audit record names nothing. A live pull of one that gives no date wrote its import alone, saying the source gave those states again: it added and changed no record.",
       "type": "object",
       "properties": {
         "wrote": {

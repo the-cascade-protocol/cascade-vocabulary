@@ -1,0 +1,7 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:import a prov:Activity, cascade:DocumentImport ; prov:startedAtTime "2026-06-08T08:59:30Z"^^xsd:dateTime ; prov:used :bundle ; cascade:retrievedAgainOn "2026-06-08"^^xsd:date .

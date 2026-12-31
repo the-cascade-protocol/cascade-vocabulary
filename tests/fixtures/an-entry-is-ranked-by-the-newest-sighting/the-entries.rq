@@ -1,0 +1,4 @@
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+SELECT DISTINCT ?lead ?statusFrom ?onsetFrom
+WHERE { ?entry cascade:leadMember ?lead ; cascade:statusFrom ?statusFrom ; cascade:onsetDateFrom ?onsetFrom }

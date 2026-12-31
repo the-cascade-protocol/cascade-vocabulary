@@ -1,0 +1,11 @@
+?kind	?about	?named	?release
+"no-basis"	<urn:x:gout>	<urn:x:goutResolvedThatMorning>	
+"no-basis"	<urn:x:gout>	<urn:x:goutActiveOnTheDay>	
+"no-basis"	<urn:x:asthma>	<urn:x:asthmaActiveIn2019>	
+"no-basis"	<urn:x:asthma>	<urn:x:asthmaResolvedPulled>	
+"no-basis"	<urn:x:eczema>	<urn:x:eczemaActiveIn2019>	
+"no-basis"	<urn:x:eczema>	<urn:x:eczemaResolvedInFebruary>	
+"no-basis"	<urn:x:migraine>	<urn:x:migraineResolvedIn2019>	
+"no-basis"	<urn:x:migraine>	<urn:x:migraineActiveInFebruary>	
+"observed-later"	<urn:x:cough>	<urn:x:coughEntered>	
+"observed-later"	<urn:x:cough>	<urn:x:coughActiveIn2019>	

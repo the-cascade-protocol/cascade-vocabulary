@@ -310,7 +310,7 @@ Feature: Alex Rivera's pod
         | H1-ALG-SULFA, H2O-ALG-SULFA, H2F-ALG-SULFA |
 
   Rule: P22. A person's mistaken Same hides a status
-    J10 (E8) joins resolved bronchitis with active asthma: the joined entry shows resolved, from the most recent arrival,
+    J10 (E8) joins resolved bronchitis with active asthma: the joined entry shows resolved, whose source changed it last,
     until E13 brings active asthma and J20 retracts J10.
 
     Example: Alex's mistaken Same joins bronchitis with asthma, and their entry shows bronchitis's resolved status
@@ -334,7 +334,7 @@ Feature: Alex Rivera's pod
         | status from | H2F-CON-ASTHMA |
 
   Rule: P23. An unchanged record arriving again is not received again
-    H1-ALG-PCN is in x-e4, x-e6, x-e10, x-e12 and x-e15: most recently received still dates it from E2.
+    H1-ALG-PCN is in x-e4, x-e6, x-e10, x-e12 and x-e15: each repeats a state its source has not changed since, so its history still dates it from E2.
 
     No example: P9 and P17 show it, an export or a record sent again writing nothing.
 

@@ -1,0 +1,36 @@
+# What the date a candidate revision is ranked by can mean, where a source gave it (cascade:lastObservedAsOf, C5): of each
+# sighting that gives it, the first and the last instant it can be. A time with a zone is that instant, and so is a change
+# time. A time with no zone is any from that clock time at +14:00 to it at -12:00. A year, a month or a day is any from its
+# first instant to its last second, in the zone it states, or, with none, from the first at +14:00 to the last at -12:00. A
+# leap year is one divisible by 4, as each from 1901 to 2099 is. Only a record with candidates at two versions has a pick,
+# so only its are worked out.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?s cascade:observedNoEarlierThan ?first ; cascade:observedNoLaterThan ?last }
+WHERE {
+  { SELECT DISTINCT ?r
+    WHERE {
+      ?record cascade:currentRevisionCandidate ?r , ?other .
+      ?r cascade:version ?version . ?other cascade:version ?otherVersion .
+      FILTER (?version != ?otherVersion)
+    } }
+  ?r cascade:lastObservedAsOf ?seen ; cascade:lastObservedAsOfBasis ?basis .
+  FILTER (?basis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
+  ?s cascade:sightingOf ?r ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis .
+  FILTER (?observed = ?seen)
+  OPTIONAL { ?s cascade:sightedInDocument/dct:created ?created }
+  BIND (REPLACE(STR(?created), "(Z|[+-][0-9][0-9]:[0-9][0-9])$", "") AS ?clock)
+  BIND (SUBSTR(STR(?created), STRLEN(?clock) + 1) AS ?zone)
+  BIND (IF(?basis = cascade:ObservedFromDocumentCreated, DATATYPE(?created), xsd:string) AS ?kind)
+  BIND (SUBSTR(?clock, STRLEN(?clock) - 1) AS ?month)
+  BIND (xsd:integer(SUBSTR(?clock, 1, 4)) / 4 AS ?quarter)
+  BIND (IF(?month = "02", IF(?quarter = FLOOR(?quarter), "29", "28"), IF(?month IN ("04", "06", "09", "11"), "30", "31")) AS ?lastDay)
+  BIND (IF(?kind = xsd:gYear, "-01-01T00:00:00", IF(?kind = xsd:gYearMonth, "-01T00:00:00", IF(?kind = xsd:date, "T00:00:00", ""))) AS ?start)
+  BIND (IF(?kind = xsd:gYear, "-12-31T23:59:59", IF(?kind = xsd:gYearMonth, CONCAT("-", ?lastDay, "T23:59:59"),
+        IF(?kind = xsd:date, "T23:59:59", ""))) AS ?end)
+  BIND (?kind = xsd:string || (?kind = xsd:dateTime && ?zone != "") AS ?exact)
+  BIND (IF(?exact, ?observed, STRDT(CONCAT(?clock, ?start, IF(?zone = "", "+14:00", ?zone)), xsd:dateTime)) AS ?first)
+  BIND (IF(?exact, ?observed, STRDT(CONCAT(?clock, ?end, IF(?zone = "", "-12:00", ?zone)), xsd:dateTime)) AS ?last)
+}

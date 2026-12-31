@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "an-entry-is-ranked-by-the-newest-sighting" ;
+  rdfs:comment "Five conditions, each of two records the person joined. Gout is resolved in a document of 2023 and active in a file, imported a day later, that says no date it was made. Asthma is active in a hospital's document of January and resolved in another's of February, and the first hospital's document of March gives its state again. Eczema is resolved in the first hospital's document of February, changed then, and in its document of March, which gives no change time; and active in the second's of April, last changed in January. Hives are the same, but that the first hospital's document of March words its state otherwise. Migraine is resolved in the first hospital's document of February and active in the second's of January, and the person placed the first's state before the second's." ;
+  mf:entries (
+    <#the-entries>
+  ) .
+
+<#the-entries> a mf:QueryEvaluationTest ;
+  mf:name "the-entries" ;
+  rdfs:comment "Gout's lead, status and onset date come from the document of 2023: the file rests on the day it was imported. Asthma's come from the first hospital's record, last seen in March. So do eczema's: the second hospital's April document is a copy of a state it last changed in January, before the first changed its own, and the document of March confirms the first's and never hands the entry to the other; nor does it hives', in other words. Migraine's come from the second hospital's record: the person's Before is read before the dates, for the status and the onset date as for the lead." ;
+  mf:action [ qt:query <the-entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entries.tsv> .
