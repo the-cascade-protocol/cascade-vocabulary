@@ -692,18 +692,21 @@ class TestWhatNoOrderOfImportChanges:
 
     @pytest.mark.parametrize("seed", range(30))
     def test_shows_the_last_written_and_says_what_differs(self, seed):
-        """shows one answer for every order of import, what the person entered first, else no active prescription behind an
-        earlier one unless a person said so, and a difference exactly where two members that count have one, a list's
+        """shows one answer for every order of import, none entered in error while another is not, of the others what the
+        person entered first, else no active prescription behind an earlier one unless a person said so, and a difference exactly where two members that count have one, a list's
         or the person's own included, which no choice of the first depends on"""
         story = Prescribed(random.Random(seed))
         shown = {story.shown(order) for order in story.orders}
         assert len(shown) == 1, story
         shown, by_name = shown.pop(), {each.name: each for each in story.prescriptions}
         left = story.left()
-        befores = [before for before in story.befores if left.issuperset(before)]
-        for first in {shown.lead, shown.status_from} - {None}:
-            assert first in left and first not in [earlier for earlier, _ in befores], story
-            if story.entered and story.entered[0][0].name in left:
+        for first, running in ((shown.lead, left), (shown.status_from, {name for name in left if by_name[name].status})):
+            befores = [before for before in story.befores if running.issuperset(before)]
+            if not running:
+                assert first is None, story
+                continue
+            assert first in running and first not in [earlier for earlier, _ in befores], story
+            if story.entered and story.entered[0][0].name in running:
                 assert first == story.entered[0][0].name, story
             elif first not in [later for _, later in befores] and by_name[first].written and by_name[first].said == "prescribed":
                 assert not [each for each in story.active() if each.said == "prescribed" and each.written and each.written[:10] > by_name[first].written[:10]], story

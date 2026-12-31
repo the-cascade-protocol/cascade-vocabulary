@@ -1,0 +1,14 @@
+# The members of a medication's or a dispense's entry that its source says were entered in error, while another member is
+# not (cascade:passedOverMember, C6): the entry takes neither its lead, its status nor its date from one
+# (lead-, status- and date-member-candidates.rq). A member is entered in error when its current version is of that class,
+# whichever words its source used (medication-lifecycles.rq, medication-dispense-lifecycles.rq). An entry of such members
+# alone passes none over. A record of another kind that is entered in error is in no entry (excluded-at-source.rq).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+CONSTRUCT { ?entry cascade:passedOverMember ?member }
+WHERE {
+  VALUES ?inError { cascade:MedicationEnteredInError cascade:MedicationDispenseEnteredInError }
+  ?member cascade:currentVersionStatusLifecycle ?inError ; cascade:inEntry ?entry .
+  ?other cascade:inEntry ?entry .
+  FILTER NOT EXISTS { ?other cascade:currentVersionStatusLifecycle ?inError }
+}
