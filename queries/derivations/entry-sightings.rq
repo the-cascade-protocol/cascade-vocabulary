@@ -1,8 +1,8 @@
 # The sightings an entry's lead, its status, its date and its onset date are each picked by (entry-picks.rq): one rule
 # for all four, the third and fourth steps of the ladder (C2, C6), over their own candidate members (lead-, status-
 # and date-member-candidates.rq). First a candidate is out when a Before that still holds places its current state
-# before another candidate's for the same pick (current-revisions-judged-before.rq), unless that one is placed before it in turn, directly or through
-# others, and so is a prescription that another active one still in the running puts aside, as written later
+# before another candidate's for the same pick (current-revisions-judged-before.rq), directly or through others, which
+# need not be candidates themselves, as one passed over is not, unless that one is placed before it in turn the same way; and so is a prescription that another active one still in the running puts aside, as written later
 # (prescriptions-put-aside.rq, C6e). Then the sightings the candidates' own records' ladders left are ranked together, and those of any revision
 # at each member's current version are pooled. A document that only confirms a member's state must never hand the
 # entry to another member's older one. So a member is not reduced to its newest sighting, nor to its current revision:
@@ -28,7 +28,7 @@ WHERE {
       }
       ?entry ?candidate ?member0 .
       MINUS {
-        ?member0 cascade:currentRevision ?placed0 . ?placed0 cascade:judgedBefore ?after0 .
+        ?member0 cascade:currentRevision ?placed0 . ?placed0 cascade:judgedBefore+ ?after0 .
         ?other0 cascade:currentRevision ?after0 . ?entry ?candidate ?other0 .
         FILTER NOT EXISTS { ?after0 cascade:judgedBefore+ ?placed0 }
       }
@@ -45,7 +45,7 @@ WHERE {
     GROUP BY ?entry ?candidate ?left }
   ?entry ?candidate ?member .
   MINUS {
-    ?member cascade:currentRevision ?placed . ?placed cascade:judgedBefore ?after .
+    ?member cascade:currentRevision ?placed . ?placed cascade:judgedBefore+ ?after .
     ?other cascade:currentRevision ?after . ?entry ?candidate ?other .
     FILTER NOT EXISTS { ?after cascade:judgedBefore+ ?placed }
   }

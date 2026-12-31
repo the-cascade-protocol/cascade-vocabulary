@@ -1,6 +1,7 @@
-# The members of an entry in the running for its lead, before the sources' dates rank them (entry-picks.rq). A record the
-# person entered, whose current revision is derived from no document, leads any entry it is in, so where an entry holds
-# one, a member derived from a document is out. A Before between two of those left is entry-sightings.rq's to read, as it
+# The members of an entry in the running for its lead, before the sources' dates rank them (entry-picks.rq). One entered in
+# error is out while another member is not (members-passed-over.rq). Of those left, a record the person entered, whose
+# current revision is derived from no document, leads any entry it is in, so where an entry holds one, a member derived
+# from a document is out. A Before between two of those left is entry-sightings.rq's to read, as it
 # reads one for the status and the dates.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -8,10 +9,12 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 CONSTRUCT { ?entry cascade:leadMemberCandidate ?member }
 WHERE {
   ?member cascade:inEntry ?entry ; cascade:currentRevision ?r .
+  MINUS { ?entry cascade:passedOverMember ?member }
   MINUS {
     { SELECT DISTINCT ?entry WHERE {
         ?entered cascade:inEntry ?entry ; cascade:currentRevision ?enteredRevision .
         FILTER NOT EXISTS { ?enteredRevision prov:wasDerivedFrom [] }
+        FILTER NOT EXISTS { ?entry cascade:passedOverMember ?entered }
       } }
     ?shadowed cascade:inEntry ?entry ; cascade:currentRevision ?r .
     ?r prov:wasDerivedFrom [] .

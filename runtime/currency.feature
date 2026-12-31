@@ -396,14 +396,27 @@ Feature: Currency
 
   Rule: C6. An entry shows every member, its lead's first
     An entry's cascade:leadMember is a record the person entered when it holds one; otherwise the member left once a
-    Before outside a cycle has placed the others' current states before its own, and an active prescription written later has
+    Before outside a cycle has placed the others' current states before its own, directly or through others, and an active prescription written later has
     put the earlier ones aside (C6e), ranked by C2's steps 3, 4 and 6 over all
     those members' sightings together, then by the least member IRI. They are pooled, not one time taken from each member:
     a document that only confirms a member's state, in the same words or others, must never hand the entry to another
     member's older state. So the latest change time, and whether any date is better than the day a file was brought in,
     are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
     current version. The entry's status and dates are taken the same way, a person's Before included,
-    from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq).
+    from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq). Befores that place A before X
+    and X before B place A before B, whatever X says: one that is passed over as below, or that states no status, still
+    orders the two around it.
+
+    A medicine or a dispense its source says was entered in error stays in its entry, since the person may have taken it
+    (FHIR R4, MedicationRequest.status: "Some of the actions that are implied by the medication request may have
+    occurred."), and gives the entry neither its lead, its status nor its dates (L4's too) while another member is not in
+    error. It is passed over (cascade:passedOverMember, queries/derivations/members-passed-over.rq) before the members
+    left are ranked, so what the person entered leads those, a person's Befores order those, also through one passed over, and bring back none passed
+    over, and where they state no status or no date the entry has none. A member is in error when its current version is of the class
+    entered-in-error (L1, L2), whichever words say so. An entry whose every member is in error passes none over. A
+    member of any other class, not taken among them, is never passed over. A record of another kind whose status
+    is the exact code entered-in-error is in no entry (queries/derivations/excluded-at-source.rq); in other words, it is
+    an entry's member as any other.
 
     A Before between two records orders their states, as one within a record does (C2), and not the revisions it names. The
     person said that one record's state is older than the other's, and only news of that record ends it: it changes to
@@ -429,8 +442,21 @@ Feature: Currency
     Different and the Sames through a third record disagree. tests/fixtures/highest-criticality and
     joined-through-a-third-record show them.
 
-    No example here shows this rule: no scripted input but a kit's joins a record the person entered to an imported
-    one. Priya's kit shows it, P15 and P11, and tests/fixtures/the-lead-member shows the rest.
+    The example shows a member in error passed over. No scripted input but a kit's joins a record the person entered to an
+    imported one: Priya's kit shows that, P15 and P11, and tests/fixtures/the-lead-member and
+    tests/test_differing_directions.py show the rest.
+
+    Example: a prescription in error, written and entered later, leads no entry that holds one that is not, nor gives it a status or a date
+      Given a new pod for Gus on 2026-12-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-12-01 at 09:01
+      And Gus enters "amlodipine-once-a-day-in-june" on 2026-12-02 at 09:00
+      And Gus enters "amlodipine-twice-a-day-in-november-nullified" on 2026-12-03 at 09:00
+      When the matcher runs on the records of that entry on 2026-12-03 at 09:05
+      Then the entry of medication RxNorm 197361 "amlodipine 5 MG, November, nullified" shows:
+        | field        | value                                            |
+        | status       | active                                           |
+        | lead member  | medication RxNorm 197361 "amlodipine 5 MG, June" |
+        | written date | 2026-06-01                                       |
 
   Rule: C6b. An allergy entry shows the most severe severity any member states, and says when one could not be ranked
     An allergy states a severity on each of its reactions (cascade:reactionSeverity) and may state one for the allergy

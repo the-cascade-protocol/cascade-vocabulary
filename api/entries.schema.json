@@ -841,7 +841,7 @@
           "const": true
         },
         "negative": {
-          "description": "Whether the entry is negative: every member states a term of cascade:NegativeStatements (refuted, stated as absent, entered in error, not done, cancelled, declined, not taken, do not perform, none known, planned; some for certain kinds alone, by cascade:appliesToClass) or is a medication request of intent proposal. A negative entry is never counted as current. Present, as `true`, only on a negative entry; left out otherwise.",
+          "description": "Whether the entry is negative: every member, but one passed over as entered in error while another is not, states a term of cascade:NegativeStatements (refuted, stated as absent, entered in error, not done, cancelled, declined, not taken, do not perform, none known, planned; some for certain kinds alone, by cascade:appliesToClass) or is a medication request of intent proposal. A negative entry is never counted as current. Present, as `true`, only on a negative entry; left out otherwise.",
           "type": "boolean"
         },
         "date": { "type": "string" },
@@ -984,11 +984,11 @@
         "status": { "type": "string" },
         "lifecycle": { "type": "string" },
         "started": {
-          "description": "When its use started, as rule L4 of runtime/lifecycle.feature gives it: the start of the member the entry takes its date from, else the earliest start any of its members states.",
+          "description": "When its use started, as rule L4 of runtime/lifecycle.feature gives it: the start of the member the entry takes its date from, else the earliest start any of its members states, but for one passed over as entered in error (rule C6 of runtime/currency.feature).",
           "type": "string"
         },
         "written": {
-          "description": "The day its prescription was written, as rule L4 of runtime/lifecycle.feature gives it: the written day of the member the entry takes its date from, else the latest written day any of its members states.",
+          "description": "The day its prescription was written, as rule L4 of runtime/lifecycle.feature gives it: the written day of the member the entry takes its date from, else the latest written day any of its members states, but for one passed over as entered in error (rule C6 of runtime/currency.feature).",
           "type": "string"
         },
         "ended": { "type": "string" }

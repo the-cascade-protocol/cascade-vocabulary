@@ -3915,17 +3915,21 @@ cascade:leadMember a owl:ObjectProperty ;
     rdfs:label "lead member"@en ;
     rdfs:comment "Derived: the member an entry shows first: of its cascade:leadMemberCandidate members, the one its cascade:leadSighting sightings show at the greatest time, beside each whose sightings left are all discounted by a ClockDiscounted, then the least IRI."@en .
 
+cascade:passedOverMember a owl:ObjectProperty ;
+    rdfs:label "passed over member"@en ;
+    rdfs:comment "Derived: of the entry of a medication or a dispense, a member whose current version is of the class entered in error (cascade:MedicationEnteredInError, cascade:MedicationDispenseEnteredInError) while another member's is not (queries/derivations/members-passed-over.rq, rule C6). The entry takes neither its lead, its status nor its date from it, and shows it among its members."@en .
+
 cascade:leadMemberCandidate a owl:ObjectProperty ;
     rdfs:label "lead member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry in the running for its lead before the sources' dates rank them: those the person entered if there are any, else every member."@en .
+    rdfs:comment "Derived: a member of the entry in the running for its lead before the sources' dates rank them: of its members but each cascade:passedOverMember, those the person entered if there are any, else all."@en .
 
 cascade:statusMemberCandidate a owl:ObjectProperty ;
     rdfs:label "status member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry its status may be taken from: one that states a status, and, of a kind whose status comes only from documents, one a document gave."@en .
+    rdfs:comment "Derived: a member of the entry its status may be taken from: one that states a status, is no cascade:passedOverMember, and, of a kind whose status comes only from documents, is one a document gave."@en .
 
 cascade:dateMemberCandidate a owl:ObjectProperty ;
     rdfs:label "date member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry its date may be taken from: one whose current version has a cascade:displayDate."@en .
+    rdfs:comment "Derived: a member of the entry its date may be taken from: one whose current version has a cascade:displayDate, and that is no cascade:passedOverMember."@en .
 
 cascade:onsetDateMemberCandidate a owl:ObjectProperty ;
     rdfs:label "onset date member candidate"@en ;

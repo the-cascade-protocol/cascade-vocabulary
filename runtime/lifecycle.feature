@@ -180,7 +180,7 @@ Feature: Medication lifecycle
         | taking answer at       | 2026-03-05 at 09:00                              |
         | taking answer judgment | the judgment "judge-sally-not-sure-of-albuterol" |
 
-  Rule: L4. A medication entry's start and written day are those of the member it takes its date from, else the earliest start and the latest written day any of its members states
+  Rule: L4. A medication entry's start and written day are those of the member it takes its date from, else the earliest start and the latest written day any of its members not passed over states
     An entry takes its date from the member queries/derivations/entry-picks.rq picks, and a medication's date is its
     start of use (cascade:medicationUseStartDate), else a time its statement is about (cascade:medicationUseTime, named
     use-time), else the day its prescription was written (cascade:prescriptionWrittenDate). A point is no start, so the
@@ -192,7 +192,8 @@ Feature: Medication lifecycle
     instruction. Each day is compared as an instant, a year or a month read as its first day and a zone honoured; a
     value that is not a date or a time is skipped; of two at one instant, the lesser as text is taken. Its members are
     the records the entry holds, so a record a Different keeps apart, or one left out, lends the entry none of its
-    days. When no member states a start, the entry has none, and when no member states a written day, it has none.
+    days, and nor does one passed over as entered in error (currency.feature, C6). When no member states a start, the
+    entry has none, and when no member states a written day, it has none.
 
     Gus's clinic and hospital list amlodipine, from 16 September and 1 October 2025; a prescription for it, written on
     14 October and entered last, joins both lists as one product code. Later, two prescriptions for it, written on
@@ -221,6 +222,32 @@ Feature: Medication lifecycle
         | lead member  | medication RxNorm 197361 "amlodipine 5 MG, on the clinic's list" |
         | start date   | 2025-09-16                                                       |
         | written date | 2025-10-14                                                       |
+
+    Example: a prescription in error lends its written day to no entry that holds one that is not
+      Given a new pod for Gus on 2026-12-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-12-01 at 09:01
+      And Gus enters "amlodipine-once-a-day-in-june" on 2026-12-02 at 09:00
+      And Gus enters "amlodipine-twice-a-day-in-november-nullified" on 2026-12-03 at 09:00
+      And Gus enters "amlodipine-once-a-day-on-a-list" on 2026-12-04 at 09:00
+      When the matcher runs on the records of that entry on 2026-12-04 at 09:05
+      Then the entry of medication RxNorm 197361 "amlodipine 5 MG, November, nullified" shows:
+        | field        | value                                                 |
+        | lead member  | medication RxNorm 197361 "amlodipine 5 MG, on a list" |
+        | start date   | 2026-06-01                                            |
+        | written date | 2026-06-01                                            |
+
+    Example: a list in error lends its start to no entry that holds a member that is not
+      Given a new pod for Gus on 2026-12-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-12-01 at 09:01
+      And Gus enters "amlodipine-once-a-day-on-a-list" on 2026-12-02 at 09:00
+      And Gus enters "amlodipine-on-a-list-from-march-nullified" on 2026-12-03 at 09:00
+      And Gus enters "amlodipine-once-a-day-in-june" on 2026-12-04 at 09:00
+      When the matcher runs on the records of that entry on 2026-12-04 at 09:05
+      Then the entry of medication RxNorm 197361 "amlodipine 5 MG, on a list from March, nullified" shows:
+        | field        | value                                            |
+        | lead member  | medication RxNorm 197361 "amlodipine 5 MG, June" |
+        | start date   | 2026-06-01                                       |
+        | written date | 2026-06-01                                       |
 
   Rule: L5. A read of exposure leaves out a negative member, one not taken and a proposal
     Every medication record with a start has an exposure, the span its current version's dates and supply cover
