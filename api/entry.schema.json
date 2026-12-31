@@ -466,7 +466,7 @@
           "type": "boolean"
         },
         "directionsDiffer": {
-          "description": "Of a medication: true when two of its active prescriptions give directions whose amount or timing differ (rule C6f), as a row of `entries` says it; each member's `dosages` say what it states. Left out otherwise.",
+          "description": "Of a medication: true when two of its active members, prescriptions, lists of what the person takes or what the person entered, give directions whose amount or timing differ (rule C6f), as a row of `entries` says it; each member's `dosages` say what it states. Left out otherwise.",
           "const": true
         },
         "date": { "$ref": "reads.schema.json#/$defs/textOrNull" },

@@ -1,12 +1,14 @@
-# Which dosages of two active prescriptions of one entry state the same timing (cascade:statesSameTimingAs), read from
-# their elements and never their words, so that directions-that-differ.rq can compare the two prescriptions (C6f). The
+# Which dosages of two active members of one medication entry state the same timing (cascade:statesSameTimingAs), read from
+# their elements and never their words, so that directions-that-differ.rq can compare the two members (C6f). The
 # timing is how often in how long a period, the event of the day and its offset, the time of day, the day of the week,
 # how long one time lasts and whether it is as needed, each as its source stated it. A period is compared as a length of
 # time, by UCUM's units, so 24 h is 1 d and 7 d is 1 wk; one with no frequency is once, as FHIR R4 says: "If no frequency
 # is stated, the assumption is that the event occurs once per period". Once in 12 h is not twice in a day: a schedule is
 # not worked out from another. Two that state none of these but, at most, as needed state the same timing when they have a
 # timing code in common, or neither has one: what a code means beside elements is in no table here. Where the dosages of
-# both prescriptions are steps, of more than one cascade:dosageSequence, so is the step compared. How long the course runs
+# both members are steps, of more than one cascade:dosageSequence, so is
+# the step compared, by its place in the order and not its number: FHIR R4's Dosage.sequence "Indicates the order in which
+# the dosage instructions should be applied or interpreted." How long the course runs
 # (its bounds and its count) is no part of it: a renewal starts its own.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -15,7 +17,7 @@ CONSTRUCT { ?one cascade:statesSameTimingAs ?other }
 WHERE {
   { SELECT DISTINCT ?version ?one ?otherVersion ?other
     WHERE {
-      ?entry cascade:activePrescription ?a , ?b .
+      ?entry cascade:activeMedicationMember ?a , ?b .
       FILTER (?a != ?b)
       ?a pav:hasCurrentVersion ?version . ?version cascade:directionsDosage ?one .
       ?b pav:hasCurrentVersion ?otherVersion . ?otherVersion cascade:directionsDosage ?other .
@@ -51,8 +53,12 @@ WHERE {
   FILTER (EXISTS { ?one cascade:dosageRepeatFrequency|cascade:dosageRepeatPeriod|cascade:dosageWhen|cascade:dosageTimeOfDay|cascade:dosageDayOfWeek ?inElements }
           || EXISTS { ?one cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem ?code . ?other cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem ?code }
           || NOT EXISTS { { ?one cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem ?any } UNION { ?other cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem ?any } })
-  OPTIONAL { ?one cascade:dosageSequence ?step }
-  OPTIONAL { ?other cascade:dosageSequence ?otherStep }
+  OPTIONAL { SELECT ?one (COUNT(DISTINCT ?upTo) AS ?step)
+             WHERE { ?steps cascade:directionsDosage ?one , ?each . ?one cascade:dosageSequence ?number . ?each cascade:dosageSequence ?upTo FILTER (?upTo <= ?number) }
+             GROUP BY ?one }
+  OPTIONAL { SELECT ?other (COUNT(DISTINCT ?upTo) AS ?otherStep)
+             WHERE { ?steps cascade:directionsDosage ?other , ?each . ?other cascade:dosageSequence ?number . ?each cascade:dosageSequence ?upTo FILTER (?upTo <= ?number) }
+             GROUP BY ?other }
   FILTER (COALESCE(?step = ?otherStep, !BOUND(?step) && !BOUND(?otherStep))
           || NOT EXISTS { ?version cascade:directionsDosage/cascade:dosageSequence ?i , ?j FILTER (?i != ?j) }
           || NOT EXISTS { ?otherVersion cascade:directionsDosage/cascade:dosageSequence ?k , ?l FILTER (?k != ?l) })

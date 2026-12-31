@@ -3,7 +3,7 @@
 # MedicationRequest.authoredOn is "The date (and perhaps time) when the prescription was initially written or authored
 # on", so the one written later is the newer instruction, whatever document gave each or when each last changed.
 #   One written on a later day puts the other aside, unless a person's Before places the other after it, directly or
-#     through others, or after one that it was not itself written on a later day than: the person said that the other
+#     through others, or after one that states the day it was written and that it was not itself written on a later day than: the person said that the other
 #     stands though one as new was written.
 #   One that follows the other as its prior prescription puts it aside, unless the other comes after it in turn, by the
 #     days, by such names or by a Before.

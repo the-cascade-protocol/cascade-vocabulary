@@ -6,3 +6,7 @@
 <urn:cascade:entry:66d2fb9f8d5007bd2a0b557c8d7b710d2b434023bad8333eb4be98ca73eb6ce4>	<urn:x:eSecond>	"Furosemide"	"active"				"2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
 <urn:cascade:entry:d1b721974ef8fdfd64212926084d8a36148e814fa11cb3d2f65dc2bb7f686f46>	<urn:x:fTaper>	"Prednisone"	"active"				"2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					
 <urn:cascade:entry:7d0b424b06d1f428bfbb16fa80f0170793325babb0cac570bdd8b2baffdfc8fc>	<urn:x:gSecond>	"Warfarin"	"active"				"2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:cascade:entry:5962059ad57417e745f9fdcdbd11cf8dfe7e9f67bfad7a2f60d0e78387d7d727>	<urn:x:jList>	"Simvastatin"	"active"				"2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					
+<urn:cascade:entry:a19035f38f9a526c230064664f9e4294d882a1fbeca0c618f3f2cd0e21f517e4>	<urn:x:kList>	"Metoprolol"	"active"				"2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					
+<urn:cascade:entry:ed84c64a2adb6d24a645971f1b01d4c7ac392feff163bfdcf86975ef114a8cce>	<urn:x:iFirstList>	"Sertraline"	"active"										"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:cascade:entry:f9eabc7c20b54e2a1fed58fcadfd0ad0cc7bbea424a887ec6447d69915f49028>	<urn:x:hList>	"Amlodipine"	"active"				"2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					"true"^^<http://www.w3.org/2001/XMLSchema#boolean>

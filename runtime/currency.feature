@@ -510,7 +510,8 @@ Feature: Currency
     aside gives the entry neither its lead, its status nor its date. An active prescription (cascade:activePrescription)
     is a member whose current version is a request (cascade:prescribedOrReported "prescribed") of the class active (L1),
     is no request that it not be taken (cascade:doNotPerform true) and no proposal. The one put aside is a request too, in
-    any status. A list of what the person takes is no request: it puts nothing aside and is never put aside.
+    any status. A list of what the person takes is no request ("reportedUse"): it puts nothing aside and is never put
+    aside, so it can still come first, and C6f says so when its directions differ.
 
     1. An active prescription written on a later day than another comes after it. Its day is later when the first day its
        cascade:prescriptionWrittenDate can mean is after the last day the other's can: a year is its first day to its last,
@@ -521,8 +522,8 @@ Feature: Currency
        more of the other than that it is "earlier" and "related", so this orders the two and never hides that they differ.
     3. One that comes after another puts it aside, but for what a person said:
        - by 1, not where a person's Before places the other's current revision after the later one's, directly or through
-         other Befores, or after that of any prescription of the entry that the later one was not itself written on a later
-         day than. So a Before that shows June's over November's shows it over September's as well, and not over one
+         other Befores, or after that of any prescription of the entry that states a written day and that the later one was
+         not itself written on a later day than. So a Before that shows June's over November's shows it over September's as well, and not over one
          written in December. A Before in a cycle places nothing (C4);
        - by 2, not where the other comes after it in turn, through any of 1, 2 and Befores;
        - by either, not a member the person entered, where the later one came from a document.
@@ -532,23 +533,46 @@ Feature: Currency
     No order of import changes what 1 to 4 give, as they read nothing of when a file was brought in. A prescription written
     for a later day is shown first before that day comes: a derived value does not depend on today's date.
 
-    No example here shows this rule: no scripted input holds two prescriptions of one medicine written on two days that a
-    document gave. The fixture tests/fixtures/the-last-written-prescription-leads and tests/test_differing_directions.py show it.
+    The fixture tests/fixtures/the-last-written-prescription-leads and tests/test_differing_directions.py show the rest.
 
-  Rule: C6f. An entry says when the directions of its active prescriptions differ, and picks neither
-    Two active prescriptions (C6e) of one entry may both be right, as one tablet in the morning and one at noon, or one may
+    Example: of two active prescriptions the one written in November leads, though June's was entered later, and the review lists both
+      Given a new pod for Gus on 2026-12-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-12-01 at 09:01
+      And Gus enters "amlodipine-twice-a-day-in-november" on 2026-12-02 at 09:00
+      And Gus enters "amlodipine-once-a-day-in-june" on 2026-12-03 at 09:00
+      When the matcher runs on the records of that entry on 2026-12-03 at 09:05
+      Then the entry of medication RxNorm 197361 "amlodipine 5 MG, June" shows:
+        | field        | value                                                |
+        | status       | active                                               |
+        | lead member  | medication RxNorm 197361 "amlodipine 5 MG, November" |
+        | written date | 2026-11-02                                           |
+      And the review lists:
+        | needs             | records                                                                                              |
+        | directions-differ | medication RxNorm 197361 "amlodipine 5 MG, June", medication RxNorm 197361 "amlodipine 5 MG, November" |
+
+  Rule: C6f. An entry says when the directions of its active members differ, and picks neither
+    The members compared (cascade:activeMedicationMember) are those of a medication entry whose current version is of the
+    class active (L1), is no request that it not be taken (cascade:doNotPerform true) and no proposal
+    (cascade:medicationRequestIntent "proposal"). What cascade:prescribedOrReported says makes no difference: an active
+    prescription (C6e) is one, and so are a list of what the person takes, a medication reported as self-prescribed and
+    what the person entered. So a list whose old dose leads its entry is named beside the
+    prescription of the new one.
+
+    Two of them may both be right, as one tablet in the morning and one at noon, or one may
     have taken the other's place without its source saying so. No source says which, so the entry says that they differ:
-    its row carries directionsDiffer, and the review lists it (directions-differ), naming each prescription whose
+    its row carries directionsDiffer, and the review lists it (directions-differ), naming each member whose
     directions differ from another's (cascade:directionsDifferFrom). It is derived, and never stored as a source's word.
-    That one names the other as its prior prescription, or that a Before shows one first, takes nothing off the list.
+    That one names the other as its prior prescription, that a Before or C6e shows one first, or that the person entered one,
+    takes nothing off the list.
 
     What is compared is how much to take and when, of each current version's cascade:structuredDosage nodes as a set. So
     the steps of one taper differ from nothing. A dosage that states no amount, no timing and no words is not counted,
-    and a prescription with none that counts differs from nothing.
+    and a member with none that counts differs from nothing.
 
     The amount of a dosage is its dose and its rate, each a quantity, a range or a ratio. Two quantities are the same when
     their numbers are equal, they have the same comparator, and their units are the same: as cascade:ucumUnit where both
-    state one, else when any way the one writes it, cascade:unitText or cascade:ucumUnit, is one of the other's in lower
+    state one, each annotation in braces dropped, a unit of annotations alone being 1 and the litre's l and L one, as M21
+    compares a result's, so {tbl} is {tablet}; else when any way the one writes it, cascade:unitText or cascade:ucumUnit, is one of the other's in lower
     case, and whatever the other says where one states no unit. Nothing is converted. An upper limit on the dose differs only where both state one and they are not the same.
 
     The timing of a dosage is, in elements, its frequency and its period, each with its upper end, its events and offset,
@@ -558,24 +582,43 @@ Feature: Currency
     compared too: cascade:dosageAsNeeded true, or a reason for it, on both or on neither. A dosage with a
     timing code and no frequency, period, event, time of day or day of the week states its timing in codes: two are the
     same when they have a code in common and are both as needed or both not. No code is read as elements, since no table
-    here says what one means. Where each prescription's dosages have more than one cascade:dosageSequence, the numbers must
-    be the same. How long the course runs, its bounds and its count, is not compared, nor the route, the site, the method or
-    any further instruction.
+    here says what one means. Where each of the two members' dosages have more than one cascade:dosageSequence, two
+    dosages must have the same place in the order of those numbers, whatever the numbers are. How long the course runs, its bounds and its count, is not compared, nor the route, the site, the method or
+    any additional instruction.
 
-    A dosage's words are its cascade:dosageText, else its cascade:dosageTimingCodeText, in lower case, with runs of spaces made one.
+    A dosage's words are its cascade:dosageText, else its cascade:dosageTimingCodeText, and beside either its
+    cascade:dosagePatientInstructionText, each in lower case, with runs of spaces made one, none at either end and no full
+    stop at the end.
 
-    The amount and the timing are each compared by how the two prescriptions state them:
-    1. One of them that either prescription says nothing of, in elements, codes or words, does not differ.
-    2. One that every dosage of both prescriptions states in elements, or every one in codes, is compared by those. So is
-       one that both say something of when neither prescription has any words. When both the amount and the timing are,
+    The amount and the timing are each compared by how the two members state them:
+    1. One of them that either member says nothing of, in elements, codes or words, does not differ.
+    2. One that every dosage of both members states in elements, or every one in codes, is compared by those. So is
+       one that both say something of when neither member has any words. When both the amount and the timing are,
        they are compared together: the two differ unless each dosage of either has one of the other with the same amount
        and the same timing.
     3. Any other is compared by the words: the two differ unless they have the same words, every dosage's together. So the
        same directions in other words are listed only when there is nothing but words to go on, and a dose in elements
-       with its timing in words is not passed over.
+       with its timing in words is not passed over. Where the amount and the timing are
+       both compared by 2, a difference in the words, the instructions for the patient among them, is not listed.
 
-    No example here shows this rule: no scripted input holds two active prescriptions of one medicine with directions. The
-    fixture tests/fixtures/prescriptions-whose-directions-differ and tests/test_differing_directions.py show it.
+    A known limit: a timing code on one side and a timing in elements on the other are compared by the words, so where both
+    say the same words and those say no time, as "as directed" beside the code QD and beside twice a day, no difference is
+    listed.
+
+    The fixture tests/fixtures/medications-whose-directions-differ and tests/test_differing_directions.py show the rest.
+
+    Example: a list that still says once a day leads its entry, and the review lists it beside the prescription of twice a day
+      Given a new pod for Gus on 2026-12-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-12-01 at 09:01
+      And Gus enters "amlodipine-twice-a-day-in-november" on 2026-12-02 at 09:00
+      And Gus enters "amlodipine-once-a-day-on-a-list" on 2026-12-03 at 09:00
+      When the matcher runs on the records of that entry on 2026-12-03 at 09:05
+      Then the entry of medication RxNorm 197361 "amlodipine 5 MG, November" shows:
+        | field       | value                                                 |
+        | lead member | medication RxNorm 197361 "amlodipine 5 MG, on a list" |
+      And the review lists:
+        | needs             | records                                                                                                 |
+        | directions-differ | medication RxNorm 197361 "amlodipine 5 MG, November", medication RxNorm 197361 "amlodipine 5 MG, on a list" |
 
   Rule: C7. A person's ClockDiscounted ranks every sighting whose time its act's clock gave as carrying no time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a

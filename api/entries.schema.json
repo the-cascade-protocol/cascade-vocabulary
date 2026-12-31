@@ -837,7 +837,7 @@
           "const": true
         },
         "directionsDiffer": {
-          "description": "A medication's row: true when two of its active prescriptions give directions whose amount or timing differ (rule C6f), so the row never shows its lead's directions as the only ones; `review` names the prescriptions, and neither is picked. Left out otherwise.",
+          "description": "A medication's row: true when two of its active members, prescriptions, lists of what the person takes or what the person entered, give directions whose amount or timing differ (rule C6f), so the row never shows its lead's directions as the only ones; `review` names the members, and neither is picked. Left out otherwise.",
           "const": true
         },
         "negative": {
@@ -1065,7 +1065,7 @@
       }
     },
     "medication": {
-      "description": "A prescribed or reported medication's row: its status is the word its lifecycle class gives, and the person's answer to whether they are taking it, when one stands, is beside it. `supplement` is true when the entry's lead version says it is a supplement (cascade:supplement), and left out otherwise. `directionsDiffer` is true when two of its active prescriptions give different directions.",
+      "description": "A prescribed or reported medication's row: its status is the word its lifecycle class gives, and the person's answer to whether they are taking it, when one stands, is beside it. `supplement` is true when the entry's lead version says it is a supplement (cascade:supplement), and left out otherwise. `directionsDiffer` is true when two of its active members give different directions.",
       "type": "object",
       "x-cascade-class": "cascade:PrescribedOrReportedMedication",
       "x-cascade-default-fields": ["status", "takingAnswer", "supplement", "directionsDiffer"],

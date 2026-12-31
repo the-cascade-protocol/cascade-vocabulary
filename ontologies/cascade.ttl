@@ -3959,9 +3959,14 @@ cascade:onsetDateFrom a owl:ObjectProperty ;
     rdfs:label "onset date from"@en ;
     rdfs:comment "Derived: the member whose onset date the entry shows, chosen as cascade:dateFrom is among the members that state one, whether or not its lead states one; derived for every entry whose members state an onset date, and shown as the date of an entry with no display date, such as an allergy."@en .
 
+cascade:activeMedicationMember a owl:ObjectProperty ;
+    rdfs:label "active medication member"@en ;
+    rdfs:comment "Derived: a member of a medication entry whose current version is of the class cascade:MedicationActive by rule L1, with no cascade:doNotPerform true and no cascade:medicationRequestIntent of proposal: a prescription, a list of what the person takes, or what the person entered (queries/derivations/active-medications.rq). An entry compares the directions of all of them (rule C6f)."@en ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
 cascade:activePrescription a owl:ObjectProperty ;
     rdfs:label "active prescription"@en ;
-    rdfs:comment "Derived: a member of a medication entry whose current version asks that the medication be taken and is active: cascade:prescribedOrReported prescribed, of the class cascade:MedicationActive by rule L1, with no cascade:doNotPerform true and no cascade:medicationRequestIntent of proposal (queries/derivations/active-prescriptions.rq). An entry can hold several, all of them to be followed: FHIR R4's status active says \"The prescription is 'actionable', but not all actions that are implied by it have occurred yet.\""@en ;
+    rdfs:comment "Derived: a cascade:activeMedicationMember whose current version asks that the medication be taken: cascade:prescribedOrReported prescribed (queries/derivations/active-medications.rq). Only these put one another aside (rule C6e). An entry can hold several, all of them to be followed: FHIR R4's status active says \"The prescription is 'actionable', but not all actions that are implied by it have occurred yet.\""@en ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
 cascade:writtenOnLaterDayThan a owl:ObjectProperty ;
@@ -3984,40 +3989,40 @@ cascade:putAsideBy a owl:ObjectProperty ;
 
 cascade:directionsDosage a owl:ObjectProperty ;
     rdfs:label "directions dosage"@en ;
-    rdfs:comment "Derived: of a version that is an active prescription's current one, each of its cascade:structuredDosage nodes that states an amount, a timing or any words (queries/derivations/directions-dosages.rq)."@en ;
+    rdfs:comment "Derived: of a version that is the current one of an active member of a medication entry (cascade:activeMedicationMember), each of its cascade:structuredDosage nodes that states an amount, a timing or any words (queries/derivations/directions-dosages.rq)."@en ;
     rdfs:range cascade:StructuredDosage .
 
 cascade:directionsWords a owl:DatatypeProperty ;
     rdfs:label "directions words"@en ;
-    rdfs:comment "Derived: of a dosage of an active prescription, its cascade:dosageText, else its cascade:dosageTimingCodeText, in lower case, with each run of spaces made one and none at either end, for comparing."@en ;
+    rdfs:comment "Derived: of a cascade:directionsDosage, its cascade:dosageText, else its cascade:dosageTimingCodeText, and its cascade:dosagePatientInstructionText, each in lower case, with each run of spaces made one, none at either end and no full stop at the end, for comparing."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range xsd:string .
 
 cascade:amountStatedIn a owl:DatatypeProperty ;
     rdfs:label "amount stated in"@en ;
-    rdfs:comment "Derived: of a version that is an active prescription's current one, how its dosages state how much to take: elements when each has a dose or a rate, words when any says something of it otherwise. Absent when none says anything (queries/derivations/directions-stated.rq)."@en ;
+    rdfs:comment "Derived: of a version that is the current one of an active member of a medication entry (cascade:activeMedicationMember), how its dosages state how much to take: elements when each has a dose or a rate, words when any says something of it otherwise. Absent when none says anything (queries/derivations/directions-stated.rq)."@en ;
     rdfs:range xsd:string .
 
 cascade:timingStatedIn a owl:DatatypeProperty ;
     rdfs:label "timing stated in"@en ;
-    rdfs:comment "Derived: of a version that is an active prescription's current one, how its dosages state when to take it: elements when each has a frequency, a period, an event, a time of day or a day of the week, codes when each has a timing code and none has any of those, words when any says something of it otherwise. Absent when none says anything (queries/derivations/directions-stated.rq)."@en ;
+    rdfs:comment "Derived: of a version that is the current one of an active member of a medication entry (cascade:activeMedicationMember), how its dosages state when to take it: elements when each has a frequency, a period, an event, a time of day or a day of the week, codes when each has a timing code and none has any of those, words when any says something of it otherwise. Absent when none says anything (queries/derivations/directions-stated.rq)."@en ;
     rdfs:range xsd:string .
 
 cascade:statesSameAmountAs a owl:ObjectProperty ;
     rdfs:label "states same amount as"@en ;
-    rdfs:comment "Derived: of a dosage of an active prescription, a dosage of another in its entry whose elements state the same dose and rate, and no other upper limit (queries/derivations/dosages-of-the-same-amount.rq)."@en ;
+    rdfs:comment "Derived: of a cascade:directionsDosage of an active member, one of another active member of its entry whose elements state the same dose and rate, and no other upper limit (queries/derivations/dosages-of-the-same-amount.rq)."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range cascade:StructuredDosage .
 
 cascade:statesSameTimingAs a owl:ObjectProperty ;
     rdfs:label "states same timing as"@en ;
-    rdfs:comment "Derived: of a dosage of an active prescription, a dosage of another in its entry whose elements state the same schedule (queries/derivations/dosages-of-the-same-timing.rq)."@en ;
+    rdfs:comment "Derived: of a cascade:directionsDosage of an active member, one of another active member of its entry whose elements state the same schedule (queries/derivations/dosages-of-the-same-timing.rq)."@en ;
     rdfs:domain cascade:StructuredDosage ;
     rdfs:range cascade:StructuredDosage .
 
 cascade:directionsDifferFrom a owl:ObjectProperty ;
     rdfs:label "directions differ from"@en ;
-    rdfs:comment "Derived: of an active prescription, another active one of its entry whose directions state another amount or another timing (queries/derivations/directions-that-differ.rq, rule C6f). Both may be right, as one tablet in the morning and one at noon: it says that what is written differs, never that the two conflict or which to follow, and no source said it."@en ;
+    rdfs:comment "Derived: of an active member of a medication entry (cascade:activeMedicationMember), be it a prescription, a list of what the person takes or what the person entered, another active one whose directions state another amount or another timing (queries/derivations/directions-that-differ.rq, rule C6f). Both may be right, as one tablet in the morning and one at noon: it says that what is written differs, never that the two conflict or which to follow, and no source said it."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 

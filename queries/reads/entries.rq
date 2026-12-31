@@ -15,9 +15,9 @@
 # date from the member picked the same way. ?dateBasis is the word for what that member's date was read from
 # (cascade:displayDateBasis, by its concept's skos:notation), unbound where the date names none.
 #
-# ?directionsDiffer is true when two of a medication's active prescriptions give directions whose amount or timing differ
-# (cascade:directionsDifferFrom, queries/derivations/directions-that-differ.rq, rule C6f), and unbound otherwise, so a list
-# never shows the lead's directions as the only ones. queries/reads/review.rq names the prescriptions.
+# ?directionsDiffer is true when two of a medication's active members, prescriptions, lists of what the person takes or what the
+# person entered, give directions whose amount or timing differ (cascade:directionsDifferFrom, queries/derivations/directions-that-differ.rq, rule C6f), and unbound otherwise, so a list
+# never shows the lead's directions as the only ones. queries/reads/review.rq names the members.
 #
 # Its taking answer is the answer to "are you taking this?" that a person's counting judgment of the verdict Taking,
 # StoppedTaking or NotSureIfTaking gives over any member of the entry, beside the status and never in it. Of the answers

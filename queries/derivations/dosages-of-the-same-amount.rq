@@ -1,7 +1,8 @@
-# Which dosages of two active prescriptions of one entry state the same amount (cascade:statesSameAmountAs), read from
-# their elements and never their words, so that directions-that-differ.rq can compare the two prescriptions (C6f). The
+# Which dosages of two active members of one medication entry state the same amount (cascade:statesSameAmountAs), read from
+# their elements and never their words, so that directions-that-differ.rq can compare the two members (C6f). The
 # amount is the dose and the rate, each a quantity, a range or a ratio, compared as its source stated it. Two quantities
-# are the same when their numbers and comparators are, and their units: as UCUM codes where both state one, else in any
+# are the same when their numbers and comparators are, and their units: as UCUM codes where both state one, each annotation in braces
+# dropped, a unit of annotations alone being 1 and the litre's l and L one, as the matcher compares a result's (M21), else in any
 # way each writes it, in lower case, and whatever the other says where one states none, as C-CDA states a dose of 1 tablet. No
 # amount is converted, so 500 mg and 0.5 g are not the same. An upper limit on the dose is compared where both state it.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -11,7 +12,7 @@ CONSTRUCT { ?one cascade:statesSameAmountAs ?other }
 WHERE {
   { SELECT DISTINCT ?version ?one ?otherVersion ?other
     WHERE {
-      ?entry cascade:activePrescription ?a , ?b .
+      ?entry cascade:activeMedicationMember ?a , ?b .
       FILTER (?a != ?b)
       ?a pav:hasCurrentVersion ?version . ?version cascade:directionsDosage ?one .
       ?b pav:hasCurrentVersion ?otherVersion . ?otherVersion cascade:directionsDosage ?other .
@@ -43,7 +44,11 @@ WHERE {
     FILTER (EXISTS { ?quantity cascade:decimalValue ?number . ?otherQuantity cascade:decimalValue ?otherNumber FILTER (?number != ?otherNumber) }
             || EXISTS { ?quantity cascade:quantityComparator ?bound FILTER NOT EXISTS { ?otherQuantity cascade:quantityComparator ?bound } }
             || EXISTS { ?otherQuantity cascade:quantityComparator ?bound FILTER NOT EXISTS { ?quantity cascade:quantityComparator ?bound } }
-            || EXISTS { ?quantity cascade:ucumUnit ?code . ?otherQuantity cascade:ucumUnit ?otherCode FILTER (?code != ?otherCode) }
+            || EXISTS { ?quantity cascade:ucumUnit ?code . ?otherQuantity cascade:ucumUnit ?otherCode
+                         FILTER (?code != ?otherCode)
+                         BIND (REPLACE(REPLACE(REPLACE(REPLACE(?code, "\\{[^{}]*\\}", ""), "(^|[./(])(Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?l($|[./)0-9+-])", "$1$2\u0001$3"), "(^|[./(])(Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?l($|[./)0-9+-])", "$1$2\u0001$3"), "\u0001", "L") AS ?folded)
+                         BIND (REPLACE(REPLACE(REPLACE(REPLACE(?otherCode, "\\{[^{}]*\\}", ""), "(^|[./(])(Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?l($|[./)0-9+-])", "$1$2\u0001$3"), "(^|[./(])(Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?l($|[./)0-9+-])", "$1$2\u0001$3"), "\u0001", "L") AS ?otherFolded)
+                         FILTER (IF(?folded = "", "1", ?folded) != IF(?otherFolded = "", "1", ?otherFolded)) }
             || (NOT EXISTS { ?quantity cascade:ucumUnit ?code . ?otherQuantity cascade:ucumUnit ?otherCode }
                 && EXISTS { ?quantity cascade:unitText|cascade:ucumUnit ?unit . ?otherQuantity cascade:unitText|cascade:ucumUnit ?otherUnit }
                 && NOT EXISTS { ?quantity cascade:unitText|cascade:ucumUnit ?unit . ?otherQuantity cascade:unitText|cascade:ucumUnit ?otherUnit
