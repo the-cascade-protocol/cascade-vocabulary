@@ -455,20 +455,20 @@ class TestWhichStateIsNewest:
 
         @pytest.mark.parametrize("ended", ["invalidated", "replaced", "never one"])
         def test_reads_an_entry_no_standing_erroneous_names(self, ended):
-            """reads an entry whose Erroneous was taken back or replaced, or that a Before names, and it ends one over a document"""
+            """reads an entry whose Erroneous was taken back or replaced, or that another judgment names, and it ends one over a document"""
             pod = imported_one_by_one(file("active", "2026-01-10"), file("stopped", "2025-12-10"))
             document, stopped = pod.revisions
             pod.judged(CASCADE.Erroneous, document, at="2026-06-20")
             pod.enters("active", "2026-07-10")
             entry = pod.saying("active")[1]
             if ended == "never one":
-                pod.judged(CASCADE.Before, stopped, entry, earlier=stopped, at="2026-07-20")
+                pod.judged(CASCADE.Same, stopped, entry, at="2026-07-20")
             else:
                 wrong = pod.judged(CASCADE.Erroneous, entry, at="2026-07-20")
                 if ended == "invalidated":
                     pod.add((URIRef("urn:x:retraction"), PROV.invalidated, wrong))
                 else:
-                    pod.add((pod.judged(CASCADE.Before, stopped, entry, earlier=stopped, at="2026-07-21"), DCTERMS.replaces, wrong))
+                    pod.add((pod.judged(CASCADE.Same, stopped, entry, at="2026-07-21"), DCTERMS.replaces, wrong))
             pod.import_(file("active", "2026-09-10"), file("stopped", "2026-08-10"))
             assert pod.reads() == pod.reads("rdflib") == "active"
 
