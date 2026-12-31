@@ -12,4 +12,5 @@
   <https://ns.cascadeprotocol.org/cascade#prescribedOrReported> "reportedUse" ;
   <https://ns.cascadeprotocol.org/cascade#workflowStatus> "nullified" ;
   <https://ns.cascadeprotocol.org/cascade#medicationUseStartDate> "2026-03-01"^^<http://www.w3.org/2001/XMLSchema#date> ;
+  <https://ns.cascadeprotocol.org/cascade#medicationUseEndDate> "2026-06-30"^^<http://www.w3.org/2001/XMLSchema#date> ;
   <https://ns.cascadeprotocol.org/cascade#patient> <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> .
