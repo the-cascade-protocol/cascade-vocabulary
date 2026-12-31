@@ -597,14 +597,19 @@ class TestWhichStateIsNewest:
             pod.import_(file("active", "2026-06-20", changed="2026-03-12"))
             assert pod.reads() == pod.reads("rdflib") == "active"
 
-        def test_leaves_a_restart_the_pod_held_and_the_person_did_not_name(self):
-            """leaves a later restart of the state where the person placed only its first revision before another"""
-            pod = imported_one_by_one(*self.STAMPED, file("active", "2026-05-11", changed="2026-05-10"))
-            first, stopped, _ = pod.revisions
-            pod.judged(CASCADE.Before, first, stopped, earlier=first)
-            assert pod.reads() == pod.reads("rdflib") == "active"
-            pod.import_(file("active", "2026-06-11"))
-            assert pod.reads() == "active" and pod.review() == []
+        @pytest.mark.parametrize("order", [*permutations((*STAMPED, file("active", "2026-03-11", changed="2026-03-10")))],
+                                 ids=["1 2 3", "1 3 2", "2 1 3", "2 3 1", "3 1 2", "3 2 1"])
+        def test_places_the_state_whichever_of_its_revisions_the_person_named(self, order):
+            """keeps the state out, whichever of its revisions the person named, until it is given as changed since"""
+            for number in range(len(imported_one_by_one(*order).saying("active"))):
+                pod = imported_one_by_one(*order)
+                named, (stopped,) = pod.saying("active")[number], pod.saying("stopped")
+                pod.judged(CASCADE.Before, named, stopped, earlier=named)
+                assert pod.reads() == pod.reads("rdflib") == "stopped"
+                pod.import_(file("active", "2026-06-11", changed="2026-03-10"))
+                assert pod.reads() == "stopped" and pod.review() == []
+                pod.import_(file("active", "2026-06-12", changed="2026-05-10"))
+                assert pod.reads() == "active"
 
         def test_counts_a_restart_once_given_with_no_change_time_first(self):
             """reads one state whichever of two later documents, one with a change time and one with none, came first"""
@@ -1141,6 +1146,13 @@ def of(says, made=None, **times):
     return Document(says, made=made, of=says.split()[0], **times)
 
 
+def states_placed_before(pod, earlier, later, named=0):
+    """A person's Before between two records' states, naming the first or the last revision the pod holds of each."""
+    first, second = ([revision for revisions, _ in pod.held.values() for revision, (says, _) in revisions.items() if says == state][named]
+                     for state in (earlier, later))
+    pod.judged(CASCADE.Before, first, second, earlier=first)
+
+
 class TestWhichMemberAnEntryShows:
     """Which member an entry takes its lead, its status and its onset date from · runtime/currency.feature C6"""
 
@@ -1195,6 +1207,61 @@ class TestWhichMemberAnEntryShows:
             (newer,), (older,) = (pod.held[URIRef(f"urn:x:{name}")][0] for name in "ab")
             pod.judged(CASCADE.Before, newer, older, earlier=newer)
             assert entry(pod) == {"lead": "b active again", "status": "b active again", "onset": "a resolved"}
+
+        RESOLVED = of("a resolved", "2026-06-11", changed="2026-06-10")
+        ACTIVE = of("b active", "2026-05-02", changed="2026-05-01")
+
+        @pytest.mark.parametrize("early, late, expected", [
+            pytest.param([RESOLVED, ACTIVE], [of("a active", "2026-06-20", changed="2026-06-19"),
+                                              of("a resolved", "2026-07-02", changed="2026-07-01")], "a resolved",
+                         id="it went and came back, later than the other's state"),
+            pytest.param([RESOLVED, of("b active", "2026-07-10")], [of("a active", "2026-06-20", changed="2026-06-19"),
+                                                                     of("a resolved", "2026-08-02", changed="2026-07-01")], "b active",
+                         id="it went and came back before the other's state"),
+            pytest.param([RESOLVED, ACTIVE], [of("a active", "2026-06-20", changed="2026-06-19")], "a active",
+                         id="it changed to another state"),
+            pytest.param([RESOLVED, ACTIVE], [of("a active", "2026-06-05", changed="2026-06-04"), of("a resolved", "2026-08-01"),
+                                              of("a resolved", "2026-08-02", changed="2026-06-10")], "b active",
+                         id="documents that say nothing new of it"),
+            pytest.param([of("a resolved", "2026-06-02", changed="2026-06-01"), of("a active", "2026-06-06", changed="2026-06-05"),
+                          RESOLVED, ACTIVE], [of("a resolved", "2026-08-02", changed="2026-06-10")], "b active",
+                         id="it had gone and come back when they judged"),
+            pytest.param([RESOLVED, ACTIVE], [of("b resolved", "2026-05-11", changed="2026-05-10"),
+                                              of("b active", "2026-05-21", changed="2026-05-20")], "b active",
+                         id="the other's went and came back")])
+        @pytest.mark.parametrize("named", [0, -1], ids=["the first revision named", "the last revision named"])
+        def test_holds_until_the_state_is_given_as_changed_since(self, named, early, late, expected):
+            """takes all three from the member placed last until the other's state is given as changed since, in every order"""
+            for before in permutations(early):
+                for after in permutations(late):
+                    pod = imported_one_by_one(*before)
+                    states_placed_before(pod, "a resolved", "b active", named)
+                    assert set(entry(pod).values()) == {"b active"}, before
+                    for each in after:
+                        pod.import_(each)
+                    assert set(entry(pod).values()) == {expected}, (before, after)
+            assert set(entry(pod, "rdflib").values()) == {expected}
+
+        def test_ends_once_they_enter_the_state_after_it(self):
+            """takes all three from the member placed first once the person enters its state after they judged it"""
+            pod = imported_one_by_one(self.RESOLVED, self.ACTIVE)
+            pod.turn_to("a")
+            pod.enters("a resolved", "2026-06-01")
+            states_placed_before(pod, "a resolved", "b active")
+            assert set(entry(pod).values()) == {"b active"}
+            pod.enters("a resolved", "2026-07-01")
+            assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {"a resolved"}
+
+    class TestGivenRandomDocumentsBeforeAndAfterABefore:
+        """given random documents of two joined records, imported before and after a person places one's state before the other's"""
+
+        @pytest.mark.parametrize("seed", range(40))
+        def test_shows_what_the_rule_says_in_every_order(self, seed):
+            """shows what the rule, written out below, gives, whatever order the documents are imported in"""
+            story = PlacedStory(random.Random(seed))
+            for early in permutations(story.early):
+                for late in permutations(story.late):
+                    assert entry(story.told(early, late)) == story.expected(), (story, early, late)
 
     class TestGivenRandomPods:
         """given random pods of two and three joined records, some with what a person said"""
@@ -1290,12 +1357,17 @@ class Story:
                         and each.changed > time(self.about.changed).toPython()]
             seen = [each for each in seen if each.says != self.about.says or each in restarts
                     or restarts and not each.changed]
+        return self.picks(seen)
+
+    def picks(self, seen, out=None):
+        """What the entry's lead, status and onset date are read from. `out` gives way wherever another record can be read."""
         left = {name: self.standing([each for each in seen if each.says.split()[0] == name]) for name in self.records}
         left = {name: each for name, each in left.items() if each}
         now = {name: self.newest(each) for name, each in left.items()}
         entered = {name for name, says in now.items() if any(each.entered and each.says == says for each in left[name])}
 
         def shown(members):
+            members = [name for name in members if name != out] or members
             pool = [each for name in members for each in left[name]]
             latest, best = self.best(pool)
             pool = [each for each in pool if each.says == now[each.says.split()[0]] and self.stays(each, latest, best)]
@@ -1340,6 +1412,50 @@ class Story:
 
     def newest(self, seen):
         return min(self.newest_of(seen))
+
+
+class PlacedStory(Story):
+    """Documents of two joined records, "a" and "b", imported before and after a person places the state one of them is in
+    before the other's, whichever the dates put first."""
+
+    def __init__(self, rng):
+        self.rng, self.records, self.action = rng, "ab", "before"
+        self.early = [self.document("a"), self.document("b"), self.document(rng.choice("ab"))]
+        self.now = {name: self.newest(self.standing(self.given(self.early, name))) for name in "ab"}
+        self.first, self.other = rng.sample("ab", 2)
+        self.late = [self.document(self.first, says=rng.choice((self.now[self.first], None))),
+                     self.document(rng.choice((self.first, self.other)))]
+        self.named = rng.choice((0, -1))
+
+    def __repr__(self):
+        return f"{self.now[self.first]!r} before {self.now[self.other]!r}, early {self.early}, late {self.late}, named {self.named}"
+
+    def document(self, name, late=False, says=None):
+        day = self.day(self.rng.randint(1, 12))
+        changed = {"changed": min(day, self.day(self.rng.randint(1, 12)))} if self.rng.random() < .7 else {}
+        return Document(says or f"{name} {self.rng.choice(('active', 'resolved', 'resolved again'))}", of=name,
+                        **{self.rng.choice(("made", "made", "gathered", "received")): day}, **changed)
+
+    def given(self, documents, name):
+        return [self.seen(each, None) for each in documents if each.of == name]
+
+    def told(self, early, late):
+        pod = imported_one_by_one(*early)
+        states_placed_before(pod, self.now[self.first], self.now[self.other], self.named)
+        for each in late:
+            pod.import_(each)
+        return pod
+
+    def expected(self):
+        """The rule. The state placed first gives way while both records are in the states they were in, but where a document
+        since says it changed later than all that was known of either."""
+        known = [max((each.changed for each in of if each.changed), default=max(each.when for each in of))
+                 for of in ([each for each in self.given(self.early, name) if each.says == self.now[name]] for name in "ab")]
+        every = [*self.early, *self.late]
+        changed = any(each.changed and each.changed > max(known) for each in self.given(self.late, self.first)
+                      if each.says == self.now[self.first])
+        as_they_were = all(self.newest(self.standing(self.given(every, name))) == self.now[name] for name in "ab")
+        return self.picks([*self.given(every, "a"), *self.given(every, "b")], out=self.first if as_they_were and not changed else None)
 
 
 class JudgedStory(Story):

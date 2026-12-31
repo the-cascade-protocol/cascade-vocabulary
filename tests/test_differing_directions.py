@@ -2,6 +2,7 @@
 prescriptions, of the lists that hold it and of what the person entered differ, in every order their documents can be
 imported in."""
 
+import copy
 import random
 from dataclasses import dataclass
 from itertools import combinations, permutations
@@ -19,7 +20,8 @@ from test_newest_document import CURRENT_VERSION, EVERYDAY, PERSON, SAME, SUBJEC
 class Prescription:
     """What a document or the person says of one prescription or, with `said` "reportedUse", of the medicine on a list of
     what the person takes. `directions` are its dosages, each a dict of the dosage's terms by their
-    local name; `made` and `changed` date the document and the record's last change at its source."""
+    local name; `made` and `changed` date the document and the record's last change at its source. `state` names one that says
+    something else of the prescription than another of its name."""
     name: str
     written: str | None = None
     directions: tuple = ()
@@ -30,6 +32,11 @@ class Prescription:
     said: str = "prescribed"
     intent: str | None = "order"
     not_to_be_taken: bool = False
+    state: str = ""
+
+    @property
+    def words(self):
+        return f"{self.name} {self.state}".strip()
 
 
 def dosage(words=None, dose=None, unit="tablet", **elements):
@@ -61,7 +68,7 @@ class Medicine(Pod):
 
     def says(self, each):
         """The version of the prescription a document or the person gives."""
-        record, version = URIRef(f"urn:x:{each.name}"), URIRef(f"urn:x:version:{each.name}")
+        record, version = URIRef(f"urn:x:{each.name}"), URIRef(f"urn:x:version:{each.words.replace(' ', '-')}")
         self.add((SAME, PROV.hadMember, record), (version, CASCADE.patient, SUBJECT),
                  (version, CASCADE.prescribedOrReported, Literal(each.said)))
         for value, term in ((each.status and Literal(each.status), CASCADE.workflowStatus),
@@ -88,7 +95,7 @@ class Medicine(Pod):
 
     def file_of(self, *prescriptions):
         """One import of a document for each prescription."""
-        self.import_(*(Document(each.name, made=each.made, changed=each.changed, of=each.name) for each in prescriptions))
+        self.import_(*(Document(each.words, made=each.made, changed=each.changed, of=each.name) for each in prescriptions))
         for each in prescriptions:
             self.says(each)
 
@@ -138,15 +145,17 @@ def name_of(iri):
     return str(iri).rsplit(":", 1)[1]
 
 
-def told(prescriptions, entered=(), befores=()):
-    """A pod each prescription is imported in by a file of its own, in the order given."""
+def told(prescriptions, entered=(), befores=(), later=()):
+    """A pod each prescription is imported in by a file of its own, in the order given, the later ones after what the person said."""
     pod = Medicine()
     for each in prescriptions:
         pod.file_of(each)
     for each, day in entered:
         pod.is_entered(each, day)
-    for earlier, later in befores:
-        pod.is_placed_before(earlier, later)
+    for earlier, after in befores:
+        pod.is_placed_before(earlier, after)
+    for each in later:
+        pod.file_of(each)
     return pod
 
 
@@ -269,6 +278,30 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             """shows November's first where a Before places one with no written day before June's, and says nothing of November"""
             undated = like(june, name="undated", written=None)
             assert in_every_order([undated, june, november], befores=[("undated", "june")]).first == "november"
+
+        @pytest.mark.parametrize("changed, first", [("2026-12-10", "november"), ("2026-11-03", "june")])
+        def test_keeps_the_before_until_the_prescription_changed_since(self, changed, first):
+            """keeps June's first until November's, stopped and then active, is given as changed since, in every order"""
+            given = like(november, made="2026-11-04", changed="2026-11-03")
+            later = [like(given, made="2026-11-05", changed="2026-11-02", status="stopped", state="stopped"),
+                     like(given, made="2026-12-11", changed=changed)]
+            if first == "november":
+                later[0] = like(later[0], made="2026-12-02", changed="2026-12-01")
+            for order in permutations(later):
+                assert in_every_order([like(june, made="2026-06-03", changed="2026-06-02"), given], befores=[("november", "june")],
+                                      later=order).first == first
+
+        def test_keeps_the_before_whichever_revision_it_names(self):
+            """keeps June's first where November's had been stopped and active again when the person placed it"""
+            november_s = [like(november, made="2026-11-04", changed="2026-11-03"), like(november, made="2026-11-21", changed="2026-11-20"),
+                          like(november, made="2026-11-11", changed="2026-11-10", status="stopped", state="stopped")]
+            for order in permutations(november_s):
+                pod = told([june, *order])
+                for revision in pod.saying("november"):
+                    judged = copy.deepcopy(pod)
+                    (of_june, _), = judged.held[URIRef("urn:x:june")][0].items()
+                    judged.judged(CASCADE.Before, revision, of_june, earlier=revision)
+                    assert judged.shown().first == "june"
 
         def test_takes_two_befores_that_disagree_for_none(self):
             """shows November's first where two Befores place each before the other"""
