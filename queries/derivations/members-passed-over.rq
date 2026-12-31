@@ -2,7 +2,8 @@
 # not (cascade:passedOverMember, C6): the entry takes neither its lead, its status nor its date from one
 # (lead-, status- and date-member-candidates.rq). A member is entered in error when its current version is of that class,
 # whichever words its source used (medication-lifecycles.rq, medication-dispense-lifecycles.rq). An entry of such members
-# alone passes none over. A record of another kind that is entered in error is in no entry (excluded-at-source.rq).
+# alone passes none over. A record of another kind is in no entry where its status is the exact code entered-in-error
+# (excluded-at-source.rq); one that says so in other words is a member as any other.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 
 CONSTRUCT { ?entry cascade:passedOverMember ?member }

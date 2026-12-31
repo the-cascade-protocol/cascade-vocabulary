@@ -311,6 +311,13 @@ class TestWhichPrescriptionAnEntryShowsFirst:
                     judged.judged(CASCADE.Before, revision, of_june, earlier=revision)
                     assert judged.shown().first == "june"
 
+        def test_takes_no_status_from_one_placed_before_another_through_one_that_states_none(self):
+            """takes b's status and not a's, where a person placed a's before one that states no status and that before b's"""
+            a = like(june, name="a", written=None, made="2026-12-28", changed="2026-12-27")
+            b = like(a, name="b", made="2026-06-03", changed="2026-06-02", status="on-hold")
+            shown = in_every_order([a, like(a, name="x", status=None), b], befores=[("a", "x"), ("x", "b")])
+            assert (shown.lead, shown.status_from, shown.status) == ("b", "b", "paused")
+
         def test_takes_two_befores_that_disagree_for_none(self):
             """shows November's first where two Befores place each before the other"""
             assert in_every_order([june, november], befores=[("november", "june"), ("june", "november")]).first == "november"
@@ -381,6 +388,18 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             """shows June's first whichever of the two a person placed last, after the mark or before it"""
             assert in_every_order([self.JUNE, self.IN_ERROR], befores=[before]).first == "june"
             assert in_every_order([self.JUNE, self.NOVEMBER], befores=[before], later=[self.IN_ERROR]).first == "june"
+
+        def test_orders_the_others_by_a_before_through_it(self):
+            """shows b's where a person placed a's before the one in error and that before b's, though a's changed last"""
+            a = like(self.JUNE, name="a", made="2026-12-28", changed="2026-12-27")
+            b = like(a, name="b", made="2026-06-03", changed="2026-06-02")
+            wrong = like(self.IN_ERROR, name="x", written=a.written)
+            through = [("a", "x"), ("x", "b")]
+            assert in_every_order([a, wrong, b], befores=through).first == "b"
+            assert told([a, wrong, b], befores=through).shown("rdflib").first == "b"
+            longer = [("a", "x"), ("x", "y"), ("y", "b")]
+            assert in_every_order([a, wrong, like(wrong, name="y"), b], befores=longer).first == "b"
+            assert in_every_order([a, wrong, b], befores=[*through, ("b", "a")]).first == "a"
 
         def test_leaves_the_others_in_their_order(self):
             """shows the last written of the two left, or the one a person's Before places last"""
@@ -631,7 +650,7 @@ MEANINGS = {"one a day": (1, ONCE), "two a day": (2, ONCE), "one twice a day": (
 
 class Prescribed:
     """Random prescriptions of one medicine and lists that hold it, some with no directions, and at times one that the
-    person entered or a person's Before. What each means is drawn first, then how it
+    person entered or a person's Before, or two in a chain. What each means is drawn first, then how it
     is written, so what the entry must say is known with no query."""
     DAYS = ["2026-01-05", "2026-01-06", "2026-03-31", "2026-04-01", "2026-06-01", None]
 
@@ -657,6 +676,9 @@ class Prescribed:
         self.befores = [tuple(rng.sample(names, 2))] if not self.entered and rng.random() < 0.3 else []
         orders = list(permutations(self.prescriptions[len(self.entered):]))
         self.orders = rng.sample(orders, min(4, len(orders)))
+        others = [name for name in names if self.befores and name not in self.befores[0]]
+        if others and rng.random() < 0.6:
+            self.befores.append((self.befores[0][1], rng.choice(others)))
 
     def __repr__(self):
         return f"{self.prescriptions} {self.entered} {self.befores}"
@@ -670,6 +692,10 @@ class Prescribed:
     def left(self):
         """The names of the members in the running: those not entered in error, or all where each is."""
         return {each.name for each in self.prescriptions if each.status != "entered-in-error"} or {each.name for each in self.prescriptions}
+
+    def placed(self):
+        """Each pair a person's Befores order, directly or through others."""
+        return {*self.befores, *((first, last) for first, middle in self.befores for again, last in self.befores if middle == again)}
 
     def compared(self, lead):
         """The members whose directions count: the active ones, and the lead where its status says neither, as none says,
@@ -701,7 +727,7 @@ class TestWhatNoOrderOfImportChanges:
         shown, by_name = shown.pop(), {each.name: each for each in story.prescriptions}
         left = story.left()
         for first, running in ((shown.lead, left), (shown.status_from, {name for name in left if by_name[name].status})):
-            befores = [before for before in story.befores if running.issuperset(before)]
+            befores = [before for before in story.placed() if running.issuperset(before)]
             if not running:
                 assert first is None, story
                 continue
