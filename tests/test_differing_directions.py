@@ -1,5 +1,6 @@
-"""Which of several prescriptions of one medicine an entry shows first, and when it says that their directions differ, in
-every order their documents can be imported in."""
+"""Which of several prescriptions of one medicine an entry shows first, and when it says that the directions of its
+prescriptions, of the lists that hold it and of what the person entered differ, in every order their documents can be
+imported in."""
 
 import random
 from dataclasses import dataclass
@@ -16,7 +17,8 @@ from test_newest_document import CURRENT_VERSION, EVERYDAY, PERSON, SAME, SUBJEC
 
 @dataclass(frozen=True)
 class Prescription:
-    """What a document says of one prescription. `directions` are its dosages, each a dict of the dosage's terms by their
+    """What a document or the person says of one prescription or, with `said` "reportedUse", of the medicine on a list of
+    what the person takes. `directions` are its dosages, each a dict of the dosage's terms by their
     local name; `made` and `changed` date the document and the record's last change at its source."""
     name: str
     written: str | None = None
@@ -156,6 +158,7 @@ def in_every_order(prescriptions, **said):
 
 june = Prescription("june", "2026-06-01", JUNE)
 november = Prescription("november", "2026-11-02", NOVEMBER)
+on_a_list = Prescription("list", None, JUNE, said="reportedUse", intent=None)
 
 
 def like(prescription, **changes):
@@ -288,8 +291,7 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             shown = in_every_order([like(june, made="2026-12-28"), like(november, status="stopped")])
             assert (shown.first, shown.status, shown.differ) == ("june", "active", frozenset())
 
-        @pytest.mark.parametrize("changes", [{"intent": "proposal"}, {"not_to_be_taken": True}, {"said": "reportedUse", "intent": None}],
-                                 ids=["a proposal", "one not to be taken", "a list of what is taken"])
+        @pytest.mark.parametrize("changes", [{"intent": "proposal"}, {"not_to_be_taken": True}], ids=["a proposal", "one not to be taken"])
         def test_counts_no_record_that_is_no_prescription_to_take(self, changes):
             """gives no weight to the later written day, or the directions, of what is no prescription to take"""
             shown = in_every_order([like(june, made="2026-12-28"), like(november, **changes)])
@@ -363,7 +365,7 @@ DIFFERING = {
 
 
 class TestWhenDirectionsDiffer:
-    """When an entry says that its prescriptions' directions differ · runtime/currency.feature C6f"""
+    """When an entry says that its active members' directions differ · runtime/currency.feature C6f"""
 
     @pytest.mark.parametrize("engine", sorted(ENGINES))
     @pytest.mark.parametrize("a, b, differ", [
@@ -374,6 +376,51 @@ class TestWhenDirectionsDiffer:
         for first, second in ((a, b), (b, a)) if engine == "oxigraph" else ((a, b),):
             shown = told([like(june, directions=tuple(first)), like(november, directions=tuple(second))]).shown(engine)
             assert shown.differ == ({"june", "november"} if differ else frozenset())
+
+    @pytest.mark.parametrize("a, b", [
+        pytest.param(like(on_a_list, changed="2026-12-01"), november, id="the list's record changed at its source since"),
+        pytest.param(like(on_a_list, made="2026-12-28"), november, id="the list in the newer document"),
+        pytest.param(like(on_a_list, directions=NOVEMBER, made="2026-12-28"), june, id="the list with the other dose"),
+        pytest.param(like(on_a_list, written="2026-06-01", made="2026-12-28"), november, id="a list that dates the prescription")])
+    def test_names_a_list_that_leads_and_the_prescription_it_differs_from(self, a, b):
+        """says that a list's directions differ from an active prescription's, where the list leads the entry"""
+        shown = in_every_order([a, b])
+        assert (shown.first, shown.status, shown.differ) == ("list", "active", {"list", b.name})
+
+    def test_names_a_list_behind_a_prescription(self):
+        """says so too where the prescription, in the newer document, leads"""
+        for each in (on_a_list, like(on_a_list, written="2026-12-01")):
+            shown = in_every_order([each, like(november, made="2026-12-28")])
+            assert (shown.first, shown.differ) == ("november", {"list", "november"})
+
+    def test_names_two_lists(self):
+        """says that the directions of two lists differ, with no prescription beside them"""
+        other = like(on_a_list, name="other", directions=NOVEMBER)
+        assert in_every_order([on_a_list, other]).differ == {"list", "other"}
+        assert in_every_order([on_a_list, other, november]).differ == {"list", "other", "november"}
+
+    @pytest.mark.parametrize("kind", [{"said": "reportedUse", "intent": None}, {"intent": "plan"}], ids=["a report of its use", "self-prescribed"])
+    def test_names_what_the_person_entered(self, kind):
+        """says that what a person entered differs from a prescription, and leads with it"""
+        entered = like(on_a_list, name="entered", **{"said": "prescribed", **kind})
+        shown = in_every_order([november], entered=[(entered, "2026-12-01")])
+        assert (shown.first, shown.differ) == ("entered", {"entered", "november"})
+
+    def test_names_a_medicine_a_document_reports_as_self_prescribed(self):
+        """compares a request whose intent is plan, as US Core reports a medicine the person takes with no order"""
+        reported = like(june, name="reported", written=None, intent="plan", made="2026-12-28")
+        assert in_every_order([reported, november]).differ == {"reported", "november"}
+
+    @pytest.mark.parametrize("changes", [
+        pytest.param({"directions": ()}, id="no directions"),
+        pytest.param({"directions": NOVEMBER}, id="the same directions"),
+        pytest.param({"directions": (dosage("take two each morning", 2, **every(24, "h")),)}, id="the same directions in other words"),
+        *(pytest.param({"status": status}, id=status) for status in ("completed", "stopped", "not-taken", "intended", "on-hold"))])
+    def test_lists_nothing_for_a_list_that_says_no_other(self, changes):
+        """lists nothing for a list that states no directions, the same ones, or that the medicine is not being taken"""
+        assert in_every_order([like(on_a_list, made="2026-12-28", **changes), november]).differ == frozenset()
+        entered = like(on_a_list, name="entered", **changes)
+        assert in_every_order([november], entered=[(entered, "2026-12-01")]).differ == frozenset()
 
     def test_lists_nothing_for_a_taper_in_one_prescription(self):
         """lists nothing for one prescription whose dosages are the steps of a taper"""
@@ -389,7 +436,8 @@ MEANINGS = {"one a day": (1, ONCE), "two a day": (2, ONCE), "one twice a day": (
 
 
 class Prescribed:
-    """Random prescriptions of one medicine, and at times a person's Before. What each means is drawn first, then how it
+    """Random prescriptions of one medicine and lists that hold it, some with no directions, and at times one that the
+    person entered or a person's Before. What each means is drawn first, then how it
     is written, so what the entry must say is known with no query."""
     DAYS = ["2026-01-05", "2026-01-06", "2026-03-31", "2026-04-01", "2026-06-01", None]
 
@@ -401,29 +449,35 @@ class Prescribed:
             dose, timing = MEANINGS[meaning]
             in_elements = rng.random() < 0.6
             self.meant[name], self.worded[name] = in_elements and meaning, words
+            listed = rng.random() < 0.3
             day = rng.choice(self.DAYS)
             self.prescriptions.append(Prescription(
                 name, day and day + rng.choice(["", "", "T09:00:00Z", "T21:00:00Z"]),
-                (dosage(words, dose, **timing) if in_elements else dosage(words),), rng.choice(["active", "active", "active", "stopped", "completed"]),
+                () if rng.random() < 0.1 else (dosage(words, dose, **timing) if in_elements else dosage(words),), rng.choice(["active", "active", "active", "stopped", "completed"]),
                 made=f"2026-{rng.randint(7, 9):02}-{rng.randint(1, 28):02}",
                 changed=rng.choice([None, f"2026-0{rng.randint(1, 6)}-15"]),
-                names_prior=rng.choice([None, None, *"abcd"])))
+                names_prior=rng.choice([None, None, *"abcd"]),
+                **({"said": "reportedUse", "intent": None} if listed else {})))
         names = [each.name for each in self.prescriptions]
-        self.befores = [tuple(rng.sample(names, 2))] if rng.random() < 0.3 else []
-        orders = list(permutations(self.prescriptions))
+        self.entered = [(self.prescriptions[0], "2026-12-01")] if rng.random() < 0.25 else []
+        self.befores = [tuple(rng.sample(names, 2))] if not self.entered and rng.random() < 0.3 else []
+        orders = list(permutations(self.prescriptions[len(self.entered):]))
         self.orders = rng.sample(orders, min(4, len(orders)))
 
     def __repr__(self):
-        return f"{self.prescriptions} {self.befores}"
+        return f"{self.prescriptions} {self.entered} {self.befores}"
 
     def shown(self, order):
-        return told(order, befores=self.befores).shown()
+        return told(order, self.entered, self.befores).shown()
 
     def active(self):
         return [each for each in self.prescriptions if each.status == "active"]
 
     def differ(self, a, b):
-        """Whether two prescriptions' directions differ: in meaning where both are in elements, else in words."""
+        """Whether two members' directions differ: never where one has none, in meaning where both are in elements, else
+        in words."""
+        if not a.directions or not b.directions:
+            return False
         if self.meant[a.name] and self.meant[b.name]:
             return self.meant[a.name] != self.meant[b.name]
         return self.worded[a.name] != self.worded[b.name]
@@ -434,16 +488,19 @@ class TestWhatNoOrderOfImportChanges:
 
     @pytest.mark.parametrize("seed", range(30))
     def test_shows_the_last_written_and_says_what_differs(self, seed):
-        """shows one answer for every order of import, no active prescription behind an earlier one unless a person said
-        so, and a difference exactly where two active ones have one, which no choice of the first depends on"""
+        """shows one answer for every order of import, what the person entered first, else no active prescription behind an
+        earlier one unless a person said so, and a difference exactly where two active members have one, a list's or the
+        person's own included, which no choice of the first depends on"""
         story = Prescribed(random.Random(seed))
         shown = {story.shown(order) for order in story.orders}
         assert len(shown) == 1, story
         shown, by_name = shown.pop(), {each.name: each for each in story.prescriptions}
         for first in (shown.lead, shown.status_from):
             assert first not in [earlier for earlier, _ in story.befores], story
-            if first not in [later for _, later in story.befores] and by_name[first].written:
-                assert not [each for each in story.active() if each.written and each.written[:10] > by_name[first].written[:10]], story
+            if story.entered:
+                assert first == story.entered[0][0].name, story
+            elif first not in [later for _, later in story.befores] and by_name[first].written and by_name[first].said == "prescribed":
+                assert not [each for each in story.active() if each.said == "prescribed" and each.written and each.written[:10] > by_name[first].written[:10]], story
         assert shown.differ == {each.name for pair in combinations(story.active(), 2) if story.differ(*pair) for each in pair}, story
         same = [like(each, directions=JUNE) for each in story.prescriptions]
-        assert told(same, befores=story.befores).shown().lead == shown.lead, story
+        assert told(same[len(story.entered):], [(same[0], day) for _, day in story.entered], story.befores).shown().lead == shown.lead, story
