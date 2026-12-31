@@ -26,7 +26,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install -r requirements.txt
+      # Nightly, and when started by hand, every case of the tests of random records; else one in five (tests/conftest.py).
       - run: python3 -m pytest -n auto --dist loadgroup --durations=10
+        env:
+          ALL_SEEDS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '1' || '' }}
 
   # The reference runtime, at its default branch or the pull request a Depends-On: line names, run over this checkout,
   # before a merge and nightly: a pair of pull requests is proven together before either merges.
