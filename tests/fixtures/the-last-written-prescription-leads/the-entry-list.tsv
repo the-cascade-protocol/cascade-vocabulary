@@ -1,0 +1,6 @@
+?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?dateBasis	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment	?directionsDiffer
+<urn:cascade:entry:f0249f11d606c779a570c93eaa77f01617bf4167fe18f619de610fa65d379c7a>	<urn:x:aNovember>	"Amlodipine"	"active"				"2026-11-02"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:cascade:entry:ef7ffdb97d7b9d5b6afe4258e013f4a66bdc784dbc669fad564c99fb44debfbb>	<urn:x:bJune>	"Lisinopril"	"active"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:cascade:entry:fdf074edc6ef06efe05b4b731d760f2f2462587faf0360cebbf949ea480e5cf1>	<urn:x:cJune>	"Metoprolol"	"active"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					
+<urn:cascade:entry:22b623e48a6564da390c40bce6960a81e95138b1b16626e97e9e0bd3ada2b74c>	<urn:x:dJune>	"Losartan"	"active"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					"true"^^<http://www.w3.org/2001/XMLSchema#boolean>
+<urn:cascade:entry:a360b5b595a5016295a424f1383441505831e8a1604bda5ac2150b55497093b1>	<urn:x:eUndated>	"Ramipril"	"active"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					"true"^^<http://www.w3.org/2001/XMLSchema#boolean>

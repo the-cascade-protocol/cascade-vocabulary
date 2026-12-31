@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "prescriptions-whose-directions-differ" ;
+  rdfs:comment "Seven medicines, each with prescriptions that are all active, whose directions are the same or not." ;
+  mf:entries (
+    <#the-entry-list>
+    <#review>
+  ) .
+
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "The row of each medicine whose directions differ says so: Metformin's morning and noon, Atorvastatin's in words alone, Digoxin's one tablet and two, Furosemide's once and twice a day, and Warfarin's, whose timing is in words alone. Atenolol's one amount and timing, worded otherwise and given as 24 hours, and the two steps of Prednisone's one taper, say nothing." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-list.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review names each prescription whose directions differ from another's, and so not Digoxin's second, which states none." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

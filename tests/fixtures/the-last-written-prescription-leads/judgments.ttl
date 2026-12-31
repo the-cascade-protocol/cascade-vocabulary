@@ -1,0 +1,31 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+
+:same1 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :aJune , :aNovember ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
+
+:same2 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :bJune , :bNovember ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
+
+:same3 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :cJune , :cNovember ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
+
+:same4 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :dJune , :dUndated ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
+
+:same5 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :eJune , :eUndated ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
+
+:novemberBeforeJune a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :bNovemberRevision , :bJuneRevision ;
+    cascade:earlierMember :bNovemberRevision ; prov:wasAttributedTo :person ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .

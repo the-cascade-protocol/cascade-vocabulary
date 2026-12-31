@@ -1,0 +1,449 @@
+"""Which of several prescriptions of one medicine an entry shows first, and when it says that their directions differ, in
+every order their documents can be imported in."""
+
+import random
+from dataclasses import dataclass
+from itertools import combinations, permutations
+
+import pytest
+from rdflib import RDF, BNode, Literal, URIRef
+from rdflib.namespace import XSD
+
+from contract import CASCADE, PROV, query
+from engines import ENGINES
+from test_newest_document import CURRENT_VERSION, EVERYDAY, PERSON, SAME, SUBJECT, Document, Pod, as_written, time
+
+
+@dataclass(frozen=True)
+class Prescription:
+    """What a document says of one prescription. `directions` are its dosages, each a dict of the dosage's terms by their
+    local name; `made` and `changed` date the document and the record's last change at its source."""
+    name: str
+    written: str | None = None
+    directions: tuple = ()
+    status: str = "active"
+    made: str | None = "2026-12-20"
+    changed: str | None = None
+    names_prior: str | None = None
+    said: str = "prescribed"
+    intent: str | None = "order"
+    not_to_be_taken: bool = False
+
+
+def dosage(words=None, dose=None, unit="tablet", **elements):
+    """A dosage: its words, its dose and the elements of its timing."""
+    return {**({"dosageText": words} if words else {}), **({"dosageDoseQuantity": (dose, unit)} if dose else {}), **elements}
+
+
+def every(period, unit, times=1):
+    return {"dosageRepeatFrequency": times, "dosageRepeatPeriod": period, "dosageRepeatPeriodUnit": unit}
+
+
+BID, QD = (Literal(code, datatype=URIRef("http://terminology.hl7.org/CodeSystem/v3-GTSAbbreviation")) for code in ("BID", "QD"))
+JUNE = (dosage("1 tablet once a day", 1, **every(1, "d")),)
+NOVEMBER = (dosage("2 tablets once a day", 2, **every(1, "d")),)
+
+
+class Medicine(Pod):
+    """A pod of prescriptions of one medicine, which a person's Same joins in one entry."""
+    KIND, NAME = CASCADE.PrescribedOrReportedMedication, CASCADE.drugName
+
+    def __init__(self):
+        super().__init__()
+        making, association = BNode(), BNode()
+        self.add((SUBJECT, RDF.type, CASCADE.Subject), (PERSON, RDF.type, PROV.Person), (SAME, RDF.type, CASCADE.Judgment),
+                 (SAME, CASCADE.verdict, CASCADE.Same), (SAME, PROV.wasAttributedTo, PERSON),
+                 (SAME, PROV.generatedAtTime, time("2026-06-01")), (SAME, PROV.wasGeneratedBy, making),
+                 (making, PROV.qualifiedAssociation, association), (association, PROV.agent, PERSON),
+                 (association, PROV.hadRole, CASCADE.PatientRole))
+
+    def says(self, each):
+        """The version of the prescription a document or the person gives."""
+        record, version = URIRef(f"urn:x:{each.name}"), URIRef(f"urn:x:version:{each.name}")
+        self.add((SAME, PROV.hadMember, record), (version, CASCADE.patient, SUBJECT),
+                 (version, CASCADE.workflowStatus, Literal(each.status)), (version, CASCADE.prescribedOrReported, Literal(each.said)))
+        for value, term in ((each.written and as_written(each.written), CASCADE.prescriptionWrittenDate),
+                            (each.intent and Literal(each.intent), CASCADE.medicationRequestIntent),
+                            (each.names_prior and URIRef(f"urn:x:{each.names_prior}"), CASCADE.priorPrescription),
+                            (each.not_to_be_taken and Literal(True), CASCADE.doNotPerform)):
+            if value:
+                self.add((version, term, value))
+        for number, stated in enumerate(each.directions):
+            node = URIRef(f"{version}#structured-dosage-{number}")
+            self.add((version, CASCADE.structuredDosage, node), (node, RDF.type, CASCADE.StructuredDosage))
+            for term, values in stated.items():
+                for value in values if isinstance(values, list) else [values]:
+                    if isinstance(value, tuple):
+                        number_stated, unit = value
+                        value = URIRef(f"{node}-{term}")
+                        self.add((value, CASCADE.decimalValue, Literal(str(number_stated), datatype=XSD.decimal)))
+                        if unit:
+                            self.add((value, CASCADE.ucumUnit if unit in ("mg", "g", "mL") else CASCADE.unitText, Literal(unit)))
+                    elif isinstance(value, float):
+                        value = Literal(str(value), datatype=XSD.decimal)
+                    self.add((node, CASCADE[term], value if isinstance(value, (URIRef, Literal)) else Literal(value)))
+
+    def file_of(self, *prescriptions):
+        """One import of a document for each prescription."""
+        self.import_(*(Document(each.name, made=each.made, changed=each.changed, of=each.name) for each in prescriptions))
+        for each in prescriptions:
+            self.says(each)
+
+    def is_entered(self, each, day):
+        self.turn_to(each.name)
+        self.enters(each.name, day)
+        self.says(each)
+
+    def is_placed_before(self, earlier, later):
+        """A person's Before between the current states of two prescriptions."""
+        first, second = (next(iter(self.held[URIRef(f"urn:x:{name}")][0])) for name in (earlier, later))
+        self.judged(CASCADE.Before, first, second, earlier=first)
+
+    def shown(self, engine="oxigraph"):
+        """What the entry shows, and what the review says of its directions."""
+        store = self.derived(engine, EVERYDAY)
+        rows = store.select(query("reads/entries.rq"))
+        assert len(rows) == 1, rows
+        row, triples = rows[0], store.triples()
+        picks = {p: name_of(o) for s, p, o in triples if p in (CASCADE.statusFrom, CASCADE.dateFrom)}
+        review = [(row["about"], name_of(row["named"])) for row in store.select(query("reads/review.rq"))
+                  if str(row["kind"]) == "directions-differ"]
+        assert {about for about, _ in review} <= {row["entry"]} and len(set(review)) == len(review)
+        flag = row.get("directionsDiffer")
+        assert flag is None or flag.toPython() is True
+        assert (flag is None) == (not review)
+        return Shown(name_of(row["lead"]), picks.get(CASCADE.statusFrom), picks.get(CASCADE.dateFrom), str(row.get("status")),
+                     frozenset(name for _, name in review))
+
+
+@dataclass(frozen=True)
+class Shown:
+    lead: str
+    status_from: str
+    date_from: str
+    status: str
+    differ: frozenset
+
+    @property
+    def first(self):
+        """The one prescription the entry takes its lead, its status and its date from."""
+        assert self.lead == self.status_from == self.date_from, self
+        return self.lead
+
+
+def name_of(iri):
+    return str(iri).rsplit(":", 1)[1]
+
+
+def told(prescriptions, entered=(), befores=()):
+    """A pod each prescription is imported in by a file of its own, in the order given."""
+    pod = Medicine()
+    for each in prescriptions:
+        pod.file_of(each)
+    for each, day in entered:
+        pod.is_entered(each, day)
+    for earlier, later in befores:
+        pod.is_placed_before(earlier, later)
+    return pod
+
+
+def in_every_order(prescriptions, **said):
+    """What the entry shows, the same whatever order the files are imported in."""
+    shown = {told(order, **said).shown() for order in permutations(prescriptions)}
+    assert len(shown) == 1, shown
+    return shown.pop()
+
+
+june = Prescription("june", "2026-06-01", JUNE)
+november = Prescription("november", "2026-11-02", NOVEMBER)
+
+
+def like(prescription, **changes):
+    return Prescription(**{**vars(prescription), **changes})
+
+
+class TestWhichPrescriptionAnEntryShowsFirst:
+    """Which of several prescriptions of one medicine an entry shows first · runtime/currency.feature C6d"""
+
+    class TestGivenOneADayWrittenInJuneAndTwoADayWrittenInNovember:
+        """given one a day written in June and two a day written in November, both active"""
+
+        @pytest.mark.parametrize("a, b", [
+            pytest.param(june, november, id="in documents of one day"),
+            pytest.param(like(june, changed="2026-12-01"), like(november, changed="2026-11-02"), id="June's changed at its source since"),
+            pytest.param(like(june, made="2026-12-28"), november, id="June's in the newer document"),
+            pytest.param(like(june, made=None), like(november, made=None), id="in documents of no date"),
+            pytest.param(june, like(november, names_prior="june"), id="November's naming June's as its prior"),
+            pytest.param(like(june, names_prior="november"), november, id="June's naming November's as its prior"),
+            pytest.param(like(june, written="2026-06"), november, id="June's written in a month"),
+            pytest.param(like(june, written="2025"), like(november, written="2026-01-01T08:00:00-05:00"), id="a year, and a time the day after it")])
+        def test_shows_novembers_first_and_says_that_they_differ(self, a, b):
+            """shows November's directions first and says that June's differ, whichever file was imported first"""
+            shown = in_every_order([a, b])
+            assert (shown.first, shown.status, shown.differ) == ("november", "active", {"june", "november"})
+
+        def test_shows_them_so_from_one_file(self):
+            """shows the same from one file that holds both, by either engine"""
+            for engine in ENGINES:
+                pod = Medicine()
+                pod.file_of(june, november)
+                shown = pod.shown(engine)
+                assert (shown.first, shown.status, shown.differ) == ("november", "active", {"june", "november"})
+
+        def test_does_so_whatever_the_records_are_named(self):
+            """shows the later written first whichever name is the lesser"""
+            shown = in_every_order([like(june, name="a"), like(november, name="b")])
+            assert shown.first == "b" and in_every_order([like(june, name="b"), like(november, name="a")]).first == "a"
+
+    class TestGivenPrescriptionsNoWrittenDayOrders:
+        """given prescriptions of which the written days put neither later"""
+
+        MORNING = like(june, name="morning", written="2026-11-02", directions=(dosage("1 tablet in the morning", 1, dosageWhen="MORN"),))
+        NOON = like(june, name="noon", written="2026-11-02", directions=(dosage("1 tablet at noon", 1, dosageWhen="NOON"),))
+
+        def test_says_that_a_morning_one_and_a_noon_one_differ(self):
+            """says that a morning and a noon prescription of one day differ, and shows either first by the documents alone"""
+            assert in_every_order([self.MORNING, self.NOON]).differ == {"morning", "noon"}
+            for newer, other in permutations([self.MORNING, self.NOON]):
+                assert in_every_order([like(newer, made="2026-12-28"), other]).first == newer.name
+
+        @pytest.mark.parametrize("a, b", [
+            pytest.param("2026-11-02", "2026-11-02T09:00:00Z", id="a day and a time on it"),
+            pytest.param("2026-11-02T08:00:00Z", "2026-11-02T09:00:00Z", id="two times on one day"),
+            pytest.param("2026-11", "2026-11-02", id="a month and a day in it"),
+            pytest.param("2026", "2026-11", id="a year and a month in it"),
+            pytest.param("2026-11-02T20:00:00-05:00", "2026-11-03T01:00:00Z", id="one instant on two days"),
+            pytest.param(None, "2026-11-02", id="no day and a day"),
+            pytest.param("2026-11-02", None, id="a day and no day"),
+            pytest.param(None, None, id="no day at all")])
+        def test_leaves_them_to_the_documents(self, a, b):
+            """shows the one in the newer document first, and says that they differ"""
+            shown = in_every_order([like(june, written=a, made="2026-12-28"), like(november, written=b)])
+            assert (shown.lead, shown.status_from, shown.differ) == ("june", "june", {"june", "november"})
+
+        @pytest.mark.parametrize("written", [None, "2026-06-01", "2026"])
+        def test_shows_the_one_that_names_the_other_as_its_prior(self, written):
+            """shows the one that names the other as its prior prescription first, and still says that they differ"""
+            shown = in_every_order([like(june, made="2026-12-28"), like(november, written=written, names_prior="june")])
+            assert (shown.lead, shown.status_from, shown.differ) == ("november", "november", {"june", "november"})
+
+        def test_shows_one_where_each_names_the_other(self):
+            """shows the one in the newer document where each names the other, or itself, as its prior prescription"""
+            shown = in_every_order([like(june, written=None, names_prior="november", made="2026-12-28"),
+                                    like(november, written=None, names_prior="june")])
+            assert shown.lead == "june"
+            assert in_every_order([like(june, names_prior="june")]).first == "june"
+
+        def test_shows_the_latest_day_where_names_run_in_a_ring(self):
+            """shows the later written first where a third with no day names it and is named by the earlier one"""
+            third = like(june, name="undated", written=None, names_prior="november")
+            shown = in_every_order([like(june, names_prior="undated"), november, third])
+            assert shown.lead != "june"
+
+    class TestGivenWhatAPersonSaid:
+        """given what a person said of the prescriptions"""
+
+        def test_follows_a_before_against_the_written_day(self):
+            """shows June's first where a person placed November's before it, and still says that they differ"""
+            shown = in_every_order([june, november], befores=[("november", "june")])
+            assert (shown.first, shown.differ) == ("june", {"june", "november"})
+            assert told([june, november], befores=[("november", "june")]).shown("rdflib") == shown
+
+        def test_keeps_the_before_over_one_written_between(self):
+            """keeps June's first where a third was written between the two"""
+            september = like(june, name="september", written="2026-09-01")
+            assert in_every_order([june, september, november], befores=[("november", "june")]).first == "june"
+
+        def test_shows_a_prescription_written_after_what_they_said_of(self):
+            """shows a later prescription first than the ones the Before names, and one the Before says nothing of"""
+            december = like(november, name="december", written="2026-12-01")
+            assert in_every_order([june, november, december], befores=[("november", "june")]).first == "december"
+            september = like(june, name="september", written="2026-09-01")
+            assert in_every_order([june, september, november], befores=[("september", "june")]).first == "november"
+
+        def test_takes_two_befores_that_disagree_for_none(self):
+            """shows November's first where two Befores place each before the other"""
+            assert in_every_order([june, november], befores=[("november", "june"), ("june", "november")]).first == "november"
+
+        def test_shows_what_they_entered_first(self):
+            """leads with the prescription a person entered, though a document's was written later, and says that they differ"""
+            shown = in_every_order([like(november, made="2026-11-03")], entered=[(june, "2026-12-01")])
+            assert (shown.first, shown.differ) == ("june", {"june", "november"})
+
+        def test_shows_the_later_of_two_they_entered(self):
+            """leads with the later written of two prescriptions a person entered"""
+            assert in_every_order([], entered=[(november, "2026-12-01"), (june, "2026-12-02")]).first == "november"
+
+    class TestGivenAPrescriptionThatIsNotActive:
+        """given a prescription that is not active beside one that is"""
+
+        @pytest.mark.parametrize("status", ["stopped", "completed", "cancelled", "on-hold"])
+        def test_shows_the_active_one_written_later(self, status):
+            """shows November's, active, though June's was ended at its source since, and says nothing of a difference"""
+            shown = in_every_order([like(june, status=status, made="2026-12-28"), november])
+            assert (shown.first, shown.status, shown.differ) == ("november", "active", frozenset())
+
+        def test_leaves_the_order_to_the_documents_where_the_later_is_not_active(self):
+            """shows June's, in the newer document, where November's was stopped"""
+            shown = in_every_order([like(june, made="2026-12-28"), like(november, status="stopped")])
+            assert (shown.first, shown.status, shown.differ) == ("june", "active", frozenset())
+
+        @pytest.mark.parametrize("changes", [{"intent": "proposal"}, {"not_to_be_taken": True}, {"said": "reportedUse", "intent": None}],
+                                 ids=["a proposal", "one not to be taken", "a list of what is taken"])
+        def test_counts_no_record_that_is_no_prescription_to_take(self, changes):
+            """gives no weight to the later written day, or the directions, of what is no prescription to take"""
+            shown = in_every_order([like(june, made="2026-12-28"), like(november, **changes)])
+            assert (shown.first, shown.differ) == ("june", frozenset())
+
+    class TestGivenThreeActivePrescriptions:
+        """given three active prescriptions"""
+
+        def test_shows_the_last_written_and_names_each_that_differs(self):
+            """shows the last written first and names each whose directions differ from another's"""
+            september = like(june, name="september", written="2026-09-01")
+            shown = in_every_order([like(june, made="2026-12-28"), like(september, directions=()), november])
+            assert (shown.first, shown.differ) == ("november", {"june", "november"})
+            assert in_every_order([june, september, november]).differ == {"june", "september", "november"}
+
+
+ONCE = every(1, "d")
+TAPER = (dosage("2 tablets a day for a week", 2, dosageSequence=1, **ONCE), dosage("then 1 tablet a day", 1, dosageSequence=2, **ONCE))
+ALIKE = {
+    "the same words": ([dosage("1 tablet once a day")], [dosage("1 tablet once a day")]),
+    "the same words, in other capitals and spaces": ([dosage("Take 1 tablet  once a day")], [dosage("take 1 TABLET once a day ")]),
+    "one amount and timing in other words": ([dosage("1 tablet once a day", 1, **ONCE)], [dosage("take one each morning", 1, **ONCE)]),
+    "one amount and timing, one side with no words": ([dosage("1 tablet once a day", 1, **ONCE)], [dosage(None, 1, **ONCE)]),
+    "one timing code": ([dosage("twice daily", 1, dosageTimingCodeInOtherSystem=BID)], [dosage("morning and night", 1, dosageTimingCodeInOtherSystem=BID)]),
+    "24 hours and a day": ([dosage("daily", 1, **every(24, "h"))], [dosage("once a day", 1, **ONCE)]),
+    "a week and 7 days": ([dosage("weekly", 1, **every(1, "wk"))], [dosage("every 7 days", 1, **every(7, "d"))]),
+    "1 and 1.0": ([dosage("daily", "1", **every(1, "d"))], [dosage("once a day", "1.0", **every(1.0, "d"))]),
+    "no times stated in the period, and one": ([dosage("daily", 1, dosageRepeatPeriod=1, dosageRepeatPeriodUnit="d")], [dosage("once a day", 1, **ONCE)]),
+    "a unit, and none": ([dosage("daily", 1, **ONCE)], [dosage("once a day", 1, unit=None, **ONCE)]),
+    "two dosages in another order": ([dosage("a", 1, dosageWhen="MORN"), dosage("b", 2, dosageWhen="HS")],
+                                     [dosage("c", 2, dosageWhen="HS"), dosage("d", 1, dosageWhen="MORN")]),
+    "events in another order": ([dosage("a", 1, dosageWhen=["MORN", "HS"])], [dosage("b", 1, dosageWhen=["HS", "MORN"])]),
+    "a course that starts on another day": ([dosage("a", 1, dosageBoundsPeriodStart=as_written("2026-06-01"), **ONCE)],
+                                            [dosage("b", 1, dosageBoundsPeriodStart=as_written("2026-11-02"), **ONCE)]),
+    "a sequence of one, and none": ([dosage("a", 1, dosageSequence=1, **ONCE)], [dosage("b", 1, **ONCE)]),
+    "a route beside, in a dosage of its own": ([dosage("a", 1, **ONCE), dosage(None, dosageRouteText="by mouth")], [dosage("b", 1, **ONCE)]),
+    "a limit only one states": ([dosage("a", 1, dosageMaxDosePerAdministration=(2, "tablet"), **ONCE)], [dosage("b", 1, **ONCE)]),
+    "a taper, twice": (TAPER, TAPER),
+    "directions, and none": ([dosage("1 tablet once a day", 1, **ONCE)], []),
+    "an amount and no word of when, and both": ([dosage(None, 1)], [dosage("1 tablet once a day", 1, **ONCE)]),
+    "as needed, twice, and no word more": ([dosage(None, 1, dosageAsNeeded=True)], [dosage(None, 1, dosageAsNeeded=True)]),
+}
+DIFFERING = {
+    "words, with nothing more": ([dosage("1 tablet once a day")], [dosage("take one daily")]),
+    "the amount": (JUNE, NOVEMBER),
+    "the amount, in the same words": ([dosage("as directed", 1, **ONCE)], [dosage("as directed", 2, **ONCE)]),
+    "a range and a dose": ([dosage("a", 1, **ONCE)], [dosage("b", dosageDoseRangeLow=(1, "tablet"), dosageDoseRangeHigh=(2, "tablet"), **ONCE)]),
+    "the unit": ([dosage("a", 5, "mg", **ONCE)], [dosage("b", 5, "mL", **ONCE)]),
+    "how often": ([dosage("a", 1, **ONCE)], [dosage("b", 1, **every(1, "d", 2))]),
+    "how often at most": ([dosage("a", 1, **ONCE)], [dosage("b", 1, dosageRepeatFrequencyMax=2, **ONCE)]),
+    "the event": ([dosage("a", 1, dosageWhen="MORN")], [dosage("b", 1, dosageWhen="NOON")]),
+    "the time of day": ([dosage("a", 1, dosageTimeOfDay=Literal("08:00:00", datatype=XSD.time))],
+                        [dosage("b", 1, dosageTimeOfDay=Literal("20:00:00", datatype=XSD.time))]),
+    "a day of the week": ([dosage("a", 1, dosageDayOfWeek="mon")], [dosage("b", 1, dosageDayOfWeek=["mon", "thu"])]),
+    "the timing code": ([dosage("a", 1, dosageTimingCodeInOtherSystem=BID)], [dosage("a", 1, dosageTimingCodeInOtherSystem=QD)]),
+    "each day and as needed": ([dosage("a", 1, **ONCE)], [dosage("b", 1, dosageAsNeeded=True, **ONCE)]),
+    "each day and as needed, with no words": ([dosage(None, 1, **ONCE)], [dosage(None, 1, dosageAsNeeded=True)]),
+    "one timing in words, the amount alike": ([dosage("1 tablet daily", 1)], [dosage("1 tablet twice daily", 1)]),
+    "elements, and other words alone": ([dosage("1 tablet once a day", 1, **ONCE)], [dosage("take two")]),
+    "elements with no words, and words alone": ([dosage(None, 2, **ONCE)], [dosage("1 tablet once a day")]),
+    "the words of the timing": ([dosage(None, 1, dosageTimingCodeText="every morning")], [dosage(None, 1, dosageTimingCodeText="every evening")]),
+    "which dose goes with which time": ([dosage("a", 1, dosageWhen="MORN"), dosage("b", 2, dosageWhen="HS")],
+                                        [dosage("c", 2, dosageWhen="MORN"), dosage("d", 1, dosageWhen="HS")]),
+    "a dosage more": ([dosage("a", 1, dosageWhen="MORN")], [dosage("a", 1, dosageWhen="MORN"), dosage("b", 1, dosageWhen="HS")]),
+    "a taper, and its last step": (TAPER, [dosage("1 tablet a day", 1, **ONCE)]),
+    "two tapers, one up and one down": (TAPER, [dosage("a", 1, dosageSequence=1, **ONCE), dosage("b", 2, dosageSequence=2, **ONCE)]),
+    "the limit": ([dosage("a", 1, dosageMaxDosePerAdministration=(2, "tablet"), **ONCE)],
+                  [dosage("b", 1, dosageMaxDosePerAdministration=(4, "tablet"), **ONCE)]),
+    "a timing code and a timing in elements, with no words": ([dosage(None, 1, dosageTimingCodeInOtherSystem=BID)], [dosage(None, 1, **ONCE)]),
+}
+
+
+class TestWhenDirectionsDiffer:
+    """When an entry says that its prescriptions' directions differ · runtime/currency.feature C6e"""
+
+    @pytest.mark.parametrize("engine", sorted(ENGINES))
+    @pytest.mark.parametrize("a, b, differ", [
+        *(pytest.param(*pair, False, id=f"alike: {name}") for name, pair in ALIKE.items()),
+        *(pytest.param(*pair, True, id=f"differing: {name}") for name, pair in DIFFERING.items())])
+    def test_says_so_where_the_amount_or_the_timing_differs(self, engine, a, b, differ):
+        """names both prescriptions where the amount or the timing they state differs, and lists nothing where neither does"""
+        for first, second in ((a, b), (b, a)):
+            shown = told([like(june, directions=tuple(first)), like(november, directions=tuple(second))]).shown(engine)
+            assert shown.differ == ({"june", "november"} if differ else frozenset())
+
+    def test_lists_nothing_for_a_taper_in_one_prescription(self):
+        """lists nothing for one prescription whose dosages are the steps of a taper"""
+        assert in_every_order([like(june, directions=TAPER)]).differ == frozenset()
+
+    def test_lists_nothing_for_two_records_of_one_prescription(self):
+        """lists nothing for two records of one prescription, the one in elements and the other worded otherwise"""
+        copy = like(june, name="copy", directions=(dosage("take one tablet by mouth daily", 1, **every(24, "h")),))
+        assert in_every_order([june, copy]).differ == frozenset()
+
+
+MEANINGS = {"one a day": (1, ONCE), "two a day": (2, ONCE), "one twice a day": (1, every(1, "d", 2)), "one at night": (1, {"dosageWhen": "HS"})}
+
+
+class Prescribed:
+    """Random prescriptions of one medicine, and at times a person's Before. What each means is drawn first, then how it
+    is written, so what the entry must say is known with no query."""
+    DAYS = ["2026-01-05", "2026-01-06", "2026-03-31", "2026-04-01", "2026-06-01", None]
+
+    def __init__(self, rng):
+        self.meant, self.worded, self.prescriptions = {}, {}, []
+        for name in rng.sample("abcd", rng.choice([2, 2, 3, 3, 4])):
+            meaning = rng.choice(list(MEANINGS))
+            words = f"{meaning}{rng.choice(['', ', as told'])}"
+            dose, timing = MEANINGS[meaning]
+            in_elements = rng.random() < 0.6
+            self.meant[name], self.worded[name] = in_elements and meaning, words
+            day = rng.choice(self.DAYS)
+            self.prescriptions.append(Prescription(
+                name, day and day + rng.choice(["", "", "T09:00:00Z", "T21:00:00Z"]),
+                (dosage(words, dose, **timing) if in_elements else dosage(words),), rng.choice(["active", "active", "active", "stopped", "completed"]),
+                made=f"2026-{rng.randint(7, 9):02}-{rng.randint(1, 28):02}",
+                changed=rng.choice([None, f"2026-0{rng.randint(1, 6)}-15"]),
+                names_prior=rng.choice([None, None, *"abcd"])))
+        names = [each.name for each in self.prescriptions]
+        self.befores = [tuple(rng.sample(names, 2))] if rng.random() < 0.3 else []
+        orders = list(permutations(self.prescriptions))
+        self.orders = rng.sample(orders, min(4, len(orders)))
+
+    def __repr__(self):
+        return f"{self.prescriptions} {self.befores}"
+
+    def shown(self, order):
+        return told(order, befores=self.befores).shown()
+
+    def active(self):
+        return [each for each in self.prescriptions if each.status == "active"]
+
+    def differ(self, a, b):
+        """Whether two prescriptions' directions differ: in meaning where both are in elements, else in words."""
+        if self.meant[a.name] and self.meant[b.name]:
+            return self.meant[a.name] != self.meant[b.name]
+        return self.worded[a.name] != self.worded[b.name]
+
+
+class TestWhatNoOrderOfImportChanges:
+    """What an entry of several prescriptions shows, in any order of import · runtime/currency.feature C6d, C6e"""
+
+    @pytest.mark.parametrize("seed", range(60))
+    def test_shows_the_last_written_and_says_what_differs(self, seed):
+        """shows one answer for every order of import, no active prescription behind an earlier one unless a person said
+        so, and a difference exactly where two active ones have one, which no choice of the first depends on"""
+        story = Prescribed(random.Random(seed))
+        shown = {story.shown(order) for order in story.orders}
+        assert len(shown) == 1, story
+        shown, by_name = shown.pop(), {each.name: each for each in story.prescriptions}
+        for first in (shown.lead, shown.status_from):
+            assert first not in [earlier for earlier, _ in story.befores], story
+            if first not in [later for _, later in story.befores] and by_name[first].written:
+                assert not [each for each in story.active() if each.written and each.written[:10] > by_name[first].written[:10]], story
+        assert shown.differ == {each.name for pair in combinations(story.active(), 2) if story.differ(*pair) for each in pair}, story
+        same = [like(each, directions=JUNE) for each in story.prescriptions]
+        assert told(same, befores=story.befores).shown().lead == shown.lead, story
