@@ -404,6 +404,65 @@ class TestWhichStateIsNewest:
             pod.import_(file("active", "2026-09-10"))
             assert pod.reads() == pod.reads("rdflib") == "active"
 
+        @pytest.mark.parametrize("verdict", [CASCADE.Erroneous, CASCADE.Before])
+        @pytest.mark.parametrize("sent", ["by a transmitter", "by a server", "discounted"])
+        def test_counts_the_persons_own_entry_beside_a_judged_document(self, verdict, sent):
+            """reads the state the person entered when they judge a document's revision of it, wherever another document came from"""
+            pod = imported_one_by_one(file("active", "2026-01-10"))
+            act = pod.import_(pull("stopped", "2026-02-10") if sent == "by a server" else file("stopped", "2026-02-10"))
+            if sent == "by a transmitter":
+                making, association = BNode(), BNode()
+                pod.add((pod.kept["2-0"], PROV.wasGeneratedBy, making), (making, PROV.qualifiedAssociation, association),
+                        (association, PROV.hadRole, CASCADE.TransmitterRole), (association, PROV.agent, URIRef("urn:x:relay")))
+            elif sent == "discounted":
+                pod.judged(CASCADE.ClockDiscounted, act)
+            document, stopped = pod.revisions
+            pod.enters("active", "2026-07-10")
+            pod.judged(verdict, document, *([stopped] if verdict == CASCADE.Before else []),
+                       earlier=document if verdict == CASCADE.Before else None, at="2026-08-10")
+            assert pod.reads() == pod.reads("rdflib") == "active"
+
+        def test_does_not_discount_a_revision_with_no_act(self):
+            """does not discount a revision that names no act for another act's clock"""
+            pod = imported_one_by_one(file("active"), file("stopped", received="2026-06-01"))
+            active, _ = pod.revisions
+            pod.triples = {each for each in pod.triples if each[:2] != (active, PROV.wasGeneratedBy)}
+            pod.judged(CASCADE.ClockDiscounted, URIRef("urn:x:import-2"))
+            assert not [each for each in pod.derived("oxigraph", TO_THE_PICK).triples() if each[1] == CASCADE.observationTimeDiscountedBy]
+
+        def test_keeps_an_entry_marked_erroneous_out_whatever_the_clocks_say(self):
+            """keeps out an entry an Erroneous names, also one dated before the entry, until the person enters the state again"""
+            pod = imported_one_by_one(file("active", "2026-01-10"), file("stopped", "2025-12-10"))
+            pod.enters("active", "2026-07-10")
+            document, _, entered = pod.revisions
+            pod.judged(CASCADE.Erroneous, document, at="2026-06-20")
+            assert pod.reads() == pod.reads("rdflib") == "active"
+            pod.judged(CASCADE.Erroneous, entered, at="2026-07-01")
+            assert pod.reads() == pod.reads("rdflib") == "stopped"
+            pod.import_(file("active", "2026-08-10"))
+            assert pod.reads() == pod.reads("rdflib") == "stopped"
+            pod.enters("active", "2026-07-05")
+            assert pod.reads() == pod.reads("rdflib") == "active"
+
+        def test_keeps_two_entries_marked_erroneous_out(self):
+            """keeps out two entries of a state that an Erroneous each names, neither ending the other's"""
+            pod = imported_one_by_one(file("stopped", "2025-12-10"))
+            for day in ("2026-07-10", "2026-07-11"):
+                pod.enters("active", day)
+            for entry in pod.saying("active"):
+                pod.judged(CASCADE.Erroneous, entry, at="2026-07-01")
+            assert pod.reads() == pod.reads("rdflib") == "stopped"
+
+        def test_reads_an_entry_whose_erroneous_was_taken_back(self):
+            """reads an entry whose Erroneous an activity invalidated, and it ends an earlier one over a document"""
+            pod = imported_one_by_one(file("active", "2026-01-10"), file("stopped", "2025-12-10"))
+            pod.judged(CASCADE.Erroneous, *pod.saying("active"), at="2026-06-20")
+            pod.enters("active", "2026-07-10")
+            taken_back = pod.judged(CASCADE.Erroneous, pod.saying("active")[1], at="2026-07-20")
+            pod.add((URIRef("urn:x:retraction"), PROV.invalidated, taken_back))
+            pod.import_(file("active", "2026-09-10"), file("stopped", "2026-08-10"))
+            assert pod.reads() == pod.reads("rdflib") == "active"
+
         def test_counts_the_judged_change_time_given_again_once_the_person_enters_the_state(self):
             """reads a state marked erroneous, then entered, by a newer document that repeats the judged change time"""
             pod = imported_one_by_one(file("active", "2026-01-10", changed="2026-01-09"))
@@ -688,6 +747,13 @@ class TestWhichStateIsNewest:
             pod.import_(since)
             assert pod.review() == pod.review("rdflib") == []
 
+        def test_does_not_list_an_erroneous_state_changed_before_it_was_last_seen(self):
+            """does not list a state judged with no change time that a document says changed before it was last seen then"""
+            pod = imported_one_by_one(file("active", "2026-01-10"), file("stopped", "2026-02-10"))
+            pod.judged(CASCADE.Erroneous, *pod.saying("stopped"))
+            pod.import_(file("stopped", "2026-05-10", changed="2026-02-05"))
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == []
+
         def test_does_not_list_an_erroneous_state_older_than_the_one_shown(self):
             """does not list a state marked erroneous that changed since, but before the state shown did"""
             pod = self.wrong()
@@ -769,6 +835,22 @@ class TestWhichStateIsNewest:
             pod.placed_before("stopped", "active")
             pod.import_(pull("stopped", "2026-06-13"))
             assert pod.review() == pod.review("rdflib") == []
+
+        def test_does_not_list_a_pull_whose_source_changed_its_answer_after_it(self):
+            """does not list a newest pull that says nothing new for one of another source that gave another state only later"""
+            pod = imported_one_by_one(*self.UNDATED)
+            pod.placed_before("stopped", "active")
+            for state, day, server in (("stopped", "2026-06-10", "b"), ("active", "2026-06-11", "b"), ("stopped", "2026-06-12", "c")):
+                pod.import_(pull(state, day, server=f"https://{server}.example/fhir"))
+            assert pod.reads() == "active" and pod.review() == pod.review("rdflib") == []
+
+        def test_lists_a_state_that_only_a_discounted_pull_is_newer_than(self):
+            """lists a state placed before another that a document gives again, though a pull with a discounted clock says later"""
+            pod = imported_one_by_one(file("stopped", gathered="2026-01-10"), file("active", gathered="2025-12-10"))
+            pod.placed_before("stopped", "active")
+            pod.judged(CASCADE.ClockDiscounted, pod.import_(pull("active", "2026-09-10")))
+            pod.import_(file("stopped", gathered="2026-06-10"))
+            assert ("no-basis", "stopped") in pod.review() and pod.review() == pod.review("rdflib")
 
         def test_does_not_list_a_pull_answered_as_of_a_time(self):
             """does not list each pull whose source says when it answered and nothing of a change"""

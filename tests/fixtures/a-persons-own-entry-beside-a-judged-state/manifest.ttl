@@ -1,0 +1,16 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-persons-own-entry-beside-a-judged-state" ;
+  rdfs:comment "Three conditions, each active in a document of January, resolved in one of February that a transmitter sent, and entered as active by the person on 1 April. On 1 May they mark asthma's January revision Erroneous and place eczema's before the February one. An Erroneous names gout's entry itself, dated a day before the entry by a clock that ran behind." ;
+  mf:entries ( <#the-current-revisions> ) .
+
+<#the-current-revisions> a mf:QueryEvaluationTest ;
+  mf:name "the-current-revisions" ;
+  rdfs:comment "Asthma and eczema are what the person entered: each judgment takes out what documents say of the active state, and an entry is in no document, whichever sent another. Gout is resolved: an entry an Erroneous names is out whatever the clocks say, and does not end that judgment." ;
+  mf:action [ qt:query <the-current-revisions.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-current-revisions.tsv> .
