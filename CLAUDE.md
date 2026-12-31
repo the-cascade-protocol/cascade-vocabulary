@@ -13,3 +13,10 @@ below is the principle it serves.
   come from its scenario, and a rule's examples
   under `runtime/` from the rule they sit under. A query's expected rows come from what the query says it does, on a
   fixture under [`tests/fixtures/`](tests/fixtures) made for that behaviour. (6)
+
+## Nightly runs
+
+Some checks run only at night, and nobody is told when one fails. Look at the last nightly run of each workflow when you
+start or plan an epic, and when a wave or other large part of one is done; not in between:
+`gh run list --event schedule --limit 5`. A failure gets an issue, or a line on the one it has, before new work is
+planned. Look also at when it last ran: a nightly run that has stopped shows no failure.
