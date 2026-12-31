@@ -3475,6 +3475,16 @@ cascade:observedNoLaterThan a owl:DatatypeProperty ;
     rdfs:domain cascade:Sighting ;
     rdfs:range xsd:dateTime .
 
+cascade:lastJudgedOn a owl:DatatypeProperty ;
+    rdfs:label "last judged on"@en ;
+    rdfs:comment "Derived: of a version a person's judgment takes out, when they last said something of that state: the latest of the Erroneous judgments over it, the Befores that place a revision at it earlier, and their entries of it or of the record's current state. A document imported after that is one they had not seen when they said it."@en ;
+    rdfs:range xsd:dateTime .
+
+cascade:sightingIfNotJudged a owl:ObjectProperty ;
+    rdfs:label "sighting if not judged"@en ;
+    rdfs:comment "Derived: of a version a person's judgment takes out, a sighting the ladder would weigh were it not judged: of the record's cascade:standingSighting sightings and every sighting of this version, one the ladder's third and fourth steps leave (runtime/currency.feature, C2)."@en ;
+    rdfs:range cascade:Sighting .
+
 cascade:stateGivenSinceJudged a owl:ObjectProperty ;
     rdfs:label "state given since judged"@en ;
     rdfs:comment "Derived: a revision of the record a person's Erroneous names or a Before took out, at another version than the current one, whose state a document imported after the last the person said of it gives. By the dates alone such a document would be the newest, and one gives the state as changed since, over an Erroneous, or with no change time, over a Before; of a live pull that gives no date, only where its source's answer changed (runtime/currency.feature, C5). The review asks about it."@en ;

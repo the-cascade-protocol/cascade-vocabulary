@@ -555,10 +555,20 @@ class TestWhichStateIsNewest:
                     pod.import_(each)
                 assert pod.reads() == pod.reads("rdflib") == "active"
 
+        def test_counts_a_document_that_repeats_a_revision_the_person_did_not_name(self):
+            """counts, once the state was restarted, a document that repeats a revision of it the person did not name"""
+            pod = imported_one_by_one(file("active", "2026-01-05"), file("stopped", "2026-02-11", changed="2026-02-10"),
+                                      file("active", "2026-01-11", changed="2026-01-10"))
+            _, stopped, named = pod.revisions
+            pod.judged(CASCADE.Before, named, stopped, earlier=named)
+            for each in (file("active", "2026-03-11", changed="2026-03-10"), file("stopped", "2026-04-10"), file("active", "2026-05-10")):
+                pod.import_(each)
+            assert pod.reads() == pod.reads("rdflib") == "active"
+
         def test_keeps_a_state_out_that_a_clock_behind_the_import_placed(self):
             """keeps the state out where the judgment's clock was behind the import that brought it"""
-            pod = self.placed(self.STAMPED, at="2026-05-01")
-            pod.import_(file("active", "2026-06-20", changed="2026-01-10"))
+            pod = self.placed(self.UNSTAMPED, at="2026-05-01")
+            pod.import_(file("active", "2025-12-31", changed="2025-12-30"))
             assert pod.reads() == pod.reads("rdflib") == "stopped"
 
         def test_counts_a_later_change_time_that_wrote_no_revision(self):
