@@ -3509,13 +3509,13 @@ cascade:lastObservedAsOfBasis a owl:ObjectProperty ;
 
 cascade:stateJudgedErroneousBy a owl:ObjectProperty ;
     rdfs:label "state judged erroneous by"@en ;
-    rdfs:comment "Derived: a person's Erroneous that stands names a revision at this revision's version, and the person has not entered that state since, so no document's sighting of it counts. A revision the person entered is said this and no cascade:revisionJudgedErroneousBy, unless the judgment names it: what they enter counts."@en ;
+    rdfs:comment "Derived: a person's Erroneous that stands names a revision at this revision's version, and the person has not entered that state since, by an entry no such Erroneous names, so no document's sighting of it counts. A revision the person entered is said this and no cascade:revisionJudgedErroneousBy, unless the judgment names it: what they enter counts."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Judgment .
 
 cascade:revisionJudgedErroneousBy a owl:ObjectProperty ;
     rdfs:label "revision judged erroneous by"@en ;
-    rdfs:comment "Derived: a person's Erroneous that stands takes this revision out: it names the revision, or a revision of the same record at the same version while a document gave this one, whatever change time either carries. The person has not entered that version since the judgment was made. No activity invalidates the judgment, and no judgment that stands replaces it."@en ;
+    rdfs:comment "Derived: a person's Erroneous that stands takes this revision out: it names the revision, or a revision of the same record at the same version while a document gave this one, whatever change time either carries. The person has not entered that version since the judgment was made, by an entry no such Erroneous names. No activity invalidates the judgment, and no judgment that stands replaces it."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Judgment .
 

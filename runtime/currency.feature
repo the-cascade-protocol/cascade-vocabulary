@@ -255,7 +255,8 @@ Feature: Currency
     What the person says last counts. Once they enter a state after judging it, the entry's cascade:observedAsOf later
     than the judgment's prov:generatedAtTime, an Erroneous over that version removes nothing and a Before places nothing
     at it earlier: every document that gives it counts again, the judged revision's own too, so which of them was
-    imported first, and so named by the judgment, decides nothing.
+    imported first, and so named by the judgment, decides nothing. An entry that an Erroneous itself names is out
+    whatever the clocks say, and ends no Erroneous: only another entry of the state does.
 
     queries/derivations/sightings.rq to current-revisions.rq derive it, and a record's current
     version is its current revision's. A record with nothing left has no current state and is in no entry.

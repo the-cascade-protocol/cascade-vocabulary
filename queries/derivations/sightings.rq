@@ -15,7 +15,8 @@
 # writer's own clock: the start of the act, or when a live pull (pav:retrievedBy, cascade:retrievedAgainOn) retrieved
 # the document. A date the source gave keeps its time. A live pull's sighting that rests on when the pull retrieved it
 # names what it was pulled from, by which such pulls are ordered (C2): the document's transmitter, else its server
-# (cascade:serverBaseUrl); one that names neither names none.
+# (cascade:serverBaseUrl); one that names neither names none. A revision with no document, as a person's entry, or no
+# act must match none: left unbound, either would match every one there is.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX pav: <http://purl.org/pav/>
@@ -79,12 +80,14 @@ WHERE {
           IF(BOUND(?retrieved), cascade:ObservedFromRetrieved,
           IF(BOUND(?received), cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)))))) AS ?basis)
   }
+  BIND (COALESCE(?document, <urn:cascade:none>) AS ?from)
+  BIND (COALESCE(?act, <urn:cascade:none>) AS ?by)
   BIND (?basis IN (cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted, cascade:ObservedFromConnectStarted)
-        || (?basis = cascade:ObservedFromRetrieved && (EXISTS { ?document pav:retrievedBy ?retriever } || EXISTS { ?act cascade:retrievedAgainOn ?pulledAgain })) AS ?writersClock)
-  OPTIONAL { ?act cascade:clockDiscountedBy ?discount FILTER (?writersClock) }
-  OPTIONAL { ?document prov:wasGeneratedBy/prov:qualifiedAssociation ?via . ?via prov:hadRole ?role ; prov:agent ?transmitter
+        || (?basis = cascade:ObservedFromRetrieved && (EXISTS { ?from pav:retrievedBy ?retriever } || EXISTS { ?by cascade:retrievedAgainOn ?pulledAgain })) AS ?writersClock)
+  OPTIONAL { ?by cascade:clockDiscountedBy ?discount FILTER (?writersClock) }
+  OPTIONAL { ?from prov:wasGeneratedBy/prov:qualifiedAssociation ?via . ?via prov:hadRole ?role ; prov:agent ?transmitter
              FILTER (?role = cascade:TransmitterRole) }
-  OPTIONAL { ?document cascade:serverBaseUrl ?server }
+  OPTIONAL { ?from cascade:serverBaseUrl ?server }
   BIND (IF(?basis = cascade:ObservedFromRetrieved && ?writersClock, COALESCE(?transmitter, IRI(STR(?server))), 1/0) AS ?source)
   BIND (IRI(CONCAT("urn:cascade:sighting:",
                    SHA256(CONCAT(STR(?revision), " ", COALESCE(STR(?document), ""), " ", COALESCE(STR(?act), ""), " ",
