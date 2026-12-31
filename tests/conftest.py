@@ -1,3 +1,5 @@
+import os
+
 import pytest
 
 from engines import parse_each_query_once, use_parse_store
@@ -6,12 +8,27 @@ parse_each_query_once()
 
 
 @pytest.hookimpl(tryfirst=True)
-def pytest_collection_modifyitems(items):
+def pytest_collection_modifyitems(config, items):
     """Puts each case that names no xdist_group with the rest of its module, so what a module builds and caches is
-    built on one worker, once."""
+    built on one worker, once. The cases of a test of random records, one for each `seed`, share nothing and are slow, so
+    they are spread over the workers; one in five of them runs, and all of them where ALL_SEEDS is set, as the nightly
+    run sets it."""
+    every = 1 if os.environ.get("ALL_SEEDS") else 5
+    left_out = [item for item in items if seed_of(item) is not None and seed_of(item) % every]
+    if left_out:
+        config.hook.pytest_deselected(items=left_out)
+        items[:] = [item for item in items if seed_of(item) is None or seed_of(item) % every == 0]
     for item in items:
         if item.get_closest_marker("xdist_group") is None:
-            item.add_marker(pytest.mark.xdist_group(item.module.__name__))
+            seed = seed_of(item)
+            part = "" if seed is None else f"-random-{item.originalname}-{seed}"
+            item.add_marker(pytest.mark.xdist_group(item.module.__name__ + part))
+
+
+def seed_of(item):
+    """The number a case makes its random records from, or None for any other case."""
+    return getattr(item, "callspec", None) and item.callspec.params.get("seed")
+
 
 @pytest.hookimpl(trylast=True)
 def pytest_configure(config):
