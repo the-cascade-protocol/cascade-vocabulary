@@ -23,7 +23,7 @@ class Prescription:
     name: str
     written: str | None = None
     directions: tuple = ()
-    status: str = "active"
+    status: str | None = "active"
     made: str | None = "2026-12-20"
     changed: str | None = None
     names_prior: str | None = None
@@ -63,8 +63,9 @@ class Medicine(Pod):
         """The version of the prescription a document or the person gives."""
         record, version = URIRef(f"urn:x:{each.name}"), URIRef(f"urn:x:version:{each.name}")
         self.add((SAME, PROV.hadMember, record), (version, CASCADE.patient, SUBJECT),
-                 (version, CASCADE.workflowStatus, Literal(each.status)), (version, CASCADE.prescribedOrReported, Literal(each.said)))
-        for value, term in ((each.written and as_written(each.written), CASCADE.prescriptionWrittenDate),
+                 (version, CASCADE.prescribedOrReported, Literal(each.said)))
+        for value, term in ((each.status and Literal(each.status), CASCADE.workflowStatus),
+                            (each.written and as_written(each.written), CASCADE.prescriptionWrittenDate),
                             (each.intent and Literal(each.intent), CASCADE.medicationRequestIntent),
                             (each.names_prior and URIRef(f"urn:x:{each.names_prior}"), CASCADE.priorPrescription),
                             (each.not_to_be_taken and Literal(True), CASCADE.doNotPerform)):
@@ -455,12 +456,47 @@ class TestWhenDirectionsDiffer:
         pytest.param({"directions": ()}, id="no directions"),
         pytest.param({"directions": NOVEMBER}, id="the same directions"),
         pytest.param({"directions": (dosage("take two each morning", 2, **every(24, "h")),)}, id="the same directions in other words"),
-        *(pytest.param({"status": status}, id=status) for status in ("completed", "stopped", "not-taken", "intended", "on-hold"))])
+        *(pytest.param({"status": status}, id=status) for status in ("completed", "stopped", "not-taken", "entered-in-error", "on-hold"))])
     def test_lists_nothing_for_a_list_that_says_no_other(self, changes):
         """lists nothing for a list that states no directions, the same ones, or that the medicine is not being taken"""
         assert in_every_order([like(on_a_list, made="2026-12-28", **changes), november]).differ == frozenset()
         entered = like(on_a_list, name="entered", **changes)
         assert in_every_order([november], entered=[(entered, "2026-12-01")]).differ == frozenset()
+
+    @pytest.mark.parametrize("a", [
+        pytest.param(like(on_a_list, status=None), id="a list with no status"),
+        pytest.param(like(on_a_list, status="unknown"), id="a list of status unknown"),
+        pytest.param(like(on_a_list, status="intended"), id="a list of what the person intends to take"),
+        pytest.param(like(june, name="list", written=None, status="completed"), id="a completed request of no written day"),
+        pytest.param(like(november, name="list", written="2026-12-01", directions=JUNE, status="completed"), id="a completed request written later")])
+    def test_names_a_lead_whose_status_says_neither(self, a):
+        """says that the lead's directions differ from an active prescription's where the lead's own class is unknown, and
+        lists nothing where the same member is behind the prescription"""
+        shown = in_every_order([like(a, made="2026-12-28"), november])
+        assert (shown.lead, shown.differ) == ("list", {"list", "november"})
+        behind = like(a, made="2026-12-10", written=a.written and "2026-10-01")
+        shown = in_every_order([behind, like(november, made="2026-12-28")])
+        assert (shown.lead, shown.differ) == ("november", frozenset())
+
+    def test_names_what_the_person_entered_with_no_status(self):
+        """compares a person's own entry that states no status, as it leads"""
+        shown = in_every_order([november], entered=[(like(on_a_list, name="entered", status=None), "2026-12-01")])
+        assert (shown.lead, shown.differ) == ("entered", {"entered", "november"})
+
+    def test_compares_no_other_member_whose_status_says_neither(self):
+        """compares the lead with the active members alone, and names no other member of class unknown"""
+        first, other = like(on_a_list, status=None, made="2026-12-28"), like(on_a_list, name="other", status=None, directions=TAPER)
+        assert in_every_order([first, other]).differ == frozenset()
+        assert in_every_order([first, other, november]).differ == {"list", "november"}
+
+    @pytest.mark.parametrize("changes", [
+        *(pytest.param({"status": status}, id=status) for status in ("stopped", "on-hold", "cancelled", "entered-in-error")),
+        pytest.param({"status": None, "not_to_be_taken": True}, id="no status, and not to be taken"),
+        pytest.param({"status": None, "intent": "proposal"}, id="no status, and a proposal")])
+    def test_lists_nothing_for_a_lead_that_is_not_to_be_followed(self, changes):
+        """lists nothing where the lead is stopped, paused, cancelled or entered in error, negative or a proposal"""
+        shown = in_every_order([like(june, written=None, made="2026-12-28", **changes), november])
+        assert (shown.lead, shown.differ) == ("june", frozenset())
 
     def test_lists_nothing_for_a_taper_in_one_prescription(self):
         """lists nothing for one prescription whose dosages are the steps of a taper"""
@@ -493,7 +529,7 @@ class Prescribed:
             day = rng.choice(self.DAYS)
             self.prescriptions.append(Prescription(
                 name, day and day + rng.choice(["", "", "T09:00:00Z", "T21:00:00Z"]),
-                () if rng.random() < 0.1 else (dosage(words, dose, **timing) if in_elements else dosage(words),), rng.choice(["active", "active", "active", "stopped", "completed"]),
+                () if rng.random() < 0.1 else (dosage(words, dose, **timing) if in_elements else dosage(words),), rng.choice(["active", "active", "active", "stopped", "completed", None]),
                 made=f"2026-{rng.randint(7, 9):02}-{rng.randint(1, 28):02}",
                 changed=rng.choice([None, f"2026-0{rng.randint(1, 6)}-15"]),
                 names_prior=rng.choice([None, None, *"abcd"]),
@@ -513,6 +549,12 @@ class Prescribed:
     def active(self):
         return [each for each in self.prescriptions if each.status == "active"]
 
+    def compared(self, lead):
+        """The members whose directions count: the active ones, and the lead where its status says neither, as none says,
+        and as completed does of a request alone."""
+        return [each for each in self.prescriptions if each.status == "active" or each.name == lead
+                and (each.status is None or (each.status, each.said) == ("completed", "prescribed"))]
+
     def differ(self, a, b):
         """Whether two members' directions differ: never where one has none, in meaning where both are in elements, else
         in words."""
@@ -529,8 +571,8 @@ class TestWhatNoOrderOfImportChanges:
     @pytest.mark.parametrize("seed", range(30))
     def test_shows_the_last_written_and_says_what_differs(self, seed):
         """shows one answer for every order of import, what the person entered first, else no active prescription behind an
-        earlier one unless a person said so, and a difference exactly where two active members have one, a list's or the
-        person's own included, which no choice of the first depends on"""
+        earlier one unless a person said so, and a difference exactly where two members that count have one, a list's
+        or the person's own included, which no choice of the first depends on"""
         story = Prescribed(random.Random(seed))
         shown = {story.shown(order) for order in story.orders}
         assert len(shown) == 1, story
@@ -541,6 +583,6 @@ class TestWhatNoOrderOfImportChanges:
                 assert first == story.entered[0][0].name, story
             elif first not in [later for _, later in story.befores] and by_name[first].written and by_name[first].said == "prescribed":
                 assert not [each for each in story.active() if each.said == "prescribed" and each.written and each.written[:10] > by_name[first].written[:10]], story
-        assert shown.differ == {each.name for pair in combinations(story.active(), 2) if story.differ(*pair) for each in pair}, story
+        assert shown.differ == {each.name for pair in combinations(story.compared(shown.lead), 2) if story.differ(*pair) for each in pair}, story
         same = [like(each, directions=JUNE) for each in story.prescriptions]
         assert told(same[len(story.entered):], [(same[0], day) for _, day in story.entered], story.befores).shown().lead == shown.lead, story
