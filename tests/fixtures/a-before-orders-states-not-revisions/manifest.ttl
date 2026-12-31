@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-before-orders-states-not-revisions" ;
+  rdfs:comment "Asthma, active, resolved and active again, and two pairs of conditions joined by Sames. On 2 July the person placed asthma's January revision before resolved, a resolved back pain before an active low back pain, and a resolved knee pain before an active sore knee. Files that say each placed pain went and came back are imported in August." ;
+  mf:entries (
+    <#the-current-revisions-and-leads>
+  ) .
+
+<#the-current-revisions-and-leads> a mf:QueryEvaluationTest ;
+  mf:name "the-current-revisions-and-leads" ;
+  rdfs:comment "Asthma is resolved: the person placed the state active, March's revision too, which the pod held then. Back pain leads its entry: it was resolved again on 20 July, later than both states were dated on 2 July, though the revision the Before names is still its current one. Sore knee leads its own: knee pain was resolved again on 25 June, before the document of 30 June that says sore knee is active, though a revision the Before does not name is now its current one (C6)." ;
+  mf:action [ qt:query <the-current-revisions-and-leads.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-current-revisions-and-leads.tsv> .

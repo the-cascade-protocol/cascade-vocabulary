@@ -3445,7 +3445,7 @@ cascade:takenOutByBefore a owl:ObjectProperty ;
 
 cascade:standingSighting a owl:ObjectProperty ;
     rdfs:label "standing sighting"@en ;
-    rdfs:comment "Derived: a sighting of one of the record's states that the person's judgments leave, the ladder's first two steps. No Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy). No Before takes out its revision (cascade:takenOutByBefore), nor, where a document gave it, another revision at its version, unless it or its revision carries a source change time later than any the pod held for the revisions taken out when the last such Before was made, or, where it held none, than when they were last observed, and later than the state they were placed before: the latest change time the pod held for that state then, or, where it held none, when it was last observed, and what the person entered of it by their entry; or its revision was held by then, not named and changed later than each that was and than that state; or the person placed its revision as the later of two."@en ;
+    rdfs:comment "Derived: a sighting of one of the record's states that the person's judgments leave, the ladder's first two steps. No Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy). No Before takes out its revision (cascade:takenOutByBefore), nor, where a document gave it, another revision at its version, unless it or its revision carries a source change time later than any the pod held for the revisions taken out when the last such Before was made, or, where it held none, than when they were last observed, and later than the state they were placed before: the latest change time the pod held for that state then, or, where it held none, when it was last observed, and what the person entered of it by their entry; or the person placed its revision as the later of two."@en ;
     rdfs:range cascade:Sighting .
 
 cascade:sightingThatGaveWay a owl:ObjectProperty ;
@@ -3521,7 +3521,7 @@ cascade:revisionJudgedErroneousBy a owl:ObjectProperty ;
 
 cascade:judgedBefore a owl:ObjectProperty ;
     rdfs:label "judged before"@en ;
-    rdfs:comment "Derived: a person's Before that stands places this revision before that one: no activity invalidates it, and no judgment that stands replaces it."@en ;
+    rdfs:comment "Derived: a person's Before that stands places this revision before that one: no activity invalidates it, and no judgment that stands replaces it. Between two records it is said of their current revisions, whichever revision of each the judgment names: while each record's current state is the one named, and the state placed first was not given again since, by a document with a source change time later than what each state was dated when the person judged, or by the person's own entry."@en ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Revision .
 

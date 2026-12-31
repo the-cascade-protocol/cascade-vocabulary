@@ -1,0 +1,4 @@
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+SELECT ?record ?revision ?lead
+WHERE { ?record cascade:currentRevision ?revision ; cascade:inEntry/cascade:leadMember ?lead }

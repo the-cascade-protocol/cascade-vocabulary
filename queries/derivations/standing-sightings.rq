@@ -9,9 +9,8 @@
 # alone, which is whichever document was imported first. It is also no earlier than the state they were placed before
 # (?stop), since what was said before that is no restart: that state's latest change time, read the same way over its
 # revisions, or, where none gave one, the latest time it was observed; what a person entered of it is dated by their
-# entry. A revision the pod held by then that the person did not name, changed later than each they did (or, where one of
-# those has no change time, than when it was observed) and than ?stop, is a restart they left standing. A revision the
-# person placed as the later of two keeps its sightings, so a record is never left with nothing.
+# entry. So which of the state's revisions the person named decides nothing: that turns on which document came first. A
+# revision they placed as the later of two keeps its sightings, so a record is never left with nothing.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -26,14 +25,11 @@ WHERE {
   MINUS {
     { SELECT ?version (MAX(COALESCE(?change0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastChange)
              (MAX(COALESCE(?observed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastObserved)
-             (MAX(COALESCE(?own, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?named)
-             (MAX(COALESCE(?placedAt, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastPlaced)
              (MAX(COALESCE(?stopAt, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?stop)
       WHERE {
         {
-          ?out cascade:takenOutByBefore/prov:generatedAtTime ?placedAt ; cascade:version ?version ; cascade:observedAsOf ?observed0 .
+          ?out cascade:takenOutByBefore ?outBy ; cascade:version ?version ; cascade:observedAsOf ?observed0 .
           OPTIONAL { ?out pav:lastUpdateOn ?change0 }
-          BIND (COALESCE(?change0, ?observed0) AS ?own)
         } UNION {
           ?anyOut cascade:takenOutByBefore/prov:generatedAtTime ?placedAt ; cascade:version ?version .
           ?known cascade:version ?version ; cascade:takenOutByBefore ?itsBefore .
@@ -68,8 +64,8 @@ WHERE {
     ?r cascade:version ?version .
     ?s cascade:sightingOf ?r ; cascade:sightedInDocument ?givenIn .
     OPTIONAL { ?s pav:lastUpdateOn ?given }
-    OPTIONAL { ?r pav:lastUpdateOn ?changed ; prov:generatedAtTime ?written }
-    FILTER (!COALESCE(?given > ?since, false) && !COALESCE(?changed > ?since || (?changed > ?named && ?changed > ?stop && ?written < ?lastPlaced), false))
+    OPTIONAL { ?r pav:lastUpdateOn ?changed }
+    FILTER (!COALESCE(?given > ?since, false) && !COALESCE(?changed > ?since, false))
     FILTER NOT EXISTS { ?placedEarlier cascade:judgedBeforeRevisionOfSameRecord ?r }
   }
 }

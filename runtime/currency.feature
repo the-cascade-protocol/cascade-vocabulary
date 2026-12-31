@@ -237,10 +237,10 @@ Feature: Currency
        none, when it was last observed, and what the person entered of it by their entry. Something said before the
        medicine was stopped is no restart. So one started again counts, with each document that gives the state and no
        change time, whichever wrote the revision placed; and a document that says nothing new does not undo the Before,
-       also where the source's change time had moved and the state had not. A revision the pod held by then that the
-       person did not name, changed later than each they did (or, where one of those has no change time, than when it
-       was observed) and than the state they placed it before, stays: a restart they left standing. So does one they
-       placed as the later of two;
+       also where the source's change time had moved and the state had not. The state is placed, whichever of its
+       revisions the person named, since which document wrote one depends on the order of import. They judged with what the
+       pod held then in front of them, so what counts as changed since is read from that. A revision they placed as the
+       later of two stays;
     3. keep the sightings at the latest source change time, and those carrying none;
     4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
        cascade:ObservedFromImportStarted) when one resting on another time that stands is left, whatever its time; and
@@ -396,14 +396,22 @@ Feature: Currency
 
   Rule: C6. An entry shows every member, its lead's first
     An entry's cascade:leadMember is a record the person entered when it holds one; otherwise the member left once a
-    Before outside a cycle has placed the others' current revisions before it, and an active prescription written later has
+    Before outside a cycle has placed the others' current states before its own, and an active prescription written later has
     put the earlier ones aside (C6e), ranked by C2's steps 3, 4 and 6 over all
     those members' sightings together, then by the least member IRI. They are pooled, not one time taken from each member:
     a document that only confirms a member's state, in the same words or others, must never hand the entry to another
     member's older state. So the latest change time, and whether any date is better than the day a file was brought in,
     are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
     current version. The entry's status and dates are taken the same way, a person's Before included,
-    from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq). An entry takes its name and codes from its lead, and shows
+    from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq).
+
+    A Before between two records orders their states, as one within a record does (C2), and not the revisions it names. It
+    holds while each record's current state is the one it was in, until a document gives the state placed first with a source
+    change time later than what each of the two was dated when the person judged: the latest change time the pod held for it
+    then, what the person entered of it dated by their entry, or, where it held none, when it was last observed. The person's
+    own entry of that state, made after they judged it, ends it too (queries/derivations/current-revisions-judged-before.rq).
+
+    An entry takes its name and codes from its lead, and shows
     each member's current values, the lead's first, then those of the member that would lead the rest, and so on, so a
     reader orders members by the sources' dates and never by when each arrived. No merged record is stored, and no triple of a version is copied, so no count over the union sees one twice.
 
@@ -521,8 +529,8 @@ Feature: Currency
     2. Where 1 puts neither later, one that names the other as its cascade:priorPrescription comes after it. FHIR R4 says no
        more of the other than that it is "earlier" and "related", so this orders the two and never hides that they differ.
     3. One that comes after another puts it aside, but for what a person said:
-       - by 1, not where a person's Before, directly or through other Befores, places the other's current revision after
-         the later one's. Nor where it places it after that of any prescription of the entry that states a written day,
+       - by 1, not where a person's Before, directly or through other Befores, places the other's current state after
+         the later one's (C6). Nor where it places it after that of any prescription of the entry that states a written day,
          unless the later one was written on a later day than that prescription. So a Before that shows June's over
          November's shows it over September's as well, and not over one written in December. A Before in a cycle places
          nothing (C4);
