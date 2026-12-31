@@ -703,6 +703,21 @@ class TestWhichStateIsNewest:
                 pod.import_(each)
             assert pod.reads() == pod.reads("rdflib") == expected
 
+        @pytest.mark.parametrize("day, expected", [("2026-03-01", "stopped"), ("2026-06-16", "active")])
+        def test_compares_a_change_with_when_the_person_entered_the_state(self, day, expected):
+            """keeps the state out that changed before the person entered it, and counts it where it changed after, in every order"""
+            for order in permutations(self.STAMPED):
+                for later in permutations([file("active", "2026-07-01", changed=day), file("active", "2026-07-02")]):
+                    pod = imported_one_by_one(*order)
+                    pod.enters("active", "2026-06-15")
+                    pod.now = datetime(2026, 6, 20, 9, tzinfo=timezone.utc)
+                    pod.placed_before("active", "stopped")
+                    assert pod.reads() == "stopped"
+                    for each in later:
+                        pod.import_(each)
+                    assert pod.reads() == expected, (order, later)
+            assert pod.reads("rdflib") == expected
+
         def test_keeps_a_revision_not_named_out_that_changed_before_the_other_state(self):
             """keeps out a revision the person did not name that changed before the other state did"""
             pod = imported_one_by_one(*self.STAMPED, self.OLD)
@@ -1231,7 +1246,15 @@ class TestWhichMemberAnEntryShows:
                                               of("b active", "2026-05-21", changed="2026-05-20")], "b active",
                          id="the other's went and came back"),
             pytest.param([RESOLVED, ACTIVE], [of("b active", "2026-07-02", changed="2026-07-01"), of("a resolved", "2026-08-01")],
-                         "b active", id="only the other's changed since")])
+                         "b active", id="only the other's changed since"),
+            pytest.param([RESOLVED, ACTIVE], [of("b resolved", "2026-08-01", changed="2026-05-20"), of("a resolved", "2026-08-02")],
+                         "b resolved", id="the other's changed to another state, before the state placed first did"),
+            pytest.param([RESOLVED, ACTIVE], [of("b resolved", "2026-08-01", changed="2026-07-20"),
+                                              of("a resolved", "2026-08-02", changed="2026-06-10")],
+                         "b resolved", id="the other's changed to another state since"),
+            pytest.param([RESOLVED, ACTIVE], [of("b resolved", "2026-08-01", changed="2026-05-20"),
+                                              of("a resolved", "2026-07-02", changed="2026-07-01")],
+                         "a resolved", id="the other's changed to another state, and the state was given as changed since")])
         @pytest.mark.parametrize("named", [0, -1], ids=["the first revision named", "the last revision named"])
         def test_holds_until_the_state_is_given_as_changed_since(self, named, early, late, expected):
             """takes all three from the member placed last until the other's state is given as changed since, in every order"""
@@ -1244,6 +1267,44 @@ class TestWhichMemberAnEntryShows:
                         pod.import_(each)
                     assert set(entry(pod).values()) == {expected}, (before, after)
             assert set(entry(pod, "rdflib").values()) == {expected}
+
+        @pytest.mark.parametrize("verdict, expected", [(CASCADE.Erroneous, "a resolved"), (CASCADE.Before, "b resolved")],
+                                 ids=["they call it wrong", "they place it before another of its record's"])
+        def test_reads_what_they_say_since_of_the_other_state(self, verdict, expected):
+            """ends once they call the other state wrong, and holds where they place it before another of its record, in every order"""
+            for order in permutations([self.RESOLVED, self.ACTIVE, of("b resolved", "2026-02-02", changed="2026-02-01")]):
+                for named in (0, -1):
+                    pod = imported_one_by_one(*order)
+                    states_placed_before(pod, "a resolved", "b active", named)
+                    assert set(entry(pod).values()) == {"b active"}, order
+                    pod.turn_to("b")
+                    (active,), (resolved,) = pod.saying("b active"), pod.saying("b resolved")
+                    pod.judged(verdict, active, *([resolved] if verdict == CASCADE.Before else []),
+                               earlier=active if verdict == CASCADE.Before else None)
+                    assert set(entry(pod).values()) == {expected}, order
+            assert set(entry(pod, "rdflib").values()) == {expected}
+
+        def test_gives_way_to_what_they_say_of_the_others_new_state(self):
+            """takes all three from the member placed first once the person places the other's new state before it, until they retract that"""
+            pod = imported_one_by_one(self.RESOLVED, self.ACTIVE)
+            states_placed_before(pod, "a resolved", "b active")
+            pod.import_(of("b resolved", "2026-08-01", changed="2026-07-20"))
+            assert set(entry(pod).values()) == {"b resolved"}
+            states_placed_before(pod, "b resolved", "a resolved")
+            assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {"a resolved"}
+            last = max((s for s, _, o in pod.triples if o == CASCADE.Before), key=lambda each: int(each.rsplit("-", 1)[1]))
+            pod.add((URIRef("urn:x:retraction"), PROV.invalidated, last))
+            assert set(entry(pod).values()) == {"b resolved"}
+
+        def test_follows_a_chain_through_a_member_that_changed(self):
+            """takes all three from the last of a chain, where the one in the middle changed to another state between the two judgments"""
+            for order in permutations([self.RESOLVED, self.ACTIVE, of("c active", "2026-03-02", changed="2026-03-01")]):
+                pod = imported_one_by_one(*order)
+                states_placed_before(pod, "a resolved", "b active")
+                pod.import_(of("b resolved", "2026-08-01", changed="2026-05-20"))
+                states_placed_before(pod, "b resolved", "c active")
+                assert set(entry(pod).values()) == {"c active"}, order
+            assert set(entry(pod, "rdflib").values()) == {"c active"}
 
         def test_ends_once_they_enter_the_state_after_it(self):
             """takes all three from the member placed first once the person enters its state after they judged it"""
@@ -1466,15 +1527,15 @@ class PlacedStory(Story):
         return pod
 
     def expected(self):
-        """The rule. The state placed first gives way while both records are in the states they were in, but where a document
-        since says it changed later than all that was known of either."""
+        """The rule. The state placed first gives way while its record is in it, whatever becomes of the other's, but where a
+        document since says it changed later than all that was known of either."""
         known = [max((each.changed for each in of if each.changed), default=max(each.when for each in of))
                  for of in ([each for each in self.given(self.early, name) if each.says == self.now[name]] for name in "ab")]
         every = [*self.early, *self.late]
         changed = any(each.changed and each.changed > max(known) for each in self.given(self.late, self.first)
                       if each.says == self.now[self.first])
-        as_they_were = all(self.newest(self.standing(self.given(every, name))) == self.now[name] for name in "ab")
-        return self.picks([*self.given(every, "a"), *self.given(every, "b")], out=self.first if as_they_were and not changed else None)
+        as_it_was = self.newest(self.standing(self.given(every, self.first))) == self.now[self.first]
+        return self.picks([*self.given(every, "a"), *self.given(every, "b")], out=self.first if as_it_was and not changed else None)
 
 
 class JudgedStory(Story):

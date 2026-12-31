@@ -1,9 +1,12 @@
 # The current revisions of two records a person's Before between their states orders (C3, C6): what an entry's picks and its
 # prescriptions read (entry-sightings.rq, prescriptions-put-aside.rq). The judgment names a revision of each, and which of
-# a state's documents wrote one depends on the order of import, so it is read as of the two states: it holds while each
-# record's current state is the one named, whichever revision holds it now. As within one record (standing-sightings.rq),
-# it ends once the state placed first was given again since: a document gives it a source change time later than ?since,
-# or the person entered it after they judged it. ?since is the later of what each state was dated when they judged: the
+# a state's documents wrote one depends on the order of import, so it is read as of the two states: it holds while the
+# record placed first is in the state named, whichever revision holds it now. What becomes of the other record does not
+# end it: the state it is in now is newer still than the one named, by its sources' dates or by the person's Before. Two
+# things they said of the other do: that the state named is wrong, where the record is in another now, and that the state
+# it is in now comes before the one placed first, which is of the two as they are. As within one record
+# (standing-sightings.rq), it ends once the state placed first was given again since: a document gives it a source change
+# time later than ?since, or the person entered it after they judged it. ?since is the later of what each state was dated when they judged: the
 # latest change time the pod held for it then, what the person entered of it dated by their entry, or, where it held
 # none, when it was last observed. The revision named counts whatever the clocks say. The sightings of the states named are
 # found once, in a sub-select of their own, so that a pod of many pulls is not read again for each judgment.
@@ -50,7 +53,11 @@ WHERE {
   ?later cascade:revisionOf ?otherRecord ; cascade:version ?otherState .
   FILTER (?record != ?otherRecord)
   ?record cascade:currentRevision ?earlierNow . ?earlierNow cascade:version ?placed .
-  ?otherRecord cascade:currentRevision ?laterNow . ?laterNow cascade:version ?otherState .
+  ?otherRecord cascade:currentRevision ?laterNow . ?laterNow cascade:version ?otherNow .
+  FILTER (?otherNow = ?otherState || (NOT EXISTS { ?later cascade:stateJudgedErroneousBy ?wrong } && NOT EXISTS {
+    ?back cascade:countsUnderLens true ; cascade:verdict cascade:Before ; prov:wasAttributedTo/a prov:Person ;
+          cascade:earlierMember/cascade:version ?otherNow ; prov:hadMember/cascade:version ?placed .
+  }))
   FILTER (!COALESCE(?changedTo > ?since, false))
   FILTER NOT EXISTS {
     ?entered cascade:version ?placed ; prov:wasGeneratedBy ?session .

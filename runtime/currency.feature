@@ -232,10 +232,10 @@ Feature: Currency
     2. remove each a Before places before another still present, unless Befores form a cycle (C4), and with it every
        sighting in a document of another revision at its version, but where the state was given again since: the
        sighting, or that revision, carries a source change time later than any the pod held for the removed ones when
-       the last such Before was made, or, where it held none, later than when they were last observed; and later than
-       the state they were placed before: the latest change time the pod held for that state then, or, where it held
-       none, when it was last observed, and what the person entered of it by their entry. Something said before the
-       medicine was stopped is no restart. So one started again counts, with each document that gives the state and no
+       the last such Before was made and than any entry of that state by the person, or, where there was neither, later
+       than when they were last observed; and later than the state they were placed before: the latest change time the pod
+       held for that state then, or, where it held none, when it was last observed, and what the person entered of it by
+       their entry. Something said before the medicine was stopped is no restart. So one started again counts, with each document that gives the state and no
        change time, whichever wrote the revision placed; and a document that says nothing new does not undo the Before,
        also where the source's change time had moved and the state had not. The state is placed, whichever of its
        revisions the person named, since which document wrote one depends on the order of import. They judged with what the
@@ -405,11 +405,16 @@ Feature: Currency
     current version. The entry's status and dates are taken the same way, a person's Before included,
     from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq).
 
-    A Before between two records orders their states, as one within a record does (C2), and not the revisions it names. It
-    holds while each record's current state is the one it was in, until a document gives the state placed first with a source
-    change time later than what each of the two was dated when the person judged: the latest change time the pod held for it
-    then, what the person entered of it dated by their entry, or, where it held none, when it was last observed. The person's
-    own entry of that state, made after they judged it, ends it too (queries/derivations/current-revisions-judged-before.rq).
+    A Before between two records orders their states, as one within a record does (C2), and not the revisions it names. The
+    person said that one record's state is older than the other's, and only news of that record ends it: it changes to
+    another state; a document gives the state placed first with a source change time later than what each of the two was dated
+    when the person judged, which is the latest change time the pod held for it then, what the person entered of it dated by
+    their entry, or, where it held none, when it was last observed; or the person enters that state after they judged it.
+    News of the other record does not end it, whatever its date: what that record says now is newer still than the state
+    they named, so an old edit of it never brings back what they called older. Two things the person says of the other do.
+    Once they call the state they named wrong (Erroneous), and the record is in another, nothing is left to be older than.
+    And where they place the state it is in now before the one placed first, that Before holds and not this one
+    (queries/derivations/current-revisions-judged-before.rq).
     tests/fixtures/a-before-orders-states-not-revisions shows it.
 
     An entry takes its name and codes from its lead, and shows

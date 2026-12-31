@@ -291,6 +291,14 @@ class TestWhichPrescriptionAnEntryShowsFirst:
                 assert in_every_order([like(june, made="2026-06-03", changed="2026-06-02"), given], befores=[("november", "june")],
                                       later=order).first == first
 
+        @pytest.mark.parametrize("made, changed", [("2026-12-01", "2026-06-20"), ("2026-12-11", "2026-12-10")])
+        def test_keeps_the_before_where_the_one_placed_last_is_edited(self, made, changed):
+            """keeps June's first when June's is edited, whenever that was, in every order"""
+            given = [like(june, made="2026-06-03", changed="2026-06-02"), like(november, made="2026-11-04", changed="2026-11-03")]
+            edited = like(given[0], made=made, changed=changed, state="edited")
+            for order in permutations([edited, like(given[1], made="2026-12-05")]):
+                assert in_every_order(given, befores=[("november", "june")], later=order).first == "june"
+
         def test_keeps_the_before_whichever_revision_it_names(self):
             """keeps June's first where November's had been stopped and active again when the person placed it"""
             november_s = [like(november, made="2026-11-04", changed="2026-11-03"), like(november, made="2026-11-21", changed="2026-11-20"),
