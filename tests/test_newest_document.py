@@ -1481,7 +1481,7 @@ class TestWhatNoOrderAndNoOldDocumentChanges:
             for early in list(story.orders(story.early))[:12]:
                 for late in story.orders(story.late):
                     pod = story.told(early, late)
-                    told.setdefault((pod.reads(), str(entry(pod)), str(pod.review())), (early, late))
+                    told.setdefault((pod.reads(), tuple(sorted(entry(pod).items())), str(pod.review())), (early, late))
             assert len(told) == 1, (story, told)
 
         @pytest.mark.parametrize("seed", range(60))
