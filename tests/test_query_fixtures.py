@@ -179,6 +179,7 @@ class TestWhatEachQueryGives:
                 (probe(judgment, "wrong"), RDF.type, CASCADE.Revision),
                 (judgment, CASCADE.verdict, CASCADE.Before), (judgment, CASCADE.earlierMember, probe(judgment, "earlier")),
                 (judgment, PROV.hadMember, probe(judgment, "later")),
+                *((probe(judgment, role), CASCADE.revisionOf, probe(judgment, "record")) for role in ("earlier", "later")),
                 (judgment, CASCADE.verdict, CASCADE.ClockDiscounted), (judgment, PROV.hadMember, probe(judgment, "act")))})
             read = store.construct(query("derivations/revision-judgments.rq"))
             counted = {judgment for judgment, _, _ in store.construct(query(named("lenses")["everyday"]))} & judgments

@@ -1,0 +1,67 @@
+# The current revisions of two records a person's Before between their states orders (C3, C6): what an entry's picks and its
+# prescriptions read (entry-sightings.rq, prescriptions-put-aside.rq). The judgment names a revision of each, and which of
+# a state's documents wrote one depends on the order of import, so it is read as of the two states: it holds while the
+# record placed first is in the state named, whichever revision holds it now. What becomes of the other record does not
+# end it: the state it is in now is newer still than the one named, by its sources' dates or by the person's Before. Two
+# things they said of the other do: that the state named is wrong, where the record is in another now, and that the state
+# it is in now comes before the one placed first, which is of the two as they are. As within one record
+# (standing-sightings.rq), it ends once the state placed first was given again since: a document gives it a source change
+# time later than ?since, or the person entered it after they judged it. ?since is the later of what each state was dated when they judged: the
+# latest change time the pod held for it then, what the person entered of it dated by their entry, or, where it held
+# none, when it was last observed. The revision named counts whatever the clocks say. The sightings of the states named are
+# found once, in a sub-select of their own, so that a pod of many pulls is not read again for each judgment.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?earlierNow cascade:judgedBefore ?laterNow }
+WHERE {
+  { SELECT ?judgment (MAX(IF(?lastSaid = "0001-01-01T00:00:00Z"^^xsd:dateTime, ?lastSeen, ?lastSaid)) AS ?since) (MAX(?lastGiven) AS ?changedTo)
+    WHERE {
+      { SELECT ?judgment ?named
+               (MAX(IF(?heldThen, COALESCE(?said, "0001-01-01T00:00:00Z"^^xsd:dateTime), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSaid)
+               (MAX(IF(?heldThen, ?seen, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSeen)
+               (MAX(IF(?named = ?first && BOUND(?document), COALESCE(?changed, "0001-01-01T00:00:00Z"^^xsd:dateTime), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastGiven)
+        WHERE {
+          ?judgment cascade:countsUnderLens true ; cascade:verdict cascade:Before ; prov:wasAttributedTo/a prov:Person ;
+                    cascade:earlierMember ?first ; prov:hadMember ?second , ?named ; prov:generatedAtTime ?at .
+          ?first cascade:revisionOf ?firstRecord . ?second cascade:revisionOf ?secondRecord .
+          FILTER (?firstRecord != ?secondRecord)
+          {
+            ?named cascade:observedAsOf ?seen ; cascade:observedAsOfBasis ?basis .
+            OPTIONAL { ?named pav:lastUpdateOn ?changed }
+          } UNION {
+            { SELECT DISTINCT ?named ?s
+              WHERE {
+                ?anyBefore cascade:verdict cascade:Before ; prov:hadMember ?named . ?named cascade:version ?state .
+                ?holding cascade:version ?state . ?s cascade:sightingOf ?holding .
+              } }
+            ?s cascade:observedAsOf ?seen ; cascade:observedAsOfBasis ?basis .
+            OPTIONAL { ?s cascade:sightedInAct/prov:startedAtTime ?broughtAt }
+            OPTIONAL { ?s cascade:sightedInDocument ?document }
+            OPTIONAL { ?s pav:lastUpdateOn ?changed }
+          }
+          BIND (COALESCE(?broughtAt < ?at, !BOUND(?s)) AS ?heldThen)
+          BIND (IF(?basis = cascade:ObservedFromEntrySessionStarted, ?seen, ?changed) AS ?said)
+        }
+        GROUP BY ?judgment ?named }
+    }
+    GROUP BY ?judgment }
+  ?judgment cascade:earlierMember ?earlier ; prov:hadMember ?later ; prov:generatedAtTime ?placedAt .
+  ?earlier cascade:revisionOf ?record ; cascade:version ?placed .
+  ?later cascade:revisionOf ?otherRecord ; cascade:version ?otherState .
+  FILTER (?record != ?otherRecord)
+  ?record cascade:currentRevision ?earlierNow . ?earlierNow cascade:version ?placed .
+  ?otherRecord cascade:currentRevision ?laterNow . ?laterNow cascade:version ?otherNow .
+  FILTER (?otherNow = ?otherState || (NOT EXISTS { ?later cascade:stateJudgedErroneousBy ?wrong } && NOT EXISTS {
+    ?back cascade:countsUnderLens true ; cascade:verdict cascade:Before ; prov:wasAttributedTo/a prov:Person ;
+          cascade:earlierMember/cascade:version ?otherNow ; prov:hadMember/cascade:version ?placed .
+  }))
+  FILTER (!COALESCE(?changedTo > ?since, false))
+  FILTER NOT EXISTS {
+    ?entered cascade:version ?placed ; prov:wasGeneratedBy ?session .
+    ?session a cascade:HandEntrySession ; prov:startedAtTime ?enteredAt .
+    FILTER (?enteredAt > ?placedAt)
+  }
+}

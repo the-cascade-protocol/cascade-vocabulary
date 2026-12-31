@@ -1,0 +1,6 @@
+?record	?revision	?lead
+<urn:x:asthma>	<urn:x:asthmaResolvedFebruary>	<urn:x:asthma>
+<urn:x:backPain>	<urn:x:backPainResolvedJune>	<urn:x:backPain>
+<urn:x:lowBackPain>	<urn:x:lowBackPainActiveMay>	<urn:x:backPain>
+<urn:x:kneePain>	<urn:x:kneePainResolvedLateJune>	<urn:x:soreKnee>
+<urn:x:soreKnee>	<urn:x:soreKneeActiveJune>	<urn:x:soreKnee>

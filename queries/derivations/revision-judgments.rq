@@ -1,12 +1,11 @@
 # The judgments the ladder reads before the lens: a Before or an Erroneous over revisions is a person's, and stands
 # while no activity invalidates it and no judgment that stands replaces it, as every lens counts a person's judgment.
 # The ladder runs before the lens because a lens counts a matcher's Same by its members' current versions (M7). A
-# Before places the member it names earlier before its other member: the ladder removes the earlier of two revisions
-# of one record, and the lead passes over the earlier of two members' current revisions. A Before between two
-# revisions of one record is also said apart, with the judgment (cascade:placedEarlierBy), so that the ladder looks
-# for a cycle among that record's revisions alone. An Erroneous removes each revision it names, and each revision of
-# the same record at the same version that a document gave: a state the person says is wrong stays out whichever
-# document gives it again, whatever change time it carries. One the person entered themselves stays, and is only said
+# Before between two revisions of one record places the one it names earlier before the other, which the ladder
+# removes, and is also said apart, with the judgment (cascade:placedEarlierBy). One between two records' is
+# current-revisions-judged-before.rq's to read, once each record's current state is known. An Erroneous removes each
+# revision it names, and each revision of the same record at the same version that a document gave: a state the person
+# says is wrong stays out whichever document gives it again, whatever change time it carries. One the person entered themselves stays, and is only said
 # to hold such a state, so that a document's sightings of it are out (standing-sightings.rq). Once the person enters a
 # state after judging it, by the start of the session they said it in (C1), an Erroneous over it takes out nothing,
 # and a Before places no revision at that version earlier within the record: what they say last counts, and which of
@@ -26,6 +25,7 @@ WHERE {
   { ?judgment cascade:verdict cascade:Before ; cascade:earlierMember ?earlier ; prov:hadMember ?later ;
               prov:wasAttributedTo/a prov:Person .
     FILTER (?later != ?earlier)
+    ?earlier cascade:revisionOf ?oneRecord . ?later cascade:revisionOf ?oneRecord .
     OPTIONAL {
       ?earlier cascade:revisionOf ?record . ?later cascade:revisionOf ?record
       FILTER NOT EXISTS {
