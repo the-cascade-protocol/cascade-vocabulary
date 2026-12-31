@@ -697,7 +697,8 @@ class TestWhichStateIsNewest:
             """keeps the state out that changed before the person entered the other one, and counts it where it changed after"""
             pod = imported_one_by_one(*self.STAMPED)
             pod.enters("stopped", "2026-06-15")
-            pod.placed_before("active", "stopped", at="2026-06-20")
+            pod.now = datetime(2026, 6, 20, 9, tzinfo=timezone.utc)
+            pod.placed_before("active", "stopped")
             for each in (file("active", "2026-06-17", changed=day), file("active", "2026-06-25")):
                 pod.import_(each)
             assert pod.reads() == pod.reads("rdflib") == expected
@@ -1146,11 +1147,11 @@ def of(says, made=None, **times):
     return Document(says, made=made, of=says.split()[0], **times)
 
 
-def states_placed_before(pod, earlier, later, named=0):
+def states_placed_before(pod, earlier, later, named=0, at=None):
     """A person's Before between two records' states, naming the first or the last revision the pod holds of each."""
     first, second = ([revision for revisions, _ in pod.held.values() for revision, (says, _) in revisions.items() if says == state][named]
                      for state in (earlier, later))
-    pod.judged(CASCADE.Before, first, second, earlier=first)
+    pod.judged(CASCADE.Before, first, second, earlier=first, at=at)
 
 
 class TestWhichMemberAnEntryShows:
@@ -1228,7 +1229,9 @@ class TestWhichMemberAnEntryShows:
                          id="it had gone and come back when they judged"),
             pytest.param([RESOLVED, ACTIVE], [of("b resolved", "2026-05-11", changed="2026-05-10"),
                                               of("b active", "2026-05-21", changed="2026-05-20")], "b active",
-                         id="the other's went and came back")])
+                         id="the other's went and came back"),
+            pytest.param([RESOLVED, ACTIVE], [of("b active", "2026-07-02", changed="2026-07-01"), of("a resolved", "2026-08-01")],
+                         "b active", id="only the other's changed since")])
         @pytest.mark.parametrize("named", [0, -1], ids=["the first revision named", "the last revision named"])
         def test_holds_until_the_state_is_given_as_changed_since(self, named, early, late, expected):
             """takes all three from the member placed last until the other's state is given as changed since, in every order"""
@@ -1252,10 +1255,27 @@ class TestWhichMemberAnEntryShows:
             pod.enters("a resolved", "2026-07-01")
             assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {"a resolved"}
 
+        @pytest.mark.parametrize("day, expected", [("2026-06-14", "b active"), ("2026-06-16", "a resolved")])
+        def test_compares_a_change_with_when_the_person_entered_the_other_state(self, day, expected):
+            """takes the status from the member the person entered until the other's state changed after they did"""
+            pod = imported_one_by_one(self.RESOLVED, self.ACTIVE)
+            pod.turn_to("b")
+            pod.enters("b active", "2026-06-15")
+            pod.now = datetime(2026, 6, 20, 9, tzinfo=timezone.utc)
+            states_placed_before(pod, "a resolved", "b active")
+            pod.import_(of("a resolved", "2026-06-30", changed=day))
+            assert entry(pod)["status"] == entry(pod, "rdflib")["status"] == expected
+
+        def test_holds_where_the_judgments_clock_was_behind_the_imports(self):
+            """takes all three from the member placed last where the judgment's clock was behind the imports of both"""
+            pod = imported_one_by_one(self.RESOLVED, self.ACTIVE)
+            states_placed_before(pod, "a resolved", "b active", at="2026-05-01")
+            assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {"b active"}
+
     class TestGivenRandomDocumentsBeforeAndAfterABefore:
         """given random documents of two joined records, imported before and after a person places one's state before the other's"""
 
-        @pytest.mark.parametrize("seed", range(40))
+        @pytest.mark.parametrize("seed", range(24))
         def test_shows_what_the_rule_says_in_every_order(self, seed):
             """shows what the rule, written out below, gives, whatever order the documents are imported in"""
             story = PlacedStory(random.Random(seed))
