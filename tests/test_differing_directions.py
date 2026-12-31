@@ -344,6 +344,83 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             shown = in_every_order([like(june, made="2026-12-28"), like(november, **changes)])
             assert (shown.first, shown.differ) == ("june", frozenset())
 
+    class TestGivenAPrescriptionEnteredInError:
+        """given a prescription its source has marked entered in error · runtime/currency.feature C6"""
+
+        JUNE = like(june, made="2026-06-03", changed="2026-06-02")
+        SEPTEMBER = like(june, name="september", written="2026-09-01", made="2026-09-03", changed="2026-09-02")
+        NOVEMBER = like(november, made="2026-11-04", changed="2026-11-03")
+        IN_ERROR = like(NOVEMBER, made="2026-12-02", changed="2026-12-01", status="entered-in-error", state="in error")
+        JUNE_IN_ERROR = like(JUNE, made="2026-12-20", changed="2026-12-19", status="entered-in-error", state="in error")
+
+        @pytest.mark.parametrize("status", ["entered-in-error", "nullified", "Entered in Error"])
+        def test_shows_the_other_where_the_later_is_in_error(self, status):
+            """shows June's first, its status and its day, however the source says that November's is in error"""
+            shown = in_every_order([self.JUNE, like(self.IN_ERROR, status=status)])
+            assert (shown.first, shown.status, shown.differ) == ("june", "active", frozenset())
+
+        def test_shows_the_other_where_the_earlier_is_in_error(self):
+            """shows November's first where June's is in error, the last that its source changed"""
+            for of_november in (self.NOVEMBER, like(self.NOVEMBER, said="reportedUse", intent=None)):
+                shown = in_every_order([self.JUNE_IN_ERROR, of_november])
+                assert (shown.first, shown.status, shown.differ) == ("november", "active", frozenset())
+
+        def test_shows_the_one_changed_last_where_both_are_in_error(self):
+            """shows the one its source changed last, as entered in error, where no other is left"""
+            shown = in_every_order([self.JUNE_IN_ERROR, self.IN_ERROR])
+            assert (shown.first, shown.status) == ("june", "entered-in-error")
+
+        def test_shows_it_again_once_it_is_restored(self):
+            """shows November's first again where its source took the mark back, whichever document came first"""
+            restored = like(self.NOVEMBER, made="2026-12-11", changed="2026-12-10")
+            shown = in_every_order([self.JUNE, self.NOVEMBER, self.IN_ERROR, restored])
+            assert (shown.first, shown.status, shown.differ) == ("november", "active", {"june", "november"})
+
+        @pytest.mark.parametrize("before", [("june", "november"), ("november", "june")])
+        def test_is_not_brought_back_by_a_before(self, before):
+            """shows June's first whichever of the two a person placed last, after the mark or before it"""
+            assert in_every_order([self.JUNE, self.IN_ERROR], befores=[before]).first == "june"
+            assert in_every_order([self.JUNE, self.NOVEMBER], befores=[before], later=[self.IN_ERROR]).first == "june"
+
+        def test_leaves_the_others_in_their_order(self):
+            """shows the last written of the two left, or the one a person's Before places last"""
+            three = [self.JUNE, self.SEPTEMBER, self.IN_ERROR]
+            assert in_every_order(three).first == "september"
+            assert in_every_order(three, befores=[("september", "june")]).first == "june"
+            assert in_every_order([self.JUNE, like(self.SEPTEMBER, status="entered-in-error"), self.IN_ERROR]).first == "june"
+
+        def test_keeps_what_the_person_entered_first_but_for_one_in_error(self):
+            """leads with the person's own entry, and not with one of theirs in error while another is left"""
+            day, wrong = "2026-12-05", like(self.JUNE, status="entered-in-error")
+            assert in_every_order([self.IN_ERROR], entered=[(self.JUNE, day)]).first == "june"
+            assert in_every_order([self.NOVEMBER], entered=[(wrong, day)]).first == "november"
+            assert in_every_order([], entered=[(self.SEPTEMBER, "2026-12-04"), (wrong, day)]).first == "september"
+            assert in_every_order([self.IN_ERROR], entered=[(wrong, day)]).first == "june"
+
+        def test_takes_no_status_or_day_from_it_where_the_other_states_none(self):
+            """gives a status of unknown and no day, and not those of the one in error, where the other states neither"""
+            shown = in_every_order([like(self.JUNE, status=None, written=None), self.IN_ERROR])
+            assert (shown.lead, shown.status_from, shown.date_from, shown.status) == ("june", None, None, "unknown")
+
+        @pytest.mark.parametrize("changes", [{"status": "stopped"}, {"status": "cancelled"}, {"status": "not-taken"}, {"not_to_be_taken": True, "status": "active"}],
+                                 ids=["stopped", "cancelled", "not taken", "not to be taken"])
+        def test_leaves_one_that_says_no_in_another_way(self, changes):
+            """shows November's first, the last its source changed, where it is not in error, whatever else it says"""
+            assert in_every_order([self.JUNE, like(self.IN_ERROR, **changes)]).first == "november"
+
+        def test_does_the_same_for_a_dispense(self):
+            """shows the other of two dispenses where the later is in error in words that no exclusion reads, by either engine"""
+            class Dispenses(Medicine):
+                KIND = CASCADE.MedicationDispense
+
+            for engine in ENGINES:
+                for order in permutations([like(self.JUNE, status="completed"), like(self.IN_ERROR, status="Entered in error")]):
+                    pod = Dispenses()
+                    for each in order:
+                        pod.file_of(each)
+                    shown = pod.shown(engine)
+                    assert (shown.lead, shown.status_from, shown.status) == ("june", "june", "completed")
+
     class TestGivenThreeActivePrescriptions:
         """given three active prescriptions"""
 
@@ -531,11 +608,11 @@ class TestWhenDirectionsDiffer:
         assert in_every_order([first, other, november]).differ == {"list", "november"}
 
     @pytest.mark.parametrize("changes", [
-        *(pytest.param({"status": status}, id=status) for status in ("stopped", "on-hold", "cancelled", "entered-in-error")),
+        *(pytest.param({"status": status}, id=status) for status in ("stopped", "on-hold", "cancelled")),
         pytest.param({"status": None, "not_to_be_taken": True}, id="no status, and not to be taken"),
         pytest.param({"status": None, "intent": "proposal"}, id="no status, and a proposal")])
     def test_lists_nothing_for_a_lead_that_is_not_to_be_followed(self, changes):
-        """lists nothing where the lead is stopped, paused, cancelled or entered in error, negative or a proposal"""
+        """lists nothing where the lead is stopped, paused, cancelled, negative or a proposal"""
         shown = in_every_order([like(june, written=None, made="2026-12-28", **changes), november])
         assert (shown.lead, shown.differ) == ("june", frozenset())
 
@@ -570,7 +647,7 @@ class Prescribed:
             day = rng.choice(self.DAYS)
             self.prescriptions.append(Prescription(
                 name, day and day + rng.choice(["", "", "T09:00:00Z", "T21:00:00Z"]),
-                () if rng.random() < 0.1 else (dosage(words, dose, **timing) if in_elements else dosage(words),), rng.choice(["active", "active", "active", "stopped", "completed", None]),
+                () if rng.random() < 0.1 else (dosage(words, dose, **timing) if in_elements else dosage(words),), rng.choice(["active", "active", "active", "stopped", "completed", "entered-in-error", None]),
                 made=f"2026-{rng.randint(7, 9):02}-{rng.randint(1, 28):02}",
                 changed=rng.choice([None, f"2026-0{rng.randint(1, 6)}-15"]),
                 names_prior=rng.choice([None, None, *"abcd"]),
@@ -589,6 +666,10 @@ class Prescribed:
 
     def active(self):
         return [each for each in self.prescriptions if each.status == "active"]
+
+    def left(self):
+        """The names of the members in the running: those not entered in error, or all where each is."""
+        return {each.name for each in self.prescriptions if each.status != "entered-in-error"} or {each.name for each in self.prescriptions}
 
     def compared(self, lead):
         """The members whose directions count: the active ones, and the lead where its status says neither, as none says,
@@ -618,11 +699,13 @@ class TestWhatNoOrderOfImportChanges:
         shown = {story.shown(order) for order in story.orders}
         assert len(shown) == 1, story
         shown, by_name = shown.pop(), {each.name: each for each in story.prescriptions}
-        for first in (shown.lead, shown.status_from):
-            assert first not in [earlier for earlier, _ in story.befores], story
-            if story.entered:
+        left = story.left()
+        befores = [before for before in story.befores if left.issuperset(before)]
+        for first in {shown.lead, shown.status_from} - {None}:
+            assert first in left and first not in [earlier for earlier, _ in befores], story
+            if story.entered and story.entered[0][0].name in left:
                 assert first == story.entered[0][0].name, story
-            elif first not in [later for _, later in story.befores] and by_name[first].written and by_name[first].said == "prescribed":
+            elif first not in [later for _, later in befores] and by_name[first].written and by_name[first].said == "prescribed":
                 assert not [each for each in story.active() if each.said == "prescribed" and each.written and each.written[:10] > by_name[first].written[:10]], story
         assert shown.differ == {each.name for pair in combinations(story.compared(shown.lead), 2) if story.differ(*pair) for each in pair}, story
         same = [like(each, directions=JUNE) for each in story.prescriptions]
