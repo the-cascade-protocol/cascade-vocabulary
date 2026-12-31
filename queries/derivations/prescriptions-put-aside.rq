@@ -1,0 +1,37 @@
+# The prescriptions of an entry another of its active ones puts aside (cascade:putAsideBy, C6e): entry-sightings.rq takes
+# neither the entry's lead, its status nor its date from one while the other is in the running for the same. FHIR R4's
+# MedicationRequest.authoredOn is "The date (and perhaps time) when the prescription was initially written or authored
+# on", so the one written later is the newer instruction, whatever document gave each or when each last changed.
+#   One written on a later day puts the other aside, unless a person's Before places the other after it, directly or
+#     through others, or after one that it was not itself written on a later day than: the person said that the other
+#     stands though one as new was written.
+#   One that follows the other as its prior prescription puts it aside, unless the other comes after it in turn, by the
+#     days, by such names or by a Before.
+# What a person entered is never put aside by what a document gave. A Before in a cycle places nothing (C4).
+# So no ring of prescriptions each putting the next aside can form, and one is always left: a Before is followed first, a
+# written day only where it is later than every day the person placed the other after, and a name only outside any ring.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?aside cascade:putAsideBy ?by }
+WHERE {
+  {
+    ?by cascade:writtenOnLaterDayThan ?aside .
+    FILTER NOT EXISTS {
+      ?aside cascade:currentRevision ?standing ; cascade:inEntry ?entry .
+      ?passed cascade:judgedBefore+ ?standing .
+      FILTER NOT EXISTS { ?standing cascade:judgedBefore+ ?passed }
+      ?member cascade:currentRevision ?passed ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?itsVersion .
+      ?itsVersion cascade:prescribedOrReported "prescribed" ; cascade:prescriptionWrittenDate ?itsDay .
+      FILTER NOT EXISTS { ?by cascade:writtenOnLaterDayThan ?member }
+    }
+  } UNION {
+    ?by cascade:followsPriorPrescription ?aside .
+    FILTER NOT EXISTS {
+      ?aside (cascade:writtenOnLaterDayThan|cascade:followsPriorPrescription|(cascade:currentRevision/^cascade:judgedBefore/^cascade:currentRevision))+ ?by .
+    }
+  }
+  ?aside cascade:currentRevision ?asideRevision . ?by cascade:currentRevision ?byRevision .
+  FILTER (EXISTS { ?asideRevision prov:wasDerivedFrom ?document } || NOT EXISTS { ?byRevision prov:wasDerivedFrom ?itsDocument })
+}

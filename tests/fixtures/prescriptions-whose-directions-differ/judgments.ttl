@@ -6,29 +6,36 @@
 :person a prov:Person .
 
 :same1 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :aMorning , :aNoon ;
+    prov:wasDerivedFrom :aMorningDocument , :aNoonDocument ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
 
 :same2 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :bFirst , :bSecond ;
+    prov:wasDerivedFrom :bFirstDocument , :bSecondDocument ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
 
 :same3 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :cFirst , :cSecond ;
+    prov:wasDerivedFrom :cFirstDocument , :cSecondDocument ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
 
 :same4 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :dFirst , :dSecond ;
+    prov:wasDerivedFrom :dFirstDocument , :dSecondDocument ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
 
 :same5 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :dSecond , :dThird ;
+    prov:wasDerivedFrom :dSecondDocument , :dThirdDocument ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
 
 :same6 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :eFirst , :eSecond ;
+    prov:wasDerivedFrom :eFirstDocument , :eSecondDocument ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .
 
 :same7 a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :gFirst , :gSecond ;
+    prov:wasDerivedFrom :gFirstDocument , :gSecondDocument ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime .

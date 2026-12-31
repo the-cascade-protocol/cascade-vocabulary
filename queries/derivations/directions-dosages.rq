@@ -1,0 +1,20 @@
+# The dosages of an active prescription's current version that state an amount, a timing or any words
+# (cascade:directionsDosage), and each one's words (cascade:directionsWords): its text, else those of its timing code, in
+# lower case, each run of spaces made one and none at either end. A dosage of a route alone, say, is none of them.
+# directions-that-differ.rq compares two prescriptions by these (C6f).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?version cascade:directionsDosage ?dosage . ?dosage cascade:directionsWords ?words }
+WHERE {
+  { SELECT DISTINCT ?version WHERE { ?entry cascade:activePrescription/pav:hasCurrentVersion ?version } }
+  ?version cascade:structuredDosage ?dosage .
+  OPTIONAL { ?dosage cascade:dosageText ?text }
+  OPTIONAL { ?dosage cascade:dosageTimingCodeText ?timingText }
+  BIND (REPLACE(REPLACE(LCASE(COALESCE(?text, ?timingText)), "\\s+", " "), "^ | $", "") AS ?said)
+  BIND (IF(?said != "", ?said, 1/0) AS ?words)
+  FILTER (BOUND(?words)
+          || EXISTS { ?dosage cascade:dosageDoseQuantity|cascade:dosageDoseRangeLow|cascade:dosageDoseRangeHigh|cascade:dosageRateQuantity|cascade:dosageRateRatioNumerator|cascade:dosageRateRatioDenominator|cascade:dosageRateRangeLow|cascade:dosageRateRangeHigh ?amount }
+          || EXISTS { ?dosage cascade:dosageRepeatFrequency|cascade:dosageRepeatPeriod|cascade:dosageWhen|cascade:dosageTimeOfDay|cascade:dosageDayOfWeek|cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem|cascade:dosageAsNeededReasonCode|cascade:dosageAsNeededReasonCodeInOtherSystem|cascade:dosageAsNeededReasonText ?timing }
+          || EXISTS { ?dosage cascade:dosageAsNeeded true })
+}

@@ -2,17 +2,22 @@
 # criticality, its most severe severity and whether one could not be ranked (queries/derivations/top-severities.rq),
 # and its date. An entry is one thing in the person's life, made of the records of one kind that are currently the same
 # (queries/reads/entry.rq). Its lead is the member the ladder ranks first, a member the person entered before any read
-# from a document (queries/derivations/entry-picks.rq), and the entry is named by its lead's current version
+# from a document (queries/derivations/entry-picks.rq) and no prescription another active one written later puts aside
+# (queries/derivations/prescriptions-put-aside.rq), and the entry is named by its lead's current version
 # (cascade:displayName, queries/derivations/records.rq). Its status is the one stated by the member entry-picks.rq
 # picks: a verification status of refuted rules the record out and reads "refuted"; cascade:statedAbsent true reads
 # "stated-absent"; a medication's or a dispense's
-# status is its entry's cascade:statusLifecycle, the class rules L1 and L2 give (medication-lifecycles.rq,
-# medication-dispense-lifecycles.rq), as a word; any other kind's is its clinical or workflow status as written. A note's
+# status is its entry's cascade:statusLifecycle, the class rules L1 and L2 give, as a word
+# (medication-and-medication-dispense-entry-lifecycles.rq); any other kind's is its clinical or workflow status as written. A note's
 # content status (preliminary, final, amended) is a field of its version, never an entry's status.
 # Its date is the cascade:displayDate of the member queries/derivations/entry-picks.rq picks among those that state one,
 # ranked as C7 ranks the members an entry takes its dates from; an allergy, which has no display date, takes its onset
 # date from the member picked the same way. ?dateBasis is the word for what that member's date was read from
 # (cascade:displayDateBasis, by its concept's skos:notation), unbound where the date names none.
+#
+# ?directionsDiffer is true when two of a medication's active prescriptions give directions whose amount or timing differ
+# (cascade:directionsDifferFrom, queries/derivations/directions-that-differ.rq, rule C6f), and unbound otherwise, so a list
+# never shows the lead's directions as the only ones. queries/reads/review.rq names the prescriptions.
 #
 # Its taking answer is the answer to "are you taking this?" that a person's counting judgment of the verdict Taking,
 # StoppedTaking or NotSureIfTaking gives over any member of the entry, beside the status and never in it. Of the answers
@@ -33,7 +38,7 @@ PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
-SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?severity ?severityNotRanked ?date ?dateBasis ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment
+SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?severity ?severityNotRanked ?date ?dateBasis ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment ?directionsDiffer
 WHERE {
   VALUES (?kind ?wanted) { (UNDEF UNDEF) }
   ?entry cascade:leadMember ?lead .
@@ -60,6 +65,7 @@ WHERE {
   OPTIONAL { ?entry cascade:topCriticality ?criticality }
   OPTIONAL { ?entry cascade:topSeverity ?severity }
   OPTIONAL { ?entry cascade:topSeverityNotRanked ?severityNotRanked }
+  OPTIONAL { BIND (true AS ?directionsDiffer) FILTER EXISTS { ?directed cascade:inEntry ?entry ; cascade:directionsDifferFrom ?another } }
   OPTIONAL {
     ?entry cascade:dateFrom/pav:hasCurrentVersion ?dated .
     ?dated cascade:displayDate ?displayed .

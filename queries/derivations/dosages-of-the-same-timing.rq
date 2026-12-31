@@ -1,0 +1,59 @@
+# Which dosages of two active prescriptions of one entry state the same timing (cascade:statesSameTimingAs), read from
+# their elements and never their words, so that directions-that-differ.rq can compare the two prescriptions (C6f). The
+# timing is how often in how long a period, the event of the day and its offset, the time of day, the day of the week,
+# how long one time lasts and whether it is as needed, each as its source stated it. A period is compared as a length of
+# time, by UCUM's units, so 24 h is 1 d and 7 d is 1 wk; one with no frequency is once, as FHIR R4 says: "If no frequency
+# is stated, the assumption is that the event occurs once per period". Once in 12 h is not twice in a day: a schedule is
+# not worked out from another. Two that state none of these but, at most, as needed state the same timing when they have a
+# timing code in common, or neither has one: what a code means beside elements is in no table here. Where the dosages of
+# both prescriptions are steps, of more than one cascade:dosageSequence, so is the step compared. How long the course runs
+# (its bounds and its count) is no part of it: a renewal starts its own.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?one cascade:statesSameTimingAs ?other }
+WHERE {
+  { SELECT DISTINCT ?version ?one ?otherVersion ?other
+    WHERE {
+      ?entry cascade:activePrescription ?a , ?b .
+      FILTER (?a != ?b)
+      ?a pav:hasCurrentVersion ?version . ?version cascade:directionsDosage ?one .
+      ?b pav:hasCurrentVersion ?otherVersion . ?otherVersion cascade:directionsDosage ?other .
+    } }
+  FILTER NOT EXISTS {
+    VALUES ?element { cascade:dosageRepeatFrequencyMax cascade:dosageWhen cascade:dosageOffset cascade:dosageTimeOfDay cascade:dosageDayOfWeek
+                      cascade:dosageDuration cascade:dosageDurationMax cascade:dosageDurationUnit }
+    ?one ?element ?value .
+    FILTER NOT EXISTS { ?other ?element ?itsValue FILTER (?itsValue = ?value) }
+  }
+  FILTER NOT EXISTS {
+    VALUES ?element { cascade:dosageRepeatFrequencyMax cascade:dosageWhen cascade:dosageOffset cascade:dosageTimeOfDay cascade:dosageDayOfWeek
+                      cascade:dosageDuration cascade:dosageDurationMax cascade:dosageDurationUnit }
+    ?other ?element ?value .
+    FILTER NOT EXISTS { ?one ?element ?itsValue FILTER (?itsValue = ?value) }
+  }
+  OPTIONAL { ?one cascade:dosageRepeatPeriod ?period ; cascade:dosageRepeatPeriodUnit ?unit .
+             VALUES (?unit ?seconds) { ("s" 1) ("min" 60) ("h" 3600) ("d" 86400) ("wk" 604800) ("mo" 2629800) ("a" 31557600) } }
+  OPTIONAL { ?other cascade:dosageRepeatPeriod ?otherPeriod ; cascade:dosageRepeatPeriodUnit ?otherUnit .
+             VALUES (?otherUnit ?otherSeconds) { ("s" 1) ("min" 60) ("h" 3600) ("d" 86400) ("wk" 604800) ("mo" 2629800) ("a" 31557600) } }
+  OPTIONAL { ?one cascade:dosageRepeatPeriodMax ?periodMax }
+  OPTIONAL { ?other cascade:dosageRepeatPeriodMax ?otherPeriodMax }
+  OPTIONAL { ?one cascade:dosageRepeatFrequency ?frequency }
+  OPTIONAL { ?other cascade:dosageRepeatFrequency ?otherFrequency }
+  FILTER (COALESCE(?period * ?seconds = ?otherPeriod * ?otherSeconds, !BOUND(?period) && !BOUND(?otherPeriod)))
+  FILTER (COALESCE(?periodMax * ?seconds = ?otherPeriodMax * ?otherSeconds, !BOUND(?periodMax) && !BOUND(?otherPeriodMax)))
+  FILTER (COALESCE(?frequency, IF(BOUND(?period), 1, 0)) = COALESCE(?otherFrequency, IF(BOUND(?otherPeriod), 1, 0)))
+  BIND (EXISTS { ?one cascade:dosageAsNeeded true }
+        || EXISTS { ?one cascade:dosageAsNeededReasonCode|cascade:dosageAsNeededReasonCodeInOtherSystem|cascade:dosageAsNeededReasonText ?reason } AS ?asNeeded)
+  BIND (EXISTS { ?other cascade:dosageAsNeeded true }
+        || EXISTS { ?other cascade:dosageAsNeededReasonCode|cascade:dosageAsNeededReasonCodeInOtherSystem|cascade:dosageAsNeededReasonText ?itsReason } AS ?otherAsNeeded)
+  FILTER (?asNeeded = ?otherAsNeeded)
+  FILTER (EXISTS { ?one cascade:dosageRepeatFrequency|cascade:dosageRepeatPeriod|cascade:dosageWhen|cascade:dosageTimeOfDay|cascade:dosageDayOfWeek ?inElements }
+          || EXISTS { ?one cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem ?code . ?other cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem ?code }
+          || NOT EXISTS { { ?one cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem ?any } UNION { ?other cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem ?any } })
+  OPTIONAL { ?one cascade:dosageSequence ?step }
+  OPTIONAL { ?other cascade:dosageSequence ?otherStep }
+  FILTER (COALESCE(?step = ?otherStep, !BOUND(?step) && !BOUND(?otherStep))
+          || NOT EXISTS { ?version cascade:directionsDosage/cascade:dosageSequence ?i , ?j FILTER (?i != ?j) }
+          || NOT EXISTS { ?otherVersion cascade:directionsDosage/cascade:dosageSequence ?k , ?l FILTER (?k != ?l) })
+}

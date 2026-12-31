@@ -1,0 +1,48 @@
+# Which active prescriptions of one entry give directions that differ (cascade:directionsDifferFrom, C6f), each beside the
+# other: neither wins, and that they differ is all it says. Each prescription's dosages (directions-dosages.rq) are
+# compared as a set, so the steps of one taper differ from nothing. The amount and the timing are each compared by how
+# both prescriptions state them (directions-stated.rq):
+#   one that a prescription says nothing of differs from nothing: it says less, not otherwise;
+#   one that both state in elements, or in codes, is compared by those, and so is either where neither prescription has
+#     any words: they differ unless every dosage of each has one of the other that states the same, the amount and the
+#     timing together (dosages-of-the-same-amount.rq, dosages-of-the-same-timing.rq);
+#   any other is compared by the words: they differ unless both prescriptions have the same ones. So the same directions
+#     in other words are listed only when there is nothing but words to go on.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?a cascade:directionsDifferFrom ?b . ?b cascade:directionsDifferFrom ?a }
+WHERE {
+  { SELECT DISTINCT ?a ?b ?version ?otherVersion
+    WHERE {
+      ?entry cascade:activePrescription ?a , ?b .
+      FILTER (STR(?a) < STR(?b))
+      ?a pav:hasCurrentVersion ?version . ?b pav:hasCurrentVersion ?otherVersion .
+    } }
+  OPTIONAL { ?version cascade:amountStatedIn ?amountIn . ?otherVersion cascade:amountStatedIn ?otherAmountIn }
+  OPTIONAL { ?version cascade:timingStatedIn ?timingIn . ?otherVersion cascade:timingStatedIn ?otherTimingIn }
+  BIND (EXISTS { ?version cascade:directionsDosage/cascade:directionsWords ?words }
+        || EXISTS { ?otherVersion cascade:directionsDosage/cascade:directionsWords ?words } AS ?worded)
+  BIND (BOUND(?amountIn) && (!?worded || (?amountIn = ?otherAmountIn && ?amountIn != "words")) AS ?byAmount)
+  BIND (BOUND(?timingIn) && (!?worded || (?timingIn = ?otherTimingIn && ?timingIn != "words")) AS ?byTiming)
+  BIND ((BOUND(?amountIn) && !?byAmount) || (BOUND(?timingIn) && !?byTiming) AS ?byWords)
+  FILTER (
+    (?byWords && (
+      EXISTS { ?version cascade:directionsDosage/cascade:directionsWords ?said
+               FILTER NOT EXISTS { ?otherVersion cascade:directionsDosage/cascade:directionsWords ?said } }
+      || EXISTS { ?otherVersion cascade:directionsDosage/cascade:directionsWords ?said
+                  FILTER NOT EXISTS { ?version cascade:directionsDosage/cascade:directionsWords ?said } }))
+    || ((?byAmount || ?byTiming) && (
+      EXISTS { ?version cascade:directionsDosage ?dosage
+               FILTER NOT EXISTS {
+                 ?otherVersion cascade:directionsDosage ?like .
+                 FILTER (!?byAmount || EXISTS { ?dosage cascade:statesSameAmountAs ?like })
+                 FILTER (!?byTiming || EXISTS { ?dosage cascade:statesSameTimingAs ?like })
+               } }
+      || EXISTS { ?otherVersion cascade:directionsDosage ?dosage
+                  FILTER NOT EXISTS {
+                    ?version cascade:directionsDosage ?like .
+                    FILTER (!?byAmount || EXISTS { ?dosage cascade:statesSameAmountAs ?like })
+                    FILTER (!?byTiming || EXISTS { ?dosage cascade:statesSameTimingAs ?like })
+                  } })))
+}

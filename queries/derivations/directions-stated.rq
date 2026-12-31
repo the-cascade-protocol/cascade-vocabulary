@@ -1,0 +1,25 @@
+# How each active prescription's version states the amount and the timing of its directions, where it says anything of
+# them, for directions-that-differ.rq to know what to compare them by (C6f).
+#   The amount is stated in "elements" when each of its dosages (directions-dosages.rq) has a dose or a rate, as a
+#     quantity, a range or a ratio.
+#   The timing is stated in "elements" when each has a frequency, a period, an event, a time of day or a day of the week,
+#     and in "codes" when each has a timing code and none has any of those, beside which a code only says them again: FHIR
+#     R4 calls it "a complete statement of whatever is specified in the structured timing data".
+#   Either is stated in "words" when a dosage says something of it in any other way: in its words, which may say anything,
+#     or in what some of the dosages have and others lack, or, of the timing, as needed and no more.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+CONSTRUCT { ?version cascade:amountStatedIn ?amountIn ; cascade:timingStatedIn ?timingIn }
+WHERE {
+  { SELECT DISTINCT ?version WHERE { ?version cascade:directionsDosage ?any } }
+  BIND (EXISTS { ?version cascade:directionsDosage/cascade:directionsWords ?words } AS ?worded)
+  BIND (NOT EXISTS { ?version cascade:directionsDosage ?d1 FILTER NOT EXISTS { ?d1 cascade:dosageDoseQuantity|cascade:dosageDoseRangeLow|cascade:dosageDoseRangeHigh|cascade:dosageRateQuantity|cascade:dosageRateRatioNumerator|cascade:dosageRateRatioDenominator|cascade:dosageRateRangeLow|cascade:dosageRateRangeHigh ?amount } } AS ?amountInElements)
+  BIND (NOT EXISTS { ?version cascade:directionsDosage ?d2 FILTER NOT EXISTS { ?d2 cascade:dosageRepeatFrequency|cascade:dosageRepeatPeriod|cascade:dosageWhen|cascade:dosageTimeOfDay|cascade:dosageDayOfWeek ?element } } AS ?timingInElements)
+  BIND (EXISTS { ?version cascade:directionsDosage/(cascade:dosageRepeatFrequency|cascade:dosageRepeatPeriod|cascade:dosageWhen|cascade:dosageTimeOfDay|cascade:dosageDayOfWeek) ?element } AS ?timingInAny)
+  BIND (!?timingInAny && NOT EXISTS { ?version cascade:directionsDosage ?d3 FILTER NOT EXISTS { ?d3 cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem ?code } } AS ?timingInCodes)
+  BIND (IF(?amountInElements, "elements",
+           IF(?worded || EXISTS { ?version cascade:directionsDosage/(cascade:dosageDoseQuantity|cascade:dosageDoseRangeLow|cascade:dosageDoseRangeHigh|cascade:dosageRateQuantity|cascade:dosageRateRatioNumerator|cascade:dosageRateRatioDenominator|cascade:dosageRateRangeLow|cascade:dosageRateRangeHigh) ?someAmount }, "words", 1/0)) AS ?amountIn)
+  BIND (IF(?timingInElements, "elements", IF(?timingInCodes, "codes",
+           IF(?worded || ?timingInAny || EXISTS { ?version cascade:directionsDosage/cascade:dosageAsNeeded true }
+              || EXISTS { ?version cascade:directionsDosage/(cascade:dosageTimingCode|cascade:dosageTimingCodeInOtherSystem|cascade:dosageAsNeededReasonCode|cascade:dosageAsNeededReasonCodeInOtherSystem|cascade:dosageAsNeededReasonText) ?someTiming }, "words", 1/0))) AS ?timingIn)
+}

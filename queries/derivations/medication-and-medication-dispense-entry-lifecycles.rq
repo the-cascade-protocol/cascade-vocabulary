@@ -1,0 +1,14 @@
+# The status class of a medication's or a dispense's entry (runtime rules L1 and L2): that of the record it takes its
+# status from (cascade:statusFrom), as medication-lifecycles.rq and medication-dispense-lifecycles.rq class each record,
+# and unknown when no member states a status.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+CONSTRUCT { ?entry cascade:statusLifecycle ?class }
+WHERE {
+  { ?entry cascade:statusFrom/cascade:currentVersionStatusLifecycle ?class }
+  UNION
+  { VALUES (?kind ?class) { (cascade:PrescribedOrReportedMedication cascade:MedicationUnknown)
+                            (cascade:MedicationDispense cascade:MedicationDispenseUnknown) }
+    ?record a ?kind ; cascade:inEntry ?entry .
+    FILTER NOT EXISTS { ?entry cascade:statusFrom ?from } }
+}

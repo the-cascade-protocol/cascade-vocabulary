@@ -163,7 +163,7 @@ def like(prescription, **changes):
 
 
 class TestWhichPrescriptionAnEntryShowsFirst:
-    """Which of several prescriptions of one medicine an entry shows first · runtime/currency.feature C6d"""
+    """Which of several prescriptions of one medicine an entry shows first · runtime/currency.feature C6e"""
 
     class TestGivenOneADayWrittenInJuneAndTwoADayWrittenInNovember:
         """given one a day written in June and two a day written in November, both active"""
@@ -363,7 +363,7 @@ DIFFERING = {
 
 
 class TestWhenDirectionsDiffer:
-    """When an entry says that its prescriptions' directions differ · runtime/currency.feature C6e"""
+    """When an entry says that its prescriptions' directions differ · runtime/currency.feature C6f"""
 
     @pytest.mark.parametrize("engine", sorted(ENGINES))
     @pytest.mark.parametrize("a, b, differ", [
@@ -430,7 +430,7 @@ class Prescribed:
 
 
 class TestWhatNoOrderOfImportChanges:
-    """What an entry of several prescriptions shows, in any order of import · runtime/currency.feature C6d, C6e"""
+    """What an entry of several prescriptions shows, in any order of import · runtime/currency.feature C6e, C6f"""
 
     @pytest.mark.parametrize("seed", range(60))
     def test_shows_the_last_written_and_says_what_differs(self, seed):

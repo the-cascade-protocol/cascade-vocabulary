@@ -312,7 +312,8 @@
             "takingAnswer": "items[].takingAnswer.answer",
             "takingSaidBy": null,
             "takingAt": "items[].takingAnswer.at",
-            "takingJudgment": null
+            "takingJudgment": null,
+            "directionsDiffer": "items[].directionsDiffer"
           }
         }
       ],
@@ -835,6 +836,10 @@
           "description": "An allergy's row: true when a member states a severity that could not be ranked (cascade:topSeverityNotRanked), beside `severity` or alone, so the row reads \"mild, and one severity not ranked\"; left out otherwise.",
           "const": true
         },
+        "directionsDiffer": {
+          "description": "A medication's row: true when two of its active prescriptions give directions whose amount or timing differ (rule C6f), so the row never shows its lead's directions as the only ones; `review` names the prescriptions, and neither is picked. Left out otherwise.",
+          "const": true
+        },
         "negative": {
           "description": "Whether the entry is negative: every member states a term of cascade:NegativeStatements (refuted, stated as absent, entered in error, not done, cancelled, declined, not taken, do not perform, none known, planned; some for certain kinds alone, by cascade:appliesToClass) or is a medication request of intent proposal. A negative entry is never counted as current. Present, as `true`, only on a negative entry; left out otherwise.",
           "type": "boolean"
@@ -1060,10 +1065,10 @@
       }
     },
     "medication": {
-      "description": "A prescribed or reported medication's row: its status is the word its lifecycle class gives, and the person's answer to whether they are taking it, when one stands, is beside it. `supplement` is true when the entry's lead version says it is a supplement (cascade:supplement), and left out otherwise.",
+      "description": "A prescribed or reported medication's row: its status is the word its lifecycle class gives, and the person's answer to whether they are taking it, when one stands, is beside it. `supplement` is true when the entry's lead version says it is a supplement (cascade:supplement), and left out otherwise. `directionsDiffer` is true when two of its active prescriptions give different directions.",
       "type": "object",
       "x-cascade-class": "cascade:PrescribedOrReportedMedication",
-      "x-cascade-default-fields": ["status", "takingAnswer", "supplement"],
+      "x-cascade-default-fields": ["status", "takingAnswer", "supplement", "directionsDiffer"],
       "allOf": [
         { "$ref": "#/$defs/summary" },
         {
@@ -1076,7 +1081,8 @@
         "ref": { "type": "string", "pattern": "^medication@e:[0-9a-f]{12}$" },
         "status": { "type": "string" },
         "takingAnswer": { "$ref": "reads.schema.json#/$defs/takingAnswer" },
-        "supplement": { "const": true }
+        "supplement": { "const": true },
+        "directionsDiffer": { "const": true }
       }
     },
     "lab-result": {
