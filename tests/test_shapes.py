@@ -316,7 +316,8 @@ CONDITION_STATUSES = [
 
 
 class TestHl7Hierarchies:
-    """The meanings of the HL7 codes a shape lists · cascade:ObservationInterpretation, cascade:ConditionClinicalStatuses,
+    """The meanings of the HL7 codes a shape lists · cascade:ObservationInterpretation, cascade:DataAbsentReason,
+    cascade:NullFlavor, cascade:ConditionClinicalStatuses,
     cascade:ConditionVerificationStatuses, cascade:ResultFlagMeanings, cascade:ConditionStatusGroups,
     cascade:NegativeStatements
 
@@ -338,6 +339,22 @@ class TestHl7Hierarchies:
             stem = str(ontology().value(CASCADE.ObservationInterpretation, URIRef("http://rdfs.org/ns/void#uriSpace")))
             concepts = set(ontology().subjects(SKOS.inScheme, CASCADE.ObservationInterpretation))
             published = hl7_hierarchy("CodeSystem-v3-ObservationInterpretation.json")
+            assert sorted(str(c) for c in concepts) == sorted(stem + quote(code, safe="") for code in published)
+            assert stated(concepts, lambda graph, parent: str(graph.value(parent, SKOS.notation))) == published
+
+    class TestGivenAReasonForHavingNoValue:
+        @pytest.mark.parametrize("scheme, file", [row[1:] for row in HL7_CODE_SYSTEM_ROWS[:2]], ids=HL7_IDS[:2])
+        def test_states_each_code_with_hl7s_display_and_hl7s_parents(self, scheme, file):
+            """states each code with HL7's display and HL7's parents
+
+            Each code of HL7's data-absent-reason and v3-NullFlavor is a `skos:Concept` of the scheme at its IRI in
+            Cascade's code space, its `skos:notation` the code, its `skos:prefLabel` HL7's display and its `skos:broader`
+            HL7's parents of it, and no other concept is in the scheme: a reader shows the display where a source gave its
+            reason by the code alone.
+            """
+            stem = str(ontology().value(scheme, URIRef("http://rdfs.org/ns/void#uriSpace")))
+            concepts = set(ontology().subjects(SKOS.inScheme, scheme))
+            published = hl7_hierarchy(file)
             assert sorted(str(c) for c in concepts) == sorted(stem + quote(code, safe="") for code in published)
             assert stated(concepts, lambda graph, parent: str(graph.value(parent, SKOS.notation))) == published
 
