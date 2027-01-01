@@ -25,8 +25,9 @@ Feature: Opening a pod
        list the pod names joins it with the version the pod names of that series, or, for a rule reading no table,
        joins it at all. Each is judged over its own versions alone (M13): the rule list the pod names over the versions
        the pod names, the current one over the current versions, so neither reads the other's rows or descriptions. A
-       rule list the pod names that M11 would refuse joins nothing. So a series the pod names no
-       version of, or a rule the pod's rule list lacks, judges every pair it joins;
+       rule list the pod names that M11 would refuse, or whose rows the tables do not hold, as one an earlier release
+       shipped, joins nothing. So a series the pod names no version of, or a rule the pod's rule list lacks, judges
+       every pair it joins;
     3. writes the reference descriptions last: those M8 writes, and each version on the line after the pod's up to the
        adopted one, oldest first.
 
@@ -152,6 +153,7 @@ Feature: Opening a pod
         | Matcher rules version 0a |
 
   Rule: O2. A series the tables do not hold the pod's version of is left out, and nothing is written of it
+    The rule list is not such a series: O1 says what becomes of one the tables do not hold.
     The tables may not hold the series at all, as for a pod made on other tables, or not the pod's version, as for a
     pod a newer app has opened. Rules reading that series' kind read no version of it, and the rest of the matcher
     runs. Its Sames are not rechecked, since no version the tables hold revises theirs, and they still count; the
