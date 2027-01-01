@@ -567,8 +567,10 @@ PINNED["0.43.0"] = {**PINNED["0.42.0"], **{f"judge {verdict}": "id verdict membe
                                            for verdict in ("stillPresent", "noLongerPresent", "notSureIfPresent")}}
 # One that added four words of a result whose records give another value or flag.
 PINNED["0.44.0"] = PINNED["0.43.0"]
-# One whose still-active is said of a condition too, which is then among the current ones; no key is new.
+# One that gives, on the row, each component of a result that its source flagged.
 PINNED["0.45.0"] = PINNED["0.44.0"]
+# One whose still-active is said of a condition too, which is then among the current ones; no key is new.
+PINNED["0.46.0"] = PINNED["0.45.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
