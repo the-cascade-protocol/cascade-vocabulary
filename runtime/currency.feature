@@ -949,28 +949,38 @@ Feature: Currency
     cascade-runtime-js#1564. FHIR R4 (https://hl7.org/fhir/R4/observation-definitions.html#Observation.interpretation) calls
     an interpretation "A categorical assessment of an observation value", and says the same of a component's. So a flag goes
     with its own record's value, and a 7.1 never reads as normal because another record flagged its 4.1 so. The entry shows
-    the flags of each member that states the value shown, and of each that states no value (cascade:flagsFrom). That the flag
-    of a record with no value is shown is a choice: no standard says which value such a flag is of, and to drop it would hide it.
+    the flags of each member that states the value shown (cascade:showsFlag).
+
+    No standard says which value the flag of a record with no value is of, so what is done with it is a choice, and the safer
+    one is taken. Where the entry shows no value, every such flag is shown. Beside another member's value, one that
+    cascade:ResultFlagMeanings gives a meaning other than normal is shown, since to drop it would hide a warning; N is not, since
+    a 7.1 would read as normal by it; and any other, as POS, is said by flag-not-shown.
 
     A flag left out must still reach the person, and so must the number it is of. So the row says, in its disagreements
     (C6h), what another member gives:
     - different-result-values: a value that differs from the one shown;
     - different-result-units: a number in another unit, where no value is found to differ;
     - critical-value-not-shown, beside either of these or alone: a value that is not the one shown, flagged AA, HH or LL. HL7's
-      ObservationInterpretation names these critical abnormal, critical high and critical low, and has the last two under the first. Of HH it says
-      (https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html) "above a reference level at which immediate
+      ObservationInterpretation names these critical abnormal, critical high and critical low, and has the last two under the
+      first. Of HH it says (https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html) "above a reference level at which immediate
       action should be considered for patient safety";
     - flag-not-shown: a value that no rule can compare with the one shown, as two answers in different words, with a flag that
-      is neither N nor critical and that the record shown does not state.
+      is neither N nor critical and that the record shown does not state; or no value, and a flag as above.
     The last two hold also where the entry shows no value because the member that decides says that there is none (C6g).
 
-    Values are compared as the matcher compares them (matcher.feature, M21), so the row and the review's finding of two
-    results never say different things: 7.1 and 7.10 are one value, mmol/l is mmol/L, and 190 mg/dL beside 10.5 mmol/L is a
-    number in two units, which no rule converts. Two texts are one value when only letter case and spaces differ, and otherwise
-    are not compared. A blood pressure is compared by its components, each with the one of the same code.
+    Two values are compared as the matcher compares them (matcher.feature, M21): 7.1 and 7.10 are one value, mmol/l is mmol/L,
+    and 190 mg/dL beside 10.5 mmol/L is a number in two units, which no rule converts. Two texts are one value when only letter
+    case and spaces differ, and otherwise are not compared. A blood pressure is compared by its components, each with the one of
+    the same code. The row and the review can still say different things. The matcher compares no components, so two blood
+    pressures that differ have the word on the row and no item in the review. And the row sets each record beside the one it
+    shows, while the review compares every two results of one instant: of three records, also the two that are not shown.
 
-    Nothing is said of a record that says no (M26): says-no has what it says, and one cancelled says that there is no
-    observation. Nor of one that the record shown corrects: the two have one business identifier and code within one
+    Of a record that was cancelled and holds a value, critical-value-not-shown alone is said, also where it is the lead and the
+    entry shows no value because of it. FHIR R4 (https://hl7.org/fhir/R4/codesystem-observation-status.html) says of cancelled "The
+    observation is unavailable because the measurement was not started or not completed (also sometimes called "aborted")." It
+    does not say what a value such a record holds means, and a person should know that its source called it critical. Of
+    entered-in-error it says "The observation has been withdrawn following previous final release", and nothing is said of such a
+    record, nor of one stated as not observed, of which says-no says what it says. Nor of one that the record shown corrects: the two have one business identifier and code within one
     organization (M22), and the one shown says that it was corrected or amended. Where it is the other that says so, or both, the row
     does say it: the number shown may then be the one that was wrong. The review leaves both cases out.
 

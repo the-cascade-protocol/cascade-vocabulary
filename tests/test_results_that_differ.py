@@ -289,6 +289,6 @@ class TestTheCodesTheRuleNames:
                  for each in re.findall(r" IN \(([^()]*)\)", query("derivations/results-beside-the-one-shown.rq")) if FLAG in each]
         matched = {str(scheme.value(each, SKOS.exactMatch)).removeprefix(FLAG): str(scheme.value(each, SKOS.notation))
                    for each in scheme.subjects(SKOS.inScheme, CASCADE.ResultFlagMeanings)}
-        assert sorted(lists, key=len) == [under("AA"), under("A")]
+        assert {frozenset(each) for each in lists} == {frozenset(under("AA")), frozenset(under("A"))}
         assert set(matched) - under("A") == {"N"}
         assert under("N") == {"N"}

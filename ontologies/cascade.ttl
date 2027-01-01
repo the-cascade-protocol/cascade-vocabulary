@@ -4015,9 +4015,9 @@ cascade:valueFrom a owl:ObjectProperty ;
     rdfs:label "value from"@en ;
     rdfs:comment "Derived: of the entry of a lab result or an observation, the one member whose value, unit, reference range and status the entry shows: the one that decides, its cascade:leadMember where that is a cascade:valueDecidingCandidate, else its cascade:firstValueMember, where that is a cascade:valueMemberCandidate (queries/derivations/entry-values.rq, rule C6g). None where no member states a value, and where the one that decides says that there is none."@en .
 
-cascade:flagsFrom a owl:ObjectProperty ;
-    rdfs:label "flags from"@en ;
-    rdfs:comment "Derived: of the entry of a lab result or an observation, each member whose flags (cascade:resultInterpretationCode) the entry shows: one that states the value of its cascade:valueFrom, compared as the matcher compares two (runtime/matcher.feature, M21), or that states no value (queries/derivations/results-beside-the-one-shown.rq, rule C6i). A flag is an assessment of its own record's value, so the flags of a member that states another are never shown beside this one."@en .
+cascade:showsFlag a owl:ObjectProperty ;
+    rdfs:label "shows flag"@en ;
+    rdfs:comment "Derived: of the entry of a lab result or an observation, each flag (cascade:resultInterpretationCode) it shows: those of each member that states the value of its cascade:valueFrom, compared as the matcher compares two (runtime/matcher.feature, M21); and of a member that states no value, each where the entry has none either, and beside another member's value only one that cascade:ResultFlagMeanings gives a meaning other than normal (queries/derivations/results-beside-the-one-shown.rq, rule C6i). A flag is an assessment of its own record's value, so the flags of a member that states another value are never shown beside this one, and no N is shown beside a value its own record does not state."@en .
 
 cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;
@@ -4155,16 +4155,16 @@ cascade:DifferentResultUnits a skos:Concept ;
 
 cascade:CriticalValueNotShown a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
-    skos:prefLabel "another record gives a value flagged critical"@en ;
+    skos:prefLabel "a record gives a value flagged critical that is not shown"@en ;
     skos:notation "critical-value-not-shown" ;
-    skos:definition "Another record of the result states a value that is not the one the entry shows, and its source flags that value, or a component of it, critical: HL7's ObservationInterpretation AA (critical abnormal), HH (critical high) or LL (critical low). FHIR R4 calls an interpretation \"A categorical assessment of an observation value\", so the flag is not shown beside a value it is not of, and this word says that there is one. It holds also of an entry that shows no value, because its newest record says that there is none, and of two values no rule compares."@en ;
+    skos:definition "A record of the result states a value that is not the one the entry shows, and its source flags that value, or a component of it, critical: HL7's ObservationInterpretation AA (critical abnormal), HH (critical high) or LL (critical low). FHIR R4 calls an interpretation \"A categorical assessment of an observation value\", so the flag is not shown beside a value it is not of, and this word says that there is one. It holds also of an entry that shows no value, of two values no rule compares, and of a record whose status is cancelled, which FHIR R4 defines as \"The observation is unavailable because the measurement was not started or not completed (also sometimes called \"aborted\")\" and which still holds a value; not of one that was withdrawn (entered-in-error), nor of one stated as not observed, which cascade:SaysNoDisagreement says."@en ;
     cascade:disagreementProperty cascade:besideCriticalValueNotShown .
 
 cascade:FlagNotShown a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "another record flags a value that is not shown"@en ;
     skos:notation "flag-not-shown" ;
-    skos:definition "Another record of the result states a value that no rule can compare with the one the entry shows, as two answers in different words, or the entry shows no value, and that record's source flags its value otherwise than N (normal), by a code the record shown does not state. Its flag is not shown beside a value it may not be of, and this word says that there is one. A critical flag is cascade:CriticalValueNotShown."@en ;
+    skos:definition "Another record of the result states a value that no rule can compare with the one the entry shows, as two answers in different words, or the entry shows no value, and that record's source flags its value otherwise than N (normal), by a code the record shown does not state; or it states no value, and a flag that cascade:ResultFlagMeanings gives no meaning, as POS. Its flag is not shown beside a value it may not be of, and this word says that there is one. A critical flag is cascade:CriticalValueNotShown."@en ;
     cascade:disagreementProperty cascade:besideFlagNotShown .
 
 cascade:disagreementProperty a owl:AnnotationProperty ;
@@ -4204,11 +4204,11 @@ cascade:besideDifferentResultUnit a owl:ObjectProperty ;
 
 cascade:besideCriticalValueNotShown a owl:ObjectProperty ;
     rdfs:label "beside critical value not shown"@en ;
-    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value that is not shown and flags it critical (cascade:CriticalValueNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, a record of the entry that states a value that is not shown and flags it critical (cascade:CriticalValueNotShown): another, or that lead itself where it was cancelled (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
 
 cascade:besideFlagNotShown a owl:ObjectProperty ;
     rdfs:label "beside flag not shown"@en ;
-    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value no rule compares with the one shown, or that is not shown because there is none, and a flag on it that is neither N nor critical (cascade:FlagNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value no rule compares with the one shown, or that is not shown because there is none, and a flag on it that is neither N nor critical, or that states no value and a flag with no meaning in cascade:ResultFlagMeanings (cascade:FlagNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
 
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;
