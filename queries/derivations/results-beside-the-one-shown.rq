@@ -3,7 +3,9 @@
 # value", so a flag goes with its own record's value: the entry shows the flags (cascade:showsFlag) of each record that states
 # the value of its cascade:valueFrom. Of a record that states no value, it shows each flag where the entry has no value either;
 # beside another record's value, only one that means other than normal, a code at or under A in HL7's hierarchy
-# (cascade:ResultFlagMeanings), so that no N stands beside a value it was not given to.
+# (cascade:ResultFlagMeanings), so that no N stands beside a value it was not given to. A component's interpretation is of
+# the component's own value, so it is never a flag of the whole: of the same records, the entry shows each component with a
+# flag other than N (cascade:showsFlaggedComponent), whose code, value and flags are read from it.
 #
 # Each other record that states a value is set beside the one whose value the entry shows, its cascade:valueFrom, or beside
 # its lead where the entry has no value because the record that decides says that there is none (entry-values.rq). Two
@@ -30,7 +32,7 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT {
-  ?entry cascade:showsFlag ?flag .
+  ?entry cascade:showsFlag ?flag ; cascade:showsFlaggedComponent ?flagged .
   ?showing cascade:besideDifferentResultValue ?ofAnotherValue ; cascade:besideDifferentResultUnit ?inAnotherUnit ;
             cascade:besideCriticalValueNotShown ?critical ; cascade:besideFlagNotShown ?unshown .
 }
@@ -53,6 +55,14 @@ WHERE {
                                                 <https://ns.cascadeprotocol.org/codes/observationinterpretation/L%3C>,
                                                 <https://ns.cascadeprotocol.org/codes/observationinterpretation/LL>,
                                                 <https://ns.cascadeprotocol.org/codes/observationinterpretation/LU>))))
+  } UNION {
+    ?entry cascade:leadMember ?lead .
+    ?lead cascade:recordKind ?recordKind . FILTER (?recordKind IN ("Lab result", "Observation"))
+    ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+    ?version cascade:component ?flagged . ?flagged cascade:resultInterpretationCode ?ofThePart .
+    FILTER (?ofThePart != <https://ns.cascadeprotocol.org/codes/observationinterpretation/N>)
+    OPTIONAL { ?entry cascade:valueFrom ?shown }
+    FILTER (COALESCE(?shown = ?record, false) || NOT EXISTS { ?version cascade:resultValueKind|cascade:component/cascade:resultValueKind ?kind })
   } UNION {
     {
       { SELECT ?entry ?record (MAX(?nearest) AS ?apart)
@@ -184,6 +194,9 @@ WHERE {
                    FILTER NOT EXISTS { ?showing pav:hasCurrentVersion/cascade:component/cascade:resultInterpretationCode ?given } } AS ?flagsOther)
     OPTIONAL { ?version cascade:resultInterpretationCode ?own }
     BIND (IF(?how = 0, ?own, ?none) AS ?flag)
+    OPTIONAL { ?version cascade:component ?part . ?part cascade:resultInterpretationCode ?ofThePart .
+               FILTER (?ofThePart != <https://ns.cascadeprotocol.org/codes/observationinterpretation/N>) }
+    BIND (IF(?how = 0, ?part, ?none) AS ?flagged)
     BIND (IF(!?silent && !?cancelled && ?how = 3, ?record, ?none) AS ?ofAnotherValue)
     BIND (IF(!?silent && !?cancelled && ?how = 2, ?record, ?none) AS ?inAnotherUnit)
     BIND (IF(!?silent && ?valued && ?how != 0 && ?flagsCritical, ?record, ?none) AS ?critical)

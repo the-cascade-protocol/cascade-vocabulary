@@ -4050,6 +4050,10 @@ cascade:showsFlag a owl:ObjectProperty ;
     rdfs:label "shows flag"@en ;
     rdfs:comment "Derived: of the entry of a lab result or an observation, each flag (cascade:resultInterpretationCode) it shows: those of each member that states the value of its cascade:valueFrom, compared as the matcher compares two (runtime/matcher.feature, M21); and of a member that states no value, each where the entry has none either, and beside another member's value only one that cascade:ResultFlagMeanings gives a meaning other than normal (queries/derivations/results-beside-the-one-shown.rq, rule C6i). A flag is an assessment of its own record's value, so the flags of a member that states another value are never shown beside this one, and no N is shown beside a value its own record does not state."@en .
 
+cascade:showsFlaggedComponent a owl:ObjectProperty ;
+    rdfs:label "shows flagged component"@en ;
+    rdfs:comment "Derived: of the entry of a lab result or an observation, each cascade:component with a flag (cascade:resultInterpretationCode) other than N, HL7's \"Normal\", of the members whose flags cascade:showsFlag reads: each that states the value of its cascade:valueFrom, and each that states no value (queries/derivations/results-beside-the-one-shown.rq, rule C6i). The flag is an assessment of the component's own value, as a blood pressure's systolic, and never one of the whole result, so it is shown with the component's code and number."@en .
+
 cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;
     rdfs:comment "Derived: the member whose date the entry shows, picked from its cascade:dateMemberCandidate members as its cascade:leadMember is from its own candidates."@en .
