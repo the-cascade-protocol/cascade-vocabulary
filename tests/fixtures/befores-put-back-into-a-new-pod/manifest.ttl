@@ -13,14 +13,14 @@
 
 <#the-current-revisions-and-leads> a mf:QueryEvaluationTest ;
   mf:name "the-current-revisions-and-leads" ;
-  rdfs:comment "Each record and each lead is as in the first pod, though no document was in this one by 2 July: what each state was dated when the person judged is read by the dates of the documents, and the judgment is not ended by the import of a state they had placed. Eczema is resolved. So is asthma: both of its active documents were dated by the import that brought the revisions the Before names (C6)." ;
+  rdfs:comment "Each record and each lead is as in the first pod, though no document was in this one by 2 July: what each state was dated when the person judged is read by the dates of the documents, and the judgment is not ended by the import of a state they had placed. Eczema is resolved: both its active documents were made before they spoke. Asthma is active: its source said so again in March, and no one knows whether that was before they spoke or after it (C2)." ;
   mf:action [ qt:query <the-current-revisions-and-leads.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revisions-and-leads.tsv> .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review asks nothing of them: the person had seen the states they placed, whenever this pod was given them (C5)." ;
+  rdfs:comment "GET /review asks of asthma which of its two states holds, and nothing of the others: the person had seen the states they placed, whenever this pod was given them (C5)." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

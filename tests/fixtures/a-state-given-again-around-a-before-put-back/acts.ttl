@@ -1,0 +1,31 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:import1 a cascade:DocumentImport ; prov:startedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ; prov:used :january .
+:snapshot1 a cascade:Snapshot ; prov:wasGeneratedBy :import1 ;
+    cascade:setHash "1111111111111111111111111111111111111111111111111111111111111111" ;
+    cascade:fileAddedToSet "provenance/imports/11/import-1.ttl" .
+:import2 a cascade:DocumentImport ; prov:startedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ; prov:used :june .
+:snapshot2 a cascade:Snapshot ; prov:wasGeneratedBy :import2 ; cascade:firstParentSnapshot :snapshot1 ;
+    cascade:setHash "2222222222222222222222222222222222222222222222222222222222222222" ;
+    cascade:fileAddedToSet "provenance/imports/22/import-2.ttl" .
+:import3 a cascade:DocumentImport ; prov:startedAtTime "2026-12-03T10:00:00Z"^^xsd:dateTime ; prov:used :september .
+:snapshot3 a cascade:Snapshot ; prov:wasGeneratedBy :import3 ; cascade:firstParentSnapshot :snapshot2 ;
+    cascade:setHash "3333333333333333333333333333333333333333333333333333333333333333" ;
+    cascade:fileAddedToSet "provenance/imports/33/import-3.ttl" .
+:import4 a cascade:DocumentImport ; prov:startedAtTime "2026-12-04T10:00:00Z"^^xsd:dateTime ; prov:used :undatedOne .
+:snapshot4 a cascade:Snapshot ; prov:wasGeneratedBy :import4 ; cascade:firstParentSnapshot :snapshot3 ;
+    cascade:setHash "4444444444444444444444444444444444444444444444444444444444444444" ;
+    cascade:fileAddedToSet "provenance/imports/44/import-4.ttl" .
+:import5 a cascade:DocumentImport ; prov:startedAtTime "2026-12-05T10:00:00Z"^^xsd:dateTime ; prov:used :undatedTwo .
+:snapshot5 a cascade:Snapshot ; prov:wasGeneratedBy :import5 ; cascade:firstParentSnapshot :snapshot4 ;
+    cascade:setHash "5555555555555555555555555555555555555555555555555555555555555555" ;
+    cascade:fileAddedToSet "provenance/imports/55/import-5.ttl" .
+:import6 a cascade:DocumentImport ; prov:startedAtTime "2026-12-06T10:00:00Z"^^xsd:dateTime ; prov:used :undatedThree .
+:snapshot6 a cascade:Snapshot ; prov:wasGeneratedBy :import6 ; cascade:firstParentSnapshot :snapshot5 ;
+    cascade:setHash "6666666666666666666666666666666666666666666666666666666666666666" ;
+    cascade:fileAddedToSet "provenance/imports/66/import-6.ttl" .

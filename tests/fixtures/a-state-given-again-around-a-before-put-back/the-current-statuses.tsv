@@ -1,0 +1,11 @@
+?record	?status
+<urn:x:peanut>	"active"
+<urn:x:latex>	"active"
+<urn:x:metformin>	"active"
+<urn:x:egg>	"inactive"
+<urn:x:penicillin>	"active"
+<urn:x:asthma>	"active"
+<urn:x:eczema>	"resolved"
+<urn:x:dust>	"active"
+<urn:x:pollen>	"active"
+<urn:x:sesame>	"inactive"

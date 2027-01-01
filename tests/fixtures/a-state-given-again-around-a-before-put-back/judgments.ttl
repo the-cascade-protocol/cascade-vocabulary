@@ -1,0 +1,60 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+
+:peanutFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :peanutActiveRevision , :peanutOverRevision ; cascade:earlierMember :peanutActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime .
+
+:latexFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :latexActiveRevision , :latexOverRevision ; cascade:earlierMember :latexActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime .
+
+:metforminFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :metforminActiveRevision , :metforminOverRevision ; cascade:earlierMember :metforminActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime .
+
+:eggFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :eggActiveRevision , :eggOverRevision ; cascade:earlierMember :eggActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-10-01T10:00:00Z"^^xsd:dateTime .
+
+:penicillinFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :penicillinActiveRevision , :penicillinOverRevision ; cascade:earlierMember :penicillinActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:penicillinFirst#absent-generatedAtTime> .
+<urn:x:penicillinFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:asthmaFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :asthmaOverRevision , :asthmaActiveRevision ; cascade:earlierMember :asthmaOverRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:asthmaFirst#absent-generatedAtTime> .
+<urn:x:asthmaFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:eczemaFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :eczemaActiveRevision , :eczemaOverRevision ; cascade:earlierMember :eczemaActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:eczemaFirst#absent-generatedAtTime> .
+<urn:x:eczemaFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:dustFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :dustActiveRevision , :dustOverRevision ; cascade:earlierMember :dustActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime .
+
+:pollenFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :pollenActiveRevision , :pollenOverRevision ; cascade:earlierMember :pollenActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime .
+
+:sesameFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :sesameActiveRevision , :sesameOverRevision ; cascade:earlierMember :sesameActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:sesameFirst#absent-generatedAtTime> .
+<urn:x:sesameFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:sesameNow a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :sesameActiveRevision , :sesameOverRevision ; cascade:earlierMember :sesameActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-20T10:00:00Z"^^xsd:dateTime .

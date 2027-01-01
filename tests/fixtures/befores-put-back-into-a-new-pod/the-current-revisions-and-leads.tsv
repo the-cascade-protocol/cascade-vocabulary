@@ -3,5 +3,5 @@
 <urn:x:lowBackPain>	<urn:x:lowBackPainActiveMay>	<urn:x:backPain>
 <urn:x:soreKnee>	<urn:x:soreKneeActiveJune>	<urn:x:soreKnee>
 <urn:x:backPain>	<urn:x:backPainResolvedJune>	<urn:x:backPain>
-<urn:x:asthma>	<urn:x:asthmaResolvedFebruary>	<urn:x:asthma>
+<urn:x:asthma>	<urn:x:asthmaActiveJanuary>	<urn:x:asthma>
 <urn:x:eczema>	<urn:x:eczemaResolvedFebruary>	<urn:x:eczema>
