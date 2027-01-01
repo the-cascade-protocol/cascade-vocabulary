@@ -1660,7 +1660,10 @@ Feature: The matcher's procedure
     read of what was given counts it not. The comparisons are unchanged, so a rule list names the same queries by the
     same hashes (M11). A Same over a negative and a positive that the person judged, or that a matcher filed before a
     member's newer version made it negative, still counts: the records are of one thing, and the entry says that they
-    disagree (currency.feature, C6h).
+    disagree (currency.feature, C6h). Two conditions are the exception: while one says no and the other does not, a
+    matcher's Same does not join them, whichever rule filed it, and still joins its other members (queries/derivations/
+    different-pairs.rq). An illness a source rules out is never shown as one with an illness another record states. When
+    the newer version is replaced by one that says yes again, the Same joins them again. A person's Same joins them always.
 
     Background:
       Given a new pod for Dev on 2026-04-01 at 09:00
@@ -1721,14 +1724,22 @@ Feature: The matcher's procedure
       another when they have codes of one system and no two of their codes agree, in any system.
     - A number that any two conditions carry that contradict one another is of no one illness, and joins nothing, those
       two or others. No table says that one SNOMED CT code is broader than another, so two that differ contradict.
-    - Codes of two systems, as SNOMED CT on the list and ICD-10-CM on the bill, do not contradict one another, and join.
+    - Codes of two systems, as SNOMED CT on the list and ICD-10-CM on the bill, cannot be compared, so the names are. Two
+      conditions with codes but none of one system join when every word of one's name is in the other's, as Asthma is in
+      Unspecified asthma, uncomplicated, and else stay apart: epilepsy on the list and asthma at the visit, under one fixed
+      number, are two. Letter case and punctuation do not count, nor do the words that say nothing of the illness:
+      unspecified, NOS, disorder, disease, finding, a, an, and, of, or, the. A name of no other word joins only itself.
     - A condition with no code joins only one of the same name, its letter case aside.
 
     Conditions a contradiction keeps apart stay as they are, with no finding of it. The review asks of two of them only
-    where they share a code and their dates cannot tell (M14). A number found to be of two illnesses only by a later
-    import does not undo what the matcher joined before: a person's Different does. A concern joins only a concern (M14),
+    where they share a code and their dates cannot tell (M14). A concern joins only a concern (M14),
     and a negative never a positive (M26). Where the two differ on whether the illness is over, the entry takes its
     status from the members that state one (C6).
+
+    Known limits, both because a run compares only the records it takes (M1), so the order of the files can decide:
+    a number found to be of two illnesses only by a later import does not undo what the matcher joined before, which a
+    person's Different does; and a number that a later import shows to be of one illness after all, as by a corrected code, joins
+    only the records that import brought or changed, not two that were there before.
 
     Background:
       Given a new pod for Gus on 2026-07-10 at 09:00

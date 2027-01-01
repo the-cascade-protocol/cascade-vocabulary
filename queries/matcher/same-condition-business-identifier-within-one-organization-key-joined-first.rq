@@ -6,8 +6,9 @@
 # are one code, or are ICD-10-CM or ICD-9-CM codes of which one is the start of the other, as a category is of the codes
 # under it. Two conditions contradict one another when both carry a code of one system and no two of their codes agree.
 # A number that any two conditions carry that contradict one another was given to two illnesses, as one copied from a
-# template is, and matches nothing. Codes of two systems say nothing against one another. A condition with no code matches
-# only one that gives the same name, its letter case aside. A concern, a version that says health-concern and neither
+# template is, and matches nothing. Two conditions with codes but none of one system match when every word of one's name is
+# in the other's: letter case, punctuation and the words that say nothing of the illness aside, and a name of no other word
+# matching none but itself. A condition with no code matches only one that gives the same name, its letter case aside. A concern, a version that says health-concern and neither
 # problem-list-item nor encounter-diagnosis, matches only a concern, as by code and period. Each ordered pair is a row;
 # whether a number is of two illnesses is worked out once for each record that carries it.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -50,10 +51,23 @@ WHERE {
   BIND (EXISTS { ?otherVersion cascade:conditionCategory "health-concern" }
         && NOT EXISTS { ?otherVersion cascade:conditionCategory ?otherCategory FILTER (?otherCategory IN ("problem-list-item", "encounter-diagnosis")) } AS ?otherConcern)
   FILTER (?concern = ?otherConcern)
-  FILTER ((EXISTS { ?version cascade:conditionCode|cascade:conditionCodeInOtherSystem ?code }
-           && EXISTS { ?otherVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?otherCode })
-          || EXISTS { ?version cascade:conditionName ?name . ?otherVersion cascade:conditionName ?otherName
-                      FILTER (LCASE(STR(?name)) = LCASE(STR(?otherName))) })
+  FILTER (EXISTS { ?version cascade:conditionName ?name . ?otherVersion cascade:conditionName ?otherName
+                   FILTER (LCASE(STR(?name)) = LCASE(STR(?otherName))) }
+          || EXISTS {
+            ?version cascade:conditionCode|cascade:conditionCodeInOtherSystem ?code .
+            ?otherVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?otherCode .
+            FILTER (IF(isIRI(?code), REPLACE(STR(?code), "[^/]*$", ""), STR(DATATYPE(?code)))
+                    = IF(isIRI(?otherCode), REPLACE(STR(?otherCode), "[^/]*$", ""), STR(DATATYPE(?otherCode)))) }
+          || EXISTS {
+            ?version cascade:conditionCode|cascade:conditionCodeInOtherSystem ?coded ; cascade:conditionName ?said .
+            ?otherVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?otherCoded ; cascade:conditionName ?otherSaid .
+            # Each word between < and >, as <asthma><uncomplicated>.
+            BIND ("<(unspecified|nos|disorders?|diseases?|finding|an?|and|of|or|the|)>" AS ?saysNothing)
+            BIND (REPLACE(CONCAT("<", REPLACE(LCASE(STR(?said)), "[\\s!-/:-@\\[-`{-~]+", "><"), ">"), ?saysNothing, "") AS ?words)
+            BIND (REPLACE(CONCAT("<", REPLACE(LCASE(STR(?otherSaid)), "[\\s!-/:-@\\[-`{-~]+", "><"), ">"), ?saysNothing, "") AS ?otherWords)
+            FILTER (?words != "" && ?otherWords != "")
+            FILTER (REPLACE(?words, CONCAT("<(", REPLACE(REPLACE(?otherWords, "><", "|"), "[<>]", ""), ")>"), "") = ""
+                    || REPLACE(?otherWords, CONCAT("<(", REPLACE(REPLACE(?words, "><", "|"), "[<>]", ""), ")>"), "") = "") })
   ?revision cascade:revisionOf ?record ; prov:wasDerivedFrom/prov:wasAttributedTo ?organization .
   ?organization a cascade:Organization .
   ?otherRevision cascade:revisionOf ?other ; prov:wasDerivedFrom/prov:wasAttributedTo ?otherOrganization .
