@@ -1882,6 +1882,21 @@ class TestAStateItsSourceWithdrew:
             pod = imported_one_by_one(pull("active", "2026-04-01", changed="2026-01-10"), pull("active", "2026-06-05", changed="2026-01-10"))
             assert not [p for _, p, _ in pod.triples if p == CASCADE.repeatsState]
 
+        @pytest.mark.parametrize("others, placed, written", [
+            pytest.param([file("resolved", "2026-06-01")], None, 0, id="a dated state is current"),
+            pytest.param([file("withdrawn", "2026-06-01")], None, 0, id="a dated withdrawal is current"),
+            pytest.param([file("withdrawn")], None, 1, id="an undated withdrawal is current"),
+            pytest.param([file("withdrawn")], ("active", "withdrawn"), 1, id="an undated withdrawal the person placed last is current")])
+        @pytest.mark.parametrize("bytes_", [None, "one"], ids=["in other bytes", "in the same bytes"])
+        def test_writes_the_repeat_once_and_only_over_an_undated_withdrawal(self, bytes_, others, placed, written):
+            """writes the repeat once, and only where a withdrawal known from files with no date is the record's current state"""
+            pod = imported_one_by_one(pull("active", "2026-05-01", changed="2026-01-10", kept_as=bytes_), *others)
+            if placed:
+                pod.placed_before(*placed)
+            for day in ("2026-07-01", "2026-07-02", "2026-07-03"):
+                pod.import_(pull("active", day, changed="2026-01-10", kept_as=bytes_))
+            assert sum(p in (CASCADE.repeatsState, CASCADE.retrievedAgainOn) for _, p, _ in pod.triples) == written
+
     class TestGivenAWithdrawalOnAClockThePersonDiscounted:
         """given the withdrawal's import on a clock the person discounted"""
 
@@ -1944,6 +1959,59 @@ class TestAStateItsSourceWithdrew:
             assert (pod.reads(), pod.review()) == ("active", [("no-basis", "active"), ("no-basis", "withdrawn")])
             pod.placed_before("withdrawn", "active")
             assert (pod.reads(), pod.review()) == ("active", [])
+
+        @pytest.mark.parametrize("first, again", [
+            pytest.param(file("active", "2026-05-01", changed="2026-01-10"), {"changed": "2026-01-10"}, id="a change time"),
+            pytest.param(pull("active", "2026-05-01", changed="2026-01-10"), {"changed": "2026-01-10"}, id="a change time, pulled before"),
+            pytest.param(pull("active", "2026-05-01", changed="2026-01-10", kept_as="one"), {"changed": "2026-01-10", "kept_as": "one"}, id="a change time, in the same bytes"),
+            pytest.param(file("active", "2026-05-01"), {"changed": "2026-01-10"}, id="a change time the first did not give"),
+            pytest.param(pull("active", "2026-05-01"), {}, id="no change time"),
+            pytest.param(file("active"), {}, id="no change time, after a file with no date"),
+            pytest.param(pull("active", "2026-05-01", kept_as="one"), {"kept_as": "one"}, id="no change time, in the same bytes"),
+            pytest.param(pull("active", "2026-05-01"), {"answered": "2026-06-20"}, id="an answer as of a time")])
+        def test_asks_once_where_a_live_pull_gives_the_state_they_placed_before_the_withdrawal(self, first, again):
+            """reads withdrawn as they said, asks once a live pull after it gives the other state, and no more once they answer again"""
+            pod = imported_one_by_one(first, file("withdrawn"))
+            pod.placed_before("active", "withdrawn")
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+            asked = ("withdrawn", [("no-basis", "active"), ("no-basis", "withdrawn")])
+            pod.import_(pull("active", "2026-06-20", **again))
+            assert (pod.reads(), pod.review()) == (pod.reads("rdflib"), pod.review("rdflib")) == asked
+            pod.import_(pull("active", "2026-06-21", **again))
+            assert (pod.reads(), pod.review()) == asked
+            pod.placed_before("active", "withdrawn")
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+            pod.import_(pull("active", "2026-07-20", **again))
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+
+        def test_asks_where_a_live_pulls_document_was_made_after_the_withdrawal(self):
+            """asks where the live pull's document says it was made after the withdrawal came in, and not where before"""
+            for made, listed in (("2026-06-20", True), ("2026-05-20", False)):
+                pod = imported_one_by_one(file("active", "2026-05-01", changed="2026-01-10"), file("withdrawn"))
+                pod.placed_before("active", "withdrawn")
+                pod.import_(pull("active", "2026-06-20", made=made, changed="2026-01-10"))
+                assert (pod.reads(), bool(pod.review())) == ("withdrawn", listed), made
+
+        @pytest.mark.parametrize("stamp", [{}, {"changed": "2026-01-10"}], ids=["no change time", "a change time"])
+        def test_does_not_ask_where_the_live_pull_was_done_before_the_withdrawal(self, stamp):
+            """asks nothing where the live pull was done before the withdrawal came in, though imported after they answered"""
+            pod = imported_one_by_one(file("active", "2026-04-01"), file("withdrawn", received="2026-05-01"))
+            pod.placed_before("active", "withdrawn")
+            pod.import_(pull("active", "2026-04-20", **stamp))
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+
+        @pytest.mark.parametrize("stamp", [{}, {"changed": "2026-01-10"}], ids=["no change time", "a change time"])
+        def test_asks_where_the_withdrawals_clock_is_discounted(self, stamp):
+            """asks where the withdrawal's clock is discounted and the live pull was imported after it, until they answer"""
+            pod = imported_one_by_one(file("active", "2026-04-01"))
+            pod.judged(CASCADE.ClockDiscounted, pod.import_(file("withdrawn")))
+            pod.placed_before("active", "withdrawn")
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+            pod.import_(pull("active", "2026-04-20", **stamp))
+            assert (pod.reads(), pod.review()) == (pod.reads("rdflib"), pod.review("rdflib")) == (
+                "withdrawn", [("no-basis", "active"), ("no-basis", "withdrawn")])
+            pod.placed_before("active", "withdrawn")
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
 
         def test_does_not_ask_where_a_pull_since_gives_the_other_state(self):
             """asks nothing where a live pull after that file gives the state they chose"""
