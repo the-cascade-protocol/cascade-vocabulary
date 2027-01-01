@@ -4035,7 +4035,13 @@ cascade:reportWithNoStopDate a owl:ObjectProperty ;
 
 cascade:overBefore a owl:ObjectProperty ;
     rdfs:label "over before"@en ;
-    rdfs:comment "Derived: of a medication record that was stopped or is on hold, another of its entry in use (of the class cascade:MedicationActive, or a cascade:reportWithNoStopDate) that began after it: on a later day, as the prescription that follows it, or as a person's Before says (queries/derivations/medications-over-before-another-in-use.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a medication record that was stopped or is on hold, or a report that it is not taken, another of its entry, or for the report of one with the same medication code, in use (of the class cascade:MedicationActive, or a cascade:reportWithNoStopDate) that began after it: on a later day, as the prescription that follows it, or, but for the report, as a person's Before says; or one whose source reported on a later day that it is still taken (queries/derivations/medications-over-before-another-in-use.rq, rule C6h)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
+cascade:stopBeforeReport a owl:ObjectProperty ;
+    rdfs:label "stop before report"@en ;
+    rdfs:comment "Derived: of a medication record that states when its use stopped, a report of use in the entry, of the class cascade:MedicationActive or a cascade:reportWithNoStopDate, that its source gave on a later day than that stop; and of a report that the medication is not taken, which gives no stop, one given on a later day than it was (queries/derivations/medications-over-before-another-in-use.rq, rule C6h). FHIR R4's MedicationStatement.effective[x]: \"If the medication is still being taken at the time the statement is recorded, the \"end\" date will be omitted.\" So the later report says more of what came after the stop."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
@@ -4103,8 +4109,8 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
 
 cascade:EntryDisagreements a skos:ConceptScheme ;
     rdfs:label "entry disagreements"@en ;
-    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The last two ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records. A reader shows a word it does not know as written."@en ;
-    skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:NoStopDateGiven .
+    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The others ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records. A reader shows a word it does not know as written."@en ;
+    skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:OneNotTakenDisagreement , cascade:NoStopDateGiven .
 
 cascade:DoNotTakeDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
@@ -4126,6 +4132,13 @@ cascade:OneStoppedDisagreement a skos:Concept ;
     skos:notation "one-stopped" ;
     skos:definition "A record says that the medication is taken or is to be, or gives a start and no stop, and another record of the entry says that it was stopped or is on hold (cascade:MedicationStopped, cascade:MedicationPaused), and was not over before the first began. FHIR R4 says of a prescription stopped: \"Actions implied by the prescription are to be permanently halted, before all of the administrations occurred.\" That is said of one prescription, so both can be true, and neither says what the person takes. That the entry keeps the medication among those taken until the person answers is this vocabulary's choice, and no source's word."@en ;
     cascade:disagreementProperty cascade:besideStopped .
+
+cascade:OneNotTakenDisagreement a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "one list says it is not taken"@en ;
+    skos:notation "one-not-taken" ;
+    skos:definition "A record says that the medication is taken or is to be, or gives a start and no stop, and a report of its use, in the entry or in another with the same medication code, says that it is not taken (cascade:MedicationNotTaken), and was not over before the first began. FHIR R4's medication statement status not-taken is \"The medication was not consumed by the patient\". That halts no order, as cascade:OneStoppedDisagreement's stopped does, so both can be true, and neither says what the person takes now. That a record in another entry counts when it shares an RxNorm code or an NDC, and that the entry keeps the medication among those taken until the person answers, are this vocabulary's choices, and no source's word."@en ;
+    cascade:disagreementProperty cascade:besideNotTaken .
 
 cascade:NoStopDateGiven a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
@@ -4155,6 +4168,12 @@ cascade:besideStopped a owl:ObjectProperty ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
+cascade:besideNotTaken a owl:ObjectProperty ;
+    rdfs:label "beside not taken"@en ;
+    rdfs:comment "Derived: of a medication record of the class cascade:MedicationActive, or a cascade:reportWithNoStopDate, whose entry takes its status from such a one, a report a document gave that the medication is not taken, in the entry or in another whose current version shares an RxNorm code or an NDC, and that was over before no record of the entry in use (cascade:overBefore) began (queries/derivations/not-taken-beside-in-use.rq, rule C6h). It says what each states, never which to follow."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
 cascade:givesNoStopDate a owl:ObjectProperty ;
     rdfs:label "gives no stop date"@en ;
     rdfs:comment "Derived: of each cascade:reportWithNoStopDate of an entry whose status is from one, the report itself (queries/derivations/reports-that-give-no-stop-date.rq, rule C6h): the concept is about one record, and not about two."@en ;
@@ -4163,12 +4182,12 @@ cascade:givesNoStopDate a owl:ObjectProperty ;
 
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;
-    rdfs:comment "Derived: of a cascade:reportWithNoStopDate, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a cascade:reportWithNoStopDate, and of the records on both sides of a cascade:besideStopped or a cascade:besideNotTaken, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication .
 
 cascade:saysSameUseAs a owl:ObjectProperty ;
     rdfs:label "says same use as"@en ;
-    rdfs:comment "Derived: of a cascade:reportWithNoStopDate, another of its entry with the same cascade:listedBy, start, status and dosages, so that the source has said nothing new of it (queries/derivations/reports-that-say-the-same.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a record that leaves open whether a medication is taken (a cascade:reportWithNoStopDate, or one on either side of a cascade:besideStopped or a cascade:besideNotTaken), another on the same side with the same cascade:listedBy, dates, status and dosages, so that the source has said nothing new of it (queries/derivations/reports-that-say-the-same.rq, rule C6h)."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
@@ -4180,7 +4199,7 @@ cascade:answersUseOf a owl:ObjectProperty ;
 
 cascade:listedAsTaken a owl:DatatypeProperty ;
     rdfs:label "listed as taken"@en ;
-    rdfs:comment "Derived: true of a medication entry that a list of what is taken now has: one of the class cascade:MedicationActive, or one that reads unknown with cascade:NoStopDateGiven, which is a leaning and no source's word: the entry's status stays unknown. One with cascade:NoStopDateGiven or cascade:OneStoppedDisagreement leaves it when the person's newest answer is that they stopped taking it, until a source says something new (queries/derivations/medications-listed-as-taken.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: true of a medication entry that a list of what is taken now has: one of the class cascade:MedicationActive, or one that reads unknown with cascade:NoStopDateGiven, which is a leaning and no source's word: the entry's status stays unknown. One with cascade:NoStopDateGiven, cascade:OneStoppedDisagreement or cascade:OneNotTakenDisagreement leaves it when the person's newest answer is that they stopped taking it, until a source says something new (queries/derivations/medications-listed-as-taken.rq, rule C6h)."@en ;
     rdfs:range xsd:boolean .
 
 cascade:topCriticality a owl:DatatypeProperty ;

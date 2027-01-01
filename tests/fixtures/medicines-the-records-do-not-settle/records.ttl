@@ -89,3 +89,13 @@
 
 :hAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :hNorth , :hSouth ; prov:wasAttributedTo :person ;
     prov:generatedAtTime "2026-12-31T02:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :hNorthDocument , :hSouthDocument .
+
+:iOrder a cascade:PrescribedOrReportedMedication .
+:iOrderVersion prov:specializationOf :iOrder ; cascade:patient :subject ; cascade:drugName "Warfarin" ; cascade:rxNormCode <http://www.nlm.nih.gov/research/umls/rxnorm/855332> ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date .
+:iOrderRevision a cascade:Revision ; cascade:revisionOf :iOrder ; cascade:version :iOrderVersion ; prov:wasDerivedFrom :iOrderDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:iList a cascade:PrescribedOrReportedMedication .
+:iListVersion prov:specializationOf :iList ; cascade:patient :subject ; cascade:drugName "Warfarin" ; cascade:rxNormCode <http://www.nlm.nih.gov/research/umls/rxnorm/855332> ; cascade:prescribedOrReported "reportedUse" ; cascade:workflowStatus "not-taken" .
+:iListRevision a cascade:Revision ; cascade:revisionOf :iList ; cascade:version :iListVersion ; prov:wasDerivedFrom :iListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

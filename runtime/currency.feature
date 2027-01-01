@@ -697,12 +697,13 @@ Feature: Currency
        (https://hl7.org/fhir/R4/medicationrequest-definitions.html) says of a prescription's status: "A code specifying the
        current state of the order." So that one order ended says nothing of another that has not. That the entry then reads
        as in use is our choice, and no source's word: to miss a medication that is taken is the worse mistake, and C6h says
-       that one was stopped and asks. In use is a record of the class active, or a report with a start and no stop (C6h). Not
+       that one was stopped, or is not taken, and asks. In use is a record of the class active, or a report with a start and no stop (C6h). Not
        in use is one of the class stopped, paused or not-taken. Then:
        - an active prescription puts aside each other prescription not in use, and a report that the medication ended or is on
-         hold. A report that it was not taken stays, as it is about what the person did;
+         hold or is not taken;
        - a report in use puts aside each prescription not in use, as no prescription says what the person takes, and a report of
-         a course that was over before (C6h). Of two other reports the newer stands (C6), as both are of the same fact;
+         a course that was over before (C6h), or that stopped before the source of the one in use gave it
+         (cascade:stopBeforeReport). Of two other reports the newer stands (C6), as both are of the same fact;
        - a record of the class unknown, as a completed prescription is, is not put aside, so it can come first and C6f says so
          when its directions differ. But it gives no status while another says more: one of the class active, or, unless it is
          itself a report with a start and no stop, such a report;
@@ -856,8 +857,13 @@ Feature: Currency
       start a report gives. Or the other is a report that the medication is still being taken, which its source gave on a later
       day than the stop the one states, so the use went on after it. That day is the one the record is ranked by (C2), and never the day a file was brought in.
       Or the other names it as its prior prescription, or a person's Before says so.
-      A report with a start and no stop is not such a report: its source says nothing of whether the use goes on, so a stop that
-      another source gives since that start can be the one it left out, and stands when that is the newer.
+      A report with a start and no stop is not such a report: its source does not say that the use goes on. So a stop that
+      another source gives on that day or later can be the one it left out, and stands when that is the newer. A stop before the
+      day its source gave it is not: FHIR R4, of the time a medication was taken: "If the medication is still being taken at the time
+      the statement is recorded, the "end" date will be omitted." So a list of June 2026 that gives a start in 2018 and no end
+      leans to a use that went on after a course that ended in March 2019, whichever file is the newer: the medication stays listed, with both
+      words, no-stop-date and one-stopped, and is asked about. That it stays is our choice, as the sentence says what a
+      medication still taken looks like, and not that each that looks so is.
       FHIR R4 has no element for the day a request was stopped, so the day it was written, or the end it was planned to have, stands in for
       it: our choice. So "over before" means "written before" for a request with no planned end: one of June that was stopped on 15 December,
       beside an active one of July, is not marked, even where its source dates the change (cascade:statusChangedTime), which is
@@ -866,6 +872,21 @@ Feature: Currency
       A cancelled prescription is not marked: "The prescription has been withdrawn before any administrations have
       occurred". Nor is a completed one: "All actions that are implied by the prescription have occurred." Neither says
       anything against another one. What the person entered as stopped is their own word, and is not asked about.
+    - one-not-taken: a record of a medication is in use, the entry's status is from such a one (C6e), and a report says that it is
+      not taken (cascade:besideNotTaken). FHIR R4 (https://hl7.org/fhir/R4/codesystem-medication-statement-status.html) says of
+      not-taken: "The medication was not consumed by the patient". That halts no order and ends no use, so it has a word of its
+      own and is no one-stopped: the person reads that a list says it is not taken, and not that it was stopped. Such a report is one of the class
+      not-taken (L1). A prescription of that class was cancelled, and says nothing against another. Neither record says what
+      the person takes now.
+      The report may be in another entry whose current version shares an RxNorm code or an NDC, as for do-not-take, and mostly
+      is: M26 keeps the matcher from joining the two. The word is on the entry with the record in use; the other reads not-taken.
+      One that was over before any record in use of the entry began is not marked (cascade:overBefore): a list of April says
+      nothing of a prescription written in June, or of a use that began or was reported since. It is over by the stop it gives,
+      as FHIR R4 (https://hl7.org/fhir/R4/medicationstatement-definitions.html) says of its time: "The interval of time during
+      which it is being asserted that the patient is/was/will be taking the medication (or was not taking, when the
+      MedicationStatement.taken element is No)"; where it gives none, by the day its source said so; and where neither is
+      known, never. A person's Before between the two is not read: what answers this is whether they take it. What the person
+      entered as not taken is their own word, and is not asked about.
     - no-stop-date: a report of use gives a start and neither a stop nor a status that says whether it goes on, and no record
       of the entry says more (cascade:givesNoStopDate). HL7's C-CDA R2.1
       (https://hl7.org/cda/us/ccda/StructureDefinition-MedicationActivity.html): "Ongoing medications will not have a stop
@@ -893,33 +914,37 @@ Feature: Currency
       | prescription active                | report active, or no stop     | active  | yes       | none                                |
       | prescription active                | report that it ended          | active  | yes       | one-stopped                         |
       | prescription active                | report on hold                | active  | yes       | one-stopped, earlier too            |
-      | prescription active                | report not taken              | active  | yes       | none                                |
+      | prescription active                | report not taken              | active  | yes       | one-not-taken                       |
       | report active                      | prescription stopped, on hold | active  | yes       | one-stopped                         |
       | report active                      | prescription cancelled, completed, unknown | active | yes | none                            |
       | report active                      | report that it ended          | active; stopped when that is the newer and it ended no earlier than the report was given | yes; no | one-stopped, and none when it ended before; none |
       | report active                      | report on hold                | active; paused when that is the newer  | yes; no | one-stopped, earlier too; none |
+      | report active                      | report not taken              | active  | yes       | one-not-taken                       |
       | report with a start and no stop    | prescription stopped, on hold | unknown | yes       | no-stop-date, one-stopped           |
       | report with a start and no stop    | prescription cancelled, completed, unknown | unknown | yes | no-stop-date, earlier too      |
       | report with a start and no stop    | another such report, or alone | unknown | yes       | no-stop-date, earlier too           |
-      | report with a start and no stop    | report that it ended          | unknown; stopped when that is the newer | yes; no | no-stop-date, one-stopped; none |
+      | report with a start and no stop    | report that it ended          | unknown; stopped when that is the newer and it ended no earlier than the report was given | yes; no | no-stop-date, one-stopped; none |
+      | report with a start and no stop    | report not taken              | unknown | yes       | no-stop-date, one-not-taken         |
 
-    one-stopped and no-stop-date ask whether the person takes the medication. So what answers them is a Taking, a
+    one-stopped, one-not-taken and no-stop-date ask whether the person takes the medication. So what answers them is a Taking, a
     StoppedTaking or a NotSureIfTaking (writes.feature, D4), and no Acknowledged. They ask once: an entry is asked about
     until one such answer stands for each record that leaves it open (cascade:answersUseOf). It stands for a record it names
-    and was shown from the document its current revision came from (N16), and for a report of the same entry that says the same
-    again: listed by the same source, with the same start, status and dosages and no stop (cascade:saysSameUseAs), as a hospital's
-    next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An entry with both words is asked about once, as one-stopped.
+    and was shown from the document its current revision came from (N16), and for one that says the same
+    again on the same side: listed by the same source, with the same start, stop, written day, status and dosages (cascade:saysSameUseAs), as a hospital's
+    next document may give a medicine, or both records of it, new names. A prescription that states no written day may be a new one, so no answer to
+    another stands for it. So it is asked again once a source says something new of it, or a record that does joins. An entry with several of these words is asked about once: as
+    one-stopped, naming the records of one-not-taken too, else as one-not-taken.
 
-    one-stopped is an item for each entry. no-stop-date is one item for each source's list, as one question covers it: "This
+    one-stopped and one-not-taken are an item for each entry. no-stop-date is one item for each source's list, as one question covers it: "This
     list gives no stop date for 14 medicines. Which do you still take?" The item is about the source (cascade:listedBy):
     the custodian of the document, else its server, else the document itself, and of a medicine the person entered its entry. It
     names the reports of each entry not answered yet, and leaves with the last. Each medicine is answered by a judgment of its own,
     given one at a time or all at once. An entry two sources list is asked about once, under the source of the least name.
     Two organization records judged the same are two sources here: a known limit.
 
-    No answer changes the status (L3), and the word stays on the entry. A medication with either word leaves the list of what is
+    No answer changes the status (L3), and the word stays on the entry. A medication with any of the three leaves the list of what is
     taken now when the newest answer is that the person stopped taking it and it stands for each such record, and comes
-    back once a source says something new. One that its sources plainly give as active, with neither word, stays listed (L3).
+    back once a source says something new. One that its sources plainly give as active, with none of them, stays listed (L3).
 
     A person's Different between the two takes nothing off: the medicine is the same by its code. The person answers a
     do-not-take and a says-no with an Acknowledged of that word (writes.feature, D4). It leaves the review, and the entry still says the word. It is listed again once an

@@ -1,22 +1,40 @@
-# The reports of an entry with a start and no stop that one source gave under two names and that say the same of the use
-# (cascade:saysSameUseAs, C6h): listed by the same (reports-by-who-lists-them.rq), with the same start, the same status or none,
-# and the same dosages, each statement of each as written,
-# and of each quantity. A hospital's next document may name its medicines anew, and
-# has then said nothing new of one. Any difference counts as new, so a dosage in other words does. The terms that
+# The records that leave open whether a medication is taken, that one source gave under two names, and that say the same of it
+# (cascade:saysSameUseAs, C6h): listed by the same (reports-by-who-lists-them.rq), with the same start, stop, time of use and
+# written day, the same status or none, both asked for or both reported, and with the same dosages, each statement of each as
+# written, and of each quantity. Two reports of an entry with a start and no stop, two records in use of one entry beside the
+# same other, or two beside one in use. A hospital's next document may name its medicines anew, and
+# has then said nothing new of one. Any difference counts as new, so a dosage in other words does. So does a prescription
+# that states no day it was written, as nothing tells it from a new one. The terms that
 # directions-dosages.rq and the two queries after it derive of a dosage are left out.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
 CONSTRUCT { ?one cascade:saysSameUseAs ?other }
 WHERE {
-  ?entry cascade:reportWithNoStopDate ?one , ?other .
-  FILTER (?one != ?other)
+  { SELECT DISTINCT ?one ?other
+    WHERE {
+      { ?entry cascade:reportWithNoStopDate ?one , ?other }
+      UNION
+      { ?one cascade:besideStopped|cascade:besideNotTaken ?beside ; cascade:inEntry ?entry .
+        ?other cascade:besideStopped|cascade:besideNotTaken ?beside ; cascade:inEntry ?entry }
+      UNION
+      { ?inUse cascade:besideStopped ?one , ?other }
+      UNION
+      { ?inUse cascade:besideNotTaken ?one , ?other }
+      FILTER (?one != ?other)
+    } }
   ?one cascade:listedBy ?source ; pav:hasCurrentVersion ?version .
   ?other cascade:listedBy ?source ; pav:hasCurrentVersion ?otherVersion .
-  FILTER NOT EXISTS { ?version cascade:medicationUseStartDate|cascade:workflowStatus ?said
-                      FILTER NOT EXISTS { ?otherVersion cascade:medicationUseStartDate|cascade:workflowStatus ?said } }
-  FILTER NOT EXISTS { ?otherVersion cascade:medicationUseStartDate|cascade:workflowStatus ?said
-                      FILTER NOT EXISTS { ?version cascade:medicationUseStartDate|cascade:workflowStatus ?said } }
+  FILTER (EXISTS { ?version cascade:prescriptionWrittenDate ?written }
+          || (NOT EXISTS { ?version cascade:medicationRequestIntent ?intent } && NOT EXISTS { ?version cascade:prescribedOrReported "prescribed" }))
+  FILTER NOT EXISTS { ?version ?term ?said
+                      FILTER (?term IN (cascade:medicationUseStartDate, cascade:medicationUseEndDate, cascade:medicationUseTime, cascade:prescriptionWrittenDate,
+                                       cascade:workflowStatus, cascade:medicationRequestIntent, cascade:prescribedOrReported))
+                      FILTER NOT EXISTS { ?otherVersion ?term ?said } }
+  FILTER NOT EXISTS { ?otherVersion ?term ?said
+                      FILTER (?term IN (cascade:medicationUseStartDate, cascade:medicationUseEndDate, cascade:medicationUseTime, cascade:prescriptionWrittenDate,
+                                       cascade:workflowStatus, cascade:medicationRequestIntent, cascade:prescribedOrReported))
+                      FILTER NOT EXISTS { ?version ?term ?said } }
   FILTER NOT EXISTS {
     ?version cascade:structuredDosage ?dosage .
     FILTER NOT EXISTS {

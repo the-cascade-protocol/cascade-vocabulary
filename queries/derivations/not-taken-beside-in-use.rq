@@ -1,0 +1,39 @@
+# The lists that say a medication is not taken beside each record of it that is in use (cascade:besideNotTaken, C6h): of the
+# class active, or a report with a start and no stop, while the entry takes its status from such a one. FHIR R4's status
+# not-taken, of a report of use, is "The medication was not consumed by the patient". That halts no order, so it is no
+# one-stopped (stopped-beside-in-use.rq), and neither record says what the person takes now.
+# The list may be in the record's own entry, or in another whose current version shares an RxNorm code or an NDC with one of
+# the entry, as do-not-take-disagreements.rq reads two medications: no matcher joins a record that says no with one that
+# does not (M26).
+# It is a report: one that states no intent and is not prescribed (L1). A request of that class was cancelled, "withdrawn
+# before any administrations have occurred", which says nothing against another. A list that was over before any record in use
+# of the entry began (medications-over-before-another-in-use.rq) is none, and what the person entered is their own word.
+# One that says no in another way too is says-no-disagreements.rq's.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?record cascade:besideNotTaken ?list }
+WHERE {
+  { SELECT DISTINCT ?list ?entry
+    WHERE {
+      ?list cascade:currentVersionStatusLifecycle cascade:MedicationNotTaken ; cascade:inEntry ?own ;
+            cascade:currentRevision ?revision ; pav:hasCurrentVersion ?listNow .
+      FILTER EXISTS { ?revision prov:wasDerivedFrom ?document }
+      FILTER NOT EXISTS { ?listNow cascade:medicationRequestIntent ?intent }
+      FILTER NOT EXISTS { ?listNow cascade:prescribedOrReported "prescribed" }
+      FILTER NOT EXISTS { ?list cascade:currentVersionNegativeStatement ?no
+                          FILTER (?no IN (cascade:RefutedStatement, cascade:StatedAbsentStatement, cascade:NoneKnownStatement)) }
+      { ?list cascade:inEntry ?entry }
+      UNION
+      { VALUES ?code { cascade:rxNormCode cascade:ndcCode }
+        ?listNow ?code ?shared . ?recordNow ?code ?shared .
+        ?any pav:hasCurrentVersion ?recordNow ; cascade:recordKind "Medication" ; cascade:inEntry ?entry }
+    } }
+  ?entry cascade:statusFrom ?from .
+  FILTER (EXISTS { ?from cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?entry cascade:reportWithNoStopDate ?from })
+  FILTER NOT EXISTS { ?list cascade:overBefore ?later . ?later cascade:inEntry ?entry }
+  { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
+  UNION
+  { ?entry cascade:reportWithNoStopDate ?record }
+}
