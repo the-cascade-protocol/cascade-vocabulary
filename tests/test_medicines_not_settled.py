@@ -12,7 +12,7 @@ from contract import CASCADE, PROV, query
 from test_entry_disagreements import IBUPROFEN, Clinics, name_of, record
 from test_newest_document import EVERYDAY, SUBJECT, Document, as_written
 
-STOPPED, NO_STOP = "one-stopped", "no-stop-date"
+STOPPED, NO_STOP, NOT_TAKEN = "one-stopped", "no-stop-date", "one-not-taken"
 EARLIER, JUNE, LATER = "2026-04-02", "2026-06-10", "2026-11-03"
 
 
@@ -97,7 +97,7 @@ class Medicines(Clinics):
         for each in store.select(query("reads/disagreements.rq")):
             words.setdefault(str(each["disagreement"]), set()).update({name_of(each["record"]), name_of(each["other"])})
         for each in store.select(query("reads/review.rq")):
-            if str(each["kind"]) in (STOPPED, NO_STOP):
+            if str(each["kind"]) in (STOPPED, NO_STOP, NOT_TAKEN):
                 asked.setdefault(str(each["kind"]), set()).add(name_of(each["named"]))
         return Reads(str(row["status"]), len(list(now)) == 1, tuple(sorted(words)), tuple(sorted(asked))), name_of(row["lead"]), asked
 
@@ -112,7 +112,9 @@ class Reads:
 
 ACTIVE = Reads("active", True)
 ACTIVE_STOPPED = Reads("active", True, (STOPPED,), (STOPPED,))
+ACTIVE_NOT_TAKEN = Reads("active", True, (NOT_TAKEN,), (NOT_TAKEN,))
 OPEN = Reads("unknown", True, (NO_STOP,), (NO_STOP,))
+OPEN_NOT_TAKEN = Reads("unknown", True, (NO_STOP, NOT_TAKEN), (NOT_TAKEN,))
 OPEN_STOPPED = Reads("unknown", True, (NO_STOP, STOPPED), (STOPPED,))
 OVER = Reads("stopped", False)
 HELD = Reads("paused", False)
@@ -137,7 +139,19 @@ PAIRS = {
     "an active prescription of July and one of May, stopped, of two steps, the last planned to run to August": (
         order("active", "2026-07-01"), lambda day: order("stopped", "2026-05-01", planned=(JUNE, "2026-08-01"), made=day), (ACTIVE_STOPPED,) * 3),
     "an active prescription and a report on hold": (PRESCRIBED, lambda day: report("on-hold", day), (ACTIVE_STOPPED,) * 3),
-    "an active prescription and a report that it was not taken": (PRESCRIBED, lambda day: report("not-taken", day), (ACTIVE,) * 3),
+    "an active prescription and a report that it was not taken": (PRESCRIBED, lambda day: report("not-taken", day), (ACTIVE, ACTIVE_NOT_TAKEN, ACTIVE_NOT_TAKEN)),
+    "an active prescription and a list that says in words that it is not taken": (
+        PRESCRIBED, lambda day: report("not taking", day), (ACTIVE, ACTIVE_NOT_TAKEN, ACTIVE_NOT_TAKEN)),
+    "an active prescription and a list of that day that says it is not taken since January": (
+        PRESCRIBED, lambda day: report("not-taken", "2026-01-05", made=day), (ACTIVE, ACTIVE_NOT_TAKEN, ACTIVE_NOT_TAKEN)),
+    "an active prescription and a list of that day that says it was not taken until May": (
+        PRESCRIBED, lambda day: report("not-taken", "2026-01-05", "2026-05-05", made=day), (ACTIVE,) * 3),
+    "a report that it is taken and one that it was not": (
+        LISTED, lambda day: report("not-taken", day), (ACTIVE, ACTIVE_NOT_TAKEN, ACTIVE_NOT_TAKEN)),
+    "a report that it is taken since 2018 and one that it was not": (
+        report("active", "2018-01-01", made=JUNE), lambda day: report("not-taken", day), (ACTIVE, ACTIVE_NOT_TAKEN, ACTIVE_NOT_TAKEN)),
+    "a report with no stop and one that it was not taken": (
+        NO_STOP_GIVEN, lambda day: report("not-taken", day), (OPEN, OPEN_NOT_TAKEN, OPEN_NOT_TAKEN)),
     **{f"a report that it is taken and a prescription {status}": (LISTED, lambda day, status=status: order(status, day), expected)
        for status, expected in {
            "stopped": (ACTIVE, ACTIVE_STOPPED, ACTIVE_STOPPED), "on-hold": (ACTIVE, ACTIVE_STOPPED, ACTIVE_STOPPED),
@@ -159,6 +173,11 @@ PAIRS = {
         NO_STOP_GIVEN, lambda day: report("completed", "2026-01-05", day), (OPEN, OPEN_STOPPED, OVER)),
     "a report with no stop and a newer list of a course that ended before it": (
         NO_STOP_GIVEN, lambda day: report("completed", "2026-01-05", "2026-02-05", made=day), (OPEN,) * 3),
+    "a report since 2018 with no stop and a list of a course that ended in 2019": (
+        report(None, "2018-01-01", made=JUNE), lambda day: report("completed", "2018-01-01", "2019-03-01", made=day), (OPEN_STOPPED,) * 3),
+    "a report since 2018 with no stop and a list, of that day, of a course that ended in August": (
+        report(None, "2018-01-01", made=JUNE), lambda day: report("completed", "2018-01-01", "2026-08-01", made=day),
+        (OPEN_STOPPED, OPEN_STOPPED, OVER)),
 }
 CASES = [pytest.param(one, other(day), reads, swapped, turned, id=f"{name}, {when}, {'ba'[not swapped]} first named{', turned' if turned else ''}")
          for name, (one, other, expected) in PAIRS.items()
@@ -244,6 +263,116 @@ class TestAMedicineTheRecordsDoNotSettle:
                 pod.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE.dosageSequence, Literal(step)),
                         *([(dosage, CASCADE.dosageCount, Literal(count))] if count else []))
             assert pod.medicine()[0] == reads
+
+    class TestGivenAListThatSaysItIsNotTaken:
+        """given a list that says a medicine is not taken, which no matcher joins with one that is (M26)"""
+
+        def apart(self, *said, **more):
+            pod = Medicines()
+            for name, each in said:
+                pod.lists(name, each, **more)
+            return pod
+
+        def words(self, pod, engine="oxigraph"):
+            """Of each record that leads an entry: its status, whether it is taken now, its words; and what the review names."""
+            store = pod.derived(engine, EVERYDAY)
+            lead = {row["entry"]: name_of(row["lead"]) for row in store.select(query("reads/entries.rq"))}
+            now = {row["entry"] for row in store.select(query("reads/entries.rq").replace("(UNDEF UNDEF)", '(UNDEF "active")'))}
+            said, asked = {}, {}
+            for row in store.select(query("reads/disagreements.rq")):
+                said.setdefault(row["entry"], set()).add(str(row["disagreement"]))
+            for row in store.select(query("reads/review.rq")):
+                if str(row["kind"]) in (STOPPED, NO_STOP, NOT_TAKEN):
+                    asked.setdefault(str(row["kind"]), set()).add(name_of(row["named"]))
+            return {name: (entry in now, tuple(sorted(said.get(entry, ())))) for entry, name in lead.items()}, asked
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("turned", [False, True])
+        @pytest.mark.parametrize("day, marked", [(EARLIER, False), (JUNE, True), (LATER, True)])
+        def test_marks_the_prescription_of_another_entry(self, day, marked, turned, engine):
+            """marks an active prescription of the same code in another entry, unless it was written after the list"""
+            said = [("a", PRESCRIBED), ("b", report("not-taken", day))]
+            entries, asked = self.words(self.apart(*(reversed(said) if turned else said)), engine)
+            assert entries == {"a": (True, (NOT_TAKEN,) if marked else ()), "b": (False, ())}
+            assert asked == ({NOT_TAKEN: {"a", "b"}} if marked else {})
+
+        def test_marks_none_for_a_cancelled_prescription(self):
+            """marks none for a prescription that was cancelled, which was "withdrawn before any administrations have occurred\""""
+            assert self.words(self.apart(("a", PRESCRIBED), ("b", order("cancelled", LATER))))[0]["a"] == (True, ())
+
+        def test_marks_none_for_what_the_person_entered(self):
+            """marks none for what the person entered as not taken: it is their own word"""
+            pod = self.apart(("a", PRESCRIBED))
+            held = set(pod.triples)
+            pod.says("b", report("not-taken", LATER))
+            pod.triples -= {each for each in pod.triples - held if each[1] == PROV.wasDerivedFrom}
+            assert self.words(pod)[0]["a"] == (True, ())
+
+        def test_marks_none_of_another_code(self):
+            """marks none of another code"""
+            pod = self.apart(("a", PRESCRIBED))
+            version = pod.says("b", report("not-taken", LATER))
+            pod.triples -= {(version, CASCADE.rxNormCode, IBUPROFEN)}
+            assert self.words(pod)[0]["a"] == (True, ())
+
+        def test_asks_once_beside_a_stopped_one(self):
+            """asks one question of a medicine that another record says was stopped and a third says is not taken, naming all"""
+            pod = self.apart(("a", PRESCRIBED), ("b", order("stopped", LATER)), ("c", report("not-taken", LATER)))
+            pod.joins("a", "b")
+            entries, asked = self.words(pod)
+            assert (entries["a"], asked) == ((True, (NOT_TAKEN, STOPPED)), {STOPPED: {"a", "b", "c"}})
+            pod.is_answered(CASCADE.Taking, "a", "b")
+            assert self.words(pod)[1] == {STOPPED: {"a", "b", "c"}}
+            pod.is_answered(CASCADE.Taking, "a", "b", "c")
+            assert self.words(pod)[1] == {}
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        def test_asks_once_until_a_list_says_something_new(self, verdict, engine):
+            """asks once, and not again when the next list says the same under another name; it does when that says something new"""
+            pod, unread = self.apart(("a", PRESCRIBED), ("b", report("not-taken")), custodian="hospital"), (True, (NOT_TAKEN,))
+            pod.is_answered(verdict, "a", "b")
+            answered = (verdict != CASCADE.StoppedTaking, (NOT_TAKEN,))
+            assert self.words(pod, engine)[0]["a"] == answered
+            pod.lists("c", report("not-taken", made=LATER), custodian="hospital")
+            entries, asked = self.words(pod, engine)
+            assert (entries["a"], asked) == (answered, {})
+            pod.lists("d", report("not-taken", "2026-06-11", made=LATER), custodian="hospital")
+            entries, asked = self.words(pod, engine)
+            assert (entries["a"], asked) == (unread, {NOT_TAKEN: {"a", "b", "c", "d"}})
+
+    class TestGivenTheSameTwoRecordsUnderNewNames:
+        """given the same two records under new names, in the hospital's next document"""
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("more, reads", [
+            (({}, {}), replace(ACTIVE_STOPPED, asked=(), now=False)), (({"written": "2026-12-01"}, {}), ACTIVE),
+            (({}, {"status": "on-hold"}), ACTIVE_STOPPED), (({}, {"custodian": "west"}), ACTIVE_STOPPED), (({"dose": 2}, {}), ACTIVE_STOPPED)],
+            ids=["nothing new", "a new prescription", "on hold", "another hospital", "another dose"])
+        def test_does_not_ask_again(self, more, reads, engine):
+            """does not ask again of a medicine one record says was stopped, unless something they say is new"""
+            pod, same = Medicines(), {"custodian": "hospital", "dose": 1}
+            def told_by(names, made, *also):
+                for name, each, other in zip(names, (PRESCRIBED, order("stopped", JUNE)), also):
+                    said = {term: value for term, value in other.items() if term in ("written", "status")}
+                    pod.lists(name, replace(each, made=made, **said), **{**same, **{k: v for k, v in other.items() if k not in said}})
+            told_by("ab", JUNE, {}, {})
+            pod.joins("a", "b")
+            pod.is_answered(CASCADE.StoppedTaking, "a", "b")
+            told_by("cd", LATER, *more)
+            pod.joins("a", "b", "c", "d")
+            assert pod.medicine(engine)[0] == reads
+
+        def test_asks_again_of_a_prescription_with_no_day(self):
+            """asks again of a prescription with no written day, which may be a new one"""
+            pod, undated = Medicines(), order("active", None, made=JUNE)
+            for name, each in (("a", undated), ("b", order("stopped"))):
+                pod.lists(name, each, custodian="hospital")
+            pod.joins("a", "b")
+            pod.is_answered(CASCADE.StoppedTaking, "a", "b")
+            pod.lists("c", replace(undated, made=LATER), custodian="hospital")
+            pod.joins("a", "c")
+            assert pod.medicine()[0] == ACTIVE_STOPPED
 
     class TestGivenRecordsNoTimeOrders:
         """given two records that no time orders, whatever they are named"""
