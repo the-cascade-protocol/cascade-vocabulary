@@ -125,12 +125,11 @@ Feature: The calls that write
       When Dev writes "<body>" on 2026-03-02 at 09:00
       And the query is:
         """
-        SELECT DISTINCT ?at ?absent ?reason WHERE {
+        SELECT ?at ?absent ?reason WHERE {
           GRAPH <urn:cascade:steps> { <urn:cascade:step:<body>> prov:generated ?file }
           GRAPH ?file {
-            ?act prov:qualifiedAssociation|(prov:wasGeneratedBy/prov:qualifiedAssociation) ?association .
-            FILTER (isIRI(?act))
-            OPTIONAL { ?act prov:generatedAtTime|prov:startedAtTime ?at }
+            ?act a cascade:HandEntrySession .
+            OPTIONAL { ?act prov:startedAtTime ?at }
             OPTIONAL { ?act cascade:valueAbsentForReason [ cascade:absentValueProperty ?absent ; cascade:absentReasonCode ?reason ] }
           }
         }
@@ -169,7 +168,7 @@ Feature: The calls that write
       Then the entry of medication "Ventolin" shows:
         | field                  | value                                                       |
         | taking answer          | taking                                                      |
-        | taking answer at       | none                                                        |
+        | taking answer at       |                                                             |
         | taking answer judgment | the judgment "judge-taking-ventolin-said-on-an-unknown-day" |
 
     Scenario Outline: an answer said <when> is refused, and writes nothing
