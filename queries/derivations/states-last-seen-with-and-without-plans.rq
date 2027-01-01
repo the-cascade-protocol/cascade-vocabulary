@@ -1,0 +1,39 @@
+# The ladder's fifth and sixth steps over each of the two weighings of sightings-weighed-with-and-without-plans.rq: a pull that
+# a later one of its source follows is out, and of the rest the states seen at the greatest time are left, beside each with a
+# revision whose every sighting left a ClockDiscounted discounts (cascade:lastSeenWithPlans, cascade:lastSeenWithoutPlans).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?record ?lastSeen ?version }
+WHERE {
+  { SELECT ?record ?weighed ?lastSeen (MAX(IF(BOUND(?discount0), "0001-01-01T00:00:00Z"^^xsd:dateTime, ?observed0)) AS ?greatest)
+    WHERE {
+      VALUES (?weighed ?lastSeen) {
+        (cascade:weighedWithPlans cascade:lastSeenWithPlans)
+        (cascade:weighedWithoutPlans cascade:lastSeenWithoutPlans)
+      }
+      ?record ?weighed ?s0 .
+      ?s0 cascade:observedAsOf ?observed0 .
+      OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+      FILTER NOT EXISTS {
+        ?s0 cascade:pulledFrom ?source0 ; cascade:sightedInAct ?act0 .
+        ?record ?weighed ?follows0 . ?follows0 cascade:pulledFrom ?source0 ; cascade:sightedInAct ?later0 . ?later0 cascade:laterPullThan ?act0 .
+      }
+    }
+    GROUP BY ?record ?weighed ?lastSeen }
+  ?record ?weighed ?s .
+  ?s cascade:observedAsOf ?observed ; cascade:sightingOf ?revision . ?revision cascade:version ?version .
+  OPTIONAL { ?s cascade:observationTimeDiscountedBy ?discount }
+  FILTER NOT EXISTS {
+    ?s cascade:pulledFrom ?source ; cascade:sightedInAct ?act .
+    ?record ?weighed ?follows . ?follows cascade:pulledFrom ?source ; cascade:sightedInAct ?later . ?later cascade:laterPullThan ?act .
+  }
+  FILTER (IF(BOUND(?discount), NOT EXISTS {
+    ?record ?weighed ?timed . ?timed cascade:sightingOf ?revision .
+    FILTER NOT EXISTS { ?timed cascade:observationTimeDiscountedBy ?anyDiscount }
+    FILTER NOT EXISTS {
+      ?timed cascade:pulledFrom ?timedSource ; cascade:sightedInAct ?timedAct .
+      ?record ?weighed ?follower . ?follower cascade:pulledFrom ?timedSource ; cascade:sightedInAct ?followerAct . ?followerAct cascade:laterPullThan ?timedAct .
+    }
+  }, ?observed = ?greatest))
+}
