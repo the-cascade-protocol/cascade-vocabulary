@@ -1,0 +1,4 @@
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+SELECT ?record ?status
+WHERE { ?record cascade:currentRevision/cascade:version ?version . ?version cascade:clinicalStatus|cascade:workflowStatus ?status }

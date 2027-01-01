@@ -1,0 +1,108 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+
+:peanutFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :peanutActiveRevision , :peanutOverRevision ; cascade:earlierMember :peanutActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:latexFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :latexActiveRevision , :latexOverRevision ; cascade:earlierMember :latexActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:metforminFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :metforminActiveRevision , :metforminOverRevision ; cascade:earlierMember :metforminActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:eggFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :eggActiveRevision , :eggOverRevision ; cascade:earlierMember :eggActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-10-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:penicillinFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :penicillinActiveRevision , :penicillinOverRevision ; cascade:earlierMember :penicillinActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:penicillinFirst#absent-generatedAtTime> .
+<urn:x:penicillinFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:asthmaFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :asthmaOverRevision , :asthmaActiveRevision ; cascade:earlierMember :asthmaOverRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:asthmaFirst#absent-generatedAtTime> .
+<urn:x:asthmaFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:eczemaFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :eczemaActiveRevision , :eczemaOverRevision ; cascade:earlierMember :eczemaActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:eczemaFirst#absent-generatedAtTime> .
+<urn:x:eczemaFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:dustFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :dustActiveRevision , :dustOverRevision ; cascade:earlierMember :dustActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:pollenFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :pollenActiveRevision , :pollenOverRevision ; cascade:earlierMember :pollenActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:sesameFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :sesameActiveRevision , :sesameOverRevision ; cascade:earlierMember :sesameActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:sesameFirst#absent-generatedAtTime> .
+<urn:x:sesameFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:sesameNow a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :sesameActiveRevision , :sesameOverRevision ; cascade:earlierMember :sesameActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-20T10:00:00Z"^^xsd:dateTime .
+
+:soyFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :soyActiveRevision , :soyOverRevision ; cascade:earlierMember :soyActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-10-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:walnutFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :walnutActiveRevision , :walnutOverRevision ; cascade:earlierMember :walnutActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-10-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:wheatFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :wheatActiveRevision , :wheatHighRevision ; cascade:earlierMember :wheatActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-10-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:ryeOverFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :ryeOverRevision , :ryeActiveRevision ; cascade:earlierMember :ryeOverRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:ryeActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :ryeActiveRevision , :ryeOverRevision ; cascade:earlierMember :ryeActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-08-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+# Said when it was written, on a clock that ran behind the imports and the source: it says nothing of being put in.
+:milkFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :milkOverRevision , :milkActiveRevision ; cascade:earlierMember :milkOverRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-05-01T10:00:00Z"^^xsd:dateTime .
+
+# Said after every import here, and put in as the others were.
+:barleyFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :barleyActiveRevision , :barleyOverRevision ; cascade:earlierMember :barleyActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-15T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:oatFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :oatActiveRevision , :oatOverRevision ; cascade:earlierMember :oatActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:oatFirst#absent-generatedAtTime> .
+<urn:x:oatFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:oatAgain a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :oatActiveRevision , :oatOverRevision ; cascade:earlierMember :oatActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-15T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:speltOverFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :speltOverRevision , :speltActiveRevision ; cascade:earlierMember :speltOverRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:speltActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :speltActiveRevision , :speltOverRevision ; cascade:earlierMember :speltActiveRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-12-15T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .

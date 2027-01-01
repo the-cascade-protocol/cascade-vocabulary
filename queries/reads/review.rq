@@ -41,6 +41,9 @@
 #     unknown (queries/derivations/compared-medications.rq), give directions whose amount or timing differ
 #     (cascade:directionsDifferFrom, queries/derivations/directions-that-differ.rq); it names each member whose directions
 #     differ from another's, and says of none that it is the one to follow.
+#   taking-answers-differ (L3): a medication entry over whose records one person gave two different answers to "are you taking
+#     this?" that both stand, one of them at least said on a day no one knows, so that the pod cannot tell which holds now. It
+#     names the records answered. An answer given now over the same records replaces both (writes.feature, D4).
 #   do-not-take, says-no (C6h): an entry whose records disagree on the word of cascade:EntryDisagreements that is the kind
 #     (queries/reads/disagreements.rq), until a person's Acknowledged of that word names every record the item names and, for
 #     each, the document its current revision came from (N16): so it is listed again once one of them changed or another says
@@ -162,6 +165,19 @@ WHERE {
     { SELECT DISTINCT ?about ?named
       WHERE { ?named cascade:directionsDifferFrom ?another ; cascade:inEntry ?about } }
   } UNION {
+    BIND ("taking-answers-differ" AS ?kind)
+    { SELECT DISTINCT ?about ?named
+      WHERE {
+        ?answer cascade:countsUnderLens true ; cascade:verdict ?said ; prov:wasAttributedTo ?by ; prov:hadMember ?named .
+        FILTER (?said IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+        FILTER NOT EXISTS { ?answer prov:generatedAtTime ?saidOn }
+        ?besideIt cascade:countsUnderLens true ; cascade:verdict ?otherwise ; prov:wasAttributedTo ?by ; prov:hadMember ?named .
+        FILTER (?otherwise IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking) && ?otherwise != ?said)
+        FILTER NOT EXISTS { ?answer prov:hadMember ?member FILTER NOT EXISTS { ?besideIt prov:hadMember ?member } }
+        FILTER NOT EXISTS { ?besideIt prov:hadMember ?itsMember FILTER NOT EXISTS { ?answer prov:hadMember ?itsMember } }
+        ?named cascade:inEntry ?about .
+      } }
+  } UNION {
     { SELECT DISTINCT ?kind ?about ?named
       WHERE {
         VALUES (?against ?kind ?warning) {
@@ -282,7 +298,7 @@ WHERE {
                  prov:wasAttributedTo ?maker ; prov:generatedAtTime ?laterAt .
           OPTIONAL { ?later cascade:subject ?laterFor }
           FILTER ((!BOUND(?claimedFor) && !BOUND(?laterFor)) || ?claimedFor = ?laterFor)
-          FILTER (?laterAt > ?claimedAt)
+          FILTER (!BOUND(?claimedAt) || ?laterAt > ?claimedAt)
         }
       } }
     BIND (?about AS ?named)
@@ -453,6 +469,7 @@ WHERE {
     ?earlier cascade:revisionOf ?named . ?later cascade:revisionOf ?named .
     FILTER (?earlier != ?later)
     ?later cascade:judgedBeforeRevisionOfSameRecord+ ?earlier .
+    FILTER NOT EXISTS { ?about cascade:orderEnded true }
     FILTER NOT EXISTS { ?earlier cascade:revisionJudgedErroneousBy [] }
     FILTER NOT EXISTS { ?later cascade:revisionJudgedErroneousBy [] }
   } UNION {

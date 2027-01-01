@@ -56,8 +56,8 @@
           "enum": ["import", "entry", "connect", "sync", "matcher", "migration", "judgment", "note", "retraction"]
         },
         "started": {
-          "description": "When it started, or for a judgment or a note when it was generated, as the pod states it.",
-          "type": "string"
+          "description": "When it started, or for a judgment or a note when it was generated, as the pod states it; null for an entry, a judgment, a note or a retraction that says no one knows the day it was said, which comes before every act with a time.",
+          "$ref": "reads.schema.json#/$defs/textOrNull"
         },
         "label": {
           "description": "Its own label in the pod.",

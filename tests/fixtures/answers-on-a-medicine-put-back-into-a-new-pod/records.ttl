@@ -1,0 +1,114 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:hospital a cascade:Organization .
+
+:january a prov:Entity ; prov:wasAttributedTo :hospital ; dct:created "2026-01-10T10:00:00Z"^^xsd:dateTime ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:CustodianRole ; prov:agent :hospital ] ] .
+:march a prov:Entity ; prov:wasAttributedTo :hospital ; dct:created "2026-03-10T10:00:00Z"^^xsd:dateTime ;
+    cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :codeineOne ] ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:CustodianRole ; prov:agent :hospital ] ] .
+:june a prov:Entity ; prov:wasAttributedTo :hospital ; dct:created "2026-06-10T10:00:00Z"^^xsd:dateTime ;
+    cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :warfarinOne ] ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:CustodianRole ; prov:agent :hospital ] ] .
+:undatedOne a prov:Entity ; prov:wasAttributedTo :hospital ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:CustodianRole ; prov:agent :hospital ] ] .
+:undatedTwo a prov:Entity ; prov:wasAttributedTo :hospital ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:CustodianRole ; prov:agent :hospital ] ] .
+
+:apixaban a cascade:PrescribedOrReportedMedication .
+:apixabanOne prov:specializationOf :apixaban ; cascade:patient :subject ; cascade:drugName "Apixaban" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2025-12-01"^^xsd:date .
+:apixabanOneRevision a cascade:Revision ; cascade:revisionOf :apixaban ; cascade:version :apixabanOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:bisoprolol a cascade:PrescribedOrReportedMedication .
+:bisoprololOne prov:specializationOf :bisoprolol ; cascade:patient :subject ; cascade:drugName "Bisoprolol" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2025-12-01"^^xsd:date .
+:bisoprololOneRevision a cascade:Revision ; cascade:revisionOf :bisoprolol ; cascade:version :bisoprololOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:bisoprololTwo prov:specializationOf :bisoprolol ; cascade:patient :subject ; cascade:drugName "Bisoprolol" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2026-03-01"^^xsd:date .
+:bisoprololTwoRevision a cascade:Revision ; cascade:revisionOf :bisoprolol ; cascade:version :bisoprololTwo ; prov:wasRevisionOf :bisoprololOneRevision ;
+    prov:wasDerivedFrom :march ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:codeine a cascade:PrescribedOrReportedMedication .
+:codeineOne prov:specializationOf :codeine ; cascade:patient :subject ; cascade:drugName "Codeine" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2025-12-01"^^xsd:date .
+:codeineOneRevision a cascade:Revision ; cascade:revisionOf :codeine ; cascade:version :codeineOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:digoxin a cascade:PrescribedOrReportedMedication .
+:digoxinOne prov:specializationOf :digoxin ; cascade:patient :subject ; cascade:drugName "Digoxin" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2025-12-01"^^xsd:date .
+:digoxinOneRevision a cascade:Revision ; cascade:revisionOf :digoxin ; cascade:version :digoxinOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:digoxinTwo prov:specializationOf :digoxin ; cascade:patient :subject ; cascade:drugName "Digoxin" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2026-03-01"^^xsd:date .
+:digoxinTwoRevision a cascade:Revision ; cascade:revisionOf :digoxin ; cascade:version :digoxinTwo ; prov:wasRevisionOf :digoxinOneRevision ;
+    prov:wasDerivedFrom :march ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:estradiol a cascade:PrescribedOrReportedMedication .
+:estradiolOne prov:specializationOf :estradiol ; cascade:patient :subject ; cascade:drugName "Estradiol" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2025-12-01"^^xsd:date .
+:estradiolOneRevision a cascade:Revision ; cascade:revisionOf :estradiol ; cascade:version :estradiolOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:furosemide a cascade:PrescribedOrReportedMedication .
+:furosemideOne prov:specializationOf :furosemide ; cascade:patient :subject ; cascade:drugName "Furosemide" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2025-12-01"^^xsd:date .
+:furosemideOneRevision a cascade:Revision ; cascade:revisionOf :furosemide ; cascade:version :furosemideOne ;
+    prov:wasDerivedFrom :undatedOne ; prov:wasGeneratedBy :import4 ; prov:generatedAtTime "2026-12-04T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-12-04T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:gabapentin a cascade:PrescribedOrReportedMedication .
+:gabapentinOne prov:specializationOf :gabapentin ; cascade:patient :subject ; cascade:drugName "Gabapentin" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2025-12-01"^^xsd:date .
+:gabapentinOneRevision a cascade:Revision ; cascade:revisionOf :gabapentin ; cascade:version :gabapentinOne ;
+    prov:wasDerivedFrom :undatedOne ; prov:wasGeneratedBy :import4 ; prov:generatedAtTime "2026-12-04T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-12-04T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:gabapentinTwo prov:specializationOf :gabapentin ; cascade:patient :subject ; cascade:drugName "Gabapentin" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2026-03-01"^^xsd:date .
+:gabapentinTwoRevision a cascade:Revision ; cascade:revisionOf :gabapentin ; cascade:version :gabapentinTwo ; prov:wasRevisionOf :gabapentinOneRevision ;
+    prov:wasDerivedFrom :undatedTwo ; prov:wasGeneratedBy :import5 ; prov:generatedAtTime "2026-12-05T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-12-05T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:warfarin a cascade:PrescribedOrReportedMedication .
+:warfarinOne prov:specializationOf :warfarin ; cascade:patient :subject ; cascade:drugName "Warfarin" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2025-12-01"^^xsd:date .
+:warfarinOneRevision a cascade:Revision ; cascade:revisionOf :warfarin ; cascade:version :warfarinOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:warfarinTwo prov:specializationOf :warfarin ; cascade:patient :subject ; cascade:drugName "Warfarin" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2026-03-01"^^xsd:date .
+:warfarinTwoRevision a cascade:Revision ; cascade:revisionOf :warfarin ; cascade:version :warfarinTwo ; prov:wasRevisionOf :warfarinOneRevision ;
+    prov:wasDerivedFrom :march ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:hydralazine a cascade:PrescribedOrReportedMedication .
+:hydralazineOne prov:specializationOf :hydralazine ; cascade:patient :subject ; cascade:drugName "Hydralazine" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2025-11-01"^^xsd:date .
+:hydralazineOneRevision a cascade:Revision ; cascade:revisionOf :hydralazine ; cascade:version :hydralazineOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:hydralazineStopped a cascade:PrescribedOrReportedMedication .
+:hydralazineStoppedOne prov:specializationOf :hydralazineStopped ; cascade:patient :subject ; cascade:drugName "Hydralazine" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "stopped" ; cascade:prescriptionWrittenDate "2025-12-01"^^xsd:date .
+:hydralazineStoppedOneRevision a cascade:Revision ; cascade:revisionOf :hydralazineStopped ; cascade:version :hydralazineStoppedOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:irbesartan a cascade:PrescribedOrReportedMedication .
+:irbesartanOne prov:specializationOf :irbesartan ; cascade:patient :subject ; cascade:drugName "Irbesartan" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2025-11-01"^^xsd:date .
+:irbesartanOneRevision a cascade:Revision ; cascade:revisionOf :irbesartan ; cascade:version :irbesartanOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:irbesartanTwo prov:specializationOf :irbesartan ; cascade:patient :subject ; cascade:drugName "Irbesartan" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2025-11-05"^^xsd:date .
+:irbesartanTwoRevision a cascade:Revision ; cascade:revisionOf :irbesartan ; cascade:version :irbesartanTwo ; prov:wasRevisionOf :irbesartanOneRevision ;
+    prov:wasDerivedFrom :march ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:irbesartanStopped a cascade:PrescribedOrReportedMedication .
+:irbesartanStoppedOne prov:specializationOf :irbesartanStopped ; cascade:patient :subject ; cascade:drugName "Irbesartan" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "stopped" ; cascade:prescriptionWrittenDate "2025-12-01"^^xsd:date .
+:irbesartanStoppedOneRevision a cascade:Revision ; cascade:revisionOf :irbesartanStopped ; cascade:version :irbesartanStoppedOne ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

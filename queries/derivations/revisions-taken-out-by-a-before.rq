@@ -1,6 +1,7 @@
 # The revisions the ladder's second step takes out (C2): each a person's Before that stands places before another of its
 # record (cascade:placedEarlierBy), unless a standing Erroneous takes that other out, or that other is placed before it in
-# turn, directly or through the record's other revisions: Befores that form a cycle remove nothing (C4). Which documents'
+# turn, directly or through the record's other revisions: Befores that form a cycle remove nothing (C4). One put into the pod
+# after it was said that orders nothing (cascade:orderEnded) takes none out. Which documents'
 # sightings of the same state go with it is standing-sightings.rq's to say.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -9,6 +10,7 @@ CONSTRUCT { ?earlier cascade:takenOutByBefore ?judgment }
 WHERE {
   ?earlier cascade:placedEarlierBy ?judgment ; cascade:judgedBeforeRevisionOfSameRecord ?later .
   ?judgment prov:hadMember ?later .
+  FILTER NOT EXISTS { ?judgment cascade:orderEnded true }
   FILTER NOT EXISTS { ?later cascade:revisionJudgedErroneousBy ?wrong }
   FILTER NOT EXISTS { ?later cascade:judgedBeforeRevisionOfSameRecord+ ?earlier }
 }

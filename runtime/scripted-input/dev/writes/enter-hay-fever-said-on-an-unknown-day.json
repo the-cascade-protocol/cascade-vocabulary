@@ -1,0 +1,12 @@
+{
+  "id": "urn:uuid:7d1e0009-52c4-4b7a-9a36-0c5f8e21b009",
+  "records": [
+    {
+      "kind": "condition",
+      "fields": {
+        "conditionName": "Hay fever"
+      }
+    }
+  ],
+  "saidAt": "unknown"
+}

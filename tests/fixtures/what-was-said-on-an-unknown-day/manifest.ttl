@@ -1,0 +1,42 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "what-was-said-on-an-unknown-day" ;
+  rdfs:comment "Ben's answers about three medications, his Abouts and NotAbouts of two patient profiles, his notes, a retraction and an entry, some said on a day no one knows: each says so by a cascade:ValueAbsentForReason of its time." ;
+  mf:entries (
+    <#the-medications>
+    <#the-answers>
+    <#the-activity>
+    <#review>
+  ) .
+
+<#the-medications> a mf:QueryEvaluationTest ;
+  mf:name "the-medications" ;
+  rdfs:comment "An answer said on an unknown day never beats one whose day is known: Albuterol shows the stopped taking. Alone it is the entry's, with no day; of two on unknown days the one whose name sorts last is." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-medications.tsv> .
+
+<#the-answers> a mf:QueryEvaluationTest ;
+  mf:name "the-answers" ;
+  rdfs:comment "Each answer that stands, one row each, those said on an unknown day with no time." ;
+  mf:action [ qt:query <../../../queries/reads/entry.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-answers.tsv> .
+
+<#the-activity> a mf:QueryEvaluationTest ;
+  mf:name "the-activity" ;
+  rdfs:comment "What was said on an unknown day is an act in the history with no time, before every act with one; the matcher's judgment, which has no time and does not say why, is none." ;
+  mf:action [ qt:query <../../../queries/reads/activity.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <activity.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review holds back the profile latex names: a NotAbout on an unknown day is not taken to be later than an About whose day is known. It does not list the one peanut names, whose NotAbout is (M2a). Of albuterol and metformin he gave two different answers, one at least on an unknown day, so it asks which holds now (L3)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

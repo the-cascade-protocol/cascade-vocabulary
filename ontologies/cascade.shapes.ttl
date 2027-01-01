@@ -6570,8 +6570,9 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:familyHistoryStatus cascade:relationshipToSubject cascade:familyMemberCondition cascade:familyConditionCode cascade:familyConditionOutcomeCode
                 cascade:encounterPeriodStart cascade:encounterPeriodEnd cascade:participantPeriodStart cascade:participantPeriodEnd
                 cascade:encounterClassCode cascade:encounterTypeCode cascade:encounterDischargeDispositionCode
-                foaf:name cascade:participantTypeCode cascade:specialtyCode ) ;
-        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, a dose number, a person's name, a language, or a code, such as a test's, a condition's, a body site's or a route's."@en ;
+                foaf:name cascade:participantTypeCode cascade:specialtyCode
+                prov:generatedAtTime prov:startedAtTime ) ;
+        sh:message "A value absent for a reason names the one property it stands for, a date, a lab result's value kind, an administrative gender, a dose number, a person's name, a language, or a code, such as a test's, a condition's, a body site's or a route's, or when a person said something."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:absentReasonCode ;
@@ -6586,7 +6587,7 @@ cascade:VersionWithValueAbsentForReasonShape a sh:NodeShape ;
     sh:property [
         sh:path cascade:valueAbsentForReason ;
         sh:nodeKind sh:IRI ;
-        sh:message "A value absent for a reason is a node of a version or of a node of one."@en ;
+        sh:message "A value absent for a reason is a node of a version, of a node of one, or of what a person said."@en ;
         sh:severity sh:Violation
     ] ;
     sh:sparql [
@@ -7826,11 +7827,20 @@ cascade:PersonJudgmentShape a sh:NodeShape ;
                         sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ] ,
                       [ sh:path ( prov:wasGeneratedBy prov:qualifiedAssociation ) ;
                         sh:qualifiedValueShape [ sh:property [ sh:path prov:hadRole ; sh:hasValue cascade:EntererRole ] ] ;
-                        sh:qualifiedMaxCount 1 ] ,
-                      [ sh:path prov:generatedAtTime ; sh:minCount 1 ] ]
+                        sh:qualifiedMaxCount 1 ] ;
+          sh:or ( [ sh:path prov:generatedAtTime ; sh:minCount 1 ]
+                  [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:hasValue prov:generatedAtTime ] ) ]
     ) ;
-    sh:message "A person's judgment or note carries the time it was made and names the role its author acted in, in one association of the act that generated it, whose agent is the author; the act's only other associations are the model's that proposed it and the recorder's, whoever wrote it down."@en ;
+    sh:message "A person's judgment or note carries the time it was made, or says by a cascade:ValueAbsentForReason that no one knows it, and names the role its author acted in, in one association of the act that generated it, whose agent is the author; the act's only other associations are the model's that proposed it and the recorder's, whoever wrote it down."@en ;
     sh:severity sh:Violation .
+
+cascade:JudgmentPutInShape a sh:NodeShape ;
+    sh:targetClass cascade:Judgment ;
+    sh:property [
+        sh:path pav:createdOn ; sh:datatype xsd:dateTime ; sh:maxCount 1 ;
+        sh:message "A judgment put into the pod with the day it was said states at most one time it was put in, an xsd:dateTime."@en ;
+        sh:severity sh:Violation
+    ] .
 
 cascade:PersonJudgmentDerivedFromNoVersionShape a sh:NodeShape ;
     sh:targetClass cascade:Judgment ;
@@ -8099,12 +8109,15 @@ cascade:DocumentImportShape a sh:NodeShape ;
 
 cascade:HandEntrySessionShape a sh:NodeShape ;
     sh:targetClass cascade:HandEntrySession ;
+    sh:or ( [ sh:path prov:startedAtTime ; sh:minCount 1 ]
+            [ sh:path ( cascade:valueAbsentForReason cascade:absentValueProperty ) ; sh:hasValue prov:startedAtTime ] ) ;
+    sh:message "An entry session states the time it started, or says by a cascade:ValueAbsentForReason that no one knows it."@en ;
+    sh:severity sh:Violation ;
     sh:property [
         sh:path prov:startedAtTime ;
         sh:datatype xsd:dateTime ;
-        sh:minCount 1 ;
         sh:maxCount 1 ;
-        sh:message "An entry session states the one time it started, an xsd:dateTime."@en ;
+        sh:message "An entry session states at most one time it started, an xsd:dateTime."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path prov:used ;

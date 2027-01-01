@@ -1,0 +1,105 @@
+# The Befores put into this pod after they were said (cascade:saidBeforeImport; runtime/writes.feature, D1a): each says so, by
+# when it was put in (pav:createdOn) or by why it has no time. One that says neither was said when it was written, whatever
+# the clock that dates it says: it is none of these. Nor does it matter whether the files came into this pod before the day one
+# was said: it was said elsewhere, so what the person had in front of them is read from the dates of the documents, and never from the order of the imports or from
+# which document wrote the revision named (C2). Of the state placed first:
+#   its source gave it again since, where a document gives it a source change time after the day they spoke and another gives
+#     it no later than that, or with no day: the Before then
+#     orders nothing (cascade:orderEnded), as in the pod where that document came in after they spoke;
+#   no one can tell whether its source gave it again since, where they spoke on a day no one knows and the state has more than
+#     one date; or on a known day, and a source change time of the state is later than the other state and than another date of
+#     its own, since its document may have come in before they spoke or after; or where everything that gives the state is of a
+#     later day than they spoke, or a document with no change time is; or where one has no day at all and another
+#     gave the state too. Not where the other state is the later by every date. Nor can anyone tell where another Before put in
+#     later orders the two the other way, whatever the dates. The active state is then the one shown, a
+#     choice, since to hide an active allergy is the worse mistake: where the state placed first is active and the other is
+#     not, the Before orders nothing and the other's documents are set aside (cascade:setAsideForActiveState); otherwise the
+#     person's word stands. Either way the review asks (cascade:orderInDoubtOver). Once they have said of the two states
+#     again, on a later day and in this pod, a Before in doubt orders nothing.
+# A day is the source change time a document gives, else when it was made, answered, gathered or pulled; that of an import
+# is no day, nor is the day a file was received where that is after they spoke.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT {
+  ?judgment cascade:saidBeforeImport true ; cascade:orderEnded ?ended ; cascade:orderInDoubtOver ?askedOf .
+  ?setAside cascade:setAsideForActiveState ?judgment .
+}
+WHERE {
+  { SELECT ?judgment ?first ?second ?placed ?other ?said
+           (COUNT(DISTINCT ?sightedIn) AS ?times) (COUNT(DISTINCT ?undatedIn) AS ?undated)
+           (MIN(?datedFrom) AS ?firstDay) (MAX(?datedTo) AS ?lastDay)
+           (MAX(?changedOn) AS ?lastChange)
+    WHERE {
+      { SELECT DISTINCT ?judgment ?said
+        WHERE {
+          ?judgment cascade:verdict cascade:Before ; prov:wasAttributedTo/a prov:Person ;
+                    pav:createdOn|cascade:valueAbsentForReason ?putIn .
+          OPTIONAL { ?judgment prov:generatedAtTime ?at }
+          BIND (COALESCE(?at, "0001-01-01T00:00:00Z"^^xsd:dateTime) AS ?said)
+        } }
+      ?judgment cascade:earlierMember ?first ; prov:hadMember ?second . FILTER (?second != ?first)
+      ?first cascade:version ?placed . ?second cascade:version ?other .
+      OPTIONAL {
+        ?holding cascade:version ?placed . ?s cascade:sightingOf ?holding ; cascade:sightedInDocument ?document ;
+          cascade:observedAsOf ?seen ; cascade:observedAsOfBasis ?basis .
+        OPTIONAL { ?s cascade:sightedInAct ?act }
+        OPTIONAL { ?s pav:lastUpdateOn ?changed }
+        BIND (CONCAT(STR(?document), " ", COALESCE(STR(?act), "")) AS ?sightedIn)
+        BIND (!BOUND(?changed) && (?basis = cascade:ObservedFromImportStarted || (?basis = cascade:ObservedFromReceived && ?seen > ?said)) AS ?hasNoDay)
+        BIND (IF(?hasNoDay, ?sightedIn, 1/0) AS ?undatedIn)
+      }
+      BIND (IF(COALESCE(?hasNoDay, true), 1/0, COALESCE(?changed, ?seen)) AS ?day)
+      BIND (COALESCE(?day, "9999-12-31T23:59:59Z"^^xsd:dateTime) AS ?datedFrom)
+      BIND (COALESCE(?day, "0001-01-01T00:00:00Z"^^xsd:dateTime) AS ?datedTo)
+      BIND (COALESCE(?changed, "0001-01-01T00:00:00Z"^^xsd:dateTime) AS ?changedOn)
+    }
+    GROUP BY ?judgment ?first ?second ?placed ?other ?said }
+  { SELECT ?other (MAX(?otherDay) AS ?lastOther)
+    WHERE {
+      { SELECT DISTINCT ?other WHERE { ?anyBefore cascade:verdict cascade:Before ; prov:hadMember/cascade:version ?other } }
+      OPTIONAL {
+        ?otherHolding cascade:version ?other . ?o cascade:sightingOf ?otherHolding ; cascade:observedAsOf ?otherSeen ; cascade:observedAsOfBasis ?otherBasis .
+        OPTIONAL { ?o pav:lastUpdateOn ?otherChanged }
+      }
+      BIND (COALESCE(?otherChanged, IF(?otherBasis IN (cascade:ObservedFromImportStarted, cascade:ObservedFromReceived), 1/0, ?otherSeen),
+                     "0001-01-01T00:00:00Z"^^xsd:dateTime) AS ?otherDay)
+    }
+    GROUP BY ?other }
+  BIND (?said > "0001-01-01T00:00:00Z"^^xsd:dateTime AS ?isDayKnown)
+  BIND (?placed != ?other && ?isDayKnown && ?lastChange > ?said && (?undated > 0 || ?firstDay <= ?said) AS ?isGivenSince)
+  BIND (EXISTS {
+          ?against cascade:verdict cascade:Before ; cascade:earlierMember/cascade:version ?other ; prov:hadMember/cascade:version ?placed ;
+                   prov:wasAttributedTo/a prov:Person ; pav:createdOn|cascade:valueAbsentForReason ?alsoPutIn .
+          FILTER NOT EXISTS {
+            ?replacingIt dct:replaces ?against
+            FILTER NOT EXISTS { ?undoingIt prov:invalidated ?replacingIt }
+          }
+          FILTER NOT EXISTS { ?retractingIt prov:invalidated ?against }
+        } AS ?isContradicted)
+  BIND (?placed != ?other && !?isGivenSince && (?isContradicted || (?undated > 0 || ?lastDay > ?lastOther)
+        && ((?undated > 0 && ?times > 1) || IF(?isDayKnown, ?lastDay > ?said || (?lastChange > ?lastOther && ?lastChange > ?firstDay), ?firstDay < ?lastDay))) AS ?isInDoubt)
+  BIND (?isInDoubt && EXISTS {
+          ?rather cascade:verdict cascade:Before ; prov:hadMember/cascade:version ?placed , ?other ; prov:wasAttributedTo/a prov:Person ;
+                  prov:generatedAtTime ?later .
+          FILTER (?rather != ?judgment && ?later > ?said)
+          FILTER NOT EXISTS { ?rather pav:createdOn ?ratherPutIn }
+          FILTER NOT EXISTS {
+            ?replacing dct:replaces ?rather
+            FILTER NOT EXISTS { ?undoing prov:invalidated ?replacing }
+          }
+          FILTER NOT EXISTS { ?retraction prov:invalidated ?rather }
+        } AS ?isSaidAgain)
+  BIND (EXISTS { ?placed cascade:clinicalStatus|cascade:workflowStatus ?status FILTER (LCASE(STR(?status)) IN ("active", "recurrence", "relapse")) }
+        && NOT EXISTS { ?placed cascade:verificationStatus "refuted" } AS ?isActive)
+  BIND (EXISTS { ?other cascade:clinicalStatus|cascade:workflowStatus ?otherStatus FILTER (LCASE(STR(?otherStatus)) IN ("active", "recurrence", "relapse")) }
+        && NOT EXISTS { ?other cascade:verificationStatus "refuted" } AS ?isOtherActive)
+  BIND (?isInDoubt && !?isSaidAgain && ?isActive && !?isOtherActive AS ?showsActive)
+  BIND (IF(?isGivenSince || ?isSaidAgain || ?showsActive, true, 1/0) AS ?ended)
+  BIND (EXISTS { ?first cascade:placedEarlierBy ?judgment } && !EXISTS { ?first cascade:stateJudgedErroneousBy ?wrong } AS ?stands)
+  BIND (IF(?showsActive && ?stands, ?other, 1/0) AS ?setAside)
+  BIND (IF(?isInDoubt && !?isSaidAgain && ?stands, IF(?showsActive, ?second, ?first), 1/0) AS ?askedOf)
+}
