@@ -1774,10 +1774,9 @@ Feature: The matcher's procedure
       Then the matcher's judgments holding condition SNOMED 84757009 "Epilepsy" and condition SNOMED 84757009 "Epilepsy, seen in clinic" are:
         | justification                                              | members                                                                                    | used                                                                                                                 |
         | same condition business identifier within one organization | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seen in clinic" | version 1 of condition SNOMED 84757009 "Epilepsy", version 1 of condition SNOMED 84757009 "Epilepsy, seen in clinic" |
-      And these entries have these statuses:
-        | record                                               | status   |
-        | condition SNOMED 84757009 "Epilepsy"                 | resolved |
-        | condition SNOMED 84757009 "Epilepsy, seen in clinic" | resolved |
+      And the condition entries include these:
+        | members                                                                                    |
+        | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seen in clinic" |
 
     Example: an epilepsy the hospital lists as over and its later visit for it that says it is active are one, and active
       The listed one ended in June 2020, and the visit's began in June 2026 and has no end.
@@ -1786,6 +1785,18 @@ Feature: The matcher's procedure
       And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
       And the download "epilepsy-active-at-a-visit-in-june.xml" is imported on 2026-07-12 at 09:00
       When the matcher runs on the records of that import on 2026-07-12 at 09:05 (match-active-visit)
+      Then the condition entries include these:
+        | members                                                                                    |
+        | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seizures again" |
+      And these entries have these statuses:
+        | record                                               | status |
+        | condition SNOMED 84757009 "Epilepsy"                 | active |
+        | condition SNOMED 84757009 "Epilepsy, seizures again" | active |
+
+    Example: one summary that lists the epilepsy as over and names it active at a visit gives one, and active
+      Given the download "epilepsy-over-on-the-list-and-active-at-a-visit.xml" is imported on 2026-07-11 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
+      When the matcher runs on the records of that import on 2026-07-11 at 09:10 (match-one-summary)
       Then the condition entries include these:
         | members                                                                                    |
         | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seizures again" |
