@@ -1745,7 +1745,9 @@ Feature: The matcher's procedure
       Given a new pod for Gus on 2026-07-10 at 09:00
       And the pod is opened with the tables "app-identifiers" on 2026-07-10 at 09:01
 
-    Example: an epilepsy the hospital lists as over and its later visit for it, of one identifier, are one, and one the hospital rules out under that identifier joins neither
+    Example: an epilepsy the hospital lists as over and its later visit for it, of one identifier, are one, until the hospital rules out the visit's
+      The visit in July gives the diagnosis of June's visit again, by its identifier, and says that it is not epilepsy.
+
       Given the download "epilepsy-on-the-problem-list.xml" is imported on 2026-07-11 at 09:00
       And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
       And the download "epilepsy-at-a-visit-in-june.xml" is imported on 2026-07-12 at 09:00
@@ -1755,10 +1757,14 @@ Feature: The matcher's procedure
       Then the matcher's judgments holding condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seen in clinic" and condition SNOMED 84757009 "Epilepsy, ruled out" are:
         | justification                                              | members                                                                                    | used                                                                                                                 |
         | same condition business identifier within one organization | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seen in clinic" | version 1 of condition SNOMED 84757009 "Epilepsy", version 1 of condition SNOMED 84757009 "Epilepsy, seen in clinic" |
+      And the condition entries include these:
+        | members                                              |
+        | condition SNOMED 84757009 "Epilepsy"                 |
+        | condition SNOMED 84757009 "Epilepsy, seen in clinic" |
       And these entries have these statuses:
-        | record                                               | status   |
-        | condition SNOMED 84757009 "Epilepsy"                 | resolved |
-        | condition SNOMED 84757009 "Epilepsy, seen in clinic" | resolved |
+        | record                                               | status        |
+        | condition SNOMED 84757009 "Epilepsy"                 | resolved      |
+        | condition SNOMED 84757009 "Epilepsy, seen in clinic" | stated-absent |
 
     Example: the visit brought in before the list joins it too
       Given the download "epilepsy-at-a-visit-in-june.xml" is imported on 2026-07-11 at 09:00
