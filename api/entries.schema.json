@@ -869,13 +869,13 @@
           "minItems": 1,
           "items": { "type": "string" }
         },
-        "rangeLow": { "description": "A lab result's row, a field to ask for: the low bound of the entry's row range, as written (cascade:rowRange, rule C6c). Left out when the lead's current version has no one normal range for everyone (it states none, or more than one, or only ranges for a population or an age), and when the row range states no low bound.", "type": "string" },
+        "rangeLow": { "description": "A lab result's row, a field to ask for: the low bound of the entry's row range, as written (cascade:rowRange, rule C6c). Left out when the current version of the member the value is from, the lead when it states one (rule C6g), has no one normal range for everyone (it states none, or more than one, or only ranges for a population or an age), and when the row range states no low bound.", "type": "string" },
         "rangeLowUnit": { "description": "The unit of `rangeLow`: its unit text, else its UCUM code.", "type": "string" },
         "rangeHigh": { "description": "A lab result's row, a field to ask for: the high bound of the row range, as written.", "type": "string" },
         "rangeHighUnit": { "description": "The unit of `rangeHigh`.", "type": "string" },
         "rangeText": { "description": "A lab result's row, a field to ask for: the text of the row range, as the source wrote it (cascade:referenceRangeText of the cascade:rowRange node), so a qualitative result whose one range is the words \"Negative\" shows them. Left out when the entry has no row range or its range states no text.", "type": "string" },
         "rangeCount": {
-          "description": "A lab result's row, a field to ask for: how many reference ranges the lead's current version states, written only when the row has no range of its own, because not exactly one range is normal for everyone, with no appliesTo and no age (cascade:rangeCount, rule C6c), so a row reads \"2 ranges\" and the page lists them all with their type. Left out otherwise.",
+          "description": "A lab result's row, a field to ask for: how many reference ranges the current version of the member the value is from states, written only when the row has no range of its own, because not exactly one range is normal for everyone, with no appliesTo and no age (cascade:rangeCount, rule C6c), so a row reads \"2 ranges\" and the page lists them all with their type. Left out otherwise.",
           "type": "integer",
           "minimum": 1
         },

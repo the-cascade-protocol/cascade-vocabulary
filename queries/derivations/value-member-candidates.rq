@@ -1,0 +1,35 @@
+# The members of a lab result's or an observation's entry its value may be taken from, before the sources' dates rank them
+# (entry-picks.rq): those whose current version states a value (rule C6g). A version states one when it says of which kind
+# its value is (cascade:resultValueKind, which a value of any kind has), when a component of it does, or when it is a
+# panel, which states a test as a report does not (blood-pressure-pairs.rq), and names its records (obo:RO_0002351). A reason why there is no value is no kind, so it is none. A member that
+# says no (M26: cascade:statedAbsent true, or a workflow status of cancelled or entered-in-error) is out while another
+# member says none of these. Where the person entered one that states a value and does not say no, a member derived from a
+# document is out, as it is for the lead (lead-member-candidates.rq).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?entry cascade:valueMemberCandidate ?member }
+WHERE {
+  { ?version cascade:resultValueKind|cascade:component/cascade:resultValueKind ?value }
+  UNION { ?version obo:RO_0002351 ?value ; cascade:testName|cascade:testCode|cascade:testCodeInOtherSystem ?test }
+  ?member cascade:inEntry ?entry ; cascade:currentRevision ?revision ; pav:hasCurrentVersion ?version .
+  OPTIONAL { ?version cascade:statedAbsent ?absent FILTER (?absent = true) }
+  OPTIONAL { ?version cascade:workflowStatus ?undone FILTER (?undone IN ("cancelled", "entered-in-error")) }
+  FILTER ((!BOUND(?absent) && !BOUND(?undone)) || NOT EXISTS {
+    ?positive cascade:inEntry ?entry ; pav:hasCurrentVersion ?said .
+    FILTER NOT EXISTS { ?said cascade:statedAbsent true }
+    FILTER NOT EXISTS { ?said cascade:workflowStatus "cancelled" }
+    FILTER NOT EXISTS { ?said cascade:workflowStatus "entered-in-error" }
+  })
+  FILTER (NOT EXISTS { ?revision prov:wasDerivedFrom ?document } || NOT EXISTS {
+    ?entered cascade:inEntry ?entry ; cascade:currentRevision ?enteredRevision ; pav:hasCurrentVersion ?own .
+    { ?own cascade:resultValueKind|cascade:component/cascade:resultValueKind ?ownValue }
+    UNION { ?own obo:RO_0002351 ?ownValue ; cascade:testName|cascade:testCode|cascade:testCodeInOtherSystem ?ownTest }
+    FILTER NOT EXISTS { ?enteredRevision prov:wasDerivedFrom ?any }
+    FILTER NOT EXISTS { ?own cascade:statedAbsent true }
+    FILTER NOT EXISTS { ?own cascade:workflowStatus "cancelled" }
+    FILTER NOT EXISTS { ?own cascade:workflowStatus "entered-in-error" }
+  })
+}

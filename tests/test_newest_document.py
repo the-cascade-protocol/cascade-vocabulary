@@ -1147,7 +1147,7 @@ class TestWhichMemberAnEntryTakesItsStatusFrom:
                            (sighting, CASCADE.observedAsOfBasis, CASCADE[f"ObservedFrom{basis}"]),
                            *([(sighting, CASCADE.observationTimeDiscountedBy, URIRef("urn:x:discount"))] if mark == "discounted" else []),
                            *([(sighting, CASCADE.supersededByLaterPull, Literal(True))] if mark == "superseded" else [])})
-            for relative in ("derivations/entry-sightings.rq", "derivations/entry-picks.rq"):
+            for relative in ("derivations/entry-sightings.rq", "derivations/entry-picks.rq", "derivations/entry-values.rq"):
                 store.add(store.construct(query(relative)))
             assert [str(o) for s, p, o in store.triples() if p == CASCADE.statusFrom] == [f"urn:x:{expected}"]
 
