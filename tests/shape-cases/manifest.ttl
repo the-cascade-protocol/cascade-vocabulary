@@ -470,6 +470,11 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:MatcherRunShape ; sh:resultPath prov:wasInformedBy ] ] .
 
+<#matcher-run/took-records-of-a-name> a sht:Validate ;
+  mf:action [ sht:dataGraph <matcher-run/took-records-of-a-name.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MatcherRunShape ; sh:resultPath cascade:tookRecordsOf ] ] .
+
 <#sync/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <sync/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .

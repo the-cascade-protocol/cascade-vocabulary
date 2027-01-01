@@ -39,11 +39,23 @@ Feature: The matcher's procedure
     Two runs compare the whole pod, with ?record unbound, and no other: a recheck (M7), which follows a new version of a
     table or of the rule list, and an open (O1), which then takes the records of the pairs its tables newly join.
 
-    A run given an activity writes its act, prov:wasInformedBy that activity, whether or not it files anything else, unless
-    a run informed by that activity is already in the pod and finds nothing new (M9): the pod then says that arrival was
-    taken. Each import, entry session, connect and sync that brought a record the matcher takes (M2) and that no run is
-    informed by is an arrival not taken, as one is after a stop between the arrival and its run. A recheck and an open's run are informed by no activity and take none, so one that finds
-    nothing new writes nothing, and clears nothing.
+    A run given an activity writes its act, prov:wasInformedBy that activity, whether or not it files anything else. The
+    act says whose records the run took (cascade:tookRecordsOf), by everything that made each of them the subject's (M2):
+    the patient its current version names, a profile an About claims or the subject itself, and the import that generated
+    its current revision, where an ImportedFor of that import makes the record the subject's (M2c). One that took none of
+    the subject's records names nothing. A run writes no act when it finds nothing new (M9) and the runs informed by that
+    activity already in the pod name all it would name.
+
+    These arrivals are not taken, and the matcher still has to run on their records:
+    - an import, entry session, connect or sync that brought a record the matcher takes (M2) and that no run is informed
+      by, as one is after a stop between the arrival and its run;
+    - an import, entry session or connect that generated a first revision of a record that is the subject's now, where
+      nothing that makes the record the subject's is named by a run informed by it, or by a sync informed by it. So is an
+      import one of whose patients a person claimed after its run, or that a person named for the subject after it. A sync
+      is never listed for this: the acts it names are.
+    The run that then takes such an arrival may leave out the records an earlier run of it took, which were compared with
+    every other then. A recheck and an open's run are informed by no activity and take none, so one that finds nothing new
+    writes nothing, and clears nothing.
 
     No example can tell this from taking the records whose first revision's file the step wrote, since in a pod that
     follows these rules the two always agree. Each runtime tests it itself.
@@ -91,6 +103,37 @@ Feature: The matcher's procedure
       And the matcher runs on the records of that entry on 2026-03-04 at 08:01
       When the matcher runs on the records of "third-entry" on 2026-03-04 at 09:00 (again)
       Then that step wrote no file
+
+    Example: an entry whose profile Cleo claims after its run is not taken, and the run that then takes it joins what the first could not
+      Of the entry's two latex allergies, "Latex" names Cleo herself and "Latex gloves" a profile she claims an hour later.
+
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      And the matcher runs on the records of that entry on 2026-03-04 at 08:01 (before-the-claim)
+      And Cleo files the judgment "about-r-after-not-about-r" on 2026-03-04 at 10:00
+      And the matcher runs on the records of "second-entry" on 2026-03-04 at 10:01 (after-the-claim)
+      When the pod is read as it stood after "before-the-claim"
+      Then the matcher has no run left to make
+      When the pod is read as it stood after "about-r-after-not-about-r"
+      Then the matcher still has to run on the records of "second-entry"
+      When the pod is read as it stood after "after-the-claim"
+      Then the matcher has no run left to make
+      And that step wrote these matcher judgments:
+        | justification | members                                                         |
+        | same code     | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex" |
+
+    Example: an import whose records name no patient the pod holds is not taken once Gus names it for himself after its run
+      Given a new pod for Gus on 2026-09-01 at 09:00
+      And the download "lisinopril-statement.json" is imported on 2026-09-03 at 09:00
+      And the matcher runs on the records of that import on 2026-09-03 at 09:00 (before-the-naming)
+      And Gus files the judgment "lisinopril-statement-is-for-gus" on 2026-09-03 at 09:01
+      And the matcher runs on the records of "lisinopril-statement.json" on 2026-09-03 at 09:05 (after-the-naming)
+      When the pod is read as it stood after "before-the-naming"
+      Then the matcher has no run left to make
+      When the pod is read as it stood after "lisinopril-statement-is-for-gus"
+      Then the matcher still has to run on the records of "lisinopril-statement.json"
+      When the pod is read as it stood after "after-the-naming"
+      Then the matcher has no run left to make
 
     Example: a sync's run takes the records the sync brought, so it joins a pair neither writer held together
       Dev's first writer enters Principen, and the second Ampicillin, both RxNorm 733; the second writer receives the
