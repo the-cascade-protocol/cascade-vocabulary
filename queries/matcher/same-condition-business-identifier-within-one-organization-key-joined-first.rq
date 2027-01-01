@@ -10,7 +10,8 @@
 # in the other's: letter case, punctuation and the words that say nothing of the illness aside, and a name of no other word
 # matching none but itself. A condition with no code matches only one that gives the same name, its letter case aside. A concern, a version that says health-concern and neither
 # problem-list-item nor encounter-diagnosis, matches only a concern, as by code and period. Each ordered pair is a row;
-# whether a number is of two illnesses is worked out once for each record that carries it.
+# whether a number is of two illnesses is worked out once for each record that carries it, from the codes, which only a
+# condition has: to ask for the kind there too makes an engine pair every condition first.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX pav: <http://purl.org/pav/>
@@ -25,9 +26,9 @@ WHERE {
     FILTER (isLiteral(?identifier) && DATATYPE(?identifier) != xsd:string)
     FILTER NOT EXISTS {
       ?oneVersion dct:identifier ?identifier ; cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneCode .
-      ?one pav:hasCurrentVersion ?oneVersion ; cascade:recordKind "Condition" .
+      ?one pav:hasCurrentVersion ?oneVersion .
       ?twoVersion dct:identifier ?identifier ; cascade:conditionCode|cascade:conditionCodeInOtherSystem ?twoCode .
-      ?two pav:hasCurrentVersion ?twoVersion ; cascade:recordKind "Condition" .
+      ?two pav:hasCurrentVersion ?twoVersion .
       FILTER (STR(?one) < STR(?two)
               && IF(isIRI(?oneCode), REPLACE(STR(?oneCode), "[^/]*$", ""), STR(DATATYPE(?oneCode)))
                = IF(isIRI(?twoCode), REPLACE(STR(?twoCode), "[^/]*$", ""), STR(DATATYPE(?twoCode))))

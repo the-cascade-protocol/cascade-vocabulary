@@ -159,4 +159,4 @@
     cascade:justifiedAs cascade:SameConditionBusinessIdentifierWithinOneOrganization ;
     cascade:appliesToClass cascade:ProblemOrDiagnosis ;
     cascade:queryPath "matcher/same-condition-business-identifier-within-one-organization-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;RZ-LcGPZDKP0j_duOMzF1syMj9P_kaiQ1Ukvhia_63Q> .
+    cascade:queryHash <ni:///sha-256;uVQH3bonjNLduWzHm-V_gGYHyrCj8kY3wEqPvuNKSWE> .
