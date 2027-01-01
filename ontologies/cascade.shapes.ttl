@@ -7834,6 +7834,14 @@ cascade:PersonJudgmentShape a sh:NodeShape ;
     sh:message "A person's judgment or note carries the time it was made, or says by a cascade:ValueAbsentForReason that no one knows it, and names the role its author acted in, in one association of the act that generated it, whose agent is the author; the act's only other associations are the model's that proposed it and the recorder's, whoever wrote it down."@en ;
     sh:severity sh:Violation .
 
+cascade:JudgmentPutInShape a sh:NodeShape ;
+    sh:targetClass cascade:Judgment ;
+    sh:property [
+        sh:path pav:createdOn ; sh:datatype xsd:dateTime ; sh:maxCount 1 ;
+        sh:message "A judgment put into the pod with the day it was said states at most one time it was put in, an xsd:dateTime."@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:PersonJudgmentDerivedFromNoVersionShape a sh:NodeShape ;
     sh:targetClass cascade:Judgment ;
     sh:or (

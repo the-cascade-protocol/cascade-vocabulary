@@ -3446,13 +3446,13 @@ cascade:placedEarlierBy a owl:ObjectProperty ;
 
 cascade:saidBeforeImport a owl:DatatypeProperty ;
     rdfs:label "said before import"@en ;
-    rdfs:comment "Derived: true of a person's Before said before the imports that brought the revisions it names, or on a day no one knows, so that it was put into this pod later (runtime/writes.feature, D1a): what they had in front of them is read from the dates of the documents, never from the order of the imports (queries/derivations/befores-put-in-later.rq)."@en ;
+    rdfs:comment "Derived: true of a person's Before that says it was put into this pod after it was said (pav:createdOn, or a cascade:valueAbsentForReason in place of its time; runtime/writes.feature, D1a), and was said before the imports that brought the revisions it names, or on a day no one knows: what they had in front of them is read from the dates of the documents, never from the order of the imports (queries/derivations/befores-put-in-later.rq)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range xsd:boolean .
 
 cascade:orderEnded a owl:DatatypeProperty ;
     rdfs:label "order ended"@en ;
-    rdfs:comment "Derived: true of a person's Before put into this pod later (cascade:saidBeforeImport) that orders nothing: the source of the state it placed first gave it again after the day they spoke, by a source change time; or no one can tell whether it did, and that state is the active one of the two, or they said of the two again on a later day (runtime/currency.feature, C2)."@en ;
+    rdfs:comment "Derived: true of a person's Before put into this pod later (cascade:saidBeforeImport) that orders nothing: the source of the state it placed first had given it by the day they spoke, and gave it again after it, by a source change time; or no one can tell whether it did, and that state is the active one of the two, or they said of the two again on a later day (runtime/currency.feature, C2)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range xsd:boolean .
 
@@ -3632,6 +3632,14 @@ pav:hasCurrentVersion a owl:ObjectProperty ;
     rdfs:label "Has current version"@en ;
     rdfs:isDefinedBy <http://purl.org/pav/> ;
     rdfs:subPropertyOf pav:hasVersion ;
+    dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
+
+pav:createdOn a owl:DatatypeProperty ;
+    rdfs:label "Created on"@en ;
+    rdfs:comment "PAV: the date of creation of the resource representation. Of a person's judgment put into the pod with the day it was said (runtime/writes.feature, D1a), when it was put in, by the writer's own clock, beside that day in prov:generatedAtTime. One said when it was written has none, so a reader knows from this, and not from a clock, that the two are apart."@en ;
+    rdfs:isDefinedBy <http://purl.org/pav/> ;
+    rdfs:range xsd:dateTime ;
     dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
     dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
 

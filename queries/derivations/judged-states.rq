@@ -1,8 +1,8 @@
 # Each state a person's judgment takes out that is not its record's current one: a version a standing Erroneous takes out
 # (cascade:stateJudgedErroneousBy), or a Before a revision of (cascade:takenOutByBefore). Of each, cascade:lastJudgedOn is
 # when the person last said something of it: an Erroneous over it, a Before that places a revision at it earlier, or an entry
-# of it or of the current state. It is no earlier than the import of the revision the judgment names, which they had seen
-# whenever they said it: one put back into a new pod was said before that pod had any of its documents, or on a day no one knows. And cascade:sightingIfNotJudged is each sighting the ladder would weigh were it not judged:
+# of it or of the current state. Of a judgment put into the pod after it was said (pav:createdOn, or no time and why) it is no
+# earlier than the import of the revision the judgment names, which they had seen whenever they said it. And cascade:sightingIfNotJudged is each sighting the ladder would weigh were it not judged:
 # of the sightings the judgments leave (standing-sightings.rq) and every one of this state, those its third and fourth steps
 # leave, by ?latest and ?best as in candidate-sightings.rq. states-given-since-judged.rq reads both. A state that only Befores put
 # into the pod after they were said take out has no cascade:lastJudgedOn: befores-put-in-later.rq says whether it is asked about.
@@ -27,7 +27,7 @@ WHERE {
         ?judgment prov:generatedAtTime ?saidAt .
       } UNION {
         ?named cascade:version ?version ; cascade:placedEarlierBy|cascade:stateJudgedErroneousBy ?naming ; prov:wasGeneratedBy/prov:startedAtTime ?saidAt .
-        ?naming prov:hadMember ?named .
+        ?naming prov:hadMember ?named ; pav:createdOn|cascade:valueAbsentForReason ?putIn .
       } UNION {
         ?entered cascade:version ?version ; prov:wasGeneratedBy ?session .
         ?session a cascade:HandEntrySession ; prov:startedAtTime ?saidAt .

@@ -79,7 +79,9 @@ Feature: The calls that write
     prov:startedAtTime of a retraction or an entry's session, which FHIR R4 has as Provenance.occurred[x] ("The period during
     which the activity occurred."), and every reader that ranks by when something was said reads it. When the pod was
     told is another time, Provenance.recorded ("The instant of time at which the activity was recorded."), and never the
-    app's to say: the call's audit record states it, by the runtime's own clock (U1). A time later than the call's is
+    app's to say: the call's audit record states it, by the runtime's own clock (U1). A judgment given a saidAt states it too,
+    as pav:createdOn ("The date of creation of the resource representation."): only that, or a day no one knows, says that it
+    was put in after it was said. Its time alone never does, since a clock that runs behind gives the same one. A time later than the call's is
     refused: no one has said it yet. So is a day alone or a time with no zone, since the pod would have to make up the
     rest.
 
@@ -119,6 +121,26 @@ Feature: The calls that write
         | note                         | annotate-asthma-comment-said-in-january            | "2026-01-15T09:00:00Z"^^xsd:dateTime |                      |                                                                   |
         | judgment of an unknown day   | judge-taking-ventolin-said-on-an-unknown-day       |                                      | prov:generatedAtTime | <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> |
         | retraction of an unknown day | retract-the-peanut-question-said-on-an-unknown-day |                                      | prov:startedAtTime   | <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> |
+
+    Scenario Outline: a judgment <what> <says> that it was put in after it was said
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "<body>" on 2026-03-02 at 09:00
+      And the query is:
+        """
+        SELECT ?putIn WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:<body>> prov:generated ?file }
+          GRAPH ?file { ?judgment a cascade:Judgment . BIND (EXISTS { ?judgment pav:createdOn ?on } AS ?putIn) }
+        }
+        """
+      Then it answers:
+        | putIn   |
+        | <putIn> |
+
+      Examples:
+        | what                        | says          | body                                  | putIn |
+        | given the day it was said   | says          | judge-taking-ventolin-said-in-january | true  |
+        | said now                    | does not say  | judge-taking-ventolin                 | false |
 
     Scenario Outline: an entry said <when> states that day for its session, and says it on no other
       Given a new pod for Dev on 2026-02-01 at 08:00
@@ -404,9 +426,10 @@ Feature: The calls that write
     A body has no replaces key. An answer of a family (taking, stoppedTaking and notSureIfTaking are one, agreed and
     declined another) over the same members as the standing answer of that family by the same author replaces it: the
     judgment the runtime files then holds dct:replaces to it, and both are kept. The standing answer is the one no
-    later answer of that author, family and members replaces. One put in with the day it was said (D1a) replaces each that
-    stands and was said on a known day no later than it. One of an unknown day replaces none, and only one said now replaces
-    it, with every other that stands: no one knows which was said first, so both stand, and where they differ the review asks (L3).
+    later answer of that author, family and members replaces; where an answer taken back leaves two, it is the latest. One put
+    in with the day it was said (D1a) replaces each that
+    stands and was said on a known day no later than it. One of an unknown day replaces none. One said now replaces the
+    standing answer and every other that stands and was put in: of an unknown day, no one knows which was said first, so both stand, and where they differ the review asks (L3).
     Put in after the answer that followed it, an answer stands beside that one and is not the newest (L3), so the entry's own
     answer is the one said last in any order. An app that puts in the oldest first leaves the earlier ones replaced, as they were.
 

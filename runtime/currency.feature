@@ -241,9 +241,11 @@ Feature: Currency
        change time, whichever wrote the revision placed; and a document that says nothing new does not undo the Before,
        also where the source's change time had moved and the state had not. The state is placed, whichever of its
        revisions the person named, since which document wrote one depends on the order of import. They judged with what the
-       pod held then in front of them, so what counts as changed since is read from that. A Before said before the imports
-       that brought the revisions it names, or on a day no one knows, was put into this pod later (D1a), which held nothing then,
-       so it is read by the days of the documents and not by the order of the imports or the revision named: below. A revision they placed as the
+       pod held then in front of them, so what counts as changed since is read from that. A Before that
+       says it was put into the pod after it was said (D1a), and was said before the imports that brought the revisions it
+       names or on a day no one knows, is of a pod that held nothing then,
+       so it is read by the days of the documents and not by the order of the imports or the revision named: below. One that
+       does not say so was said when it was written, whatever the clocks say. A revision they placed as the
        later of two stays;
     2b. where a state by which the source took the record back is known from files with no date alone, so that it rests on
        the day its file was brought in, remove every other state of the record, but for one that is provably newer than
@@ -269,10 +271,13 @@ Feature: Currency
     is dated: the source change time it gives, else when it was made, answered, gathered or pulled. An import's start is no
     day, nor is the day a file was received where that is after the person spoke. queries/derivations/befores-put-in-later.rq
     works out which holds:
-    - a document gives the state a source change time after the day they spoke: its source said so again since. The Before orders
+    - a document gives the state a source change time after the day they spoke, and another gives it no later than that day, or
+      with no day: its source said so again since. The Before orders
       nothing, and the dates rank the two, as in the pod where that document came in after they spoke;
     - no one can tell whether its source gave it again since: they spoke on a day no one knows and the state has more than one
-      date; or a document that gives no change time is dated after they spoke; or one has no day, and another gave the state
+      date; or on a known day, and a change time of the state is later than the other state and than another date of its own,
+      since its document may have come in before they spoke or after; or a document that gives no change time, or all that give
+      the state, are dated after they spoke; or one has no day, and another gave the state
       too. Not where the other state is the later by every date. Where the state placed first is active (a clinical or
       workflow status of active, recurrence or relapse, and not refuted) and the other is not, the active one is shown: the Before orders
       nothing and the documents of the other are removed. Otherwise the person's word stands. Either way the review asks (C5);
@@ -417,8 +422,8 @@ Feature: Currency
     are never ordered by ancestry.
 
     A document the person had not seen is one imported after the last thing they said of the state. They had seen the revision
-    their judgment names whenever they said it, so one put into a new pod (D1a) asks nothing of the import that
-    brought that revision.
+    their judgment names whenever they said it, so one that says it was put into the pod later (D1a) asks nothing of the import
+    that brought that revision.
     Of a Before put into the pod later, only the question below asks.
 
     Seven picks are listed with "no basis" though two dates differ or the state is no candidate:

@@ -1774,6 +1774,15 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:VersionWithValueAbsentForReasonShape ] ] .
 
+<#judgment-adherence/put-in> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-adherence/put-in.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-adherence/put-in-twice> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-adherence/put-in-twice.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:JudgmentPutInShape ; sh:resultPath pav:createdOn ] ] .
+
 <#judgment-adherence/of-a-condition> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-adherence/of-a-condition.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
