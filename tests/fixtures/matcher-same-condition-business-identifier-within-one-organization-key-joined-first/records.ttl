@@ -289,3 +289,83 @@
 :translatedVisitRevision a cascade:Revision ; cascade:revisionOf :translatedVisit ; cascade:version :translatedVisitVersion ;
     prov:wasDerivedFrom :hospitalJune ;
     prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:fixedNumberEpilepsy a cascade:ProblemOrDiagnosis .
+:fixedNumberEpilepsyVersion prov:specializationOf :fixedNumberEpilepsy ;
+    dct:identifier "F-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Epilepsy" ;
+    cascade:conditionCode <http://snomed.info/id/84757009> ;
+    cascade:conditionCategory "problem-list-item" .
+:fixedNumberEpilepsyRevision a cascade:Revision ; cascade:revisionOf :fixedNumberEpilepsy ; cascade:version :fixedNumberEpilepsyVersion ;
+    prov:wasDerivedFrom :hospitalMarch ;
+    prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:fixedNumberAsthma a cascade:ProblemOrDiagnosis .
+:fixedNumberAsthmaVersion prov:specializationOf :fixedNumberAsthma ;
+    dct:identifier "F-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Asthma" ;
+    cascade:conditionCode <https://ns.cascadeprotocol.org/codes/icd10cm/J45.909> ;
+    cascade:conditionCategory "encounter-diagnosis" .
+:fixedNumberAsthmaRevision a cascade:Revision ; cascade:revisionOf :fixedNumberAsthma ; cascade:version :fixedNumberAsthmaVersion ;
+    prov:wasDerivedFrom :hospitalJune ;
+    prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:longNameListed a cascade:ProblemOrDiagnosis .
+:longNameListedVersion prov:specializationOf :longNameListed ;
+    dct:identifier "L-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Asthma (disorder)" ;
+    cascade:conditionCode <http://snomed.info/id/195967001> ;
+    cascade:conditionCategory "problem-list-item" .
+:longNameListedRevision a cascade:Revision ; cascade:revisionOf :longNameListed ; cascade:version :longNameListedVersion ;
+    prov:wasDerivedFrom :hospitalMarch ;
+    prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:longNameBilled a cascade:ProblemOrDiagnosis .
+:longNameBilledVersion prov:specializationOf :longNameBilled ;
+    dct:identifier "L-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Unspecified asthma, uncomplicated" ;
+    cascade:conditionCode <https://ns.cascadeprotocol.org/codes/icd10cm/J45.909> ;
+    cascade:conditionCategory "encounter-diagnosis" .
+:longNameBilledRevision a cascade:Revision ; cascade:revisionOf :longNameBilled ; cascade:version :longNameBilledVersion ;
+    prov:wasDerivedFrom :hospitalJune ;
+    prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:noWordsListed a cascade:ProblemOrDiagnosis .
+:noWordsListedVersion prov:specializationOf :noWordsListed ;
+    dct:identifier "D-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Disorder, unspecified" ;
+    cascade:conditionCode <http://snomed.info/id/64572001> ;
+    cascade:conditionCategory "problem-list-item" .
+:noWordsListedRevision a cascade:Revision ; cascade:revisionOf :noWordsListed ; cascade:version :noWordsListedVersion ;
+    prov:wasDerivedFrom :hospitalMarch ;
+    prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:noWordsBilled a cascade:ProblemOrDiagnosis .
+:noWordsBilledVersion prov:specializationOf :noWordsBilled ;
+    dct:identifier "D-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Gout, unspecified" ;
+    cascade:conditionCode <https://ns.cascadeprotocol.org/codes/icd10cm/M10.9> ;
+    cascade:conditionCategory "encounter-diagnosis" .
+:noWordsBilledRevision a cascade:Revision ; cascade:revisionOf :noWordsBilled ; cascade:version :noWordsBilledVersion ;
+    prov:wasDerivedFrom :hospitalJune ;
+    prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:partOfAWordListed a cascade:ProblemOrDiagnosis .
+:partOfAWordListedVersion prov:specializationOf :partOfAWordListed ;
+    dct:identifier "A-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Ear infection" ;
+    cascade:conditionCode <http://snomed.info/id/129127001> ;
+    cascade:conditionCategory "problem-list-item" .
+:partOfAWordListedRevision a cascade:Revision ; cascade:revisionOf :partOfAWordListed ; cascade:version :partOfAWordListedVersion ;
+    prov:wasDerivedFrom :hospitalMarch ;
+    prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:partOfAWordBilled a cascade:ProblemOrDiagnosis .
+:partOfAWordBilledVersion prov:specializationOf :partOfAWordBilled ;
+    dct:identifier "A-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Heart infection" ;
+    cascade:conditionCode <https://ns.cascadeprotocol.org/codes/icd10cm/I51.89> ;
+    cascade:conditionCategory "encounter-diagnosis" .
+:partOfAWordBilledRevision a cascade:Revision ; cascade:revisionOf :partOfAWordBilled ; cascade:version :partOfAWordBilledVersion ;
+    prov:wasDerivedFrom :hospitalJune ;
+    prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
