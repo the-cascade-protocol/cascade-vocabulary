@@ -6539,7 +6539,9 @@ cascade:VersionWithPaddedDateTimeShape a sh:NodeShape ;
     ] .
 
 cascade:ValueAbsentForReasonShape a sh:NodeShape ;
-    sh:targetSubjectsOf cascade:absentValueProperty , cascade:absentReasonCode ;
+    sh:targetSubjectsOf cascade:absentValueProperty , cascade:absentReasonCode , cascade:absentReasonText ;
+    sh:or ( [ sh:path cascade:absentReasonCode ; sh:minCount 1 ] [ sh:path cascade:absentReasonText ; sh:minCount 1 ] ) ;
+    sh:message "A value absent for a reason gives the reason its source gave, as a code, in words or both."@en ;
     sh:property [
         sh:path cascade:absentValueProperty ;
         sh:nodeKind sh:IRI ;
@@ -6576,9 +6578,14 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] , [
         sh:path cascade:absentReasonCode ;
-        sh:minCount 1 ;
         sh:or ( cascade:DataAbsentReasonCodeShape cascade:NullFlavorCodeShape ) ;
-        sh:message "A value absent for a reason gives at least one reason, each a code of FHIR's data absent reasons or of HL7 v3 NullFlavor, as its source gave it."@en ;
+        sh:message "A reason a value is absent for, given as a code, is one of FHIR's data absent reasons or of HL7 v3 NullFlavor, as its source gave it."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:absentReasonText ;
+        sh:datatype xsd:string ;
+        sh:pattern "\\S" ;
+        sh:message "A reason a value is absent for, given in words, is a non-empty xsd:string, as its source wrote it."@en ;
         sh:severity sh:Violation
     ] .
 

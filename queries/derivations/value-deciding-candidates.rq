@@ -3,11 +3,10 @@
 # value (entry-values.rq, rule C6g), so a number an older record states does not come back past a newer one that says
 # there is none. They are the members its value may be taken from (cascade:valueMemberCandidate), and, in an entry with
 # one of those, each that says more than that it does not have a value. It does by a workflow status of corrected,
-# amended, cancelled or entered-in-error, by cascade:statedAbsent true, or by a reason for having no value other than that
-# it is not known or not given here, each read as its code system defines it (C6g quotes them); and, of a final result, a
-# reason with no code is taken so too, which is this rule's caution and no standard's. A member that says neither, as one
-# that waits, is none of them. Where the person entered one of them, a member derived from a document is out, as it is for
-# the lead (lead-member-candidates.rq): of the members that say anything, those of the least ?fromDocument stay.
+# amended, cancelled or entered-in-error, by cascade:statedAbsent true, or by the code of a reason for having no value other
+# than that it is not known or not given here, each read as its code system defines it (C6g quotes them). A member that says
+# neither, as one that waits or that gives its reason in words alone, is none of them. Where the person entered one
+# of them, a member derived from a document is out, as it is for the lead (lead-member-candidates.rq): of the members that say anything, those of the least ?fromDocument stay.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -34,10 +33,7 @@ WHERE {
                                               <https://ns.cascadeprotocol.org/codes/nullflavor/NA>,
                                               <https://ns.cascadeprotocol.org/codes/nullflavor/NINF>,
                                               <https://ns.cascadeprotocol.org/codes/nullflavor/PINF>,
-                                              <https://ns.cascadeprotocol.org/codes/nullflavor/TRC>)) }
-              || EXISTS { ?version cascade:workflowStatus "final" ; cascade:valueAbsentForReason ?worded .
-                          ?worded cascade:absentValueProperty cascade:resultValueKind
-                          FILTER NOT EXISTS { ?worded cascade:absentReasonCode ?code } })
+                                              <https://ns.cascadeprotocol.org/codes/nullflavor/TRC>)) })
       BIND (IF(EXISTS { ?revision prov:wasDerivedFrom ?document }, 1, 0) AS ?fromDocument)
     }
     GROUP BY ?entry ?member
