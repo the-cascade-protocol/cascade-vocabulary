@@ -278,12 +278,13 @@ Feature: Currency
       date; or on a known day, and a change time of the state is later than the other state and than another date of its own,
       since its document may have come in before they spoke or after; or a document that gives no change time, or all that give
       the state, are dated after they spoke; or one has no day, and another gave the state
-      too. Not where the other state is the later by every date. Where the state placed first is active (a clinical or
+      too. Not where the other state is the later by every date. Nor can anyone tell, whatever the dates, where another Before
+      put in later orders the two the other way. Where the state placed first is active (a clinical or
       workflow status of active, recurrence or relapse, and not refuted) and the other is not, the active one is shown: the Before orders
       nothing and the documents of the other are removed. Otherwise the person's word stands. Either way the review asks (C5);
     - else the person's word stands, and every document's sighting of the state placed first is removed.
     That the active one is shown is this rule's choice, no source's word: to hide an active allergy is the worse mistake. Once
-    the person has said which of the two came first on a later day, one in doubt orders nothing.
+    the person has said in this pod which of the two came first, on a later day, one in doubt orders nothing.
     tests/fixtures/a-state-given-again-around-a-before-put-back shows each.
 
     A source took a record back where a version states one of the entered-in-error statements of cascade:NegativeStatements,

@@ -11,11 +11,12 @@
 #     one date; or on a known day, and a source change time of the state is later than the other state and than another date of
 #     its own, since its document may have come in before they spoke or after; or where everything that gives the state is of a
 #     later day than they spoke, or a document with no change time is; or where one has no day at all and another
-#     gave the state too. Not where the other state is the later by every date. The active state is then the one shown, a
+#     gave the state too. Not where the other state is the later by every date. Nor can anyone tell where another Before put in
+#     later orders the two the other way, whatever the dates. The active state is then the one shown, a
 #     choice, since to hide an active allergy is the worse mistake: where the state placed first is active and the other is
 #     not, the Before orders nothing and the other's documents are set aside (cascade:setAsideForActiveState); otherwise the
 #     person's word stands. Either way the review asks (cascade:orderInDoubtOver). Once they have said of the two states
-#     again, on a later day, a Before in doubt orders nothing.
+#     again, on a later day and in this pod, a Before in doubt orders nothing.
 # A day is the source change time a document gives, else when it was made, answered, gathered or pulled; that of an import
 # is no day, nor is the day a file was received where that is after they spoke.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -74,12 +75,27 @@ WHERE {
     GROUP BY ?other }
   BIND (?said > "0001-01-01T00:00:00Z"^^xsd:dateTime AS ?isDayKnown)
   BIND (?placed != ?other && ?isDayKnown && ?lastChange > ?said && (?undated > 0 || ?firstDay <= ?said) AS ?isGivenSince)
-  BIND (?placed != ?other && !?isGivenSince && (?undated > 0 || ?lastDay > ?lastOther)
-        && ((?undated > 0 && ?times > 1) || IF(?isDayKnown, ?lastDay > ?said || (?lastChange > ?lastOther && ?lastChange > ?firstDay), ?firstDay < ?lastDay)) AS ?isInDoubt)
+  BIND (EXISTS {
+          ?against cascade:verdict cascade:Before ; cascade:earlierMember/cascade:version ?other ; prov:hadMember/cascade:version ?placed ;
+                   prov:wasAttributedTo/a prov:Person ; pav:createdOn|cascade:valueAbsentForReason ?alsoPutIn ;
+                   prov:hadMember/prov:wasGeneratedBy/prov:startedAtTime ?itsStart .
+          FILTER NOT EXISTS { ?against prov:generatedAtTime ?againstSaid FILTER (?againstSaid >= ?itsStart) }
+          FILTER NOT EXISTS {
+            ?replacingIt dct:replaces ?against
+            FILTER NOT EXISTS { ?undoingIt prov:invalidated ?replacingIt }
+          }
+          FILTER NOT EXISTS { ?retractingIt prov:invalidated ?against }
+        } AS ?isContradicted)
+  BIND (?placed != ?other && !?isGivenSince && (?isContradicted || (?undated > 0 || ?lastDay > ?lastOther)
+        && ((?undated > 0 && ?times > 1) || IF(?isDayKnown, ?lastDay > ?said || (?lastChange > ?lastOther && ?lastChange > ?firstDay), ?firstDay < ?lastDay))) AS ?isInDoubt)
   BIND (?isInDoubt && EXISTS {
           ?rather cascade:verdict cascade:Before ; prov:hadMember/cascade:version ?placed , ?other ; prov:wasAttributedTo/a prov:Person ;
                   prov:generatedAtTime ?later .
           FILTER (?rather != ?judgment && ?later > ?said)
+          FILTER NOT EXISTS {
+            ?rather pav:createdOn ?ratherPutIn ; prov:hadMember/prov:wasGeneratedBy/prov:startedAtTime ?ratherStart .
+            FILTER (?ratherStart > ?later)
+          }
           FILTER NOT EXISTS {
             ?replacing dct:replaces ?rather
             FILTER NOT EXISTS { ?undoing prov:invalidated ?replacing }
