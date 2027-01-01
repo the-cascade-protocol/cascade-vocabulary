@@ -8142,9 +8142,15 @@ cascade:MatcherRunShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] ;
     sh:property [
-        sh:path cascade:tookRecordsOf ;
-        sh:nodeKind sh:IRI ;
-        sh:message "A matcher run names whose records it took by an IRI: a patient profile's, the subject's or an import's."@en ;
+        sh:path prov:used ;
+        sh:class cascade:Judgment ;
+        sh:message "A matcher run uses only judgments: those of whose the records it takes are."@en ;
+        sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path prov:wasInfluencedBy ;
+        sh:node [ sh:property [ sh:path prov:invalidated ; sh:minCount 1 ] ] ;
+        sh:message "A matcher run was influenced only by retractions, each an activity that prov:invalidated a judgment of whose the records it takes are."@en ;
         sh:severity sh:Violation
     ] .
 

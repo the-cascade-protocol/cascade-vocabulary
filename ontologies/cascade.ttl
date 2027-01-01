@@ -6714,13 +6714,8 @@ cascade:HandEntrySession a owl:Class ;
 
 cascade:MatcherRun a owl:Class ;
     rdfs:label "matcher run"@en ;
-    rdfs:comment "An act of the matcher over the records an import, an entry session or a sync brought, or over the pod at an open or a recheck; prov:wasInformedBy the act whose records it takes, and it says whose records it took (cascade:tookRecordsOf)."@en ;
+    rdfs:comment "An act of the matcher over the records an import, an entry session or a sync brought, or over the pod at an open or a recheck; prov:wasInformedBy the act whose records it takes. It prov:used each judgment of whose those records are that stood when it ran, an About, a NotAbout or an ImportedFor, and prov:wasInfluencedBy each retraction of such a NotAbout: a judgment taken back is no longer there to be used (runtime/matcher.feature, M1)."@en ;
     rdfs:subClassOf prov:Activity .
-
-cascade:tookRecordsOf a owl:ObjectProperty ;
-    rdfs:label "took records of"@en ;
-    rdfs:comment "Of a matcher run given an activity, whose records it took as the subject's: one of what made them so when it ran, each named by its IRI. It is the cascade:patient of a record's current version, a patient profile a counting About claims or the subject itself, or the import that generated a record's current revision, where a counting ImportedFor of that import makes the record the subject's. A record of the activity that became the subject's by something no run of it names has not been matched, as when a person claims a profile after the import was matched (runtime/matcher.feature, M1). It is no kind of prov:used, whose object is an entity: an import is an activity, and a claimed profile need not be in the pod. A run that took no record of the subject's names nothing."@en ;
-    rdfs:domain cascade:MatcherRun .
 
 cascade:SyncFromAnotherWriter a owl:Class ;
     rdfs:label "sync from another writer"@en ;

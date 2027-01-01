@@ -470,10 +470,15 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:MatcherRunShape ; sh:resultPath prov:wasInformedBy ] ] .
 
-<#matcher-run/took-records-of-a-name> a sht:Validate ;
-  mf:action [ sht:dataGraph <matcher-run/took-records-of-a-name.ttl> ] ;
+<#matcher-run/uses-a-document> a sht:Validate ;
+  mf:action [ sht:dataGraph <matcher-run/uses-a-document.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:MatcherRunShape ; sh:resultPath cascade:tookRecordsOf ] ] .
+              sh:result [ sh:sourceShape cascade:MatcherRunShape ; sh:resultPath prov:used ] ] .
+
+<#matcher-run/influenced-by-no-retraction> a sht:Validate ;
+  mf:action [ sht:dataGraph <matcher-run/influenced-by-no-retraction.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:MatcherRunShape ; sh:resultPath prov:wasInfluencedBy ] ] .
 
 <#sync/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <sync/valid.ttl> ] ;
