@@ -3,7 +3,7 @@ medicines taken now, which word it carries and whether the person is asked. Ever
 import and under either's name."""
 
 from dataclasses import dataclass, replace
-from itertools import product
+from itertools import permutations, product
 
 import pytest
 from rdflib import Literal, URIRef
@@ -243,6 +243,19 @@ class TestAMedicineTheRecordsDoNotSettle:
             now = {name_of(s): o for s, p, o in store.triples() if p == URIRef(CASCADE + "currentRevision")}
             pod.judged(CASCADE.Before, now["a"], now["b"], earlier=now["a"])
             assert pod.medicine()[0] == OVER
+
+        @pytest.mark.parametrize("names", list(permutations("abc")), ids="".join)
+        def test_follows_a_before_beside_a_third_record(self, names):
+            """follows a Before beside a third record: an older active prescription does not put aside the one the person says is the newest, so one is left"""
+            newest, older, halted = names
+            pod = Medicines()
+            for name, each in ((newest, order("active", LATER)), (older, PRESCRIBED), (halted, order("stopped", LATER))):
+                pod.says(name, each)
+            pod.joins(*names)
+            now = {name_of(s): o for s, p, o in pod.derived("oxigraph", EVERYDAY).triples() if p == URIRef(CASCADE + "currentRevision")}
+            pod.judged(CASCADE.Before, now[newest], now[halted], earlier=now[newest])
+            read, lead, _ = pod.medicine()
+            assert (read, lead) == (OVER, halted)
 
         @pytest.mark.parametrize("one, other, shown", [
             (PRESCRIBED, order("stopped", LATER), ACTIVE_STOPPED), (NO_STOP_GIVEN, order("stopped", LATER), OPEN_STOPPED),
