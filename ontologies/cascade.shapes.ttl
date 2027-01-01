@@ -4213,11 +4213,32 @@ cascade:DoNotPerformShape a sh:NodeShape ;
 
     sh:property [
         sh:path prov:specializationOf ;
-        sh:class cascade:PrescribedOrReportedMedication ;
+        sh:or ( [ sh:class cascade:PrescribedOrReportedMedication ] [ sh:class cascade:Vaccination ] [ sh:class cascade:MedicalProcedure ] ) ;
         sh:minCount 1 ;
-        sh:message "A cascade:doNotPerform is stated by a version of a medication request or statement, not of a dispense"@en ;
+        sh:message "A cascade:doNotPerform is stated by a version of a medication request or statement, a vaccination or a procedure, not of a dispense"@en ;
         sh:severity sh:Violation
     ] .
+
+cascade:NotToBeDoneActShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:doNotPerform ;
+    sh:or (
+        [ sh:path cascade:doNotPerform ; sh:hasValue false ]
+        [ sh:path prov:specializationOf ; sh:class cascade:PrescribedOrReportedMedication ; sh:minCount 1 ]
+        [ sh:and (
+            [ sh:path cascade:planned ; sh:in ( false ) ]
+            [ sh:path cascade:workflowStatus ; sh:maxCount 0 ]
+            [ sh:path cascade:performer ; sh:maxCount 0 ]
+            [ sh:path cascade:procedureDate ; sh:maxCount 0 ]
+            [ sh:path cascade:procedureEndDate ; sh:maxCount 0 ]
+            [ sh:path cascade:vaccinationOccurrenceTime ; sh:maxCount 0 ]
+            [ sh:path cascade:ageAtProcedure ; sh:maxCount 0 ]
+            [ sh:path cascade:ageAtProcedureRangeLow ; sh:maxCount 0 ]
+            [ sh:path cascade:ageAtProcedureRangeHigh ; sh:maxCount 0 ]
+            [ sh:path cascade:procedurePerformedText ; sh:maxCount 0 ]
+            [ sh:path cascade:vaccinationOccurrenceText ; sh:maxCount 0 ]
+        ) ]
+    ) ;
+    sh:message "A vaccination or a procedure its source asks not to be done states no cascade:planned true, no cascade:workflowStatus, no performer and no time it was done: it is neither a plan nor an act done"@en .
 
 cascade:PrimarySourceShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:primarySource ;
@@ -4250,7 +4271,7 @@ cascade:PrescribedOrReportedMedicationShape a sh:NodeShape ;
         sh:in ( true false ) ;
         sh:pattern "^(true|false)$" ;
         sh:maxCount 1 ;
-        sh:message "A medication states at most one doNotPerform, the boolean true or false, as FHIR's MedicationRequest.doNotPerform"@en ;
+        sh:message "A medication, a vaccination or a procedure states at most one doNotPerform, the boolean true or false, as FHIR's MedicationRequest.doNotPerform"@en ;
         sh:severity sh:Violation
     ] ;
 

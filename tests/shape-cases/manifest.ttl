@@ -2142,6 +2142,29 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:DoNotPerformShape ; sh:resultPath prov:specializationOf ] ] .
 
+<#record-immunization/do-not-perform> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/do-not-perform.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-procedure/do-not-perform> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/do-not-perform.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-immunization/do-not-perform-and-planned> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/do-not-perform-and-planned.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NotToBeDoneActShape ] ] .
+
+<#record-immunization/do-not-perform-with-an-occurrence-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/do-not-perform-with-an-occurrence-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NotToBeDoneActShape ] ] .
+
+<#record-procedure/do-not-perform-with-a-workflow-status> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-procedure/do-not-perform-with-a-workflow-status.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:NotToBeDoneActShape ] ] .
+
 <#record-immunization/planned-one> a sht:Validate ;
   mf:action [ sht:dataGraph <record-immunization/planned-one.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
