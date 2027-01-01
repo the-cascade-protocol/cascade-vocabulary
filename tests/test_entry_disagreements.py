@@ -321,17 +321,20 @@ class TestWords:
     """
 
     def test_has_each_word_in_both_reads_and_among_the_warnings_a_person_answers(self):
-        """has each word in both reads, and among the warnings a person answers"""
+        """has each word in both reads, and among the warnings a person acknowledges but for those a Taking answers"""
         scheme, concepts = terms(), set(terms().subjects(SKOS.inScheme, CASCADE.EntryDisagreements))
         words = {str(scheme.value(each, SKOS.notation)): (name_of(scheme.value(each, CASCADE.disagreementProperty).replace("#", ":")),
                                                           name_of(each.replace("#", ":"))) for each in concepts}
+        review, warns = query("reads/review.rq"), {word: pair for word, pair in words.items() if word in (DNT, "says-no")}
         rows = {word: (against, concept) for against, word, concept in
-                re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\s+cascade:(\w+)\)', query("reads/review.rq"))}
+                re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\s+cascade:(\w+)\)', review)}
+        asks = {against: word for against, word in re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\)', review) if word in words}
         listed = dict(re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\)', query("reads/disagreements.rq")))
         warning = documents()["judge.schema.json"]["$defs"]["acknowledged"]["properties"]["warning"]["x-cascade-values"]
-        assert rows == words
+        assert rows == warns
+        assert asks == {against: word for word, (against, _) in words.items() if word not in warns}
         assert listed == {against: word for word, (against, _) in words.items()}
-        assert warning == {word: f"cascade:{concept}" for word, (_, concept) in words.items()}
+        assert warning == {word: f"cascade:{concept}" for word, (_, concept) in warns.items()}
 
 
 CASE = MEDICINES["one clinic's order becomes a no after the two were joined"]

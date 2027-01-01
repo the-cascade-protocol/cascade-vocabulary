@@ -1,0 +1,9 @@
+# The reports with a start and no stop of an entry that takes its status from one (cascade:givesNoStopDate, C6h), each to
+# itself: no other record of the entry says that the medication is active, or that it ended since. So the entry reads unknown,
+# as its source states no status, and says beside it that no stop date was given.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+CONSTRUCT { ?report cascade:givesNoStopDate ?report }
+WHERE {
+  ?entry cascade:statusFrom ?from ; cascade:reportWithNoStopDate ?from , ?report .
+}

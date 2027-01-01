@@ -45,6 +45,10 @@
 #     (queries/reads/disagreements.rq), until a person's Acknowledged of that word names every record the item names and, for
 #     each, the document its current revision came from (N16): so it is listed again once one of them changed or another says
 #     no. It names the records on both sides, and for do-not-take the one that says so may be in another entry.
+#   one-stopped, no-stop-date (C6h): a medication entry whose records do not settle whether it is taken, by the word of
+#     cascade:EntryDisagreements that is the kind, until a person's answer that they take it, stopped or are not sure names
+#     every record the item names and, for each, the document its current revision came from (N16): so it asks once, until a
+#     source says something new. It is one question, so no-stop-date is not listed of an entry that is one-stopped.
 #   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
 #     other Sames still join in one entry, with the least of the counting Differents and Separates that keep both apart.
 #   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, not one negative and
@@ -172,6 +176,30 @@ WHERE {
             FILTER (NOT EXISTS { ?seen prov:hadMember ?each }
                     || EXISTS { ?each cascade:currentRevision/prov:wasDerivedFrom ?document
                                 FILTER NOT EXISTS { ?seen prov:wasDerivedFrom ?document } })
+          }
+        }
+        VALUES ?side { 1 2 }
+        BIND (IF(?side = 1, ?record, ?other) AS ?named)
+      } }
+  } UNION {
+    { SELECT DISTINCT ?kind ?about ?named
+      WHERE {
+        VALUES (?against ?kind) {
+          (cascade:besideStopped  "one-stopped")
+          (cascade:givesNoStopDate  "no-stop-date")
+        }
+        ?record ?against ?other ; cascade:inEntry ?about .
+        FILTER (?kind = "one-stopped" || NOT EXISTS { ?inUse cascade:besideStopped ?stopped ; cascade:inEntry ?about })
+        FILTER NOT EXISTS {
+          ?answer cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:wasAttributedTo/a prov:Person .
+          FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+          FILTER NOT EXISTS {
+            ?one ?against ?two . ?one cascade:inEntry ?about .
+            VALUES ?place { 1 2 }
+            BIND (IF(?place = 1, ?one, ?two) AS ?each)
+            FILTER (NOT EXISTS { ?answer prov:hadMember ?each }
+                    || EXISTS { ?each cascade:currentRevision/prov:wasDerivedFrom ?document
+                                FILTER NOT EXISTS { ?answer prov:wasDerivedFrom ?document } })
           }
         }
         VALUES ?side { 1 2 }

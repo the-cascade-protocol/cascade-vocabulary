@@ -28,6 +28,8 @@
         "directions-differ",
         "do-not-take",
         "says-no",
+        "one-stopped",
+        "no-stop-date",
         "judged-different-still-joined",
         "dates-cannot-tell",
         "joined-on-one-day",

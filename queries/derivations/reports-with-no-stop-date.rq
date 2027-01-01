@@ -1,0 +1,28 @@
+# The reports of a medication's use that give a start and no stop (cascade:reportWithNoStopDate, C6h), of an entry: what its
+# source states leaves open whether the medication is still taken, and leans to it. C-CDA R2.1's Medication Activity:
+# "Ongoing medications will not have a stop date (or will have a stop date with a suitable NULL value)." FHIR R4's
+# MedicationStatement.effective[x]: "If the medication is still being taken at the time the statement is recorded, the "end"
+# date will be omitted." Neither says that every report with no stop is of a medication still taken, so this is never the
+# class active.
+# A report is a record that is no request: it states no intent and is not prescribed (L1). It is one when its class is
+# unknown, and not where its source says something else of it: that it is meant for later (intended, draft, new), was
+# replaced (obsolete) or was not done; that it is not to be taken; or how long the course is, by its dosage's bounds or its
+# count, since a source that says when the course ends has not left the stop out. No age makes one too old: no standard
+# gives a limit.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?entry cascade:reportWithNoStopDate ?report }
+WHERE {
+  ?report cascade:currentVersionStatusLifecycle cascade:MedicationUnknown ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+  ?version cascade:medicationUseStartDate ?start .
+  FILTER NOT EXISTS { ?version cascade:medicationUseEndDate ?stop }
+  FILTER NOT EXISTS { ?version cascade:medicationRequestIntent ?intent }
+  FILTER NOT EXISTS { ?version cascade:prescribedOrReported "prescribed" }
+  FILTER NOT EXISTS { ?version cascade:doNotPerform true }
+  FILTER NOT EXISTS { ?version cascade:statedAbsent true }
+  FILTER NOT EXISTS { ?version cascade:workflowStatus ?status
+                      FILTER (LCASE(STR(?status)) IN ("intended", "draft", "new", "obsolete", "not-done")) }
+  FILTER NOT EXISTS { ?version cascade:structuredDosage ?dosage .
+                      ?dosage cascade:dosageBoundsPeriodEnd|cascade:dosageBoundsDuration|cascade:dosageBoundsRangeLow|cascade:dosageBoundsRangeHigh|cascade:dosageCount ?length }
+}

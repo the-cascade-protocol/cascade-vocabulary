@@ -1,0 +1,31 @@
+# The medication entries a list of what is taken now has (cascade:listedAsTaken, C6h): those of the class active, and those
+# that read unknown because a report gives a start and no stop (reports-that-give-no-stop-date.rq). The second is a
+# leaning, and no source's word: it ends with the person's answer that they stopped taking it, while that is the newest
+# answer over the entry (L3), names every such report and was shown each from the document its current revision came from
+# (N16). So a report that changed is listed again.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?entry cascade:listedAsTaken true }
+WHERE {
+  { ?entry cascade:statusLifecycle cascade:MedicationActive }
+  UNION
+  { { SELECT DISTINCT ?entry WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry } }
+    FILTER NOT EXISTS {
+      ?answered cascade:inEntry ?entry .
+      ?answer prov:hadMember ?answered ; cascade:countsUnderLens true ; cascade:verdict cascade:StoppedTaking ;
+              prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?at .
+      FILTER NOT EXISTS {
+        ?otherAnswered cascade:inEntry ?entry .
+        ?newer prov:hadMember ?otherAnswered ; cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:generatedAtTime ?newerAt .
+        FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+        FILTER (?newerAt > ?at || (?newerAt = ?at && STR(?newer) > STR(?answer)))
+      }
+      FILTER NOT EXISTS {
+        ?each cascade:givesNoStopDate ?each ; cascade:inEntry ?entry .
+        FILTER (NOT EXISTS { ?answer prov:hadMember ?each }
+                || EXISTS { ?each cascade:currentRevision/prov:wasDerivedFrom ?document
+                            FILTER NOT EXISTS { ?answer prov:wasDerivedFrom ?document } })
+      }
+    } }
+}

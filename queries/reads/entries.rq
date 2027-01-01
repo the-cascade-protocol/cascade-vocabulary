@@ -32,7 +32,8 @@
 # two answers can both pass and the entry gets two rows. The runtime writes Z.
 #
 # The runtime's call is GET /entries?kind=&status=. Bind ?kind to a record class and ?wanted to a status to filter;
-# left UNDEF, it lists every entry. An entry that holds a lab result and an observation (queries/derivations/entries.rq)
+# left UNDEF, it lists every entry. "active" asks for what is taken now, so it also lists a medication that reads unknown
+# because a report gives its start and no stop (cascade:listedAsTaken, C6h); the row still says unknown. An entry that holds a lab result and an observation (queries/derivations/entries.rq)
 # is a lab result's, whichever leads it, and never an observation's. The class alone does not make either list (rule C11
 # of runtime/currency.feature): a runtime adds to the lab results the entries of observations answered stated, by-table
 # or unknown, and leaves out of the observations those answered stated or by-table. One answered unknown is in both, so
@@ -92,5 +93,5 @@ WHERE {
       FILTER (?newerAt > ?takingAt || (?newerAt = ?takingAt && STR(?newer) > STR(?takingJudgment)))
     }
   }
-  FILTER (!BOUND(?wanted) || ?status = ?wanted)
+  FILTER (!BOUND(?wanted) || ?status = ?wanted || (STR(?wanted) = "active" && EXISTS { ?entry cascade:listedAsTaken true }))
 }

@@ -3,7 +3,11 @@
 # never takes it from a member the person entered. A member states a status by its clinical status or its workflow status, and
 # also by a verification status of refuted, which rules the record out, by cascade:statedAbsent true, which says what was
 # looked for is not there, and by the class
-# cascade:MedicationDoNotTake (medication-lifecycles.rq), a request that the medication not be taken.
+# cascade:MedicationDoNotTake (medication-lifecycles.rq), a request that the medication not be taken. So does a report of use
+# with a start and no stop (reports-with-no-stop-date.rq), though its class is unknown.
+# A medication of the class unknown gives none while another that speaks says more: one of the class active, or, unless it is
+# such a report itself, such a report (C6e). FHIR R4's completed, of a prescription, says "All actions that are implied by the
+# prescription have occurred", which says nothing against another.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -17,6 +21,10 @@ WHERE {
   OPTIONAL { ?version cascade:verificationStatus ?ruledOut FILTER (?ruledOut = "refuted") }
   OPTIONAL { ?version cascade:statedAbsent ?absent FILTER (?absent = true) }
   OPTIONAL { ?member cascade:currentVersionStatusLifecycle ?notToBeTaken FILTER (?notToBeTaken = cascade:MedicationDoNotTake) }
-  FILTER (BOUND(?stated) || BOUND(?ruledOut) || BOUND(?absent) || BOUND(?notToBeTaken))
+  BIND (EXISTS { ?entry cascade:reportWithNoStopDate ?member } AS ?open)
+  FILTER (?open || BOUND(?stated) || BOUND(?ruledOut) || BOUND(?absent) || BOUND(?notToBeTaken))
+  FILTER (NOT EXISTS { ?member cascade:currentVersionStatusLifecycle cascade:MedicationUnknown }
+          || (NOT EXISTS { ?entry cascade:speakingMember/cascade:currentVersionStatusLifecycle cascade:MedicationActive }
+              && (?open || NOT EXISTS { ?entry cascade:speakingMember ?report ; cascade:reportWithNoStopDate ?report })))
   FILTER (!?documentsOnly || EXISTS { ?revision prov:wasDerivedFrom [] })
 }

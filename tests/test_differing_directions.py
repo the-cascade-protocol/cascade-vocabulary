@@ -454,11 +454,11 @@ class TestWhichPrescriptionAnEntryShowsFirst:
         @pytest.mark.parametrize("changes", [{"status": "stopped"}, {"status": "cancelled"}, {"status": "not-taken"}, {"not_to_be_taken": True, "status": "active"}],
                                  ids=["stopped", "cancelled", "not taken", "not to be taken"])
         def test_leaves_one_that_says_no_in_another_way(self, changes):
-            """shows November's first, the last its source changed, where it is not in error, whatever else it says; and takes its
-            status and day from it only where it makes no negative statement, as one stopped makes none"""
+            """shows November's first, the last its source changed, where it asks that it not be taken, and June's, active, where
+            November's is over (C6e, 5); and takes the status and the day from June's"""
             shown = in_every_order([self.JUNE, like(self.IN_ERROR, **changes)])
-            speaks = "november" if changes == {"status": "stopped"} else "june"
-            assert (shown.lead, shown.status_from, shown.date_from) == ("november", speaks, speaks)
+            first = "november" if "not_to_be_taken" in changes else "june"
+            assert (shown.lead, shown.status_from, shown.date_from) == (first, "june", "june")
 
         def test_does_the_same_for_a_dispense(self):
             """shows the other of two dispenses where the later is in error in words that no exclusion reads, by either engine"""
@@ -589,7 +589,6 @@ class TestWhenDirectionsDiffer:
             assert shown.differ == ({"june", "november"} if differ else frozenset())
 
     @pytest.mark.parametrize("a, b", [
-        pytest.param(like(on_a_list, changed="2026-12-01"), november, id="the list's record changed at its source since"),
         pytest.param(like(on_a_list, made="2026-12-28"), november, id="the list in the newer document"),
         pytest.param(like(on_a_list, directions=NOVEMBER, made="2026-12-28"), june, id="the list with the other dose"),
         pytest.param(like(on_a_list, written="2026-06-01", made="2026-12-28"), november, id="a list that dates the prescription")])
@@ -600,7 +599,7 @@ class TestWhenDirectionsDiffer:
 
     def test_names_a_list_behind_a_prescription(self):
         """says so too where the prescription, in the newer document, leads"""
-        for each in (on_a_list, like(on_a_list, written="2026-12-01")):
+        for each in (on_a_list, like(on_a_list, written="2026-12-01"), like(on_a_list, changed="2026-12-01")):
             shown = in_every_order([each, like(november, made="2026-12-28")])
             assert (shown.lead, shown.status_from, shown.differ) == ("november", "november", {"list", "november"})
 
@@ -664,9 +663,10 @@ class TestWhenDirectionsDiffer:
         pytest.param({"status": None, "not_to_be_taken": True}, id="no status, and not to be taken"),
         pytest.param({"status": None, "intent": "proposal"}, id="no status, and a proposal")])
     def test_lists_nothing_for_a_lead_that_is_not_to_be_followed(self, changes):
-        """lists nothing where the lead is stopped, paused, cancelled, negative or a proposal"""
+        """lists nothing where the lead is negative or a proposal, or where the newest is stopped, paused or cancelled, and so
+        does not lead"""
         shown = in_every_order([like(june, written=None, made="2026-12-28", **changes), november])
-        assert (shown.lead, shown.differ) == ("june", frozenset())
+        assert (shown.lead, shown.differ) == ("june" if changes["status"] is None else "november", frozenset())
 
     def test_lists_nothing_for_a_taper_in_one_prescription(self):
         """lists nothing for one prescription whose dosages are the steps of a taper"""
