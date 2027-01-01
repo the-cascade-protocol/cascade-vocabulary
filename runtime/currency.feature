@@ -437,7 +437,10 @@ Feature: Currency
     An entry's cascade:leadMember is a record the person entered when it holds one; otherwise the member left once a
     Before outside a cycle has placed the others' current states before its own, directly or through others, and an active prescription written later has
     put the earlier ones aside (C6e), ranked by C2's steps 3, 4 and 6 over all
-    those members' sightings together, then by the least member IRI. They are pooled, not one time taken from each member:
+    those members' sightings together, then by the least member IRI. Where steps 3 and 4 leave no sighting of any of them,
+    as in a pod whose writer put a change time beside the day a file was brought in, the least member IRI is taken among them
+    all (of a medication's, after C6e's order): a name says nothing of which is newer, but an entry always has a lead.
+    The sightings are pooled, not one time taken from each member:
     a document that only confirms a member's state, in the same words or others, must never hand the entry to another
     member's older state. So the latest change time, and whether any date is better than the day a file was brought in,
     are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
