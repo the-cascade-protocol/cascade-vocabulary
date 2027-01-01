@@ -158,6 +158,43 @@
       "description": "What a result's flag means, a concept of cascade:ResultFlagMeanings by its skos:notation: the group of HL7's normality hierarchy its interpretation code falls under, as that scheme says.",
       "enum": ["normal", "abnormal", "low", "high", "critical-abnormal", "critical-low", "critical-high"]
     },
+    "flaggedComponent": {
+      "description": "A component of a result that its source flagged, as the systolic of a blood pressure: which it is, its own value and its own flags. The flags are of this value and never of the whole result.",
+      "type": "object",
+      "properties": {
+        "name": { "description": "What the component observed, as the source wrote it (cascade:testName).", "type": "string" },
+        "codes": {
+          "description": "Its codes, their IRIs (cascade:testCode): LOINC 8480-6 for a systolic blood pressure.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "codesInOtherSystem": {
+          "description": "Its codes in a system with no IRI form.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "entry.schema.json#/$defs/codeInOtherSystem" }
+        },
+        "value": { "description": "Its own value, as a row gives one; left out when it states none.", "type": "string" },
+        "unit": { "description": "The unit of its value.", "type": "string" },
+        "flag": {
+          "description": "Its interpretation code, or its codes when it states more than one, but for N (normal), which is never said.",
+          "anyOf": [
+            { "type": "string" },
+            { "type": "array", "minItems": 2, "items": { "type": "string" } }
+          ]
+        },
+        "flagMeaning": {
+          "description": "What its flags mean, as a row's `flagMeaning` has it, here without being asked for; left out when no flag falls under a group.",
+          "anyOf": [
+            { "$ref": "#/$defs/flagMeaning" },
+            { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/flagMeaning" } }
+          ]
+        }
+      },
+      "required": ["flag"],
+      "additionalProperties": false
+    },
     "laboratory": {
       "description": "Whether a result is a laboratory's, as rule C11 of runtime/currency.feature answers it: `stated` when its source says laboratory (a cascade:LaboratoryTestResult, or an observation whose category is HL7's observation-category `laboratory` or v2-0074 `LAB`); `by-table` when it does not, and the pod's cascade:CodeClasses table gives its LOINC code the laboratory class; `no` when its source gives it a category of HL7's observation-category system other than laboratory, or the table gives its code another class; `unknown` otherwise: a category of any other system says nothing. Worked out at the read and never written.",
       "type": "object",
@@ -334,7 +371,7 @@
         }
       ],
       "x-cascade-runtime-adds": [
-        "items[].takingAnswer.saidBy", "items[].takingAnswer.judgment", "items[].takingAnswer.records[]", "items[].ref", "items[].kind", "items[].abatement", "items[].sources", "items[].codes[]", "items[].value", "items[].unit", "items[].rangeLow", "items[].rangeLowUnit", "items[].rangeHigh", "items[].rangeHighUnit", "items[].rangeText", "items[].rangeCount", "items[].flag", "items[].flagMeaning", "items[].subpotent", "items[].supplement", "next",
+        "items[].takingAnswer.saidBy", "items[].takingAnswer.judgment", "items[].takingAnswer.records[]", "items[].ref", "items[].kind", "items[].abatement", "items[].sources", "items[].codes[]", "items[].value", "items[].unit", "items[].rangeLow", "items[].rangeLowUnit", "items[].rangeHigh", "items[].rangeHighUnit", "items[].rangeText", "items[].rangeCount", "items[].flag", "items[].flagMeaning", "items[].flaggedComponents[].name", "items[].flaggedComponents[].codes[]", "items[].flaggedComponents[].codesInOtherSystem[].system", "items[].flaggedComponents[].codesInOtherSystem[].code", "items[].flaggedComponents[].value", "items[].flaggedComponents[].unit", "items[].flaggedComponents[].flag", "items[].flaggedComponents[].flagMeaning", "items[].subpotent", "items[].supplement", "next",
         "items[].class",
         "items[].from.activities[]", "items[].from.arrived", "items[].from.documents[].id", "items[].from.documents[].label", "items[].from.documents[].created", "items[].from.documents[].createdAsWritten", "items[].from.documents[].retrieved", "items[].from.documents[].received", "items[].from.documents[].retrievedFrom", "items[].from.documents[].title", "items[].from.documents[].language", "items[].from.documents[].identifiers[].system", "items[].from.documents[].identifiers[].value", "items[].from.documents[].setIdentifier.system", "items[].from.documents[].setIdentifier.value", "items[].from.documents[].version", "items[].from.documents[].type.text", "items[].from.documents[].type.codes[]", "items[].from.documents[].type.codesInOtherSystem[].system", "items[].from.documents[].type.codesInOtherSystem[].code", "items[].from.documents[].documentedActs.texts[]", "items[].from.documents[].documentedActs.codes[]", "items[].from.documents[].documentedActs.codesInOtherSystem[].system", "items[].from.documents[].documentedActs.codesInOtherSystem[].code", "items[].from.documents[].replaces[].record", "items[].from.documents[].replaces[].identifier.system", "items[].from.documents[].replaces[].identifier.value", "items[].from.documents[].replaces[].ref", "items[].from.documents[].appends[].record", "items[].from.documents[].appends[].identifier.system", "items[].from.documents[].appends[].identifier.value", "items[].from.documents[].appends[].ref", "items[].from.from[]", "items[].from.label", "items[].from.sessions[].id", "items[].from.sessions[].kind", "items[].from.sessions[].label", "items[].from.writers[].id", "items[].from.writers[].kind", "items[].from.writers[].name",
         "items[].history.code", "items[].history.ended", "items[].history.lead", "items[].history.lifecycle", "items[].history.listedAsTaken", "items[].history.medication", "items[].history.started", "items[].history.status", "items[].history.written",
@@ -916,6 +953,13 @@
             { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/flagMeaning" } }
           ]
         },
+        "flaggedComponents": {
+          "description": "A lab result's or an observation's row: each component whose source flagged it other than normal, as the 210 of a blood pressure of 210 over 80, to show on the row as \"systolic 210: critical high\" (cascade:showsFlaggedComponent, rule C6i). They are of the records `flag` is of: each that gives the value the row shows, and each that gives no value. `flag` is never one of these, and these are never flags of the whole. Given whether or not it is asked for, as no other field of the row says it; left out when no component is flagged.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/flaggedComponent" }
+        },
         "lead": {
           "description": "An include (`lead`): the lead record and the statements of its current version.",
           "$ref": "#/$defs/lead"
@@ -1110,7 +1154,7 @@
       "description": "The row of an entry that holds a laboratory test result: one of whose records its source says is a laboratory's.",
       "type": "object",
       "x-cascade-class": "cascade:LaboratoryTestResult",
-      "x-cascade-default-fields": ["date", "laboratory"],
+      "x-cascade-default-fields": ["date", "laboratory", "flaggedComponents"],
       "allOf": [
         { "$ref": "#/$defs/summary" },
         {
@@ -1126,14 +1170,15 @@
       "properties": {
         "ref": { "type": "string", "pattern": "^lab-result@e:[0-9a-f]{12}$" },
         "date": { "type": "string" },
-        "laboratory": { "$ref": "#/$defs/laboratory" }
+        "laboratory": { "$ref": "#/$defs/laboratory" },
+        "flaggedComponents": { "$ref": "#/$defs/summary/properties/flaggedComponents" }
       }
     },
     "observation": {
       "description": "An observation's row. One whose `laboratory` answer is not `no` is in the lab results list too, with this reference, and has a lab result's `class` and `test` when they are asked for.",
       "type": "object",
       "x-cascade-class": "cascade:Observation",
-      "x-cascade-default-fields": ["date", "laboratory"],
+      "x-cascade-default-fields": ["date", "laboratory", "flaggedComponents"],
       "allOf": [
         { "$ref": "#/$defs/summary" },
         {
@@ -1146,7 +1191,8 @@
       "properties": {
         "ref": { "type": "string", "pattern": "^observation@e:[0-9a-f]{12}$" },
         "date": { "type": "string" },
-        "laboratory": { "$ref": "#/$defs/laboratory" }
+        "laboratory": { "$ref": "#/$defs/laboratory" },
+        "flaggedComponents": { "$ref": "#/$defs/summary/properties/flaggedComponents" }
       }
     },
     "variant": {

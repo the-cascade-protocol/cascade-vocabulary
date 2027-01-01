@@ -325,7 +325,12 @@ VALID = {
                                   {"ref": "lab-result@e:25a4876c740b", "name": "HbA1c", "date": "2025-03", "flag": ["H", "HH"],
                                    "flagMeaning": "critical-high"},
                                   {"ref": "lab-result@e:25a4876c740b", "name": "x", "flag": ["H", "L"],
-                                   "flagMeaning": ["high", "low"]}],
+                                   "flagMeaning": ["high", "low"]},
+                                  {"ref": "lab-result@e:25a4876c740b", "name": "Blood pressure", "flaggedComponents": [
+                                      {"name": "Systolic", "codes": ["http://loinc.org/rdf/8480-6"], "value": "210", "unit": "mm[Hg]",
+                                       "flag": "HH", "flagMeaning": "critical-high"},
+                                      {"codesInOtherSystem": [{"system": "http://example.org/local", "code": "DIA"}], "flag": ["H", "POS"],
+                                       "flagMeaning": "high"}]}],
                         "next": CURSOR},
                        {"items": [{"ref": "report@e:25a4876c740b", "name": "ECG", "class": "ecg"},
                                   {"ref": "report@e:25a4876c740b", "name": "Scan", "class": "imaging"},
@@ -824,6 +829,8 @@ BROKEN = {
         "entries", "request", {"kind": ["condition", "allergy"], "conditionStatus": "past"}),
     "an entries lab result row of a flag meaning that is a code": ("entries", "answer", {"items": [{
         "ref": "lab-result@e:25a4876c740b", "name": "x", "flagMeaning": "H"}]}),
+    "an entries lab result row of a flagged component with no flag": ("entries", "answer", {"items": [{
+        "ref": "lab-result@e:25a4876c740b", "name": "x", "flaggedComponents": [{"name": "Systolic", "value": "210"}]}]}),
     "an entries lab result row of a list of one flag meaning": ("entries", "answer", {"items": [{
         "ref": "lab-result@e:25a4876c740b", "name": "x", "flagMeaning": ["high"]}]}),
     "an entries request of a status list that is empty": ("entries", "request", {"status": []}),
