@@ -3500,7 +3500,7 @@ cascade:sightingSetAsideByWithdrawal a owl:ObjectProperty ;
 
 cascade:planState a owl:ObjectProperty ;
     rdfs:label "plan state"@en ;
-    rdfs:comment "Derived: of a vaccination, a procedure or a visit whose source gives it as done under the same number too (cascade:doneState), a version that says it is planned (cascade:planned) or is not to be done (cascade:doNotPerform), that no person entered and that is not entered-in-error (queries/derivations/states-done-and-planned.rq; runtime/currency.feature, C2, step 2c)."@en .
+    rdfs:comment "Derived: of a vaccination, a procedure or a visit whose source gives it as done under the same number too (cascade:doneState), a version that says it is planned (cascade:planned) or is not to be done (cascade:doNotPerform), that no person entered and whose cascade:workflowStatus is neither entered-in-error nor planned: the last is a status its source states, and its own later word stands (queries/derivations/states-done-and-planned.rq; runtime/currency.feature, C2, step 2c)."@en .
 
 cascade:doneState a owl:ObjectProperty ;
     rdfs:label "done state"@en ;

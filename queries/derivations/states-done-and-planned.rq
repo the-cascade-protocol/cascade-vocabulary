@@ -3,6 +3,8 @@
 # is planned or is not to be done, and those that say it was done or has begun (cascade:doneState). HL7's RIM, which CDA R2
 # is made of, has one identifier name one act, and an act never turn from an event into a plan: "The moodCode of a single
 # Act-instance never changes. Mood is not state." So a plan is no newer state of what was done.
+# That is of a plan told by the form of its entry alone. A visit whose source states the status planned is no such plan
+# (FHIR's Encounter.status, cascade:planned): a status is state, which FHIR lets go back, so its source's later word stands.
 # What was done is a version that states neither, no other negative (cascade:NegativeStatements), and no status by which nothing
 # was: FHIR R4's not-done, cancelled ("has ended before it has begun"), preparation ("The core event has not started yet"),
 # unknown or entered-in-error. One with no status is the act itself (cascade:planned). A plan the person entered is no such
@@ -20,7 +22,7 @@ WHERE {
   ?record cascade:recordKind ?kind .
   FILTER (?kind IN ("Immunization", "Procedure", "Visit"))
   FILTER EXISTS { ?planRevision cascade:version ?plan ; cascade:revisionOf ?record . ?planSeen cascade:sightingOf ?planRevision . ?record cascade:standingSighting ?planSeen }
-  FILTER NOT EXISTS { ?plan cascade:workflowStatus ?planStatus FILTER (?planStatus = "entered-in-error") }
+  FILTER NOT EXISTS { ?plan cascade:workflowStatus ?planStatus FILTER (?planStatus IN ("planned", "entered-in-error")) }
   FILTER NOT EXISTS {
     ?entered cascade:version ?plan ; cascade:observedAsOfBasis cascade:ObservedFromEntrySessionStarted . ?enteredSeen cascade:sightingOf ?entered .
     ?record cascade:standingSighting ?enteredSeen .

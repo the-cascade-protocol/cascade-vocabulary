@@ -259,7 +259,8 @@ Feature: Currency
     2c. of a vaccination, a procedure or a visit, remove every state that says it is planned, or is not to be done, where
        these steps would pick one and would without them pick a state that says it was done; and so where such a plan was
        seen as late as what was done, and only its name came second. What was done so stays done, whatever the dates. A
-       plan the person entered stays, and one marked as entered in error is a withdrawal, no plan;
+       plan the person entered stays, and one marked as entered in error is a withdrawal, no plan. A visit whose source
+       states the status planned is none either: that is a status, and the source's later word on it stands;
     3. keep the sightings at the latest source change time, and those carrying none;
     4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
        cascade:ObservedFromImportStarted) when one resting on another time that stands is left, whatever its time; and
@@ -304,9 +305,13 @@ Feature: Currency
     and says of Act.moodCode: "The moodCode of a single Act-instance never changes. Mood is not state. To describe the
     progression of a business activity from defined to planned to executed, etc. one must instantiate different
     Act-instances in the different moods". So a source that gives one number to an event and to a plan has named two acts
-    by it. The plan may be the one that was then carried out, and else is another, as the next dose is. Of a visit alone
-    FHIR R4 has one record go from plan to event, and in that order: "Typically these are in order or the organization's
-    workflow: planned, in-progress, finished/cancelled" (encounter.html, 8.11.1.1).
+    by it. The plan may be the one that was then carried out, and else is another, as the next dose is.
+    So the step is for a plan told by the form of its entry alone, as CDA's mood tells it. A status is state, and can go
+    back. Of a visit alone FHIR R4 has one record go from plan to event: "Typically these are in order or the organization's
+    workflow: planned, in-progress, finished/cancelled" (encounter.html, 8.11.1.1). That is the typical order and not the
+    only one: "additional transitions may be supported, including from terminal nodes (e.g. from "completed" back to
+    "in-progress")" (event.html, 12.4.6). So a visit its source states as planned after it stated it as finished reads as
+    planned, as any later status does.
     A state says that the act was done where it states no plan, no other negative, nor a status by which nothing was: not-done, cancelled, preparation
     ("The core event has not started yet"), unknown or entered-in-error. So one under way, and one stopped "after at least
     some of the 'main' activity (beyond preparation) has occurred" (codesystem-event-status.html), count as done. So do one on
