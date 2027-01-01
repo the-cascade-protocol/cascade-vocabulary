@@ -37,6 +37,11 @@ def report(status, start=JUNE, stop=None, **more):
     return Medicine(status, start=start, stop=stop, reported=True, **{"made": stop or start or JUNE, **more})
 
 
+def asserted(day):
+    """That the source says when the report was asserted, whenever its file was made."""
+    return {"more": (("assertedDate", as_written(day)),)}
+
+
 class Medicines(Clinics):
     def says(self, name, each):
         """One import of one document that gives the record this state."""
@@ -178,6 +183,18 @@ PAIRS = {
     "a report since 2018 with no stop and a list, of that day, of a course that ended in August": (
         report(None, "2018-01-01", made=JUNE), lambda day: report("completed", "2018-01-01", "2026-08-01", made=day),
         (OPEN_STOPPED, OPEN_STOPPED, OVER)),
+    "a report that it is taken, asserted in January in a file of June, and one that it was not": (
+        report("active", "2018-01-01", made=JUNE, **asserted("2026-01-15")), lambda day: report("not-taken", None, made=day), (ACTIVE_NOT_TAKEN,) * 3),
+    "an active prescription and a report that it was not taken, asserted in March": (
+        PRESCRIBED, lambda day: report("not-taken", None, made=day, **asserted("2026-03-01")), (ACTIVE,) * 3),
+    "an active prescription and a report that it was not taken, asserted in that year": (
+        PRESCRIBED, lambda day: report("not-taken", None, made=day, **asserted("2026")), (ACTIVE_NOT_TAKEN,) * 3),
+    "a report since 2018 with no stop, asserted in January 2019, and a list of a course that ended that March": (
+        report(None, "2018-01-01", made=JUNE, **asserted("2019-01-10")),
+        lambda day: report("completed", "2018-01-01", "2019-03-01", made=day), (OPEN_STOPPED, OPEN_STOPPED, OVER)),
+    "a report since 2018 with no stop, asserted in the year of the stop, and a list of a course that ended that March": (
+        report(None, "2018-01-01", made=JUNE, **asserted("2019")),
+        lambda day: report("completed", "2018-01-01", "2019-03-01", made=day), (OPEN_STOPPED, OPEN_STOPPED, OVER)),
 }
 CASES = [pytest.param(one, other(day), reads, swapped, turned, id=f"{name}, {when}, {'ba'[not swapped]} first named{', turned' if turned else ''}")
          for name, (one, other, expected) in PAIRS.items()
@@ -329,10 +346,93 @@ class TestAMedicineTheRecordsDoNotSettle:
             pod.joins("a", "b")
             entries, asked = self.words(pod)
             assert (entries["a"], asked) == ((True, (NOT_TAKEN, STOPPED)), {STOPPED: {"a", "b", "c"}})
-            pod.is_answered(CASCADE.Taking, "a", "b")
+            pod.is_answered(CASCADE.Taking, "a")
             assert self.words(pod)[1] == {STOPPED: {"a", "b", "c"}}
-            pod.is_answered(CASCADE.Taking, "a", "b", "c")
+            pod.is_answered(CASCADE.Taking, "a", "b")
             assert self.words(pod)[1] == {}
+
+        def items(self, pod, engine="oxigraph"):
+            """Each item of the review that asks whether a medicine is taken, by its kind and the records it names."""
+            named = {}
+            for row in pod.derived(engine, EVERYDAY).select(query("reads/review.rq")):
+                if str(row["kind"]) in (STOPPED, NO_STOP, NOT_TAKEN):
+                    named.setdefault((str(row["kind"]), row["about"]), set()).add(name_of(row["named"]))
+            return sorted((kind, tuple(sorted(names))) for (kind, _), names in named.items())
+
+        THREE = (("a", PRESCRIBED), ("b", report(None, "2018-01-01", made=JUNE)), ("c", report("not-taken", None, made=LATER)))
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("order_of", list(permutations(range(3))), ids=str)
+        def test_asks_one_question_of_a_medicine_in_two_entries(self, order_of, engine):
+            """asks one question of a medicine that two entries hold, naming the records of both"""
+            pod = self.apart(*(self.THREE[each] for each in order_of))
+            assert self.items(pod, engine) == [(NOT_TAKEN, ("a", "b", "c"))]
+
+        def test_asks_it_as_stopped_when_one_of_the_entries_has_a_stopped_record(self):
+            """asks it as one that was stopped when a record of either entry says so, about that entry"""
+            pod = self.apart(*self.THREE, ("d", order("stopped", LATER)))
+            pod.joins("a", "d")
+            assert self.items(pod) == [(STOPPED, ("a", "b", "c", "d"))]
+            store = pod.derived("oxigraph", EVERYDAY)
+            entry = {name_of(s): o for s, p, o in store.triples() if p == CASCADE.inEntry}
+            assert {row["about"] for row in store.select(query("reads/review.rq")) if str(row["kind"]) == STOPPED} == {entry["a"]}
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        @pytest.mark.parametrize("answered", ["a", "b"])
+        def test_settles_it_by_an_answer_over_one_entry(self, answered, verdict, engine):
+            """is settled for both entries by an answer over the records of either alone"""
+            pod = self.apart(*self.THREE)
+            pod.is_answered(verdict, answered)
+            listed = verdict != CASCADE.StoppedTaking
+            assert self.items(pod, engine) == []
+            entries = self.words(pod, engine)[0]
+            assert (entries["a"][0], entries["b"][0]) == (listed, listed)
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("name, each", [
+            ("a", replace(PRESCRIBED, made="2026-12-01", more=(("medicationInstructions", "with food"),))),
+            ("b", report(None, "2018-01-02", made="2026-12-01")), ("c", report("not-taken", None, made="2026-12-01", more=(("medicationInstructions", "asked twice"),))),
+            ("d", report("not-taken", None, made="2026-12-02")), ("d", order("active", "2026-12-02"))],
+            ids=["the answered one", "the other entry's", "the list", "another list", "another prescription"])
+        def test_asks_again_once_a_source_says_something_new_of_any(self, name, each, engine):
+            """asks again, and lists both again, once a source says something new of any record of either, named or not"""
+            pod = self.apart(*self.THREE)
+            pod.is_answered(CASCADE.StoppedTaking, "a")
+            pod.says(name, each)
+            if name == "d" and not each.reported:
+                pod.says("c", report("not-taken", None, made="2026-12-03"))
+            entries = self.words(pod, engine)[0]
+            assert (len(self.items(pod, engine)), entries["a"][0], entries["b"][0]) == (1, True, True)
+
+        def test_asks_when_the_list_comes_after_the_answer(self):
+            """asks when the list comes after the person answered: it says something new"""
+            pod = self.apart(*self.THREE[:1])
+            pod.is_answered(CASCADE.StoppedTaking, "a")
+            pod.says(*self.THREE[2])
+            assert self.items(pod) == [(NOT_TAKEN, ("a", "c"))]
+
+        def test_settles_no_entry_by_an_answer_over_the_list_alone(self):
+            """settles nothing by an answer over the list that says it is not taken, which is no medicine listed as taken"""
+            pod = self.apart(*self.THREE)
+            pod.is_answered(CASCADE.StoppedTaking, "c")
+            assert self.items(pod) == [(NOT_TAKEN, ("a", "b", "c"))]
+
+        def test_lists_both_again_by_a_newer_answer_over_the_other(self):
+            """lists both again by a newer answer, over the other entry, that the person takes it"""
+            pod = self.apart(*self.THREE)
+            pod.is_answered(CASCADE.StoppedTaking, "a")
+            pod.import_()
+            pod.is_answered(CASCADE.Taking, "b")
+            entries = self.words(pod)[0]
+            assert (self.items(pod), entries["a"][0], entries["b"][0]) == ([], True, True)
+
+        def test_answers_two_entries_with_no_such_list_one_by_one(self):
+            """answers two entries of one code one by one where no list says that it is not taken"""
+            pod = self.apart(("a", NO_STOP_GIVEN), ("b", report(None, "2018-01-01", made=JUNE)))
+            pod.is_answered(CASCADE.StoppedTaking, "a")
+            entries = self.words(pod)[0]
+            assert (self.items(pod), entries["a"][0], entries["b"][0]) == ([(NO_STOP, ("b",))], False, True)
 
         @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
         @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
@@ -417,6 +517,45 @@ class TestAMedicineTheRecordsDoNotSettle:
             pod.says("b", order("stopped"))
             pod.add((version, CASCADE.priorPrescription, record("b")))
             pod.joins("a", "b")
+            assert pod.medicine()[0] == ACTIVE
+
+    class TestGivenAMedicineThePersonEnteredAsStopped:
+        """given a medicine the person entered as stopped on the first of December"""
+
+        DAY = "2026-12-01"
+
+        def told(self, entered, documented, turned):
+            pod, words = Medicines(), [("a", entered), ("b", documented)]
+            for name, each in reversed(words) if turned else words:
+                held = set(pod.triples)
+                pod.says(name, each)
+                if name == "a":
+                    pod.triples -= {each for each in pod.triples - held if each[1] == PROV.wasDerivedFrom}
+            pod.joins("a", "b")
+            return pod
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("turned", [False, True])
+        @pytest.mark.parametrize("made, reads", [("2026-11-20", OVER), ("2026-12-20", ACTIVE_STOPPED)], ids=["an older file", "a newer file"])
+        @pytest.mark.parametrize("entered", [order("stopped", made=DAY), report("stopped", "2026-01-05", DAY)], ids=["a prescription", "a use"])
+        @pytest.mark.parametrize("documented", [PRESCRIBED, report("active", "2026-01-05")], ids=["a prescription", "a list"])
+        def test_asks_once_a_newer_file_says_that_it_is_taken(self, entered, documented, made, reads, turned, engine):
+            """is listed, marked and asked about once a newer file says that it is taken, and stays stopped beside an older one"""
+            pod = self.told(entered, replace(documented, made=made), turned)
+            assert pod.medicine(engine)[0] == reads
+            if reads == ACTIVE_STOPPED:
+                pod.is_answered(CASCADE.StoppedTaking, "a", "b")
+                assert pod.medicine(engine)[0] == replace(reads, asked=(), now=False)
+
+        def test_marks_none_beside_what_the_person_entered_since(self):
+            """marks none where the person entered since that they take it: both are their own word"""
+            pod = self.told(order("stopped", made=self.DAY), replace(PRESCRIBED, made="2026-12-20"), False)
+            pod.triples -= {each for each in pod.triples if each[1] == PROV.wasDerivedFrom}
+            assert pod.medicine()[0] == ACTIVE
+
+        def test_marks_none_when_a_later_prescription_was_written(self):
+            """marks none where the file's prescription was written after the one the person entered as stopped"""
+            pod = self.told(order("stopped", made=self.DAY), order("active", "2026-12-10", made="2026-12-20"), False)
             assert pod.medicine()[0] == ACTIVE
 
     class TestGivenWhatAPersonSaid:
