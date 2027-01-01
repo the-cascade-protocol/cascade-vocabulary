@@ -35,8 +35,10 @@ def over(made=None, status="resolved", **more):
 
 
 class Allergies(Clinics):
+    OF, NAMED = CASCADE.AllergyOrIntolerance, (CASCADE.allergenName, Literal("Penicillin"))
+
     def __init__(self):
-        super().__init__(CASCADE.AllergyOrIntolerance)
+        super().__init__(self.OF)
         self.worded = {}
 
     def says(self, name, each, custodian=None, again=False):
@@ -45,7 +47,7 @@ class Allergies(Clinics):
         self.import_(Document(words, made=each.made, changed=each.changed, pulled=each.pulled, of=name,
                               server=f"https://{name}.example/fhir" if each.pulled else None))
         version, document = URIRef(f"urn:x:version:{words.replace(' ', '-')}"), URIRef(f"urn:x:document-{self.acts}-0")
-        self.add((version, CASCADE.patient, SUBJECT), (version, CASCADE.allergenName, Literal("Penicillin")),
+        self.add((version, CASCADE.patient, SUBJECT), (version, *self.NAMED),
                  *((version, CASCADE[term], value if isinstance(value, URIRef) else Literal(value)) for term, value in each.more))
         if each.status is not None:
             self.add((version, CASCADE.clinicalStatus, Literal(each.status)))
