@@ -1017,7 +1017,7 @@ Feature: The matcher's procedure
     the period runs on while the status is active, recurrence or relapse, and is the onset's day alone otherwise
     (resolved, inactive, remission, or no status). A day is the first ten characters of the date as written, so a date
     and a dateTime compare, and a time zone never moves a day, unlike R6's instants. Both bounds count. A condition
-    with no onset joins nothing. So a condition two sources both call active joins whatever onsets they give, and two
+    with no onset joins nothing by R8 (M27 compares no dates). So a condition two sources both call active joins whatever onsets they give, and two
     episodes that are each over, and apart, do not.
     M23 says how R8 reads a date that is a year or a month.
 
