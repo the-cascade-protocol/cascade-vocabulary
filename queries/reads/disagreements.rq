@@ -2,8 +2,8 @@
 # the entry, each record of it that stands beside one that says so, and that other, which for do-not-take may be in another entry. The
 # row of an entry says the words, and queries/reads/review.rq lists the records of each until a person has seen it. No record
 # is said to be the one that is right.
-# A word one record alone says, as no-stop-date or same-number-plan, names that record on both sides. The review lists each but
-# same-number-plan, which asks nothing.
+# A word one record alone says, as no-stop-date or same-number-plan, names that record on both sides. The review lists no item of
+# same-number-plan, which asks nothing, nor of the words of a result (C6i).
 # The table has a row for each word: the derived property its derivation writes, from a record of the entry to the other.
 #
 # The runtime gives the words on a row of GET /entries and on GET /entries/{entry}.
@@ -17,6 +17,10 @@ WHERE {
     (cascade:besideStopped  "one-stopped")
     (cascade:givesNoStopDate  "no-stop-date")
     (cascade:besideOver  "still-active")
+    (cascade:besideDifferentResultValue "different-result-values")
+    (cascade:besideDifferentResultUnit "different-result-units")
+    (cascade:besideCriticalValueNotShown "critical-value-not-shown")
+    (cascade:besideFlagNotShown "flag-not-shown")
     (cascade:numberAlsoNamesAPlan  "same-number-plan")
   }
   ?record ?against ?other ; cascade:inEntry ?entry .

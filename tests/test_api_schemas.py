@@ -565,6 +565,8 @@ PINNED["0.42.0"] = {
 # One that says when one record calls an allergy over and another active, and lets judge say whether it is still there.
 PINNED["0.43.0"] = {**PINNED["0.42.0"], **{f"judge {verdict}": "id verdict members | saidBy draftedByModel saidAt"
                                            for verdict in ("stillPresent", "noLongerPresent", "notSureIfPresent")}}
+# One that added four words of a result whose records give another value or flag.
+PINNED["0.44.0"] = PINNED["0.43.0"]
 # One that says of an act that was done that its source gave the same number to a plan: a word more, and no key.
 PINNED["0.44.0"] = PINNED["0.43.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],

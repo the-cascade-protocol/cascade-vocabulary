@@ -15,7 +15,7 @@
 <urn:x:newerFinalError>		<urn:x:newerFinalError>	
 <urn:x:newerFinalNotANumber>		<urn:x:newerFinalNotANumber>	
 <urn:x:newerNotPerformed>		<urn:x:newerNotPerformed>	
-<urn:x:newerFinalInWords>		<urn:x:newerFinalInWords>	
+<urn:x:newerFinalInWords>	<urn:x:olderFinalInWords>	<urn:x:olderFinalInWords>	"0.5"
 <urn:x:newerFinalUnknown>	<urn:x:olderFinalUnknown>	<urn:x:olderFinalUnknown>	"0.5"
 <urn:x:newerFinalNoReason>	<urn:x:olderFinalNoReason>	<urn:x:olderFinalNoReason>	"0.5"
 <urn:x:newerWaitingUnknown>	<urn:x:olderWaitingUnknown>	<urn:x:olderWaitingUnknown>	"0.5"
