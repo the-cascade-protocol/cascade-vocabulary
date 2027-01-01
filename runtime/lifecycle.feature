@@ -49,8 +49,16 @@ Feature: Medication lifecycle
 
     - A version that states cascade:doNotPerform true is do-not-take. FHIR R4: "If true indicates that the provider is
       asking for the medication request not to occur." Its status active says that the request is in force, and never
-      that the medication is being taken, which is what the class active says. A C-CDA Medication Activity in INT mood
-      that its entry negates states the same.
+      that the medication is being taken, which is what the class active says: "A status of 'active' when doNotPerform is
+      true means that the request to not perform is currently in force" (FHIR R4, Request.status). A C-CDA Medication
+      Activity in INT mood that its entry negates states the same (C-CDA on FHIR: "set .doNotPerform=true").
+    - But one whose status says that the request does not stand is unknown. On hold, it "has been temporarily withdrawn";
+      a draft is "not yet complete or ready for action" (FHIR R4, RequestStatus); and "A status of completed for a
+      "doNotPerform" request indicates that the period of non-performance is now satisfied and the request no longer
+      holds" (Request.status). Completed is read so only of a request that states an intent, as every FHIR one does: in
+      C-CDA it may mean that "the prescription writing has been completed" (C-CDA on FHIR).
+    - A status that is unknown, not read or not stated, and that C-CDA completed, say neither. They are do-not-take by
+      our choice, so that a warning is not lost, and no source says that such a request is in force.
     - Else, one that states cascade:medicationRequestIntent "proposal" is unknown, as a draft is. FHIR R4 calls it "a
       suggestion made by someone/something that doesn't have an intention to ensure it occurs and without providing an
       authorization to act": no evidence either way.

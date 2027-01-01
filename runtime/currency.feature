@@ -604,7 +604,7 @@ Feature: Currency
     - the entry's lead, when its class is unknown, as that of a list that states no status is, or of a completed request.
       A person reads the lead's directions first, so they count though no source says that they are current. No other
       member of class unknown counts: an old completed prescription behind the lead is no difference to report.
-    A request that the medication not be taken (of the class do-not-take) and a proposal
+    A request that the medication not be taken (cascade:doNotPerform true) and a proposal
     (cascade:medicationRequestIntent "proposal") never count, nor does a lead that is stopped, paused, not taken or entered
     in error. The lead is picked by C6 to C6e, which read nothing of this rule.
 
@@ -686,12 +686,8 @@ Feature: Currency
 
     - do-not-take: a record asks that the medication not be taken, and another of it does not (cascade:besideDoNotTake).
       FHIR R4's MedicationRequest.doNotPerform: "If true indicates that the provider is asking for the medication request
-      not to occur." Which such record counts follows FHIR R4's definition of its status and intent. These do not: cancelled, "The
-      prescription has been withdrawn before any administrations have occurred"; stopped, "Actions implied by the
-      prescription are to be permanently halted"; entered-in-error; draft, "The prescription is not yet 'actionable'"; and
-      the intent proposal, "without providing an authorization to act". Active does, "The prescription is 'actionable'". FHIR
-      does not say what on-hold, completed and unknown, or no status, mean for a request that something not occur. None of
-      them withdraws it, so that it counts is a choice: what its source states is shown.
+      not to occur." Which such record counts is the class do-not-take's to say (L1, lifecycle.feature, which quotes FHIR
+      R4's Request.status for it): one withdrawn, stopped, on hold, a draft or satisfied does not.
       The other record makes no negative statement and is neither a proposal nor in error. One that was stopped or completed
       is one too, since the entry then shows that and not the request.
       That the two are in one entry is not needed: one in another entry counts when the current versions share an RxNorm code

@@ -3997,7 +3997,7 @@ cascade:putAsideBy a owl:ObjectProperty ;
 
 cascade:comparedMedicationMember a owl:ObjectProperty ;
     rdfs:label "compared medication member"@en ;
-    rdfs:comment "Derived: a member of a medication entry whose directions the entry compares (rule C6f): one whose current version is of the class cascade:MedicationActive by rule L1, or the entry's cascade:leadMember when its class is cascade:MedicationUnknown, as a person reads its directions first; with no cascade:medicationRequestIntent of proposal. A prescription, a list of what the person takes and what the person entered can all be one (queries/derivations/compared-medications.rq)."@en ;
+    rdfs:comment "Derived: a member of a medication entry whose directions the entry compares (rule C6f): one whose current version is of the class cascade:MedicationActive by rule L1, or the entry's cascade:leadMember when its class is cascade:MedicationUnknown, as a person reads its directions first; with no cascade:doNotPerform true and no cascade:medicationRequestIntent of proposal. A prescription, a list of what the person takes and what the person entered can all be one (queries/derivations/compared-medications.rq)."@en ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
 cascade:directionsDosage a owl:ObjectProperty ;
@@ -4048,7 +4048,7 @@ cascade:DoNotTakeDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "one record says do not take"@en ;
     skos:notation "do-not-take" ;
-    skos:definition "A record states cascade:doNotPerform true, and another record of the medication, one in the entry, does not. FHIR R4's MedicationRequest.doNotPerform: \"If true indicates that the provider is asking for the medication request not to occur.\" By FHIR R4's own definitions of the status, one cancelled (\"withdrawn\"), stopped (\"permanently halted\"), entered in error or draft (\"not yet 'actionable'\") does not count, nor does one of intent proposal (\"without providing an authorization to act\"). FHIR does not say what on-hold, completed or unknown mean for a request that something not occur; that such a one counts, since none of them withdraws it, is this vocabulary's choice. So is that a record in another entry counts when it shares an RxNorm code or an NDC. A warning of this kind is about the records on both sides."@en ;
+    skos:definition "A record asks that the medication not be taken (cascade:MedicationDoNotTake), and another record of the medication, one in the entry, does not. FHIR R4's MedicationRequest.doNotPerform: \"If true indicates that the provider is asking for the medication request not to occur.\" Which such record counts is cascade:MedicationDoNotTake's to say, from FHIR R4's Request.status: one withdrawn, stopped, on hold, a draft or satisfied does not. That a record in another entry counts when it shares an RxNorm code or an NDC is this vocabulary's choice. A warning of this kind is about the records on both sides."@en ;
     cascade:disagreementProperty cascade:besideDoNotTake .
 
 cascade:SaysNoDisagreement a skos:Concept ;
@@ -6065,7 +6065,7 @@ cascade:medicationExposureEnd a owl:DatatypeProperty ;
 
 cascade:medicationExposureOngoing a owl:DatatypeProperty ;
     rdfs:label "medication exposure ongoing"@en ;
-    rdfs:comment "Derived: true of a medication record with a cascade:medicationExposureStart and no end whose own cascade:currentVersionStatusLifecycle is active, or do not take (a request that the medication not be taken, in force), or that is a proposal of status active, so its exposure is known through its current revision's cascade:lastObservedAsOf, when a source is last taken to have said the copy was active (cascade:lastObservedAsOfBasis names how that is known); a rule closes it at the earlier of that and the day it asks. Never written false: absent means not known. A record with no end that is not active has neither an end nor this, and its exposure is not known to have lasted past its start."@en ;
+    rdfs:comment "Derived: true of a medication record with a cascade:medicationExposureStart and no end whose own cascade:currentVersionStatusLifecycle is active, or do not take (a request that the medication not be taken, which its status does not say is over or withdrawn), or that is a proposal of status active, so its exposure is known through its current revision's cascade:lastObservedAsOf, when a source is last taken to have said the copy was active (cascade:lastObservedAsOfBasis names how that is known); a rule closes it at the earlier of that and the day it asks. Never written false: absent means not known. A record with no end that is not active has neither an end nor this, and its exposure is not known to have lasted past its start."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:boolean ;
     rdfs:seeAlso <https://github.com/cqframework/ecqm-content-qicore-2024/blob/07c68e5e76d96d167627469f0face771c702023f/input/cql/CumulativeMedicationDuration.cql> .
@@ -6150,7 +6150,9 @@ cascade:MedicationActive a skos:Concept ;
 cascade:MedicationDoNotTake a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;
     skos:prefLabel "do-not-take" ;
-    skos:definition "The source asks that the medication not be taken, and the request is in force: cascade:doNotPerform true, whatever its status but one that ends it. FHIR R4: \"If true indicates that the provider is asking for the medication request not to occur.\" One that was itself stopped, cancelled or entered in error asks nothing any more and has the class of that status. It says what was asked, and never that the person did not take the medication, which is cascade:MedicationNotTaken."@en .
+    skos:definition "The source asks that the medication not be taken: cascade:doNotPerform true (FHIR R4: \"If true indicates that the provider is asking for the medication request not to occur.\"), with a status of active (\"A status of 'active' when doNotPerform is true means that the request to not perform is currently in force.\"). One whose status is unknown, unreadable or not stated, and a C-CDA activity's completed, which may say only that the prescription was written, are kept here by this vocabulary's choice, so that a warning is not lost: their sources do not say whether the request stands. One that is a draft, on hold or completed in FHIR does not stand and is cascade:MedicationUnknown, and one stopped, cancelled or entered in error has the class of that status. It says what was asked, and never that the person did not take the medication, which is cascade:MedicationNotTaken."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/medicationrequest-definitions.html#MedicationRequest.doNotPerform> ,
+        <https://hl7.org/fhir/R4/request-definitions.html#Request.status> .
 
 cascade:MedicationStopped a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;
@@ -6170,7 +6172,7 @@ cascade:MedicationPaused a skos:Concept ;
 cascade:MedicationUnknown a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;
     skos:prefLabel "unknown" ;
-    skos:definition "The source states neither: the status is absent, unknown, describes an order or intention that has not started, is that of a proposal (\"a suggestion made by someone/something that doesn't have an intention to ensure it occurs\"), or is a request's completed (\"All actions that are implied by the prescription have occurred.\") or expired (R4's validityPeriod limits dispensing: \"Dispenses must not be made against the prescription outside of this period\"), after which the medication may still be taken. Not evidence either way."@en .
+    skos:definition "The source states neither: the status is absent, unknown, describes an order or intention that has not started, is that of a request that the medication not be taken which does not stand (on hold, a draft, or completed: \"the period of non-performance is now satisfied and the request no longer holds\"), is that of a proposal (\"a suggestion made by someone/something that doesn't have an intention to ensure it occurs\"), or is a request's completed (\"All actions that are implied by the prescription have occurred.\") or expired (R4's validityPeriod limits dispensing: \"Dispenses must not be made against the prescription outside of this period\"), after which the medication may still be taken. Not evidence either way."@en .
 
 cascade:MedicationEnteredInError a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;

@@ -93,17 +93,17 @@ MEDICINES = {
     "a no and a stopped prescription": Case(
         (Said("north", "2026-10-01", "stopped"), no("south", "2026-11-01")), (("north", "south"),),
         {("north", "south"): ("stopped", {DNT: ("north", "south")})}),
-    "a no still being drafted, which is not yet actionable": Case(
+    "a no still being drafted, which is not ready for action": Case(
         (Said("north", "2026-10-01"), no("south", "2026-11-01", "draft")), (("north", "south"),), {("north", "south"): ("active", {})}),
-    "a suggestion not to take it, which authorizes nothing": Case(
+    "a no on hold, which is temporarily withdrawn": Case(
+        (Said("north", "2026-10-01"), no("south", "2026-11-01"), no("south", "2026-12-01", "on-hold")), (("north", "south"),),
+        {("north", "south"): ("active", {})}),
+    "a no that is completed, which no longer holds": Case(
+        (Said("north", "2026-10-01"), no("south", "2026-11-01"), no("south", "2026-12-01", "completed")), (),
+        {("north",): ("active", {}), ("south",): ("unknown", {})}),
+    "a suggestion not to take it": Case(
         (Said("north", "2026-10-01"), no("south", "2026-11-01", more=(("medicationRequestIntent", "proposal"),))),
-        (("north", "south"),), {("north", "south"): ("active", {})}),
-    "a no on hold": Case(
-        (Said("north", "2026-10-01"), no("south", "2026-11-01", "on-hold")), (("north", "south"),),
-        {("north", "south"): ("active", {DNT: ("north", "south")})}),
-    "a no whose status is completed": Case(
-        (Said("north", "2026-10-01"), no("south", "2026-11-01", "completed")), (("north", "south"),),
-        {("north", "south"): ("active", {DNT: ("north", "south")})}),
+        (("north", "south"),), {("north", "south"): ("active", {DNT: ("north", "south")})}),
     "a no of no stated status": Case(
         (Said("north", "2026-10-01"), no("south", "2026-11-01", None)), (("north", "south"),),
         {("north", "south"): ("active", {DNT: ("north", "south")})}),

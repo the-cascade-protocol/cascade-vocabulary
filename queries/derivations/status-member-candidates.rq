@@ -2,7 +2,8 @@
 # speak for it (speaking-members.rq) and state one. A kind whose status comes only from documents, as an allergy's does,
 # never takes it from a member the person entered. A member states a status by its clinical status or its workflow status, and
 # also by a verification status of refuted, which rules the record out, by cascade:statedAbsent true, which says what was
-# looked for is not there, and by cascade:doNotPerform true, which asks that the medication not be taken.
+# looked for is not there, and by the class
+# cascade:MedicationDoNotTake (medication-lifecycles.rq), a request that the medication not be taken.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -15,7 +16,7 @@ WHERE {
   OPTIONAL { ?version cascade:clinicalStatus|cascade:workflowStatus ?stated }
   OPTIONAL { ?version cascade:verificationStatus ?ruledOut FILTER (?ruledOut = "refuted") }
   OPTIONAL { ?version cascade:statedAbsent ?absent FILTER (?absent = true) }
-  OPTIONAL { ?version cascade:doNotPerform ?notToBeTaken FILTER (?notToBeTaken = true) }
+  OPTIONAL { ?member cascade:currentVersionStatusLifecycle ?notToBeTaken FILTER (?notToBeTaken = cascade:MedicationDoNotTake) }
   FILTER (BOUND(?stated) || BOUND(?ruledOut) || BOUND(?absent) || BOUND(?notToBeTaken))
   FILTER (!?documentsOnly || EXISTS { ?revision prov:wasDerivedFrom [] })
 }
