@@ -20,7 +20,8 @@
         [ a cascade:RepeatedState ; cascade:version :sesameActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] .
 :undatedOne a prov:Entity .
 :undatedTwo a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :pollenActive ] .
-:undatedThree a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :dustActive ] .
+:undatedThree a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :ryeOver ] ,
+        [ a cascade:RepeatedState ; cascade:version :dustActive ] .
 
 :peanut a cascade:AllergyOrIntolerance .
 :peanutActive prov:specializationOf :peanut ; cascade:patient :subject ; cascade:allergenName "Peanut" ; cascade:clinicalStatus "active" .
@@ -165,3 +166,13 @@
 :wheatActiveRevision a cascade:Revision ; cascade:revisionOf :wheat ; cascade:version :wheatActive ; prov:wasRevisionOf :wheatOverRevision ; pav:lastUpdateOn "2026-03-01T10:00:00Z"^^xsd:dateTime ;
     prov:wasDerivedFrom :march ; prov:wasGeneratedBy :import7 ; prov:generatedAtTime "2026-12-07T10:00:00Z"^^xsd:dateTime ;
     cascade:observedAsOf "2026-03-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+
+:rye a cascade:AllergyOrIntolerance .
+:ryeActive prov:specializationOf :rye ; cascade:patient :subject ; cascade:allergenName "Rye" ; cascade:clinicalStatus "active" .
+:ryeOver prov:specializationOf :rye ; cascade:patient :subject ; cascade:allergenName "Rye" ; cascade:clinicalStatus "inactive" .
+:ryeOverRevision a cascade:Revision ; cascade:revisionOf :rye ; cascade:version :ryeOver ; pav:lastUpdateOn "2026-01-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+:ryeActiveRevision a cascade:Revision ; cascade:revisionOf :rye ; cascade:version :ryeActive ; prov:wasRevisionOf :ryeOverRevision ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :june ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-06-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .

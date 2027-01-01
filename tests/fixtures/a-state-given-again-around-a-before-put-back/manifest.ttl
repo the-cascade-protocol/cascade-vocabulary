@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-state-given-again-around-a-before-put-back" ;
-  rdfs:comment "Fourteen records in a new pod that imports their files in December, into which the person's Befores are put back. Most sources gave one state twice, or in files that state no date, and the person placed a state before the other on 1 July, on 1 October or on a day no one knows. One Before, milk's, was said in the pod itself, on a clock that ran behind." ;
+  rdfs:comment "Fifteen records in a new pod that imports their files in December, into which the person's Befores are put back. Most sources gave one state twice, or in files that state no date, and the person placed a state before the other on 1 July, on 1 October or on a day no one knows. One Before, milk's, was said in the pod itself, on a clock that ran behind." ;
   mf:entries (
     <#the-current-statuses>
     <#review>
@@ -13,14 +13,14 @@
 
 <#the-current-statuses> a mf:QueryEvaluationTest ;
   mf:name "the-current-statuses" ;
-  rdfs:comment "Peanut, latex and metformin are active: their source said so again in September, after the person spoke in July, whichever of June's and September's files wrote the revision the Before names. Egg and walnut are active: their sources said so again in September and the person spoke in October, but no one knows whether September's file had come in when they did. Soy is inactive: one file said active, and they spoke after it. Penicillin is active, since no one knows whether they spoke before September or after it, and so are dust and pollen, whose files state no date, in either order of import. Asthma is active as they said, though its source said resolved again. Eczema is resolved, since its source said active once. Sesame is inactive: asked as penicillin was, they said it again in December. Milk is active: its Before does not say it was put in later, so it counts, though its time is before the imports and before its source said inactive. Wheat is inactive, by its dates: the person placed one of its two active states before the other, and a third is newer than that other (C2)." ;
+  rdfs:comment "Peanut, latex and metformin are active: their source said so again in September, after the person spoke in July, whichever of June's and September's files wrote the revision the Before names. Egg and walnut are active: their sources said so again in September and the person spoke in October, but no one knows whether September's file had come in when they did. Soy is inactive: one file said active, and they spoke after it. Penicillin is active, since no one knows whether they spoke before September or after it, and so are dust and pollen, whose files state no date, in either order of import. Asthma is active as they said, though its source said resolved again. Eczema is resolved, since its source said active once. Sesame is inactive: asked as penicillin was, they said it again in December. Milk is active: its Before does not say it was put in later, so it counts, though its time is before the imports and before its source said inactive. Wheat is inactive, by its dates: the person placed one of its two active states before the other, and a third is newer than that other. Rye is active: two Befores put in say the opposite of one another, and the later said settles nothing (C2)." ;
   mf:action [ qt:query <the-current-statuses.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-statuses.tsv> .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review asks which of two states holds where the pod cannot tell whether the source spoke again after the person: of egg, walnut, penicillin, asthma, dust and pollen, and of wheat's active state that September's file gave again, though neither of the two the Before names is shown. Sesame's question is answered (C5)." ;
+  rdfs:comment "GET /review asks which of two states holds where the pod cannot tell whether the source spoke again after the person: of egg, walnut, rye, penicillin, asthma, dust and pollen, and of wheat's active state that September's file gave again, though neither of the two the Before names is shown. Sesame's question is answered (C5)." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

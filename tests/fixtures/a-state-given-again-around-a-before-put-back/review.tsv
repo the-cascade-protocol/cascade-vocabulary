@@ -7,6 +7,8 @@
 "no-basis"	<urn:x:walnut>	<urn:x:walnutOverRevision>	
 "no-basis"	<urn:x:wheat>	<urn:x:wheatActiveRevision>	
 "no-basis"	<urn:x:wheat>	<urn:x:wheatOverRevision>	
+"no-basis"	<urn:x:rye>	<urn:x:ryeActiveRevision>	
+"no-basis"	<urn:x:rye>	<urn:x:ryeOverRevision>	
 "no-basis"	<urn:x:asthma>	<urn:x:asthmaActiveRevision>	
 "no-basis"	<urn:x:asthma>	<urn:x:asthmaOverRevision>	
 "no-basis"	<urn:x:dust>	<urn:x:dustActiveRevision>	
