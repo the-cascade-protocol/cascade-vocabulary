@@ -1,13 +1,15 @@
 # A record about no one known to be the subject is left out of every entry, and the reason rests on the patient profile
 # its current version names: a person's About stands against a counting NotAbout over the profile, which holds it back
 # for review; or a counting NotAbout names the profile; or no counting About ties the profile to the subject. A person's
-# About stands against a NotAbout for its subject unless a counting NotAbout of the same maker was made after it. A
+# About stands against a NotAbout for its subject unless a counting NotAbout of the same maker was made after it, as one
+# whose day is known is taken to be where the About's is not. A
 # record whose current version names no patient, or that has no current version, is left out for that. A record a
 # counting ImportedFor makes the subject's (subjects.rq) is about the subject, and none of these. A practitioner's
 # record is about no one's health and names no patient by its nature, so it is never left out for that.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?record cascade:leftOutFor ?leftOut . ?leftOut cascade:leftOutReason ?reason ; cascade:leftOutBecauseOf ?profile }
 WHERE {
@@ -18,13 +20,17 @@ WHERE {
           ?opposed cascade:countsUnderLens true ; cascade:verdict ?opposedVerdict ; prov:hadMember ?profile ;
                    cascade:subject ?s .
           ?against cascade:countsUnderLens true ; cascade:verdict ?againstVerdict ; prov:hadMember ?profile ;
-                   cascade:subject ?s ; prov:wasAttributedTo ?by ; prov:generatedAtTime ?made .
+                   cascade:subject ?s ; prov:wasAttributedTo ?by .
+          OPTIONAL { ?against prov:generatedAtTime ?stated }
+          BIND (COALESCE(?stated, "0001-01-01T00:00:00Z"^^xsd:dateTime) AS ?made)
           ?by a ?byKind .
           MINUS {
             ?outranking cascade:countsUnderLens true ; cascade:verdict ?outrankingVerdict ; prov:hadMember ?profile ;
                         cascade:subject ?s ; prov:wasAttributedTo ?by ; prov:generatedAtTime ?later .
             ?against cascade:verdict ?againstAgainVerdict ; prov:hadMember ?profile ; cascade:subject ?s ;
-                     prov:wasAttributedTo ?by ; prov:generatedAtTime ?made .
+                     prov:wasAttributedTo ?by .
+            OPTIONAL { ?against prov:generatedAtTime ?statedAgain }
+            BIND (COALESCE(?statedAgain, "0001-01-01T00:00:00Z"^^xsd:dateTime) AS ?made)
             FILTER (?later > ?made && ?outrankingVerdict = cascade:NotAbout && ?againstAgainVerdict = cascade:About)
           }
           FILTER (?opposedVerdict = cascade:NotAbout && ?againstVerdict = cascade:About && ?byKind = prov:Person)

@@ -1,0 +1,34 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:alex a prov:Person .
+
+:medicine a cascade:PrescribedOrReportedMedication .
+
+:taking a cascade:Judgment ;
+    cascade:verdict cascade:Taking ;
+    prov:hadMember :medicine ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <#taking-absent-generatedAtTime> .
+
+:stopped a cascade:Judgment ;
+    cascade:verdict cascade:StoppedTaking ;
+    prov:hadMember :medicine ;
+    dct:replaces :taking ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime .
+
+:unsure a cascade:Judgment ;
+    cascade:verdict cascade:NotSureIfTaking ;
+    prov:hadMember :medicine ;
+    prov:wasAttributedTo :alex ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :alex ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-03-02T00:00:00Z"^^xsd:dateTime .
+
+<#taking-absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .

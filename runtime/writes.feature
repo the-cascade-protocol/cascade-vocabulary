@@ -14,7 +14,7 @@ Feature: The calls that write
 
   Rule: D1. A write is one JSON body on a session, and answers the references of what it wrote, or writes nothing and says why
     The body holds only the keys its call takes, each rule below naming them, and always id (D2). Every call takes
-    draftedByModel, the model that drafted what is said (D7), and saidBy, who said it: the person:<id> reference, or the full name, of the pod's subject or a related person the pod
+    draftedByModel, the model that drafted what is said (D7), saidAt, when it was said (D1a), and saidBy, who said it: the person:<id> reference, or the full name, of the pod's subject or a related person the pod
     holds. Left out, it is the session's requesting person. With neither, the write is refused: every entry, judgment,
     note and retraction names who said it. That person is named as A12 and N10 name an author, in cascade:PatientRole
     for the subject and cascade:RelatedPersonRole for a related person, and whoever runs the pod is its recorder, in
@@ -35,7 +35,7 @@ Feature: The calls that write
     - { "written": false, "refused": "<why>" }, when the rules refuse it, why in the runtime's own words.
     A body that is not a JSON object, holds a key its call does not take, lacks one it needs, or holds a value of no
     shape its call takes is refused: an id that is no lower-case urn:uuid:, a list with nothing in it, a text with no
-    character, a purpose that is none of its two, and an empty name, saidBy's too (an empty name is no reference
+    character, a saidAt that is no time and not unknown, a purpose that is none of its two, and an empty name, saidBy's too (an empty name is no reference
     written badly, it is none). A body of its call's shape with any invalid reference answers invalid. Otherwise the
     rules may refuse it: a valid reference to a thing the call does not take, as an entry where a call takes records,
     is refused, not invalid. A call that wrote nothing is a refused step, and writes nothing but its audit record.
@@ -71,6 +71,142 @@ Feature: The calls that write
       And it answers:
         | written | refused |
         | false   | true    |
+
+  Rule: D1a. What was said on an earlier day keeps that day, and what was said on a day no one knows states none
+    Every call takes saidAt: when the person said it, a time to the second with its zone, or the word unknown. Left out,
+    they say it now: the call's own time. So an app that reads the acts out of one pod and puts them into another keeps
+    when each was said. It is the time the pod states of the act, prov:generatedAtTime of a judgment or a note,
+    prov:startedAtTime of a retraction or an entry's session, which FHIR R4 has as Provenance.occurred[x] ("The period during
+    which the activity occurred."), and every reader that ranks by when something was said reads it. When the pod was
+    told is another time, Provenance.recorded ("The instant of time at which the activity was recorded."), and never the
+    app's to say: the call's audit record states it, by the runtime's own clock (U1). A judgment given a saidAt states it too,
+    as pav:createdOn ("The date of creation of the resource representation."): only that, or a day no one knows, says that it
+    was put in after it was said. Its time alone never does, since a clock that runs behind gives the same one. A time later than the call's is
+    refused: no one has said it yet. So is a day alone or a time with no zone, since the pod would have to make up the
+    rest.
+
+    Unknown is for what was said on a day no one knows. The act then states no time but why it has none, as a version
+    does of a date its source says is unknown (N3): cascade:valueAbsentForReason, the node <act>#absent-generatedAtTime or
+    <act>#absent-startedAtTime, its cascade:absentReasonCode FHIR's code unknown ("The value is expected to exist but is
+    not known."). No standard says how such an act ranks beside others, so this is our choice: it never counts as
+    later than one whose day is known, and never as said at the call. An answer of an unknown day replaces none, and the
+    entry's own answer is one whose day is known (L3), a NotAbout of one outranks no About (M2a), and an entry the person made on a known day ends a Before or an
+    Erroneous of an unknown one (C2).
+
+    Scenario Outline: a <what> put in with the day it was said states that day, and says it on no other
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "entry" on 2026-02-01 at 08:30
+      And Ben enters "inhalers" on 2026-02-01 at 08:40
+      And Ben writes "annotate-peanut-question" on 2026-02-03 at 09:00
+      When Ben writes "<body>" on 2026-03-02 at 09:00
+      And the query is:
+        """
+        SELECT DISTINCT ?at ?absent ?reason WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:<body>> prov:generated ?file }
+          GRAPH ?file {
+            ?act prov:qualifiedAssociation|(prov:wasGeneratedBy/prov:qualifiedAssociation) ?association .
+            FILTER (isIRI(?act))
+            OPTIONAL { ?act prov:generatedAtTime|prov:startedAtTime ?at }
+            OPTIONAL { ?act cascade:valueAbsentForReason [ cascade:absentValueProperty ?absent ; cascade:absentReasonCode ?reason ] }
+          }
+        }
+        """
+      Then it answers:
+        | at   | absent   | reason   |
+        | <at> | <absent> | <reason> |
+
+      Examples:
+        | what                         | body                                               | at                                   | absent               | reason                                                            |
+        | judgment                     | judge-taking-ventolin-said-in-january              | "2026-01-15T09:00:00Z"^^xsd:dateTime |                      |                                                                   |
+        | note                         | annotate-asthma-comment-said-in-january            | "2026-01-15T09:00:00Z"^^xsd:dateTime |                      |                                                                   |
+        | judgment of an unknown day   | judge-taking-ventolin-said-on-an-unknown-day       |                                      | prov:generatedAtTime | <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> |
+        | retraction of an unknown day | retract-the-peanut-question-said-on-an-unknown-day |                                      | prov:startedAtTime   | <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> |
+
+    Scenario Outline: a judgment <what> <says> that it was put in after it was said
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "<body>" on 2026-03-02 at 09:00
+      And the query is:
+        """
+        SELECT ?putIn WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:<body>> prov:generated ?file }
+          GRAPH ?file { ?judgment a cascade:Judgment . BIND (EXISTS { ?judgment pav:createdOn ?on } AS ?putIn) }
+        }
+        """
+      Then it answers:
+        | putIn   |
+        | <putIn> |
+
+      Examples:
+        | what                        | says          | body                                  | putIn |
+        | given the day it was said   | says          | judge-taking-ventolin-said-in-january | true  |
+        | said now                    | does not say  | judge-taking-ventolin                 | false |
+
+    Scenario Outline: an entry said <when> states that day for its session, and says it on no other
+      Given a new pod for Dev on 2026-02-01 at 08:00
+      When Dev writes "<body>" on 2026-03-02 at 09:00
+      And the query is:
+        """
+        SELECT ?at ?absent ?reason WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:<body>> prov:generated ?file }
+          GRAPH ?file {
+            ?act a cascade:HandEntrySession .
+            OPTIONAL { ?act prov:startedAtTime ?at }
+            OPTIONAL { ?act cascade:valueAbsentForReason [ cascade:absentValueProperty ?absent ; cascade:absentReasonCode ?reason ] }
+          }
+        }
+        """
+      Then it answers:
+        | at   | absent   | reason   |
+        | <at> | <absent> | <reason> |
+
+      Examples:
+        | when                         | body                                               | at                                   | absent               | reason                                                            |
+        | in January                   | enter-hay-fever-said-in-january                    | "2026-01-15T09:00:00Z"^^xsd:dateTime |                      |                                                                   |
+        | on a day no one knows        | enter-hay-fever-said-on-an-unknown-day             |                                      | prov:startedAtTime   | <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> |
+
+    Scenario Outline: of an answer said in January and one said in February, put into a new pod <order>, the later said is the entry's
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "<first>" on 2026-04-01 at 09:00
+      And Ben writes "<second>" on 2026-04-01 at 09:01
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                                         |
+        | taking answer          | stoppedTaking                                                 |
+        | taking answer at       | 2026-02-15 at 09:00                                           |
+        | taking answer judgment | the judgment "judge-stopped-taking-ventolin-said-in-february" |
+
+      Examples:
+        | order                   | first                                          | second                                         |
+        | in the order said       | judge-taking-ventolin-said-in-january          | judge-stopped-taking-ventolin-said-in-february |
+        | the later one first     | judge-stopped-taking-ventolin-said-in-february | judge-taking-ventolin-said-in-january          |
+        | after an undated one    | judge-taking-ventolin-said-on-an-unknown-day   | judge-stopped-taking-ventolin-said-in-february |
+        | before an undated one   | judge-stopped-taking-ventolin-said-in-february | judge-taking-ventolin-said-on-an-unknown-day   |
+
+    Example: an answer said on a day no one knows stands where no other does, and shows no day
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "judge-taking-ventolin-said-on-an-unknown-day" on 2026-04-01 at 09:00
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                                       |
+        | taking answer          | taking                                                      |
+        | taking answer at       |                                                             |
+        | taking answer judgment | the judgment "judge-taking-ventolin-said-on-an-unknown-day" |
+
+    Scenario Outline: an answer said <when> is refused, and writes nothing
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "<body>" on 2026-03-02 at 09:00
+      Then that step is refused
+      And that step wrote no file
+      And it answers:
+        | written | refused |
+        | false   | true    |
+
+      Examples:
+        | when                | body                                      |
+        | later than the call | judge-taking-ventolin-said-in-december    |
+        | on a day alone      | judge-taking-ventolin-said-on-a-day-alone |
 
   Rule: D2. A write keeps the id its app minted, and the same id again answers the first write and writes nothing new
     A body's id is a urn:uuid: in lower case that the app mints once: the name of the entry session for enter (N7),
@@ -167,7 +303,7 @@ Feature: The calls that write
     session it is, and the pod's people hold the person.
 
     The pod then holds the entry A12 writes whose session is id, a cascade:HandEntrySession started at the call's
-    time, its author and recorder as D1 says, and whose drafts are the records in the body's order: each record is
+    time, or when the body says it was said (D1a), its author and recorder as D1 says, and whose drafts are the records in the body's order: each record is
     named by N2 from id and its position, from 0, with its version (N3) and a first revision. The call then runs the
     matcher on the session's records (M1), and answers { "records": [{ "ref", "version", "entry" }] }, one item for
     each record in the body's order: the record (@r), its version (@v) and the entry that holds it after the match
@@ -284,13 +420,18 @@ Feature: The calls that write
     from one another. A separate whose body names members, or no to, or whose from is one of its to, is refused, and so is a Different that names a from or a to.
 
     The pod then holds the judgment, a cascade:Judgment named id, of that verdict over those members, attributed to
-    who said it and generated at the call's time by an act naming their role and the recorder, with the documents its
+    who said it and generated at the call's time, or when the body says it was said (D1a), by an act naming their role and the recorder, with the documents its
     members were shown from (N16), in the judgments folder (N10). It answers { "judgment": "judgment:<id>" }.
 
     A body has no replaces key. An answer of a family (taking, stoppedTaking and notSureIfTaking are one, stillPresent,
     noLongerPresent and notSureIfPresent another, agreed and declined a third) over the same members as the standing answer of that family by the same author replaces it: the
     judgment the runtime files then holds dct:replaces to it, and both are kept. The standing answer is the one no
-    later answer of that author, family and members replaces.
+    later answer of that author, family and members replaces; where an answer taken back leaves two, it is the latest. One put
+    in with the day it was said (D1a) replaces each that
+    stands and was said on a known day no later than it. One of an unknown day replaces none. One said now replaces the
+    standing answer and every other that stands and was put in: of an unknown day, no one knows which was said first, so both stand, and where they differ the review asks (L3).
+    Put in after the answer that followed it, an answer stands beside that one and is not the newest (L3), so the entry's own
+    answer is the one said last in any order. An app that puts in the oldest first leaves the earlier ones replaced, as they were.
 
     Example: a Same of two medicines Ben takes joins them in one entry
       Given a new pod for Ben on 2026-02-01 at 08:00

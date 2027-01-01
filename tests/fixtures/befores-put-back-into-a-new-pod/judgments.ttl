@@ -1,0 +1,33 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+
+:backPains a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :backPain , :lowBackPain ; prov:wasDerivedFrom :june , :may ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T09:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:kneePains a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :kneePain , :soreKnee ; prov:wasDerivedFrom :kneeBack , :lateJune ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-01T09:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:asthmaActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :asthmaActiveJanuary , :asthmaResolvedFebruary ; cascade:earlierMember :asthmaActiveJanuary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:asthmaActiveFirst#absent-generatedAtTime> .
+<urn:x:asthmaActiveFirst#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:eczemaActiveFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :eczemaActiveJanuary , :eczemaResolvedFebruary ; cascade:earlierMember :eczemaActiveJanuary ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-02T09:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:backPainFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :backPainResolvedJune , :lowBackPainActiveMay ; cascade:earlierMember :backPainResolvedJune ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-02T09:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:kneePainFirst a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :kneePainResolvedEarlyJune , :soreKneeActiveJune ; cascade:earlierMember :kneePainResolvedEarlyJune ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-07-02T09:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .

@@ -1,0 +1,4 @@
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+SELECT ?record
+WHERE { ?record cascade:inEntry ?entry . ?entry cascade:listedAsTaken true }

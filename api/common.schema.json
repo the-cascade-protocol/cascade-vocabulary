@@ -19,6 +19,11 @@
       "$ref": "#/$defs/name",
       "x-cascade-named-by": ["personReference", "fullName"]
     },
+    "saidAt": {
+      "description": "When it was said (D1): a time to the second with its zone, no later than the call, or `unknown` where no one knows the day. Left out, it is the call's own time. A day alone is refused, since the pod would have to make up the rest. It is never when the pod was told: the call's audit record says that, by the runtime's own clock (U1).",
+      "type": "string",
+      "pattern": "^(unknown|\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2}))$"
+    },
     "model": {
       "description": "The model that drafted what the person said yes to (D7): the app names it, as the propose tools' Model does, and the runtime mints nothing. It is written as a prov:SoftwareAgent named iri, with its label and, when given, its version, the agent of an association of the act the call writes in cascade:ModelProposerRole.",
       "type": "object",

@@ -3209,7 +3209,7 @@ cascade:refusedForRecordClass a owl:ObjectProperty ;
 
 cascade:observedAsOf a owl:DatatypeProperty ;
     rdfs:label "observed as of"@en ;
-    rdfs:comment "Of a revision, or of a sighting of its state (cascade:Sighting), when its source is taken to have said the state: the first there is of a date the source gave, its document's dct:created, else the change time the revision or the sighting carries as pav:lastUpdateOn; of the date the records were pulled or gathered, its document's cascade:answeredAsOf, else cascade:gatheredOn, else pav:retrievedOn; and of the day a file was brought in, its document's cascade:receivedOn, else the start of the import. A revision a hand entry session or a connect generated has that act's start. cascade:observedAsOfBasis names which. It is a ranking key, not a time a source said: a creation time given only to the year, month or day is ranked as that period's first instant at -12:00, or in the zone it states, so that it ranks after every time on an earlier day, and one with no time zone as UTC. A reader shows the basis, and the document's dct:created as written, not this."@en ;
+    rdfs:comment "Of a revision, or of a sighting of its state (cascade:Sighting), when its source is taken to have said the state: the first there is of a date the source gave, its document's dct:created, else the change time the revision or the sighting carries as pav:lastUpdateOn; of the date the records were pulled or gathered, its document's cascade:answeredAsOf, else cascade:gatheredOn, else pav:retrievedOn; and of the day a file was brought in, its document's cascade:receivedOn, else the start of the import. A revision a hand entry session or a connect generated has that act's start, and one of a session that says no one knows its day has when it was written, as though from a file with no date. cascade:observedAsOfBasis names which. It is a ranking key, not a time a source said: a creation time given only to the year, month or day is ranked as that period's first instant at -12:00, or in the zone it states, so that it ranks after every time on an earlier day, and one with no time zone as UTC. A reader shows the basis, and the document's dct:created as written, not this."@en ;
     rdfs:range xsd:dateTime .
 
 cascade:observedAsOfBasis a owl:ObjectProperty ;
@@ -3262,13 +3262,13 @@ cascade:ObservedFromImportStarted a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
     skos:prefLabel "import started"@en ;
     skos:notation "import-started" ;
-    skos:definition "No date is given, neither by the source nor by whoever pulled, gathered or handed over the document: the start of the import, the writer's own clock."@en .
+    skos:definition "No date is given, neither by the source nor by whoever pulled, gathered or handed over the document: the start of the import, the writer's own clock. Or a person entered it and no one knows the day they said it: when it was entered, by the same clock."@en .
 
 cascade:ObservedFromEntrySessionStarted a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
     skos:prefLabel "entry session started"@en ;
     skos:notation "entry-session-started" ;
-    skos:definition "A person entered it: the start of the hand entry session that generated the revision, the writer's own clock."@en .
+    skos:definition "A person entered it: the start of the hand entry session that generated the revision, which is when they said it: the writer's own clock, or the earlier time the entry was given with."@en .
 
 cascade:ObservedFromConnectStarted a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
@@ -3440,8 +3440,31 @@ cascade:currentRevisionCandidate a owl:ObjectProperty ;
 
 cascade:placedEarlierBy a owl:ObjectProperty ;
     rdfs:label "placed earlier by"@en ;
-    rdfs:comment "Derived: a person's Before that stands places this revision before another of its record, and the person has not entered this revision's version since."@en ;
+    rdfs:comment "Derived: a person's Before that stands places this revision before another of its record, the person has not entered this revision's version since, and it is not one whose order the dates of the documents ended (cascade:orderEnded)."@en ;
     rdfs:domain cascade:Revision ;
+    rdfs:range cascade:Judgment .
+
+cascade:saidBeforeImport a owl:DatatypeProperty ;
+    rdfs:label "said before import"@en ;
+    rdfs:comment "Derived: true of a person's Before that says it was put into this pod after it was said (pav:createdOn, or a cascade:valueAbsentForReason in place of its time; runtime/writes.feature, D1a), so that it was said before it was brought into this pod, whether or not the pod held the files by then: what they had in front of them is read from the dates of the documents, never from the order of the imports (queries/derivations/befores-put-in-later.rq)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range xsd:boolean .
+
+cascade:orderEnded a owl:DatatypeProperty ;
+    rdfs:label "order ended"@en ;
+    rdfs:comment "Derived: true of a person's Before put into this pod later (cascade:saidBeforeImport) that orders nothing: the source of the state it placed first had given it by the day they spoke, and gave it again after it, by a source change time; or no one can tell whether it did, and that state is the active one of the two, or they said of the two again on a later day (runtime/currency.feature, C2)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range xsd:boolean .
+
+cascade:orderInDoubtOver a owl:ObjectProperty ;
+    rdfs:label "order in doubt over"@en ;
+    rdfs:comment "Derived: of a person's Before put into this pod later (cascade:saidBeforeImport), the revision it names of the state that is not shown, where no one can tell whether the source of the state it placed first gave that again after they spoke. The review asks about it (runtime/currency.feature, C5)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range cascade:Revision .
+
+cascade:setAsideForActiveState a owl:ObjectProperty ;
+    rdfs:label "set aside for active state"@en ;
+    rdfs:comment "Derived: a version whose documents the ladder's second step sets aside for this Before, whose order is in doubt (cascade:orderInDoubtOver) and whose other state is active where this is not. To show the active one is this vocabulary's choice, no source's word, since to hide an active allergy is the worse mistake (runtime/currency.feature, C2)."@en ;
     rdfs:range cascade:Judgment .
 
 cascade:takenOutByBefore a owl:ObjectProperty ;
@@ -3452,7 +3475,7 @@ cascade:takenOutByBefore a owl:ObjectProperty ;
 
 cascade:standingSighting a owl:ObjectProperty ;
     rdfs:label "standing sighting"@en ;
-    rdfs:comment "Derived: a sighting of one of the record's states that the person's judgments leave, the ladder's first two steps. No Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy). No Before takes out its revision (cascade:takenOutByBefore), nor, where a document gave it, another revision at its version, unless it or its revision carries a source change time later than any the pod held for the revisions taken out when the last such Before was made and than any entry of that state by the person, or, where there was neither, than when they were last observed, and later than the state they were placed before: the latest change time the pod held for that state then, or, where it held none, when it was last observed, and what the person entered of it by their entry; or the person placed its revision as the later of two."@en ;
+    rdfs:comment "Derived: a sighting of one of the record's states that the person's judgments leave, the ladder's first two steps. No Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy). No Before takes out its revision (cascade:takenOutByBefore), nor, where a document gave it, another revision at its version, unless it or its revision carries a source change time later than any the pod held for the revisions taken out when the last such Before was made and than any entry of that state by the person, or, where there was neither, than when they were last observed, and later than the state they were placed before: the latest change time the pod held for that state then, or, where it held none, when it was last observed, and what the person entered of it by their entry; or the person placed its revision as the later of two. Where a Before that takes its revision out was put into this pod later (cascade:saidBeforeImport), every document's sighting at its version is out but one of a revision placed as the later of two. Nor is it one a document gave of the state cascade:setAsideForActiveState names."@en ;
     rdfs:range cascade:Sighting .
 
 cascade:withdrawnNoLaterThan a owl:DatatypeProperty ;
@@ -3487,7 +3510,7 @@ cascade:pickedByTimeOver a owl:ObjectProperty ;
 
 cascade:pickedWithNoBasisOver a owl:ObjectProperty ;
     rdfs:label "picked with no basis over"@en ;
-    rdfs:comment "Derived: a revision at another version than the record's current one that no date settled the pick against: a candidate last seen at the same instant, or where either has no such time, or by two dates a source gave that can mean one time (cascade:observedNoEarlierThan, cascade:observedNoLaterThan); a pull's that gave way for its discount alone; one a withdrawal set aside (cascade:sightingSetAsideByWithdrawal); a withdrawal a file with no date gives again, which the current state is not shown to be newer than; or a cascade:stateGivenSinceJudged (runtime/currency.feature, C5)."@en ;
+    rdfs:comment "Derived: a revision at another version than the record's current one that no date settled the pick against: a candidate last seen at the same instant, or where either has no such time, or by two dates a source gave that can mean one time (cascade:observedNoEarlierThan, cascade:observedNoLaterThan); a pull's that gave way for its discount alone; one a withdrawal set aside (cascade:sightingSetAsideByWithdrawal); a withdrawal a file with no date gives again, which the current state is not shown to be newer than; a cascade:stateGivenSinceJudged; or the state not shown of two a Before put into the pod later orders, in doubt (cascade:orderInDoubtOver), also where a third is shown (runtime/currency.feature, C5)."@en ;
     rdfs:range cascade:Revision .
 
 cascade:observedNoEarlierThan a owl:DatatypeProperty ;
@@ -3554,7 +3577,7 @@ cascade:judgedBefore a owl:ObjectProperty ;
 
 cascade:judgedBeforeRevisionOfSameRecord a owl:ObjectProperty ;
     rdfs:label "judged before revision of same record"@en ;
-    rdfs:comment "Derived: cascade:judgedBefore between two revisions of one record."@en ;
+    rdfs:comment "Derived: cascade:judgedBefore between two revisions of one record, by a Before that orders them (not one whose cascade:orderEnded is true)."@en ;
     rdfs:subPropertyOf cascade:judgedBefore ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Revision .
@@ -3609,6 +3632,14 @@ pav:hasCurrentVersion a owl:ObjectProperty ;
     rdfs:label "Has current version"@en ;
     rdfs:isDefinedBy <http://purl.org/pav/> ;
     rdfs:subPropertyOf pav:hasVersion ;
+    dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
+
+pav:createdOn a owl:DatatypeProperty ;
+    rdfs:label "Created on"@en ;
+    rdfs:comment "PAV: the date of creation of the resource representation. Of a person's judgment put into the pod with the day it was said (runtime/writes.feature, D1a), when it was put in, by the writer's own clock, beside that day in prov:generatedAtTime. One said when it was written has none, so a reader knows from this, and not from a clock, that the two are apart."@en ;
+    rdfs:isDefinedBy <http://purl.org/pav/> ;
+    rdfs:range xsd:dateTime ;
     dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
     dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
 
@@ -4181,7 +4212,7 @@ cascade:saysSameUseAs a owl:ObjectProperty ;
 
 cascade:answersUseOf a owl:ObjectProperty ;
     rdfs:label "answers use of"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), or one that cascade:saysSameUseAs such a record (queries/derivations/answers-on-the-use-of-records.rq, rules L3 and C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), and, for an answer put into the pod after it was said (pav:createdOn), of which the source is known to have said nothing else since that day, or one that cascade:saysSameUseAs such a record (queries/derivations/answers-on-the-use-of-records.rq, rules L3 and C6h)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
@@ -4694,12 +4725,12 @@ cascade:timeAsWritten a owl:DatatypeProperty ;
 
 cascade:ValueAbsentForReason a owl:Class ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property, but for a property whose codes a source states one by one (cascade:raceCode, cascade:ethnicityCode and cascade:genderIdentity), where one place of the source may give a code and another say that it is not known: both are kept. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
+    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property, but for a property whose codes a source states one by one (cascade:raceCode, cascade:ethnicityCode and cascade:genderIdentity), where one place of the source may give a code and another say that it is not known: both are kept. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said. A person's judgment, note, hand entry session or retraction holds one too, in place of its time, where they said it on a day no one knows: the same node with the code unknown, so that the pod states no day nobody gave. It tells theirs from a matcher's judgment, which by its nature has no time and holds none."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/extension-data-absent-reason.html> , <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> .
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "Of a version, of an allergy's or a vaccination's reaction, of an observation's component, of a prescription's dispense request, of a condition's stage or evidence, of a vaccination protocol, of a focal device, of a person's name, of an address, of a contact point, of a communication, of a family history, of a relative's condition, of a medication's ingredient or batch, of a requested or dispensed substitution, of a race, of an ethnicity, of a tribal affiliation, of a contact party or of a participant, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
+    rdfs:comment "Of a version, of an allergy's or a vaccination's reaction, of an observation's component, of a prescription's dispense request, of a condition's stage or evidence, of a vaccination protocol, of a focal device, of a person's name, of an address, of a contact point, of a communication, of a family history, of a relative's condition, of a medication's ingredient or batch, of a requested or dispensed substitution, of a race, of an ethnicity, of a tribal affiliation, of a contact party, of a participant, or of a person's judgment, note, hand entry session or retraction, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
@@ -4709,12 +4740,13 @@ cascade:valueAbsentForReason a owl:ObjectProperty ;
         cascade:Organization cascade:PersonName cascade:Address cascade:ContactPoint cascade:Communication
         cascade:Race cascade:Ethnicity cascade:TribalAffiliation cascade:ContactParty
         cascade:FamilyMemberHistory cascade:FamilyMemberCondition cascade:Ingredient cascade:Batch cascade:RequestedSubstitution
-        cascade:DispensedSubstitution cascade:HealthcareEncounter cascade:HealthcarePractitioner cascade:HealthcareParticipant ) ] ;
+        cascade:DispensedSubstitution cascade:HealthcareEncounter cascade:HealthcarePractitioner cascade:HealthcareParticipant
+        cascade:Judgment oa:Annotation prov:Activity ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;
     rdfs:label "absent value property"@en ;
-    rdfs:comment "The property the version holds no value for. A lab result's, an observation's or a component's value, of whatever kind, is cascade:resultValueKind's: with no value there is no kind."@en ;
+    rdfs:comment "The property the version holds no value for. A lab result's, an observation's or a component's value, of whatever kind, is cascade:resultValueKind's: with no value there is no kind. A judgment's or a note's is prov:generatedAtTime, and an entry session's or a retraction's prov:startedAtTime, where no one knows the day it was said."@en ;
     rdfs:domain cascade:ValueAbsentForReason ;
     rdfs:range rdf:Property .
 
@@ -6362,7 +6394,7 @@ cascade:MedicationDispenseEnteredInError a skos:Concept ;
 cascade:Judgment a owl:Class ;
     rdfs:label "judgment"@en ;
     cascade:refKind "judgment" ;
-    rdfs:comment "A conclusion about records, made by a person at a time or by a matcher, which gives no time; its members are prov:hadMember."@en ;
+    rdfs:comment "A conclusion about records, made by a person at a time, or on a day no one knows (cascade:valueAbsentForReason), or by a matcher, which gives no time; its members are prov:hadMember."@en ;
     rdfs:subClassOf prov:Collection .
 
 cascade:verdict a owl:ObjectProperty ;
@@ -6920,7 +6952,7 @@ cascade:DocumentImport a owl:Class ;
 
 cascade:HandEntrySession a owl:Class ;
     rdfs:label "hand entry session"@en ;
-    rdfs:comment "An act: one session of a person entering records by hand in an app, filing each as a record with its first revision."@en ;
+    rdfs:comment "An act: one session of a person entering records by hand in an app, filing each as a record with its first revision. Its prov:startedAtTime is when they said it, which may be before it was written down, or is absent for a reason (cascade:valueAbsentForReason) where no one knows the day."@en ;
     rdfs:subClassOf prov:Activity .
 
 cascade:MatcherRun a owl:Class ;

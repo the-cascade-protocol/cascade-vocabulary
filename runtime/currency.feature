@@ -14,7 +14,9 @@ Feature: Currency
     it carries as pav:lastUpdateOn. Then the date it was pulled or gathered: its document's cascade:answeredAsOf, else
     cascade:gatheredOn, else pav:retrievedOn. Then the day a file was brought in: its document's cascade:receivedOn, else
     the start of the import. A revision a hand entry session or a connect generated has that act's start: the person, or
-    the server, said it then. Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
+    the server, said it then, which for an entry may be before the pod was told (D1a). One of an entry whose day no one knows has
+    when it was written, on the basis of a file with no date (cascade:ObservedFromImportStarted), so it ranks below any
+    other. Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
 
     A FHIR collection Bundle's timestamp is its document's cascade:gatheredOn, when whoever put it together did, never its
     dct:created, which a document, searchset or history Bundle's timestamp is. The time an app says a person received a
@@ -239,7 +241,10 @@ Feature: Currency
        change time, whichever wrote the revision placed; and a document that says nothing new does not undo the Before,
        also where the source's change time had moved and the state had not. The state is placed, whichever of its
        revisions the person named, since which document wrote one depends on the order of import. They judged with what the
-       pod held then in front of them, so what counts as changed since is read from that. A revision they placed as the
+       pod held then in front of them, so what counts as changed since is read from that. A Before that
+       says it was put into the pod after it was said (D1a) was said elsewhere, also where this pod held the files by that day,
+       so it is read by the days of the documents and not by the order of the imports or the revision named: below. One that
+       does not say so was said when it was written, whatever the clocks say. A revision they placed as the
        later of two stays;
     2b. where a state by which the source took the record back is known from files with no date alone, so that it rests on
        the day its file was brought in, remove every other state of the record, but for one that is provably newer than
@@ -260,6 +265,26 @@ Feature: Currency
     6. keep the greatest time, with each revision whose times a ClockDiscounted all discounts (C7);
     7. the least version IRI, then the least revision IRI: a version is named from what it says (N3), so the state is the
        same whatever the order of import.
+
+    A Before put into this pod later (cascade:saidBeforeImport) is read by what each document that gives the state placed first
+    is dated: the source change time it gives, else when it was made, answered, gathered or pulled. An import's start is no
+    day, nor is the day a file was received where that is after the person spoke. queries/derivations/befores-put-in-later.rq
+    works out which holds:
+    - a document gives the state a source change time after the day they spoke, and another gives it no later than that day, or
+      with no day: its source said so again since. The Before orders
+      nothing, and the dates rank the two, as in the pod where that document came in after they spoke;
+    - no one can tell whether its source gave it again since: they spoke on a day no one knows and the state has more than one
+      date; or on a known day, and a change time of the state is later than the other state and than another date of its own,
+      since its document may have come in before they spoke or after; or a document that gives no change time, or all that give
+      the state, are dated after they spoke; or one has no day, and another gave the state
+      too. Not where the other state is the later by every date. Nor can anyone tell, whatever the dates, where another Before
+      put in later orders the two the other way. Where the state placed first is active (a clinical or
+      workflow status of active, recurrence or relapse, and not refuted) and the other is not, the active one is shown: the Before orders
+      nothing and the documents of the other are removed. Otherwise the person's word stands. Either way the review asks (C5);
+    - else the person's word stands, and every document's sighting of the state placed first is removed.
+    That the active one is shown is this rule's choice, no source's word: to hide an active allergy is the worse mistake. Once
+    the person has said in this pod which of the two came first, on a later day, one in doubt orders nothing.
+    tests/fixtures/a-state-given-again-around-a-before-put-back shows each.
 
     A source took a record back where a version states one of the entered-in-error statements of cascade:NegativeStatements,
     or a medicine or a dispense has a status of the class entered-in-error (L1, L2). FHIR R4 has it follow what it withdraws:
@@ -396,7 +421,12 @@ Feature: Currency
     of two live pulls of one source that give no date. Two exports, a file and a pull, two transmitters or two servers
     are never ordered by ancestry.
 
-    Six picks are listed with "no basis" though two dates differ or the state is no candidate:
+    A document the person had not seen is one imported after the last thing they said of the state. They had seen the revision
+    their judgment names whenever they said it, so one that says it was put into the pod later (D1a) asks nothing of the import
+    that brought that revision.
+    Of a Before put into the pod later, only the question below asks.
+
+    Seven picks are listed with "no basis" though two dates differ or the state is no candidate:
     - two dates a source gave that can mean one time: the way C1 ranks such a date picked, not a date. A day, a month or a
       year can be any time in it, and a date or time with no zone can be in any, from +14:00 to -12:00, but two that both
       lack one are taken to be in the same, whichever it is. So a month and a day in it are listed, and a day and a time
@@ -422,6 +452,10 @@ Feature: Currency
       removed state after it, as step 2b counts that, asks too, whatever change time the record carries: its source may
       never have withdrawn the record, or given it again. The person's word stands, and once they have answered, later pulls
       that give the same state ask nothing new.
+    - the state not shown of the two a Before put into the pod later orders, where no one can tell whether the source of the
+      state placed first gave it again after the person spoke (C2). Where that is the state placed first and a third state is
+      shown, it is listed too, unless a Before whose order is not in doubt places it earlier as well. A Before between the two
+      said now answers it.
     A document the person had not seen is one imported after the last they said of that state, whenever it was made: a Before
     that places it earlier, an Erroneous over it, or an entry of it or of the state shown. So each of those, made after the
     import, answers either of the last two. But for such a withdrawal and such a pull,
@@ -934,7 +968,13 @@ Feature: Currency
     until one such answer stands for each record that leaves it open (cascade:answersUseOf). It stands for a record it names
     and was shown from the document its current revision came from (N16), and for a report of the same entry that says the same
     again: listed by the same source, with the same start, status and dosages and no stop (cascade:saysSameUseAs), as a hospital's
-    next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An entry with both words is asked about once, as one-stopped.
+    next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An answer put into this pod after it
+    was said (D1a) was given elsewhere, and a file this pod holds may say something they had not seen. So it stands for a record
+    it names only where every document that gives another state of that record is of no later than the day they spoke, and one
+    that gives its current state is too, by the days C2 reads; where no document that gives its current state has a day, only while the
+    record has no other. One said on a day no one knows stands for none. That the question is then asked, and the medication
+    stays listed, is this rule's choice: to miss one that is taken is the worse mistake.
+    tests/fixtures/answers-on-a-medicine-put-back-into-a-new-pod shows each. An entry with both words is asked about once, as one-stopped.
 
     still-active asks whether the allergy is still there, and is answered in the same way by a StillPresent, a NoLongerPresent
     or a NotSureIfPresent (cascade:answersPresenceOf): one that stands for every record that says it is active or over. A

@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:session a prov:Activity, cascade:HandEntrySession ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:valueAbsentForReason <#session-absent-startedAtTime> ;
+    prov:qualifiedAssociation [ prov:agent :mother ; prov:hadRole cascade:AuthorRole , cascade:RelatedPersonRole ] .
+
+<#session-absent-startedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:startedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
