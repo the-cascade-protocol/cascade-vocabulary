@@ -10,7 +10,7 @@ from rdflib.namespace import XSD
 
 from contract import CASCADE, PROV, query
 from test_entry_disagreements import Clinics, Said, name_of, record
-from test_newest_document import EVERYDAY
+from test_newest_document import CURRENT_VERSION, EVERYDAY, PERSON
 
 FLAG = "https://ns.cascadeprotocol.org/codes/observationinterpretation/"
 SYSTOLIC, DIASTOLIC, POTASSIUM = (URIRef(f"http://loinc.org/rdf/{code}") for code in ("8480-6", "8462-4", "2823-3"))
@@ -64,6 +64,7 @@ class Result:
     status: str | None = "final"
     parts: tuple = ()
     absent: bool = False
+    reason: bool = False  # gives a reason in words for having no value, and no code
 
 
 def number(of, made, value, *flags, unit="mmol/L", status="final", **more):
@@ -83,11 +84,13 @@ def pressure(of, made, systolic, diastolic=None, *flags):
 @dataclass(frozen=True)
 class Case:
     """The documents, the records whose flags the entry of them shows, and each word with the other record it is said of.
-    `certain` joins them by the one business identifier and code of one organization (R18)."""
+    `certain` joins them by the one business identifier and code of one organization (R18), and `matched` has the matcher
+    say so and not a person."""
     documents: tuple
     flags: tuple = ()
     words: dict = None
     certain: bool = False
+    matched: bool = False
 
 
 def either(name, older, newer, **expected):
@@ -149,6 +152,10 @@ CASES = {
     **either("an older record that the number was not observed", Result("north", OLD, Gives("7.1", flags=("HH",)), absent=True),
              number("south", NEW, "4.1"), words={"says-no": "north"}),
     **either("an older number that was called off", number("north", OLD, "7.1", "HH", status="cancelled"), number("south", NEW, "4.1")),
+    # A reason in words alone hides no number (C6g).
+    **{f"a newer final record with a reason in words alone, joined by {by}": Case(
+        (number("north", OLD, "7.1", "HH"), Result("south", NEW, reason=True)), ("north",), matched=matched)
+       for by, matched in (("a person", False), ("the matcher", True))},
     # Blood pressures.
     **either("one blood pressure", pressure("north", OLD, "120", "80"), pressure("south", NEW, "120.0", "80")),
     **either("two blood pressures, the older flagged critical", pressure("north", OLD, "210", "80", "HH"), pressure("south", NEW, "120", "80"),
@@ -173,12 +180,22 @@ def told(case, documents):
         pod.brought(said)
         version = URIRef(f"urn:x:version:{said.words.replace(' ', '-')}")
         pod.add(*each.gives.triples(version))
+        if each.reason:
+            pod.add((version, CASCADE.valueAbsentForReason, URIRef(f"{version}-absent")),
+                    (URIRef(f"{version}-absent"), CASCADE.absentValueProperty, CASCADE.resultValueKind))
         for at, part in enumerate(each.parts):
             node = URIRef(f"{version}-part-{at}")
             pod.add((version, CASCADE.component, node), *part.triples(node))
     names = [record(each.of) for each in case.documents]
     judgment = pod.judged(CASCADE.Same, *names)
-    if case.certain:
+    if case.matched:
+        rules, row, assertion = (URIRef(f"urn:x:{name}") for name in ("rule-list-version", "rule-row", "assertion"))
+        pod.triples.remove((judgment, PROV.wasAttributedTo, PERSON))
+        pod.add((judgment, PROV.wasAttributedTo, CASCADE.CascadeMatcher), (judgment, CASCADE.matcherRule, CASCADE.SameBusinessIdentifierAndTestCodeWithinOneOrganizationRule),
+                (URIRef("urn:x:rule-list"), CURRENT_VERSION, rules), (row, CASCADE.rowOfRuleListVersion, rules),
+                (row, CASCADE.matcherRule, CASCADE.SameBusinessIdentifierAndTestCodeWithinOneOrganizationRule), (row, CASCADE.queryHash, Literal("hash")),
+                (assertion, CASCADE.assertedUnderRuleListVersion, rules), (assertion, CASCADE.assertedJudgment, judgment))
+    if case.certain or case.matched:
         pod.add((judgment, CASCADE.justification, CASCADE.SameBusinessIdentifierAndTestCodeWithinOneOrganization))
     return pod
 
