@@ -36,10 +36,8 @@ WHERE {
       }
     } }
   FILTER NOT EXISTS {
-    { ?record cascade:inEntry ?shared . ?each cascade:inEntry ?shared }
-    UNION
-    { VALUES ?code { cascade:rxNormCode cascade:ndcCode }
-      ?record pav:hasCurrentVersion ?itsNow . ?itsNow ?code ?its . ?sharing ?code ?its . ?each pav:hasCurrentVersion ?sharing }
+    ?record (cascade:inEntry/^cascade:inEntry)|(pav:hasCurrentVersion/cascade:rxNormCode/^cascade:rxNormCode/^pav:hasCurrentVersion)
+            |(pav:hasCurrentVersion/cascade:ndcCode/^cascade:ndcCode/^pav:hasCurrentVersion) ?each .
     ?each cascade:recordKind "Medication" ; cascade:listedBy ?source .
     ?given cascade:revisionOf ?each ; cascade:version ?said . ?sighting cascade:sightingOf ?given .
     OPTIONAL { ?sighting cascade:sightedInAct/prov:startedAtTime ?brought }
