@@ -3286,7 +3286,7 @@ cascade:receivedOn a owl:DatatypeProperty ;
 
 cascade:retrievedAgainOn a owl:DatatypeProperty ;
     rdfs:label "retrieved again on"@en ;
-    rdfs:comment "Of an import of a live pull that answered with the bytes of a document the pod already keeps, which the import prov:used: when that pull retrieved them. Each state the document gave with no source change time was sighted again then, by a live pull, also where the document came as a file first; the pull's source is what the document names. Written only where the document states no time it was made, answered as of or was gathered (runtime/arrivals.feature, A1). It is on the import and not a second pav:retrievedOn on the document, which would not say which pull retrieved it when."@en ;
+    rdfs:comment "Of an import of a live pull that answered with the bytes of a document the pod already keeps, which the import prov:used: when that pull retrieved them. Each state the document gave with no source change time was sighted again then, by a live pull, also where the document came as a file first, and one with a change time keeps the sighting it had but was given live then (cascade:shownNoEarlierThan); the pull's source is what the document names. Written only where the document states no time it was made, answered as of or was gathered (runtime/arrivals.feature, A1). It is on the import and not a second pav:retrievedOn on the document, which would not say which pull retrieved it when."@en ;
     rdfs:domain cascade:DocumentImport ;
     rdfs:range xsd:dateTime .
 
@@ -3432,7 +3432,7 @@ cascade:supersededByLaterPull a owl:DatatypeProperty ;
 
 cascade:currentRevisionCandidate a owl:ObjectProperty ;
     rdfs:label "current revision candidate"@en ;
-    rdfs:comment "Derived: a revision of the record with a cascade:candidateSighting that no later pull supersedes (cascade:supersededByLaterPull): one still in the running once the ladder's first five steps have removed what they remove."@en ;
+    rdfs:comment "Derived: a revision of the record with a cascade:candidateSighting that no later pull supersedes (cascade:supersededByLaterPull): one still in the running once the ladder's steps up to the fifth have removed what they remove."@en ;
     rdfs:range cascade:Revision .
 
 cascade:placedEarlierBy a owl:ObjectProperty ;
@@ -3452,6 +3452,26 @@ cascade:standingSighting a owl:ObjectProperty ;
     rdfs:comment "Derived: a sighting of one of the record's states that the person's judgments leave, the ladder's first two steps. No Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy). No Before takes out its revision (cascade:takenOutByBefore), nor, where a document gave it, another revision at its version, unless it or its revision carries a source change time later than any the pod held for the revisions taken out when the last such Before was made and than any entry of that state by the person, or, where there was neither, than when they were last observed, and later than the state they were placed before: the latest change time the pod held for that state then, or, where it held none, when it was last observed, and what the person entered of it by their entry; or the person placed its revision as the later of two."@en ;
     rdfs:range cascade:Sighting .
 
+cascade:withdrawnNoLaterThan a owl:DatatypeProperty ;
+    rdfs:label "withdrawn no later than"@en ;
+    rdfs:comment "Derived: of a version by which a record's source took it back, one of the entered-in-error statements of cascade:NegativeStatements or a medicine's or a dispense's status of that class, where only files with no date give it, those a person's judgment took out counted too: the first day one of those files was brought in, by when it was withdrawn. 9999-12-31T23:59:59Z where a ClockDiscounted discounts every such day, since nothing then says by when (runtime/currency.feature, C2, step 2b)."@en ;
+    rdfs:range xsd:dateTime .
+
+cascade:givenLiveAfter a owl:ObjectProperty ;
+    rdfs:label "given live after"@en ;
+    rdfs:comment "Derived: of a version of a record its source took back (cascade:withdrawnNoLaterThan), another state than the withdrawal, an import that brought the withdrawal and that a live pull which gave this state follows, its act's snapshot descending from that import's, where a ClockDiscounted discounts the clock of either, so that their times order nothing. The pull's document does not say when it was made (runtime/currency.feature, C2, step 2b)."@en ;
+    rdfs:range cascade:DocumentImport .
+
+cascade:shownNoEarlierThan a owl:DatatypeProperty ;
+    rdfs:label "shown no earlier than"@en ;
+    rdfs:comment "Derived: of a version of a record its source took back (cascade:withdrawnNoLaterThan), another state than the withdrawal, the latest instant a source is shown to have given it at: when its document was made, at the earliest that date can mean, its source changed it, or a live pull or a gathering was done. 0001-01-01T00:00:00Z where nothing shows one, since the day a file was brought in and a time a ClockDiscounted discounts do not (runtime/currency.feature, C2, step 2b)."@en ;
+    rdfs:range xsd:dateTime .
+
+cascade:sightingSetAsideByWithdrawal a owl:ObjectProperty ;
+    rdfs:label "sighting set aside by withdrawal"@en ;
+    rdfs:comment "Derived: a standing sighting of another state of a record than one its source took it back by (cascade:withdrawnNoLaterThan), where that state is not provably newer than the withdrawal (cascade:shownNoEarlierThan, cascade:givenLiveAfter) and the person did not enter it; or one of the withdrawal itself that rests on the day a file was brought in, where another state is cascade:givenLiveAfter its import. It is no cascade:candidateSighting. The review lists a state set aside beside the withdrawal (cascade:pickedWithNoBasisOver)."@en ;
+    rdfs:range cascade:Sighting .
+
 cascade:sightingThatGaveWay a owl:ObjectProperty ;
     rdfs:label "sighting that gave way"@en ;
     rdfs:comment "Derived: a standing sighting in a live pull or a connect that is no cascade:candidateSighting because a ClockDiscounted discounts its time and the record has a date a source gave. The review lists its state (cascade:pickedWithNoBasisOver)."@en ;
@@ -3464,7 +3484,7 @@ cascade:pickedByTimeOver a owl:ObjectProperty ;
 
 cascade:pickedWithNoBasisOver a owl:ObjectProperty ;
     rdfs:label "picked with no basis over"@en ;
-    rdfs:comment "Derived: a revision at another version than the record's current one that no date settled the pick against: a candidate last seen at the same instant, or where either has no such time, or by two dates a source gave that can mean one time (cascade:observedNoEarlierThan, cascade:observedNoLaterThan); a pull's that gave way for its discount alone; or a cascade:stateGivenSinceJudged (runtime/currency.feature, C5)."@en ;
+    rdfs:comment "Derived: a revision at another version than the record's current one that no date settled the pick against: a candidate last seen at the same instant, or where either has no such time, or by two dates a source gave that can mean one time (cascade:observedNoEarlierThan, cascade:observedNoLaterThan); a pull's that gave way for its discount alone; one a withdrawal set aside (cascade:sightingSetAsideByWithdrawal); a withdrawal a file with no date gives again, which the current state is not shown to be newer than; or a cascade:stateGivenSinceJudged (runtime/currency.feature, C5)."@en ;
     rdfs:range cascade:Revision .
 
 cascade:observedNoEarlierThan a owl:DatatypeProperty ;
@@ -3491,12 +3511,12 @@ cascade:sightingIfNotJudged a owl:ObjectProperty ;
 
 cascade:stateGivenSinceJudged a owl:ObjectProperty ;
     rdfs:label "state given since judged"@en ;
-    rdfs:comment "Derived: a revision of the record a person's Erroneous names or a Before took out, at another version than the current one, whose state a document imported after the last the person said of it gives. By the dates alone such a document would be the newest, and one gives the state as changed since, or, over a Before, with no change time; of a live pull that gives no date, only where its source's answer changed (runtime/currency.feature, C5). The review asks about it."@en ;
+    rdfs:comment "Derived: a revision of the record a person's Erroneous names or a Before took out, at another version than the current one, whose state a document imported after the last the person said of it gives. By the dates alone such a document would be the newest, and one gives the state as changed since, or, over a Before, with no change time; of a live pull that gives no date, only where its source's answer changed; or, over a Before, such a document has no date and gives a withdrawal (cascade:withdrawnNoLaterThan) that the current state is not shown to be newer than; or the current state is such a withdrawal, and the first live pull that gave this one after it is one the person had not seen, whatever its change time (runtime/currency.feature, C5). The review asks about it."@en ;
     rdfs:range cascade:Revision .
 
 cascade:candidateSighting a owl:ObjectProperty ;
     rdfs:label "candidate sighting"@en ;
-    rdfs:comment "Derived: a sighting of one of the record's states still in the running once the ladder's first four steps have removed what they remove: it is a cascade:standingSighting, which the person's judgments leave; of those, it carries the latest source change time, pav:lastUpdateOn, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en ;
+    rdfs:comment "Derived: a sighting of one of the record's states still in the running once the ladder's steps up to the fourth have removed what they remove: it is a cascade:standingSighting, which the person's judgments leave; no withdrawal sets it aside (cascade:sightingSetAsideByWithdrawal); of those left, it carries the latest source change time, pav:lastUpdateOn, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en ;
     rdfs:range cascade:Sighting .
 
 cascade:lastObservedAsOf a owl:DatatypeProperty ;

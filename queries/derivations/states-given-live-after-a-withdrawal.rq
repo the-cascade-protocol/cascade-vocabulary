@@ -1,0 +1,34 @@
+# Which live pulls that gave another state of a record follow an import that brought its withdrawal (withdrawn-states.rq),
+# where a ClockDiscounted discounts the clock of either, so that their times order nothing (C2, step 2b): the act whose
+# snapshot descends from the other's came after it. What a live pull gives is what its source says as it answers, whatever
+# change time the record carries; but a document that says when it was made (dct:created) is of that time, whenever it was
+# pulled. A pull that answered with a kept document's bytes (cascade:retrievedAgainOn) gave its states again. Where no clock
+# is discounted there is nothing to derive.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?version cascade:givenLiveAfter ?brought }
+WHERE {
+  { SELECT DISTINCT ?record ?brought
+    WHERE {
+      ?withdrawn cascade:withdrawnNoLaterThan ?by . ?itsRevision cascade:version ?withdrawn ; cascade:revisionOf ?record .
+      ?its cascade:sightingOf ?itsRevision ; cascade:sightedInAct ?brought .
+    } }
+  { SELECT DISTINCT ?record ?version ?pull
+    WHERE {
+      { SELECT DISTINCT ?record
+        WHERE { ?anyWithdrawn cascade:withdrawnNoLaterThan ?anyBy . ?anyRevision cascade:version ?anyWithdrawn ; cascade:revisionOf ?record } }
+      ?record cascade:standingSighting ?s .
+      ?s cascade:sightingOf/cascade:version ?version ; cascade:sightedInDocument ?document .
+      FILTER NOT EXISTS { ?version cascade:withdrawnNoLaterThan ?itsOwn }
+      FILTER NOT EXISTS { ?s cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated }
+      ?pull prov:used ?document .
+      FILTER (EXISTS { ?pull cascade:retrievedAgainOn ?at }
+              || (EXISTS { ?document pav:retrievedBy ?retriever } && EXISTS { ?s cascade:sightedInAct ?pull }))
+    } }
+  FILTER (?pull != ?brought)
+  FILTER ((EXISTS { ?pull cascade:clockDiscountedBy ?itsDiscount } || EXISTS { ?brought cascade:clockDiscountedBy ?theDiscount })
+          && EXISTS { ?later prov:wasGeneratedBy ?pull ; (cascade:firstParentSnapshot|cascade:mergedParentSnapshot)+ ?earlier .
+                      ?earlier prov:wasGeneratedBy ?brought })
+}
