@@ -3,8 +3,8 @@
 # (medication-lifecycles.rq), and the entry's lead when its class is unknown, as that of a list that states no status is.
 # A person reads the lead's directions first, so what it says counts though its source does not say that it is current;
 # another member of class unknown, such as an old completed request behind the lead, does not count, nor does a lead that is stopped,
-# paused, not taken or entered in error. None is a request that the medication not be taken (cascade:doNotPerform true)
-# or a proposal, as in active-medications.rq. A prescription, a list of what the person takes and what the person entered are all among them.
+# paused, not taken, entered in error or a request that the medication not be taken. Nor does a proposal, whose class is
+# unknown: it is a suggestion, and gives no directions to follow. A prescription, a list of what the person takes and what the person entered are all among them.
 # The lead is picked before this, by queries that read none of it.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -15,6 +15,5 @@ WHERE {
   UNION
   { ?entry cascade:leadMember ?member . ?member cascade:currentVersionStatusLifecycle cascade:MedicationUnknown }
   ?member pav:hasCurrentVersion ?version .
-  FILTER NOT EXISTS { ?version cascade:doNotPerform true }
   FILTER NOT EXISTS { ?version cascade:medicationRequestIntent "proposal" }
 }

@@ -405,7 +405,9 @@ Feature: Currency
     current version. The entry's status and dates are taken the same way, a person's Before included,
     from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq). Befores that place A before X
     and X before B place A before B, whatever X says: one that is passed over as below, or that states no status, still
-    orders the two around it.
+    orders the two around it. A proposal of a medication (cascade:medicationRequestIntent "proposal") gives the entry no
+    status while another member that is none, and is not passed over, states a workflow status: it is a suggestion, and
+    never hides that the medication is active, or that it was stopped.
 
     A medicine or a dispense its source says was entered in error stays in its entry, since the person may have taken it
     (FHIR R4, MedicationRequest.status: "Some of the actions that are implied by the medication request may have
@@ -549,7 +551,7 @@ Feature: Currency
     date of the document that gave it, is not. So of the prescriptions of one entry, one that another active one puts
     aside gives the entry neither its lead, its status nor its date. An active prescription (cascade:activePrescription)
     is a member whose current version is a request (cascade:prescribedOrReported "prescribed") of the class active (L1),
-    is no request that it not be taken (cascade:doNotPerform true) and no proposal. The one put aside is a request too, in
+    which neither a request that it not be taken nor a proposal has. The one put aside is a request too, in
     any status. A list of what the person takes is no request ("reportedUse"): it puts nothing aside and is never put
     aside, so it can still come first, and C6f says so when its directions differ.
 
@@ -597,7 +599,7 @@ Feature: Currency
     - the entry's lead, when its class is unknown, as that of a list that states no status is, or of a completed request.
       A person reads the lead's directions first, so they count though no source says that they are current. No other
       member of class unknown counts: an old completed prescription behind the lead is no difference to report.
-    A request that the medication not be taken (cascade:doNotPerform true) and a proposal
+    A request that the medication not be taken (of the class do-not-take) and a proposal
     (cascade:medicationRequestIntent "proposal") never count, nor does a lead that is stopped, paused, not taken or entered
     in error. The lead is picked by C6 to C6e, which read nothing of this rule.
 

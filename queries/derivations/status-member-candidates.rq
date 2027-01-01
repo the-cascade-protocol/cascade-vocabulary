@@ -1,7 +1,9 @@
 # The members of an entry its status may be taken from, before the sources' dates rank them (entry-picks.rq): those that
 # state one, but for one entered in error while another member is not (members-passed-over.rq). A kind whose status comes only from documents, as an allergy's does, never takes it from a member the person
 # entered. A member states a status by its clinical status or its workflow status, and also by a verification status of
-# refuted, which rules the record out, and by cascade:statedAbsent true, which says what was looked for is not there.
+# refuted, which rules the record out, by cascade:statedAbsent true, which says what was looked for is not there, and by
+# cascade:doNotPerform true, which asks that the medication not be taken. A proposal of a medication is none while another
+# member that is no proposal states a workflow status: a suggestion never hides that the medication is active.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -14,6 +16,14 @@ WHERE {
   OPTIONAL { ?version cascade:clinicalStatus|cascade:workflowStatus ?stated }
   OPTIONAL { ?version cascade:verificationStatus ?ruledOut FILTER (?ruledOut = "refuted") }
   OPTIONAL { ?version cascade:statedAbsent ?absent FILTER (?absent = true) }
-  FILTER (BOUND(?stated) || BOUND(?ruledOut) || BOUND(?absent))
+  OPTIONAL { ?version cascade:doNotPerform ?notToBeTaken FILTER (?notToBeTaken = true) }
+  FILTER (BOUND(?stated) || BOUND(?ruledOut) || BOUND(?absent) || BOUND(?notToBeTaken))
+  FILTER NOT EXISTS {
+    ?version cascade:medicationRequestIntent "proposal" .
+    ?other cascade:inEntry ?entry ; pav:hasCurrentVersion ?otherVersion .
+    ?otherVersion cascade:workflowStatus ?otherStated .
+    FILTER NOT EXISTS { ?entry cascade:passedOverMember ?other }
+    FILTER NOT EXISTS { ?otherVersion cascade:medicationRequestIntent "proposal" }
+  }
   FILTER (!?documentsOnly || EXISTS { ?revision prov:wasDerivedFrom [] })
 }
