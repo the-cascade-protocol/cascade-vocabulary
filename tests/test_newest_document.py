@@ -1872,7 +1872,7 @@ class TestAStateItsSourceWithdrew:
             pod.add((URIRef("urn:x:version:taken-back"), CASCADE.workflowStatus, Literal(words)))
             classes = {o for _, p, o in pod.derived("oxigraph", EVERYDAY).triples() if p == CASCADE.currentVersionStatusLifecycle}
             in_error = {CASCADE.MedicationEnteredInError, CASCADE.MedicationDispenseEnteredInError}
-            assert bool(classes & in_error) == withdraws or not classes
+            assert classes and bool(classes & in_error) == withdraws
 
         @pytest.mark.parametrize("stated", [
             (CASCADE.verificationStatus, Literal("refuted")), (CASCADE.workflowStatus, Literal("cancelled")),
@@ -1893,7 +1893,7 @@ class TestAStateItsSourceWithdrew:
         """given random documents of a record some of which withdraw it, in every order"""
 
         @pytest.mark.parametrize("seed", range(40))
-        def test_reads_and_lists_what_the_rule_says(self, seed):
+        def test_reads_what_the_rule_says(self, seed):
             """reads the state the rule written out below gives, in every order"""
             story = WithdrawnStory(random.Random(seed))
             for order in permutations(story.early):

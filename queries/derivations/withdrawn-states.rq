@@ -1,0 +1,46 @@
+# The states by which a record's source took it back, where only files with no date say so, and the latest instant the
+# withdrawal can have been made (C2, step 2b). Withdrawn is a version with one of the entered-in-error statements of
+# cascade:NegativeStatements, or whose status is of the class entered-in-error: a medicine's by L1, nullified or words that
+# hold entered in error, and a dispense's by L2 (medication-lifecycles.rq and medication-dispense-lifecycles.rq, which
+# class current versions alone). Of its standing sightings, by ?level (1 a time that stands, 3 the day a file was brought
+# in, 4 such a day a ClockDiscounted discounts, 5 another discounted time), none has a time of another kind that stands,
+# and one rests on the day its file was brought in. The withdrawal was made by the first of those days: it is then known,
+# and the same words in a later file make it no newer. Where every one is discounted nothing says when it was made, and
+# the last instant a year of four digits can write stands for that.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?withdrawn cascade:withdrawnNoLaterThan ?by }
+WHERE {
+  { SELECT ?withdrawn (MIN(?level0) AS ?best)
+           (MIN(IF(?level0 = 3, ?observed0, "9999-12-31T23:59:59Z"^^xsd:dateTime)) AS ?by)
+    WHERE {
+      { SELECT DISTINCT ?withdrawn
+        WHERE {
+          {
+            VALUES (?property ?kind) {
+              (cascade:verificationStatus UNDEF)
+              (cascade:workflowStatus UNDEF)
+              (cascade:noteOrDocumentContentStatus cascade:ClinicalNoteOrDocument)
+              (cascade:familyHistoryStatus cascade:FamilyMemberHistory)
+            }
+            ?withdrawn ?property "entered-in-error" ; prov:specializationOf ?itsRecord .
+            FILTER (!BOUND(?kind) || EXISTS { ?itsRecord a ?kind })
+          } UNION {
+            VALUES ?classed { cascade:PrescribedOrReportedMedication cascade:MedicationDispense }
+            ?classedRecord a ?classed . ?withdrawn prov:specializationOf ?classedRecord ; cascade:workflowStatus ?stated .
+            BIND (REPLACE(LCASE(STR(?stated)), "[^a-z0-9]", "") AS ?key)
+            FILTER (?key = "enteredinerror"
+                    || (?classed = cascade:PrescribedOrReportedMedication && (?key = "nullified" || CONTAINS(?key, "enteredinerror"))))
+          }
+        } }
+      ?revision0 cascade:version ?withdrawn . ?s0 cascade:sightingOf ?revision0 ; cascade:observedAsOfBasis ?basis0 ; cascade:observedAsOf ?observed0 .
+      ?record0 cascade:standingSighting ?s0 .
+      OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+      BIND (?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted) AS ?broughtIn)
+      BIND (IF(BOUND(?discount0), IF(?broughtIn, 4, 5), IF(?broughtIn, 3, 1)) AS ?level0)
+    }
+    GROUP BY ?withdrawn }
+  FILTER (?best IN (3, 4))
+}

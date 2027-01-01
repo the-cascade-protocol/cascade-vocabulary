@@ -9,6 +9,9 @@
 #     ranked is a convention and no source's word: two that both lack a zone are taken to be in one, whichever it is;
 #   a state a pull gave that gave way because a ClockDiscounted discounts its time (cascade:sightingThatGaveWay), unless a
 #     later pull of its source follows it;
+#   a state a withdrawal set aside (cascade:sightingSetAsideByWithdrawal), where the withdrawal is shown, so that one of
+#     the two rests on the day a file was brought in; where another state is, as it would be listed were it a candidate,
+#     unless both dates are a source's or its own is the day a file was brought in. Nor one a later pull follows;
 #   a state a judgment took out that a document the person had not seen gives (cascade:stateGivenSinceJudged).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 
@@ -42,13 +45,18 @@ WHERE {
     BIND (IF(?tied || ?canBeOneTime, ?other, 1/0) AS ?noBasis)
     BIND (IF(?tied || ?canBeOneTime, 1/0, ?other) AS ?byTime)
   } UNION {
-    ?record cascade:sightingThatGaveWay ?gone ; cascade:currentRevision/cascade:version ?version .
-    ?gone cascade:sightingOf ?noBasis ; cascade:sightedInAct ?act .
+    ?record cascade:sightingThatGaveWay|cascade:sightingSetAsideByWithdrawal ?gone ; cascade:currentRevision ?now .
+    ?now cascade:version ?version ; cascade:lastObservedAsOfBasis ?nowBasis .
+    ?gone cascade:sightingOf ?noBasis ; cascade:sightedInAct ?act ; cascade:observedAsOfBasis ?goneBasis .
     ?noBasis cascade:version ?itsVersion .
     FILTER (?itsVersion != ?version)
+    FILTER (?nowBasis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)
+            || (?goneBasis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)
+                && !(?nowBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged)
+                     && ?goneBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))))
     FILTER NOT EXISTS {
       ?gone cascade:pulledFrom ?source .
-      ?record cascade:candidateSighting|cascade:sightingThatGaveWay ?following .
+      ?record cascade:candidateSighting|cascade:sightingThatGaveWay|cascade:sightingSetAsideByWithdrawal ?following .
       ?following cascade:pulledFrom ?source ; cascade:sightedInAct ?followingAct .
       ?followingAct cascade:laterPullThan ?act .
     }

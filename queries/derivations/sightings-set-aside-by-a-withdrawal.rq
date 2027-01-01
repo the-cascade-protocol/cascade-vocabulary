@@ -1,0 +1,44 @@
+# The sightings a withdrawal sets aside before the dates rank (C2, step 2b): each standing sighting of a record's other
+# states, where a state by which its source took it back is known from files with no date alone (withdrawn-states.rq). A
+# withdrawal follows a release by definition (FHIR R4, ObservationStatus entered-in-error: "The observation has been
+# withdrawn following previous final release"), so of two states whose dates do not settle it, it is the later. A state
+# stays whole where one of its sightings is provably newer than each such withdrawal, by ?proved, the first instant it can
+# be of: its source changed it, its document was made, or a pull or a gathering was done, after the withdrawal's file first
+# came in. A creation date is read at the earliest it can mean, as in candidate-date-spans.rq. The day a file was brought
+# in, and a time a ClockDiscounted discounts, prove nothing. What a person entered stays, whatever its day. A record with
+# no such withdrawal has nothing set aside, and is not read.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?record cascade:sightingSetAsideByWithdrawal ?s }
+WHERE {
+  { SELECT ?record ?version ?by (MAX(?proved0) AS ?proved)
+    WHERE {
+      { SELECT ?record (MAX(?by0) AS ?by)
+        WHERE { ?withdrawn cascade:withdrawnNoLaterThan ?by0 . ?itsRevision cascade:version ?withdrawn ; cascade:revisionOf ?record }
+        GROUP BY ?record }
+      ?record cascade:standingSighting ?s0 .
+      ?s0 cascade:sightingOf ?revision0 ; cascade:observedAsOf ?observed0 ; cascade:observedAsOfBasis ?basis0 .
+      ?revision0 cascade:version ?version .
+      FILTER NOT EXISTS { ?version cascade:withdrawnNoLaterThan ?itsOwn }
+      OPTIONAL { ?s0 pav:lastUpdateOn ?changed0 }
+      OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+      OPTIONAL { ?s0 cascade:sightedInDocument/dct:created ?created0 }
+      BIND (REPLACE(STR(?created0), "(Z|[+-][0-9][0-9]:[0-9][0-9])$", "") AS ?clock0)
+      BIND (SUBSTR(STR(?created0), STRLEN(?clock0) + 1) AS ?zone0)
+      BIND (IF(DATATYPE(?created0) = xsd:gYear, "-01-01T00:00:00", IF(DATATYPE(?created0) = xsd:gYearMonth, "-01T00:00:00",
+            IF(DATATYPE(?created0) = xsd:date, "T00:00:00", ""))) AS ?start0)
+      BIND (STRDT(CONCAT(?clock0, ?start0, IF(?zone0 = "", "+14:00", ?zone0)), xsd:dateTime) AS ?first0)
+      BIND ("0001-01-01T00:00:00Z"^^xsd:dateTime AS ?nothing0)
+      BIND (IF(BOUND(?discount0) || ?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?nothing0,
+            IF(?basis0 = cascade:ObservedFromDocumentCreated, COALESCE(?first0, ?nothing0), ?observed0)) AS ?seen0)
+      BIND (IF(COALESCE(?changed0 > ?seen0, false), ?changed0, ?seen0) AS ?proved0)
+      BIND (IF(?basis0 = cascade:ObservedFromEntrySessionStarted, 1, 0) AS ?entered0)
+    }
+    GROUP BY ?record ?version ?by
+    HAVING (MAX(?proved0) <= ?by && MAX(?entered0) = 0) }
+  ?record cascade:standingSighting ?s .
+  ?s cascade:sightingOf/cascade:version ?version .
+}
