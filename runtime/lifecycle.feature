@@ -170,7 +170,9 @@ Feature: Medication lifecycle
     a judgment that no act has taken back, does not stand, and a judgment taken back replaces nothing, so an answer taken back brings
     back the one it replaced. The entry's own answer is the newest by when it was said, not by when the pod was told (D1a);
     one said on a day no one knows gives way to any whose day is known, and shows no day; of two said at the same moment, or both
-    on unknown days, the one whose judgment's name is the greater as text. The entry's status is what its sources say, as L1 reads it: an
+    on unknown days, the one whose judgment's name is the greater as text. Where one person's two answers over the same records
+    differ and one is of an unknown day, no one knows which holds now: both stand, and the review asks, as
+    taking-answers-differ, naming those records, until they answer again. The entry's status is what its sources say, as L1 reads it: an
     answer never changes it, nor the entry's lifecycle class.
 
     Background:

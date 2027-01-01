@@ -36,7 +36,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review holds back the profile latex names: a NotAbout on an unknown day is not taken to be later than an About whose day is known. It does not list the one peanut names, whose NotAbout is (M2a)." ;
+  rdfs:comment "GET /review holds back the profile latex names: a NotAbout on an unknown day is not taken to be later than an About whose day is known. It does not list the one peanut names, whose NotAbout is (M2a). Of albuterol and metformin he gave two different answers, one at least on an unknown day, so it asks which holds now (L3)." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

@@ -15,8 +15,11 @@
 #     withdrawal whose own day was set aside;
 #   a withdrawal that gave way to a state newer than the first file with no date that gave it, where another such file gives
 #     it again and nothing shows that state to be newer than that one;
-#   a state a judgment took out that a document the person had not seen gives (cascade:stateGivenSinceJudged).
+#   a state a judgment took out that a document the person had not seen gives (cascade:stateGivenSinceJudged);
+#   the state not shown of the two a Before orders where no one can tell whether the source gave the first again since it was
+#     said (cascade:orderInDoubtOver), while the other of the two is the one shown.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?record cascade:pickedByTimeOver ?byTime ; cascade:pickedWithNoBasisOver ?noBasis }
 WHERE {
@@ -74,5 +77,9 @@ WHERE {
     FILTER (?proved > ?by || EXISTS { ?newer cascade:givenLiveAfter ?first . ?first ^cascade:sightedInAct/cascade:sightingOf/cascade:version ?withdrawn })
   } UNION {
     ?record cascade:stateGivenSinceJudged ?noBasis .
+  } UNION {
+    ?inDoubt cascade:orderInDoubtOver ?noBasis ; prov:hadMember ?beside . ?noBasis cascade:version ?notShown ; cascade:revisionOf ?record .
+    ?beside cascade:version ?besideState . ?record cascade:currentRevision/cascade:version ?besideState .
+    FILTER (?besideState != ?notShown)
   }
 }

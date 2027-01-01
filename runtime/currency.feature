@@ -242,9 +242,8 @@ Feature: Currency
        also where the source's change time had moved and the state had not. The state is placed, whichever of its
        revisions the person named, since which document wrote one depends on the order of import. They judged with what the
        pod held then in front of them, so what counts as changed since is read from that. A Before said before the imports
-       that brought the revisions it names, or on a day no one knows, was put into this pod later (D1a), which held nothing then:
-       what they had in front of them is each sighting dated no later than the day they said it, or, where no one knows
-       it, than those imports, a sighting resting on the day its file was brought in being as late as those. A revision they placed as the
+       that brought the revisions it names, or on a day no one knows, was put into this pod later (D1a), which held nothing then,
+       so it is read by the days of the documents and not by the order of the imports or the revision named: below. A revision they placed as the
        later of two stays;
     2b. where a state by which the source took the record back is known from files with no date alone, so that it rests on
        the day its file was brought in, remove every other state of the record, but for one that is provably newer than
@@ -265,6 +264,22 @@ Feature: Currency
     6. keep the greatest time, with each revision whose times a ClockDiscounted all discounts (C7);
     7. the least version IRI, then the least revision IRI: a version is named from what it says (N3), so the state is the
        same whatever the order of import.
+
+    A Before put into this pod later (cascade:saidBeforeImport) is read by what each document that gives the state placed first
+    is dated: the source change time it gives, else when it was made, answered, gathered or pulled. An import's start is no
+    day, nor is the day a file was received where that is after the person spoke. queries/derivations/befores-put-in-later.rq
+    works out which holds:
+    - a document gives the state a source change time after the day they spoke: its source said so again since. The Before orders
+      nothing, and the dates rank the two, as in the pod where that document came in after they spoke;
+    - no one can tell whether its source gave it again since: they spoke on a day no one knows and the state has more than one
+      date; or a document that gives no change time is dated after they spoke; or one has no day, and another gave the state
+      too. Not where the other state is the later by every date. Where the state placed first is active (a clinical or
+      workflow status of active, recurrence or relapse, and not refuted) and the other is not, the active one is shown: the Before orders
+      nothing and the documents of the other are removed. Otherwise the person's word stands. Either way the review asks (C5);
+    - else the person's word stands, and every document's sighting of the state placed first is removed.
+    That the active one is shown is this rule's choice, no source's word: to hide an active allergy is the worse mistake. Once
+    the person has said which of the two came first on a later day, one in doubt orders nothing.
+    tests/fixtures/a-state-given-again-around-a-before-put-back shows each.
 
     A source took a record back where a version states one of the entered-in-error statements of cascade:NegativeStatements,
     or a medicine or a dispense has a status of the class entered-in-error (L1, L2). FHIR R4 has it follow what it withdraws:
@@ -404,8 +419,9 @@ Feature: Currency
     A document the person had not seen is one imported after the last thing they said of the state. They had seen the revision
     their judgment names whenever they said it, so one put into a new pod (D1a) asks nothing of the import that
     brought that revision.
+    Of a Before put into the pod later, only the question below asks.
 
-    Six picks are listed with "no basis" though two dates differ or the state is no candidate:
+    Seven picks are listed with "no basis" though two dates differ or the state is no candidate:
     - two dates a source gave that can mean one time: the way C1 ranks such a date picked, not a date. A day, a month or a
       year can be any time in it, and a date or time with no zone can be in any, from +14:00 to -12:00, but two that both
       lack one are taken to be in the same, whichever it is. So a month and a day in it are listed, and a day and a time
@@ -431,6 +447,8 @@ Feature: Currency
       removed state after it, as step 2b counts that, asks too, whatever change time the record carries: its source may
       never have withdrawn the record, or given it again. The person's word stands, and once they have answered, later pulls
       that give the same state ask nothing new.
+    - the state not shown of the two a Before put into the pod later orders, where no one can tell whether the source of the
+      state placed first gave it again after the person spoke (C2). A Before between the two said now answers it.
     A document the person had not seen is one imported after the last they said of that state, whenever it was made: a Before
     that places it earlier, an Erroneous over it, or an entry of it or of the state shown. So each of those, made after the
     import, answers either of the last two. But for such a withdrawal and such a pull,

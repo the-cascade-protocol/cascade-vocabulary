@@ -87,8 +87,8 @@ Feature: The calls that write
     does of a date its source says is unknown (N3): cascade:valueAbsentForReason, the node <act>#absent-generatedAtTime or
     <act>#absent-startedAtTime, its cascade:absentReasonCode FHIR's code unknown ("The value is expected to exist but is
     not known."). No standard says how such an act ranks beside others, so this is our choice: it never counts as
-    later than one whose day is known, and never as said at the call. An answer of an unknown day stands where no other
-    does (L3), a NotAbout of one outranks no About (M2a), and an entry the person made on a known day ends a Before or an
+    later than one whose day is known, and never as said at the call. An answer of an unknown day replaces none, and the
+    entry's own answer is one whose day is known (L3), a NotAbout of one outranks no About (M2a), and an entry the person made on a known day ends a Before or an
     Erroneous of an unknown one (C2).
 
     Scenario Outline: a <what> put in with the day it was said states that day, and says it on no other
@@ -404,9 +404,11 @@ Feature: The calls that write
     A body has no replaces key. An answer of a family (taking, stoppedTaking and notSureIfTaking are one, agreed and
     declined another) over the same members as the standing answer of that family by the same author replaces it: the
     judgment the runtime files then holds dct:replaces to it, and both are kept. The standing answer is the one no
-    later answer of that author, family and members replaces. An answer replaces only one said no later than it, and one said
-    on an unknown day replaces none whose day is known (D1a): put in after the answer that followed it, it stands beside that
-    one and is not the newest (L3), so answers put in in any order leave the one said last.
+    later answer of that author, family and members replaces. One put in with the day it was said (D1a) replaces each that
+    stands and was said on a known day no later than it. One of an unknown day replaces none, and only one said now replaces
+    it, with every other that stands: no one knows which was said first, so both stand, and where they differ the review asks (L3).
+    Put in after the answer that followed it, an answer stands beside that one and is not the newest (L3), so the entry's own
+    answer is the one said last in any order. An app that puts in the oldest first leaves the earlier ones replaced, as they were.
 
     Example: a Same of two medicines Ben takes joins them in one entry
       Given a new pod for Ben on 2026-02-01 at 08:00

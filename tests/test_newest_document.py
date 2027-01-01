@@ -1349,11 +1349,12 @@ class TestWhichMemberAnEntryShows:
             pod.import_(of("a resolved", "2026-06-30", changed=day))
             assert entry(pod)["status"] == entry(pod, "rdflib")["status"] == expected
 
-        def test_holds_where_the_judgments_clock_was_behind_the_imports(self):
-            """takes all three from the member placed last where the judgment's clock was behind the imports of both"""
-            pod = imported_one_by_one(self.RESOLVED, self.ACTIVE)
-            states_placed_before(pod, "a resolved", "b active", at="2026-05-01")
-            assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {"b active"}
+        @pytest.mark.parametrize("said, expected", [("2026-05-20", "b active"), ("2026-05-05", "a resolved")])
+        def test_goes_by_the_documents_dates_where_it_was_said_before_the_imports(self, said, expected):
+            """takes all three from the member placed last, said before the imports of both, unless the other's source changed it after that"""
+            pod = imported_one_by_one(of("a resolved", "2026-05-11", changed="2026-05-10"), self.ACTIVE)
+            states_placed_before(pod, "a resolved", "b active", at=said)
+            assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {expected}
 
     class TestGivenRandomDocumentsBeforeAndAfterABefore:
         """given random documents of two joined records, imported before and after a person places one's state before the other's"""
