@@ -5,8 +5,8 @@
 # date will be omitted." Neither says that every report with no stop is of a medication still taken, so this is never the
 # class active.
 # A report is a record that is no request: it states no intent and is not prescribed (L1). It is one when its class is
-# unknown, and not where its source says something else of it: that it is meant for later (intended, draft, new), was
-# replaced (obsolete) or was not done; that it is not to be taken; or how long the course is, by its dosage's bounds or its
+# unknown, and not where its source says something else of it: that it is meant for later (intended, draft, new) or was
+# replaced (obsolete); that it is not so (negative-members.rq), as no medication is known; or how long the course is, by its dosage's bounds or its
 # count, since a source that says when the course ends has not left the stop out. No age makes one too old: no standard
 # gives a limit.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -19,10 +19,9 @@ WHERE {
   FILTER NOT EXISTS { ?version cascade:medicationUseEndDate ?stop }
   FILTER NOT EXISTS { ?version cascade:medicationRequestIntent ?intent }
   FILTER NOT EXISTS { ?version cascade:prescribedOrReported "prescribed" }
-  FILTER NOT EXISTS { ?version cascade:doNotPerform true }
-  FILTER NOT EXISTS { ?version cascade:statedAbsent true }
+  FILTER NOT EXISTS { ?report cascade:currentVersionNegativeStatement ?no }
   FILTER NOT EXISTS { ?version cascade:workflowStatus ?status
-                      FILTER (LCASE(STR(?status)) IN ("intended", "draft", "new", "obsolete", "not-done")) }
+                      FILTER (LCASE(STR(?status)) IN ("intended", "draft", "new", "obsolete")) }
   FILTER NOT EXISTS { ?version cascade:structuredDosage ?dosage .
                       ?dosage cascade:dosageBoundsPeriodEnd|cascade:dosageBoundsDuration|cascade:dosageBoundsRangeLow|cascade:dosageBoundsRangeHigh|cascade:dosageCount ?length }
 }

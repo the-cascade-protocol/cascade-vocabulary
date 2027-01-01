@@ -6,6 +6,7 @@
 # One that was over before another in use began (medications-over-before-another-in-use.rq) is none: every renewal leaves one
 # behind. So is one cancelled, "withdrawn before any administrations have occurred", and one completed, whose every action
 # "occurred": they say nothing against the other. What the person entered is their own word, and not asked about.
+# One that also says no (negative-members.rq) was never taken, which is says-no-disagreements.rq's.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
@@ -17,6 +18,7 @@ WHERE {
   FILTER (?halted IN (cascade:MedicationStopped, cascade:MedicationPaused))
   FILTER EXISTS { ?revision prov:wasDerivedFrom ?document }
   FILTER NOT EXISTS { ?other cascade:overBefore ?later }
+  FILTER NOT EXISTS { ?other cascade:currentVersionNegativeStatement ?no }
   { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
   UNION
   { ?entry cascade:reportWithNoStopDate ?record }

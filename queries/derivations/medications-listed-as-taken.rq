@@ -17,7 +17,8 @@ WHERE {
               prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?at .
       FILTER NOT EXISTS {
         ?otherAnswered cascade:inEntry ?entry .
-        ?newer prov:hadMember ?otherAnswered ; cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:generatedAtTime ?newerAt .
+        ?newer prov:hadMember ?otherAnswered ; cascade:countsUnderLens true ; cascade:verdict ?verdict ;
+               prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
         FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
         FILTER (?newerAt > ?at || (?newerAt = ?at && STR(?newer) > STR(?answer)))
       }

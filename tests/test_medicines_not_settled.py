@@ -46,7 +46,7 @@ class Medicines(Clinics):
         self.add((version, CASCADE.patient, SUBJECT), (version, CASCADE.rxNormCode, IBUPROFEN),
                  (version, CASCADE.prescribedOrReported, Literal("reportedUse" if each.reported else "prescribed")),
                  *((version, CASCADE[term], as_written(day)) for term, day in dates.items() if day),
-                 *((version, CASCADE[term], Literal(value)) for term, value in each.more))
+                 *((version, CASCADE[term], value if isinstance(value, URIRef) else Literal(value)) for term, value in each.more))
         if not each.reported:
             self.add((version, CASCADE.medicationRequestIntent, Literal("order")))
         if each.status is not None:
@@ -143,6 +143,9 @@ SINGLE = {
         report(None, None, more=(("medicationUseTime", JUNE),)), Reads("unknown", False)),
     "one with a stop and no status": (report(None, JUNE, LATER), Reads("unknown", False)),
     "one meant for later": (report("intended"), Reads("unknown", False)),
+    "one that says no medication is known": (
+        report(None, more=(("noneKnownCode", URIRef("http://snomed.info/id/787481004")),)), Reads("unknown", False)),
+    "one stated as absent": (report(None, more=(("statedAbsent", True),)), Reads("stated-absent", False)),
     "one on hold": (report("on-hold"), Reads("paused", False)),
     "one that ended": (report("completed", JUNE, LATER), OVER),
     "one not taken": (report("not-taken"), Reads("not-taken", False)),
