@@ -67,3 +67,9 @@
     cascade:workflowStatus "active" .
 :proposedRevision a cascade:Revision ; cascade:revisionOf :proposed ; cascade:version :proposedVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:listed a cascade:PrescribedOrReportedMedication .
+:listedVersion prov:specializationOf :listed ; cascade:patient :subject ; cascade:drugName "Atorvastatin, on a list with no stop date" ;
+    cascade:rxNormCode rxnorm:83367 ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2025-06-01"^^xsd:date .
+:listedRevision a cascade:Revision ; cascade:revisionOf :listed ; cascade:version :listedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

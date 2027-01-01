@@ -1,0 +1,9 @@
+?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?dateBasis	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment	?directionsDiffer
+<urn:cascade:entry:1adbb27a1470d47acde316a1d9b905c4c5fee461b48c9b9c028654c2df3107f7>	<urn:x:dList>	"Cetirizine"	"unknown"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"use-start"	"stoppedTaking"	<urn:x:person>	"2026-12-31T01:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:dAnswer>	
+<urn:cascade:entry:1c918a41c01b79aaa654fa89cbff7eb7934fb6a35b42143a6607852b73befedd>	<urn:x:aNorth>	"Amlodipine"	"active"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					
+<urn:cascade:entry:1fdb60cc68dde44b7262c78ffc7d87a825fcebeeeaefcbc047cb0ab84e39cf71>	<urn:x:eList>	"Amoxicillin"	"unknown"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"use-start"					
+<urn:cascade:entry:20eccd5959929d4bbc7f20fa7225d8ece2092e26f352e910d4ebf073962f0a98>	<urn:x:hNorth>	"Simvastatin"	"active"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"	"stoppedTaking"	<urn:x:person>	"2026-12-31T02:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:hAnswer>	
+<urn:cascade:entry:33aa9e50441bd6a7d85a98d774dda0e7e50e1a4a10c3019d806a5febd97d2eb2>	<urn:x:bNew>	"Lisinopril"	"active"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"written-date"					
+<urn:cascade:entry:421585114cedac395682d1a9f84806ead6bc35b006386aac59c96362d3d5abdb>	<urn:x:cList>	"Metformin"	"unknown"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"use-start"					
+<urn:cascade:entry:760ebb02ab61204fd80c0e93df2d767e1ef6ae0d298e8e2e0546a07f860aff3d>	<urn:x:gList>	"Omeprazole"	"unknown"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"use-start"					
+<urn:cascade:entry:bf621a0777219b28548428ba6050304a857dfd92697ce1300478688fc0122a70>	<urn:x:fList>	"Sertraline"	"unknown"				"2026-06-01"^^<http://www.w3.org/2001/XMLSchema#date>	"use-start"					

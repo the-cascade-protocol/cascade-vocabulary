@@ -170,7 +170,10 @@ Feature: Medication lifecycle
     a judgment that no act has taken back, does not stand, and a judgment taken back replaces nothing, so an answer taken back brings
     back the one it replaced. The entry's own answer is the newest by when it was said; of two said at the same moment,
     the one whose judgment's name is the greater as text. The entry's status is what its sources say, as L1 reads it: an
-    answer never changes it, nor the entry's lifecycle class.
+    answer never changes it, nor the entry's lifecycle class. Nor does it take an entry that its sources plainly give as
+    active off a list of what is taken now: what they say is not settled by the answer, and a reader sees the answer beside it.
+    One whose records do not settle whether it is taken, by a word that asks it (one-stopped, no-stop-date), leaves that
+    list when the person stopped taking it, until a source says something new (C6h): the answer is to that very question.
 
     Background:
       Given a new pod for Ben on 2026-02-01 at 08:00

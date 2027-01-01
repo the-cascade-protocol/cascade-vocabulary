@@ -1,0 +1,25 @@
+# The records that say a medication was stopped or is on hold beside one of its entry that is in use (cascade:besideStopped,
+# C6h): of the class active, or a report with a start and no stop, while the entry takes its status from such a one. FHIR
+# R4's status stopped is "Actions implied by the prescription are to be permanently halted, before all of the administrations
+# occurred", and on hold "to be temporarily halted". It says so of one prescription, so the two do not contradict each other
+# and neither says what the person takes.
+# One that was over before another in use began (medications-over-before-another-in-use.rq) is none: every renewal leaves one
+# behind. So is one cancelled, "withdrawn before any administrations have occurred", and one completed, whose every action
+# "occurred": they say nothing against the other. What the person entered is their own word, and not asked about.
+# One that also says no (negative-members.rq) was never taken, which is says-no-disagreements.rq's.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?record cascade:besideStopped ?other }
+WHERE {
+  ?entry cascade:statusFrom ?from .
+  FILTER (EXISTS { ?from cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?entry cascade:reportWithNoStopDate ?from })
+  ?other cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle ?halted ; cascade:currentRevision ?revision .
+  FILTER (?halted IN (cascade:MedicationStopped, cascade:MedicationPaused))
+  FILTER EXISTS { ?revision prov:wasDerivedFrom ?document }
+  FILTER NOT EXISTS { ?other cascade:overBefore ?later }
+  FILTER NOT EXISTS { ?other cascade:currentVersionNegativeStatement ?no }
+  { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
+  UNION
+  { ?entry cascade:reportWithNoStopDate ?record }
+}

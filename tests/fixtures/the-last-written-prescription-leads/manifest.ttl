@@ -20,7 +20,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review names both prescriptions of each medicine with two active ones, whichever leads, and Metoprolol's not at all." ;
+  rdfs:comment "GET /review names both prescriptions of each medicine with two active ones, whichever leads. Metoprolol's are named once, as one-stopped: November's, written later, was stopped while June's is active." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

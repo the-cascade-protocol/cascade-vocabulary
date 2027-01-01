@@ -1,0 +1,28 @@
+# The reports of a medication's use that give a start and no stop (cascade:reportWithNoStopDate, C6h), of an entry: what its
+# source states leaves open whether the medication is still taken, and leans to it. C-CDA R2.1's Medication Activity:
+# "Ongoing medications will not have a stop date (or will have a stop date with a suitable NULL value)." FHIR R4's
+# MedicationStatement.effective[x]: "If the medication is still being taken at the time the statement is recorded, the "end"
+# date will be omitted." Neither says that every report with no stop is of a medication still taken, so this is never the
+# class active.
+# A report is a record that is no request: it states no intent and is not prescribed (L1). It is one when its class is
+# unknown, and not where its source says something else of it: that it is meant for later (intended, draft, new) or was
+# replaced (obsolete); that it is not so (negative-members.rq), as no medication is known; or how long the course is, by the bounds or the
+# count of every dosage, since a source that says when the course ends has not left the stop out: a taper whose last step states neither goes on. No age makes one too old: no standard
+# gives a limit.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?entry cascade:reportWithNoStopDate ?report }
+WHERE {
+  ?report cascade:currentVersionStatusLifecycle cascade:MedicationUnknown ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+  ?version cascade:medicationUseStartDate ?start .
+  FILTER NOT EXISTS { ?version cascade:medicationUseEndDate ?stop }
+  FILTER NOT EXISTS { ?version cascade:medicationRequestIntent ?intent }
+  FILTER NOT EXISTS { ?version cascade:prescribedOrReported "prescribed" }
+  FILTER NOT EXISTS { ?report cascade:currentVersionNegativeStatement ?no }
+  FILTER NOT EXISTS { ?version cascade:workflowStatus ?status
+                      FILTER (LCASE(STR(?status)) IN ("intended", "draft", "new", "obsolete")) }
+  FILTER (NOT EXISTS { ?version cascade:structuredDosage ?any }
+          || EXISTS { ?version cascade:structuredDosage ?dosage
+                      FILTER NOT EXISTS { ?dosage cascade:dosageBoundsPeriodEnd|cascade:dosageBoundsDuration|cascade:dosageBoundsRangeLow|cascade:dosageBoundsRangeHigh|cascade:dosageCount ?length } })
+}

@@ -671,8 +671,9 @@ Feature: Currency
     aside gives the entry neither its lead, its status nor its date. An active prescription (cascade:activePrescription)
     is a member whose current version is a request (cascade:prescribedOrReported "prescribed") of the class active (L1),
     which neither a request that it not be taken nor a proposal has. The one put aside is a request too, in
-    any status. A list of what the person takes is no request ("reportedUse"): it puts nothing aside and is never put
-    aside, so it can still come first, and C6f says so when its directions differ.
+    any status. A list of what the person takes is no request ("reportedUse"): of two that are active it puts nothing aside
+    and is never put aside, so it can still come first, and C6f says so when its directions differ. 5 says what one in use
+    does to one that is not.
 
     1. An active prescription written on a later day than another comes after it. Its day is later when the first day its
        cascade:prescriptionWrittenDate can mean is after the last day the other's can: a year is its first day to its last,
@@ -692,7 +693,26 @@ Feature: Currency
     4. For each of the lead, the status and the date, a prescription is out while one that puts it aside is in the running
        for the same. The members left are ranked as C6 ranks them. One is always left.
 
-    No order of import changes what 1 to 4 give, as they read nothing of when a file was brought in. A prescription written
+    5. A record that is not in use is put aside by one of the entry that is, whichever is newer, for all three of 4. FHIR R4
+       (https://hl7.org/fhir/R4/medicationrequest-definitions.html) says of a prescription's status: "A code specifying the
+       current state of the order." So that one order ended says nothing of another that has not. That the entry then reads
+       as in use is our choice, and no source's word: to miss a medication that is taken is the worse mistake, and C6h says
+       that one was stopped and asks. In use is a record of the class active, or a report with a start and no stop (C6h). Not
+       in use is one of the class stopped, paused or not-taken. Then:
+       - an active prescription puts aside each other prescription not in use, and a report that the medication ended or is on
+         hold. A report that it was not taken stays, as it is about what the person did;
+       - a report in use puts aside each prescription not in use, as no prescription says what the person takes, and a report of
+         a course that was over before (C6h). Of two other reports the newer stands (C6), as both are of the same fact;
+       - a record of the class unknown, as a completed prescription is, is not put aside, so it can come first and C6f says so
+         when its directions differ. But it gives no status while another says more: one of the class active, or, unless it is
+         itself a report with a start and no stop, such a report;
+       - what a person said comes first: not a record a Before places after one in use, whichever that is, and not one the
+         person entered, where the other came from a document.
+    6. Where nothing above picks one of two records shown at one time, their names would, and a name says nothing. So before the
+       name: an active prescription, then another record in use, then the rest; and of those the one written last, one that
+       states no written day coming after those that do.
+
+    No order of import changes what 1 to 6 give, as they read nothing of when a file was brought in. A prescription written
     for a later day is shown first before that day comes: a derived value does not depend on today's date.
 
     The fixture tests/fixtures/the-last-written-prescription-leads and tests/test_differing_directions.py show the rest.
@@ -794,7 +814,8 @@ Feature: Currency
     cascade-vocabulary#829. An entry shows one status, and two records of one thing may not agree on it. So beside the
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
     word, with the records on both sides. A word says what a record states. It never says which record is right, and no
-    source said that the two disagree. To add a word is to add a concept, the derived property its
+    source said that the two disagree. An entry may also leave open what matters, and then
+    one record alone carries the word. To add a word is to add a concept, the derived property its
     cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
     queries/reads/disagreements.rq and queries/reads/review.rq.
 
@@ -814,17 +835,99 @@ Feature: Currency
       result's goes with its value (C6g), so it can be that of the record that says no. A record that no allergy is known,
       joined to one of an allergy, counts, and the entry is that allergy whichever is newer. FHIR R4
       (https://hl7.org/fhir/R4/allergyintolerance.html, 9.1.3.3): "Prior to adding a new allergy/intolerance, a list of
-      existing negated and refuted reactions should be reviewed and reconciled."
+      existing negated and refuted reactions should be reviewed and reconciled." And that the entry is that allergy: "care
+      should be used when adding new AllergyIntolerances to a list to ensure that any negation statements that are voided by
+      the addition of a new record are removed from the list."
       That the other negative statements do not count is a choice, and no standard's word: an act only planned, a cancelled
       or withdrawn one, a dispense declined, a medication not taken, and a record in error.
+    - one-stopped: a record of a medication is in use, the entry's status is from such a one (C6e), and another says it was
+      stopped or is on hold (cascade:besideStopped). FHIR R4 (https://hl7.org/fhir/R4/codesystem-medicationrequest-status.html)
+      says of stopped: "Actions implied by the prescription are to be permanently halted, before all of the administrations
+      occurred." Of on-hold: "Actions implied by the prescription are to be temporarily halted, but are expected to continue
+      later." Each is of one prescription, so both records can be true, and neither says what the person takes.
+      Of a report (https://hl7.org/fhir/R4/codesystem-medication-statement-status.html) completed is "The medication is no longer
+      being taken.", stopped "Actions implied by the statement have been permanently halted, before all of them occurred.", on-hold
+      "Actions implied by the statement have been temporarily halted, but are expected to continue later.", not-taken "The
+      medication was not consumed by the patient", and active "The medication is still being taken."
+      One that was over before another in use began is not marked (cascade:overBefore): each renewal leaves one behind, and a
+      word on each medication renewed for years would be none. It was over before in four cases. The last day it can have run to
+      is before the first day the other can have begun: the one's is the stop a report gives, and of a request the last of the
+      ends it was planned to run to, where its source gives one, else the day it was written; the other's the day written, or the
+      start a report gives. Or the other is a report that the medication is still being taken, which its source gave on a later
+      day than the stop the one states, so the use went on after it. That day is the one the record is ranked by (C2), and never the day a file was brought in.
+      Or the other names it as its prior prescription, or a person's Before says so.
+      A report with a start and no stop is not such a report: its source says nothing of whether the use goes on, so a stop that
+      another source gives since that start can be the one it left out, and stands when that is the newer.
+      FHIR R4 has no element for the day a request was stopped, so the day it was written, or the end it was planned to have, stands in for
+      it: our choice. So "over before" means "written before" for a request with no planned end: one of June that was stopped on 15 December,
+      beside an active one of July, is not marked, even where its source dates the change (cascade:statusChangedTime), which is
+      not read here: a known limit. One of the same day, or with no such day, is marked, but only once the two are in one entry:
+      the matcher joins no prescription with no date (M15), so until a person joins them they are two entries, active with no word and stopped.
+      A cancelled prescription is not marked: "The prescription has been withdrawn before any administrations have
+      occurred". Nor is a completed one: "All actions that are implied by the prescription have occurred." Neither says
+      anything against another one. What the person entered as stopped is their own word, and is not asked about.
+    - no-stop-date: a report of use gives a start and neither a stop nor a status that says whether it goes on, and no record
+      of the entry says more (cascade:givesNoStopDate). HL7's C-CDA R2.1
+      (https://hl7.org/cda/us/ccda/StructureDefinition-MedicationActivity.html): "Ongoing medications will not have a stop
+      date (or will have a stop date with a suitable NULL value)." FHIR R4
+      (https://hl7.org/fhir/R4/medicationstatement-definitions.html), of the time a medication was taken: "If the medication is
+      still being taken at the time the statement is recorded, the "end" date will be omitted." Both say what a medication
+      still taken looks like, and neither that all that look so are still taken. So the status is unknown and never active, the
+      entry says no-stop-date beside it, and a list of what is taken now has it (cascade:listedAsTaken): the last is our
+      choice. An active record of the entry says more, and then there is no such word. So does a source that says how long
+      the course is, by the bounds or the count of each of its dosages: that one is not listed, nor asked about, even in the
+      days it still runs, as a course of ten days begun yesterday: a known limit, since no derived value reads today's date. A
+      taper whose last step states no length goes on, and is listed. FHIR R4
+      (https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.bounds_x_): "Either a duration for the length of the
+      timing schedule, a range of possible length, or outer bounds for start and/or end limits of the timing schedule." A
+      point in time of use is no start. No age makes a report too old, since no standard gives a limit: an old course whose
+      source gives no stop is listed, and the person is asked. A prescription with no status is not listed: it says what was
+      asked for, and not that it is taken.
 
-    A person's Different between the two takes nothing off: the medicine is the same by its code. The person answers the item
-    with an Acknowledged of that word (writes.feature, D4). It leaves the review, and the entry still says the word. It is listed again once an
+    What these records give, where the first is of June and the other is earlier, of the same day and later. One that is in
+    use and asked about says so; a pharmacy fill is of another kind, so an entry of its own (M3), gives this one nothing and is never marked:
+
+      | the one                            | the other                     | status  | taken now | word, when the other is not earlier |
+      | prescription active                | prescription stopped, on hold | active  | yes       | one-stopped                         |
+      | prescription active                | prescription cancelled, completed, unknown, draft | active | yes | none                     |
+      | prescription active                | report active, or no stop     | active  | yes       | none                                |
+      | prescription active                | report that it ended          | active  | yes       | one-stopped                         |
+      | prescription active                | report on hold                | active  | yes       | one-stopped, earlier too            |
+      | prescription active                | report not taken              | active  | yes       | none                                |
+      | report active                      | prescription stopped, on hold | active  | yes       | one-stopped                         |
+      | report active                      | prescription cancelled, completed, unknown | active | yes | none                            |
+      | report active                      | report that it ended          | active; stopped when that is the newer and it ended no earlier than the report was given | yes; no | one-stopped, and none when it ended before; none |
+      | report active                      | report on hold                | active; paused when that is the newer  | yes; no | one-stopped, earlier too; none |
+      | report with a start and no stop    | prescription stopped, on hold | unknown | yes       | no-stop-date, one-stopped           |
+      | report with a start and no stop    | prescription cancelled, completed, unknown | unknown | yes | no-stop-date, earlier too      |
+      | report with a start and no stop    | another such report, or alone | unknown | yes       | no-stop-date, earlier too           |
+      | report with a start and no stop    | report that it ended          | unknown; stopped when that is the newer | yes; no | no-stop-date, one-stopped; none |
+
+    one-stopped and no-stop-date ask whether the person takes the medication. So what answers them is a Taking, a
+    StoppedTaking or a NotSureIfTaking (writes.feature, D4), and no Acknowledged. They ask once: an entry is asked about
+    until one such answer stands for each record that leaves it open (cascade:answersUseOf). It stands for a record it names
+    and was shown from the document its current revision came from (N16), and for a report of the same entry that says the same
+    again: listed by the same source, with the same start, status and dosages and no stop (cascade:saysSameUseAs), as a hospital's
+    next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An entry with both words is asked about once, as one-stopped.
+
+    one-stopped is an item for each entry. no-stop-date is one item for each source's list, as one question covers it: "This
+    list gives no stop date for 14 medicines. Which do you still take?" The item is about the source (cascade:listedBy):
+    the custodian of the document, else its server, else the document itself, and of a medicine the person entered its entry. It
+    names the reports of each entry not answered yet, and leaves with the last. Each medicine is answered by a judgment of its own,
+    given one at a time or all at once. An entry two sources list is asked about once, under the source of the least name.
+    Two organization records judged the same are two sources here: a known limit.
+
+    No answer changes the status (L3), and the word stays on the entry. A medication with either word leaves the list of what is
+    taken now when the newest answer is that the person stopped taking it and it stands for each such record, and comes
+    back once a source says something new. One that its sources plainly give as active, with neither word, stays listed (L3).
+
+    A person's Different between the two takes nothing off: the medicine is the same by its code. The person answers a
+    do-not-take and a says-no with an Acknowledged of that word (writes.feature, D4). It leaves the review, and the entry still says the word. It is listed again once an
     Acknowledged no longer covers it: a record on either side is not among its members, or the document a member's current
     revision came from is not among those the Acknowledged was shown from (N16), as when that record changed. A record the
     person entered has no document, so a change of it alone does not list the item again: a known limit.
 
-    tests/test_entry_disagreements.py shows each case in every order of import.
+    tests/test_entry_disagreements.py and tests/test_medicines_not_settled.py show each case in every order of import.
 
     Example: a request not to take amlodipine and a prescription of it are two entries, and the prescription's item in the review names both
       Given a new pod for Gus on 2026-12-01 at 09:00
