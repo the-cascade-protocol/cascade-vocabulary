@@ -173,7 +173,8 @@ Feature: Medication lifecycle
     answer never changes it, nor the entry's lifecycle class. Nor does it take an entry that its sources plainly give as
     active off a list of what is taken now: what they say is not settled by the answer, and a reader sees the answer beside it.
     One whose records do not settle whether it is taken, by a word that asks it (one-stopped, one-not-taken, no-stop-date), leaves that
-    list when the person stopped taking it, until a source says something new (C6h): the answer is to that very question.
+    list when the person stopped taking it, until a source says something new (C6h): the answer is to that very question, and
+    so for each entry of the medicine that the question covers.
 
     Background:
       Given a new pod for Ben on 2026-02-01 at 08:00

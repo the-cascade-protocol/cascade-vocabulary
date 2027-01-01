@@ -331,9 +331,7 @@ class TestWords:
         asks = {against: word for word, against in
                 re.findall(r'BIND \("([a-z-]+)" AS \?kind\)\s+\{ SELECT .*\s+WHERE \{\s+\?\w+ cascade:(\w+)', review) if word in words}
         # The words that share one question, each by the property beside it.
-        for first, second, word, other in re.findall(
-                r'\?record cascade:(\w+)\|cascade:(\w+) \?other .*\s+BIND \(IF\(EXISTS \{ \?record cascade:\1 \?\w+ \}, "([a-z-]+)", "([a-z-]+)"\) AS \?kind\)', review):
-            asks |= {first: word, second: other}
+        asks |= {against: word for against, word in re.findall(r'\(cascade:(\w+) "([a-z-]+)"\)', review) if word in words}
         listed = dict(re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\)', query("reads/disagreements.rq")))
         warning = documents()["judge.schema.json"]["$defs"]["acknowledged"]["properties"]["warning"]["x-cascade-values"]
         assert rows == warns

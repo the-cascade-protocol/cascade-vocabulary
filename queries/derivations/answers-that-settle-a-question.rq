@@ -1,0 +1,34 @@
+# The questions, whether a person takes a medication, that each answer settles (cascade:settlesQuestion, C6h): each that
+# medications-asked-about-once.rq asks of which the answer stands for every record of one entry asked about
+# (answers-on-the-use-of-records.rq), and every other record that leaves it open was in the pod when it was given. The
+# question is of the medicine and not of one record, so an answer over one entry of it is an answer to it, whatever the app
+# that took it knew of the others. The records of other entries are then not named, nor the documents they came from. So that a
+# source said nothing new of one is read by when its current revision was brought in (prov:generatedAtTime), or that of one
+# that says the same of the use (cascade:saysSameUseAs): no later than the answer. Of one that the answer names, by the
+# document it was shown from alone (N16).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?answer cascade:settlesQuestion ?question }
+WHERE {
+  { SELECT DISTINCT ?answer ?question ?at
+    WHERE {
+      ?answer cascade:answersUseOf ?known ; prov:generatedAtTime ?at .
+      ?known cascade:leavesOpen ?question ; cascade:inEntry ?entry .
+      ?entry cascade:askedAboutWith ?question .
+      FILTER NOT EXISTS {
+        ?own cascade:inEntry ?entry ; cascade:leavesOpen ?question .
+        FILTER NOT EXISTS { ?answer cascade:answersUseOf ?own }
+      }
+    } }
+  FILTER NOT EXISTS {
+    ?each cascade:leavesOpen ?question .
+    FILTER NOT EXISTS { ?answer cascade:answersUseOf ?each }
+    FILTER NOT EXISTS {
+      ?each cascade:saysSameUseAs? ?held .
+      ?held cascade:currentRevision/prov:generatedAtTime ?brought .
+      FILTER (?brought <= ?at)
+      FILTER NOT EXISTS { ?answer prov:hadMember ?held }
+    }
+  }
+}

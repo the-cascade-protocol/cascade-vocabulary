@@ -2,7 +2,7 @@
 # (cascade:answersUseOf, L3, C6h): a person's counting Taking, StoppedTaking or NotSureIfTaking, and each record it names whose
 # current revision came from a document it was shown from (N16), and each report that says the same of the use under
 # another name (reports-that-say-the-same.rq). So a source that says something new is asked about, and one that only names
-# the same medicine anew is not.
+# the same medicine anew is not. What an answer settles is answers-that-settle-a-question.rq's.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 

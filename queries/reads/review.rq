@@ -46,11 +46,12 @@
 #     each, the document its current revision came from (N16): so it is listed again once one of them changed or another says
 #     no. It names the records on both sides, and for do-not-take the one that says so may be in another entry.
 #   one-stopped (C6h): a medication entry with a record in use and another stopped or on hold (cascade:besideStopped), until a
-#     person's answer that they take it, stopped or are not sure stands for every record the item names
-#     (cascade:answersUseOf): so it asks once, until a source says something new.
+#     person's answer that they take it, stopped or are not sure settles it (cascade:settlesQuestion): so it asks once, until a
+#     source says something new.
 #   one-not-taken (C6h): a medication entry with a record in use and a list, in the entry or another, that says it is not taken
-#     (cascade:besideNotTaken), until such an answer. One that is one-stopped as well is asked about once, as that, and names the
-#     records of both.
+#     (cascade:besideNotTaken), until such an answer. Several entries of one medicine beside such lists are one item
+#     (cascade:askedAboutWith), which names the records of each. One of which an entry is one-stopped as well is asked
+#     about once, as that. An item is about the entry of the least IRI of those that have its word.
 #   no-stop-date (C6h): one source's list of medications with a start and no stop (cascade:givesNoStopDate), one item for
 #     the source (cascade:listedBy), which it is about, whatever the number of its medications and documents. It names every such
 #     report of each entry that no such answer stands for, and leaves with the last. An entry two sources list is asked about
@@ -188,22 +189,17 @@ WHERE {
         BIND (IF(?side = 1, ?record, ?other) AS ?named)
       } }
   } UNION {
-    { SELECT DISTINCT ?kind ?about ?named
+    { SELECT ?kind ?question (IRI(MIN(STR(?entry))) AS ?about)
       WHERE {
-        ?record cascade:besideStopped|cascade:besideNotTaken ?other ; cascade:inEntry ?about .
-        BIND (IF(EXISTS { ?record cascade:besideStopped ?halted }, "one-stopped", "one-not-taken") AS ?kind)
-        FILTER NOT EXISTS {
-          ?answer cascade:answersUseOf ?record .
-          FILTER NOT EXISTS {
-            ?one cascade:besideStopped|cascade:besideNotTaken ?two ; cascade:inEntry ?about .
-            VALUES ?place { 1 2 }
-            BIND (IF(?place = 1, ?one, ?two) AS ?each)
-            FILTER NOT EXISTS { ?answer cascade:answersUseOf ?each }
-          }
-        }
-        VALUES ?side { 1 2 }
-        BIND (IF(?side = 1, ?record, ?other) AS ?named)
-      } }
+        VALUES (?against ?kind) { (cascade:besideStopped "one-stopped") (cascade:besideNotTaken "one-not-taken") }
+        ?record ?against ?other ; cascade:inEntry ?entry .
+        ?entry cascade:askedAboutWith ?question
+      }
+      GROUP BY ?kind ?question }
+    FILTER (BOUND(?kind))
+    FILTER (?kind = "one-stopped" || NOT EXISTS { ?inUse cascade:leavesOpen ?question ; cascade:besideStopped ?halted })
+    FILTER NOT EXISTS { ?answer cascade:settlesQuestion ?question }
+    ?named cascade:leavesOpen ?question .
   } UNION {
     BIND ("no-stop-date" AS ?kind)
     { SELECT ?entry (IRI(MIN(STR(?source))) AS ?about)
@@ -211,13 +207,7 @@ WHERE {
       GROUP BY ?entry }
     ?named cascade:givesNoStopDate ?named ; cascade:inEntry ?entry .
     FILTER NOT EXISTS { ?inUse cascade:besideStopped|cascade:besideNotTaken ?beside ; cascade:inEntry ?entry }
-    FILTER NOT EXISTS {
-      ?answer cascade:answersUseOf ?named .
-      FILTER NOT EXISTS {
-        ?each cascade:givesNoStopDate ?each ; cascade:inEntry ?entry .
-        FILTER NOT EXISTS { ?answer cascade:answersUseOf ?each }
-      }
-    }
+    FILTER NOT EXISTS { ?entry cascade:askedAboutWith ?question . ?answer cascade:settlesQuestion ?question }
   } UNION {
     BIND ("judged-different-still-joined" AS ?kind)
     ?record cascade:currentlyDifferent ?otherRecord ; cascade:inEntry ?entry .
