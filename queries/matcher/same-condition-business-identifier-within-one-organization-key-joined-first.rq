@@ -1,0 +1,59 @@
+# Two conditions match when their current versions carry one business identifier, the documents their revisions come from
+# name, as custodian or author, one organization record, or two that are currently the same organization, and nothing
+# their sources wrote says that the number is of two illnesses. Their dates are not compared. An identifier is compared
+# as the term it is, its value with the system its datatype names; one with no system, a plain string, is never compared.
+# What the sources wrote of the illness is its codes, each compared within its own code system. Two codes agree when they
+# are one code, or are ICD-10-CM or ICD-9-CM codes of which one is the start of the other, as a category is of the codes
+# under it. Two conditions contradict one another when both carry a code of one system and no two of their codes agree.
+# A number that any two conditions carry that contradict one another was given to two illnesses, as one copied from a
+# template is, and matches nothing. Codes of two systems say nothing against one another. A condition with no code matches
+# only one that gives the same name, its letter case aside. A concern, a version that says health-concern and neither
+# problem-list-item nor encounter-diagnosis, matches only a concern, as by code and period. Each ordered pair is a row.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT DISTINCT ?record ?other
+WHERE {
+  ?record pav:hasCurrentVersion ?version .
+  ?version dct:identifier ?identifier .
+  FILTER (isLiteral(?identifier) && DATATYPE(?identifier) != xsd:string)
+  ?otherVersion dct:identifier ?identifier .
+  ?other pav:hasCurrentVersion ?otherVersion .
+  FILTER (?other != ?record)
+  ?record cascade:recordKind "Condition" .
+  ?other cascade:recordKind "Condition" .
+  BIND (EXISTS { ?version cascade:conditionCategory "health-concern" }
+        && NOT EXISTS { ?version cascade:conditionCategory ?category FILTER (?category IN ("problem-list-item", "encounter-diagnosis")) } AS ?concern)
+  BIND (EXISTS { ?otherVersion cascade:conditionCategory "health-concern" }
+        && NOT EXISTS { ?otherVersion cascade:conditionCategory ?otherCategory FILTER (?otherCategory IN ("problem-list-item", "encounter-diagnosis")) } AS ?otherConcern)
+  FILTER (?concern = ?otherConcern)
+  FILTER ((EXISTS { ?version cascade:conditionCode|cascade:conditionCodeInOtherSystem ?code }
+           && EXISTS { ?otherVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?otherCode })
+          || EXISTS { ?version cascade:conditionName ?name . ?otherVersion cascade:conditionName ?otherName
+                      FILTER (LCASE(STR(?name)) = LCASE(STR(?otherName))) })
+  FILTER NOT EXISTS {
+    ?oneVersion dct:identifier ?identifier ; cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneCode .
+    ?one pav:hasCurrentVersion ?oneVersion ; cascade:recordKind "Condition" .
+    ?twoVersion dct:identifier ?identifier ; cascade:conditionCode|cascade:conditionCodeInOtherSystem ?twoCode .
+    ?two pav:hasCurrentVersion ?twoVersion ; cascade:recordKind "Condition" .
+    FILTER (?one != ?two
+            && IF(isIRI(?oneCode), REPLACE(STR(?oneCode), "[^/]*$", ""), STR(DATATYPE(?oneCode)))
+             = IF(isIRI(?twoCode), REPLACE(STR(?twoCode), "[^/]*$", ""), STR(DATATYPE(?twoCode))))
+    FILTER NOT EXISTS {
+      ?oneVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneAgreeing .
+      ?twoVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?twoAgreeing .
+      FILTER (sameTerm(?oneAgreeing, ?twoAgreeing)
+              || (isIRI(?oneAgreeing) && isIRI(?twoAgreeing)
+                  && REGEX(STR(?oneAgreeing), "^https://ns\\.cascadeprotocol\\.org/codes/icd(10|9)cm/")
+                  && (STRSTARTS(STR(?oneAgreeing), STR(?twoAgreeing)) || STRSTARTS(STR(?twoAgreeing), STR(?oneAgreeing)))))
+    }
+  }
+  ?revision cascade:revisionOf ?record ; prov:wasDerivedFrom/prov:wasAttributedTo ?organization .
+  ?organization a cascade:Organization .
+  ?otherRevision cascade:revisionOf ?other ; prov:wasDerivedFrom/prov:wasAttributedTo ?otherOrganization .
+  ?otherOrganization a cascade:Organization .
+  FILTER (?organization = ?otherOrganization || EXISTS { ?organization cascade:currentlySameOrganization+ ?otherOrganization })
+}

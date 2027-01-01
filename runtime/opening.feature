@@ -6,12 +6,12 @@ Feature: Opening a pod
   enters six flu shots in three pairs by date, and later one more, four drug allergies, four conditions and nine whose codes recur. Her pod is made with the
   vector tables, which are Priya's kit's series. App's tables open it, each a folder of the rule list's versions and
   the tables an app holds: "app", holding an earlier version "0" of the rule list, whose rows are R1, which also applies
-  to conditions there, R2, R4 and R7 as the vocabulary's version 20 has them, and version 1 of "CDC CVX vaccine groups";
+  to conditions there, R2, R4 and R7 as the vocabulary's version 21 has them, and version 1 of "CDC CVX vaccine groups";
   "app-later", holding versions 2 and 3 of that table as well; "app-rxnorm", "app-icd" and "app-periods", holding
-  "app"'s and the vocabulary's version 20, which revises version "0", with version 1 of "NLM RxNorm Prescribable product
-  ingredients", of "CDC ICD-10-CM code conversions" and of no further table respectively; "app-later-on-20", holding
-  "app-later"'s tables with version 20, which revises version "0"; "app-new-rules", holding the
-  vocabulary's version 20 and version "0" as an app holds it after a query changed, R2's hash no longer the query's;
+  "app"'s and the vocabulary's version 21, which revises version "0", with version 1 of "NLM RxNorm Prescribable product
+  ingredients", of "CDC ICD-10-CM code conversions" and of no further table respectively; "app-later-on-21", holding
+  "app-later"'s tables with version 21, which revises version "0"; "app-new-rules", holding the
+  vocabulary's version 21 and version "0" as an app holds it after a query changed, R2's hash no longer the query's;
   "app-fewer-rules", holding a version "0a" that revises version "0" and lacks R4; and "app-wrong-rule", holding the
   same but a version "0b" in place of "0a" that also declares R4 wrong.
 
@@ -99,7 +99,7 @@ Feature: Opening a pod
       And the matcher's same mapped code and date of immunization CVX 141 "Fluad" and immunization CVX 161 "Fluzone Quadrivalent" counts
       And that step wrote these reference descriptions:
         | reference                                             |
-        | Matcher rules version 20                              |
+        | Matcher rules version 21                              |
         | NLM RxNorm Prescribable product ingredients           |
         | NLM RxNorm Prescribable product ingredients version 1 |
 
@@ -115,7 +115,7 @@ Feature: Opening a pod
         | same converted code | condition ICD-10-CM M97.01XA "Periprosthetic fracture around internal prosthetic right hip joint, initial encounter", condition ICD-10-CM T84.040A "Periprosthetic fracture, right hip" | CDC ICD-10-CM code conversions version 1, version 1 of condition ICD-10-CM M97.01XA "Periprosthetic fracture around internal prosthetic right hip joint, initial encounter", version 1 of condition ICD-10-CM T84.040A "Periprosthetic fracture, right hip" |
       And that step wrote these reference descriptions:
         | reference                                |
-        | Matcher rules version 20                 |
+        | Matcher rules version 21                 |
         | CDC ICD-10-CM code conversions           |
         | CDC ICD-10-CM code conversions version 1 |
 
@@ -136,7 +136,7 @@ Feature: Opening a pod
       And the matcher's same code of condition SNOMED 195662009 "Acute viral pharyngitis, 2017" and condition SNOMED 195662009 "Acute viral pharyngitis, 2020" counts
       And that step wrote these reference descriptions:
         | reference                |
-        | Matcher rules version 20 |
+        | Matcher rules version 21 |
 
     Example: adopting a rule list that drops a rule files nothing again for that rule's Sames, and they lapse
       Version "0a" revises version "0" and lacks R4, which filed the two Sames, so the recheck has no rule to run for
@@ -197,7 +197,7 @@ Feature: Opening a pod
 
     Example: a pod at a version the app does not hold is matched without that series
       When the pod is opened with the tables "app-periods" on 2026-07-03 at 09:00
-      And the pod is opened with the tables "app-later-on-20" on 2026-07-04 at 09:00
+      And the pod is opened with the tables "app-later-on-21" on 2026-07-04 at 09:00
       And the pod is opened with the tables "app-periods" on 2026-07-05 at 09:00 (older)
       And Hana enters "fluarix-again" on 2026-07-06 at 09:00
       And the matcher runs on the records of that entry on 2026-07-06 at 09:05

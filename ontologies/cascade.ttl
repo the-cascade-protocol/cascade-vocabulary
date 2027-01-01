@@ -6564,6 +6564,11 @@ cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization a owl:NamedIndivi
     rdfs:comment "Both results, each a lab result or an observation that may be a laboratory's (runtime/matcher.feature, M3), carry one business identifier of a named system and one test code, and one clinically relevant time, or one of them none, and documents they came from name one organization record, or two currently the same organization, as custodian or author: a certain join, ahead of every other rule for lab results."@en ;
     skos:broadMatch semapv:LexicalMatching .
 
+cascade:SameConditionBusinessIdentifierWithinOneOrganization a owl:NamedIndividual ;
+    rdfs:label "same condition business identifier within one organization"@en ;
+    rdfs:comment "Both conditions carry one business identifier of a named system, whatever their dates, and documents they came from name one organization record, or two currently the same organization, as custodian or author. No two conditions that carry the identifier have codes of one code system that name different illnesses, and where either of the two has no code, both give one name."@en ;
+    skos:broadMatch semapv:LexicalMatching .
+
 cascade:SameNoteTypeAndTextGrownWithinOneOrganization a owl:NamedIndividual ;
     rdfs:label "same note type and text grown within one organization"@en ;
     rdfs:comment "Both notes carry one note type, a LOINC code, or a code of another system when neither has a LOINC code, documents they came from name one organization record, or two currently the same organization, as custodian or author, and the shorter one's text, of at least 200 characters, begins or ends the longer one's as whole lines, the longer dated no earlier, written date compared with written date or indexed with indexed, never one with the other, and no other note of the type and organization holding the shorter grew apart from the longer: one note its source sent again as it grew."@en ;
@@ -7024,6 +7029,10 @@ cascade:SameNoteOrDocumentMasterIdentifierRule a owl:NamedIndividual , cascade:M
 cascade:SameProductCodeAndPriorPrescriptionRule a owl:NamedIndividual , cascade:MatcherRule ;
     rdfs:label "R22, same product code and prior prescription"@en ;
     rdfs:comment "Rule R22 of runtime/matcher.feature; its judgments are justified cascade:SameProductCodeAndPriorPrescription."@en .
+
+cascade:SameConditionBusinessIdentifierWithinOneOrganizationRule a owl:NamedIndividual , cascade:MatcherRule ;
+    rdfs:label "R23, same condition business identifier within one organization"@en ;
+    rdfs:comment "Rule R23 of runtime/matcher.feature; its judgments are justified cascade:SameConditionBusinessIdentifierWithinOneOrganization."@en .
 
 # Servers and organizations
 

@@ -19,9 +19,10 @@ Feature: The matcher's procedure
   potassium of one business identifier. Hana, with the vocabulary's rule list of an app, enters conditions, flu shots
   and lab results whose dates are a year, a month or a time to the hour. Gus, with the vocabulary's rule list of an app,
   imports his clinic's summaries, whose plan of treatment grows, and the hospital course his hospital and his clinic
-  each send, and, with the drug products table, enters two courses of metformin years apart and a copy within the
+  each send, and his hospital's summaries that list his epilepsy and later name it, or its absence, at a visit, all
+  under one business identifier, and, with the drug products table, enters two courses of metformin years apart and a copy within the
   first. Except where an example names another, a person's references/ and an app's tables hold the vocabulary's rule
-  list, version 20.
+  list, version 21.
 
   Rule: M1. A step's records are those with at least one first revision from that step's import, entry session or connect, the servers its connect wrote any revision for, or all from acts its sync names
     A record's first revisions are those with no prov:wasRevisionOf; it has one or more, one from each writer that
@@ -522,7 +523,7 @@ Feature: The matcher's procedure
     No example here shows this rule alone: M4d's vaccine group example joins CVX codes held as IRIs to a table's rows,
     and M17's join an HGVS expression to a row through its encoding.
 
-  Rule: M4d. Each version of the rule list names, for each of its rules from R1 to R22, the query that rule's row runs
+  Rule: M4d. Each version of the rule list names, for each of its rules from R1 to R23, the query that rule's row runs
     Each row names its rule, the rule's class and justification (a finding, for a rule that files no judgment), and the
     query it runs, with the table kind it reads, if any. A matcher judgment cites its rule, and its assertion the list's
     version and the hash of the query that version's row for the rule runs.
@@ -603,6 +604,12 @@ Feature: The matcher's procedure
       medications only. Two medications, one naming the other as its prior prescription, that share a product code as R11
       counts it, whatever the gap between their exposure periods; a pair whose periods share a day is left to R11 and R5
       (M25).
+    - R23, cascade:SameConditionBusinessIdentifierWithinOneOrganizationRule, justified
+      cascade:SameConditionBusinessIdentifierWithinOneOrganization:
+      queries/matcher/same-condition-business-identifier-within-one-organization-key-joined-first.rq, for
+      conditions only. Two conditions whose current versions carry one business identifier of a named system, from
+      documents naming one organization record, or two currently the same organization, whatever their dates, unless
+      codes say that the identifier is of two illnesses (M27).
 
     A query whose name ends key-joined-first reaches the other record of a pair through the code, or the table row, the
     two share, and compares their kinds only then, never pairing every record of a kind with every other first. One
@@ -612,7 +619,7 @@ Feature: The matcher's procedure
     cannot one written to more than 18 fractional digits, which a conforming pod may hold) is read as written, so it is
     the instant of the records that write it alike and of no other.
 
-    Dev's references/ hold version 20 of the rule list, a product ingredients table and a vaccine group table. His pairs
+    Dev's references/ hold version 21 of the rule list, a product ingredients table and a vaccine group table. His pairs
     of procedures, flu shots and allergies close this rule.
 
     Background:
@@ -695,7 +702,7 @@ Feature: The matcher's procedure
       When the matcher runs on the records of that entry on 2026-04-02 at 09:05
       Then the matcher's judgments holding allergy RxNorm 204466 are:
         | justification    | members                                                   | asserted under           | used                                                                                                                      |
-        | same mapped code | allergy RxNorm 7980 "Penicillin G", allergy RxNorm 204466 | Matcher rules version 20 | RxNorm product ingredients version 1, version 1 of allergy RxNorm 7980 "Penicillin G", version 1 of allergy RxNorm 204466 |
+        | same mapped code | allergy RxNorm 7980 "Penicillin G", allergy RxNorm 204466 | Matcher rules version 21 | RxNorm product ingredients version 1, version 1 of allergy RxNorm 7980 "Penicillin G", version 1 of allergy RxNorm 204466 |
 
     Example: a record matched with records already in one entry names the least of those it matched there
       The second entry's two latex allergies are one entry once the matcher joins them; the third entry's matches both,
@@ -913,7 +920,7 @@ Feature: The matcher's procedure
       Then "match-pairs" wrote these reference descriptions:
         | reference                            |
         | Matcher rules                        |
-        | Matcher rules version 20             |
+        | Matcher rules version 21             |
         | RxNorm product ingredients           |
         | RxNorm product ingredients version 1 |
         | CVX vaccine group table              |
@@ -950,7 +957,7 @@ Feature: The matcher's procedure
       When the matcher runs on the records of "entry" on 2026-03-03 at 09:00 (again)
       Then the matcher's judgments holding allergy RxNorm 1191 "Aspirin" are:
         | justification | members                                                            | asserted under           |
-        | same code     | allergy RxNorm 1191 "Aspirin", allergy RxNorm 1191 "Bayer aspirin" | Matcher rules version 20 |
+        | same code     | allergy RxNorm 1191 "Aspirin", allergy RxNorm 1191 "Bayer aspirin" | Matcher rules version 21 |
 
   Rule: M10. A table's current version is the one the pod names, and otherwise its series' default
     In a story, the default is the version the story's tables ship with (cascade:defaultTableVersion). In an app, it is
@@ -1160,7 +1167,7 @@ Feature: The matcher's procedure
       When the matcher runs on the records of that entry on 2026-09-02 at 09:05
       Then the matcher has no judgment holding medication RxNorm 29046 "Lisinopril" and medication RxNorm 29046 "Lisinopril tablets"
 
-    Example: opening a pod matched under version "0" with version 20 joins its NDC pair, joins its product pair as a product code and lets the pair only the clinic's table joined lapse
+    Example: opening a pod matched under version "0" with version 21 joins its NDC pair, joins its product pair as a product code and lets the pair only the clinic's table joined lapse
       Given a new pod for Gus on 2026-09-01 at 09:00
       And the pod is opened with the tables "app-drugs" on 2026-09-01 at 09:01
       And Gus enters "earlier-sames" on 2026-09-02 at 09:00
@@ -1258,10 +1265,10 @@ Feature: The matcher's procedure
     review lists its pair with the release instead (M19). What a matcher judgment's tables did is no part of it: a matcher judgment the version reaches, kept
     or lapsed by a table version (M7), is named by no finding, and lapses pair by pair (O1).
 
-    Example: opening a pod matched under version "0" with version 20 files one finding naming the matcher judgments of the rule version 20 changed that it did not file again
+    Example: opening a pod matched under version "0" with version 21 files one finding naming the matcher judgments of the rule version 21 changed that it did not file again
       Version 19 changes R5's query, from one joining two medications of one product code to one joining two of one NDC,
       and adds R11. The finding names the two matcher judgments of product code pairs that version "0"'s R5 joined, of
-      which version 20's R11 joins the metformin pair again by another matcher judgment, through the drug products
+      which version 21's R11 joins the metformin pair again by another matcher judgment, through the drug products
       table; the clinic's table, which alone listed the ingredient lisinopril, wrongly, as a clinical drug, is not held.
 
       Given a new pod for Gus on 2026-09-01 at 09:00
@@ -1271,8 +1278,8 @@ Feature: The matcher's procedure
       When the pod is opened with the tables "app-drug-products" on 2026-09-03 at 09:00
       Then that step wrote these findings:
         | kind                                | under                    | justification        | members                                                                                                    |
-        | matcher judgments no longer reached | Matcher rules version 20 | same medication code | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets"                         |
-        | matcher judgments no longer reached | Matcher rules version 20 | same medication code | medication RxNorm 861007 "metformin 500 MG Oral Tablet", medication RxNorm 861007 "Metformin 500 mg, list" |
+        | matcher judgments no longer reached | Matcher rules version 21 | same medication code | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets"                         |
+        | matcher judgments no longer reached | Matcher rules version 21 | same medication code | medication RxNorm 861007 "metformin 500 MG Oral Tablet", medication RxNorm 861007 "Metformin 500 mg, list" |
 
     Example: a person's Same over a matcher judgment's records leaves the matcher judgment for the finding to name
       Gus's Same names the records of the Lisinopril pair and replaces nothing (N16), so the open's finding names the
@@ -1286,8 +1293,8 @@ Feature: The matcher's procedure
       When the pod is opened with the tables "app-drug-products" on 2026-09-03 at 09:00
       Then that step wrote these findings:
         | kind                                | under                    | justification        | members                                                                                                    |
-        | matcher judgments no longer reached | Matcher rules version 20 | same medication code | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets"                         |
-        | matcher judgments no longer reached | Matcher rules version 20 | same medication code | medication RxNorm 861007 "metformin 500 MG Oral Tablet", medication RxNorm 861007 "Metformin 500 mg, list" |
+        | matcher judgments no longer reached | Matcher rules version 21 | same medication code | medication RxNorm 29046 "Lisinopril", medication RxNorm 29046 "Lisinopril tablets"                         |
+        | matcher judgments no longer reached | Matcher rules version 21 | same medication code | medication RxNorm 861007 "metformin 500 MG Oral Tablet", medication RxNorm 861007 "Metformin 500 mg, list" |
 
     Example: a run under a version whose finding the pod holds files no other
       Given a new pod for Gus on 2026-09-01 at 09:00
@@ -1693,3 +1700,64 @@ Feature: The matcher's procedure
       Then the matcher's judgments holding immunization CVX 150 "Fluzone", immunization CVX 150 "Fluzone, not given" and immunization CVX 150 "Fluzone, planned" are:
         | justification      | members                                                                            |
         | same code and date | immunization CVX 150 "Fluzone, not given", immunization CVX 150 "Fluzone, planned" |
+
+  Rule: M27. Two conditions of one business identifier, from documents of one organization, are one illness, unless codes say the identifier is of two
+    cascade-vocabulary#918. A hospital lists an illness that ended, and later names it as the reason for a visit, under
+    the number it gave it. R8 compares their dates and leaves them two (M14). HL7's C-CDA companion guide, "Use of
+    Consistent Identifiers"
+    (https://build.fhir.org/ig/HL7/CDA-ccda-2.1-sd/representation_of_discrete_data.html): "Within different document
+    instances generated by the same system, the identifiers would also be the same when representing the same source
+    information." So R23 joins two conditions whose current versions carry one dct:identifier, compared as M22
+    compares it, when the documents their revisions come from name one organization, as M22 reads it. Their dates are
+    not compared.
+
+    Sources also copy one number onto several illnesses, as from a template. Of 653 numbers that stand on more than one
+    Problem Observation of one file among HL7's and vendors' public sample files, 635 stand on codes of one system that
+    differ, 621 of them one number in a file each of one vendor. So what the sources wrote of the illness decides, and this is our choice, not
+    a standard's word:
+
+    - A code is compared with a code of its own system. Two agree when they are one code, or are ICD-10-CM or ICD-9-CM
+      codes of which one is the start of the other: a category and a code under it. Two conditions contradict one
+      another when they have codes of one system and no two of their codes agree, in any system.
+    - A number that any two conditions carry that contradict one another is of no one illness, and joins nothing, those
+      two or others. No table says that one SNOMED CT code is broader than another, so two that differ contradict.
+    - Codes of two systems, as SNOMED CT on the list and ICD-10-CM on the bill, do not contradict one another, and join.
+    - A condition with no code joins only one of the same name, its letter case aside.
+
+    Conditions a contradiction keeps apart stay as they are, with no finding of it. The review asks of two of them only
+    where they share a code and their dates cannot tell (M14). A number found to be of two illnesses only by a later
+    import does not undo what the matcher joined before: a person's Different does. A concern joins only a concern (M14),
+    and a negative never a positive (M26). Where the two differ on whether the illness is over, the entry takes its
+    status from the members that state one (C6).
+
+    Background:
+      Given a new pod for Gus on 2026-07-10 at 09:00
+      And the pod is opened with the tables "app-identifiers" on 2026-07-10 at 09:01
+
+    Example: an epilepsy the hospital lists as over and its later visit for it, of one identifier, are one, and one the hospital rules out under that identifier joins neither
+      Given the download "epilepsy-on-the-problem-list.xml" is imported on 2026-07-11 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
+      And the download "epilepsy-at-a-visit-in-june.xml" is imported on 2026-07-12 at 09:00
+      And the matcher runs on the records of that import on 2026-07-12 at 09:05 (match-visit)
+      And the download "no-epilepsy-at-a-visit-in-july.xml" is imported on 2026-07-13 at 09:00
+      When the matcher runs on the records of that import on 2026-07-13 at 09:05 (match-ruled-out)
+      Then the matcher's judgments holding condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seen in clinic" and condition SNOMED 84757009 "Epilepsy, ruled out" are:
+        | justification                                              | members                                                                                    | used                                                                                                                 |
+        | same condition business identifier within one organization | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seen in clinic" | version 1 of condition SNOMED 84757009 "Epilepsy", version 1 of condition SNOMED 84757009 "Epilepsy, seen in clinic" |
+      And these entries have these statuses:
+        | record                                               | status   |
+        | condition SNOMED 84757009 "Epilepsy"                 | resolved |
+        | condition SNOMED 84757009 "Epilepsy, seen in clinic" | resolved |
+
+    Example: the visit brought in before the list joins it too
+      Given the download "epilepsy-at-a-visit-in-june.xml" is imported on 2026-07-11 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
+      And the download "epilepsy-on-the-problem-list.xml" is imported on 2026-07-12 at 09:00
+      When the matcher runs on the records of that import on 2026-07-12 at 09:05 (match-list)
+      Then the matcher's judgments holding condition SNOMED 84757009 "Epilepsy" and condition SNOMED 84757009 "Epilepsy, seen in clinic" are:
+        | justification                                              | members                                                                                    | used                                                                                                                 |
+        | same condition business identifier within one organization | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seen in clinic" | version 1 of condition SNOMED 84757009 "Epilepsy", version 1 of condition SNOMED 84757009 "Epilepsy, seen in clinic" |
+      And these entries have these statuses:
+        | record                                               | status   |
+        | condition SNOMED 84757009 "Epilepsy"                 | resolved |
+        | condition SNOMED 84757009 "Epilepsy, seen in clinic" | resolved |

@@ -7193,8 +7193,9 @@ cascade:MatcherRuleShape a sh:NodeShape ;
             cascade:DifferentResultUnitsRule cascade:SameResultOnOneDayRule
             cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganizationRule
             cascade:SameNoteTypeAndTextGrownWithinOneOrganizationRule cascade:SameNoteTypeAndTextRule
-            cascade:SameNoteOrDocumentMasterIdentifierRule cascade:SameProductCodeAndPriorPrescriptionRule ) ;
-    sh:message "A matcher rule is one of the 21 cascade:MatcherRule terms."@en ;
+            cascade:SameNoteOrDocumentMasterIdentifierRule cascade:SameProductCodeAndPriorPrescriptionRule
+            cascade:SameConditionBusinessIdentifierWithinOneOrganizationRule ) ;
+    sh:message "A matcher rule is one of the 22 cascade:MatcherRule terms."@en ;
     sh:severity sh:Violation .
 
 cascade:CvxCodeShape a sh:NodeShape ;
@@ -7489,8 +7490,8 @@ cascade:JudgmentShape a sh:NodeShape ;
     ] , [
         sh:path cascade:justification ;
         sh:maxCount 1 ;
-        sh:in ( cascade:SameCode cascade:SameCodeAndDate cascade:SameMappedCode cascade:SameMappedCodeAndDate cascade:SameMedicationCode cascade:SameProductCode cascade:SameResult cascade:SameConvertedCode cascade:SameCodeAndPeriod cascade:SameBrandGeneric cascade:SameVariation cascade:SameVariationThroughTable cascade:SameSelfAssertedBaseUrlAndAuthorizationEndpointOnOneHost cascade:SameResultOnOneDay cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization cascade:SameNoteTypeAndTextGrownWithinOneOrganization cascade:SameNoteTypeAndText cascade:SameNoteOrDocumentMasterIdentifier cascade:SameProductCodeAndPriorPrescription ) ;
-        sh:message "A judgment gives at most one justification: cascade:SameCode, cascade:SameCodeAndDate, cascade:SameMappedCode, cascade:SameMappedCodeAndDate, cascade:SameMedicationCode, cascade:SameProductCode, cascade:SameResult, cascade:SameConvertedCode, cascade:SameCodeAndPeriod, cascade:SameBrandGeneric, cascade:SameVariation, cascade:SameVariationThroughTable, cascade:SameSelfAssertedBaseUrlAndAuthorizationEndpointOnOneHost, cascade:SameResultOnOneDay, cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization, cascade:SameNoteTypeAndTextGrownWithinOneOrganization, cascade:SameNoteTypeAndText, cascade:SameNoteOrDocumentMasterIdentifier or cascade:SameProductCodeAndPriorPrescription."@en ;
+        sh:in ( cascade:SameCode cascade:SameCodeAndDate cascade:SameMappedCode cascade:SameMappedCodeAndDate cascade:SameMedicationCode cascade:SameProductCode cascade:SameResult cascade:SameConvertedCode cascade:SameCodeAndPeriod cascade:SameBrandGeneric cascade:SameVariation cascade:SameVariationThroughTable cascade:SameSelfAssertedBaseUrlAndAuthorizationEndpointOnOneHost cascade:SameResultOnOneDay cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization cascade:SameNoteTypeAndTextGrownWithinOneOrganization cascade:SameNoteTypeAndText cascade:SameNoteOrDocumentMasterIdentifier cascade:SameProductCodeAndPriorPrescription cascade:SameConditionBusinessIdentifierWithinOneOrganization ) ;
+        sh:message "A judgment gives at most one justification: cascade:SameCode, cascade:SameCodeAndDate, cascade:SameMappedCode, cascade:SameMappedCodeAndDate, cascade:SameMedicationCode, cascade:SameProductCode, cascade:SameResult, cascade:SameConvertedCode, cascade:SameCodeAndPeriod, cascade:SameBrandGeneric, cascade:SameVariation, cascade:SameVariationThroughTable, cascade:SameSelfAssertedBaseUrlAndAuthorizationEndpointOnOneHost, cascade:SameResultOnOneDay, cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization, cascade:SameNoteTypeAndTextGrownWithinOneOrganization, cascade:SameNoteTypeAndText, cascade:SameNoteOrDocumentMasterIdentifier, cascade:SameProductCodeAndPriorPrescription or cascade:SameConditionBusinessIdentifierWithinOneOrganization."@en ;
         sh:severity sh:Violation
     ] .
 
