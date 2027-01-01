@@ -31,8 +31,8 @@ WHERE {
   FILTER NOT EXISTS { ?done cascade:noneKnownCode ?noneKnown }
   FILTER NOT EXISTS { ?done cascade:statedAbsent ?isAbsent FILTER (?isAbsent = true) }
   FILTER NOT EXISTS {
-    ?done cascade:workflowStatus ?status .
-    FILTER (?status IN ("not-done", "cancelled", "preparation", "unknown", "entered-in-error"))
+    ?done cascade:workflowStatus|cascade:verificationStatus ?status .
+    FILTER (?status IN ("not-done", "cancelled", "preparation", "unknown", "refuted", "entered-in-error"))
   }
   FILTER EXISTS { ?doneRevision cascade:version ?done ; cascade:revisionOf ?record . ?doneSeen cascade:sightingOf ?doneRevision . ?record cascade:standingSighting ?doneSeen }
 }

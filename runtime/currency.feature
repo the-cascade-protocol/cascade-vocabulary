@@ -309,9 +309,8 @@ Feature: Currency
     workflow: planned, in-progress, finished/cancelled" (encounter.html, 8.11.1.1).
     A state says that the act was done where it states no plan, no other negative, nor a status by which nothing was: not-done, cancelled, preparation
     ("The core event has not started yet"), unknown or entered-in-error. So one under way, and one stopped "after at least
-    some of the 'main' activity (beyond preparation) has occurred" (codesystem-event-status.html), count as done; and so does
-    one that states no status, which is an act in the mood of an event. That one on hold does is the same reading: it "has been
-    temporarily stopped".
+    some of the 'main' activity (beyond preparation) has occurred" (codesystem-event-status.html), count as done. So do one on
+    hold, which "has been temporarily stopped", and one that states no status, which is an act in the mood of an event.
     A source that took back what was done, or has since said that it was not, leaves none: without the plan, that is the pick. A plan
     that is the older was carried out, and nothing more is said of it. The plan set aside is kept as a state of the record,
     and its entry says that the number names one (C6h). A medication keeps its own rules (L1): an order is no state of its use.
@@ -875,8 +874,8 @@ Feature: Currency
   Rule: C6h. An entry says what its records disagree on beside its status, and picks neither
     cascade-vocabulary#829. An entry shows one status, and two records of one thing may not agree on it. So beside the
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
-    word, with the records on both sides, but for same-number-plan, which asks nothing. A word says what a record states. It never says which record is right, and no
-    source said that the two disagree. An entry may also leave open what matters, and then
+    word, with the records on both sides, but for same-number-plan, which asks nothing. A word says what a record states.
+    It never says which record is right, and no source said that the two disagree. An entry may also leave open what matters, and then
     one record alone carries the word. To add a word is to add a concept, the derived property its
     cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
     queries/reads/disagreements.rq and queries/reads/review.rq.
