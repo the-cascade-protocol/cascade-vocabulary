@@ -14,3 +14,6 @@
 <urn:x:milk>	"active"
 <urn:x:wheat>	"inactive"
 <urn:x:rye>	"active"
+<urn:x:barley>	"active"
+<urn:x:oat>	"active"
+<urn:x:spelt>	"active"

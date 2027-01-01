@@ -12,6 +12,8 @@
 :june a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :latexActive ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :metforminActive ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ] .
 :september a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :peanutActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
+        [ a cascade:RepeatedState ; cascade:version :barleyActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
+        [ a cascade:RepeatedState ; cascade:version :oatActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :wheatActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :walnutActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :eggActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
@@ -174,5 +176,35 @@
     prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
     cascade:observedAsOf "2026-01-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
 :ryeActiveRevision a cascade:Revision ; cascade:revisionOf :rye ; cascade:version :ryeActive ; prov:wasRevisionOf :ryeOverRevision ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :june ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-06-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+
+:barley a cascade:AllergyOrIntolerance .
+:barleyActive prov:specializationOf :barley ; cascade:patient :subject ; cascade:allergenName "Barley" ; cascade:clinicalStatus "active" .
+:barleyOver prov:specializationOf :barley ; cascade:patient :subject ; cascade:allergenName "Barley" ; cascade:clinicalStatus "inactive" .
+:barleyActiveRevision a cascade:Revision ; cascade:revisionOf :barley ; cascade:version :barleyActive ; pav:lastUpdateOn "2026-01-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+:barleyOverRevision a cascade:Revision ; cascade:revisionOf :barley ; cascade:version :barleyOver ; prov:wasRevisionOf :barleyActiveRevision ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :june ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-06-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+
+:oat a cascade:AllergyOrIntolerance .
+:oatActive prov:specializationOf :oat ; cascade:patient :subject ; cascade:allergenName "Oat" ; cascade:clinicalStatus "active" .
+:oatOver prov:specializationOf :oat ; cascade:patient :subject ; cascade:allergenName "Oat" ; cascade:clinicalStatus "inactive" .
+:oatActiveRevision a cascade:Revision ; cascade:revisionOf :oat ; cascade:version :oatActive ; pav:lastUpdateOn "2026-01-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+:oatOverRevision a cascade:Revision ; cascade:revisionOf :oat ; cascade:version :oatOver ; prov:wasRevisionOf :oatActiveRevision ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :june ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-06-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+
+:spelt a cascade:AllergyOrIntolerance .
+:speltActive prov:specializationOf :spelt ; cascade:patient :subject ; cascade:allergenName "Spelt" ; cascade:clinicalStatus "active" .
+:speltOver prov:specializationOf :spelt ; cascade:patient :subject ; cascade:allergenName "Spelt" ; cascade:clinicalStatus "inactive" .
+:speltOverRevision a cascade:Revision ; cascade:revisionOf :spelt ; cascade:version :speltOver ; pav:lastUpdateOn "2026-01-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+:speltActiveRevision a cascade:Revision ; cascade:revisionOf :spelt ; cascade:version :speltActive ; prov:wasRevisionOf :speltOverRevision ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ;
     prov:wasDerivedFrom :june ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
     cascade:observedAsOf "2026-06-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
