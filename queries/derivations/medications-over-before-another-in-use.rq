@@ -64,7 +64,8 @@ WHERE {
           FILTER NOT EXISTS { ?overNow cascade:medicationUseEndDate|(cascade:structuredDosage/cascade:dosageBoundsPeriodEnd) ?itsEnd }
           BIND (0 AS ?stops) }
         UNION
-        { ?anyOver cascade:currentVersionStatusLifecycle cascade:MedicationNotTaken ; pav:hasCurrentVersion ?overNow ; cascade:currentRevision ?saying .
+        { ?anyOver cascade:currentVersionStatusLifecycle ?sayingClass ; pav:hasCurrentVersion ?overNow ; cascade:currentRevision ?saying .
+          FILTER (?sayingClass = cascade:MedicationNotTaken)
           ?saying cascade:lastObservedAsOf ?end ; cascade:lastObservedAsOfBasis ?sayingBasis .
           FILTER (?sayingBasis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
           FILTER NOT EXISTS { ?overNow cascade:medicationUseEndDate ?itsStop }
