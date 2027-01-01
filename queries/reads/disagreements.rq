@@ -15,6 +15,11 @@ WHERE {
     (cascade:besideSaysNo  "says-no")
     (cascade:besideStopped  "one-stopped")
     (cascade:givesNoStopDate  "no-stop-date")
+    (cascade:besideOver  "still-active")
+    (cascade:besideDifferentResultValue "different-result-values")
+    (cascade:besideDifferentResultUnit "different-result-units")
+    (cascade:besideCriticalValueNotShown "critical-value-not-shown")
+    (cascade:besideFlagNotShown "flag-not-shown")
   }
   ?record ?against ?other ; cascade:inEntry ?entry .
 }

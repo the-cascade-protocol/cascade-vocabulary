@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "answers-on-a-medicine-put-back-into-a-new-pod" ;
+  rdfs:comment "Eleven medicines whose records do not settle whether they are taken, in a new pod that imports a hospital's files in December. Of each the person's answer that they stopped taking it is put in after the files: said on 1 February, digoxin's on 1 April and estradiol's on a day no one knows. Apixaban: a list of January. Bisoprolol: January's, and one of March that gives a new start. Codeine: the same in both. Digoxin: as bisoprolol. Estradiol: as apixaban. Losartan: as apixaban, and the person also said on a day no one knows that they take it. Furosemide: one list that states no date. Gabapentin: two that state none and give two starts. Warfarin: a start in January, another in March, and January's again in June. Hydralazine: an active prescription and a stopped one, both of January. Irbesartan: the same, and the active one is written anew in March." ;
+  mf:entries (
+    <#what-is-listed-as-taken>
+    <#review>
+  ) .
+
+<#what-is-listed-as-taken> a mf:QueryEvaluationTest ;
+  mf:name "what-is-listed-as-taken" ;
+  rdfs:comment "Apixaban, codeine and hydralazine are off the list of what is taken now, as in the pod they were said in: the files give each record one state, by the day of the answer. Bisoprolol, digoxin, warfarin, irbesartan and gabapentin are on it: the files give a record of each in two states, and no one knows which the person had seen. So are furosemide, whose file has no date, estradiol, whose answer has no day, and losartan, whose other answer may be the newer (C6h)." ;
+  mf:action [ qt:query <what-is-listed-as-taken.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <what-is-listed-as-taken.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review asks of each medicine still on the list whether the person takes it, and of no other. Of losartan it also says that two answers differ, and one answer given now settles both." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

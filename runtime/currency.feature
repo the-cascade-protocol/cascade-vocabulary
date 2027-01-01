@@ -14,7 +14,9 @@ Feature: Currency
     it carries as pav:lastUpdateOn. Then the date it was pulled or gathered: its document's cascade:answeredAsOf, else
     cascade:gatheredOn, else pav:retrievedOn. Then the day a file was brought in: its document's cascade:receivedOn, else
     the start of the import. A revision a hand entry session or a connect generated has that act's start: the person, or
-    the server, said it then. Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
+    the server, said it then, which for an entry may be before the pod was told (D1a). One of an entry whose day no one knows has
+    when it was written, on the basis of a file with no date (cascade:ObservedFromImportStarted), so it ranks below any
+    other. Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
 
     A FHIR collection Bundle's timestamp is its document's cascade:gatheredOn, when whoever put it together did, never its
     dct:created, which a document, searchset or history Bundle's timestamp is. The time an app says a person received a
@@ -239,7 +241,10 @@ Feature: Currency
        change time, whichever wrote the revision placed; and a document that says nothing new does not undo the Before,
        also where the source's change time had moved and the state had not. The state is placed, whichever of its
        revisions the person named, since which document wrote one depends on the order of import. They judged with what the
-       pod held then in front of them, so what counts as changed since is read from that. A revision they placed as the
+       pod held then in front of them, so what counts as changed since is read from that. A Before that
+       says it was put into the pod after it was said (D1a) was said elsewhere, also where this pod held the files by that day,
+       so it is read by the days of the documents and not by the order of the imports or the revision named: below. One that
+       does not say so was said when it was written, whatever the clocks say. A revision they placed as the
        later of two stays;
     2b. where a state by which the source took the record back is known from files with no date alone, so that it rests on
        the day its file was brought in, remove every other state of the record, but for one that is provably newer than
@@ -260,6 +265,26 @@ Feature: Currency
     6. keep the greatest time, with each revision whose times a ClockDiscounted all discounts (C7);
     7. the least version IRI, then the least revision IRI: a version is named from what it says (N3), so the state is the
        same whatever the order of import.
+
+    A Before put into this pod later (cascade:saidBeforeImport) is read by what each document that gives the state placed first
+    is dated: the source change time it gives, else when it was made, answered, gathered or pulled. An import's start is no
+    day, nor is the day a file was received where that is after the person spoke. queries/derivations/befores-put-in-later.rq
+    works out which holds:
+    - a document gives the state a source change time after the day they spoke, and another gives it no later than that day, or
+      with no day: its source said so again since. The Before orders
+      nothing, and the dates rank the two, as in the pod where that document came in after they spoke;
+    - no one can tell whether its source gave it again since: they spoke on a day no one knows and the state has more than one
+      date; or on a known day, and a change time of the state is later than the other state and than another date of its own,
+      since its document may have come in before they spoke or after; or a document that gives no change time, or all that give
+      the state, are dated after they spoke; or one has no day, and another gave the state
+      too. Not where the other state is the later by every date. Nor can anyone tell, whatever the dates, where another Before
+      put in later orders the two the other way. Where the state placed first is active (a clinical or
+      workflow status of active, recurrence or relapse, and not refuted) and the other is not, the active one is shown: the Before orders
+      nothing and the documents of the other are removed. Otherwise the person's word stands. Either way the review asks (C5);
+    - else the person's word stands, and every document's sighting of the state placed first is removed.
+    That the active one is shown is this rule's choice, no source's word: to hide an active allergy is the worse mistake. Once
+    the person has said in this pod which of the two came first, on a later day, one in doubt orders nothing.
+    tests/fixtures/a-state-given-again-around-a-before-put-back shows each.
 
     A source took a record back where a version states one of the entered-in-error statements of cascade:NegativeStatements,
     or a medicine or a dispense has a status of the class entered-in-error (L1, L2). FHIR R4 has it follow what it withdraws:
@@ -396,7 +421,12 @@ Feature: Currency
     of two live pulls of one source that give no date. Two exports, a file and a pull, two transmitters or two servers
     are never ordered by ancestry.
 
-    Six picks are listed with "no basis" though two dates differ or the state is no candidate:
+    A document the person had not seen is one imported after the last thing they said of the state. They had seen the revision
+    their judgment names whenever they said it, so one that says it was put into the pod later (D1a) asks nothing of the import
+    that brought that revision.
+    Of a Before put into the pod later, only the question below asks.
+
+    Seven picks are listed with "no basis" though two dates differ or the state is no candidate:
     - two dates a source gave that can mean one time: the way C1 ranks such a date picked, not a date. A day, a month or a
       year can be any time in it, and a date or time with no zone can be in any, from +14:00 to -12:00, but two that both
       lack one are taken to be in the same, whichever it is. So a month and a day in it are listed, and a day and a time
@@ -422,6 +452,10 @@ Feature: Currency
       removed state after it, as step 2b counts that, asks too, whatever change time the record carries: its source may
       never have withdrawn the record, or given it again. The person's word stands, and once they have answered, later pulls
       that give the same state ask nothing new.
+    - the state not shown of the two a Before put into the pod later orders, where no one can tell whether the source of the
+      state placed first gave it again after the person spoke (C2). Where that is the state placed first and a third state is
+      shown, it is listed too, unless a Before whose order is not in doubt places it earlier as well. A Before between the two
+      said now answers it.
     A document the person had not seen is one imported after the last they said of that state, whenever it was made: a Before
     that places it earlier, an Erroneous over it, or an entry of it or of the state shown. So each of those, made after the
     import, answers either of the last two. But for such a withdrawal and such a pull,
@@ -437,10 +471,13 @@ Feature: Currency
     An entry's cascade:leadMember is a record the person entered when it holds one; otherwise the member left once a
     Before outside a cycle has placed the others' current states before its own, directly or through others, and an active prescription written later has
     put the earlier ones aside (C6e), ranked by C2's steps 3, 4 and 6 over all
-    those members' sightings together, then by the least member IRI. They are pooled, not one time taken from each member:
+    those members' sightings together, then by the least member IRI. Where steps 3 and 4 leave no sighting of any of them,
+    as in a pod whose writer put a change time beside the day a file was brought in, the least member IRI is taken among them
+    all (of a medication's, after C6e's order): a name says nothing of which is newer, but an entry always has a lead.
+    The sightings are pooled, not one time taken from each member:
     a document that only confirms a member's state, in the same words or others, must never hand the entry to another
-    member's older state. So the latest change time, and whether any date is better than the day a file was brought in,
-    are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
+    member's older state. So the latest change time, and whether any date it leaves is better than the day a file was
+    brought in, are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
     current version. The entry's status and dates are taken the same way, a person's Before included,
     from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq), but for the status of a lab
     result or an observation, which goes with its value (C6g). Befores that place A before X
@@ -611,9 +648,9 @@ Feature: Currency
     unsupported, as-text, not-permitted and the other null flavors say that the value is not given here or not in this form,
     never that there is none. It is then passed over.
 
-    A final record with a reason that has no code says that there is none. No standard says what such a reason means: this is a cautious
-    choice, since the words are there to be read and the rule cannot read them. A component's reason is of that component
-    (FHIR R4, Observation.component.dataAbsentReason), not of the result.
+    So is a record whose reason has no code, whatever its words ("See comment", "Pending"): FHIR says of such a reason what
+    is quoted above, why this record has no value, and nothing of another record's number, and the rule cannot read the
+    words. A component's reason is of that component (FHIR R4, Observation.component.dataAbsentReason), not of the result.
 
     A record that says no (M26), one cancelled or stated as not observed, gives no value while another member says none of
     that, whichever leads.
@@ -623,8 +660,7 @@ Feature: Currency
     cancelled is not replaced by a document's number. A record the person entered that only waits says nothing of the value,
     so the documents decide, and a newer one of them that says there is none still hides an older one's number.
 
-    The flags are every member's still, so one can belong to another member's number. cascade-runtime-js#1564 has what
-    is left to settle there.
+    The flags go with the value (C6i).
 
     No example here shows this rule: no scripted input joins a result that waits to one that has its value. The fixture
     tests/fixtures/a-result-takes-its-value-from-the-first-member-that-states-one shows it, and
@@ -707,7 +743,10 @@ Feature: Currency
          when its directions differ. But it gives no status while another says more: one of the class active, or, unless it is
          itself a report with a start and no stop, such a report;
        - what a person said comes first: not a record a Before places after one in use, whichever that is, and not one the
-         person entered, where the other came from a document.
+         person entered, where the other came from a document. But a completed prescription the person entered, beside an
+         active record from a document, leads the entry and gives it no status: completed is "All actions that are implied by
+         the prescription have occurred." (https://hl7.org/fhir/R4/valueset-medicationrequest-status.html), which says
+         nothing of whether the medicine is taken, so nothing the person said is overruled.
     6. Where nothing above picks one of two records shown at one time, their names would, and a name says nothing. So before the
        name: an active prescription, then another record in use, then the rest; and of those the one written last, one that
        states no written day coming after those that do.
@@ -815,7 +854,7 @@ Feature: Currency
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
     word, with the records on both sides. A word says what a record states. It never says which record is right, and no
     source said that the two disagree. An entry may also leave open what matters, and then
-    one record alone carries the word. To add a word is to add a concept, the derived property its
+    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review. To add a word is to add a concept, the derived property its
     cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
     queries/reads/disagreements.rq and queries/reads/review.rq.
 
@@ -884,6 +923,30 @@ Feature: Currency
       source gives no stop is listed, and the person is asked. A prescription with no status is not listed: it says what was
       asked for, and not that it is taken.
 
+    - still-active: one record of an allergy says that it is active, and another that it is over, resolved or inactive
+      (cascade:besideOver). FHIR R4 (https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html) says of active: "The
+      subject is currently experiencing, or is at risk of, a reaction to the identified substance", of inactive: "The subject
+      is no longer at risk of a reaction to the identified substance", and of resolved: "A reaction to the identified substance
+      has been clinically reassessed by testing or re-exposure and is considered no longer to be present." The element is "The
+      clinical status of the allergy or intolerance" as that record has it, and FHIR does not say that one record's ends
+      another's. The status is the one C6 picks. That a list of active allergies has the entry whichever that is
+      (cascade:listedAsActive) is our choice, and no source's word: to miss an allergy that is still there is the worse
+      mistake.
+      It is not said where the entry reads active by a record whose source said so on a later day than the other's said that it
+      is over: nothing is hidden, and the later word is the one shown. Such a day is the one a document was made on or the
+      record last changed on, by its source. Where either gives none, or both give the same, nothing settles which is newer: the
+      allergy is listed, and the person is asked. The day a file was brought in is none, nor the day a server was asked.
+      Where one record that is over is not settled so, the word and the question name every record of both sides, so that one
+      answer stands for all. Nor does a later day settle any while the newest answer is that the allergy is no longer present:
+      a hospital that says active again, and nothing new, does not take back what the person said of it, and one that does say
+      something new is asked about.
+      Each record speaks for itself, and two records of one hospital are read as two hospitals' are, since neither says that it
+      replaces the other: a hospital ends an allergy by its own record of it turning resolved or inactive, and then no record
+      says active, the entry is off the list and no word is said. Where one document calls one allergy both, both stand too.
+      A record that also says no (M26: refuted, stated as absent, none known) says neither that the allergy is active nor that
+      it is over. Nor does one with no clinical status, nor what the person entered, which gives an allergy no status (C6).
+      A person's Before between the two records' states says which is the newer, and then that one stands, unmarked.
+
     What these records give, where the first is of June and the other is earlier, of the same day and later. One that is in
     use and asked about says so; a pharmacy fill is of another kind, so an entry of its own (M3), gives this one nothing and is never marked:
 
@@ -908,7 +971,30 @@ Feature: Currency
     until one such answer stands for each record that leaves it open (cascade:answersUseOf). It stands for a record it names
     and was shown from the document its current revision came from (N16), and for a report of the same entry that says the same
     again: listed by the same source, with the same start, status and dosages and no stop (cascade:saysSameUseAs), as a hospital's
-    next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An entry with both words is asked about once, as one-stopped.
+    next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An answer put into this pod after it
+    was said (D1a) was given elsewhere, and a file this pod holds may say something they had not seen. So it stands for a record
+    it names only where this pod holds that record in one state alone, and that state has a day no later than the day they spoke:
+    the source change time a document gives, else the document's own by C2, and never an import's start. Of two states no one
+    knows which they had seen, whatever the days. Nor does it stand for any while there is another answer over the entry that
+    was said on a day no one knows, and that says other than it does: that may be the newer. One said on a day no one knows
+    stands for none. That the question is then asked, and the medication
+    stays listed, is this rule's choice: to miss one that is taken is the worse mistake.
+    tests/fixtures/answers-on-a-medicine-put-back-into-a-new-pod shows each. An entry with both words is asked about once, as one-stopped.
+
+    still-active asks whether the allergy is still there, and is answered in the same way by a StillPresent, a NoLongerPresent
+    or a NotSureIfPresent (cascade:answersPresenceOf). The newest answer is the one read, and it answers while it stands for
+    every record that says other than the person does: a NoLongerPresent for each that is active, a StillPresent for each that
+    is over, a NotSureIfPresent for both. A record that agrees with the person is no news, and neither is a repeat. A
+    record under a new name says the same again when the same source lists it with the same statuses, criticality, severity,
+    dates and reactions (cascade:saysSameOfAllergyAs). While a NoLongerPresent answers, the allergy is off the list of active ones;
+    once it does not, as when a further record says active or one that does says something new, the allergy is listed again, with
+    the word, and asked about. After the other two it stays on the list. Each allergy is asked about on its own. One with no
+    such word is listed by its status alone, whatever the person answers, as its sources leave nothing open.
+    An answer put into this pod after it was said (D1a) stands for a record only as such a one on a medication does, and it
+    answers only while it stands also for each record of either side that it names. So an old NoLongerPresent hides no state of an
+    allergy that the person may not have seen: the allergy is listed and has the word, and the person is asked. Once they answer
+    in this pod, that answer is the one read.
+    That is this rule's choice: to hide an allergy that is still there is the worse mistake.
 
     one-stopped is an item for each entry. no-stop-date is one item for each source's list, as one question covers it: "This
     list gives no stop date for 14 medicines. Which do you still take?" The item is about the source (cascade:listedBy):
@@ -927,7 +1013,7 @@ Feature: Currency
     revision came from is not among those the Acknowledged was shown from (N16), as when that record changed. A record the
     person entered has no document, so a change of it alone does not list the item again: a known limit.
 
-    tests/test_entry_disagreements.py and tests/test_medicines_not_settled.py show each case in every order of import.
+    tests/test_entry_disagreements.py, tests/test_medicines_not_settled.py and tests/test_allergies_called_over.py show each case in every order of import.
 
     Example: a request not to take amlodipine and a prescription of it are two entries, and the prescription's item in the review names both
       Given a new pod for Gus on 2026-12-01 at 09:00
@@ -942,6 +1028,51 @@ Feature: Currency
       And the review lists:
         | needs       | records                                                                                                   |
         | do-not-take | medication RxNorm 197361 "amlodipine 5 MG, June", medication RxNorm 197361 "amlodipine 5 MG, do not take" |
+
+  Rule: C6i. A result's entry shows the flags of the value it shows, and says when another record gives another value
+    cascade-runtime-js#1564. FHIR R4 (https://hl7.org/fhir/R4/observation-definitions.html#Observation.interpretation) calls
+    an interpretation "A categorical assessment of an observation value", and says the same of a component's. So a flag goes
+    with its own record's value, and a 7.1 never reads as normal because another record flagged its 4.1 so. The entry shows
+    the flags of each member that states the value shown (cascade:showsFlag).
+
+    No standard says which value the flag of a record with no value is of, so what is done with it is a choice, and the safer
+    one is taken. Where the entry shows no value, every such flag is shown. Beside another member's value, one that
+    cascade:ResultFlagMeanings gives a meaning other than normal is shown, since to drop it would hide a warning; N is not, since
+    a 7.1 would read as normal by it; and any other, as POS, is said by flag-not-shown.
+
+    A flag left out must still reach the person, and so must the number it is of. So the row says, in its disagreements
+    (C6h), what another member gives:
+    - different-result-values: a value that differs from the one shown;
+    - different-result-units: a number in another unit, where no value is found to differ;
+    - critical-value-not-shown, beside either of these or alone: a value that is not the one shown, flagged AA, HH or LL. HL7's
+      ObservationInterpretation names these critical abnormal, critical high and critical low, and has the last two under the
+      first. Of HH it says (https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html) "above a reference level at which immediate
+      action should be considered for patient safety";
+    - flag-not-shown: a value that no rule can compare with the one shown, as two answers in different words, with a flag that
+      is neither N nor critical and that the record shown does not state; or no value, and a flag as above.
+    The last two hold also where the entry shows no value because the member that decides says that there is none (C6g).
+
+    Two values are compared as the matcher compares them (matcher.feature, M21): 7.1 and 7.10 are one value, mmol/l is mmol/L,
+    and 190 mg/dL beside 10.5 mmol/L is a number in two units, which no rule converts. Two texts are one value when only letter
+    case and spaces differ, and otherwise are not compared. A blood pressure is compared by its components, each with the one of
+    the same code. The row and the review can still say different things. The matcher compares no components, so two blood
+    pressures that differ have the word on the row and no item in the review. And the row sets each record beside the one it
+    shows, while the review compares every two results of one instant: of three records, also the two that are not shown.
+
+    Of a record that was cancelled and holds a value, critical-value-not-shown alone is said, also where it is the lead and the
+    entry shows no value because of it. FHIR R4 (https://hl7.org/fhir/R4/codesystem-observation-status.html) says of cancelled "The
+    observation is unavailable because the measurement was not started or not completed (also sometimes called "aborted")." It
+    does not say what a value such a record holds means, and a person should know that its source called it critical. Of
+    entered-in-error it says "The observation has been withdrawn following previous final release", and nothing is said of such a
+    record, nor of one stated as not observed, of which says-no says what it says. Nor of one that the record shown corrects: the two have one business identifier and code within one
+    organization (M22), and the one shown says that it was corrected or amended. Where it is the other that says so, or both, the row
+    does say it: the number shown may then be the one that was wrong. The review leaves both cases out.
+
+    The review has no item of these words. What it asks of two results is the matcher's finding of them, of the kind
+    different-result-values or different-result-units, which a person answers; the row says the words after that too.
+
+    No example here shows this rule: no scripted input joins two results that differ. tests/test_results_that_differ.py shows
+    each case in every order of import.
 
   Rule: C7. A person's ClockDiscounted ranks every sighting whose time its act's clock gave as carrying no time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a

@@ -544,7 +544,7 @@ cascade:allergenCode a owl:ObjectProperty ;
 
 cascade:noneKnownCode a owl:ObjectProperty ;
     rdfs:label "none known code"@en ;
-    rdfs:comment "Of a version of an allergy or intolerance or of a condition, the code by which its source says the person has none known, of any kind or of one kind: a version that states it records no allergy and no condition, so it states no cascade:allergenCode, cascade:conditionCode or cascade:conditionCodeInOtherSystem. A code IRI, one for each coding the source gave of it. From FHIR, a coding of AllergyIntolerance.code, \"Code for an allergy or intolerance statement (either a positive or a negated/excluded statement)\", that is a SNOMED CT no-known-allergy situation: 716186003 No known allergy, 409137002 No known drug allergy, 429625007 No known food allergy, 428607008 No known environmental allergy, 1003774007 No known latex allergy, 716220001 No known animal allergy, 428197003 No known insect allergy (R4's value set of the element lists \"concept is-a 716186003 (No known allergy)\" and describes its \"negation/exclusion codes to specify the absence of specific types of allergies or intolerances\"; that the first are the second is this vocabulary's reading), or 160244002 No known allergies, which SNOMED CT has made inactive and C-CDA's general guidance names (\"Specific codes are still allowed\"). Of a Condition, a coding of Condition.code that is SNOMED CT 160245001 No current problems or disability (FHIR R4, Condition, \"No Known Problems\": \"it may be preferred to use a code for \"no known problems\" (e.g., SNOMED CT: 160245001 |No current problems or disability (situation)|)\"). Where the element's text, a display or a coding beside one of these names something, the version is of what is named and states no cascade:noneKnownCode: a choice, so that no named allergy or condition is lost. R4 says of the text: \"When none of the coding elements is marked as user selected, the text (if present) is the preferred source of meaning.\" Words name something unless they are a known way to say none known, only repeat the type of the record (\"Allergy to substance\") or say nothing (\"Not on file\"); a code of no one allergy or condition, as 419199007 Allergy to substance or 55607006 Problem, does not, nor does a code of a local system that has no display and that the user did not select. US Core 6.1: \"If a patient has been asked, but has indicated they have no known allergies, this would be represented as: AllergyIntolerance.code = \"716186003\" (No known allergy (situation)) AllergyIntolerance.verificationStatus = \"confirmed\"\". From C-CDA, of an Allergy - Intolerance Observation its entry negates with no allergen (\"Use negationInd=\"true\" to indicate that the allergy was not observed\"), the code C-CDA on FHIR's ConceptMap CF-NoKnownAllergies maps its value to: 419199007 Allergy to substance to 716186003, 416098002 Allergy to drug to 409137002, 414285001 Allergy to food to 429625007, or, where the negated substance has a negated concept of its own, that concept (CF-allergies: \"use equivalent negated concept\"), as 1003774007 for latex. Of a Problem Observation its entry negates whose value is SNOMED CT 64572001 Disease or 55607006 Problem, that value: C-CDA R2.1 says \"A negationInd of \"true\" coupled with an observation/value of SNOMED code 64572001 \"Disease (disorder)\" indicates that the patient has no known conditions\", and sources write 55607006 Problem so (cascade-bridge-adapter-ccda#58). Every status the source gives stays on its own term. A version that states it names no allergen and states no cascade:statedAbsent: the code says it. A version that states it is negative (cascade:NegativeStatements)."@en ;
+    rdfs:comment "Of a version of an allergy or intolerance or of a condition, the code by which its source says the person has none known, of any kind or of one kind: a version that states it records no allergy and no condition, so it states no cascade:allergenCode, cascade:conditionCode or cascade:conditionCodeInOtherSystem. A code IRI, one for each coding the source gave of it, or, where its words say none is known of one kind, the code for that kind (\"No known drug allergies\" beside 716186003 is 409137002), or, where its words alone say it, with no code, the code for what they say (\"NKDA\" is 409137002 and \"No known allergies\" is 716186003). That last is a choice of this vocabulary and no standard's, so only a known phrase that is all the words, in a record that says nothing else, is read so. From FHIR, a coding of AllergyIntolerance.code, \"Code for an allergy or intolerance statement (either a positive or a negated/excluded statement)\", that is a SNOMED CT no-known-allergy situation: 716186003 No known allergy, 409137002 No known drug allergy, 429625007 No known food allergy, 428607008 No known environmental allergy, 1003774007 No known latex allergy, 716220001 No known animal allergy, 428197003 No known insect allergy (R4's value set of the element lists \"concept is-a 716186003 (No known allergy)\" and describes its \"negation/exclusion codes to specify the absence of specific types of allergies or intolerances\"; that the first are the second is this vocabulary's reading), or 160244002 No known allergies, which SNOMED CT has made inactive and C-CDA's general guidance names (\"Specific codes are still allowed\"). Of a Condition, a coding of Condition.code that is SNOMED CT 160245001 No current problems or disability (FHIR R4, Condition, \"No Known Problems\": \"it may be preferred to use a code for \"no known problems\" (e.g., SNOMED CT: 160245001 |No current problems or disability (situation)|)\"). Where the element's text, a display or a coding beside one of these names something, the version is of what is named and states no cascade:noneKnownCode: a choice, so that no named allergy or condition is lost. R4 says of the text: \"When none of the coding elements is marked as user selected, the text (if present) is the preferred source of meaning.\" Words name something unless they are a known way to say none known, only repeat the type of the record (\"Allergy to substance\") or say nothing (\"Not on file\"); a code of no one allergy or condition, as 419199007 Allergy to substance or 55607006 Problem, does not, nor does a code of a local system that has no display and that the user did not select. US Core 6.1: \"If a patient has been asked, but has indicated they have no known allergies, this would be represented as: AllergyIntolerance.code = \"716186003\" (No known allergy (situation)) AllergyIntolerance.verificationStatus = \"confirmed\"\". From C-CDA, of an Allergy - Intolerance Observation its entry negates with no allergen (\"Use negationInd=\"true\" to indicate that the allergy was not observed\"), the code C-CDA on FHIR's ConceptMap CF-NoKnownAllergies maps its value to: 419199007 Allergy to substance to 716186003, 416098002 Allergy to drug to 409137002, 414285001 Allergy to food to 429625007, or, where the negated substance has a negated concept of its own, that concept (CF-allergies: \"use equivalent negated concept\"), as 1003774007 for latex. Of a Problem Observation its entry negates whose value is SNOMED CT 64572001 Disease or 55607006 Problem, that value: C-CDA R2.1 says \"A negationInd of \"true\" coupled with an observation/value of SNOMED code 64572001 \"Disease (disorder)\" indicates that the patient has no known conditions\", and sources write 55607006 Problem so (cascade-bridge-adapter-ccda#58). Every status the source gives stays on its own term. A version that states it names no allergen and states no cascade:statedAbsent: the code says it. A version that states it is negative (cascade:NegativeStatements)."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/allergyintolerance-definitions.html#AllergyIntolerance.code> ,
         <https://hl7.org/fhir/us/core/STU6.1/StructureDefinition-us-core-allergyintolerance.html> ,
@@ -3209,7 +3209,7 @@ cascade:refusedForRecordClass a owl:ObjectProperty ;
 
 cascade:observedAsOf a owl:DatatypeProperty ;
     rdfs:label "observed as of"@en ;
-    rdfs:comment "Of a revision, or of a sighting of its state (cascade:Sighting), when its source is taken to have said the state: the first there is of a date the source gave, its document's dct:created, else the change time the revision or the sighting carries as pav:lastUpdateOn; of the date the records were pulled or gathered, its document's cascade:answeredAsOf, else cascade:gatheredOn, else pav:retrievedOn; and of the day a file was brought in, its document's cascade:receivedOn, else the start of the import. A revision a hand entry session or a connect generated has that act's start. cascade:observedAsOfBasis names which. It is a ranking key, not a time a source said: a creation time given only to the year, month or day is ranked as that period's first instant at -12:00, or in the zone it states, so that it ranks after every time on an earlier day, and one with no time zone as UTC. A reader shows the basis, and the document's dct:created as written, not this."@en ;
+    rdfs:comment "Of a revision, or of a sighting of its state (cascade:Sighting), when its source is taken to have said the state: the first there is of a date the source gave, its document's dct:created, else the change time the revision or the sighting carries as pav:lastUpdateOn; of the date the records were pulled or gathered, its document's cascade:answeredAsOf, else cascade:gatheredOn, else pav:retrievedOn; and of the day a file was brought in, its document's cascade:receivedOn, else the start of the import. A revision a hand entry session or a connect generated has that act's start, and one of a session that says no one knows its day has when it was written, as though from a file with no date. cascade:observedAsOfBasis names which. It is a ranking key, not a time a source said: a creation time given only to the year, month or day is ranked as that period's first instant at -12:00, or in the zone it states, so that it ranks after every time on an earlier day, and one with no time zone as UTC. A reader shows the basis, and the document's dct:created as written, not this."@en ;
     rdfs:range xsd:dateTime .
 
 cascade:observedAsOfBasis a owl:ObjectProperty ;
@@ -3262,13 +3262,13 @@ cascade:ObservedFromImportStarted a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
     skos:prefLabel "import started"@en ;
     skos:notation "import-started" ;
-    skos:definition "No date is given, neither by the source nor by whoever pulled, gathered or handed over the document: the start of the import, the writer's own clock."@en .
+    skos:definition "No date is given, neither by the source nor by whoever pulled, gathered or handed over the document: the start of the import, the writer's own clock. Or a person entered it and no one knows the day they said it: when it was entered, by the same clock."@en .
 
 cascade:ObservedFromEntrySessionStarted a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
     skos:prefLabel "entry session started"@en ;
     skos:notation "entry-session-started" ;
-    skos:definition "A person entered it: the start of the hand entry session that generated the revision, the writer's own clock."@en .
+    skos:definition "A person entered it: the start of the hand entry session that generated the revision, which is when they said it: the writer's own clock, or the earlier time the entry was given with."@en .
 
 cascade:ObservedFromConnectStarted a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
@@ -3440,8 +3440,31 @@ cascade:currentRevisionCandidate a owl:ObjectProperty ;
 
 cascade:placedEarlierBy a owl:ObjectProperty ;
     rdfs:label "placed earlier by"@en ;
-    rdfs:comment "Derived: a person's Before that stands places this revision before another of its record, and the person has not entered this revision's version since."@en ;
+    rdfs:comment "Derived: a person's Before that stands places this revision before another of its record, the person has not entered this revision's version since, and it is not one whose order the dates of the documents ended (cascade:orderEnded)."@en ;
     rdfs:domain cascade:Revision ;
+    rdfs:range cascade:Judgment .
+
+cascade:saidBeforeImport a owl:DatatypeProperty ;
+    rdfs:label "said before import"@en ;
+    rdfs:comment "Derived: true of a person's Before that says it was put into this pod after it was said (pav:createdOn, or a cascade:valueAbsentForReason in place of its time; runtime/writes.feature, D1a), so that it was said before it was brought into this pod, whether or not the pod held the files by then: what they had in front of them is read from the dates of the documents, never from the order of the imports (queries/derivations/befores-put-in-later.rq)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range xsd:boolean .
+
+cascade:orderEnded a owl:DatatypeProperty ;
+    rdfs:label "order ended"@en ;
+    rdfs:comment "Derived: true of a person's Before put into this pod later (cascade:saidBeforeImport) that orders nothing: the source of the state it placed first had given it by the day they spoke, and gave it again after it, by a source change time; or no one can tell whether it did, and that state is the active one of the two, or they said of the two again on a later day (runtime/currency.feature, C2)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range xsd:boolean .
+
+cascade:orderInDoubtOver a owl:ObjectProperty ;
+    rdfs:label "order in doubt over"@en ;
+    rdfs:comment "Derived: of a person's Before put into this pod later (cascade:saidBeforeImport), the revision it names of the state that is not shown, where no one can tell whether the source of the state it placed first gave that again after they spoke. The review asks about it (runtime/currency.feature, C5)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range cascade:Revision .
+
+cascade:setAsideForActiveState a owl:ObjectProperty ;
+    rdfs:label "set aside for active state"@en ;
+    rdfs:comment "Derived: a version whose documents the ladder's second step sets aside for this Before, whose order is in doubt (cascade:orderInDoubtOver) and whose other state is active where this is not. To show the active one is this vocabulary's choice, no source's word, since to hide an active allergy is the worse mistake (runtime/currency.feature, C2)."@en ;
     rdfs:range cascade:Judgment .
 
 cascade:takenOutByBefore a owl:ObjectProperty ;
@@ -3452,7 +3475,7 @@ cascade:takenOutByBefore a owl:ObjectProperty ;
 
 cascade:standingSighting a owl:ObjectProperty ;
     rdfs:label "standing sighting"@en ;
-    rdfs:comment "Derived: a sighting of one of the record's states that the person's judgments leave, the ladder's first two steps. No Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy). No Before takes out its revision (cascade:takenOutByBefore), nor, where a document gave it, another revision at its version, unless it or its revision carries a source change time later than any the pod held for the revisions taken out when the last such Before was made and than any entry of that state by the person, or, where there was neither, than when they were last observed, and later than the state they were placed before: the latest change time the pod held for that state then, or, where it held none, when it was last observed, and what the person entered of it by their entry; or the person placed its revision as the later of two."@en ;
+    rdfs:comment "Derived: a sighting of one of the record's states that the person's judgments leave, the ladder's first two steps. No Erroneous that stands takes out its revision (cascade:revisionJudgedErroneousBy), nor, where a document gave it, its state (cascade:stateJudgedErroneousBy). No Before takes out its revision (cascade:takenOutByBefore), nor, where a document gave it, another revision at its version, unless it or its revision carries a source change time later than any the pod held for the revisions taken out when the last such Before was made and than any entry of that state by the person, or, where there was neither, than when they were last observed, and later than the state they were placed before: the latest change time the pod held for that state then, or, where it held none, when it was last observed, and what the person entered of it by their entry; or the person placed its revision as the later of two. Where a Before that takes its revision out was put into this pod later (cascade:saidBeforeImport), every document's sighting at its version is out but one of a revision placed as the later of two. Nor is it one a document gave of the state cascade:setAsideForActiveState names."@en ;
     rdfs:range cascade:Sighting .
 
 cascade:withdrawnNoLaterThan a owl:DatatypeProperty ;
@@ -3487,7 +3510,7 @@ cascade:pickedByTimeOver a owl:ObjectProperty ;
 
 cascade:pickedWithNoBasisOver a owl:ObjectProperty ;
     rdfs:label "picked with no basis over"@en ;
-    rdfs:comment "Derived: a revision at another version than the record's current one that no date settled the pick against: a candidate last seen at the same instant, or where either has no such time, or by two dates a source gave that can mean one time (cascade:observedNoEarlierThan, cascade:observedNoLaterThan); a pull's that gave way for its discount alone; one a withdrawal set aside (cascade:sightingSetAsideByWithdrawal); a withdrawal a file with no date gives again, which the current state is not shown to be newer than; or a cascade:stateGivenSinceJudged (runtime/currency.feature, C5)."@en ;
+    rdfs:comment "Derived: a revision at another version than the record's current one that no date settled the pick against: a candidate last seen at the same instant, or where either has no such time, or by two dates a source gave that can mean one time (cascade:observedNoEarlierThan, cascade:observedNoLaterThan); a pull's that gave way for its discount alone; one a withdrawal set aside (cascade:sightingSetAsideByWithdrawal); a withdrawal a file with no date gives again, which the current state is not shown to be newer than; a cascade:stateGivenSinceJudged; or the state not shown of two a Before put into the pod later orders, in doubt (cascade:orderInDoubtOver), also where a third is shown (runtime/currency.feature, C5)."@en ;
     rdfs:range cascade:Revision .
 
 cascade:observedNoEarlierThan a owl:DatatypeProperty ;
@@ -3554,7 +3577,7 @@ cascade:judgedBefore a owl:ObjectProperty ;
 
 cascade:judgedBeforeRevisionOfSameRecord a owl:ObjectProperty ;
     rdfs:label "judged before revision of same record"@en ;
-    rdfs:comment "Derived: cascade:judgedBefore between two revisions of one record."@en ;
+    rdfs:comment "Derived: cascade:judgedBefore between two revisions of one record, by a Before that orders them (not one whose cascade:orderEnded is true)."@en ;
     rdfs:subPropertyOf cascade:judgedBefore ;
     rdfs:domain cascade:Revision ;
     rdfs:range cascade:Revision .
@@ -3609,6 +3632,14 @@ pav:hasCurrentVersion a owl:ObjectProperty ;
     rdfs:label "Has current version"@en ;
     rdfs:isDefinedBy <http://purl.org/pav/> ;
     rdfs:subPropertyOf pav:hasVersion ;
+    dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
+
+pav:createdOn a owl:DatatypeProperty ;
+    rdfs:label "Created on"@en ;
+    rdfs:comment "PAV: the date of creation of the resource representation. Of a person's judgment put into the pod with the day it was said (runtime/writes.feature, D1a), when it was put in, by the writer's own clock, beside that day in prov:generatedAtTime. One said when it was written has none, so a reader knows from this, and not from a clock, that the two are apart."@en ;
+    rdfs:isDefinedBy <http://purl.org/pav/> ;
+    rdfs:range xsd:dateTime ;
     dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
     dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
 
@@ -4015,6 +4046,10 @@ cascade:valueFrom a owl:ObjectProperty ;
     rdfs:label "value from"@en ;
     rdfs:comment "Derived: of the entry of a lab result or an observation, the one member whose value, unit, reference range and status the entry shows: the one that decides, its cascade:leadMember where that is a cascade:valueDecidingCandidate, else its cascade:firstValueMember, where that is a cascade:valueMemberCandidate (queries/derivations/entry-values.rq, rule C6g). None where no member states a value, and where the one that decides says that there is none."@en .
 
+cascade:showsFlag a owl:ObjectProperty ;
+    rdfs:label "shows flag"@en ;
+    rdfs:comment "Derived: of the entry of a lab result or an observation, each flag (cascade:resultInterpretationCode) it shows: those of each member that states the value of its cascade:valueFrom, compared as the matcher compares two (runtime/matcher.feature, M21); and of a member that states no value, each where the entry has none either, and beside another member's value only one that cascade:ResultFlagMeanings gives a meaning other than normal (queries/derivations/results-beside-the-one-shown.rq, rule C6i). A flag is an assessment of its own record's value, so the flags of a member that states another value are never shown beside this one, and no N is shown beside a value its own record does not state."@en .
+
 cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;
     rdfs:comment "Derived: the member whose date the entry shows, picked from its cascade:dateMemberCandidate members as its cascade:leadMember is from its own candidates."@en .
@@ -4103,8 +4138,9 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
 
 cascade:EntryDisagreements a skos:ConceptScheme ;
     rdfs:label "entry disagreements"@en ;
-    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The last two ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records. A reader shows a word it does not know as written."@en ;
-    skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:NoStopDateGiven .
+    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next two ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the one after them, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers. The last four are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. A reader shows a word it does not know as written."@en ;
+    skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:NoStopDateGiven , cascade:StillActiveDisagreement ,
+        cascade:DifferentResultValues , cascade:DifferentResultUnits , cascade:CriticalValueNotShown , cascade:FlagNotShown .
 
 cascade:DoNotTakeDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
@@ -4134,6 +4170,41 @@ cascade:NoStopDateGiven a skos:Concept ;
     skos:definition "A report of the medication's use gives a start, and neither a stop nor a status that says whether it is still taken; and no record of the entry says more. HL7's C-CDA R2.1 says of its Medication Activity: \"Ongoing medications will not have a stop date (or will have a stop date with a suitable NULL value).\" It does not say that each with no stop date is ongoing, so the entry's status is unknown and never active. That it is listed among the medications taken until the person says otherwise is this vocabulary's choice, and no source's word."@en ;
     cascade:disagreementProperty cascade:givesNoStopDate .
 
+cascade:StillActiveDisagreement a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "one record says it is over and another that it is active"@en ;
+    skos:notation "still-active" ;
+    skos:definition "One record of an allergy says that it is active, and another of the entry that it is over: resolved or inactive. FHIR R4 says of active: \"The subject is currently experiencing, or is at risk of, a reaction to the identified substance\", of inactive: \"The subject is no longer at risk of a reaction to the identified substance\", and of resolved: \"A reaction to the identified substance has been clinically reassessed by testing or re-exposure and is considered no longer to be present.\" Each is the status of one source's record, and no standard says that it ends another's. That the allergy stays listed among the active ones until the person answers is this vocabulary's choice, and no source's word."@en ;
+    cascade:disagreementProperty cascade:besideOver .
+
+cascade:DifferentResultValues a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "another record gives a different value"@en ;
+    skos:notation "different-result-values" ;
+    skos:definition "Another record of the result states a value that differs from the one the entry shows, compared as cascade:DifferentResultValuesAtOneInstant compares two (runtime/matcher.feature, M21), or a component of it does: 7.1 and 7.10 are one value, and 7.1 and 4.1 two. Which of them is shown is this vocabulary's choice (rule C6g), and no source's word that the other is wrong. Not said where the record shown says that it was corrected or amended and the other is the same result of the same organization, by its business identifier."@en ;
+    cascade:disagreementProperty cascade:besideDifferentResultValue .
+
+cascade:DifferentResultUnits a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "another record gives the value in a different unit"@en ;
+    skos:notation "different-result-units" ;
+    skos:definition "Another record of the result states its value, or that of a component, in a unit other than the one the entry shows, compared as cascade:DifferentResultUnitsAtOneInstant compares two (runtime/matcher.feature, M21). No rule converts one unit into another, so nothing says whether the two are one amount. Not said where the record shown corrects the other, as for cascade:DifferentResultValues."@en ;
+    cascade:disagreementProperty cascade:besideDifferentResultUnit .
+
+cascade:CriticalValueNotShown a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "a record gives a value flagged critical that is not shown"@en ;
+    skos:notation "critical-value-not-shown" ;
+    skos:definition "A record of the result states a value that is not the one the entry shows, and its source flags that value, or a component of it, critical: HL7's ObservationInterpretation AA (critical abnormal), HH (critical high) or LL (critical low). FHIR R4 calls an interpretation \"A categorical assessment of an observation value\", so the flag is not shown beside a value it is not of, and this word says that there is one. It holds also of an entry that shows no value, of two values no rule compares, and of a record whose status is cancelled, which FHIR R4 defines as \"The observation is unavailable because the measurement was not started or not completed (also sometimes called \"aborted\")\" and which still holds a value; not of one that was withdrawn (entered-in-error), nor of one stated as not observed, which cascade:SaysNoDisagreement says."@en ;
+    cascade:disagreementProperty cascade:besideCriticalValueNotShown .
+
+cascade:FlagNotShown a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "another record flags a value that is not shown"@en ;
+    skos:notation "flag-not-shown" ;
+    skos:definition "Another record of the result states a value that no rule can compare with the one the entry shows, as two answers in different words, or the entry shows no value, and that record's source flags its value otherwise than N (normal), by a code the record shown does not state; or it states no value, and a flag that cascade:ResultFlagMeanings gives no meaning, as POS. Its flag is not shown beside a value it may not be of, and this word says that there is one. A critical flag is cascade:CriticalValueNotShown."@en ;
+    cascade:disagreementProperty cascade:besideFlagNotShown .
+
 cascade:disagreementProperty a owl:AnnotationProperty ;
     rdfs:label "disagreement property"@en ;
     rdfs:comment "Of a concept of cascade:EntryDisagreements, the derived property that holds from a record of the entry to the one it stands beside: the concept holds of each entry with such a record. Of a concept that one record alone makes true, the property holds from that record to itself."@en ;
@@ -4161,10 +4232,26 @@ cascade:givesNoStopDate a owl:ObjectProperty ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
+cascade:besideDifferentResultValue a owl:ObjectProperty ;
+    rdfs:label "beside different result value"@en ;
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry whose value, or a component of it, differs from it (cascade:DifferentResultValues) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+
+cascade:besideDifferentResultUnit a owl:ObjectProperty ;
+    rdfs:label "beside different result unit"@en ;
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that gives a number of it in another unit, where no value is found to differ (cascade:DifferentResultUnits) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+
+cascade:besideCriticalValueNotShown a owl:ObjectProperty ;
+    rdfs:label "beside critical value not shown"@en ;
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, a record of the entry that states a value that is not shown and flags it critical (cascade:CriticalValueNotShown): another, or that lead itself where it was cancelled (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+
+cascade:besideFlagNotShown a owl:ObjectProperty ;
+    rdfs:label "beside flag not shown"@en ;
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value no rule compares with the one shown, or that is not shown because there is none, and a flag on it that is neither N nor critical, or that states no value and a flag with no meaning in cascade:ResultFlagMeanings (cascade:FlagNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;
-    rdfs:comment "Derived: of a cascade:reportWithNoStopDate, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication .
+    rdfs:comment "Derived: of a cascade:reportWithNoStopDate, or of an allergy record of an entry with a cascade:activeWhereOver, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
+    rdfs:domain cascade:Record .
 
 cascade:saysSameUseAs a owl:ObjectProperty ;
     rdfs:label "says same use as"@en ;
@@ -4174,13 +4261,42 @@ cascade:saysSameUseAs a owl:ObjectProperty ;
 
 cascade:answersUseOf a owl:ObjectProperty ;
     rdfs:label "answers use of"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), or one that cascade:saysSameUseAs such a record (queries/derivations/answers-on-the-use-of-records.rq, rules L3 and C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), and, for an answer put into the pod after it was said (pav:createdOn), that the pod holds in one state alone, of a day no later than that one, with no other answer of an unknown day that differs, or one that cascade:saysSameUseAs such a record (queries/derivations/answers-on-the-use-of-records.rq, rules L3 and C6h)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
 cascade:listedAsTaken a owl:DatatypeProperty ;
     rdfs:label "listed as taken"@en ;
     rdfs:comment "Derived: true of a medication entry that a list of what is taken now has: one of the class cascade:MedicationActive, or one that reads unknown with cascade:NoStopDateGiven, which is a leaning and no source's word: the entry's status stays unknown. One with cascade:NoStopDateGiven or cascade:OneStoppedDisagreement leaves it when the person's newest answer is that they stopped taking it, until a source says something new (queries/derivations/medications-listed-as-taken.rq, rule C6h)."@en ;
+    rdfs:range xsd:boolean .
+
+cascade:activeWhereOver a owl:ObjectProperty ;
+    rdfs:label "active where over"@en ;
+    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where no person's Before says which state is the newer (queries/derivations/active-allergies-with-one-over.rq, rule C6h). Those that no later day settles are a cascade:besideOver."@en ;
+    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:range cascade:AllergyOrIntolerance .
+
+cascade:besideOver a owl:ObjectProperty ;
+    rdfs:label "beside over"@en ;
+    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where a later day of the sources' own does not settle which stands, for this one that is over or for another of the entry, and no person's Before says it; while the newest answer is a cascade:NoLongerPresent no day settles any (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
+    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:range cascade:AllergyOrIntolerance .
+
+cascade:saysSameOfAllergyAs a owl:ObjectProperty ;
+    rdfs:label "says same of allergy as"@en ;
+    rdfs:comment "Derived: of an allergy record of an entry with a cascade:activeWhereOver, another of its entry with the same cascade:listedBy, statuses, whether it says no, criticality, severity, dates and reactions, so that the source has said nothing new of it (queries/derivations/allergies-that-say-the-same.rq, rule C6h)."@en ;
+    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:range cascade:AllergyOrIntolerance .
+
+cascade:answersPresenceOf a owl:ObjectProperty ;
+    rdfs:label "answers presence of"@en ;
+    rdfs:comment "Derived: of a person's counting cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), and, for an answer put into the pod after it was said (pav:createdOn), that the pod holds in one state alone, of a day no later than that one, with no other answer of an unknown day that differs, or one that cascade:saysSameOfAllergyAs such a record (queries/derivations/answers-on-whether-allergies-are-present.rq, rule C6h)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range cascade:AllergyOrIntolerance .
+
+cascade:listedAsActive a owl:DatatypeProperty ;
+    rdfs:label "listed as active"@en ;
+    rdfs:comment "Derived: true of an allergy entry with cascade:StillActiveDisagreement that a list of active allergies has, whatever its status reads, which is a leaning and no source's word. It leaves the list when the newest answer is that the allergy is no longer present, and stands for every record that says it is active, until such a record says something new or another joins; one that says it is over agrees, and is no news. An entry with no such word is listed by its status, and has none of this (queries/derivations/allergies-listed-as-active.rq, rule C6h)."@en ;
     rdfs:range xsd:boolean .
 
 cascade:topCriticality a owl:DatatypeProperty ;
@@ -4658,12 +4774,12 @@ cascade:timeAsWritten a owl:DatatypeProperty ;
 
 cascade:ValueAbsentForReason a owl:Class ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property, but for a property whose codes a source states one by one (cascade:raceCode, cascade:ethnicityCode and cascade:genderIdentity), where one place of the source may give a code and another say that it is not known: both are kept. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said."@en ;
+    rdfs:comment "That a version holds no value for one property because its source said why: a node of its subject, a version or a node of one, named by the subject's name, then #absent- where the subject is a version or -absent- where it is a node, and the property's local name, with no hash (cascade:NestedNodeNamingRule), and hashed with its version. A subject holds it only where it holds no value for that property, but for a property whose codes a source states one by one (cascade:raceCode, cascade:ethnicityCode and cascade:genderIdentity), where one place of the source may give a code and another say that it is not known: both are kept. A value a source left out without a reason has none, since a pod read open-world takes a missing triple as nothing said. A person's judgment, note, hand entry session or retraction holds one too, in place of its time, where they said it on a day no one knows: the same node with the code unknown, so that the pod states no day nobody gave. It tells theirs from a matcher's judgment, which by its nature has no time and holds none."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/extension-data-absent-reason.html> , <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> .
 
 cascade:valueAbsentForReason a owl:ObjectProperty ;
     rdfs:label "value absent for a reason"@en ;
-    rdfs:comment "Of a version, of an allergy's or a vaccination's reaction, of an observation's component, of a prescription's dispense request, of a condition's stage or evidence, of a vaccination protocol, of a focal device, of a person's name, of an address, of a contact point, of a communication, of a family history, of a relative's condition, of a medication's ingredient or batch, of a requested or dispensed substitution, of a race, of an ethnicity, of a tribal affiliation, of a contact party or of a participant, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
+    rdfs:comment "Of a version, of an allergy's or a vaccination's reaction, of an observation's component, of a prescription's dispense request, of a condition's stage or evidence, of a vaccination protocol, of a focal device, of a person's name, of an address, of a contact point, of a communication, of a family history, of a relative's condition, of a medication's ingredient or batch, of a requested or dispensed substitution, of a race, of an ethnicity, of a tribal affiliation, of a contact party, of a participant, or of a person's judgment, note, hand entry session or retraction, the node saying why it holds no value for one property, one for each such property: a component's, as FHIR's Observation.component.dataAbsentReason, stands for its cascade:resultValueKind."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PatientProfile cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis
         cascade:Vaccination cascade:MedicalProcedure cascade:PrescribedOrReportedMedication
         cascade:MedicationDispense cascade:LaboratoryTestResult cascade:Observation cascade:DiagnosticReport
@@ -4673,12 +4789,13 @@ cascade:valueAbsentForReason a owl:ObjectProperty ;
         cascade:Organization cascade:PersonName cascade:Address cascade:ContactPoint cascade:Communication
         cascade:Race cascade:Ethnicity cascade:TribalAffiliation cascade:ContactParty
         cascade:FamilyMemberHistory cascade:FamilyMemberCondition cascade:Ingredient cascade:Batch cascade:RequestedSubstitution
-        cascade:DispensedSubstitution cascade:HealthcareEncounter cascade:HealthcarePractitioner cascade:HealthcareParticipant ) ] ;
+        cascade:DispensedSubstitution cascade:HealthcareEncounter cascade:HealthcarePractitioner cascade:HealthcareParticipant
+        cascade:Judgment oa:Annotation prov:Activity ) ] ;
     rdfs:range cascade:ValueAbsentForReason .
 
 cascade:absentValueProperty a owl:ObjectProperty ;
     rdfs:label "absent value property"@en ;
-    rdfs:comment "The property the version holds no value for. A lab result's, an observation's or a component's value, of whatever kind, is cascade:resultValueKind's: with no value there is no kind."@en ;
+    rdfs:comment "The property the version holds no value for. A lab result's, an observation's or a component's value, of whatever kind, is cascade:resultValueKind's: with no value there is no kind. A judgment's or a note's is prov:generatedAtTime, and an entry session's or a retraction's prov:startedAtTime, where no one knows the day it was said."@en ;
     rdfs:domain cascade:ValueAbsentForReason ;
     rdfs:range rdf:Property .
 
@@ -6333,12 +6450,12 @@ cascade:MedicationDispenseEnteredInError a skos:Concept ;
 cascade:Judgment a owl:Class ;
     rdfs:label "judgment"@en ;
     cascade:refKind "judgment" ;
-    rdfs:comment "A conclusion about records, made by a person at a time or by a matcher, which gives no time; its members are prov:hadMember."@en ;
+    rdfs:comment "A conclusion about records, made by a person at a time, or on a day no one knows (cascade:valueAbsentForReason), or by a matcher, which gives no time; its members are prov:hadMember."@en ;
     rdfs:subClassOf prov:Collection .
 
 cascade:verdict a owl:ObjectProperty ;
     rdfs:label "verdict"@en ;
-    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Separate, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:ImportedFor, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink and cascade:AnswersLink. A retraction is an activity, not a judgment, and gives none."@en ;
+    rdfs:comment "What a judgment concludes of its members, exactly one of cascade:Same, cascade:Different, cascade:Separate, cascade:Erroneous, cascade:About, cascade:NotAbout, cascade:ImportedFor, cascade:Before, cascade:Acknowledged, cascade:ClockDiscounted, cascade:Agreed, cascade:Declined, cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking, cascade:StillPresent, cascade:NoLongerPresent, cascade:NotSureIfPresent, cascade:IsAboutLink, cascade:SupportsLink, cascade:CountsAgainstLink, cascade:GivenForLink and cascade:AnswersLink. A retraction is an activity, not a judgment, and gives none."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:Same a owl:NamedIndividual ;
@@ -6415,6 +6532,21 @@ cascade:NotSureIfTaking a owl:NamedIndividual ;
     rdfs:label "not sure if taking"@en ;
     rdfs:comment "An answer about medicines: the judgment's author does not know whether the medicine each member, a medication record, records is being taken, as of the time the judgment was made. FHIR R5's medication-statement-adherence code unknown."@en ;
     rdfs:seeAlso <https://hl7.org/fhir/R5/codesystem-medication-statement-adherence.html#medication-statement-adherence-unknown> .
+
+cascade:StillPresent a owl:NamedIndividual ;
+    rdfs:label "still present"@en ;
+    rdfs:comment "An answer about allergies: the judgment's author says the allergy or intolerance each member, an allergy record, records is still present, as of the time the judgment was made. The next answer for the same records replaces it (dct:replaces) and both are kept. It is a person's answer about the records of others, never an allergy record of its own, and no clinical finding. Its words are those of FHIR R4's allergyintolerance-clinical code resolved, \"considered no longer to be present\", of which it says the opposite."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html> .
+
+cascade:NoLongerPresent a owl:NamedIndividual ;
+    rdfs:label "no longer present"@en ;
+    rdfs:comment "An answer about allergies: the judgment's author says the allergy or intolerance each member, an allergy record, records is over, as of the time the judgment was made. Not that it never was: a record that is wrong is cascade:Erroneous. No entry's status changes for it."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html> .
+
+cascade:NotSureIfPresent a owl:NamedIndividual ;
+    rdfs:label "not sure if present"@en ;
+    rdfs:comment "An answer about allergies: the judgment's author does not know whether the allergy or intolerance each member, an allergy record, records is still present, as of the time the judgment was made."@en ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html> .
 
 cascade:fromMember a owl:ObjectProperty ;
     rdfs:label "from member"@en ;
@@ -6876,7 +7008,7 @@ cascade:DocumentImport a owl:Class ;
 
 cascade:HandEntrySession a owl:Class ;
     rdfs:label "hand entry session"@en ;
-    rdfs:comment "An act: one session of a person entering records by hand in an app, filing each as a record with its first revision."@en ;
+    rdfs:comment "An act: one session of a person entering records by hand in an app, filing each as a record with its first revision. Its prov:startedAtTime is when they said it, which may be before it was written down, or is absent for a reason (cascade:valueAbsentForReason) where no one knows the day."@en ;
     rdfs:subClassOf prov:Activity .
 
 cascade:MatcherRun a owl:Class ;

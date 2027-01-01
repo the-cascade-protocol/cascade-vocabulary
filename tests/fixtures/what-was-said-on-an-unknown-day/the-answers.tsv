@@ -1,0 +1,11 @@
+?entry	?record	?revision	?version	?document	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment
+<urn:cascade:entry:12dea789fd22e5367a168b40d411334d9368b9abc30af2c2471266ec1bbb53ce>	<urn:x:asthma>	<urn:x:asthmaRevision>	<urn:x:asthmaVersion>					
+<urn:cascade:entry:5673086b9bb051a519ebba50477c2e395fca86071046ba904f5fae16597d0869>	<urn:x:albuterol>	<urn:x:albuterolRevision>	<urn:x:albuterolVersion>					
+<urn:cascade:entry:295a91c9b738c3f5d328cc662c5d610e1f6277f2660b07691a6cafe829d82d37>	<urn:x:lisinopril>	<urn:x:lisinoprilRevision>	<urn:x:lisinoprilVersion>					
+<urn:cascade:entry:c443de954fdcc3bfea997150e2227bb978e8924fd1860fc0d3f225ba2c3beac5>	<urn:x:hayFever>	<urn:x:hayFeverRevision>	<urn:x:hayFeverVersion>					
+<urn:cascade:entry:5c099f451a0a0db6f2750bad45eedfa3f60e15d24b7bd433b020d21e925393bf>	<urn:x:metformin>	<urn:x:metforminRevision>	<urn:x:metforminVersion>					
+<urn:cascade:entry:5c099f451a0a0db6f2750bad45eedfa3f60e15d24b7bd433b020d21e925393bf>					"taking"	<urn:x:ben>		<urn:x:bBenTakesMetformin>
+<urn:cascade:entry:295a91c9b738c3f5d328cc662c5d610e1f6277f2660b07691a6cafe829d82d37>					"taking"	<urn:x:ben>		<urn:x:benTakesLisinopril>
+<urn:cascade:entry:5673086b9bb051a519ebba50477c2e395fca86071046ba904f5fae16597d0869>					"taking"	<urn:x:ben>		<urn:x:benTakesAlbuterol>
+<urn:cascade:entry:5c099f451a0a0db6f2750bad45eedfa3f60e15d24b7bd433b020d21e925393bf>					"stoppedTaking"	<urn:x:ben>		<urn:x:aBenStopsMetformin>
+<urn:cascade:entry:5673086b9bb051a519ebba50477c2e395fca86071046ba904f5fae16597d0869>					"stoppedTaking"	<urn:x:ben>	"2026-02-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>	<urn:x:aBenStopsAlbuterol>

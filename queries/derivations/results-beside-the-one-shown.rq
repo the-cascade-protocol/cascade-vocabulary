@@ -1,0 +1,192 @@
+# What the entry of a lab result or an observation shows of the flags its records state, and which of them give another
+# value than the one it shows (rule C6i). FHIR R4 calls an interpretation "A categorical assessment of an observation
+# value", so a flag goes with its own record's value: the entry shows the flags (cascade:showsFlag) of each record that states
+# the value of its cascade:valueFrom. Of a record that states no value, it shows each flag where the entry has no value either;
+# beside another record's value, only one that means other than normal, a code at or under A in HL7's hierarchy
+# (cascade:ResultFlagMeanings), so that no N stands beside a value it was not given to.
+#
+# Each other record that states a value is set beside the one whose value the entry shows, its cascade:valueFrom, or beside
+# its lead where the entry has no value because the record that decides says that there is none (entry-values.rq). Two
+# values are compared as the matcher compares them (queries/matcher/, R6, R16 and R17; runtime/matcher.feature, M21), but
+# for a blood pressure, whose components the matcher does not compare. ?apart is 0 where the two state one value, 3 where
+# their values differ, 2 where a number of the two is in two units, and 1 where no rule compares them, as two texts that are
+# not the same words. Two texts are one value here when only letter case and spaces differ. A blood pressure is compared by its components, each with the other's of the same code;
+# one that the other does not state is compared with nothing. Of a component stated twice, the nearest counts.
+#   cascade:besideDifferentResultValue: the values differ.
+#   cascade:besideDifferentResultUnit: no value is found to differ, and a number is in two units.
+#   cascade:besideCriticalValueNotShown: the other states a value that is not the one shown, and flags it, or a component of
+#     it, critical: AA, HH or LL, HL7's "Critical abnormal" and the two codes under it.
+#   cascade:besideFlagNotShown: the same of any other flag but N, where neither of the first two says that there is another
+#     value and the record it is set beside does not state that flag too; and of a record with no value, beside a value, whose
+#     flag is neither N nor shown.
+# Of a record that was cancelled and states a value, only cascade:besideCriticalValueNotShown is said, of the lead itself where
+# the entry shows no value because that lead was. None is said of a record that says no otherwise (negative-members.rq), as one
+# withdrawn or stated as not observed, nor of one that the record that decides corrects, as the review has it (M22): the two
+# have one business identifier and code (R18), and the one that decides says that it was corrected or amended, and the other
+# does not. A panel's value is in the records it names, each an entry of its own.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT {
+  ?entry cascade:showsFlag ?flag .
+  ?showing cascade:besideDifferentResultValue ?ofAnotherValue ; cascade:besideDifferentResultUnit ?inAnotherUnit ;
+            cascade:besideCriticalValueNotShown ?critical ; cascade:besideFlagNotShown ?unshown .
+}
+WHERE {
+  {
+    ?entry cascade:leadMember ?lead .
+    ?lead cascade:recordKind ?recordKind . FILTER (?recordKind IN ("Lab result", "Observation"))
+    ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+    ?version cascade:resultInterpretationCode ?flag .
+    OPTIONAL { ?entry cascade:valueFrom ?shown }
+    FILTER (COALESCE(?shown = ?record, false)
+            || (NOT EXISTS { ?version cascade:resultValueKind|cascade:component/cascade:resultValueKind ?kind }
+                && (!BOUND(?shown) || ?flag IN (<https://ns.cascadeprotocol.org/codes/observationinterpretation/A>,
+                                                <https://ns.cascadeprotocol.org/codes/observationinterpretation/AA>,
+                                                <https://ns.cascadeprotocol.org/codes/observationinterpretation/H>,
+                                                <https://ns.cascadeprotocol.org/codes/observationinterpretation/H%3E>,
+                                                <https://ns.cascadeprotocol.org/codes/observationinterpretation/HH>,
+                                                <https://ns.cascadeprotocol.org/codes/observationinterpretation/HU>,
+                                                <https://ns.cascadeprotocol.org/codes/observationinterpretation/L>,
+                                                <https://ns.cascadeprotocol.org/codes/observationinterpretation/L%3C>,
+                                                <https://ns.cascadeprotocol.org/codes/observationinterpretation/LL>,
+                                                <https://ns.cascadeprotocol.org/codes/observationinterpretation/LU>))))
+  } UNION {
+    {
+      { SELECT ?entry ?record (MAX(?nearest) AS ?apart)
+        WHERE {
+          { SELECT ?entry ?record ?side ?part (MIN(?distance) AS ?nearest)
+            WHERE {
+              { ?entry cascade:valueFrom ?from . ?from pav:hasCurrentVersion ?one .
+                ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?two . BIND (1 AS ?side) }
+              UNION
+              { ?entry cascade:valueFrom ?from . ?from pav:hasCurrentVersion ?two .
+                ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?one . BIND (2 AS ?side) }
+              FILTER (?record != ?from)
+              # Each part starts from the two records of one entry, or an engine pairs every result of the pod with every other.
+              {
+                ?one ^pav:hasCurrentVersion/cascade:inEntry ?entry . ?two ^pav:hasCurrentVersion/cascade:inEntry ?entry .
+                ?one cascade:resultValueKind ?valueKind . ?two cascade:resultValueKind ?otherValueKind .
+                BIND (?one AS ?part) BIND (?two AS ?otherPart)
+              } UNION {
+                ?one ^pav:hasCurrentVersion/cascade:inEntry ?entry . ?two ^pav:hasCurrentVersion/cascade:inEntry ?entry .
+                ?one cascade:component ?part . ?part cascade:resultValueKind ?valueKind ; cascade:testCode|cascade:testCodeInOtherSystem ?code .
+                ?two cascade:component ?otherPart . ?otherPart cascade:testCode|cascade:testCodeInOtherSystem ?code ; cascade:resultValueKind ?otherValueKind .
+              } UNION {
+                # Each part once with nothing beside it, which counts only where the other states no such part.
+                { ?one cascade:resultValueKind ?valueKind . BIND (?one AS ?part) } UNION { ?one cascade:component ?part . ?part cascade:resultValueKind ?valueKind }
+              } UNION {
+                # Each pair once more, so that one with no value at all has a row too; it counts for nothing beside another.
+                ?entry cascade:valueFrom ?from . BIND (?entry AS ?part)
+              }
+              BIND (IF(?part = ?entry, -1, IF(!BOUND(?otherPart),
+                       IF(IF(?part = ?one, EXISTS { ?two cascade:resultValueKind ?none },
+                             EXISTS { ?part cascade:testCode|cascade:testCodeInOtherSystem ?shared .
+                                      ?two cascade:component ?like . ?like cascade:testCode|cascade:testCodeInOtherSystem ?shared ; cascade:resultValueKind ?likeKind }), 4, 1),
+                    IF(?valueKind != ?otherValueKind,
+                       IF(?valueKind IN (cascade:QuantityResultValue, cascade:RatioResultValue, cascade:RangeResultValue, cascade:CodedResultValue, cascade:TextResultValue)
+                          && ?otherValueKind IN (cascade:QuantityResultValue, cascade:RatioResultValue, cascade:RangeResultValue, cascade:CodedResultValue, cascade:TextResultValue), 3, 1),
+                    IF(?valueKind = cascade:TextResultValue,
+                       IF(EXISTS { ?part cascade:resultValueText ?words . ?otherPart cascade:resultValueText ?otherWords .
+                                   FILTER (LCASE(REPLACE(REPLACE(STR(?words), "[ \\t\\n\\r]+", " "), "^ | $", ""))
+                                           = LCASE(REPLACE(REPLACE(STR(?otherWords), "[ \\t\\n\\r]+", " "), "^ | $", ""))) }, 0, 1),
+                    IF(?valueKind = cascade:CodedResultValue,
+                       IF(EXISTS { ?part cascade:resultValueCode ?answer . ?otherPart cascade:resultValueCode ?answer }, 0,
+                       IF(EXISTS { ?part cascade:resultValueCode ?answer . ?otherPart cascade:resultValueCode ?otherAnswer .
+                                   FILTER (REPLACE(STR(?answer), "[^/#]*$", "") = REPLACE(STR(?otherAnswer), "[^/#]*$", "")) }, 3, 1)),
+                    IF(?valueKind IN (cascade:BooleanResultValue, cascade:DateTimeResultValue, cascade:TimeResultValue, cascade:PeriodResultValue),
+                       IF(EXISTS { ?part ?property ?stated . ?otherPart ?property ?otherStated .
+                                   FILTER (?property IN (cascade:resultValueBoolean, cascade:resultValueDateTime, cascade:resultValueTimeOfDay,
+                                                         cascade:resultValuePeriodStart, cascade:resultValuePeriodEnd))
+                                   FILTER (IF(DATATYPE(?stated) != DATATYPE(?otherStated),
+                                              !STRSTARTS(STR(?stated), STR(?otherStated)) && !STRSTARTS(STR(?otherStated), STR(?stated)),
+                                              IF(DATATYPE(?stated) = xsd:dateTime,
+                                                 COALESCE(IF(TZ(?stated) != "", STR(?stated - "1970-01-01T00:00:00Z"^^xsd:dateTime),
+                                           CONCAT("local ", STR(?stated - "1970-01-01T00:00:00"^^xsd:dateTime))), CONCAT("written ", STR(?stated)))
+                                                 != COALESCE(IF(TZ(?otherStated) != "", STR(?otherStated - "1970-01-01T00:00:00Z"^^xsd:dateTime),
+                                           CONCAT("local ", STR(?otherStated - "1970-01-01T00:00:00"^^xsd:dateTime))), CONCAT("written ", STR(?otherStated))),
+                                                 STR(?stated) != STR(?otherStated)))) }
+                          || EXISTS { ?part cascade:resultValuePeriodStart ?start } != EXISTS { ?otherPart cascade:resultValuePeriodStart ?otherStart }
+                          || EXISTS { ?part cascade:resultValuePeriodEnd ?end } != EXISTS { ?otherPart cascade:resultValuePeriodEnd ?otherEnd }, 3, 0),
+                    IF(!EXISTS { ?part cascade:resultQuantity|cascade:resultRatioNumerator|cascade:resultValueRangeLow|cascade:resultRatioDenominator|cascade:resultValueRangeHigh ?held .
+                                 ?held cascade:decimalValue ?number }
+                       || !EXISTS { ?otherPart cascade:resultQuantity|cascade:resultRatioNumerator|cascade:resultValueRangeLow|cascade:resultRatioDenominator|cascade:resultValueRangeHigh ?held .
+                                    ?held cascade:decimalValue ?number }, 1,
+                    IF(EXISTS { ?part ?place ?node . ?otherPart ?place ?otherNode .
+                                FILTER (?place IN (cascade:resultQuantity, cascade:resultRatioNumerator, cascade:resultValueRangeLow, cascade:resultRatioDenominator, cascade:resultValueRangeHigh))
+                                ?node cascade:decimalValue ?number . ?otherNode cascade:decimalValue ?otherNumber .
+                                OPTIONAL { ?node cascade:ucumUnit ?ucum } OPTIONAL { ?node cascade:unitText ?unitText }
+                                OPTIONAL { ?otherNode cascade:ucumUnit ?otherUcum } OPTIONAL { ?otherNode cascade:unitText ?otherUnitText }
+                                BIND (COALESCE(STR(?ucum), STR(?unitText), "") AS ?unitWritten)
+                                BIND (COALESCE(STR(?otherUcum), STR(?otherUnitText), "") AS ?otherUnitWritten)
+                                BIND (REPLACE(REPLACE(REPLACE(REPLACE(?unitWritten, "\\{[^{}]*\\}", ""), "(^|[./(])(Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?l($|[./)0-9+-])", "$1$2\u0001$3"),
+                                                             "(^|[./(])(Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?l($|[./)0-9+-])", "$1$2\u0001$3"), "\u0001", "L") AS ?folded)
+                                BIND (REPLACE(REPLACE(REPLACE(REPLACE(?otherUnitWritten, "\\{[^{}]*\\}", ""), "(^|[./(])(Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?l($|[./)0-9+-])", "$1$2\u0001$3"),
+                                                             "(^|[./(])(Y|Z|E|P|T|G|M|k|h|da|d|c|m|u|n|p|f|a|z|y)?l($|[./)0-9+-])", "$1$2\u0001$3"), "\u0001", "L") AS ?otherFolded)
+                                FILTER (IF(?folded = "" && ?unitWritten != "", "1", ?folded)
+                                        != IF(?otherFolded = "" && ?otherUnitWritten != "", "1", ?otherFolded)) }, 2,
+                    IF(EXISTS { ?part ?place ?node . ?node cascade:decimalValue ?number .
+                                FILTER (?place IN (cascade:resultQuantity, cascade:resultRatioNumerator, cascade:resultValueRangeLow, cascade:resultRatioDenominator, cascade:resultValueRangeHigh))
+                                OPTIONAL { ?node cascade:quantityComparator ?comparator }
+                                OPTIONAL { ?otherPart ?place ?otherNode . ?otherNode cascade:decimalValue ?otherNumber
+                                           OPTIONAL { ?otherNode cascade:quantityComparator ?otherComparator } }
+                                FILTER (!BOUND(?otherNumber) || ?number != ?otherNumber || COALESCE(STR(?comparator), "") != COALESCE(STR(?otherComparator), "")) }, 3, 0)))))))))
+                    AS ?distance)
+            }
+            GROUP BY ?entry ?record ?side ?part }
+        }
+        GROUP BY ?entry ?record }
+    } UNION {
+      ?entry cascade:leadMember ?lead . ?record cascade:inEntry ?entry .
+      FILTER NOT EXISTS { ?entry cascade:valueFrom ?from }
+    }
+    ?entry cascade:leadMember ?lead .
+    ?lead cascade:recordKind ?recordKind . FILTER (?recordKind IN ("Lab result", "Observation"))
+    OPTIONAL { ?entry cascade:firstValueMember ?first }
+    BIND (IF(EXISTS { ?entry cascade:valueDecidingCandidate ?lead }, ?lead, COALESCE(?first, ?lead)) AS ?deciding)
+    OPTIONAL { ?entry cascade:valueFrom ?shown }
+    BIND (COALESCE(?shown, ?lead) AS ?showing)
+    ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+    FILTER (!BOUND(?shown) || ?record != ?shown)
+    BIND (EXISTS { ?version cascade:resultValueKind|cascade:component/cascade:resultValueKind ?kind } AS ?valued)
+    FILTER (?valued || BOUND(?shown))
+    BIND (EXISTS { ?record cascade:currentVersionNegativeStatement cascade:CancelledStatement } AS ?cancelled)
+    BIND (EXISTS { ?record cascade:currentVersionNegativeStatement ?no FILTER (?no != cascade:CancelledStatement) }
+          || (EXISTS { ?deciding pav:hasCurrentVersion/cascade:workflowStatus ?status FILTER (STR(?status) IN ("corrected", "amended")) }
+              && !EXISTS { ?version cascade:workflowStatus ?status FILTER (STR(?status) IN ("corrected", "amended")) }
+              && EXISTS { ?certain cascade:countsUnderLens true ; cascade:verdict cascade:Same ;
+                                   cascade:justification cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization ;
+                                   prov:hadMember ?deciding , ?record }) AS ?silent)
+    BIND (COALESCE(IF(?apart < 0, 1, ?apart), 1) AS ?how)
+    BIND (EXISTS { ?version cascade:resultInterpretationCode|cascade:component/cascade:resultInterpretationCode ?given
+                   FILTER (?given IN (<https://ns.cascadeprotocol.org/codes/observationinterpretation/AA>,
+                                     <https://ns.cascadeprotocol.org/codes/observationinterpretation/HH>,
+                                     <https://ns.cascadeprotocol.org/codes/observationinterpretation/LL>)) } AS ?flagsCritical)
+    BIND (EXISTS { ?version cascade:resultInterpretationCode|cascade:component/cascade:resultInterpretationCode ?given
+                   FILTER (?given != <https://ns.cascadeprotocol.org/codes/observationinterpretation/N>)
+                   FILTER NOT EXISTS { ?showing pav:hasCurrentVersion/cascade:resultInterpretationCode ?given }
+                   FILTER NOT EXISTS { ?showing pav:hasCurrentVersion/cascade:component/cascade:resultInterpretationCode ?given } } AS ?flagsMore)
+    BIND (EXISTS { ?version cascade:resultInterpretationCode ?given
+                   FILTER (?given != <https://ns.cascadeprotocol.org/codes/observationinterpretation/N>)
+                   FILTER (?given NOT IN (<https://ns.cascadeprotocol.org/codes/observationinterpretation/A>,
+                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/AA>,
+                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/H>,
+                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/H%3E>,
+                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/HH>,
+                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/HU>,
+                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/L>,
+                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/L%3C>,
+                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/LL>,
+                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/LU>))
+                   FILTER NOT EXISTS { ?showing pav:hasCurrentVersion/cascade:resultInterpretationCode ?given }
+                   FILTER NOT EXISTS { ?showing pav:hasCurrentVersion/cascade:component/cascade:resultInterpretationCode ?given } } AS ?flagsOther)
+    OPTIONAL { ?version cascade:resultInterpretationCode ?own }
+    BIND (IF(?how = 0, ?own, ?none) AS ?flag)
+    BIND (IF(!?silent && !?cancelled && ?how = 3, ?record, ?none) AS ?ofAnotherValue)
+    BIND (IF(!?silent && !?cancelled && ?how = 2, ?record, ?none) AS ?inAnotherUnit)
+    BIND (IF(!?silent && ?valued && ?how != 0 && ?flagsCritical, ?record, ?none) AS ?critical)
+    BIND (IF(!?silent && IF(?valued, !?cancelled && ?how = 1 && ?flagsMore && !?flagsCritical, ?flagsOther), ?record, ?none) AS ?unshown)
+  }
+}

@@ -219,14 +219,16 @@ class Pod:
         self.revisions[revision] = (says, None)
         return session
 
-    def judged(self, verdict, *members, earlier=None, at=None):
-        """A person's judgment, made at a time given, else an hour after the last import started."""
+    def judged(self, verdict, *members, earlier=None, at=None, put_in=False):
+        """A person's judgment, made at a time given, else an hour after the last import started; one put in says when it was."""
         judgment = URIRef(f"urn:x:judgment-{len(self.triples)}")
         self.add((PERSON, RDF.type, PROV.Person), (judgment, RDF.type, CASCADE.Judgment),
                  (judgment, CASCADE.verdict, verdict), (judgment, PROV.wasAttributedTo, PERSON),
                  (judgment, PROV.generatedAtTime, time(at or f"{self.now + timedelta(hours=1):%Y-%m-%dT%H:%M:%SZ}")),
                  *((judgment, PROV.hadMember, member) for member in members),
-                 *([(judgment, CASCADE.earlierMember, earlier)] if earlier else []))
+                 *([(judgment, CASCADE.earlierMember, earlier)] if earlier else []),
+                 *([(judgment, URIRef("http://purl.org/pav/createdOn"), time(f"{self.now + timedelta(hours=1):%Y-%m-%dT%H:%M:%SZ}"))]
+                   if put_in else []))
         return judgment
 
     def placed_before(self, earlier, later, at=None):
@@ -1184,11 +1186,19 @@ def of(says, made=None, **times):
     return Document(says, made=made, of=says.split()[0], **times)
 
 
-def states_placed_before(pod, earlier, later, named=0, at=None):
+def states_placed_before(pod, earlier, later, named=0, at=None, put_in=False):
     """A person's Before between two records' states, naming the first or the last revision the pod holds of each."""
     first, second = ([revision for revisions, _ in pod.held.values() for revision, (says, _) in revisions.items() if says == state][named]
                      for state in (earlier, later))
-    pod.judged(CASCADE.Before, first, second, earlier=first, at=at)
+    pod.judged(CASCADE.Before, first, second, earlier=first, at=at, put_in=put_in)
+
+
+def rests_on_its_import(pod, says):
+    """Has the state's one revision rest on the day its file was brought in beside its source's change time, which no import writes and another program could."""
+    pod.turn_to(says.split()[0])
+    (revision,) = pod.saying(says)
+    pod.triples.remove((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromSourceChanged))
+    pod.add((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromImportStarted))
 
 
 class TestWhichMemberAnEntryShows:
@@ -1338,6 +1348,33 @@ class TestWhichMemberAnEntryShows:
             pod.enters("a resolved", "2026-07-01")
             assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {"a resolved"}
 
+        @pytest.mark.parametrize("dated, undated", [("b", "a"), ("a", "b")], ids=["a second", "a first"])
+        def test_takes_the_least_name_where_no_sighting_is_left(self, dated, undated):
+            """takes all three from the record whose name sorts first where none of their sightings is left to order them by, as in a pod whose writer put a change time beside the day a file was brought in"""
+            documents = [of(f"{dated} active", "2026-02-01"), of(f"{dated} resolved", changed="2026-03-10"), of(f"{undated} active", changed="2026-03-11")]
+            for order in permutations(documents):
+                pod = imported_one_by_one(*order)
+                rests_on_its_import(pod, f"{undated} active")
+                expected = "a active" if undated == "a" else "a resolved"
+                assert entry(pod) == {"lead": expected, "status": expected, "onset": expected}, order
+            assert entry(pod, "rdflib") == {"lead": expected, "status": expected, "onset": expected}
+
+        @pytest.mark.parametrize("earlier, later", [("a", "b"), ("b", "a")])
+        def test_lets_no_earlier_change_put_a_later_one_out(self, earlier, later):
+            """takes all three from the record changed last though its time rests on the day its file was brought in, since the other's earlier change is out before the kinds of date are compared"""
+            for order in permutations([of(f"{earlier} active", changed="2026-03-10"), of(f"{later} resolved", changed="2026-03-11")]):
+                pod = imported_one_by_one(*order)
+                rests_on_its_import(pod, f"{later} resolved")
+                assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {f"{later} resolved"}, order
+
+        def test_lets_no_earlier_change_leave_a_record_without_a_state(self):
+            """keeps a record's state changed last, though its time rests on the day its file was brought in, over one its source changed earlier"""
+            for order in permutations([of("a active", changed="2026-03-10"), of("a resolved", changed="2026-03-11")]):
+                pod = imported_one_by_one(*order)
+                pod.turn_to("a")
+                rests_on_its_import(pod, "a resolved")
+                assert pod.reads() == pod.reads("rdflib") == "a resolved", order
+
         @pytest.mark.parametrize("day, expected", [("2026-06-14", "b active"), ("2026-06-16", "a resolved")])
         def test_compares_a_change_with_when_the_person_entered_the_other_state(self, day, expected):
             """takes the status from the member the person entered until the other's state changed after they did"""
@@ -1354,6 +1391,13 @@ class TestWhichMemberAnEntryShows:
             pod = imported_one_by_one(self.RESOLVED, self.ACTIVE)
             states_placed_before(pod, "a resolved", "b active", at="2026-05-01")
             assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {"b active"}
+
+        @pytest.mark.parametrize("said, expected", [("2026-05-20", "b active"), ("2026-05-05", "a resolved")])
+        def test_goes_by_the_documents_dates_where_it_was_put_in_after_it_was_said(self, said, expected):
+            """takes all three from the member placed last, put in as said before the imports of both, unless the other's source gave its state again after that"""
+            pod = imported_one_by_one(of("a resolved", "2026-02-11", changed="2026-02-10"), of("a resolved", "2026-05-11", changed="2026-05-10"), self.ACTIVE)
+            states_placed_before(pod, "a resolved", "b active", at=said, put_in=True)
+            assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {expected}
 
     class TestGivenRandomDocumentsBeforeAndAfterABefore:
         """given random documents of two joined records, imported before and after a person places one's state before the other's"""

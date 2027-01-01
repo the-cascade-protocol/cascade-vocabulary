@@ -1,0 +1,4 @@
+?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?dateBasis	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment	?directionsDiffer
+<urn:cascade:entry:1c918a41c01b79aaa654fa89cbff7eb7934fb6a35b42143a6607852b73befedd>	<urn:x:aSouth>	"Penicillin"	"resolved"	"high"									
+<urn:cascade:entry:7025a083f1b2f2235377fb9f8f3658df84856f896809543bd1f837d4bd5fe446>	<urn:x:bNorth>	"Latex"	"active"										
+<urn:cascade:entry:cb58b53fa326ba80c96d0a2a6828100e3288103881539f0203e1fb89e5a4c8b8>	<urn:x:dSouth>	"Shellfish"	"resolved"										
