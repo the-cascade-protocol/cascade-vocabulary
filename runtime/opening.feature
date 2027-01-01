@@ -25,8 +25,9 @@ Feature: Opening a pod
        list the pod names joins it with the version the pod names of that series, or, for a rule reading no table,
        joins it at all. Each is judged over its own versions alone (M13): the rule list the pod names over the versions
        the pod names, the current one over the current versions, so neither reads the other's rows or descriptions. A
-       rule list the pod names that M11 would refuse joins nothing. So a series the pod names no
-       version of, or a rule the pod's rule list lacks, judges every pair it joins;
+       rule list the pod names that M11 would refuse, or whose rows the tables do not hold, as one an earlier release
+       shipped, joins nothing. So a series the pod names no version of, or a rule the pod's rule list lacks, judges
+       every pair it joins;
     3. writes the reference descriptions last: those M8 writes, and each version on the line after the pod's up to the
        adopted one, oldest first.
 
