@@ -70,6 +70,11 @@
       "type": "string",
       "pattern": "^medication@r:[0-9a-f]{12}$"
     },
+    "allergyReference": {
+      "description": "An allergy record.",
+      "type": "string",
+      "pattern": "^allergy@r:[0-9a-f]{12}$"
+    },
     "personReference": {
       "description": "The pod's subject or a related person.",
       "type": "string",
