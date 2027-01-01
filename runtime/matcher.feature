@@ -60,9 +60,10 @@ Feature: The matcher's procedure
       back, since a run in between compared its own records with none of these. No time is compared, and the run that takes
       the arrival names them all, so it is not listed again for them. A sync is never listed for this: the acts it names
       are.
-    The run that then takes such an arrival may leave out the records for which the earlier runs of it name all there is
-    to name, which were compared with every other then. A recheck and an open's run are informed by no activity and take none, so one that finds nothing new
-    writes nothing, and clears nothing.
+    A run made because such an arrival is not taken may leave out the records for which the earlier runs of it name all
+    there is to name. A run asked for an arrival takes all its records, whatever runs it had: a later import may have
+    given one of them its patient, and no run names which records it took. A recheck and an open's run are informed by no
+    activity and take none, so one that finds nothing new writes nothing, and clears nothing.
 
     No example can tell this from taking the records whose first revision's file the step wrote, since in a pod that
     follows these rules the two always agree. Each runtime tests it itself.
