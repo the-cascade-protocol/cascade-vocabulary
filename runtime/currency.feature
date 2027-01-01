@@ -945,14 +945,26 @@ Feature: Currency
     prescription and another source's list often are two, and one list that says it is not taken stands beside both by its
     code. So the entries that such lists join, directly or through others, are asked about together (cascade:askedAboutWith),
     and the item names the records of each. Two entries of one code with no such list are asked about and answered one by one.
-    An answer stands (cascade:answersUseOf) for a record it names and was shown from the document its current revision came
-    from (N16), and for one that says the same again: listed by the same source, with the same start, stop, written day, status
-    and dosages (cascade:saysSameUseAs), as a hospital's next document may give a medicine, or both records of it, new names. A
-    prescription that states no written day may be a new one, so no answer to another stands for it. It settles the question
-    when it stands for every record of one of its entries that leaves it open, and each record of the others, the list among
-    them, was in the pod when it was given (prov:generatedAtTime of its current revision), or one that says the same was. So an
-    answer over one entry settles it for all, though the app that took it knew of no other, and it is asked again once a source
-    says something new of any, or a record that does comes. A question with several of these words is asked once: as
+    An answer stands for a record it names as it was shown it: its current revision came from a document the answer was shown from
+    (N16, cascade:answersUseOf). It stands too while the source only says the same again (cascade:answersRepeatOf): the same
+    source, with the same start, stop, written day, status and dosages (cascade:repeatsUseOf), under the same name on a later
+    day, or under a new one, as a hospital's next document may give a medicine (cascade:saysSameUseAs). The day a list was
+    asserted is no part of the use: FHIR R4 (https://hl7.org/fhir/R4/medicationstatement.html) says of its status: "The
+    status is only representative at the point when it was asserted." That says when a status holds, and not that the same
+    start is one unbroken use; to read it as one is our choice. So a repeat never asks again a person who still takes it, and asks
+    one who stopped only on a new start, prescription, dosage or status. Two records tell no repeat from news: a report that it is
+    taken that gives no start may be of a use begun again, so a person who stopped is asked again; and a prescription
+    that states no written day may be a new one, so no answer to another name stands for it.
+    A later record that says what the person said is no news either: after "stopped taking" one that says it was stopped or is not
+    taken, and after "taking" one in use. It is so only of the newest answer over the medicine.
+    An answer settles the question when every record that leaves it open in one of its entries is one it stands for or that agrees with
+    it, and each of the others, the list among them, is too, or was in the pod when it was given, as it is now or saying the
+    same (prov:generatedAtTime of its revision). So an answer over one entry settles it for all, though the app that
+    took it knew of no other, and it is asked again once a source says something new of any, or a record that does comes.
+    A list in use that is given again on a later day puts an older stop or "not taken" behind it, and the word would go with
+    the question. Where the person had answered that they stopped taking it, and the list says only what it said then, the word
+    stays (cascade:stillAgainst), and the answer with it: the medication does not come back to what is taken with nothing new said.
+    A question with several of these words is asked once: as
     one-stopped, naming the records of one-not-taken too, else as one-not-taken, about the entry of the least name that has that word.
 
     one-stopped and one-not-taken are an item for each such question. no-stop-date is one item for each source's list, as one

@@ -23,6 +23,7 @@
 # the time the statement is recorded, the "end" date will be omitted." That leans to a use that went on after the stop, and
 # does not say so, so the stop is not over before it: medications-put-aside-by-one-in-use.rq keeps the one listed, and
 # stopped-beside-in-use.rq says the other beside it.
+# cascade:overByReportAlone is overBefore by the second of these and by no other (marks-that-a-repeat-leaves.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -30,7 +31,7 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?over ?order ?inUse }
 WHERE {
-  VALUES ?order { cascade:overBefore cascade:stopBeforeReport }
+  VALUES ?order { cascade:overBefore cascade:stopBeforeReport cascade:overByReportAlone }
   { SELECT DISTINCT ?over ?overNow ?inUse ?inUseNow
     WHERE {
       { ?over cascade:currentVersionStatusLifecycle ?halted ; cascade:inEntry ?entry .
@@ -109,14 +110,15 @@ WHERE {
     BIND (CONCAT(SUBSTR(STR(?seen), 1, ?seenLength), ?seenFirst) AS ?saidOn)
   }
   BIND (COALESCE(?stopGiven = 1 && ?saidOn > ?lastDay, false) AS ?reportedAfter)
+  BIND (?reportedAfter && EXISTS { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive }
+        && EXISTS { ?over cascade:currentRevision/prov:wasDerivedFrom ?itsDocument } AS ?overByReport)
+  BIND (COALESCE(?firstDay > ?lastDay, false)
+        || EXISTS { ?inUse cascade:followsPriorPrescription ?over }
+        || EXISTS { ?over cascade:currentVersionStatusLifecycle ?class ; cascade:currentRevision ?overState .
+                    FILTER (?class != cascade:MedicationNotTaken)
+                    ?inUse cascade:currentRevision ?inUseState .
+                    ?overState cascade:judgedBefore+ ?inUseState
+                    FILTER NOT EXISTS { ?inUseState cascade:judgedBefore+ ?overState } } AS ?overOtherwise)
   FILTER (IF(?order = cascade:stopBeforeReport, ?reportedAfter,
-          COALESCE(?firstDay > ?lastDay, false)
-          || (?reportedAfter && EXISTS { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive }
-              && EXISTS { ?over cascade:currentRevision/prov:wasDerivedFrom ?itsDocument })
-          || EXISTS { ?inUse cascade:followsPriorPrescription ?over }
-          || EXISTS { ?over cascade:currentVersionStatusLifecycle ?class ; cascade:currentRevision ?overState .
-                      FILTER (?class != cascade:MedicationNotTaken)
-                      ?inUse cascade:currentRevision ?inUseState .
-                      ?overState cascade:judgedBefore+ ?inUseState
-                      FILTER NOT EXISTS { ?inUseState cascade:judgedBefore+ ?overState } }))
+             IF(?order = cascade:overBefore, ?overByReport || ?overOtherwise, ?overByReport && !?overOtherwise)))
 }

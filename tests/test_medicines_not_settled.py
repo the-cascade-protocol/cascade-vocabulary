@@ -43,9 +43,9 @@ def asserted(day):
 
 
 class Medicines(Clinics):
-    def says(self, name, each):
-        """One import of one document that gives the record this state."""
-        words = f"{name} {self.acts}"
+    def says(self, name, each, state=None):
+        """One import of one document that gives the record this state, or the very one that was brought in by that act."""
+        words = f"{name} {self.acts if state is None else state}"
         self.import_(Document(words, made=each.made, of=name))
         version = URIRef(f"urn:x:version:{words.replace(' ', '-')}")
         dates = {"prescriptionWrittenDate": each.written, "medicationUseStartDate": each.start, "medicationUseEndDate": each.stop}
@@ -62,9 +62,9 @@ class Medicines(Clinics):
             self.add((version, CASCADE.workflowStatus, Literal(each.status)))
         return version
 
-    def lists(self, name, each, custodian=None, server=None, dose=None):
+    def lists(self, name, each, custodian=None, server=None, dose=None, state=None):
         """The same, in a document a hospital keeps, or its server gave; the medicine is taken by a dose."""
-        version, document, custody = self.says(name, each), URIRef(f"urn:x:document-{self.acts}-0"), URIRef(f"urn:x:custody-{self.acts}")
+        version, document, custody = self.says(name, each, state), URIRef(f"urn:x:document-{self.acts}-0"), URIRef(f"urn:x:custody-{self.acts}")
         if custodian:
             self.add((URIRef(f"urn:x:{custodian}"), RDF.type, CASCADE.Organization), (document, PROV.wasAttributedTo, URIRef(f"urn:x:{custodian}")),
                      (document, PROV.wasGeneratedBy, custody), (custody, PROV.qualifiedAssociation, URIRef(f"{custody}-by")),
@@ -74,7 +74,7 @@ class Medicines(Clinics):
         if dose:
             dosage = URIRef(f"{version}-dosage")
             self.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE.dosageText, Literal("as told")),
-                     (dosage, CASCADE.dosageDoseQuantity, URIRef(f"{dosage}-dose")), (URIRef(f"{dosage}-dose"), CASCADE.decimalValue, Literal(dose)))
+                     (dosage, CASCADE.dosageDoseQuantity, URIRef(f"{dosage}-dose")), (URIRef(f"{dosage}-dose"), CASCADE.writtenValue if isinstance(dose, str) else CASCADE.decimalValue, Literal(dose)))
 
     def questions(self, engine="oxigraph"):
         """What the review asks of lists that give no stop date: each source, with the records it names."""
@@ -544,6 +544,27 @@ class TestAMedicineTheRecordsDoNotSettle:
             if new_name:
                 pod.joins("a", "a2")
             assert self.shows(pod, engine) == (True, asked)
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        def test_stands_for_the_very_same_state_in_a_later_document(self, verdict, engine):
+            """stands where a later document gives the very same state, and not only one that says the same"""
+            pod, use = Medicines(), replace(self.USE, status=None, more=())
+            state = pod.acts
+            pod.lists("a", use, custodian="north", dose=1)
+            pod.is_answered(verdict, "a")
+            pod.lists("a", replace(use, made=self.DECEMBER), custodian="north", state=state)
+            assert self.shows(pod, engine) == (verdict != CASCADE.StoppedTaking, set())
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_stands_where_the_dose_is_told_in_words(self, engine):
+            """stands where the source gives the dose in words alone, and gives the same words again"""
+            pod = Medicines()
+            pod.lists("a", self.USE, custodian="north", dose="some")
+            pod.lists("b", self.LIST, custodian="south")
+            pod.is_answered(CASCADE.StoppedTaking, "a", "b")
+            pod.lists("a", self.again(self.USE), custodian="north", dose="some")
+            assert self.shows(pod, engine) == (False, set())
 
         def test_asks_once_the_source_goes_back_to_an_older_state(self):
             """asks again once the source goes back to a state older than the one the person was shown"""

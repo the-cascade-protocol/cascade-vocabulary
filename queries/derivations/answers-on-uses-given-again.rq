@@ -1,0 +1,30 @@
+# The records each answer on whether the person takes a medication stands for though their source has given them again since
+# (cascade:answersRepeatOf, L3, C6h): each it names whose current version says the same of the use as the state it was shown
+# (cascade:repeatsUseOf, uses-given-again.rq), the last of those from a document it was shown from (N16), and each
+# other record that says the same as that one. One whose current state is the one shown is answers-on-the-use-of-records.rq's.
+# Of a report that it is taken that gives no start, nothing tells a use begun again from the same one said again, so the
+# answer stands for none such.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?answer cascade:answersRepeatOf ?record }
+WHERE {
+  { SELECT DISTINCT ?answer ?named
+    WHERE {
+      ?answer cascade:verdict ?verdict ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ; prov:hadMember ?named .
+      FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+      ?named cascade:inEntry ?entry ; pav:hasCurrentVersion ?now ; cascade:repeatsUseOf ?state .
+      ?was cascade:revisionOf ?named ; cascade:version ?state ; prov:wasDerivedFrom ?document .
+      ?answer prov:wasDerivedFrom ?document .
+      OPTIONAL { ?was cascade:observedAsOf ?seen }
+      FILTER NOT EXISTS {
+        ?later cascade:revisionOf ?named ; cascade:observedAsOf ?seenLater ; prov:wasDerivedFrom ?itsDocument .
+        ?answer prov:wasDerivedFrom ?itsDocument .
+        FILTER (?seenLater > ?seen)
+      }
+      FILTER (NOT EXISTS { ?named cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?now cascade:medicationUseStartDate ?start }
+              || EXISTS { ?now cascade:medicationRequestIntent ?intent } || EXISTS { ?now cascade:prescribedOrReported "prescribed" })
+    } }
+  ?named cascade:saysSameUseAs? ?record .
+}

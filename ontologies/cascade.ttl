@@ -4039,6 +4039,18 @@ cascade:overBefore a owl:ObjectProperty ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
+cascade:overByReportAlone a owl:ObjectProperty ;
+    rdfs:label "over by report alone"@en ;
+    rdfs:comment "Derived: of a cascade:overBefore that holds only because the source of the one in use reported on a later day that it is still taken, and not by a start, a prescription or a person's Before, that one (queries/derivations/medications-over-before-another-in-use.rq, rule C6h)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
+cascade:stillAgainst a owl:ObjectProperty ;
+    rdfs:label "still against"@en ;
+    rdfs:comment "Derived: of a record that cascade:overByReportAlone puts behind one in use, that one, where it only says again the use that the person had answered cascade:StoppedTaking of, and the record was not over before the state they knew: the word between the two then stays, and the answer still settles it (queries/derivations/marks-that-a-repeat-leaves.rq, rule C6h)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
 cascade:stopBeforeReport a owl:ObjectProperty ;
     rdfs:label "stop before report"@en ;
     rdfs:comment "Derived: of a medication record that states when its use stopped, a report of use in the entry, of the class cascade:MedicationActive or a cascade:reportWithNoStopDate, that its source gave on a later day than that stop; and of a report that the medication is not taken, which gives no stop, one given on a later day than it was. A report was given on its cascade:assertedDate where it states one, else when its record was last observed (queries/derivations/medications-over-before-another-in-use.rq, rule C6h). FHIR R4's MedicationStatement.effective[x]: \"If the medication is still being taken at the time the statement is recorded, the \"end\" date will be omitted.\" So the later report says more of what came after the stop."@en ;
@@ -4191,12 +4203,17 @@ cascade:leavesOpen a owl:ObjectProperty ;
 
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;
-    rdfs:comment "Derived: of a medication record that cascade:leavesOpen whether the medication is taken, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a medication record, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication .
+
+cascade:repeatsUseOf a owl:ObjectProperty ;
+    rdfs:label "repeats use of"@en ;
+    rdfs:comment "Derived: of a medication record, a version that its current one says the same of the use as: one it was given in, that one itself among them, or the current one of another record with the same cascade:listedBy, in its entry or with an RxNorm code or an NDC of its own. The same are the start, the stop, the time of use, the written day, the status and the dosages; the day it was asserted is none of these, so a source that gives its list again has said nothing new of it (queries/derivations/uses-given-again.rq, rule C6h). Read only where a person answered whether they take a medication."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication .
 
 cascade:saysSameUseAs a owl:ObjectProperty ;
     rdfs:label "says same use as"@en ;
-    rdfs:comment "Derived: of a record that cascade:leavesOpen whether a medication is taken, another that leaves the same question open, with the same cascade:listedBy, dates, status and dosages, so that the source has said nothing new of it (queries/derivations/reports-that-say-the-same.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of two records of one source, of which the one that cascade:leavesOpen whether a medication is taken cascade:repeatsUseOf the current version of the other, each of the other, where they are of one entry or one question, or say that it is not taken: the source has said nothing new of it under the new name. Never of a prescription with no written day, or of a report that it is taken that gives no start, as nothing tells either from a new one (queries/derivations/reports-that-say-the-same.rq, rule C6h)."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
@@ -4206,9 +4223,15 @@ cascade:answersUseOf a owl:ObjectProperty ;
     rdfs:domain cascade:Judgment ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
+cascade:answersRepeatOf a owl:ObjectProperty ;
+    rdfs:label "answers repeat of"@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it still stands for though its source has given it again since: one it names whose current version says the same of the use (cascade:repeatsUseOf) as the last state the answer was shown (rule N16), or one that cascade:saysSameUseAs such a record. Never a report that it is taken that gives no start, as nothing tells a use begun again from a repeat (queries/derivations/answers-on-uses-given-again.rq, rules L3 and C6h)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
 cascade:settlesQuestion a owl:ObjectProperty ;
     rdfs:label "settles question"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, the entry that names a question it settles (cascade:askedAboutWith): it stands (cascade:answersUseOf) for every record of one entry asked about that cascade:leavesOpen the question, and each record of the others was in the pod when it was given (queries/derivations/answers-that-settle-a-question.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, the entry that names a question it settles (cascade:askedAboutWith): it stands (cascade:answersUseOf, cascade:answersRepeatOf) for a record of one entry asked about, and every other record that cascade:leavesOpen the question agrees with it, being the newest answer, or is one it stands for, or, in another entry, had said the same by the time it was given (queries/derivations/answers-that-settle-a-question.rq, rule C6h)."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:listedAsTaken a owl:DatatypeProperty ;

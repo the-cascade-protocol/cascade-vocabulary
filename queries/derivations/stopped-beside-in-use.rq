@@ -4,7 +4,7 @@
 # occurred", and on hold "to be temporarily halted". It says so of one prescription, so the two do not contradict each other
 # and neither says what the person takes.
 # One that was over before another in use began (medications-over-before-another-in-use.rq) is none: every renewal leaves one
-# behind. So is one cancelled, "withdrawn before any administrations have occurred", and one completed, whose every action
+# behind, unless the other only says again what the person had answered (marks-that-a-repeat-leaves.rq). So is one cancelled, "withdrawn before any administrations have occurred", and one completed, whose every action
 # "occurred": they say nothing against the other. What the person entered as stopped is their own word, and is asked about only
 # once a document contradicts it: when the record the entry takes its status from, which is then the newer, came from one.
 # One that also says no (negative-members.rq) was never taken, which is says-no-disagreements.rq's.
@@ -18,7 +18,7 @@ WHERE {
   ?other cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle ?halted ; cascade:currentRevision ?revision .
   FILTER (?halted IN (cascade:MedicationStopped, cascade:MedicationPaused))
   FILTER (EXISTS { ?revision prov:wasDerivedFrom ?document } || EXISTS { ?from cascade:currentRevision/prov:wasDerivedFrom ?itsDocument })
-  FILTER NOT EXISTS { ?other cascade:overBefore ?later }
+  FILTER NOT EXISTS { ?other cascade:overBefore ?later FILTER NOT EXISTS { ?other cascade:stillAgainst ?later } }
   FILTER NOT EXISTS { ?other cascade:currentVersionNegativeStatement ?no }
   { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
   UNION

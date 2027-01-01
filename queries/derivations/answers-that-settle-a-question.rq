@@ -1,34 +1,60 @@
 # The questions, whether a person takes a medication, that each answer settles (cascade:settlesQuestion, C6h): each that
-# medications-asked-about-once.rq asks of which the answer stands for every record of one entry asked about
-# (answers-on-the-use-of-records.rq), and every other record that leaves it open was in the pod when it was given. The
+# medications-asked-about-once.rq asks of which the answer stands for a record of one entry asked about, and every other record
+# of that entry and of the others says nothing new since.
+# It stands for a record as it was shown it (answers-on-the-use-of-records.rq), or as its source gives the same use again
+# (answers-on-uses-given-again.rq). Another record of that entry says nothing new only where it agrees with the answer, and of the other entries also
+# where it was in the pod when the answer was given. The
 # question is of the medicine and not of one record, so an answer over one entry of it is an answer to it, whatever the app
 # that took it knew of the others. The records of other entries are then not named, nor the documents they came from. So that a
-# source said nothing new of one is read by when its current revision was brought in (prov:generatedAtTime), or that of one
-# that says the same of the use (cascade:saysSameUseAs): no later than the answer. Of one that the answer names, by the
+# source said nothing new of one is read by when its current revision was brought in (prov:generatedAtTime), or the last
+# state brought in by then, where the current one says the same of the use (cascade:repeatsUseOf), or that of another
+# of the same source that says the same (cascade:saysSameUseAs): no later than the answer. Of one that the answer names, by the
 # document it was shown from alone (N16).
+# A record agrees with the newest answer over the medicine: with "stopped taking" one that says it was stopped or is not taken,
+# and with "taking" one in use. A further list that says what the person said is no news. With an older answer none does, as
+# the person has said something else since. One on hold agrees with neither.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?answer cascade:settlesQuestion ?question }
 WHERE {
-  { SELECT DISTINCT ?answer ?question ?at
+  { SELECT DISTINCT ?answer ?question ?at ?entry ?verdict ?isNewest
     WHERE {
-      ?answer cascade:answersUseOf ?known ; prov:generatedAtTime ?at .
+      ?answer cascade:answersUseOf|cascade:answersRepeatOf ?known ; prov:generatedAtTime ?at ; cascade:verdict ?verdict .
       ?known cascade:leavesOpen ?question ; cascade:inEntry ?entry .
       ?entry cascade:askedAboutWith ?question .
-      FILTER NOT EXISTS {
-        ?own cascade:inEntry ?entry ; cascade:leavesOpen ?question .
-        FILTER NOT EXISTS { ?answer cascade:answersUseOf ?own }
-      }
+      BIND (NOT EXISTS {
+        ?answered cascade:inEntry/cascade:askedAboutWith ?question .
+        ?newer prov:hadMember ?answered ; cascade:countsUnderLens true ; cascade:verdict ?itsVerdict ;
+               prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
+        FILTER (?itsVerdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+        FILTER (?newerAt > ?at || (?newerAt = ?at && STR(?newer) > STR(?answer)))
+      } AS ?isNewest)
     } }
   FILTER NOT EXISTS {
     ?each cascade:leavesOpen ?question .
-    FILTER NOT EXISTS { ?answer cascade:answersUseOf ?each }
+    FILTER NOT EXISTS { ?answer cascade:answersUseOf|cascade:answersRepeatOf ?each }
     FILTER NOT EXISTS {
+      FILTER (?isNewest)
+      ?each cascade:currentVersionStatusLifecycle ?class
+      FILTER ((?verdict = cascade:StoppedTaking && ?class IN (cascade:MedicationStopped, cascade:MedicationNotTaken))
+              || (?verdict = cascade:Taking && (?class = cascade:MedicationActive || EXISTS { ?any cascade:reportWithNoStopDate ?each })))
+    }
+    FILTER NOT EXISTS {
+      FILTER NOT EXISTS { ?each cascade:inEntry ?entry }
       ?each cascade:saysSameUseAs? ?held .
-      ?held cascade:currentRevision/prov:generatedAtTime ?brought .
-      FILTER (?brought <= ?at)
+      ?held pav:hasCurrentVersion ?now .
       FILTER NOT EXISTS { ?answer prov:hadMember ?held }
+      ?was cascade:revisionOf ?held ; cascade:version ?state ; prov:generatedAtTime ?brought .
+      OPTIONAL { ?was cascade:observedAsOf ?seen }
+      FILTER (?brought <= ?at)
+      FILTER (EXISTS { ?held cascade:currentRevision ?was }
+              || (EXISTS { ?held cascade:repeatsUseOf ?state }
+                  && NOT EXISTS { ?later cascade:revisionOf ?held ; cascade:observedAsOf ?seenLater ; prov:generatedAtTime ?broughtLater .
+                                  FILTER (?broughtLater <= ?at && ?seenLater > ?seen) }
+                  && (NOT EXISTS { ?held cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?now cascade:medicationUseStartDate ?start }
+                      || EXISTS { ?now cascade:medicationRequestIntent ?intent } || EXISTS { ?now cascade:prescribedOrReported "prescribed" })))
     }
   }
 }

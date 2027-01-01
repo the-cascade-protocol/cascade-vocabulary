@@ -1,0 +1,68 @@
+# The records that say a medication was stopped or is not taken, each beside one in use that only says again what the person had
+# answered (cascade:stillAgainst, C6h): they said that they stopped taking it, and the source of the one in use then gives
+# the same use on a later day. Such a report puts the other behind it (cascade:overByReportAlone,
+# medications-over-before-another-in-use.rq), so the word would go, and the medication come back to what is taken with
+# nothing said or asked. Nothing new was said of the use, so stopped-beside-in-use.rq and not-taken-beside-in-use.rq keep the
+# word, which the answer then still settles. The entry's status is as if nobody had answered (L3).
+# The one in use says the same as a state that the person knew (cascade:repeatsUseOf, uses-given-again.rq), and the
+# other was not over before that one. A state they knew is, of a record the answer names, the last of those from a document it
+# was shown from (N16), and of another the last that was in the pod when it was given.
+# The answer is over a record of the entry of the one in use, or, beside a list that says it is not taken, of one that shares an RxNorm code
+# or an NDC with it; and it is the newest over that entry.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?over cascade:stillAgainst ?inUse }
+WHERE {
+  { SELECT ?over (MAX(CONCAT(SUBSTR(STR(?end), 1, ?length), ?last)) AS ?lastDay)
+    WHERE {
+      ?over cascade:overByReportAlone ?any ; pav:hasCurrentVersion ?overNow ; cascade:currentRevision ?saying .
+      OPTIONAL { ?overNow cascade:medicationUseEndDate ?stop }
+      OPTIONAL { ?overNow cascade:assertedDate ?asserted }
+      OPTIONAL { ?saying cascade:lastObservedAsOf ?observed }
+      BIND (COALESCE(?stop, ?asserted, ?observed) AS ?end)
+      VALUES (?dated ?length ?last) { (xsd:gYear 4 "-12-31") (xsd:gYearMonth 7 "-31") (xsd:date 10 "") (xsd:dateTime 10 "") }
+      FILTER (DATATYPE(?end) = ?dated)
+    }
+    GROUP BY ?over }
+  ?over cascade:overByReportAlone ?inUse ; cascade:currentVersionStatusLifecycle ?class .
+  ?inUse cascade:inEntry ?entry ; pav:hasCurrentVersion ?now .
+  ?answer cascade:verdict cascade:StoppedTaking ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ;
+          prov:generatedAtTime ?at ; prov:hadMember ?named .
+  ?named cascade:inEntry ?itsEntry .
+  FILTER (?itsEntry = ?entry
+          || (?class = cascade:MedicationNotTaken
+              && EXISTS { VALUES ?code { cascade:rxNormCode cascade:ndcCode } ?now ?code ?shared . ?named pav:hasCurrentVersion ?itsNow . ?itsNow ?code ?shared }))
+  FILTER NOT EXISTS {
+    ?answered cascade:inEntry ?entry .
+    ?newer prov:hadMember ?answered ; cascade:countsUnderLens true ; cascade:verdict ?verdict ;
+           prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
+    FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+    FILTER (?newerAt > ?at || (?newerAt = ?at && STR(?newer) > STR(?answer)))
+  }
+  ?inUse (cascade:repeatsUseOf/^pav:hasCurrentVersion)? ?known .
+  FILTER (?known = ?inUse || ?class = cascade:MedicationNotTaken || EXISTS { ?known cascade:inEntry ?entry })
+  ?known pav:hasCurrentVersion|cascade:repeatsUseOf ?state .
+  ?was cascade:revisionOf ?known ; cascade:version ?state ; prov:generatedAtTime ?brought .
+  OPTIONAL { ?was cascade:observedAsOf ?seen }
+  BIND (EXISTS { ?answer prov:hadMember ?known } AS ?isNamed)
+  FILTER (IF(?isNamed, EXISTS { ?was prov:wasDerivedFrom ?document . ?answer prov:wasDerivedFrom ?document }, ?brought <= ?at))
+  FILTER NOT EXISTS {
+    ?later cascade:revisionOf ?known ; cascade:observedAsOf ?seenLater ; prov:generatedAtTime ?broughtLater .
+    FILTER (?seenLater > ?seen)
+    FILTER (IF(?isNamed, EXISTS { ?later prov:wasDerivedFrom ?itsDocument . ?answer prov:wasDerivedFrom ?itsDocument }, ?broughtLater <= ?at))
+  }
+  OPTIONAL {
+    { ?state cascade:assertedDate ?said }
+    UNION
+    { ?was cascade:observedAsOf ?said ; cascade:observedAsOfBasis ?basis ; cascade:version ?itsState .
+      FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
+      FILTER NOT EXISTS { ?itsState cascade:assertedDate ?itsAsserted } }
+    VALUES (?saidDated ?saidLength ?saidFirst) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+    FILTER (DATATYPE(?said) = ?saidDated)
+    BIND (CONCAT(SUBSTR(STR(?said), 1, ?saidLength), ?saidFirst) AS ?saidOn)
+  }
+  FILTER (!COALESCE(?saidOn > ?lastDay, false))
+}
