@@ -4046,6 +4046,10 @@ cascade:valueFrom a owl:ObjectProperty ;
     rdfs:label "value from"@en ;
     rdfs:comment "Derived: of the entry of a lab result or an observation, the one member whose value, unit, reference range and status the entry shows: the one that decides, its cascade:leadMember where that is a cascade:valueDecidingCandidate, else its cascade:firstValueMember, where that is a cascade:valueMemberCandidate (queries/derivations/entry-values.rq, rule C6g). None where no member states a value, and where the one that decides says that there is none."@en .
 
+cascade:showsFlag a owl:ObjectProperty ;
+    rdfs:label "shows flag"@en ;
+    rdfs:comment "Derived: of the entry of a lab result or an observation, each flag (cascade:resultInterpretationCode) it shows: those of each member that states the value of its cascade:valueFrom, compared as the matcher compares two (runtime/matcher.feature, M21); and of a member that states no value, each where the entry has none either, and beside another member's value only one that cascade:ResultFlagMeanings gives a meaning other than normal (queries/derivations/results-beside-the-one-shown.rq, rule C6i). A flag is an assessment of its own record's value, so the flags of a member that states another value are never shown beside this one, and no N is shown beside a value its own record does not state."@en .
+
 cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;
     rdfs:comment "Derived: the member whose date the entry shows, picked from its cascade:dateMemberCandidate members as its cascade:leadMember is from its own candidates."@en .
@@ -4134,8 +4138,9 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
 
 cascade:EntryDisagreements a skos:ConceptScheme ;
     rdfs:label "entry disagreements"@en ;
-    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next two ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the last, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers; of a condition it asks nothing. A reader shows a word it does not know as written."@en ;
-    skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:NoStopDateGiven , cascade:StillActiveDisagreement .
+    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next two ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the one after them, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers; of a condition it asks nothing. The last four are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. A reader shows a word it does not know as written."@en ;
+    skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:NoStopDateGiven , cascade:StillActiveDisagreement ,
+        cascade:DifferentResultValues , cascade:DifferentResultUnits , cascade:CriticalValueNotShown , cascade:FlagNotShown .
 
 cascade:DoNotTakeDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
@@ -4172,6 +4177,34 @@ cascade:StillActiveDisagreement a skos:Concept ;
     skos:definition "One record of an allergy or a condition says that it is active, and another of the entry that it is over. Of an allergy, over is resolved or inactive. FHIR R4 says of active: \"The subject is currently experiencing, or is at risk of, a reaction to the identified substance\", of inactive: \"The subject is no longer at risk of a reaction to the identified substance\", and of resolved: \"A reaction to the identified substance has been clinically reassessed by testing or re-exposure and is considered no longer to be present.\" Each is the status of one source's record, and no standard says that it ends another's. That the allergy stays listed among the active ones until the person answers is this vocabulary's choice, and no source's word. Of a condition, active has recurrence and relapse under it, and inactive has remission and resolved, by FHIR R4's hierarchy: \"The subject is currently experiencing the symptoms of the condition or there is evidence of the condition.\" and \"The subject is no longer experiencing the symptoms of the condition or there is no longer evidence of the condition.\" It stays listed with this word, and nothing is asked. A condition record with no status and no end counts as active here where a day that would say whether it began after the other had ended is missing: \"If there is no abatement element, it is unknown whether the condition has resolved or entered remission; applications and users should generally assume that the condition is still valid.\" Two episodes, the one begun after the other had ended, are no disagreement, nor is a source that has since said itself that the condition is over."@en ;
     cascade:disagreementProperty cascade:besideOver .
 
+cascade:DifferentResultValues a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "another record gives a different value"@en ;
+    skos:notation "different-result-values" ;
+    skos:definition "Another record of the result states a value that differs from the one the entry shows, compared as cascade:DifferentResultValuesAtOneInstant compares two (runtime/matcher.feature, M21), or a component of it does: 7.1 and 7.10 are one value, and 7.1 and 4.1 two. Which of them is shown is this vocabulary's choice (rule C6g), and no source's word that the other is wrong. Not said where the record shown says that it was corrected or amended and the other is the same result of the same organization, by its business identifier."@en ;
+    cascade:disagreementProperty cascade:besideDifferentResultValue .
+
+cascade:DifferentResultUnits a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "another record gives the value in a different unit"@en ;
+    skos:notation "different-result-units" ;
+    skos:definition "Another record of the result states its value, or that of a component, in a unit other than the one the entry shows, compared as cascade:DifferentResultUnitsAtOneInstant compares two (runtime/matcher.feature, M21). No rule converts one unit into another, so nothing says whether the two are one amount. Not said where the record shown corrects the other, as for cascade:DifferentResultValues."@en ;
+    cascade:disagreementProperty cascade:besideDifferentResultUnit .
+
+cascade:CriticalValueNotShown a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "a record gives a value flagged critical that is not shown"@en ;
+    skos:notation "critical-value-not-shown" ;
+    skos:definition "A record of the result states a value that is not the one the entry shows, and its source flags that value, or a component of it, critical: HL7's ObservationInterpretation AA (critical abnormal), HH (critical high) or LL (critical low). FHIR R4 calls an interpretation \"A categorical assessment of an observation value\", so the flag is not shown beside a value it is not of, and this word says that there is one. It holds also of an entry that shows no value, of two values no rule compares, and of a record whose status is cancelled, which FHIR R4 defines as \"The observation is unavailable because the measurement was not started or not completed (also sometimes called \"aborted\")\" and which still holds a value; not of one that was withdrawn (entered-in-error), nor of one stated as not observed, which cascade:SaysNoDisagreement says."@en ;
+    cascade:disagreementProperty cascade:besideCriticalValueNotShown .
+
+cascade:FlagNotShown a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "another record flags a value that is not shown"@en ;
+    skos:notation "flag-not-shown" ;
+    skos:definition "Another record of the result states a value that no rule can compare with the one the entry shows, as two answers in different words, or the entry shows no value, and that record's source flags its value otherwise than N (normal), by a code the record shown does not state; or it states no value, and a flag that cascade:ResultFlagMeanings gives no meaning, as POS. Its flag is not shown beside a value it may not be of, and this word says that there is one. A critical flag is cascade:CriticalValueNotShown."@en ;
+    cascade:disagreementProperty cascade:besideFlagNotShown .
+
 cascade:disagreementProperty a owl:AnnotationProperty ;
     rdfs:label "disagreement property"@en ;
     rdfs:comment "Of a concept of cascade:EntryDisagreements, the derived property that holds from a record of the entry to the one it stands beside: the concept holds of each entry with such a record. Of a concept that one record alone makes true, the property holds from that record to itself."@en ;
@@ -4198,6 +4231,22 @@ cascade:givesNoStopDate a owl:ObjectProperty ;
     rdfs:comment "Derived: of each cascade:reportWithNoStopDate of an entry whose status is from one, the report itself (queries/derivations/reports-that-give-no-stop-date.rq, rule C6h): the concept is about one record, and not about two."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
+
+cascade:besideDifferentResultValue a owl:ObjectProperty ;
+    rdfs:label "beside different result value"@en ;
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry whose value, or a component of it, differs from it (cascade:DifferentResultValues) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+
+cascade:besideDifferentResultUnit a owl:ObjectProperty ;
+    rdfs:label "beside different result unit"@en ;
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that gives a number of it in another unit, where no value is found to differ (cascade:DifferentResultUnits) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+
+cascade:besideCriticalValueNotShown a owl:ObjectProperty ;
+    rdfs:label "beside critical value not shown"@en ;
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, a record of the entry that states a value that is not shown and flags it critical (cascade:CriticalValueNotShown): another, or that lead itself where it was cancelled (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+
+cascade:besideFlagNotShown a owl:ObjectProperty ;
+    rdfs:label "beside flag not shown"@en ;
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value no rule compares with the one shown, or that is not shown because there is none, and a flag on it that is neither N nor critical, or that states no value and a flag with no meaning in cascade:ResultFlagMeanings (cascade:FlagNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
 
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;
@@ -4760,6 +4809,13 @@ cascade:absentReasonCode a owl:ObjectProperty ;
     rdfs:label "absent reason code"@en ;
     rdfs:comment "Why the value is absent, as the source said it: the code's IRI in cascade:DataAbsentReason, as FHIR's dataAbsentReason or data-absent-reason extension gives it, or in cascade:NullFlavor, as CDA's nullFlavor gives it, one for each such coding the source gave. A null flavor means what HL7 says it does: ASKU is \"Information was sought but not found\", never that the person declined. It is never mapped from one system into the other when written: an app that needs one list maps at read, and shows the source's own code where HL7's map has none."@en ;
     rdfs:domain cascade:ValueAbsentForReason .
+
+cascade:absentReasonText a owl:DatatypeProperty ;
+    rdfs:label "absent reason text"@en ;
+    rdfs:comment "Why the value is absent, in the source's words, as written: one for each the source gave, beside its cascade:absentReasonCode or with none. FHIR R4's Observation.dataAbsentReason, and its component's, \"Provides a reason why the expected value in the element Observation.value[x] is missing\"; it is a CodeableConcept, whose text is \"A human language representation of the concept as seen/selected/uttered by the user who entered the data and/or which represents the intended meaning of the user\", so a lab can write \"Sample spoiled, please repeat\" and no code. A reader shows the words, and reads no code out of them."@en ;
+    rdfs:domain cascade:ValueAbsentForReason ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.dataAbsentReason> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
 
 # Reference tables and the matcher's rule list, as a runtime is given them; none of these is written to a pod
 
