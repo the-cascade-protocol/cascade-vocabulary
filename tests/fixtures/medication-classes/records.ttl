@@ -53,3 +53,17 @@
     cascade:rxNormCode rxnorm:2372221 ; cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "active" .
 :fluoroestradiolRevision a cascade:Revision ; cascade:revisionOf :fluoroestradiol ; cascade:version :fluoroestradiolVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:notToBeTaken a cascade:PrescribedOrReportedMedication .
+:notToBeTakenVersion prov:specializationOf :notToBeTaken ; cascade:patient :subject ; cascade:drugName "Atorvastatin 20 MG Oral Tablet, not to be taken" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:rxNormCode rxnorm:617310 ; cascade:medicationRequestIntent "order" ; cascade:doNotPerform true ;
+    cascade:workflowStatus "active" .
+:notToBeTakenRevision a cascade:Revision ; cascade:revisionOf :notToBeTaken ; cascade:version :notToBeTakenVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:proposed a cascade:PrescribedOrReportedMedication .
+:proposedVersion prov:specializationOf :proposed ; cascade:patient :subject ; cascade:drugName "Atorvastatin 20 MG Oral Tablet, a proposal" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:rxNormCode rxnorm:617310 ; cascade:medicationRequestIntent "proposal" ;
+    cascade:workflowStatus "active" .
+:proposedRevision a cascade:Revision ; cascade:revisionOf :proposed ; cascade:version :proposedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
