@@ -1,0 +1,19 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:import1 a cascade:DocumentImport ; prov:startedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ; prov:used :withdrawal .
+:snapshot1 a cascade:Snapshot ; prov:wasGeneratedBy :import1 ;
+    cascade:setHash "1111111111111111111111111111111111111111111111111111111111111111" ;
+    cascade:fileAddedToSet "provenance/imports/11/import-1.ttl" .
+:import2 a cascade:DocumentImport ; prov:startedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ; prov:used :older , :madeInJanuary , :madeThatDay .
+:snapshot2 a cascade:Snapshot ; prov:wasGeneratedBy :import2 ; cascade:firstParentSnapshot :snapshot1 ;
+    cascade:setHash "2222222222222222222222222222222222222222222222222222222222222222" ;
+    cascade:fileAddedToSet "provenance/imports/22/import-2.ttl" .
+:import3 a cascade:DocumentImport ; prov:startedAtTime "2026-09-01T09:00:00Z"^^xsd:dateTime ; prov:used :madeInAugust .
+:snapshot3 a cascade:Snapshot ; prov:wasGeneratedBy :import3 ; cascade:firstParentSnapshot :snapshot2 ;
+    cascade:setHash "3333333333333333333333333333333333333333333333333333333333333333" ;
+    cascade:fileAddedToSet "provenance/imports/33/import-3.ttl" .

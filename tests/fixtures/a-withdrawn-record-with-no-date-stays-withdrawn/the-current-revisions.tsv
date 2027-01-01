@@ -1,0 +1,9 @@
+?record	?revision
+<urn:x:potassium>	<urn:x:potassiumWithdrawnInWithdrawal>
+<urn:x:sodium>	<urn:x:sodiumWithdrawnInWithdrawal>
+<urn:x:glucose>	<urn:x:glucoseRealInMadeInAugust>
+<urn:x:penicillin>	<urn:x:penicillinWithdrawnInWithdrawal>
+<urn:x:ibuprofen>	<urn:x:ibuprofenWithdrawnInWithdrawal>
+<urn:x:dispense>	<urn:x:dispenseWithdrawnInWithdrawal>
+<urn:x:note>	<urn:x:noteWithdrawnInWithdrawal>
+<urn:x:familyHistory>	<urn:x:familyHistoryWithdrawnInWithdrawal>
