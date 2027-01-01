@@ -8,9 +8,11 @@
 :subject a cascade:Subject .
 
 :january a prov:Entity .
+:march a prov:Entity .
 :june a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :latexActive ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :metforminActive ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ] .
 :september a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :peanutActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
+        [ a cascade:RepeatedState ; cascade:version :wheatActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :walnutActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :eggActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :penicillinActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
@@ -149,3 +151,17 @@
 :milkOverRevision a cascade:Revision ; cascade:revisionOf :milk ; cascade:version :milkOver ; prov:wasRevisionOf :milkActiveRevision ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ;
     prov:wasDerivedFrom :june ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
     cascade:observedAsOf "2026-06-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+
+:wheat a cascade:AllergyOrIntolerance .
+:wheatActive prov:specializationOf :wheat ; cascade:patient :subject ; cascade:allergenName "Wheat" ; cascade:clinicalStatus "active" .
+:wheatHigh prov:specializationOf :wheat ; cascade:patient :subject ; cascade:allergenName "Wheat" ; cascade:clinicalStatus "active" ; cascade:criticality "high" .
+:wheatOver prov:specializationOf :wheat ; cascade:patient :subject ; cascade:allergenName "Wheat" ; cascade:clinicalStatus "inactive" .
+:wheatHighRevision a cascade:Revision ; cascade:revisionOf :wheat ; cascade:version :wheatHigh ; pav:lastUpdateOn "2026-01-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :january ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-12-01T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+:wheatOverRevision a cascade:Revision ; cascade:revisionOf :wheat ; cascade:version :wheatOver ; prov:wasRevisionOf :wheatHighRevision ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :june ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-12-02T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-06-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+:wheatActiveRevision a cascade:Revision ; cascade:revisionOf :wheat ; cascade:version :wheatActive ; prov:wasRevisionOf :wheatOverRevision ; pav:lastUpdateOn "2026-03-01T10:00:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom :march ; prov:wasGeneratedBy :import7 ; prov:generatedAtTime "2026-12-07T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
