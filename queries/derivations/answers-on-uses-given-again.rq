@@ -7,6 +7,7 @@
 # repeat, also where it goes back to what it said. Something older than the state shown is no news; what no time places before it is.
 # Nothing tells a use begun again from the same one said again where a report that it is taken gives no start, nor a new
 # prescription from an old one under another name where none gives the day it was written: the answer stands for none such.
+# Nor does one put into the pod after it was said (pav:createdOn) for any: nothing says what its person had seen (D1a).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -18,6 +19,7 @@ WHERE {
       ?answer cascade:verdict ?verdict ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ;
               prov:generatedAtTime ?at ; prov:hadMember ?named ; prov:wasDerivedFrom ?document .
       FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+      FILTER NOT EXISTS { ?answer pav:createdOn|cascade:valueAbsentForReason ?putIn }
       ?was cascade:revisionOf ?named ; prov:wasDerivedFrom ?document ; cascade:version ?state ; cascade:observedAsOf ?seen .
       ?record cascade:repeatsUseOf ?state ; cascade:inEntry ?entry ; cascade:listedBy ?source ; pav:hasCurrentVersion ?now .
       BIND (EXISTS { ?now cascade:medicationRequestIntent ?intent } || EXISTS { ?now cascade:prescribedOrReported "prescribed" } AS ?isRequest)

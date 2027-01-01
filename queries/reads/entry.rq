@@ -10,7 +10,8 @@
 # NotSureIfTaking as "notSureIfTaking"), ?takingSaidBy the person it is attributed to, ?takingAt when it was said and
 # ?takingJudgment the judgment. A judgment counts under the lens, so one taken back, or replaced by a judgment that no
 # act has taken back, is not there. The entry's own answer is the newest of them, as queries/reads/entries.rq picks it: the later
-# ?takingAt, and of two said at the same moment the greater ?takingJudgment.
+# ?takingAt, and of two said at the same moment the greater ?takingJudgment. One said on a day no one knows has no
+# ?takingAt and gives way to any that has one.
 #
 # The runtime's call is GET /entries/{entry}. Bind ?entry to ask of one entry; unbound, it answers for every entry.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -30,7 +31,8 @@ WHERE {
   {
     ?answered cascade:inEntry ?entry .
     ?takingJudgment cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:hadMember ?answered ;
-                    prov:wasAttributedTo ?takingSaidBy ; prov:generatedAtTime ?takingAt .
+                    prov:wasAttributedTo ?takingSaidBy .
+    OPTIONAL { ?takingJudgment prov:generatedAtTime ?takingAt }
     VALUES (?verdict ?takingAnswer) { (cascade:Taking "taking") (cascade:StoppedTaking "stoppedTaking") (cascade:NotSureIfTaking "notSureIfTaking") }
   }
 }

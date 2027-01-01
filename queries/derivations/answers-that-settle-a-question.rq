@@ -4,11 +4,12 @@
 # leaves the question open is one it stands for too, or agrees with it, or was asked about by then.
 # A record agrees with the newest answer over the medicine: with "stopped taking" one that says it was stopped or is not taken,
 # and with "taking" one in use. A further list that says what the person said is no news. It takes no other record with it. With an
-# older answer none agrees, as the person has said something else since. One on hold agrees with neither.
+# older answer none agrees, as the person has said something else since, nor with one put into the pod after it was said (D1a). One on hold agrees with neither.
 # The question is of the medicine and not of one record, so an answer over one entry of it settles it for the others, whatever the
 # app that took it knew of them. That is so while it is the question that was answered: no source has given anything since of
 # a record of its entries, or of a list beside them, so none has come into it that the person was not asked about.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?answer cascade:settlesQuestion ?question }
@@ -32,6 +33,7 @@ WHERE {
     FILTER NOT EXISTS { ?answer cascade:answersUseOf|cascade:answersRepeatOf ?each }
     FILTER NOT EXISTS {
       FILTER (?isNewest)
+      FILTER NOT EXISTS { ?answer pav:createdOn ?putIn }
       ?each cascade:currentVersionStatusLifecycle ?class
       FILTER ((?verdict = cascade:StoppedTaking && ?class IN (cascade:MedicationStopped, cascade:MedicationNotTaken))
               || (?verdict = cascade:Taking && (?class = cascade:MedicationActive || EXISTS { ?any cascade:reportWithNoStopDate ?each })))

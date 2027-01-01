@@ -9,7 +9,8 @@
 # to hold such a state, so that a document's sightings of it are out (standing-sightings.rq). Once the person enters a
 # state after judging it, by the start of the session they said it in (C1), an Erroneous over it takes out nothing,
 # and a Before places no revision at that version earlier within the record: what they say last counts, and which of
-# the state's documents came first, and so which revision the judgment names, must decide nothing. An entry that an
+# the state's documents came first, and so which revision the judgment names, must decide nothing. A judgment whose day
+# no one knows never outranks an entry whose day is known, and an entry with no day ends none. An entry that an
 # Erroneous which stands names is out whatever the clocks say, and ends no Erroneous. A ClockDiscounted names an act, and the sightings in it whose time is the writer's own clock are ranked as carrying none
 # (queries/derivations/sightings.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -17,7 +18,7 @@ PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT {
-  ?earlier cascade:judgedBefore ?later . ?earlierOfTheRecord cascade:judgedBeforeRevisionOfSameRecord ?later ; cascade:placedEarlierBy ?judgment .
+  ?earlier cascade:judgedBefore ?later . ?earlierOfTheRecord cascade:placedEarlierBy ?judgment .
   ?wrong cascade:revisionJudgedErroneousBy ?judgment .
   ?givenAgain cascade:revisionJudgedErroneousBy ?judgment . ?holding cascade:stateJudgedErroneousBy ?judgment . ?act cascade:clockDiscountedBy ?judgment .
 }
@@ -31,7 +32,8 @@ WHERE {
       FILTER NOT EXISTS {
         ?earlier cascade:version ?placed . ?enteredSince cascade:version ?placed ; prov:wasGeneratedBy ?session .
         ?session a cascade:HandEntrySession ; prov:startedAtTime ?enteredAt .
-        ?judgment prov:generatedAtTime ?placedAt FILTER (?enteredAt > ?placedAt)
+        OPTIONAL { ?judgment prov:generatedAtTime ?placedAt }
+        FILTER (!BOUND(?placedAt) || ?enteredAt > ?placedAt)
       }
       BIND (?earlier AS ?earlierOfTheRecord)
     }
@@ -49,7 +51,8 @@ WHERE {
     FILTER NOT EXISTS {
       ?wrong cascade:version ?judged . ?enteredAgain cascade:version ?judged ; prov:wasGeneratedBy ?itsSession .
       ?itsSession a cascade:HandEntrySession ; prov:startedAtTime ?saidAt .
-      ?judgment prov:generatedAtTime ?judgedAt FILTER (?saidAt > ?judgedAt)
+      OPTIONAL { ?judgment prov:generatedAtTime ?judgedAt }
+      FILTER (!BOUND(?judgedAt) || ?saidAt > ?judgedAt)
       FILTER NOT EXISTS {
         ?naming cascade:verdict cascade:Erroneous ; prov:hadMember ?enteredAgain ; prov:wasAttributedTo/a prov:Person .
         FILTER NOT EXISTS {

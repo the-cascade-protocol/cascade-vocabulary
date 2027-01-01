@@ -1611,7 +1611,16 @@
 <#hand-entry-session/no-start> a sht:Validate ;
   mf:action [ sht:dataGraph <hand-entry-session/no-start.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:HandEntrySessionShape ; sh:resultPath prov:startedAtTime ] ] .
+              sh:result [ sh:sourceShape cascade:HandEntrySessionShape ] ] .
+
+<#hand-entry-session/day-unknown> a sht:Validate ;
+  mf:action [ sht:dataGraph <hand-entry-session/day-unknown.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#hand-entry-session/day-unknown-and-a-start> a sht:Validate ;
+  mf:action [ sht:dataGraph <hand-entry-session/day-unknown-and-a-start.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithValueAbsentForReasonShape ] ] .
 
 <#hand-entry-session/model-names-two-versions> a sht:Validate ;
   mf:action [ sht:dataGraph <hand-entry-session/model-names-two-versions.ttl> ] ;
@@ -1756,10 +1765,37 @@
   mf:action [ sht:dataGraph <judgment-adherence/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#judgment-adherence/day-unknown> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-adherence/day-unknown.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-adherence/day-unknown-and-a-time> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-adherence/day-unknown-and-a-time.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VersionWithValueAbsentForReasonShape ] ] .
+
+<#judgment-adherence/put-in> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-adherence/put-in.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-adherence/put-in-twice> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-adherence/put-in-twice.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:JudgmentPutInShape ; sh:resultPath pav:createdOn ] ] .
+
 <#judgment-adherence/of-a-condition> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-adherence/of-a-condition.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:AdherenceVerdictShape ] ] .
+
+<#judgment-presence/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-presence/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-presence/of-a-condition> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-presence/of-a-condition.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PresenceVerdictShape ] ] .
 
 <#judgment-link/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-link/valid.ttl> ] ;
@@ -1787,6 +1823,10 @@
 
 <#note/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <note/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#note/day-unknown> a sht:Validate ;
+  mf:action [ sht:dataGraph <note/day-unknown.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
 <#note/no-body> a sht:Validate ;

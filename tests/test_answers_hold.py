@@ -7,12 +7,12 @@ from dataclasses import replace
 
 import pytest
 from rdflib import Literal, URIRef
-from rdflib.namespace import DCTERMS
+from rdflib.namespace import DCTERMS, XSD
 
 from contract import CASCADE, query
 from test_entry_disagreements import name_of
 from test_medicines_not_settled import NO_STOP, NOT_TAKEN, STOPPED, Medicines, as_written, asserted, order, report
-from test_newest_document import EVERYDAY
+from test_newest_document import EVERYDAY, PAV
 
 ASKING = {STOPPED, NOT_TAKEN, NO_STOP}
 SOURCES = ("north", "south", "east")
@@ -377,6 +377,26 @@ class TestAnAnswerAfterWhichASourceSaysMore:
         else:
             pod.lists("b", replace(no, made=NOVEMBER), custodian="south", state=0)
         assert shows(pod, engine) == (2, {NOT_TAKEN})
+
+    @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+    @pytest.mark.parametrize("name", ["a", "b", "c"], ids=["the one in use", "the list that says not taken", "a list under a new name"])
+    def test_that_was_put_in_later_stands_for_no_repeat(self, name, engine):
+        """stands for no repeat, and no record agrees with it, where it was put into the pod after it was said (D1a): the
+        person is asked here once, and not again"""
+        pod = Medicines()
+        pod.lists("a", OPEN, custodian="north", dose=1)
+        pod.lists("b", LIST, custodian="south")
+        pod.now = pod.now.replace(month=11, day=20)
+        pod.is_answered(CASCADE.StoppedTaking, "a", "b")
+        for answer in [s for s, p, o in pod.triples if p == CASCADE.verdict and o == CASCADE.StoppedTaking]:
+            pod.add((answer, URIRef(PAV + "createdOn"), Literal("2026-12-30T08:00:00Z", datatype=XSD.dateTime)))
+        assert shows(pod, engine) == (0, set())
+        each, by = (OPEN, {"custodian": "north", "dose": 1}) if name == "a" else (LIST, {"custodian": "south"})
+        pod.lists(name, given(each, DECEMBER), **by)
+        assert shows(pod, engine) == (1, {NOT_TAKEN})
+        pod.is_answered(CASCADE.StoppedTaking, *{"a", "b", name})
+        pod.lists(name, given(each, "2026-12-20"), **by)
+        assert shows(pod, engine) == (0, set())
 
     def test_was_not_about_a_record_that_the_person_did_not_see_named(self):
         """was not about a second record that says the very same and was in the pod by then, though one entry holds both"""

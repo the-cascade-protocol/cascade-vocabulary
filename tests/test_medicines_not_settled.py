@@ -519,13 +519,15 @@ class TestAMedicineTheRecordsDoNotSettle:
                 pod.joins(*(joined or "a"), "a2")
                 assert self.shows(pod, engine) == (verdict != CASCADE.StoppedTaking, set())
 
-        def test_stands_for_the_entry_it_does_not_name_until_a_source_gives_any_again(self):
-            """stands for the other entry of the question too, until a source gives a record of it again: the answer names none of them"""
+        @pytest.mark.parametrize("name, asked", [("a", set()), ("b", {NOT_TAKEN})], ids=["the list in use", "the list that says not taken"])
+        def test_stands_for_the_entry_it_does_not_name_until_a_source_gives_any_again(self, name, asked):
+            """stands for the other entry of the question too, until a source gives a record of it again, which then lists it: the
+            answer names none of them. A list in use that is newer than the one that says not taken leaves nothing to ask"""
             pod = self.told((("a", self.USE), ("b", self.LIST), ("c", order("active", "2026-06-02"))), "")
             pod.is_answered(CASCADE.StoppedTaking, "c")
             assert self.shows(pod) == (False, set())
-            pod.lists("a", self.again(self.USE), custodian="north", dose=1)
-            assert self.shows(pod) == (True, {NOT_TAKEN})
+            pod.lists(name, self.again({"a": self.USE, "b": self.LIST}[name]), **({"custodian": "north", "dose": 1} if name == "a" else {"custodian": "south"}))
+            assert self.shows(pod) == (True, asked)
 
         @pytest.mark.parametrize("more, dose, reads", [
             ({"start": "2026-12-01"}, 1, (True, set())), ({"status": None}, 1, (True, {NOT_TAKEN})), ({"stop": "2026-12-09"}, 1, (True, set())), ({}, 2, (True, set()))],

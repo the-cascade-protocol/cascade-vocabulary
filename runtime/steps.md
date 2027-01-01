@@ -516,7 +516,7 @@ table names; `nothing`, no line at all; `no "<needs>"`, no line of that kind. Th
 it, are `clock-behind` (A19), `source-went-back` (A18), `withdrawn-by-another` and `replaced-by-another` (N10),
 `changed-since-judged` (N16), `profile-unanswered` and `profile-held-back` (M2a), `no-longer-joined` (M19),
 `possibly-same-medication` (M16), `different-result-values`, `different-result-units` and `joined-on-one-day` (M21),
-`dates-cannot-tell` (M14), `criticality-disagrees`, `severity-disagrees` (C6b), `directions-differ` (C6f), `do-not-take` and `says-no` (C6h) and `judged-different-still-joined` (C6), `befores-form-a-cycle`
+`dates-cannot-tell` (M14), `criticality-disagrees`, `severity-disagrees` (C6b), `directions-differ` (C6f), `taking-answers-differ` (L3), `do-not-take`, `says-no`, `one-stopped`, `no-stop-date` and `still-active` (C6h) and `judged-different-still-joined` (C6), `befores-form-a-cycle`
 (C4), and `observed-later` and `no-basis` (C5, C7). The vocabulary's `queries/reads/review.rq` gives them all.
 
 ### `the review's one profile-unanswered item answers with the bodies of {name} and {name}, each but for its id`

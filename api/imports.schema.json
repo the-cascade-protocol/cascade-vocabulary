@@ -9,7 +9,7 @@
       "type": "object",
       "properties": {
         "since": {
-          "description": "Only the acts that started at or after this instant, as the pod states one.",
+          "description": "Only the acts put into the pod at or after this instant, as the pod states one: one that started then, or an entry session that wrote a revision then, whenever the person said it (an entry with a saidAt).",
           "type": "string"
         },
         "order": {

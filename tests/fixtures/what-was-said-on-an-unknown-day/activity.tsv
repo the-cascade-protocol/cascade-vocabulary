@@ -1,0 +1,15 @@
+?act	?kind	?started	?label	?adapter	?proposed	?proposedBy	?proposedByLabel	?proposedByVersion	?saidBy	?saidByName	?writtenDownBy	?writtenDownByName	?records	?cause
+<urn:x:aBenStopsMetformin>	"judgment"				"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:aboutPeanuts>	"judgment"				"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:bBenTakesMetformin>	"judgment"				"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:benEntersAsthma>	"entry"				"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:benTakesAlbuterol>	"judgment"				"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:benTakesLisinopril>	"judgment"				"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:notAboutLatex>	"judgment"				"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:note>	"note"				"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:retraction>	"retraction"				"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:aBenStopsAlbuterol>	"judgment"	"2026-02-01T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:notAboutPeanuts>	"judgment"	"2026-02-02T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:aboutLatex>	"judgment"	"2026-02-03T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:takenBackNote>	"note"	"2026-02-04T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	
+<urn:x:benEntersHayFever>	"entry"	"2026-02-05T00:00:00Z"^^<http://www.w3.org/2001/XMLSchema#dateTime>			"false"^^<http://www.w3.org/2001/XMLSchema#boolean>				<urn:x:ben>				"1"^^<http://www.w3.org/2001/XMLSchema#integer>	

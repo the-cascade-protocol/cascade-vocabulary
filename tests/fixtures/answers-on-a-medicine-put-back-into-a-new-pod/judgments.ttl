@@ -1,0 +1,66 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+
+:hydralazineSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :hydralazine , :hydralazineStopped ; prov:wasAttributedTo :person ;
+    prov:generatedAtTime "2026-12-20T08:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :january .
+
+:irbesartanSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :irbesartan , :irbesartanStopped ; prov:wasAttributedTo :person ;
+    prov:generatedAtTime "2026-12-20T08:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :january , :march .
+
+:apixabanAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :apixaban ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:bisoprololAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :bisoprolol ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :march ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:codeineAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :codeine ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:digoxinAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :digoxin ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :march ; prov:generatedAtTime "2026-04-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:estradiolAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :estradiol ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january ; cascade:valueAbsentForReason <urn:x:estradiolAnswer#absent-generatedAtTime> .
+<urn:x:estradiolAnswer#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:furosemideAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :furosemide ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :undatedOne ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:gabapentinAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :gabapentin ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :undatedOne , :undatedTwo ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:warfarinAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :warfarin ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:hydralazineAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :hydralazine , :hydralazineStopped ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:irbesartanAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :irbesartan , :irbesartanStopped ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january , :march ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:losartanAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :losartan ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:losartanOtherAnswer a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :losartan ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january ; cascade:valueAbsentForReason <urn:x:losartanOtherAnswer#absent-generatedAtTime> .
+<urn:x:losartanOtherAnswer#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .

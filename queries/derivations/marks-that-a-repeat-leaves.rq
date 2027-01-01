@@ -3,9 +3,10 @@
 # it again on a later day. Such a report puts the other behind it (cascade:overByReportAlone,
 # medications-over-before-another-in-use.rq), so the word would go, and the medication come back to what is taken with
 # nothing said or asked. Nothing new was said, so stopped-beside-in-use.rq and not-taken-beside-in-use.rq keep the
-# word, which the answer then still settles. The entry's status is as if nobody had answered (L3).
-# The answer stands for the one in use (answers-on-the-use-of-records.rq, answers-on-uses-given-again.rq), and is the newest over it
-# and its entry. The other was not over before the state it was shown, the last from a document it was shown from (N16).
+# word. The answer then still settles it, or, where it does not stand for the one in use (one that gives no start, or that said something else
+# between), the person is asked, and not only shown the medication as taken. The entry's status is as if nobody had answered (L3).
+# The answer stands for the one in use (answers-on-the-use-of-records.rq, answers-on-uses-given-again.rq) or is over its entry, and is the
+# newest that is. The other was not over before the state it was shown, the last from a document it was shown from (N16).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -26,7 +27,8 @@ WHERE {
     GROUP BY ?over }
   ?over cascade:overByReportAlone ?inUse .
   ?inUse cascade:inEntry ?entry .
-  ?answer cascade:answersUseOf|cascade:answersRepeatOf ?inUse ; cascade:verdict ?stopped ; prov:generatedAtTime ?at ; prov:hadMember ?named .
+  { ?answer cascade:answersUseOf|cascade:answersRepeatOf ?inUse } UNION { ?answer prov:hadMember/cascade:inEntry ?entry }
+  ?answer cascade:verdict ?stopped ; prov:generatedAtTime ?at ; prov:hadMember ?named ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person .
   FILTER (?stopped = cascade:StoppedTaking)
   FILTER NOT EXISTS {
     { ?newer prov:hadMember/cascade:inEntry ?entry } UNION { ?newer cascade:answersUseOf|cascade:answersRepeatOf ?inUse }

@@ -1,0 +1,13 @@
+# The order a person's Befores give the revisions of one record (cascade:judgedBeforeRevisionOfSameRecord): each Before that
+# stands and that the person has not ended by entering its first state since (cascade:placedEarlierBy), but for one put into
+# the pod after it was said that orders nothing (cascade:orderEnded, befores-put-in-later.rq).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?earlier cascade:judgedBeforeRevisionOfSameRecord ?later }
+WHERE {
+  ?earlier cascade:placedEarlierBy ?judgment ; cascade:revisionOf ?record .
+  ?judgment prov:hadMember ?later . ?later cascade:revisionOf ?record .
+  FILTER (?later != ?earlier)
+  FILTER NOT EXISTS { ?judgment cascade:orderEnded true }
+}
