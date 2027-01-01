@@ -934,10 +934,10 @@ Feature: Currency
       is over: nothing is hidden, and the later word is the one shown. Such a day is the one a document was made on or the
       record last changed on, by its source. Where either gives none, or both give the same, nothing settles which is newer: the
       allergy is listed, and the person is asked. The day a file was brought in is none, nor the day a server was asked.
-      Nor does a later day settle it after the person said that the allergy is no longer present, while that is their newest
-      answer and it stands for every record that says active or over: a hospital that says active again, and nothing new, does
-      not take back what the person said of it. Nor does it while their newest answer is such a one put into this pod after
-      it was said, as the next part says.
+      Where one record that is over is not settled so, the word and the question name every record of both sides, so that one
+      answer stands for all. Nor does a later day settle any while the newest answer is that the allergy is no longer present:
+      a hospital that says active again, and nothing new, does not take back what the person said of it, and one that does say
+      something new is asked about.
       Each record speaks for itself, and two records of one hospital are read as two hospitals' are, since neither says that it
       replaces the other: a hospital ends an allergy by its own record of it turning resolved or inactive, and then no record
       says active, the entry is off the list and no word is said. Where one document calls one allergy both, both stand too.
@@ -971,23 +971,27 @@ Feature: Currency
     again: listed by the same source, with the same start, status and dosages and no stop (cascade:saysSameUseAs), as a hospital's
     next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An answer put into this pod after it
     was said (D1a) was given elsewhere, and a file this pod holds may say something they had not seen. So it stands for a record
-    it names only where every document that gives another state of that record is of no later than the day they spoke, and one
-    that gives its current state is too, by the days C2 reads; where no document that gives its current state has a day, only while the
-    record has no other. One said on a day no one knows stands for none. That the question is then asked, and the medication
+    it names only where this pod holds that record in one state alone, and that state has a day no later than the day they spoke:
+    the source change time a document gives, else the document's own by C2, and never an import's start. Of two states no one
+    knows which they had seen, whatever the days. Nor does it stand for any while there is another answer over the entry that
+    was said on a day no one knows, and that says other than it does: that may be the newer. One said on a day no one knows
+    stands for none. That the question is then asked, and the medication
     stays listed, is this rule's choice: to miss one that is taken is the worse mistake.
     tests/fixtures/answers-on-a-medicine-put-back-into-a-new-pod shows each. An entry with both words is asked about once, as one-stopped.
 
     still-active asks whether the allergy is still there, and is answered in the same way by a StillPresent, a NoLongerPresent
-    or a NotSureIfPresent (cascade:answersPresenceOf): one that stands for every record that says it is active or over. A
+    or a NotSureIfPresent (cascade:answersPresenceOf). The newest answer is the one read, and it answers while it stands for
+    every record that says other than the person does: a NoLongerPresent for each that is active, a StillPresent for each that
+    is over, a NotSureIfPresent for both. A record that agrees with the person is no news, and neither is a repeat. A
     record under a new name says the same again when the same source lists it with the same statuses, criticality, severity,
-    dates and reactions (cascade:saysSameOfAllergyAs). After a NoLongerPresent the allergy is off the list of active ones,
-    until a source says something new; after the other two it stays on it. Each allergy is asked about on its own. One with no
+    dates and reactions (cascade:saysSameOfAllergyAs). While a NoLongerPresent answers, the allergy is off the list of active ones;
+    once it does not, as when a further record says active or one that does says something new, the allergy is listed again, with
+    the word, and asked about. After the other two it stays on the list. Each allergy is asked about on its own. One with no
     such word is listed by its status alone, whatever the person answers, as its sources leave nothing open.
-    An answer put into this pod after it was said (D1a) stands for a record only as such a one on a medication does, by the
-    days of the documents: so an old NoLongerPresent takes an allergy off the list for what its sources had said by that day, and for
-    nothing they said later, or may have. One said on a day no one knows stands for none. Where it does not stand for every
-    record that says active or over, the allergy is listed and has the word, and the person is asked, also where a later day
-    would settle it: nobody asked them about what was said since. Once they answer in this pod, that answer is the one read.
+    An answer put into this pod after it was said (D1a) stands for a record only as such a one on a medication does, and it
+    answers only while it stands also for each record of either side that it names. So an old NoLongerPresent hides no state of an
+    allergy that the person may not have seen: the allergy is listed and has the word, and the person is asked. Once they answer
+    in this pod, that answer is the one read.
     That is this rule's choice: to hide an allergy that is still there is the worse mistake.
 
     one-stopped is an item for each entry. no-stop-date is one item for each source's list, as one question covers it: "This

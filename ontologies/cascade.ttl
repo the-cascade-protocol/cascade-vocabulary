@@ -4212,7 +4212,7 @@ cascade:saysSameUseAs a owl:ObjectProperty ;
 
 cascade:answersUseOf a owl:ObjectProperty ;
     rdfs:label "answers use of"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), and, for an answer put into the pod after it was said (pav:createdOn), of which the source is known to have said nothing else since that day, or one that cascade:saysSameUseAs such a record (queries/derivations/answers-on-the-use-of-records.rq, rules L3 and C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), and, for an answer put into the pod after it was said (pav:createdOn), that the pod holds in one state alone, of a day no later than that one, with no other answer of an unknown day that differs, or one that cascade:saysSameUseAs such a record (queries/derivations/answers-on-the-use-of-records.rq, rules L3 and C6h)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
@@ -4229,7 +4229,7 @@ cascade:activeWhereOver a owl:ObjectProperty ;
 
 cascade:besideOver a owl:ObjectProperty ;
     rdfs:label "beside over"@en ;
-    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where neither a later day of the sources' own nor a person's Before settles which stands; after a cascade:NoLongerPresent, a source that only says active again settles nothing, and after one put into the pod after it was said, no later day does (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
+    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where a later day of the sources' own does not settle which stands, for this one that is over or for another of the entry, and no person's Before says it; while the newest answer is a cascade:NoLongerPresent no day settles any (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
     rdfs:domain cascade:AllergyOrIntolerance ;
     rdfs:range cascade:AllergyOrIntolerance .
 
@@ -4241,13 +4241,13 @@ cascade:saysSameOfAllergyAs a owl:ObjectProperty ;
 
 cascade:answersPresenceOf a owl:ObjectProperty ;
     rdfs:label "answers presence of"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), and, for an answer put into the pod after it was said (pav:createdOn), of which the source is known to have said nothing else since that day, or one that cascade:saysSameOfAllergyAs such a record (queries/derivations/answers-on-whether-allergies-are-present.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), and, for an answer put into the pod after it was said (pav:createdOn), that the pod holds in one state alone, of a day no later than that one, with no other answer of an unknown day that differs, or one that cascade:saysSameOfAllergyAs such a record (queries/derivations/answers-on-whether-allergies-are-present.rq, rule C6h)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range cascade:AllergyOrIntolerance .
 
 cascade:listedAsActive a owl:DatatypeProperty ;
     rdfs:label "listed as active"@en ;
-    rdfs:comment "Derived: true of an allergy entry with cascade:StillActiveDisagreement that a list of active allergies has, whatever its status reads, which is a leaning and no source's word. It leaves the list when the person's newest answer is that the allergy is no longer present, until a source says something new. An entry with no such word is listed by its status, and has none of this (queries/derivations/allergies-listed-as-active.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: true of an allergy entry with cascade:StillActiveDisagreement that a list of active allergies has, whatever its status reads, which is a leaning and no source's word. It leaves the list when the newest answer is that the allergy is no longer present, and stands for every record that says it is active, until such a record says something new or another joins; one that says it is over agrees, and is no news. An entry with no such word is listed by its status, and has none of this (queries/derivations/allergies-listed-as-active.rq, rule C6h)."@en ;
     rdfs:range xsd:boolean .
 
 cascade:topCriticality a owl:DatatypeProperty ;

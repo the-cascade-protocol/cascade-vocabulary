@@ -188,7 +188,7 @@
       "x-cascade-replaces": ["stillPresent", "noLongerPresent", "notSureIfPresent"]
     },
     "noLongerPresent": {
-      "description": "The person no longer has the allergy each member records. An entry whose records disagree on it (`still-active`) leaves the active allergies, until a source says something new.",
+      "description": "The person no longer has the allergy each member records. An entry whose records disagree on it (`still-active`) leaves the active allergies, until a record that says it is active says something new or another joins.",
       "type": "object",
       "allOf": [{ "$ref": "#/$defs/judgment" }],
       "properties": {

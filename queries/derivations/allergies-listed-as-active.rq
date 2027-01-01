@@ -2,9 +2,12 @@
 # of active allergies has all the same (cascade:listedAsActive, C6h): each, whatever its status reads. That is a leaning,
 # and no source's word: to miss an allergy that is still there is the worse mistake.
 # One leaves the list when the newest answer over the entry is that the allergy is no longer present, and stands for every
-# record on both sides (answers-on-whether-allergies-are-present.rq), until a source says something new. An entry whose records
+# record that says it is active (answers-on-whether-allergies-are-present.rq), until one of those says something new or another
+# joins them. A record that says the allergy is over agrees with the person, and is no news. But an answer put into the pod after it
+# was said (pav:createdOn) has to stand for each of either side that it names. An entry whose records
 # do not disagree on it is listed by its status alone, and has none of this.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?entry cascade:listedAsActive true }
@@ -14,8 +17,13 @@ WHERE {
     ?disputed cascade:besideOver ?beside ; cascade:inEntry ?entry .
     ?answer cascade:answersPresenceOf ?disputed ; cascade:verdict cascade:NoLongerPresent ; prov:generatedAtTime ?at .
     FILTER NOT EXISTS {
-      ?each cascade:besideOver|^cascade:besideOver ?other ; cascade:inEntry ?entry .
+      ?each cascade:besideOver ?over ; cascade:inEntry ?entry .
       FILTER NOT EXISTS { ?answer cascade:answersPresenceOf ?each }
+    }
+    FILTER NOT EXISTS {
+      ?answer pav:createdOn ?putIn ; prov:hadMember ?named .
+      ?named ^cascade:besideOver/cascade:inEntry ?entry .
+      FILTER NOT EXISTS { ?answer cascade:answersPresenceOf ?named }
     }
     FILTER NOT EXISTS {
       ?answered cascade:inEntry ?entry .

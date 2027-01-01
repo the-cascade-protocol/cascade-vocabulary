@@ -1,60 +1,46 @@
-# The records that say an allergy is over beside one of its entry that says it is active (cascade:besideOver, C6h): each pair of
-# active-allergies-with-one-over.rq that nothing settles.
-# A later day settles it: the entry takes its status from a record that says it is active, and that one's source said so on a
+# The records that say an allergy is over beside each of its entry that says it is active (cascade:besideOver, C6h): every pair of
+# active-allergies-with-one-over.rq, of an entry where nothing settles one of them. So the question names all of both sides.
+# A later day settles one: the entry takes its status from a record that says it is active, and that one's source said so on a
 # later day than the other's said that it is over: a day that the document or the record's own change time gives, and never one
 # on which a file was brought in or a server asked, which says nothing of when. A day either leaves out settles nothing.
-# No later day does while the person's newest answer over the entry is that the allergy is no longer present, and it stands for
-# every record on both sides (answers-on-whether-allergies-are-present.rq): each of these only says again what the person was
-# shown, and a source that repeats itself has said nothing new.
-# Nor does one while their newest answer is a no longer present that was put into the pod after it was said (pav:createdOn, or said on a
-# day no one knows; runtime/writes.feature, D1a), also where it does not stand for every such record: what the sources said since, or may
-# have, the person was not asked about here. They are, until they answer in this pod.
+# No day settles any while the newest answer over the entry is that the allergy is no longer present: the person knew that a
+# source says it is active. The answer keeps it off the list, or they are asked again (allergies-listed-as-active.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?active cascade:besideOver ?over }
 WHERE {
+  { SELECT DISTINCT ?entry
+    WHERE {
+      ?going cascade:activeWhereOver ?ended ; cascade:inEntry ?entry .
+      FILTER (NOT EXISTS {
+        ?entry cascade:statusFrom ?from ; cascade:statusSighting ?said .
+        ?from pav:hasCurrentVersion/cascade:clinicalStatus ?stands .
+        FILTER (?stands = "active")
+        ?said cascade:sightingOf/cascade:revisionOf ?from ; cascade:observedAsOfBasis ?basis ; cascade:observedAsOf ?at .
+        FILTER (?basis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
+        FILTER NOT EXISTS { ?said cascade:observationTimeDiscountedBy ?discount }
+        ?ended cascade:candidateSighting ?overSaid ; pav:hasCurrentVersion ?overNow .
+        ?overSaid cascade:sightingOf/cascade:version ?overNow ; cascade:observedAsOfBasis ?overBasis .
+        FILTER (?overBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
+        FILTER NOT EXISTS { ?overSaid cascade:observationTimeDiscountedBy ?overDiscount }
+        FILTER NOT EXISTS {
+          ?entry cascade:statusSighting ?noEarlier . ?noEarlier cascade:sightingOf/cascade:revisionOf ?ended ; cascade:observedAsOf ?noEarlierAt .
+          FILTER (SUBSTR(STR(?noEarlierAt), 1, 10) >= SUBSTR(STR(?at), 1, 10))
+        }
+      } || EXISTS {
+        ?held cascade:inEntry ?entry .
+        ?gone prov:hadMember ?held ; cascade:countsUnderLens true ; cascade:verdict cascade:NoLongerPresent ; prov:wasAttributedTo/a prov:Person .
+        FILTER NOT EXISTS {
+          ?answered cascade:inEntry ?entry .
+          ?newer prov:hadMember ?answered ; cascade:countsUnderLens true ; cascade:verdict ?verdict ;
+                 prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
+          FILTER (?verdict IN (cascade:StillPresent, cascade:NoLongerPresent, cascade:NotSureIfPresent))
+          FILTER NOT EXISTS { ?gone prov:generatedAtTime ?goneAt
+                              FILTER (?goneAt > ?newerAt || (?goneAt = ?newerAt && STR(?gone) >= STR(?newer))) }
+        }
+      })
+    } }
   ?active cascade:activeWhereOver ?over ; cascade:inEntry ?entry .
-  FILTER (NOT EXISTS {
-    ?entry cascade:statusFrom ?from ; cascade:statusSighting ?said .
-    ?from pav:hasCurrentVersion/cascade:clinicalStatus ?stands .
-    FILTER (?stands = "active")
-    ?said cascade:sightingOf/cascade:revisionOf ?from ; cascade:observedAsOfBasis ?basis ; cascade:observedAsOf ?at .
-    FILTER (?basis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
-    FILTER NOT EXISTS { ?said cascade:observationTimeDiscountedBy ?discount }
-    ?over cascade:candidateSighting ?overSaid ; pav:hasCurrentVersion ?overNow .
-    ?overSaid cascade:sightingOf/cascade:version ?overNow ; cascade:observedAsOfBasis ?overBasis .
-    FILTER (?overBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
-    FILTER NOT EXISTS { ?overSaid cascade:observationTimeDiscountedBy ?overDiscount }
-    FILTER NOT EXISTS {
-      ?entry cascade:statusSighting ?noEarlier . ?noEarlier cascade:sightingOf/cascade:revisionOf ?over ; cascade:observedAsOf ?noEarlierAt .
-      FILTER (SUBSTR(STR(?noEarlierAt), 1, 10) >= SUBSTR(STR(?at), 1, 10))
-    }
-  } || EXISTS {
-    ?gone cascade:answersPresenceOf ?over ; cascade:verdict cascade:NoLongerPresent ; prov:generatedAtTime ?goneAt .
-    FILTER NOT EXISTS {
-      ?each cascade:activeWhereOver|^cascade:activeWhereOver ?any ; cascade:inEntry ?entry .
-      FILTER NOT EXISTS { ?gone cascade:answersPresenceOf ?each }
-    }
-    FILTER NOT EXISTS {
-      ?answered cascade:inEntry ?entry .
-      ?newer prov:hadMember ?answered ; cascade:countsUnderLens true ; cascade:verdict ?verdict ;
-             prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
-      FILTER (?verdict IN (cascade:StillPresent, cascade:NoLongerPresent, cascade:NotSureIfPresent))
-      FILTER (?newerAt > ?goneAt || (?newerAt = ?goneAt && STR(?newer) > STR(?gone)))
-    }
-  } || EXISTS {
-    ?held cascade:inEntry ?entry .
-    ?putIn prov:hadMember ?held ; cascade:countsUnderLens true ; cascade:verdict cascade:NoLongerPresent ; prov:wasAttributedTo/a prov:Person ;
-           pav:createdOn|cascade:valueAbsentForReason ?asPutIn .
-    FILTER NOT EXISTS {
-      ?answered cascade:inEntry ?entry .
-      ?newer prov:hadMember ?answered ; cascade:countsUnderLens true ; cascade:verdict ?verdict ;
-             prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
-      FILTER (?verdict IN (cascade:StillPresent, cascade:NoLongerPresent, cascade:NotSureIfPresent))
-      FILTER NOT EXISTS { ?putIn prov:generatedAtTime ?putInAt
-                          FILTER (?putInAt > ?newerAt || (?putInAt = ?newerAt && STR(?putIn) >= STR(?newer))) }
-    }
-  })
 }
