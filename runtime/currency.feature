@@ -256,6 +256,11 @@ Feature: Currency
        them: the pull is newer where its act's snapshot descends from that import's, and the day the withdrawal was
        brought in is removed; no date then beats a withdrawal all of whose imports are discounted. What the person
        entered stays;
+    2c. of a vaccination, a procedure or a visit, remove every state that says it is planned, or is not to be done, where
+       these steps would pick one and would without them pick a state that says it was done; and so where such a plan was
+       seen as late as what was done, and only its name came second. What was done so stays done, whatever the dates. A
+       plan the person entered stays, and one marked as entered in error is a withdrawal, no plan. A visit whose source
+       states the status planned is none either: that is a status, and the source's later word on it stands;
     3. keep the sightings at the latest source change time, and those carrying none;
     4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
        cascade:ObservedFromImportStarted) when one resting on another time that stands is left, whatever its time; and
@@ -294,6 +299,27 @@ Feature: Currency
     later: showing the withdrawn one is this rule's choice, no source's word, so the review lists it. Where both
     states have a date a source gave, or a pull's, the dates rank them as any two, and a record withdrawn and then given
     again by a later document counts again.
+
+    That a plan is no newer state of what was done is the standards' word. HL7's RIM, which CDA R2 is made of
+    (https://hl7.org/cda/stds/online-navigation/infrastructure/rim/rim.htm), calls Act.id "A unique identifier for the Act",
+    and says of Act.moodCode: "The moodCode of a single Act-instance never changes. Mood is not state. To describe the
+    progression of a business activity from defined to planned to executed, etc. one must instantiate different
+    Act-instances in the different moods". So a source that gives one number to an event and to a plan has named two acts
+    by it. The plan may be the one that was then carried out, and else is another, as the next dose is.
+    So the step is for a plan told by the form of its entry alone, as CDA's mood tells it. A status is state, and can go
+    back. Of a visit alone FHIR R4 has one record go from plan to event: "Typically these are in order or the organization's
+    workflow: planned, in-progress, finished/cancelled" (encounter.html, 8.11.1.1). That is the typical order and not the
+    only one: "additional transitions may be supported, including from terminal nodes (e.g. from "completed" back to
+    "in-progress")" (event.html, 12.4.6). So a visit its source states as planned after it stated it as finished reads as
+    planned, as any later status does.
+    A state says that the act was done where it states no plan, no other negative, nor a status by which nothing was: not-done, cancelled, preparation
+    ("The core event has not started yet"), unknown or entered-in-error. So one under way, and one stopped "after at least
+    some of the 'main' activity (beyond preparation) has occurred" (codesystem-event-status.html), count as done. So do one on
+    hold, which "has been temporarily stopped", and one that states no status, which is an act in the mood of an event.
+    A source that took back what was done, or has since said that it was not, leaves none: without the plan, that is the pick. A plan
+    that is the older was carried out, and nothing more is said of it. The plan set aside is kept as a state of the record,
+    and its entry says that the number names one (C6h). A medication keeps its own rules (L1): an order is no state of its use.
+    tests/fixtures/done-and-planned-under-one-number shows it.
 
     A live pull is its source's answer, and FHIR R4 says what that is: a read "accesses the current contents of a resource"
     (http.html#read), and a search's results are "only guaranteed to be current at the instant the operation is executed"
@@ -862,7 +888,7 @@ Feature: Currency
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
     word, with the records on both sides. A word says what a record states. It never says which record is right, and no
     source said that the two disagree. An entry may also leave open what matters, and then
-    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review. To add a word is to add a concept, the derived property its
+    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review; nor is same-number-plan, which asks nothing. To add a word is to add a concept, the derived property its
     cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
     queries/reads/disagreements.rq and queries/reads/review.rq.
 
@@ -993,6 +1019,11 @@ Feature: Currency
       Where another hospital gives an old "active" again after that, in a document made later, C6 takes the newer document's
       word, as of any state a document confirms: the condition reads active, unmarked. No source says that it only repeats
       another's, so the list has it, which is the safer reading.
+
+    - same-number-plan: a vaccination, a procedure or a visit that its source says was done, and whose number the same source
+      gave to a plan no older than that, to do it or not to (cascade:numberAlsoNamesAPlan, C2, step 2c). The entry reads as done. The word
+      says that another may be still to come. It asks nothing, and the review does not list it: neither answer would change
+      what was done. Where the plan is the older, it was carried out, and there is no word.
 
     What these records give, where the first is of June and the other is earlier, of the same day and later. One that is in
     use and asked about says so; a pharmacy fill is of another kind, so an entry of its own (M3), gives this one nothing and is never marked:

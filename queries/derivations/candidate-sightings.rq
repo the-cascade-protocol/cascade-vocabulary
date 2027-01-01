@@ -1,5 +1,6 @@
 # The ladder's third and fourth steps over the sightings the person's judgments leave (C2, standing-sightings.rq), less
-# those a withdrawal sets aside (step 2b, sightings-set-aside-by-a-withdrawal.rq). The
+# those a withdrawal sets aside (step 2b, sightings-set-aside-by-a-withdrawal.rq) and those of a plan beside what was done
+# (step 2c, sightings-set-aside-for-what-was-done.rq). The
 # sightings at the latest source change time stay, and so does every one carrying none: the first instant xsd:dateTime can
 # write stands for none, so a record none of whose sightings carries one keeps them all. Of those, by ?best, the best level
 # the record has a sighting at whose time stands (1 a date the source gave, 2 a pull's or a person's, 3 the day a file was
@@ -19,11 +20,13 @@ WHERE {
         WHERE {
           ?record cascade:standingSighting ?s1 .
           MINUS { ?record cascade:sightingSetAsideByWithdrawal ?s1 }
+          MINUS { ?record cascade:sightingSetAsideForWhatWasDone ?s1 }
           OPTIONAL { ?s1 pav:lastUpdateOn ?changed1 }
         }
         GROUP BY ?record }
       ?record cascade:standingSighting ?s0 .
       MINUS { ?record cascade:sightingSetAsideByWithdrawal ?s0 }
+      MINUS { ?record cascade:sightingSetAsideForWhatWasDone ?s0 }
       ?s0 cascade:observedAsOfBasis ?basis0 .
       OPTIONAL { ?s0 pav:lastUpdateOn ?changed0 }
       FILTER (!BOUND(?changed0) || ?changed0 = ?latest)
@@ -35,6 +38,7 @@ WHERE {
     GROUP BY ?record ?latest }
   ?record cascade:standingSighting ?s .
   MINUS { ?record cascade:sightingSetAsideByWithdrawal ?s }
+  MINUS { ?record cascade:sightingSetAsideForWhatWasDone ?s }
   ?s cascade:observedAsOfBasis ?basis .
   OPTIONAL { ?s pav:lastUpdateOn ?changed }
   OPTIONAL { ?s cascade:observationTimeDiscountedBy ?discount }

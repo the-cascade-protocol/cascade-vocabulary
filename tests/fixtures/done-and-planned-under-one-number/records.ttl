@@ -1,0 +1,48 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:marchDocument a prov:Entity .
+:juneDocument a prov:Entity .
+
+:flu a cascade:Vaccination .
+:fluMarchVersion prov:specializationOf :flu ; cascade:patient :subject ; cascade:vaccineName "Influenza" ; cascade:workflowStatus "completed" ; cascade:vaccinationOccurrenceTime "2026-03-02"^^xsd:date .
+:fluMarchRevision a cascade:Revision ; cascade:revisionOf :flu ; cascade:version :fluMarchVersion ; prov:wasDerivedFrom :marchDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:fluJuneVersion prov:specializationOf :flu ; cascade:patient :subject ; cascade:vaccineName "Influenza" ; cascade:planned true ; cascade:plannedTime "2026-10-01"^^xsd:date .
+:fluJuneRevision a cascade:Revision ; cascade:revisionOf :flu ; cascade:version :fluJuneVersion ; prov:wasDerivedFrom :juneDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:mmr a cascade:Vaccination .
+:mmrMarchVersion prov:specializationOf :mmr ; cascade:patient :subject ; cascade:vaccineName "MMR" ; cascade:workflowStatus "completed" ; cascade:vaccinationOccurrenceTime "2026-03-03"^^xsd:date .
+:mmrMarchRevision a cascade:Revision ; cascade:revisionOf :mmr ; cascade:version :mmrMarchVersion ; prov:wasDerivedFrom :marchDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:mmrJuneVersion prov:specializationOf :mmr ; cascade:patient :subject ; cascade:vaccineName "MMR" ; cascade:doNotPerform true .
+:mmrJuneRevision a cascade:Revision ; cascade:revisionOf :mmr ; cascade:version :mmrJuneVersion ; prov:wasDerivedFrom :juneDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:colonoscopy a cascade:MedicalProcedure .
+:colonoscopyMarchVersion prov:specializationOf :colonoscopy ; cascade:patient :subject ; cascade:procedureName "Colonoscopy" ; cascade:planned true ; cascade:plannedTime "2026-05-01"^^xsd:date .
+:colonoscopyMarchRevision a cascade:Revision ; cascade:revisionOf :colonoscopy ; cascade:version :colonoscopyMarchVersion ; prov:wasDerivedFrom :marchDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:colonoscopyJuneVersion prov:specializationOf :colonoscopy ; cascade:patient :subject ; cascade:procedureName "Colonoscopy" ; cascade:workflowStatus "completed" ; cascade:procedureDate "2026-05-04"^^xsd:date .
+:colonoscopyJuneRevision a cascade:Revision ; cascade:revisionOf :colonoscopy ; cascade:version :colonoscopyJuneVersion ; prov:wasDerivedFrom :juneDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:xray a cascade:MedicalProcedure .
+:xrayMarchVersion prov:specializationOf :xray ; cascade:patient :subject ; cascade:procedureName "Chest X-ray" ; cascade:workflowStatus "not-done" .
+:xrayMarchRevision a cascade:Revision ; cascade:revisionOf :xray ; cascade:version :xrayMarchVersion ; prov:wasDerivedFrom :marchDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:xrayJuneVersion prov:specializationOf :xray ; cascade:patient :subject ; cascade:procedureName "Chest X-ray" ; cascade:planned true ; cascade:plannedTime "2026-07-01"^^xsd:date .
+:xrayJuneRevision a cascade:Revision ; cascade:revisionOf :xray ; cascade:version :xrayJuneVersion ; prov:wasDerivedFrom :juneDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:visit a cascade:HealthcareEncounter .
+:visitMarchVersion prov:specializationOf :visit ; cascade:patient :subject ; cascade:encounterTypeName "Follow-up" ; cascade:workflowStatus "finished" ; cascade:encounterPeriodStart "2026-03-10"^^xsd:date .
+:visitMarchRevision a cascade:Revision ; cascade:revisionOf :visit ; cascade:version :visitMarchVersion ; prov:wasDerivedFrom :marchDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+:visitMarchPlanVersion prov:specializationOf :visit ; cascade:patient :subject ; cascade:encounterTypeName "Follow-up" ; cascade:planned true ; cascade:plannedTime "2026-09-10"^^xsd:date .
+:visitMarchPlanRevision a cascade:Revision ; cascade:revisionOf :visit ; cascade:version :visitMarchPlanVersion ; prov:wasDerivedFrom :marchDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-10T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

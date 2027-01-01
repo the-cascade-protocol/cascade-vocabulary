@@ -1,0 +1,34 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "done-and-planned-under-one-number" ;
+  rdfs:comment "A hospital's documents of March and June give five acts, each twice under one number. Influenza: given in March, planned in June. MMR: given in March, not to be given in June. Colonoscopy: planned in March, done in June. Chest X-ray: not done in March, planned in June. Follow-up: a visit the document of March gives both as held and as planned." ;
+  mf:entries (
+    <#the-entry-list>
+    <#the-disagreements>
+    <#review>
+  ) .
+
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "Influenza, MMR, Colonoscopy and Follow-up read as done, each with the day it was (C2, step 2c); Chest X-ray as planned, since no document says that it was done." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-list.tsv> .
+
+<#the-disagreements> a mf:QueryEvaluationTest ;
+  mf:name "the-disagreements" ;
+  rdfs:comment "Influenza, MMR and Follow-up say same-number-plan (C6h). Colonoscopy does not: its plan is the older and was carried out." ;
+  mf:action [ qt:query <../../../queries/reads/disagreements.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-disagreements.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "Lists none of them: nothing is asked of a plan under the number of what was done." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .
