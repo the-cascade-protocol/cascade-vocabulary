@@ -1,0 +1,302 @@
+"""When one record of an allergy says that it is over and another that it is active: whether the allergy is among the active
+ones, which word its entry carries and whether the person is asked. In both orders of import and under either's name."""
+
+from dataclasses import dataclass, replace
+from itertools import permutations, product
+
+import pytest
+from rdflib import RDF, Literal, URIRef
+
+from contract import CASCADE, PROV, query
+from test_entry_disagreements import Clinics, name_of, record
+from test_newest_document import EVERYDAY, SUBJECT, Document
+
+WORD = "still-active"
+OCTOBER, NOVEMBER, DECEMBER = "2026-10-05", "2026-11-05", "2026-12-05"
+
+
+@dataclass(frozen=True)
+class Allergy:
+    """What a document says of an allergy, and the times its source gives: when the document was made, and when the record
+    last changed; neither, where it gives none."""
+    status: str | None
+    made: str | None = None
+    changed: str | None = None
+    pulled: str | None = None
+    more: tuple = ()
+
+
+def active(made=None, **more):
+    return Allergy("active", made, **more)
+
+
+def over(made=None, status="resolved", **more):
+    return Allergy(status, made, **more)
+
+
+class Allergies(Clinics):
+    def __init__(self):
+        super().__init__(CASCADE.AllergyOrIntolerance)
+
+    def says(self, name, each, custodian=None):
+        """One import of one document that gives the record this state."""
+        words = f"{name} {self.acts}"
+        self.import_(Document(words, made=each.made, changed=each.changed, pulled=each.pulled, of=name,
+                              server=f"https://{name}.example/fhir" if each.pulled else None))
+        version, document = URIRef(f"urn:x:version:{words.replace(' ', '-')}"), URIRef(f"urn:x:document-{self.acts}-0")
+        self.add((version, CASCADE.patient, SUBJECT), (version, CASCADE.allergenName, Literal("Penicillin")),
+                 *((version, CASCADE[term], value if isinstance(value, URIRef) else Literal(value)) for term, value in each.more))
+        if each.status is not None:
+            self.add((version, CASCADE.clinicalStatus, Literal(each.status)))
+        if custodian:
+            custody, keeper = URIRef(f"urn:x:custody-{self.acts}"), URIRef(f"urn:x:{custodian}")
+            self.add((keeper, RDF.type, CASCADE.Organization), (document, PROV.wasAttributedTo, keeper), (document, PROV.wasGeneratedBy, custody),
+                     (custody, PROV.qualifiedAssociation, URIRef(f"{custody}-by")),
+                     (URIRef(f"{custody}-by"), PROV.hadRole, CASCADE.CustodianRole), (URIRef(f"{custody}-by"), PROV.agent, keeper))
+
+    def enters(self, name, status, day):
+        """What a person enters of the allergy themselves."""
+        self.turn_to(name)
+        super().enters(f"{name} entered", day)
+        version = URIRef(f"urn:x:version:{name}-entered")
+        self.add((version, CASCADE.patient, SUBJECT), (version, CASCADE.clinicalStatus, Literal(status)))
+
+    def current(self):
+        """The current revision of each record."""
+        return {name_of(s): o for s, p, o in self.derived("oxigraph", EVERYDAY).triples() if p == URIRef(CASCADE + "currentRevision")}
+
+    def is_answered(self, verdict, *names, at=None):
+        """A person's answer over the records, which names the document each is shown from (N16)."""
+        shown = self.current()
+        judgment = self.judged(verdict, *map(record, names), at=at)
+        revisions = {shown[name] for name in names}
+        self.add(*((judgment, PROV.wasDerivedFrom, o) for s, p, o in list(self.triples) if p == PROV.wasDerivedFrom and s in revisions))
+
+    def is_placed_before(self, earlier, later):
+        """A person's Before that says the one record's state is older than the other's."""
+        shown = self.current()
+        self.judged(CASCADE.Before, shown[earlier], shown[later], earlier=shown[earlier])
+
+    def allergy(self, engine="oxigraph"):
+        """Of the one entry: its status, whether it is among the active allergies, the records its word is about, and those
+        the review names."""
+        store = self.derived(engine, EVERYDAY)
+        [row] = store.select(query("reads/entries.rq"))
+        listed = list(store.select(query("reads/entries.rq").replace("(UNDEF UNDEF)", '(UNDEF "active")')))
+        said, asked = set(), set()
+        for each in store.select(query("reads/disagreements.rq")):
+            if str(each["disagreement"]) == WORD:
+                said |= {name_of(each["record"]), name_of(each["other"])}
+        for each in store.select(query("reads/review.rq")):
+            if str(each["kind"]) == WORD:
+                asked.add(name_of(each["named"]))
+        return Reads(str(row.get("status")), len(listed) == 1, "".join(sorted(said)), "".join(sorted(asked)))
+
+
+@dataclass(frozen=True)
+class Reads:
+    """What an entry shows: its status, whether it is listed as active, and the names of the records marked and asked about."""
+    status: str
+    listed: bool
+    marked: str = ""
+    asked: str = ""
+
+
+def disputed(status, names="ab"):
+    return Reads(status, True, names, names)
+
+
+ACTIVE, OVER = Reads("active", True), Reads("resolved", False)
+NONE_KNOWN = URIRef("http://snomed.info/id/716186003")
+
+# Each pair, and what the entry reads; where no time orders the two its status is by a name, and is not checked.
+PAIRS = {
+    "active in October and over in November": (active(OCTOBER), over(NOVEMBER), disputed("resolved")),
+    "active in October and inactive in November": (active(OCTOBER), over(NOVEMBER, "inactive"), disputed("inactive")),
+    "over in October and active in November": (active(NOVEMBER), over(OCTOBER), ACTIVE),
+    "over in October and active in November, by when each record changed": (active(changed=NOVEMBER), over(changed=OCTOBER), ACTIVE),
+    "over in October, in a document of December, and active in November": (
+        active(NOVEMBER, changed=NOVEMBER), over(OCTOBER, changed=OCTOBER), ACTIVE),
+    "of one day": (active(OCTOBER), over(OCTOBER), disputed(None)),
+    "of one day, the active one later that day": (active("2026-10-05T17:00:00Z"), over("2026-10-05T09:00:00Z"), disputed("active")),
+    "active with no date and over in October": (active(), over(OCTOBER), disputed("resolved")),
+    "active in October and over with no date": (active(OCTOBER), over(), disputed("active")),
+    "neither with a date": (active(), over(), disputed(None)),
+    "two servers' answers that say no time, active in the later": (active(pulled=NOVEMBER), over(pulled=OCTOBER), disputed("active")),
+    "over in November and refuted in October": (Allergy("active", OCTOBER, more=(("verificationStatus", "refuted"),)), over(NOVEMBER), OVER),
+    "over in October and stated as absent in November": (Allergy("active", NOVEMBER, more=(("statedAbsent", True),)), over(OCTOBER), OVER),
+    "over in October and none known in November": (Allergy("active", NOVEMBER, more=(("noneKnownCode", NONE_KNOWN),)), over(OCTOBER), OVER),
+    "active in October and refuted in November, once over": (
+        active(OCTOBER), over(NOVEMBER, more=(("verificationStatus", "refuted"),)), ACTIVE),
+    "over in both": (over(OCTOBER), over(NOVEMBER), OVER),
+    "active in both": (active(OCTOBER), active(NOVEMBER), ACTIVE),
+    "over in November, and no status in October": (Allergy(None, OCTOBER), over(NOVEMBER), OVER),
+}
+CASES = [pytest.param(one, other, reads, swapped, turned, id=f"{name}, {'ba'[not swapped]} first named{', turned' if turned else ''}")
+         for name, (one, other, reads) in PAIRS.items() for swapped, turned in product([False, True], repeat=2)]
+
+
+def told(one, other, names=("a", "b"), turned=False):
+    pod, records = Allergies(), list(zip(names, (one, other)))
+    for name, each in reversed(records) if turned else records:
+        pod.says(name, each)
+    pod.joins(*names)
+    return pod
+
+
+def shown(pod, expected, engine="oxigraph"):
+    found = pod.allergy(engine)
+    return found if expected.status != "None" else replace(found, status="None")
+
+
+CALLED_OVER = (active(OCTOBER), over(NOVEMBER))
+
+
+class TestAnAllergyOneRecordSaysIsOver:
+    """An allergy one record says is over · queries/derivations/active-allergies-beside-one-over.rq,
+    allergies-listed-as-active.rq, answers-on-whether-allergies-are-present.rq, allergies-that-say-the-same.rq, queries/reads/
+
+    @rule currency C6h
+    """
+
+    class TestGivenTwoRecords:
+        """given two records of one allergy"""
+
+        @pytest.mark.parametrize("one, other, reads, swapped, turned", CASES)
+        def test_reads_as_the_table_says(self, one, other, reads, swapped, turned):
+            """reads as the table says, in either order of import and under either name"""
+            reads = replace(reads, status=str(reads.status))
+            assert shown(told(one, other, ("b", "a") if swapped else ("a", "b"), turned), reads) == reads
+
+        @pytest.mark.parametrize("one, other, reads", PAIRS.values(), ids=PAIRS)
+        def test_reads_the_same_on_rdflib(self, one, other, reads):
+            """reads the same on rdflib too"""
+            reads = replace(reads, status=str(reads.status))
+            assert shown(told(one, other), reads, "rdflib") == reads
+
+        def test_reads_two_records_of_one_hospital_as_of_two(self):
+            """reads two records of one hospital as it does two hospitals': neither names the other, so each speaks for itself"""
+            pod = Allergies()
+            pod.says("a", active(OCTOBER), custodian="hospital")
+            pod.says("b", over(NOVEMBER), custodian="hospital")
+            pod.joins("a", "b")
+            assert pod.allergy() == disputed("resolved")
+
+        @pytest.mark.parametrize("status, document, reads", [("active", over(OCTOBER), OVER), ("resolved", active(OCTOBER), ACTIVE)])
+        def test_reads_no_status_of_what_the_person_entered(self, status, document, reads):
+            """reads no status of what the person entered, as no allergy does (C6): their own word is not asked about"""
+            pod = Allergies()
+            pod.says("a", document)
+            pod.enters("b", status, NOVEMBER)
+            pod.joins("a", "b")
+            assert pod.allergy() == reads
+
+    class TestGivenOneRecord:
+        """given one record"""
+
+        @pytest.mark.parametrize("turned", [False, True])
+        def test_leaves_the_list_when_its_own_hospital_says_it_is_over(self, turned):
+            """leaves the list, unmarked, when its own hospital says that it is over"""
+            pod = Allergies()
+            for each in reversed(CALLED_OVER) if turned else CALLED_OVER:
+                pod.says("a", each)
+            assert pod.allergy() == OVER
+
+    class TestGivenThreeRecords:
+        """given three records"""
+
+        @pytest.mark.parametrize("names", list(permutations("abc")), ids="".join)
+        def test_marks_none_called_over_before_the_newest_says_it_is_active(self, names):
+            """marks none called over before the newest record says that it is active"""
+            first, second, newest = names
+            pod = Allergies()
+            for name, each in ((newest, active(DECEMBER)), (first, active(OCTOBER)), (second, over(NOVEMBER))):
+                pod.says(name, each)
+            pod.joins(*names)
+            assert pod.allergy() == ACTIVE
+
+        def test_names_each_record_that_says_either(self):
+            """names each record that says it is active or over, and none that says neither"""
+            pod = told(*CALLED_OVER)
+            pod.says("c", over(DECEMBER, "inactive"))
+            pod.says("d", Allergy(None, OCTOBER))
+            pod.joins("a", "c", "d")
+            assert pod.allergy() == disputed("inactive", "abc")
+
+    class TestGivenWhatAPersonSaid:
+        """given what a person said"""
+
+        @pytest.mark.parametrize("verdict", [CASCADE.StillPresent, CASCADE.NoLongerPresent, CASCADE.NotSureIfPresent], ids=name_of)
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_asks_once(self, verdict, engine):
+            """asks once, and keeps the word; the allergy leaves the list when the person says it is over, and then alone"""
+            pod = told(*CALLED_OVER)
+            pod.is_answered(verdict, "a", "b")
+            assert pod.allergy(engine) == replace(disputed("resolved"), asked="", listed=verdict != CASCADE.NoLongerPresent)
+
+        def test_takes_one_that_reads_active_off_the_list(self):
+            """takes one whose status reads active off the list too"""
+            pod = told(active(OCTOBER), over())
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
+            assert pod.allergy() == Reads("active", False, "ab")
+
+        @pytest.mark.parametrize("name, each", [("a", active(DECEMBER)), ("b", over(DECEMBER, "inactive")), ("c", over(DECEMBER)), ("c", active(OCTOBER))])
+        def test_asks_again_once_a_source_says_something_new(self, name, each):
+            """lists it again once a source says something new, and asks again where the records still do not settle it"""
+            pod = told(*CALLED_OVER)
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
+            pod.says(name, each)
+            if name == "c":
+                pod.joins("a", "c")
+            read = pod.allergy()
+            assert read.listed and read.marked == read.asked == ("" if each.status == "active" and each.made == DECEMBER else "".join(sorted({"a", "b", name})))
+
+        def test_asks_while_an_answer_names_only_one_of_the_records(self):
+            """asks, and lists it, while an answer names only one of the records it is about"""
+            pod = told(*CALLED_OVER)
+            pod.is_answered(CASCADE.NoLongerPresent, "b")
+            assert pod.allergy() == disputed("resolved")
+
+        def test_follows_the_newest_answer(self):
+            """lists it again when the person's newest answer is that they still have it"""
+            pod = told(*CALLED_OVER)
+            for day, verdict in ((NOVEMBER, CASCADE.NoLongerPresent), (DECEMBER, CASCADE.StillPresent)):
+                pod.is_answered(verdict, "a", "b", at=day)
+            assert pod.allergy() == replace(disputed("resolved"), asked="")
+
+        def test_keeps_one_its_sources_plainly_give(self):
+            """keeps one that its sources plainly give as active, though the person says it is over"""
+            pod = Allergies()
+            pod.says("a", active(OCTOBER))
+            pod.is_answered(CASCADE.NoLongerPresent, "a")
+            assert pod.allergy() == ACTIVE
+
+        @pytest.mark.parametrize("earlier, later, reads", [("a", "b", OVER), ("b", "a", ACTIVE)])
+        def test_follows_a_before(self, earlier, later, reads):
+            """follows a Before: where the person says which state is the newer one, that one stands, and nothing is asked"""
+            pod = told(*CALLED_OVER)
+            pod.is_placed_before(earlier, later)
+            assert pod.allergy() == reads
+
+        def test_follows_a_before_for_the_record_it_names(self):
+            """follows a Before for the record it names alone: another that says it is active keeps it listed"""
+            pod = told(*CALLED_OVER)
+            pod.says("c", active(OCTOBER))
+            pod.joins("a", "c")
+            pod.is_placed_before("a", "b")
+            assert pod.allergy() == disputed("resolved", "bc")
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("more, custodian, covered", [
+            ((), "north", True), ((("allergyCriticality", "high"),), "north", False), ((), "east", False)],
+            ids=["nothing new", "a criticality", "another hospital"])
+        def test_does_not_ask_again_for_a_new_name(self, more, custodian, covered, engine):
+            """does not ask again, nor list it again, when the same hospital's next document says the same under another name"""
+            pod = Allergies()
+            pod.says("a", active(OCTOBER), custodian="north")
+            pod.says("b", over(DECEMBER), custodian="south")
+            pod.joins("a", "b")
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
+            pod.says("c", active(NOVEMBER, more=more), custodian=custodian)
+            pod.joins("a", "c")
+            assert pod.allergy(engine) == Reads("resolved", not covered, "abc", "" if covered else "abc")
