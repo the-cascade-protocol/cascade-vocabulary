@@ -3,9 +3,9 @@
 # sightings at the latest source change time stay, and so does every one carrying none: the first instant xsd:dateTime can
 # write stands for none, so a record none of whose sightings carries one keeps them all. Of those, by ?best, the best level
 # the record has a sighting at whose time stands (1 a date the source gave, 2 a pull's or a person's, 3 the day a file was
-# brought in, 4 none): one that rests on the day a file was brought in is out where ?best is 1 or 2, and one whose time a
-# ClockDiscounted discounts is out where it is 1, but for what a person entered. A sighting at the latest change time is
-# always at level 1, so ?best is the same over what the change time leaves. A pull's or a connect's that is out for its
+# brought in, 4 none) among those the change time leaves: one that rests on the day a file was brought in is out where ?best is 1 or 2, and one whose time a
+# ClockDiscounted discounts is out where it is 1, but for what a person entered. So a record with a sighting left always
+# keeps one, also where another program wrote a change time beside the day a file was brought in. A pull's or a connect's that is out for its
 # discount alone is said to have given way, so that the review can list it (C5, unsettled-picks.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -13,18 +13,26 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?record cascade:candidateSighting ?candidate ; cascade:sightingThatGaveWay ?gaveWay }
 WHERE {
-  { SELECT ?record (MAX(COALESCE(?changed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest) (MIN(?level0) AS ?best)
+  { SELECT ?record ?latest (MIN(?level0) AS ?best)
     WHERE {
+      { SELECT ?record (MAX(COALESCE(?changed1, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest)
+        WHERE {
+          ?record cascade:standingSighting ?s1 .
+          MINUS { ?record cascade:sightingSetAsideByWithdrawal ?s1 }
+          OPTIONAL { ?s1 pav:lastUpdateOn ?changed1 }
+        }
+        GROUP BY ?record }
       ?record cascade:standingSighting ?s0 .
       MINUS { ?record cascade:sightingSetAsideByWithdrawal ?s0 }
       ?s0 cascade:observedAsOfBasis ?basis0 .
       OPTIONAL { ?s0 pav:lastUpdateOn ?changed0 }
+      FILTER (!BOUND(?changed0) || ?changed0 = ?latest)
       OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
       BIND (IF(BOUND(?discount0), 4,
             IF(?basis0 IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged), 1,
             IF(?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 3, 2))) AS ?level0)
     }
-    GROUP BY ?record }
+    GROUP BY ?record ?latest }
   ?record cascade:standingSighting ?s .
   MINUS { ?record cascade:sightingSetAsideByWithdrawal ?s }
   ?s cascade:observedAsOfBasis ?basis .

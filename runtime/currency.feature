@@ -442,8 +442,8 @@ Feature: Currency
     all (of a medication's, after C6e's order): a name says nothing of which is newer, but an entry always has a lead.
     The sightings are pooled, not one time taken from each member:
     a document that only confirms a member's state, in the same words or others, must never hand the entry to another
-    member's older state. So the latest change time, and whether any date is better than the day a file was brought in,
-    are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
+    member's older state. So the latest change time, and whether any date it leaves is better than the day a file was
+    brought in, are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
     current version. The entry's status and dates are taken the same way, a person's Before included,
     from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq), but for the status of a lab
     result or an observation, which goes with its value (C6g). Befores that place A before X
