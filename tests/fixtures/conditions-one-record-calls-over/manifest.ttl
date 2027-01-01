@@ -1,0 +1,42 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "conditions-one-record-calls-over" ;
+  rdfs:comment "Four conditions, each of two records that a person joined. Heart failure: active in one hospital's document of October, resolved in another's of November. Asthma: resolved in October, active in November. A urinary tract infection: active in October, begun in September 2026, and resolved in November, over since March 2024. Gout: active in a hospital's document of October, resolved under another name in the same hospital's of November." ;
+  mf:entries (
+    <#the-entry-list>
+    <#the-active-list>
+    <#the-disagreements>
+    <#review>
+  ) .
+
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "Heart failure, the infection and Gout read resolved, as the newest record of each says, and Asthma active (C6)." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-list.tsv> .
+
+<#the-active-list> a mf:QueryEvaluationTest ;
+  mf:name "the-active-list" ;
+  rdfs:comment "GET /entries?status=active, ?wanted bound to \"active\": Asthma; and Heart failure, which still reads resolved (C6h). The infection is off it, as its two records are of two episodes, and Gout, as its own hospital has said since that it is over." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ; ctm:binding [ ctm:variable "wanted" ; ctm:value "active" ] ] ;
+  mf:result <the-active-list.tsv> .
+
+<#the-disagreements> a mf:QueryEvaluationTest ;
+  mf:name "the-disagreements" ;
+  rdfs:comment "Heart failure alone says still-active." ;
+  mf:action [ qt:query <../../../queries/reads/disagreements.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-disagreements.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "Asks nothing of a condition whose records disagree on whether it is over." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

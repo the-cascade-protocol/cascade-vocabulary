@@ -1,29 +1,50 @@
-# The records that say an allergy is over, with each of its entry that says it is active (cascade:activeWhereOver, C6h), each by
-# its clinical status. FHIR R4's resolved is "A reaction to the identified substance has been clinically reassessed by
+# The records that say an allergy or a condition is over, with each of its entry that says it is active (cascade:activeWhereOver,
+# C6h), each by its clinical status. Of an allergy, FHIR R4's resolved is "A reaction to the identified substance has been clinically reassessed by
 # testing or re-exposure and is considered no longer to be present", and inactive "The subject is no longer at risk of a
-# reaction to the identified substance". Each is said by one source of its own record, and none says that it ends another's.
+# reaction to the identified substance". Of a condition, FHIR R4's
+# hierarchy has recurrence and relapse under active, and remission and resolved under inactive, "The subject is no longer
+# experiencing the symptoms of the condition or there is no longer evidence of the condition."
+# Each is said by one source of its own record, and none says that it ends another's.
+# Two episodes of a condition are no disagreement: a record that says it is over gives the day it ended, and the active one
+# began on a later day, each day read as the days its precision covers and an end before its own onset as none (M14).
 # It is none of a record whose state a person's Before (C4) places before that of any record here that says the other.
-# A record that also says no (negative-members.rq) says neither, and what the person entered gives an allergy no status (C6).
+# A record that also says no (negative-members.rq) says neither, and what the person entered is no document's.
 # Whether a later day settles which stands is active-allergies-beside-one-over.rq's, which reads the person's answers too.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?active cascade:activeWhereOver ?over }
 WHERE {
-  ?over cascade:recordKind "Allergy" ; cascade:inEntry ?entry ; cascade:currentRevision ?overState ;
+  ?over cascade:recordKind ?kind ; cascade:inEntry ?entry ; cascade:currentRevision ?overState ;
         pav:hasCurrentVersion/cascade:clinicalStatus ?ended .
-  FILTER (?ended IN ("resolved", "inactive"))
+  FILTER (?kind IN ("Allergy", "Condition"))
+  FILTER (?ended IN ("resolved", "inactive", "remission"))
   ?active cascade:inEntry ?entry ; cascade:currentRevision ?activeState ; pav:hasCurrentVersion/cascade:clinicalStatus ?going .
-  FILTER (?going = "active")
+  FILTER (?going IN ("active", "recurrence", "relapse"))
   FILTER EXISTS { ?overState prov:wasDerivedFrom ?overDocument }
   FILTER EXISTS { ?activeState prov:wasDerivedFrom ?activeDocument }
   FILTER NOT EXISTS { ?over cascade:currentVersionNegativeStatement ?overSaysNo }
   FILTER NOT EXISTS { ?active cascade:currentVersionNegativeStatement ?activeSaysNo }
   FILTER NOT EXISTS {
+    ?over cascade:recordKind "Condition" ; pav:hasCurrentVersion ?episode .
+    ?episode cascade:abatementDate ?end .
+    ?active pav:hasCurrentVersion/cascade:onsetDate ?began .
+    OPTIONAL { ?episode cascade:onsetDate ?onset }
+    FILTER (DATATYPE(?end) IN (xsd:date, xsd:dateTime, xsd:gYearMonth, xsd:gYear))
+    BIND (IF(DATATYPE(?end) = xsd:gYear, CONCAT(SUBSTR(STR(?end), 1, 4), "-12-31"),
+             IF(DATATYPE(?end) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?end), 1, 7), "-31"), SUBSTR(STR(?end), 1, 10))) AS ?lastDay)
+    BIND (IF(DATATYPE(?began) = xsd:gYear, CONCAT(SUBSTR(STR(?began), 1, 4), "-01-01"),
+             IF(DATATYPE(?began) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?began), 1, 7), "-01"), SUBSTR(STR(?began), 1, 10))) AS ?firstDay)
+    BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-01-01"),
+             IF(DATATYPE(?onset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?onset), 1, 7), "-01"), SUBSTR(STR(?onset), 1, 10))) AS ?onsetDay)
+    FILTER (?lastDay < ?firstDay && COALESCE(?onsetDay <= ?lastDay, true))
+  }
+  FILTER NOT EXISTS {
     ?activeState cascade:judgedBefore+ ?newerState .
     ?newer cascade:currentRevision ?newerState ; cascade:inEntry ?entry ; pav:hasCurrentVersion/cascade:clinicalStatus ?newerEnded .
-    FILTER (?newerEnded IN ("resolved", "inactive"))
+    FILTER (?newerEnded IN ("resolved", "inactive", "remission"))
     FILTER EXISTS { ?newerState prov:wasDerivedFrom ?newerDocument }
     FILTER NOT EXISTS { ?newer cascade:currentVersionNegativeStatement ?newerSaysNo }
     FILTER NOT EXISTS { ?newerState cascade:judgedBefore+ ?activeState }
@@ -31,7 +52,7 @@ WHERE {
   FILTER NOT EXISTS {
     ?overState cascade:judgedBefore+ ?laterState .
     ?later cascade:currentRevision ?laterState ; cascade:inEntry ?entry ; pav:hasCurrentVersion/cascade:clinicalStatus ?laterGoing .
-    FILTER (?laterGoing = "active")
+    FILTER (?laterGoing IN ("active", "recurrence", "relapse"))
     FILTER EXISTS { ?laterState prov:wasDerivedFrom ?laterDocument }
     FILTER NOT EXISTS { ?later cascade:currentVersionNegativeStatement ?laterSaysNo }
     FILTER NOT EXISTS { ?laterState cascade:judgedBefore+ ?overState }

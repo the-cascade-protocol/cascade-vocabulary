@@ -1,0 +1,26 @@
+# The records that say a condition is active, each with one by which the source that gave it has since said that it is over
+# (cascade:endedSinceBySource, C6h). Under one name that is the record's own next state (C2), and under two it is this. FHIR
+# R4's clinicalStatus is "The clinical status of the condition", as its source has it when it says so: a hospital whose
+# document of October lists the condition as active, and whose document of November says that it is resolved and lists no
+# active one, disagrees with no one.
+# It is so only where the days the sources' documents were made on show it: the same source lists both (cascade:listedBy), a
+# document that says it is over was made on a later day than each that gives the active one as it now is, and nothing else
+# gives it. A record's own change time does not show it: a server that changed one record later still gives the other.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?active cascade:endedSinceBySource ?over }
+WHERE {
+  ?active cascade:activeWhereOver ?over ; cascade:recordKind "Condition" ; cascade:listedBy ?source ; pav:hasCurrentVersion ?activeNow .
+  ?over cascade:listedBy ?source ; pav:hasCurrentVersion ?overNow ; cascade:candidateSighting ?ended .
+  ?ended cascade:sightingOf/cascade:version ?overNow ; cascade:observedAsOfBasis ?basis ; cascade:observedAsOf ?endedAt .
+  FILTER (?basis = cascade:ObservedFromDocumentCreated)
+  FILTER NOT EXISTS { ?ended cascade:observationTimeDiscountedBy ?discount }
+  FILTER EXISTS { ?active cascade:candidateSighting/cascade:sightingOf/cascade:version ?activeNow }
+  FILTER NOT EXISTS {
+    ?active cascade:candidateSighting ?said .
+    ?said cascade:sightingOf/cascade:version ?activeNow ; cascade:observedAsOfBasis ?saidBasis ; cascade:observedAsOf ?saidAt .
+    FILTER (?saidBasis != cascade:ObservedFromDocumentCreated || SUBSTR(STR(?saidAt), 1, 10) >= SUBSTR(STR(?endedAt), 1, 10)
+            || EXISTS { ?said cascade:observationTimeDiscountedBy ?saidDiscount })
+  }
+}

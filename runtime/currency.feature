@@ -921,8 +921,8 @@ Feature: Currency
       source gives no stop is listed, and the person is asked. A prescription with no status is not listed: it says what was
       asked for, and not that it is taken.
 
-    - still-active: one record of an allergy says that it is active, and another that it is over, resolved or inactive
-      (cascade:besideOver). FHIR R4 (https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html) says of active: "The
+    - still-active: one record of an allergy or a condition says that it is active, and another that it is over
+      (cascade:besideOver). Of an allergy, over is resolved or inactive. FHIR R4 (https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html) says of active: "The
       subject is currently experiencing, or is at risk of, a reaction to the identified substance", of inactive: "The subject
       is no longer at risk of a reaction to the identified substance", and of resolved: "A reaction to the identified substance
       has been clinically reassessed by testing or re-exposure and is considered no longer to be present." The element is "The
@@ -944,6 +944,32 @@ Feature: Currency
       A record that also says no (M26: refuted, stated as absent, none known) says neither that the allergy is active nor that
       it is over. Nor does one with no clinical status, nor what the person entered, which gives an allergy no status (C6).
       A person's Before between the two records' states says which is the newer, and then that one stands, unmarked.
+
+      A condition is read in the same way, and asks nothing: it stays among the current ones with the word, and the person
+      overrules it by what they enter. FHIR R4 (https://hl7.org/fhir/R4/codesystem-condition-clinical.html) says of active: "The
+      subject is currently experiencing the symptoms of the condition or there is evidence of the condition." Under it are
+      recurrence, "a re-occurence or repeating of a previously resolved condition", and relapse, "a return of a condition, or
+      signs and symptoms after a period of improvement or remission". Of inactive it says: "The subject is no longer
+      experiencing the symptoms of the condition or there is no longer evidence of the condition." Under it are resolved, "there
+      is a negligible perceived risk of the symptoms returning", and remission, "there is a risk of the symptoms returning". So
+      a remission is not a resolution, and each record keeps its own status. But each of the three says "no longer experiencing
+      the symptoms" where the other source says that the person has them, and that is what the word is about. Of the day a
+      condition ended FHIR says (https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_): "There is no explicit distinction between resolution and remission
+      because in many cases the distinction is not clear." And: "If there is no abatement element, it is unknown whether the
+      condition has resolved or entered remission; applications and users should generally assume that the condition is still
+      valid."
+      Three things differ from an allergy.
+      A condition comes back, and two episodes are no disagreement: where the one that is over gives the day it ended, and the
+      active one began on a later day, there is no word, and the entry reads as C6 has it. Each day is read as the days its
+      precision covers, and an end before its own onset is none (M14). Where either day is missing, or the two meet, nothing
+      tells the two apart. The same source that says a condition is active and then that it is over has changed its mind: under
+      one name that is the record's next state (C2), and under two the active one counts no more once a later document of that
+      source says that it is over and gives no active one (cascade:endedSinceBySource). A change time shows no such thing: a
+      server that changed one record still gives the other. And what the person entered of their own condition may be its status
+      (C6): where it is, that is shown as they said it, with no word.
+      Where another hospital gives an old "active" again after that, in a document made later, C6 takes the newer document's
+      word, as of any state a document confirms: the condition reads active, unmarked. No source says that it only repeats
+      another's, so the list has it, which is the safer reading.
 
     What these records give, where the first is of June and the other is earlier, of the same day and later. One that is in
     use and asked about says so; a pharmacy fill is of another kind, so an entry of its own (M3), gives this one nothing and is never marked:
@@ -979,7 +1005,7 @@ Feature: Currency
     stays listed, is this rule's choice: to miss one that is taken is the worse mistake.
     tests/fixtures/answers-on-a-medicine-put-back-into-a-new-pod shows each. An entry with both words is asked about once, as one-stopped.
 
-    still-active asks whether the allergy is still there, and is answered in the same way by a StillPresent, a NoLongerPresent
+    still-active asks nothing of a condition, and of an allergy it asks whether it is still there, and is answered in the same way by a StillPresent, a NoLongerPresent
     or a NotSureIfPresent (cascade:answersPresenceOf). The newest answer is the one read, and it answers while it stands for
     every record that says other than the person does: a NoLongerPresent for each that is active, a StillPresent for each that
     is over, a NotSureIfPresent for both. A record that agrees with the person is no news, and neither is a repeat. A
