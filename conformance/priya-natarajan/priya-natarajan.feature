@@ -180,13 +180,18 @@ Feature: Priya Natarajan's pod
     FFC-MED-FLUTICASONE-2 is a record of its own. Both state the same start, 2024-10-15, so their periods share that
     day, and the matcher joins it to FFC-MED-FLUTICASONE-1 by the same product code (M15, M16).
 
-    Example: fluticasone, completed in the second download, is a new record joined to the first in one entry, which it leads and shows stopped
+    It gives no stop, so completed does not say that taking it ended. C-CDA's general guidance says that "most acts in the
+    EVN mood usually have a statusCode of "completed"", and C-CDA R2.1's Medication Activity that "Ongoing medications will
+    not have a stop date". So the C-CDA adapter writes no status for it and reports the word, and the entry shows the one
+    its first download states, active.
+
+    Example: fluticasone, completed in the second download, is a new record joined to the first in one entry, which it leads and still shows active
       Then the medication entries include these:
         | members                                      |
         | FFC-MED-FLUTICASONE-1, FFC-MED-FLUTICASONE-2 |
       And the entry of FFC-MED-FLUTICASONE-2 shows:
         | field         | value                 |
-        | status        | stopped               |
+        | status        | active                |
         | lead member   | FFC-MED-FLUTICASONE-2 |
 
   Rule: P12. A name read through an originalText reference
