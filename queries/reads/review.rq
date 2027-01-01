@@ -191,7 +191,7 @@ WHERE {
         ?record ?against ?other ; cascade:inEntry ?about .
         FILTER (?kind = "one-stopped" || NOT EXISTS { ?inUse cascade:besideStopped ?stopped ; cascade:inEntry ?about })
         FILTER NOT EXISTS {
-          ?answer cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:wasAttributedTo/a prov:Person .
+          ?answer prov:hadMember ?record ; cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:wasAttributedTo/a prov:Person .
           FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
           FILTER NOT EXISTS {
             ?one ?against ?two . ?one cascade:inEntry ?about .
