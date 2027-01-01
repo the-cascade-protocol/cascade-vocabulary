@@ -11,6 +11,8 @@ from rdflib.namespace import SKOS, XSD
 
 from contract import CASCADE, PROV, query
 from ontologies import terms
+from test_allergies_called_over import Allergy
+from test_allergies_called_over import told as allergy
 from test_entry_disagreements import Clinics, Said, name_of, record
 from test_newest_document import CURRENT_VERSION, EVERYDAY, PERSON
 
@@ -270,6 +272,29 @@ class TestWhatTheEntryOfAResultSaysOfItsRecords:
             alone = Case((number("north", OLD, "7.1", "HH"),), ("HH",))
             pod = told(Case(()), alone.documents)
             assert shows(pod) == (("HH",), {})
+
+    class TestGivenAnAllergyAndAResult:
+        """given an allergy one record calls over and another active, and a result whose records differ"""
+
+        @staticmethod
+        def stating(words, *flags):
+            return (("resultValueKind", CASCADE.TextResultValue), ("resultValueText", words),
+                    *(("resultInterpretationCode", URIRef(FLAG + flag)) for flag in flags))
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_says_of_the_allergy_no_word_of_a_result(self, engine):
+            """says of the allergy no word of a result, whatever its records state"""
+            pod = allergy(Allergy("active", OLD, more=self.stating("7.1", "HH")), Allergy("resolved", NEW, more=self.stating("4.1")))
+            assert shows(pod, engine)[1].keys() == {"still-active"}
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_says_of_the_result_no_word_of_an_allergy(self, engine):
+            """says of the result no word of an allergy, whatever its records state"""
+            documents = (number("north", OLD, "7.1", "HH"), number("south", NEW, "4.1"))
+            pod = told(Case(documents), documents)
+            for of, made, status in (("north", OLD, "active"), ("south", NEW, "resolved")):
+                pod.add((URIRef(f"urn:x:version:{of}-{made}"), CASCADE.clinicalStatus, Literal(status)))
+            assert shows(pod, engine)[1].keys() == {VALUES, CRITICAL}
 
 
 class TestTheCodesTheRuleNames:
