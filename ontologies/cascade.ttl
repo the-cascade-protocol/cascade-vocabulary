@@ -5168,19 +5168,265 @@ cascade:ClinVar a cascade:CodeSystem ;
     cascade:codingSystemUri "http://www.ncbi.nlm.nih.gov/clinvar"^^xsd:anyURI ;
     dct:source <https://github.com/HL7/UTG/blob/18bfa0662fbf6c9f6f51922e46c534b00d987848/input/sourceOfTruth/external/hta/namingSystems/clinVarV.xml> .
 
-cascade:DataAbsentReason a cascade:CodeSystem ;
+cascade:DataAbsentReason a cascade:CodeSystem , skos:ConceptScheme ;
     rdfs:label "FHIR data absent reason"@en ;
-    rdfs:comment "The code as FHIR writes it: unknown, asked-unknown, masked. Cascade's own space: HL7 Terminology, which publishes the system, registers no IRI stem for it, and Bioregistry names HL7's code systems, not their codes."@en ;
+    rdfs:comment "The code as FHIR writes it: unknown, asked-unknown, masked. Cascade's own space: HL7 Terminology, which publishes the system, registers no IRI stem for it, and Bioregistry names HL7's code systems, not their codes. Each of its codes is a concept of this scheme, with HL7's display as its skos:prefLabel, which a reader shows where the source gave its reason by the code alone (cascade:absentReasonText), the code as its skos:notation and HL7's parent of it as its skos:broader."@en ;
     void:uriSpace "https://ns.cascadeprotocol.org/codes/data-absent-reason/" ;
     cascade:codingSystemUri "http://terminology.hl7.org/CodeSystem/data-absent-reason"^^xsd:anyURI ;
     dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> .
 
-cascade:NullFlavor a cascade:CodeSystem ;
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Unknown" ;
+    skos:notation "unknown" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/asked-unknown> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Asked But Unknown" ;
+    skos:notation "asked-unknown" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/temp-unknown> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Temporarily Unknown" ;
+    skos:notation "temp-unknown" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/not-asked> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Not Asked" ;
+    skos:notation "not-asked" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/asked-declined> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Asked But Declined" ;
+    skos:notation "asked-declined" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/masked> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Masked" ;
+    skos:notation "masked" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/not-applicable> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Not Applicable" ;
+    skos:notation "not-applicable" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/unsupported> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Unsupported" ;
+    skos:notation "unsupported" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/as-text> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "As Text" ;
+    skos:notation "as-text" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/error> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Error" ;
+    skos:notation "error" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/not-a-number> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Not a Number (NaN)" ;
+    skos:notation "not-a-number" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/data-absent-reason/error> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/negative-infinity> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Negative Infinity (NINF)" ;
+    skos:notation "negative-infinity" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/data-absent-reason/error> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/positive-infinity> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Positive Infinity (PINF)" ;
+    skos:notation "positive-infinity" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/data-absent-reason/error> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/not-performed> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Not Performed" ;
+    skos:notation "not-performed" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/data-absent-reason/not-permitted> a skos:Concept ;
+    skos:inScheme cascade:DataAbsentReason ;
+    skos:prefLabel "Not Permitted" ;
+    skos:notation "not-permitted" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-data-absent-reason.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+cascade:NullFlavor a cascade:CodeSystem , skos:ConceptScheme ;
     rdfs:label "HL7 v3 NullFlavor"@en ;
-    rdfs:comment "The code as CDA writes it in nullFlavor, upper case: NI, UNK, ASKU. Cascade's own space, as cascade:DataAbsentReason's is."@en ;
+    rdfs:comment "The code as CDA writes it in nullFlavor, upper case: NI, UNK, ASKU. Cascade's own space, as cascade:DataAbsentReason's is, and each of its codes a concept of this scheme, as that one's are."@en ;
     void:uriSpace "https://ns.cascadeprotocol.org/codes/nullflavor/" ;
     cascade:codingSystemUri "http://terminology.hl7.org/CodeSystem/v3-NullFlavor"^^xsd:anyURI ;
     dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/NI> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "NoInformation" ;
+    skos:notation "NI" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/NP> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "not present" ;
+    skos:notation "NP" ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/NAV> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "temporarily unavailable" ;
+    skos:notation "NAV" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/ASKU> , <https://ns.cascadeprotocol.org/codes/nullflavor/NAVU> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/DER> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "derived" ;
+    skos:notation "DER" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/INV> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/OTH> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "other" ;
+    skos:notation "OTH" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/INV> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/UNC> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "un-encoded" ;
+    skos:notation "UNC" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/INV> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/INV> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "invalid" ;
+    skos:notation "INV" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/NI> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/MSK> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "masked" ;
+    skos:notation "MSK" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/NI> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/NA> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "not applicable" ;
+    skos:notation "NA" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/NI> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/UNK> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "unknown" ;
+    skos:notation "UNK" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/NI> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/NINF> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "negative infinity" ;
+    skos:notation "NINF" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/OTH> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/PINF> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "positive infinity" ;
+    skos:notation "PINF" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/OTH> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/ASKU> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "asked but unknown" ;
+    skos:notation "ASKU" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/NASK> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "not asked" ;
+    skos:notation "NASK" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/NAVU> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "Not available" ;
+    skos:notation "NAVU" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/QS> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "Sufficient Quantity" ;
+    skos:notation "QS" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+
+<https://ns.cascadeprotocol.org/codes/nullflavor/TRC> a skos:Concept ;
+    skos:inScheme cascade:NullFlavor ;
+    skos:prefLabel "trace" ;
+    skos:notation "TRC" ;
+    skos:broader <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> ;
+    dct:source <https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html> ;
+    dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
 
 cascade:ReferenceRangeMeaning a cascade:CodeSystem ;
     rdfs:label "FHIR reference range meaning"@en ;

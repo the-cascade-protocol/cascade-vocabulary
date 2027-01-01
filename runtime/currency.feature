@@ -652,6 +652,15 @@ Feature: Currency
     is quoted above, why this record has no value, and nothing of another record's number, and the rule cannot read the
     words. A component's reason is of that component (FHIR R4, Observation.component.dataAbsentReason), not of the result.
 
+    The reason a record gives for having no value is information for the person, who otherwise sees an empty result and not
+    that the test has to be done again. An entry with no value gives the reason of the member that decided that it has none;
+    where no member did, or that one gives no reason, the lead's; and no other member's, whose reason says why that record has
+    no value. An entry with a value gives none for the whole unless the member the value is from states one itself, as of a
+    blood pressure whose numbers are its components'. A component with no value gives its own, of that same member alone. So
+    a reason never stands beside another record's number. It is given as its source did, in words (cascade:absentReasonText)
+    or by a code, and where there are no words, by what HL7 calls the code (its skos:prefLabel). It is no disagreement (C6h)
+    and asks nothing of the person.
+
     A record that says no (M26), one cancelled or stated as not observed, gives no value while another member says none of
     that, whichever leads.
 
