@@ -37,6 +37,7 @@ CONSTRUCT {
 WHERE {
   {
     ?entry cascade:leadMember ?lead .
+    ?lead cascade:recordKind ?recordKind . FILTER (?recordKind IN ("Lab result", "Observation"))
     ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
     ?version cascade:resultInterpretationCode ?flag .
     OPTIONAL { ?entry cascade:valueFrom ?shown }
@@ -54,6 +55,7 @@ WHERE {
                                                 <https://ns.cascadeprotocol.org/codes/observationinterpretation/LU>))))
   } UNION {
     ?entry cascade:leadMember ?lead .
+    ?lead cascade:recordKind ?recordKind . FILTER (?recordKind IN ("Lab result", "Observation"))
     OPTIONAL { ?entry cascade:firstValueMember ?first }
     BIND (IF(EXISTS { ?entry cascade:valueDecidingCandidate ?lead }, ?lead, COALESCE(?first, ?lead)) AS ?deciding)
     OPTIONAL { ?entry cascade:valueFrom ?shown }
