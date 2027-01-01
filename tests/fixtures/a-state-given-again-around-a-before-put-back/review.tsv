@@ -1,6 +1,10 @@
 ?kind	?about	?named	?release
 "no-basis"	<urn:x:penicillin>	<urn:x:penicillinActiveRevision>	
 "no-basis"	<urn:x:penicillin>	<urn:x:penicillinOverRevision>	
+"no-basis"	<urn:x:egg>	<urn:x:eggActiveRevision>	
+"no-basis"	<urn:x:egg>	<urn:x:eggOverRevision>	
+"no-basis"	<urn:x:walnut>	<urn:x:walnutActiveRevision>	
+"no-basis"	<urn:x:walnut>	<urn:x:walnutOverRevision>	
 "no-basis"	<urn:x:asthma>	<urn:x:asthmaActiveRevision>	
 "no-basis"	<urn:x:asthma>	<urn:x:asthmaOverRevision>	
 "no-basis"	<urn:x:dust>	<urn:x:dustActiveRevision>	
