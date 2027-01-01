@@ -44,8 +44,8 @@ Feature: Medication lifecycle
        start, not taking, cancel) are not-taken; one that says taking ended, as no longer or discontinu, is stopped.
     6. Any other status is unknown.
 
-    What a request asks comes before these steps, but where they class its status stopped, not-taken or entered-in-error:
-    the request is over, or never was, and has that class.
+    What a request asks comes before these steps, but where they class its status entered-in-error: that says only that
+    the record is void, whatever it asked.
 
     - A version that states cascade:doNotPerform true is do-not-take. FHIR R4: "If true indicates that the provider is
       asking for the medication request not to occur." Its status active says that the request is in force, and never
@@ -55,11 +55,13 @@ Feature: Medication lifecycle
     - But one whose status says that the request does not stand is unknown. On hold, it "has been temporarily withdrawn";
       a draft is "not yet complete or ready for action" (FHIR R4, RequestStatus); and "A status of completed for a
       "doNotPerform" request indicates that the period of non-performance is now satisfied and the request no longer
-      holds" (Request.status). Completed is read so only of a request that states an intent, as every FHIR one does: in
+      holds" (Request.status). Stopped or cancelled (C-CDA's aborted too), the source ended or withdrew its request: it
+      never says that taking the medication ended, or that it was not taken, which are what stopped and not-taken say. Completed is read so only of a request that states an intent, as every FHIR one does: in
       C-CDA it may mean that "the prescription writing has been completed" (C-CDA on FHIR).
     - A status that is unknown, not read or not stated, and that C-CDA completed, say neither. They are do-not-take by
       our choice, so that a warning is not lost, and no source says that such a request is in force.
-    - Else, one that states cascade:medicationRequestIntent "proposal" is unknown, as a draft is. FHIR R4 calls it "a
+    - Else, one that states cascade:medicationRequestIntent "proposal" is unknown, as a draft is, one stopped or cancelled
+      included: a suggestion withdrawn says nothing of whether the medication was taken. FHIR R4 calls it "a
       suggestion made by someone/something that doesn't have an intention to ensure it occurs and without providing an
       authorization to act": no evidence either way.
 
