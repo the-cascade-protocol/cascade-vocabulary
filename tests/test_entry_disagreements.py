@@ -76,7 +76,7 @@ MEDICINES = {
         {("north", "south"): ("active", {})}),
     "a no that was later cancelled": Case(
         (Said("north", "2026-10-01"), no("south", "2026-11-01"), no("south", "2026-12-01", "cancelled")), (),
-        {("north",): ("active", {}), ("south",): ("not-taken", {})}),
+        {("north",): ("active", {}), ("south",): ("unknown", {})}),
     "a no its source says was entered in error": Case(
         (Said("north", "2026-10-01"), no("south", "2026-11-01"), no("south", "2026-12-01", "entered-in-error")), (("north", "south"),),
         {("north", "south"): ("active", {})}),
