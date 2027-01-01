@@ -1,0 +1,21 @@
+# The sightings of a plan that would take the place of what was done (C2, step 2c). Each weighing's pick is the least version IRI
+# of the states last seen in it, the ladder's seventh step. Where the pick of them all is a plan, and the pick with no plan
+# among them says that the act was done, every sighting of a plan is set aside. So they are where the plan was seen no earlier
+# than what was done and only its name made it the second: a source that gives both in one document settles nothing by its
+# date. Where what was done is the later, the plan was carried out, and nothing is set aside. Nor is it where its source
+# has since taken back what was done, or said that it was not: then that is the pick without the plan.
+# The record then says so of itself (cascade:numberAlsoNamesAPlan), which its entry shows beside its status (C6h).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+CONSTRUCT { ?record cascade:sightingSetAsideForWhatWasDone ?s ; cascade:numberAlsoNamesAPlan ?record }
+WHERE {
+  { SELECT ?record (MIN(STR(?ofAll)) AS ?first) WHERE { ?record cascade:lastSeenWithPlans ?ofAll } GROUP BY ?record }
+  { SELECT ?record (MIN(STR(?ofNoPlan)) AS ?firstWithout) WHERE { ?record cascade:lastSeenWithoutPlans ?ofNoPlan } GROUP BY ?record }
+  BIND (IRI(?first) AS ?pick)
+  BIND (IRI(?firstWithout) AS ?pickWithout)
+  FILTER EXISTS { ?record cascade:doneState ?pickWithout }
+  FILTER EXISTS { ?record cascade:lastSeenWithPlans ?seenAsLate ; cascade:planState ?seenAsLate }
+  FILTER (?pick = ?pickWithout || EXISTS { ?record cascade:planState ?pick })
+  ?record cascade:planState ?plan ; cascade:standingSighting ?s .
+  ?s cascade:sightingOf ?revision . ?revision cascade:version ?plan .
+}

@@ -3498,6 +3498,37 @@ cascade:sightingSetAsideByWithdrawal a owl:ObjectProperty ;
     rdfs:comment "Derived: a standing sighting of another state of a record than one its source took it back by (cascade:withdrawnNoLaterThan), where that state is not provably newer than the withdrawal (cascade:shownNoEarlierThan, cascade:givenLiveAfter) and the person did not enter it; or one of the withdrawal itself that rests on the day a file was brought in, where another state is cascade:givenLiveAfter its import. It is no cascade:candidateSighting. The review lists a state set aside beside the withdrawal (cascade:pickedWithNoBasisOver)."@en ;
     rdfs:range cascade:Sighting .
 
+cascade:planState a owl:ObjectProperty ;
+    rdfs:label "plan state"@en ;
+    rdfs:comment "Derived: of a vaccination, a procedure or a visit whose source gives it as done under the same number too (cascade:doneState), a version that says it is planned (cascade:planned) or is not to be done (cascade:doNotPerform), that no person entered and whose cascade:workflowStatus is neither entered-in-error nor planned: the last is a status its source states, and its own later word stands (queries/derivations/states-done-and-planned.rq; runtime/currency.feature, C2, step 2c)."@en .
+
+cascade:doneState a owl:ObjectProperty ;
+    rdfs:label "done state"@en ;
+    rdfs:comment "Derived: of a record with a cascade:planState, a version that says the act was done or has begun: it states no plan, no other of cascade:NegativeStatements, and no cascade:workflowStatus of not-done, cancelled, preparation, unknown or entered-in-error (queries/derivations/states-done-and-planned.rq; runtime/currency.feature, C2, step 2c)."@en .
+
+cascade:weighedWithPlans a owl:ObjectProperty ;
+    rdfs:label "weighed with plans"@en ;
+    rdfs:comment "Derived: of a record with a cascade:planState, a sighting the ladder's third and fourth steps would leave of those of every state (queries/derivations/sightings-weighed-with-and-without-plans.rq)."@en ;
+    rdfs:range cascade:Sighting .
+
+cascade:weighedWithoutPlans a owl:ObjectProperty ;
+    rdfs:label "weighed without plans"@en ;
+    rdfs:comment "Derived: of a record with a cascade:planState, a sighting the ladder's third and fourth steps would leave of those of its other states (queries/derivations/sightings-weighed-with-and-without-plans.rq)."@en ;
+    rdfs:range cascade:Sighting .
+
+cascade:lastSeenWithPlans a owl:ObjectProperty ;
+    rdfs:label "last seen with plans"@en ;
+    rdfs:comment "Derived: of a record with a cascade:planState, a version the ladder's first six steps would leave of every state (queries/derivations/states-last-seen-with-and-without-plans.rq)."@en .
+
+cascade:lastSeenWithoutPlans a owl:ObjectProperty ;
+    rdfs:label "last seen without plans"@en ;
+    rdfs:comment "Derived: of a record with a cascade:planState, a version the ladder's first six steps would leave of its other states (queries/derivations/states-last-seen-with-and-without-plans.rq)."@en .
+
+cascade:sightingSetAsideForWhatWasDone a owl:ObjectProperty ;
+    rdfs:label "sighting set aside for what was done"@en ;
+    rdfs:comment "Derived: a standing sighting of a cascade:planState of a record that would else read as planned, or as not to be done, though its source gave it as done: a plan is no newer state of what was done. It is no cascade:candidateSighting (queries/derivations/sightings-set-aside-for-what-was-done.rq; runtime/currency.feature, C2, step 2c). The review does not ask about it: the entry says cascade:SameNumberPlan."@en ;
+    rdfs:range cascade:Sighting .
+
 cascade:sightingThatGaveWay a owl:ObjectProperty ;
     rdfs:label "sighting that gave way"@en ;
     rdfs:comment "Derived: a standing sighting in a live pull or a connect that is no cascade:candidateSighting because a ClockDiscounted discounts its time and the record has a date a source gave. The review lists its state (cascade:pickedWithNoBasisOver)."@en ;
@@ -3542,7 +3573,7 @@ cascade:stateGivenSinceJudged a owl:ObjectProperty ;
 
 cascade:candidateSighting a owl:ObjectProperty ;
     rdfs:label "candidate sighting"@en ;
-    rdfs:comment "Derived: a sighting of one of the record's states still in the running once the ladder's steps up to the fourth have removed what they remove: it is a cascade:standingSighting, which the person's judgments leave; no withdrawal sets it aside (cascade:sightingSetAsideByWithdrawal); of those left, it carries the latest source change time, pav:lastUpdateOn, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en ;
+    rdfs:comment "Derived: a sighting of one of the record's states still in the running once the ladder's steps up to the fourth have removed what they remove: it is a cascade:standingSighting, which the person's judgments leave; no withdrawal sets it aside (cascade:sightingSetAsideByWithdrawal), nor an act that was done, of which it is a plan (cascade:sightingSetAsideForWhatWasDone); of those left, it carries the latest source change time, pav:lastUpdateOn, or carries none; it does not rest on the day a file was brought in where one left has a time of another kind that stands; and a ClockDiscounted does not discount it where one left has a date its source gave, unless a person entered it."@en ;
     rdfs:range cascade:Sighting .
 
 cascade:lastObservedAsOf a owl:DatatypeProperty ;
@@ -4160,9 +4191,9 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
 
 cascade:EntryDisagreements a skos:ConceptScheme ;
     rdfs:label "entry disagreements"@en ;
-    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next three ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the one after them, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers. The last four are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. A reader shows a word it does not know as written."@en ;
+    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next three ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the one after them, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers. The next four are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. The last, cascade:SameNumberPlan, is on the row alone too, and asks nothing. A reader shows a word it does not know as written."@en ;
     skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:OneNotTakenDisagreement , cascade:NoStopDateGiven , cascade:StillActiveDisagreement ,
-        cascade:DifferentResultValues , cascade:DifferentResultUnits , cascade:CriticalValueNotShown , cascade:FlagNotShown .
+        cascade:DifferentResultValues , cascade:DifferentResultUnits , cascade:CriticalValueNotShown , cascade:FlagNotShown , cascade:SameNumberPlan .
 
 cascade:DoNotTakeDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
@@ -4234,6 +4265,14 @@ cascade:FlagNotShown a skos:Concept ;
     skos:definition "Another record of the result states a value that no rule can compare with the one the entry shows, as two answers in different words, or the entry shows no value, and that record's source flags its value otherwise than N (normal), by a code the record shown does not state; or it states no value, and a flag that cascade:ResultFlagMeanings gives no meaning, as POS. Its flag is not shown beside a value it may not be of, and this word says that there is one. A critical flag is cascade:CriticalValueNotShown."@en ;
     cascade:disagreementProperty cascade:besideFlagNotShown .
 
+cascade:SameNumberPlan a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "its source gave the same number to a plan"@en ;
+    skos:notation "same-number-plan" ;
+    skos:definition "A vaccination, a procedure or a visit that its source says was done, or has begun, and whose number the same source also gives to a plan: that it is planned, or is not to be done. The plan is not the older of the two, so it is not one that was carried out. HL7's RIM, of which CDA R2 is made, says of an act's id: \"A unique identifier for the Act\", and of its mood: \"The moodCode of a single Act-instance never changes. Mood is not state. To describe the progression of a business activity from defined to planned to executed, etc. one must instantiate different Act-instances\". So the plan is another act, such as the next dose, and takes nothing from the one that was done, which the entry shows. It may be one still to come, and no source says which. A person is not asked."@en ;
+    rdfs:seeAlso <https://hl7.org/cda/stds/online-navigation/infrastructure/rim/rim.htm> ;
+    cascade:disagreementProperty cascade:numberAlsoNamesAPlan .
+
 cascade:disagreementProperty a owl:AnnotationProperty ;
     rdfs:label "disagreement property"@en ;
     rdfs:comment "Of a concept of cascade:EntryDisagreements, the derived property that holds from a record of the entry to the one it stands beside: the concept holds of each entry with such a record. Of a concept that one record alone makes true, the property holds from that record to itself."@en ;
@@ -4282,6 +4321,10 @@ cascade:besideCriticalValueNotShown a owl:ObjectProperty ;
 cascade:besideFlagNotShown a owl:ObjectProperty ;
     rdfs:label "beside flag not shown"@en ;
     rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value no rule compares with the one shown, or that is not shown because there is none, and a flag on it that is neither N nor critical, or that states no value and a flag with no meaning in cascade:ResultFlagMeanings (cascade:FlagNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+
+cascade:numberAlsoNamesAPlan a owl:ObjectProperty ;
+    rdfs:label "number also names a plan"@en ;
+    rdfs:comment "Derived: of a vaccination, a procedure or a visit that reads as done while its source gave the same number to a plan no older than that, the record itself (queries/derivations/sightings-set-aside-for-what-was-done.rq, rule C6h): the concept is about one record, and not about two."@en .
 
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;

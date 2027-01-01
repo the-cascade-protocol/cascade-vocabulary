@@ -1,0 +1,6 @@
+?entry	?lead	?name	?status	?criticality	?severity	?severityNotRanked	?date	?dateBasis	?takingAnswer	?takingSaidBy	?takingAt	?takingJudgment	?directionsDiffer
+<urn:cascade:entry:b672fa1ae6050752a77495397f2d9c7da939e9929cc02ba129e4d76bb5d35bd2>	<urn:x:flu>	"Influenza"	"completed"				"2026-03-02"^^<http://www.w3.org/2001/XMLSchema#date>						
+<urn:cascade:entry:50b8b9c0ba837d65a661fa4543a2f105a5884e8d55d79f7da6e8f3eb9aaadff3>	<urn:x:mmr>	"MMR"	"completed"				"2026-03-03"^^<http://www.w3.org/2001/XMLSchema#date>						
+<urn:cascade:entry:ffecd578f03dedbd62f27dbdbd6a51e4b3ab693c6ae4d7bc91cc4b47f83e5216>	<urn:x:colonoscopy>	"Colonoscopy"	"completed"				"2026-05-04"^^<http://www.w3.org/2001/XMLSchema#date>						
+<urn:cascade:entry:beb7dc1a048c6cfa24d5d0554996eb29a49487c77ff1c1868099fd2c0c37b8c8>	<urn:x:visit>	"Follow-up"	"finished"				"2026-03-10"^^<http://www.w3.org/2001/XMLSchema#date>						
+<urn:cascade:entry:b2552952b980d9d243322b7a07663819120eb7c316fc762a01fc90ee66cccb5b>	<urn:x:xray>	"Chest X-ray"					"2026-07-01"^^<http://www.w3.org/2001/XMLSchema#date>	"planned-time"					

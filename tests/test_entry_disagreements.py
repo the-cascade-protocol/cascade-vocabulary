@@ -325,6 +325,7 @@ class TestWords:
         """has each word in both reads, and among the warnings a person acknowledges but for those a Taking answers
 
         The words of a result's value and flags are on the row alone (C6i): the review has the matcher's finding of the two.
+        So is that of an act whose number names a plan too, which asks nothing (C6h).
         """
         scheme, concepts = terms(), set(terms().subjects(SKOS.inScheme, CASCADE.EntryDisagreements))
         words = {str(scheme.value(each, SKOS.notation)): (name_of(scheme.value(each, CASCADE.disagreementProperty).replace("#", ":")),
@@ -339,7 +340,7 @@ class TestWords:
         listed = dict(re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\)', query("reads/disagreements.rq")))
         warning = documents()["judge.schema.json"]["$defs"]["acknowledged"]["properties"]["warning"]["x-cascade-values"]
         assert rows == warns
-        assert asks == {against: word for word, (against, _) in words.items() if word not in warns and word not in OF_A_RESULT}
+        assert asks == {against: word for word, (against, _) in words.items() if word not in warns and word not in (*OF_A_RESULT, "same-number-plan")}
         assert listed == {against: word for word, (against, _) in words.items()}
         assert warning == {word: f"cascade:{concept}" for word, (_, concept) in warns.items()}
 
