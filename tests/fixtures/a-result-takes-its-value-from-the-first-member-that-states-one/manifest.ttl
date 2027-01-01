@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-result-takes-its-value-from-the-first-member-that-states-one" ;
-  rdfs:comment "Ten tests, each two or three records a person joined, the lead in the newest document or entered last: one still waiting beside a final 7.1, a lead with its own value and no status, one whose specimen clotted, a coded answer, a blood pressure in parts, one whose only part has no value, a panel that names its members, one not observed, one the person entered twice, and one no record gives a value for." ;
+  rdfs:comment "Twenty tests, each two or three records a person joined, the lead in the newest document or entered last: one still waiting beside a final 7.1, a lead with its own value and no status, one whose specimen clotted, a coded answer, a blood pressure in parts, one whose only part has no value, a panel that names its members, one not observed, one the person entered twice, one no record gives a value for, and ten of a final 7.1 and a newer record with no value: corrected, amended, cancelled, final or waiting with a reason that says the test gave no good value, final with a reason in words alone, final with an unknown value, final with no reason, and waiting with an unknown value." ;
   mf:entries (
     <#where-each-result-takes-its-value-from>
   ) .
 
 <#where-each-result-takes-its-value-from> a mf:QueryEvaluationTest ;
   mf:name "where-each-result-takes-its-value-from" ;
-  rdfs:comment "Value, range and status are one record's. The lead's when it states a value, a coded answer, parts and a panel's members among them, and then the other's final is not its status. Else the next member's that states one: a reason for no value is none, a part with no value is none, a record that says not observed gives none beside one that was, and what the person entered comes before a document's. With no value anywhere, the status is the latest stated and the range the lead's." ;
+  rdfs:comment "Value, range and status are one record's. The lead's when it states a value, a coded answer, parts and a panel's members among them, and then the other's final is not its status. Else the next member's that states one: an unknown value is none, a part with no value is none, and what the person entered comes before a document's. But where the lead says there is no value, by its status, by not observed or by its reason, the entry has no value and no range, and the status is the lead's. With no value anywhere, the status is the latest stated and the range the lead's." ;
   mf:action [ qt:query <where-each-result-takes-its-value-from.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <where-each-result-takes-its-value-from.tsv> .

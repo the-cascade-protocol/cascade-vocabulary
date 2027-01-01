@@ -1,11 +1,21 @@
 ?lead	?valueFrom	?statusFrom	?low
 <urn:x:potassiumWaiting>	<urn:x:potassiumFinal>	<urn:x:potassiumFinal>	"3.5"
 <urn:x:glucoseLater>	<urn:x:glucoseLater>		
-<urn:x:sodiumClotted>	<urn:x:sodiumFinal>	<urn:x:sodiumFinal>	
+<urn:x:sodiumClotted>		<urn:x:sodiumClotted>	
 <urn:x:strepCoded>	<urn:x:strepCoded>	<urn:x:strepCoded>	
 <urn:x:pressureInParts>	<urn:x:pressureInParts>	<urn:x:pressureInParts>	
 <urn:x:apgarOfNoPart>	<urn:x:apgarInAll>	<urn:x:apgarInAll>	
 <urn:x:panelOfRecords>	<urn:x:panelOfRecords>	<urn:x:panelOfRecords>	
-<urn:x:ironNotObserved>	<urn:x:ironFound>	<urn:x:ironFound>	
+<urn:x:ironNotObserved>		<urn:x:ironNotObserved>	
 <urn:x:calciumEnteredLater>	<urn:x:calciumEntered>	<urn:x:calciumEntered>	
 <urn:x:zincWaiting>		<urn:x:zincFinal>	
+<urn:x:newerCorrected>		<urn:x:newerCorrected>	
+<urn:x:newerAmended>		<urn:x:newerAmended>	
+<urn:x:newerCancelled>		<urn:x:newerCancelled>	
+<urn:x:newerFinalError>		<urn:x:newerFinalError>	
+<urn:x:newerFinalNotANumber>		<urn:x:newerFinalNotANumber>	
+<urn:x:newerNotPerformed>		<urn:x:newerNotPerformed>	
+<urn:x:newerFinalInWords>		<urn:x:newerFinalInWords>	
+<urn:x:newerFinalUnknown>	<urn:x:olderFinalUnknown>	<urn:x:olderFinalUnknown>	"0.5"
+<urn:x:newerFinalNoReason>	<urn:x:olderFinalNoReason>	<urn:x:olderFinalNoReason>	"0.5"
+<urn:x:newerWaitingUnknown>	<urn:x:olderWaitingUnknown>	<urn:x:olderWaitingUnknown>	"0.5"

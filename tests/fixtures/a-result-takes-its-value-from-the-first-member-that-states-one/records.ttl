@@ -147,7 +147,11 @@ _:northgate rdfs:label "Northgate" .
 :ironNotObservedVersion prov:specializationOf :ironNotObserved ; cascade:patient :subject ; cascade:testName "Iron" ; cascade:testCode <http://loinc.org/rdf/2498-4> ;
     cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
     cascade:statedAbsent true ;
-    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "40" .
+    cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "40" ;
+    cascade:referenceRange <urn:x:ironNotObservedVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:ironNotObservedVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:ironNotObservedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:ironNotObservedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:ironNotObservedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "10"^^xsd:decimal ; cascade:writtenValue "10" ; cascade:ucumUnit "mmol/L" .
+<urn:x:ironNotObservedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "30"^^xsd:decimal ; cascade:writtenValue "30" ; cascade:ucumUnit "mmol/L" .
 :ironNotObservedRevision a cascade:Revision ; cascade:revisionOf :ironNotObserved ; cascade:version :ironNotObservedVersion ; prov:wasDerivedFrom :document ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
 
@@ -188,4 +192,216 @@ _:northgate rdfs:label "Northgate" .
 :zincWaitingVersion prov:specializationOf :zincWaiting ; cascade:patient :subject ; cascade:testName "Zinc" ; cascade:testCode <http://loinc.org/rdf/5763-8> ;
     cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime .
 :zincWaitingRevision a cascade:Revision ; cascade:revisionOf :zincWaiting ; cascade:version :zincWaitingVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderCorrected a cascade:LaboratoryTestResult .
+:olderCorrectedVersion prov:specializationOf :olderCorrected ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderCorrectedVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderCorrectedVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderCorrectedVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderCorrectedVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderCorrectedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderCorrectedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderCorrectedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderCorrectedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderCorrectedRevision a cascade:Revision ; cascade:revisionOf :olderCorrected ; cascade:version :olderCorrectedVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerCorrected a cascade:LaboratoryTestResult .
+:newerCorrectedVersion prov:specializationOf :newerCorrected ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "corrected" .
+:newerCorrectedRevision a cascade:Revision ; cascade:revisionOf :newerCorrected ; cascade:version :newerCorrectedVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderAmended a cascade:LaboratoryTestResult .
+:olderAmendedVersion prov:specializationOf :olderAmended ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderAmendedVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderAmendedVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderAmendedVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderAmendedVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderAmendedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderAmendedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderAmendedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderAmendedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderAmendedRevision a cascade:Revision ; cascade:revisionOf :olderAmended ; cascade:version :olderAmendedVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerAmended a cascade:LaboratoryTestResult .
+:newerAmendedVersion prov:specializationOf :newerAmended ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "amended" .
+:newerAmendedRevision a cascade:Revision ; cascade:revisionOf :newerAmended ; cascade:version :newerAmendedVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderCancelled a cascade:LaboratoryTestResult .
+:olderCancelledVersion prov:specializationOf :olderCancelled ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderCancelledVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderCancelledVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderCancelledVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderCancelledVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderCancelledVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderCancelledVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderCancelledVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderCancelledVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderCancelledRevision a cascade:Revision ; cascade:revisionOf :olderCancelled ; cascade:version :olderCancelledVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerCancelled a cascade:LaboratoryTestResult .
+:newerCancelledVersion prov:specializationOf :newerCancelled ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "cancelled" .
+:newerCancelledRevision a cascade:Revision ; cascade:revisionOf :newerCancelled ; cascade:version :newerCancelledVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderFinalError a cascade:LaboratoryTestResult .
+:olderFinalErrorVersion prov:specializationOf :olderFinalError ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderFinalErrorVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderFinalErrorVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderFinalErrorVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalErrorVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderFinalErrorVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderFinalErrorVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderFinalErrorVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalErrorVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderFinalErrorRevision a cascade:Revision ; cascade:revisionOf :olderFinalError ; cascade:version :olderFinalErrorVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerFinalError a cascade:LaboratoryTestResult .
+:newerFinalErrorVersion prov:specializationOf :newerFinalError ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:valueAbsentForReason <urn:x:newerFinalErrorVersion#absent-resultValueKind> .
+<urn:x:newerFinalErrorVersion#absent-resultValueKind> cascade:absentValueProperty cascade:resultValueKind ; cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/error> .
+:newerFinalErrorRevision a cascade:Revision ; cascade:revisionOf :newerFinalError ; cascade:version :newerFinalErrorVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderFinalNotANumber a cascade:LaboratoryTestResult .
+:olderFinalNotANumberVersion prov:specializationOf :olderFinalNotANumber ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderFinalNotANumberVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderFinalNotANumberVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderFinalNotANumberVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalNotANumberVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderFinalNotANumberVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderFinalNotANumberVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderFinalNotANumberVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalNotANumberVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderFinalNotANumberRevision a cascade:Revision ; cascade:revisionOf :olderFinalNotANumber ; cascade:version :olderFinalNotANumberVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerFinalNotANumber a cascade:LaboratoryTestResult .
+:newerFinalNotANumberVersion prov:specializationOf :newerFinalNotANumber ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:valueAbsentForReason <urn:x:newerFinalNotANumberVersion#absent-resultValueKind> .
+<urn:x:newerFinalNotANumberVersion#absent-resultValueKind> cascade:absentValueProperty cascade:resultValueKind ; cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/not-a-number> .
+:newerFinalNotANumberRevision a cascade:Revision ; cascade:revisionOf :newerFinalNotANumber ; cascade:version :newerFinalNotANumberVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderNotPerformed a cascade:LaboratoryTestResult .
+:olderNotPerformedVersion prov:specializationOf :olderNotPerformed ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderNotPerformedVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderNotPerformedVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderNotPerformedVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderNotPerformedVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderNotPerformedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderNotPerformedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderNotPerformedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderNotPerformedVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderNotPerformedRevision a cascade:Revision ; cascade:revisionOf :olderNotPerformed ; cascade:version :olderNotPerformedVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerNotPerformed a cascade:LaboratoryTestResult .
+:newerNotPerformedVersion prov:specializationOf :newerNotPerformed ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "registered" ;
+    cascade:valueAbsentForReason <urn:x:newerNotPerformedVersion#absent-resultValueKind> .
+<urn:x:newerNotPerformedVersion#absent-resultValueKind> cascade:absentValueProperty cascade:resultValueKind ; cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/not-performed> .
+:newerNotPerformedRevision a cascade:Revision ; cascade:revisionOf :newerNotPerformed ; cascade:version :newerNotPerformedVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderFinalInWords a cascade:LaboratoryTestResult .
+:olderFinalInWordsVersion prov:specializationOf :olderFinalInWords ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderFinalInWordsVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderFinalInWordsVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderFinalInWordsVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalInWordsVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderFinalInWordsVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderFinalInWordsVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderFinalInWordsVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalInWordsVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderFinalInWordsRevision a cascade:Revision ; cascade:revisionOf :olderFinalInWords ; cascade:version :olderFinalInWordsVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerFinalInWords a cascade:LaboratoryTestResult .
+:newerFinalInWordsVersion prov:specializationOf :newerFinalInWords ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:valueAbsentForReason <urn:x:newerFinalInWordsVersion#absent-resultValueKind> .
+<urn:x:newerFinalInWordsVersion#absent-resultValueKind> cascade:absentValueProperty cascade:resultValueKind .
+:newerFinalInWordsRevision a cascade:Revision ; cascade:revisionOf :newerFinalInWords ; cascade:version :newerFinalInWordsVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderFinalUnknown a cascade:LaboratoryTestResult .
+:olderFinalUnknownVersion prov:specializationOf :olderFinalUnknown ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderFinalUnknownVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderFinalUnknownVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderFinalUnknownVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalUnknownVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderFinalUnknownVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderFinalUnknownVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderFinalUnknownVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalUnknownVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderFinalUnknownRevision a cascade:Revision ; cascade:revisionOf :olderFinalUnknown ; cascade:version :olderFinalUnknownVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerFinalUnknown a cascade:LaboratoryTestResult .
+:newerFinalUnknownVersion prov:specializationOf :newerFinalUnknown ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:valueAbsentForReason <urn:x:newerFinalUnknownVersion#absent-resultValueKind> .
+<urn:x:newerFinalUnknownVersion#absent-resultValueKind> cascade:absentValueProperty cascade:resultValueKind ; cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+:newerFinalUnknownRevision a cascade:Revision ; cascade:revisionOf :newerFinalUnknown ; cascade:version :newerFinalUnknownVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderFinalNoReason a cascade:LaboratoryTestResult .
+:olderFinalNoReasonVersion prov:specializationOf :olderFinalNoReason ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderFinalNoReasonVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderFinalNoReasonVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderFinalNoReasonVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalNoReasonVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderFinalNoReasonVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderFinalNoReasonVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderFinalNoReasonVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderFinalNoReasonVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderFinalNoReasonRevision a cascade:Revision ; cascade:revisionOf :olderFinalNoReason ; cascade:version :olderFinalNoReasonVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerFinalNoReason a cascade:LaboratoryTestResult .
+:newerFinalNoReasonVersion prov:specializationOf :newerFinalNoReason ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" .
+:newerFinalNoReasonRevision a cascade:Revision ; cascade:revisionOf :newerFinalNoReason ; cascade:version :newerFinalNoReasonVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:olderWaitingUnknown a cascade:LaboratoryTestResult .
+:olderWaitingUnknownVersion prov:specializationOf :olderWaitingUnknown ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "final" ;
+    cascade:resultValueKind cascade:QuantityResultValue ; cascade:resultQuantity <urn:x:olderWaitingUnknownVersion#result-quantity-AAAAAAAAAAAAAAAA> ;
+    cascade:referenceRange <urn:x:olderWaitingUnknownVersion#reference-range-BBBBBBBBBBBBBBBB> .
+<urn:x:olderWaitingUnknownVersion#result-quantity-AAAAAAAAAAAAAAAA> cascade:decimalValue "7.1"^^xsd:decimal ; cascade:writtenValue "7.1" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderWaitingUnknownVersion#reference-range-BBBBBBBBBBBBBBBB> cascade:referenceRangeLow <urn:x:olderWaitingUnknownVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> ; cascade:referenceRangeHigh <urn:x:olderWaitingUnknownVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> .
+<urn:x:olderWaitingUnknownVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-low-CCCCCCCCCCCCCCCC> cascade:decimalValue "0.5"^^xsd:decimal ; cascade:writtenValue "0.5" ; cascade:ucumUnit "mmol/L" .
+<urn:x:olderWaitingUnknownVersion#reference-range-BBBBBBBBBBBBBBBB-reference-range-high-CCCCCCCCCCCCCCCC> cascade:decimalValue "2.2"^^xsd:decimal ; cascade:writtenValue "2.2" ; cascade:ucumUnit "mmol/L" .
+:olderWaitingUnknownRevision a cascade:Revision ; cascade:revisionOf :olderWaitingUnknown ; cascade:version :olderWaitingUnknownVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:newerWaitingUnknown a cascade:LaboratoryTestResult .
+:newerWaitingUnknownVersion prov:specializationOf :newerWaitingUnknown ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
+    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:workflowStatus "registered" ;
+    cascade:valueAbsentForReason <urn:x:newerWaitingUnknownVersion#absent-resultValueKind> .
+<urn:x:newerWaitingUnknownVersion#absent-resultValueKind> cascade:absentValueProperty cascade:resultValueKind ; cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+:newerWaitingUnknownRevision a cascade:Revision ; cascade:revisionOf :newerWaitingUnknown ; cascade:version :newerWaitingUnknownVersion ; prov:wasDerivedFrom :document ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

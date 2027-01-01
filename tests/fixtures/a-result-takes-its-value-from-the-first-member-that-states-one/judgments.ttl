@@ -44,3 +44,43 @@
 :sameZinc a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :zincFinal , :zincWaiting ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameCorrected a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderCorrected , :newerCorrected ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameAmended a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderAmended , :newerAmended ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameCancelled a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderCancelled , :newerCancelled ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameFinalError a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderFinalError , :newerFinalError ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameFinalNotANumber a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderFinalNotANumber , :newerFinalNotANumber ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameNotPerformed a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderNotPerformed , :newerNotPerformed ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameFinalInWords a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderFinalInWords , :newerFinalInWords ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameFinalUnknown a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderFinalUnknown , :newerFinalUnknown ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameFinalNoReason a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderFinalNoReason , :newerFinalNoReason ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameWaitingUnknown a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderWaitingUnknown , :newerWaitingUnknown ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
