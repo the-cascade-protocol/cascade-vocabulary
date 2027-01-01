@@ -143,10 +143,19 @@ OTHERS = {
     "a vaccine given and one planned": Case(
         (Said("north", "2026-10-01", "completed"), Said("south", "2026-11-01", None, None, stating(planned=True))),
         (("north", "south"),), {("north", "south"): ("completed", {})}, CASCADE.Vaccination),
-    "an allergy beside a record that none is known": Case(
+    **{f"an allergy beside {age} record that none is known": Case(
         (Said("north", "2026-10-01", None, None, stating(clinicalStatus="active")),
+         Said("south", made, None, None, stating(noneKnownCode="716186003", clinicalStatus="active"))),
+        (("north", "south"),), {("north", "south"): ("active", {"says-no": ("north", "south")})}, CASCADE.AllergyOrIntolerance)
+       for age, made in [("a newer", "2026-11-01"), ("an older", "2026-09-01")]},
+    "two records that none is known": Case(
+        (Said("north", "2026-10-01", None, None, stating(noneKnownCode="716186003", clinicalStatus="active")),
          Said("south", "2026-11-01", None, None, stating(noneKnownCode="716186003", clinicalStatus="active"))),
         (("north", "south"),), {("north", "south"): ("active", {})}, CASCADE.AllergyOrIntolerance),
+    "a result and a newer record that it was not observed, whose status the entry then shows": Case(
+        (Said("north", "2026-10-01", "final", None, stating(resultValueKind="quantity")),
+         Said("south", "2026-11-01", "final", None, stating(statedAbsent=True))),
+        (("north", "south"),), {("north", "south"): ("stated-absent", {"says-no": ("north", "south")})}, CASCADE.LaboratoryTestResult),
     "a condition two hospitals rule out": Case(
         (Said("north", "2026-10-01", None, None, stating(verificationStatus="refuted")),
          Said("south", "2026-11-01", None, None, stating(verificationStatus="refuted"))),
