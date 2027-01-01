@@ -1,0 +1,92 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:ben a prov:Person .
+
+# Albuterol: the answer whose day is known is the entry's, though the other's name sorts last.
+:benTakesAlbuterol a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :albuterol ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:benTakesAlbuterol#absent-generatedAtTime> .
+<urn:x:benTakesAlbuterol#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:aBenStopsAlbuterol a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :albuterol ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime .
+
+# Lisinopril: the one answer stands, and states no day.
+:benTakesLisinopril a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :lisinopril ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:benTakesLisinopril#absent-generatedAtTime> .
+<urn:x:benTakesLisinopril#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+# Metformin: no one knows the day of either, so the judgment whose name sorts last is the entry's.
+:aBenStopsMetformin a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :metformin ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:aBenStopsMetformin#absent-generatedAtTime> .
+<urn:x:aBenStopsMetformin#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:bBenTakesMetformin a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :metformin ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:bBenTakesMetformin#absent-generatedAtTime> .
+<urn:x:bBenTakesMetformin#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+# The profile peanut names: an About on an unknown day, and a NotAbout on a known one, which outranks it.
+:aboutPeanuts a cascade:Judgment ; cascade:verdict cascade:About ; prov:hadMember :changedMind ; cascade:subject :subject ; cascade:basis cascade:OwnerStatement ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:aboutPeanuts#absent-generatedAtTime> .
+<urn:x:aboutPeanuts#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:notAboutPeanuts a cascade:Judgment ; cascade:verdict cascade:NotAbout ; prov:hadMember :changedMind ; cascade:subject :subject ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-02T00:00:00Z"^^xsd:dateTime .
+
+# The profile latex names: a NotAbout on an unknown day outranks no About, so the profile is held back.
+:aboutLatex a cascade:Judgment ; cascade:verdict cascade:About ; prov:hadMember :claimedAgain ; cascade:subject :subject ; cascade:basis cascade:OwnerStatement ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-03T00:00:00Z"^^xsd:dateTime .
+
+:notAboutLatex a cascade:Judgment ; cascade:verdict cascade:NotAbout ; prov:hadMember :claimedAgain ; cascade:subject :subject ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:notAboutLatex#absent-generatedAtTime> .
+<urn:x:notAboutLatex#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+# A matcher's judgment has no time and says nothing of it: it is no act in the history.
+cascade:CascadeMatcher a prov:SoftwareAgent .
+:matcherSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :lisinopril , :metformin ; cascade:matcherRule cascade:SameCodeRule ;
+    cascade:justification cascade:SameCode ; prov:wasAttributedTo cascade:CascadeMatcher .
+
+:note a oa:Annotation ; oa:motivatedBy oa:commenting ; oa:hasTarget :asthma ; oa:hasBody [ a oa:TextualBody ; rdf:value "Worse in spring." ] ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    cascade:valueAbsentForReason <urn:x:note#absent-generatedAtTime> .
+<urn:x:note#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:takenBackNote a oa:Annotation ; oa:motivatedBy oa:commenting ; oa:hasTarget :asthma ; oa:hasBody [ a oa:TextualBody ; rdf:value "Better in spring." ] ;
+    prov:wasAttributedTo :ben ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-02-04T00:00:00Z"^^xsd:dateTime .
+
+:retraction a prov:Activity ; prov:invalidated :takenBackNote ; prov:wasAssociatedWith :ben ;
+    prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:PatientRole ] ;
+    cascade:valueAbsentForReason <urn:x:retraction#absent-startedAtTime> .
+<urn:x:retraction#absent-startedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:startedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:benEntersAsthma a prov:Activity , cascade:HandEntrySession ;
+    prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] ;
+    cascade:valueAbsentForReason <urn:x:benEntersAsthma#absent-startedAtTime> .
+<urn:x:benEntersAsthma#absent-startedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:startedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .
+
+:benEntersHayFever a prov:Activity , cascade:HandEntrySession ; prov:startedAtTime "2026-02-05T00:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:agent :ben ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .

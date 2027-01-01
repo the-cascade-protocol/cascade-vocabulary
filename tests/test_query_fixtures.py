@@ -208,7 +208,7 @@ class TestMatcherComparisons:
 
 
 # The bases whose time is another triple of the revision or its document, in the order C1 takes them. The others name the
-# start of the act that generated the revision, which is its prov:generatedAtTime (N4).
+# start of the act that generated the revision, which is its prov:generatedAtTime (N4), but for an entry said earlier (D3).
 BASIS_SOURCES = {
     CASCADE.ObservedFromDocumentCreated: DCTERMS.created,
     CASCADE.ObservedFromSourceChanged: URIRef("http://purl.org/pav/lastUpdateOn"),
@@ -237,6 +237,9 @@ def test_observed_as_of_is_the_time_its_basis_names(fixture):
             continue  # ranked from a time that may be partial or zoneless (C1), so not equal to it
         if basis in BASIS_SOURCES:
             sources = [time for subject in subjects if subject for time in graph.objects(subject, BASIS_SOURCES[basis])]
+        elif basis == CASCADE.ObservedFromEntrySessionStarted:  # when it was said, which may be before it was written (D3)
+            starts = [time for session in graph.objects(revision, PROV.wasGeneratedBy) for time in graph.objects(session, PROV.startedAtTime)]
+            sources = starts or list(graph.objects(revision, PROV.generatedAtTime))
         else:
             sources = list(graph.objects(revision, PROV.generatedAtTime))
         observed = graph.value(revision, CASCADE.observedAsOf)

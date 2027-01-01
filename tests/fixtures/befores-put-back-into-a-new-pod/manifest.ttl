@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "befores-put-back-into-a-new-pod" ;
+  rdfs:comment "The records and documents of a-before-orders-states-not-revisions, and eczema as asthma but with no change times, in a new pod that imports them in September, into which the person's Befores are put back: the two pains' and eczema's as said on 2 July, asthma's as said on a day no one knows." ;
+  mf:entries (
+    <#the-current-revisions-and-leads>
+    <#review>
+  ) .
+
+<#the-current-revisions-and-leads> a mf:QueryEvaluationTest ;
+  mf:name "the-current-revisions-and-leads" ;
+  rdfs:comment "Each record and each lead is as in the first pod, though no document was in this one by 2 July: what each state was dated when the person judged is read by the dates of the documents, and the judgment is not ended by the import of a state they had placed. Eczema is resolved. So is asthma: both of its active documents were dated by the import that brought the revisions the Before names (C6)." ;
+  mf:action [ qt:query <the-current-revisions-and-leads.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-current-revisions-and-leads.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "GET /review asks nothing of them: the person had seen the states they placed, whenever this pod was given them (C5)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .
