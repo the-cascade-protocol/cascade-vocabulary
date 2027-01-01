@@ -6,8 +6,8 @@
 # class active.
 # A report is a record that is no request: it states no intent and is not prescribed (L1). It is one when its class is
 # unknown, and not where its source says something else of it: that it is meant for later (intended, draft, new) or was
-# replaced (obsolete); that it is not so (negative-members.rq), as no medication is known; or how long the course is, by its dosage's bounds or its
-# count, since a source that says when the course ends has not left the stop out. No age makes one too old: no standard
+# replaced (obsolete); that it is not so (negative-members.rq), as no medication is known; or how long the course is, by the bounds or the
+# count of every dosage, since a source that says when the course ends has not left the stop out: a taper whose last step states neither goes on. No age makes one too old: no standard
 # gives a limit.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -22,6 +22,7 @@ WHERE {
   FILTER NOT EXISTS { ?report cascade:currentVersionNegativeStatement ?no }
   FILTER NOT EXISTS { ?version cascade:workflowStatus ?status
                       FILTER (LCASE(STR(?status)) IN ("intended", "draft", "new", "obsolete")) }
-  FILTER NOT EXISTS { ?version cascade:structuredDosage ?dosage .
-                      ?dosage cascade:dosageBoundsPeriodEnd|cascade:dosageBoundsDuration|cascade:dosageBoundsRangeLow|cascade:dosageBoundsRangeHigh|cascade:dosageCount ?length }
+  FILTER (NOT EXISTS { ?version cascade:structuredDosage ?any }
+          || EXISTS { ?version cascade:structuredDosage ?dosage
+                      FILTER NOT EXISTS { ?dosage cascade:dosageBoundsPeriodEnd|cascade:dosageBoundsDuration|cascade:dosageBoundsRangeLow|cascade:dosageBoundsRangeHigh|cascade:dosageCount ?length } })
 }
