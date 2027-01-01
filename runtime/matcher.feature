@@ -1724,12 +1724,10 @@ Feature: The matcher's procedure
       another when they have codes of one system and no two of their codes agree, in any system.
     - A number that any two conditions carry that contradict one another is of no one illness, and joins nothing, those
       two or others. No table says that one SNOMED CT code is broader than another, so two that differ contradict.
-    - Codes of two systems, as SNOMED CT on the list and ICD-10-CM on the bill, cannot be compared, so the names are. Two
-      conditions with codes but none of one system join when every word of one's name is in the other's, as Asthma is in
-      Unspecified asthma, uncomplicated, and else stay apart: epilepsy on the list and asthma at the visit, under one fixed
-      number, are two. Letter case and punctuation do not count, nor do the words that say nothing of the illness:
-      unspecified, NOS, disorder, disease, finding, a, an, and, of, or, the. A name of no other word joins only itself.
-    - A condition with no code joins only one of the same name, its letter case aside.
+    - Codes of two systems, as SNOMED CT on the list and ICD-10-CM on the bill, cannot be compared, and a condition with no
+      code has none to compare. So two conditions with no code of one system join only when they give one name, its letter
+      case, its spaces and the full stop, comma, colon or semicolon that closes it aside. A name that is a part of another's
+      joins nothing: Anemia, over, is not Sickle cell anemia, still active, and to show one illness twice is the safe side.
 
     Conditions a contradiction keeps apart stay as they are, with no finding of it. The review asks of two of them only
     where they share a code and their dates cannot tell (M14). A concern joins only a concern (M14),

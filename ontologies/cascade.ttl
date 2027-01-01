@@ -4325,7 +4325,7 @@ cascade:activeWhereOver a owl:ObjectProperty ;
 
 cascade:enteredAsOver a owl:ObjectProperty ;
     rdfs:label "entered as over"@en ;
-    rdfs:comment "Derived: of a condition record, another of its entry that the person entered as resolved, inactive or in remission while the pod held the state this one is in, so that they had it before them, and its source has given no other state since; where the entry was put in later than it was said, while this one has a cascade:heldInOneStateFrom no later than the day they spoke (queries/derivations/conditions-entered-as-over.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a condition record, another of its entry that the person entered as resolved, inactive or in remission while the pod held the state this one is in, so that they had it before them, and its source has given no other state since, but one the pod had from a document of that day, or from that change, before they spoke; where the entry was put in later than it was said, while this one has a cascade:heldInOneStateFrom no later than the day they spoke (queries/derivations/conditions-entered-as-over.rq, rule C6h)."@en ;
     rdfs:domain cascade:ProblemOrDiagnosis ;
     rdfs:range cascade:ProblemOrDiagnosis .
 
@@ -6738,7 +6738,7 @@ cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization a owl:NamedIndivi
 
 cascade:SameConditionBusinessIdentifierWithinOneOrganization a owl:NamedIndividual ;
     rdfs:label "same condition business identifier within one organization"@en ;
-    rdfs:comment "Both conditions carry one business identifier of a named system, whatever their dates, and documents they came from name one organization record, or two currently the same organization, as custodian or author. No two conditions that carry the identifier have codes of one code system that name different illnesses, where either of the two has no code, both give one name, and where the two have codes but none of one system, every word of one's name that says something of the illness is in the other's."@en ;
+    rdfs:comment "Both conditions carry one business identifier of a named system, whatever their dates, and documents they came from name one organization record, or two currently the same organization, as custodian or author. No two conditions that carry the identifier have codes of one code system that name different illnesses, where the two have no code of one system, both give one name, its letter case, its spaces and the punctuation that closes it aside."@en ;
     skos:broadMatch semapv:LexicalMatching .
 
 cascade:SameNoteTypeAndTextGrownWithinOneOrganization a owl:NamedIndividual ;
