@@ -343,7 +343,8 @@ VALID = {
                        {"items": [{"ref": "allergy@e:25a4876c740b", "name": "Peanut", "status": "active", "criticality": "high",
                                    "severity": "mild", "severityNotRanked": True, "members": [ALLERGY_MEMBER]},
                                   {"ref": "allergy@e:25a4876c740b", "name": "Latex", "severityNotRanked": True},
-                                  {"ref": "medication@e:25a4876c740b", "name": "Amlodipine", "status": "active", "directionsDiffer": True},
+                                  {"ref": "medication@e:25a4876c740b", "name": "Amlodipine", "status": "active", "directionsDiffer": True,
+                                   "disagreements": ["do-not-take"]},
                                   {"ref": "allergy@e:25a4876c740b", "name": "Shellfish", "severity": "severe"}]},
                        {"items": [{"ref": "observation@e:25a4876c740b", "name": "Blood pressure",
                                    "members": [OBSERVATION_MEMBER, PANEL_MEMBER]}]},
@@ -658,6 +659,7 @@ BROKEN = {
         "name": "x", "severityNotRanked": False}]}),
     "an entries row whose directions do not differ, as false": ("entries", "answer", {"items": [{
         "name": "x", "directionsDiffer": False}]}),
+    "an entry whose records disagree on nothing, as an empty list": ("entry", "answer", {**SHOWN, "disagreements": []}),
     "an entry whose directions do not differ, as false": ("entry", "answer", {**SHOWN, "directionsDiffer": False}),
     "an entry whose severity is a word outside the three": ("entry", "answer", {**SHOWN, "severity": "bad"}),
     "an entry with no severity flag": ("entry", "answer", {k: v for k, v in SHOWN.items() if k != "severityNotRanked"}),
@@ -1066,17 +1068,17 @@ class TestReadSchemas:
             A fixture's saved answer to the query has the query's columns, and each value of a column whose key the
             schema limits to some words is one of them. It can fail only on that: a query's columns are also checked
             against the schema by the test above, so the cases are those of a query that has such a column (today
-            `kind` of `activity.rq`, `audit.rq`, `import.rq`, `review.rq` and `made-from-messages.rq`, and `kind`
-            and `involvement` of `ai-involvement.rq`); a column whose key has no enum, and a value that is a wrong
+            `kind` of `activity.rq`, `audit.rq`, `import.rq`, `review.rq` and `made-from-messages.rq`, `disagreement`
+            of `disagreements.rq`, and `kind` and `involvement` of `ai-involvement.rq`); a column whose key has no enum, and a value that is a wrong
             word of a kind the schema does not limit, it does not see.
             """
             names, rows = listed(result)
             assert sorted(names) == sorted(selected(query))
-            [(call, columns)] = [(call, found[query]) for call, found in ((call, mapped(call)) for call in reads_of())
-                                 if query in found]
-            limits = {column: {word for part, _ in leaves_of(call).get(path, []) for word in part.get("enum", [])}
-                      for column, path in columns.items() if path is not None}
-            assert [(column, str(row[column])) for row in rows for column, words in limits.items()
+            calls = [(call, found[query]) for call, found in ((call, mapped(call)) for call in reads_of()) if query in found]
+            assert calls
+            limits = [(column, {word for part, _ in leaves_of(call).get(path, []) for word in part.get("enum", [])})
+                      for call, columns in calls for column, path in columns.items() if path is not None]
+            assert [(column, str(row[column])) for row in rows for column, words in limits
                     if words and column in row and str(row[column]) not in words] == []
 
     class TestGivenTheEntriesOfEveryKind:
@@ -1148,6 +1150,7 @@ class TestReadSchemas:
                                                          ("exposureStartBasis", "MedicationExposureStartBases", "entries"),
                                                          ("exposureEndBasis", "MedicationExposureEndBases", "entries"),
                                                          ("dateBasis", "DisplayDateBases", "entries"),
+                                                         ("disagreements", "EntryDisagreements", "entries"),
                                                          ("observedAsOfBasis", "ObservedAsOfBases", "record")])
         def test_takes_the_words_of_the_vocabularys_groups(self, words, scheme, file):
             """takes the words of the vocabulary's groups
@@ -1159,7 +1162,8 @@ class TestReadSchemas:
             defs = documents()[f"{file}.schema.json"]["$defs"]
             notations = sorted(str(terms().value(concept, SKOS.notation))
                                for concept in terms().subjects(SKOS.inScheme, CASCADE[scheme]))
-            assert sorted(defs[words]["enum"]) == notations
+            words = defs[words]
+            assert sorted(words.get("items", words)["enum"]) == notations
 
     class TestGivenTheReviewKinds:
         def test_has_the_kinds_the_query_binds_and_the_reference_clash_the_runtime_finds(self):

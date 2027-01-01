@@ -1,0 +1,29 @@
+# The members of an entry it may take its status and its dates from (cascade:speakingMember, C6), before
+# status-member-candidates.rq and date-member-candidates.rq keep those that state one: of those not passed over
+# (members-passed-over.rq), the ones of the first of these an entry holds any of. No source says which of two records an entry
+# shows, so the order is this vocabulary's choice; what the others state is said beside it (C6h):
+#   1. those that make no negative statement (negative-members.rq) and are no proposal;
+#   2. those of the class do not take (L1);
+#   3. the others that make a negative statement;
+#   4. the proposals, each "a suggestion" by FHIR R4 and not an order.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?entry cascade:speakingMember ?member }
+WHERE {
+  { SELECT ?entry (MIN(?place) AS ?first)
+    WHERE {
+      ?each cascade:inEntry ?entry .
+      FILTER NOT EXISTS { ?entry cascade:passedOverMember ?each }
+      BIND (IF(EXISTS { ?each cascade:currentVersionStatusLifecycle cascade:MedicationDoNotTake }, 2,
+               IF(EXISTS { ?each pav:hasCurrentVersion/cascade:medicationRequestIntent "proposal" }, 4,
+                  IF(EXISTS { ?each cascade:currentVersionNegativeStatement ?no }, 3, 1))) AS ?place)
+    }
+    GROUP BY ?entry }
+  ?member cascade:inEntry ?entry .
+  FILTER NOT EXISTS { ?entry cascade:passedOverMember ?member }
+  BIND (IF(EXISTS { ?member cascade:currentVersionStatusLifecycle cascade:MedicationDoNotTake }, 2,
+           IF(EXISTS { ?member pav:hasCurrentVersion/cascade:medicationRequestIntent "proposal" }, 4,
+              IF(EXISTS { ?member cascade:currentVersionNegativeStatement ?no }, 3, 1))) AS ?own)
+  FILTER (?own = ?first)
+}

@@ -22,7 +22,8 @@
         { "$ref": "#/$defs/importedFor" },
         { "$ref": "#/$defs/before" },
         { "$ref": "#/$defs/givenForLink" },
-        { "$ref": "#/$defs/isAboutLink" }
+        { "$ref": "#/$defs/isAboutLink" },
+        { "$ref": "#/$defs/acknowledged" }
       ],
       "x-cascade-filled": ["@type", "prov:wasGeneratedBy", "prov:qualifiedAssociation", "prov:hadRole", "prov:wasAttributedTo", "prov:generatedAtTime", "prov:wasDerivedFrom", "dct:replaces"]
     },
@@ -267,6 +268,31 @@
         }
       },
       "required": ["from", "to"],
+      "unevaluatedProperties": false
+    },
+    "acknowledged": {
+      "description": "The person has seen what the records of an entry disagree on, an item of `review` whose `kind` is the warning, and needs nothing done: the item leaves the review, and the entry still says it. The members are the records the item names, all of them. The item comes back once one of them changes or another record joins the disagreement.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "acknowledged", "x-cascade-value": "cascade:Acknowledged" },
+        "warning": {
+          "description": "What the records disagree on, a word of cascade:EntryDisagreements. The findings a runtime files are acknowledged another way.",
+          "enum": ["do-not-take", "says-no"],
+          "x-cascade-property": "cascade:answersWarningOfKind",
+          "x-cascade-values": {
+            "do-not-take": "cascade:DoNotTakeDisagreement",
+            "says-no": "cascade:SaysNoDisagreement"
+          }
+        },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/record" },
+          "x-cascade-property": "prov:hadMember"
+        }
+      },
+      "required": ["warning", "members"],
       "unevaluatedProperties": false
     },
     "subject": {

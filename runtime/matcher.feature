@@ -1651,9 +1651,9 @@ Feature: The matcher's procedure
     rule would join them, and two negatives a rule joins, as two allergies of one code that their sources each refute,
     are the same. A planned vaccination or procedure is negative: it never joins a record of the act itself, and a
     read of what was given counts it not. The comparisons are unchanged, so a rule list names the same queries by the
-    same hashes (M11). Whether a person may judge a negative and a positive the same, and whether a matcher's Same
-    filed before a member's newer version made it negative still counts (currency's to say), are open questions
-    parked on cascade-vocabulary#820, not stated here.
+    same hashes (M11). A Same over a negative and a positive that the person judged, or that a matcher filed before a
+    member's newer version made it negative, still counts: the records are of one thing, and the entry says that they
+    disagree (currency.feature, C6h).
 
     Background:
       Given a new pod for Dev on 2026-04-01 at 09:00

@@ -20,7 +20,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists nothing: the positive members state one criticality." ;
+  rdfs:comment "GET /review lists no criticality, as the positive members state one; it lists the entry for the two records that say no beside one that does not (C6h)." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

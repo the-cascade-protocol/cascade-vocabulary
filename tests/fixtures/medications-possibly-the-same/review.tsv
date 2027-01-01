@@ -13,3 +13,5 @@
 "no-longer-joined"	<urn:x:lapsedBySharedCode>	<urn:x:lapsedB>	
 "no-longer-joined"	<urn:x:withdrawnBySharedProduct>	<urn:x:withdrawnA>	<urn:x:rules7>
 "no-longer-joined"	<urn:x:withdrawnBySharedProduct>	<urn:x:withdrawnB>	<urn:x:rules7>
+"do-not-take"	<urn:cascade:entry:37a99890ccf107d54637ead253183157fbd2637182fb918ec61e9ff6e3793548>	<urn:x:notPerformedNo>	
+"do-not-take"	<urn:cascade:entry:37a99890ccf107d54637ead253183157fbd2637182fb918ec61e9ff6e3793548>	<urn:x:notPerformedYes>	

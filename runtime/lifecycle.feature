@@ -66,9 +66,9 @@ Feature: Medication lifecycle
       authorization to act": no evidence either way.
 
     The version's cascade:workflowStatus stays as its source wrote it. A version that states cascade:doNotPerform true
-    states a status by itself, so an entry of one that states no workflow status is do-not-take. An entry takes no status from a
-    proposal while another member states one (currency.feature, C6): a suggestion never hides that the medication is
-    active, or that it is not to be taken. A proposal that is itself do-not-take is no such suggestion.
+    states a status by itself, so an entry of one that states no workflow status is do-not-take. An entry takes its
+    status from a request not to take it, or from a proposal, only as currency.feature's C6 says, and says beside it that a record
+    asks that the medication not be taken (C6h).
 
     A negated hold, as "no longer on hold", is not read: no order of fragments reads it right, and it is classed stopped.
 
