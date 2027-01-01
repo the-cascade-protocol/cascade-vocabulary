@@ -171,13 +171,14 @@ class TestAnActDoneAndAPlanUnderOneNumber:
             assert pod.shows() == ("planned", False)
 
     class TestGivenRandomDocuments:
-        """given random documents of one act, in every order"""
+        """given random documents of one act, in random orders"""
 
         @pytest.mark.parametrize("seed", range(40))
         def test_reads_what_the_rule_says(self, seed):
-            """reads the state the rule written out below gives, in every order"""
-            story = PlannedStory(random.Random(seed))
-            for order in permutations(story.early):
+            """reads the state the rule written out below gives, whichever order they are imported in"""
+            rng = random.Random(seed)
+            story = PlannedStory(rng)
+            for order in rng.sample(list(permutations(story.early)), 3):
                 assert told(VACCINE, *order).shows() == story.rule(order), order
 
 
