@@ -404,6 +404,11 @@ hold and a name the inputs do not give fail apart.
 
 No matcher judgment has any of those records as a member.
 
+### `the matcher still has to run on the records of {steps}`, `the matcher has no run left to make`
+
+The arrivals the matcher has not taken (M1) are exactly the import, entry session, connect or sync of each of those steps,
+or there is none.
+
 ### `{step} wrote these matcher judgments:`
 
 | justification | members | asserted under | used | inputs | name |

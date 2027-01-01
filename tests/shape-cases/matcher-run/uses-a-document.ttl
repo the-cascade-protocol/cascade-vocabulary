@@ -1,0 +1,6 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+:run a prov:Activity, cascade:MatcherRun ; prov:wasInformedBy :import ; prov:used :document .
+:document a prov:Entity .

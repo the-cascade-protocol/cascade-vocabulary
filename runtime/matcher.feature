@@ -39,11 +39,31 @@ Feature: The matcher's procedure
     Two runs compare the whole pod, with ?record unbound, and no other: a recheck (M7), which follows a new version of a
     table or of the rule list, and an open (O1), which then takes the records of the pairs its tables newly join.
 
-    A run given an activity writes its act, prov:wasInformedBy that activity, whether or not it files anything else, unless
-    a run informed by that activity is already in the pod and finds nothing new (M9): the pod then says that arrival was
-    taken. Each import, entry session, connect and sync that brought a record the matcher takes (M2) and that no run is
-    informed by is an arrival not taken, as one is after a stop between the arrival and its run. A recheck and an open's run are informed by no activity and take none, so one that finds
-    nothing new writes nothing, and clears nothing.
+    A run given an activity writes its act, prov:wasInformedBy that activity, whether or not it files anything else. The
+    act names what the pod held, when it ran, on whose the records are that it took as the subject's (M2): of the patient
+    each one's current version names, every About and NotAbout, and of the import that generated its current revision,
+    every ImportedFor. It prov:used each of those judgments that no act has invalidated, whether or not it counts, and
+    prov:wasInfluencedBy each retraction of such a NotAbout. A judgment is a prov:Collection, so an entity, and PROV-O
+    says of an entity that it "is no longer available for use (or further invalidation) after invalidation", so a run
+    never uses one that was taken back; a retraction is an activity, which influences. An About or an ImportedFor taken
+    back leaves no record the subject's, so its retraction is not named. A run that took none of the subject's records, or
+    only records that name the subject as their patient and that no such judgment is about, names nothing. A run writes
+    no act when it finds nothing new (M9) and the runs informed by that activity already in the pod name all it would name.
+
+    These arrivals are not taken, and the matcher still has to run on their records:
+    - an import, entry session, connect or sync that brought a record the matcher takes (M2) and that no run is informed
+      by, as one is after a stop between the arrival and its run;
+    - an import, entry session or connect that generated a first revision of a record that is the subject's now, where a
+      run that took the record now would name a judgment or a retraction that no run informed by it, or by a sync informed
+      by it, names. So is an import one of whose patients a person claimed after its run, or that a person named for the
+      subject after it; and so is one whose patient's claim was taken back and made again, or denied and the denial taken
+      back, since a run in between compared its own records with none of these. No time is compared, and the run that takes
+      the arrival names them all, so it is not listed again for them. A sync is never listed for this: the acts it names
+      are.
+    A run made because such an arrival is not taken may leave out the records for which the earlier runs of it name all
+    there is to name. A run asked for an arrival takes all its records, whatever runs it had: a later import may have
+    given one of them its patient, and no run names which records it took. A recheck and an open's run are informed by no
+    activity and take none, so one that finds nothing new writes nothing, and clears nothing.
 
     No example can tell this from taking the records whose first revision's file the step wrote, since in a pod that
     follows these rules the two always agree. Each runtime tests it itself.
@@ -91,6 +111,84 @@ Feature: The matcher's procedure
       And the matcher runs on the records of that entry on 2026-03-04 at 08:01
       When the matcher runs on the records of "third-entry" on 2026-03-04 at 09:00 (again)
       Then that step wrote no file
+
+    Example: an entry whose profile Cleo claims after its run is not taken
+      Of the entry's two latex allergies, "Latex" names Cleo herself and "Latex gloves" a profile she claims later.
+
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      And the matcher runs on the records of that entry on 2026-03-04 at 08:01
+      When Cleo files the judgment "about-r-after-not-about-r" on 2026-03-04 at 10:00
+      Then the matcher still has to run on the records of "second-entry"
+
+    Example: the run after the claim joins what the run before it could not, and leaves nothing to take
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      And the matcher runs on the records of that entry on 2026-03-04 at 08:01 (before-the-claim)
+      And Cleo files the judgment "about-r-after-not-about-r" on 2026-03-04 at 10:00
+      When the matcher runs on the records of "second-entry" on 2026-03-04 at 10:01 (after-the-claim)
+      Then that step wrote these matcher judgments:
+        | justification | members                                                         |
+        | same code     | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex" |
+      And the matcher has no run left to make
+      When the query is:
+        """
+        SELECT ?verdict WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:after-the-claim> prov:generated ?file }
+          GRAPH ?file { ?run a cascade:MatcherRun ; prov:used ?judgment }
+          GRAPH ?judgmentFile { ?judgment cascade:verdict ?verdict }
+        }
+        """
+      Then it answers:
+        | verdict                                        |
+        | <https://ns.cascadeprotocol.org/cascade#About> |
+
+    Example: an entry whose profile Cleo says is not hers, and then takes that back, is not taken
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo files the judgment "about-r" on 2026-03-04 at 07:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      And the matcher runs on the records of that entry on 2026-03-04 at 08:01 (before-the-denial)
+      And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
+      When Cleo files the judgment "retract-not-about-r" on 2026-03-04 at 11:00
+      Then the matcher still has to run on the records of "second-entry"
+
+    Example: the run after the denial is taken back names the retraction, and leaves nothing to take
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo files the judgment "about-r" on 2026-03-04 at 07:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      And the matcher runs on the records of that entry on 2026-03-04 at 08:01 (before-the-denial)
+      And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
+      And Cleo files the judgment "retract-not-about-r" on 2026-03-04 at 11:00
+      When the matcher runs on the records of "second-entry" on 2026-03-04 at 11:01 (after-the-retraction)
+      Then the matcher has no run left to make
+      When the query is:
+        """
+        SELECT ?verdict WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:after-the-retraction> prov:generated ?file }
+          GRAPH ?file { ?run a cascade:MatcherRun ; prov:wasInfluencedBy ?retraction }
+          GRAPH ?retractionFile { ?retraction prov:invalidated ?judgment }
+          GRAPH ?judgmentFile { ?judgment cascade:verdict ?verdict }
+        }
+        """
+      Then it answers:
+        | verdict                                           |
+        | <https://ns.cascadeprotocol.org/cascade#NotAbout> |
+
+    Example: a file Finn names for himself again, after taking the naming back, is not taken
+      Given a new pod for Finn on 2026-06-01 at 09:00
+      And the download "tdap-shot.json" is imported on 2026-06-08 at 09:00
+      And Finn files the judgment "tdap-shot-is-for-finn" on 2026-06-08 at 09:01
+      And the matcher runs on the records of "tdap-shot.json" on 2026-06-08 at 09:02
+      And Finn files the judgment "retract-tdap-shot-is-for-finn" on 2026-06-08 at 10:00
+      When Finn files the judgment "tdap-shot-is-for-finn-again" on 2026-06-08 at 11:00
+      Then the matcher still has to run on the records of "tdap-shot.json"
+
+    Example: an import whose records name no patient the pod holds is not taken once Gus names it for himself after its run
+      Given a new pod for Gus on 2026-09-01 at 09:00
+      And the download "lisinopril-statement.json" is imported on 2026-09-03 at 09:00
+      And the matcher runs on the records of that import on 2026-09-03 at 09:00
+      When Gus files the judgment "lisinopril-statement-is-for-gus" on 2026-09-03 at 09:01
+      Then the matcher still has to run on the records of "lisinopril-statement.json"
 
     Example: a sync's run takes the records the sync brought, so it joins a pair neither writer held together
       Dev's first writer enters Principen, and the second Ampicillin, both RxNorm 733; the second writer receives the
