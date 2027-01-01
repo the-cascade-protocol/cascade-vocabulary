@@ -79,7 +79,7 @@ class Pod:
     KIND, NAME = CASCADE.ProblemOrDiagnosis, CASCADE.conditionName
 
     def __init__(self):
-        self.triples, self.acts, self.held, self.kept, self.last = set(), 0, {}, {}, None
+        self.triples, self.acts, self.held, self.kept, self.last, self.answered = set(), 0, {}, {}, None, {}
         self.now = datetime(2026, 6, 1, 9, tzinfo=timezone.utc)
         self.turn_to("record")
 
@@ -108,6 +108,14 @@ class Pod:
         """The record's current state."""
         return self.states(engine).get(self.record)
 
+    def says_more(self, each):
+        """A1, A3: whether a live pull is the first to give a state since the withdrawal in files with no date that is current."""
+        graph = self.derived("oxigraph", TO_THE_PICK).triples()
+        now = {s: o for s, p, o in graph if p == CURRENT_VERSION}.get(URIRef(f"urn:x:{each.of}"))
+        first_day = {s: o for s, p, o in graph if p == CASCADE.withdrawnNoLaterThan}.get(now)
+        return (first_day is not None and state_named(now) != each.says
+                and not any(answered > first_day.toPython() for answered in self.answered.get((each.of, each.says), ())))
+
     def review(self, engine="oxigraph"):
         """The picks the review lists (C5): each one's kind, and the state of each revision it names."""
         said = {revision: says for revisions, _ in self.held.values() for revision, (says, _) in revisions.items()}
@@ -134,8 +142,9 @@ class Pod:
         if document:
             if not each.server or each.made or each.answered or each.gathered:
                 return False
-            if each.changed and before.get(URIRef(f"urn:x:{each.of}")) == each.says:
+            if each.changed and not self.says_more(each):
                 return False
+            self.answers(each)
             self.add((act, PROV.used, document), (act, CASCADE.retrievedAgainOn, time(each.pulled)))
             return True
         document = self.kept[each.kept_as or name] = URIRef(f"urn:x:document-{name}")
@@ -162,8 +171,9 @@ class Pod:
         ranks_as_one_held = changed and not each.made and (each.says, changed) in self.sighted_when_changed
         if changed and not each.made:
             self.sighted_when_changed.add((each.says, changed))
-        if ranks_as_one_held and (not each.server or each.says == before):
+        if ranks_as_one_held and not (each.server and self.says_more(each)):
             return
+        self.answers(each)
         if same:
             self.add(*((document, CASCADE.repeatsState, revision) for revision in same))
         elif held and (not changed or each.says == before):
@@ -186,6 +196,11 @@ class Pod:
                      (revision, CASCADE.observedAsOf, observed), (revision, CASCADE.observedAsOfBasis, basis),
                      *([(revision, CHANGED, changed)] if changed else []))
             self.revisions[revision] = (each.says, changed)
+
+    def answers(self, each):
+        """Keeps when a live pull gave the state, as the pod does where it writes that it did."""
+        if each.server:
+            self.answered.setdefault((each.of, each.says), []).append(time(each.made or each.answered or each.gathered or each.pulled).toPython())
 
     def withdrawal(self, version, says):
         """What a version states when its source took the record back: a state named withdrawn."""
@@ -1604,18 +1619,23 @@ class WithdrawnStory(Story):
     def rule(self, order):
         """A withdrawal known from undated files alone stands but against a state shown to be newer than its first file: by a
         date, or by a live pull done since, which the pod keeps where it says more than the pod held."""
+        return self.told(order)[0]
+
+    def told(self, order):
+        """That state, and the first day a withdrawal known from undated files alone came in, where it is that one."""
         seen, live, kept, changes = [], {}, set(), set()
         for place, each in enumerate(order):
-            now = self.rule(order[:place]) if place else None
+            now, since = self.told(order[:place]) if place else (None, None)
+            says_more = since is not None and now != each.says and not any(answered > since for answered in live.get(each.says, ()))
             answers = each.server and not each.made
             if each.kept_as in kept:
-                if answers and (not each.changed or now != each.says):
+                if answers and (not each.changed or says_more):
                     live.setdefault(each.says, []).append(time(each.pulled).toPython())
                     if not each.changed:
                         seen.append((each, self.seen(each, place)))
                 continue
             kept |= {each.kept_as} - {None}
-            if answers and (not each.changed or (each.says, each.changed) not in changes or now != each.says):
+            if answers and (not each.changed or (each.says, each.changed) not in changes or says_more):
                 live.setdefault(each.says, []).append(time(each.pulled).toPython())
             if each.changed and not each.made:
                 changes.add((each.says, each.changed))
@@ -1631,7 +1651,8 @@ class WithdrawnStory(Story):
                      or sighting.level < 3 and sighting.when - timedelta(hours=26 if each.made else 0) > came
                      or any(answered > came for answered in live.get(each.says, ()))}
             seen = [(each, sighting) for each, sighting in seen if each.says in newer or each.says in undated]
-        return self.newest(self.standing([sighting for _, sighting in seen]))
+        state = self.newest(self.standing([sighting for _, sighting in seen]))
+        return state, undated.get(state)
 
 
 class TestWhatAJudgmentLeavesInEveryOrder:

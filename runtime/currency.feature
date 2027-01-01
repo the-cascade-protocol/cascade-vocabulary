@@ -271,7 +271,7 @@ Feature: Currency
     again by a later document counts again.
 
     A live pull is its source's answer, and FHIR R4 says what that is: a read "accesses the current contents of a resource"
-    (http.html#read), and a search's results are "guaranteed to be current at the instant the operation is executed"
+    (http.html#read), and a search's results are "only guaranteed to be current at the instant the operation is executed"
     (search.html#currency). So a record a live pull gives after the withdrawal came in is not withdrawn at its source then.
     Its meta.lastUpdated is "When the resource last changed" (resource-definitions.html#Meta.lastUpdated), not when the source
     last said so, and may be long before. That is so for step 2b alone: the other steps rank such a sighting by its change
@@ -418,10 +418,14 @@ Feature: Currency
       its source's answer changed: the pull of that source before it that gave the record gave another state. One that
       says only when its source answered (cascade:answeredAsOf) does not ask. A withdrawal known from files with no date
       alone asks too where such a file the person had not seen gives it again and nothing shows, as step 2b asks it, that the
-      state shown is newer than that file.
+      state shown is newer than that file. Where the state shown is such a withdrawal, the first live pull that gives the
+      removed state after it, as step 2b counts that, asks too, whatever change time the record carries: its source may
+      never have withdrawn the record, or given it again. The person's word stands, and once they have answered, later pulls
+      that give the same state ask nothing new.
     A document the person had not seen is one imported after the last they said of that state, whenever it was made: a Before
     that places it earlier, an Erroneous over it, or an entry of it or of the state shown. So each of those, made after the
-    import, answers either of the last two. But for such a withdrawal, neither is listed unless, by the dates alone, such a document is the newest:
+    import, answers either of the last two. But for such a withdrawal and such a pull,
+    neither is listed unless, by the dates alone, such a document is the newest:
     among the sightings steps 1 and 2 leave and every one of that state, steps 3 to 5 leave it and none has a later time. An
     older document asks nothing. With no current state, the removed one is named alone.
 

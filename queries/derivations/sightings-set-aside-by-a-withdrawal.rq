@@ -10,8 +10,8 @@
 #     discounts, prove nothing.
 #   ?changed is when its source changed it.
 #   ?live and ?liveAgain are when a live pull gave a state that ranks by its change time, in a document that does not say
-#     when it was made: a read "accesses the current contents of a resource" and a search's results are "current at the
-#     instant the operation is executed" (FHIR R4, http.html#read, search.html#currency), however long ago it changed.
+#     when it was made: a read "accesses the current contents of a resource" and a search's results are "only guaranteed
+#     to be current at the instant the operation is executed" (FHIR R4, http.html#read, search.html#currency), however long ago it changed.
 # What a person entered stays, whatever its day. A record with no such withdrawal has nothing set aside, and is not read.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>

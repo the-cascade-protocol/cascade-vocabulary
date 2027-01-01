@@ -3507,7 +3507,7 @@ cascade:sightingIfNotJudged a owl:ObjectProperty ;
 
 cascade:stateGivenSinceJudged a owl:ObjectProperty ;
     rdfs:label "state given since judged"@en ;
-    rdfs:comment "Derived: a revision of the record a person's Erroneous names or a Before took out, at another version than the current one, whose state a document imported after the last the person said of it gives. By the dates alone such a document would be the newest, and one gives the state as changed since, or, over a Before, with no change time; of a live pull that gives no date, only where its source's answer changed; or, over a Before, such a document has no date and gives a withdrawal (cascade:withdrawnNoLaterThan) that the current state is not shown to be newer than (runtime/currency.feature, C5). The review asks about it."@en ;
+    rdfs:comment "Derived: a revision of the record a person's Erroneous names or a Before took out, at another version than the current one, whose state a document imported after the last the person said of it gives. By the dates alone such a document would be the newest, and one gives the state as changed since, or, over a Before, with no change time; of a live pull that gives no date, only where its source's answer changed; or, over a Before, such a document has no date and gives a withdrawal (cascade:withdrawnNoLaterThan) that the current state is not shown to be newer than; or the current state is such a withdrawal, and the first live pull that gave this one after it is one the person had not seen, whatever its change time (runtime/currency.feature, C5). The review asks about it."@en ;
     rdfs:range cascade:Revision .
 
 cascade:candidateSighting a owl:ObjectProperty ;

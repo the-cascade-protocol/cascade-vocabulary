@@ -13,9 +13,16 @@
 # It is asked about too where a state a Before took out is one by which the source took the record back, known from files
 # with no date alone (cascade:withdrawnNoLaterThan), and such a file the person had not seen gives it again, where nothing
 # shows the current state to be newer than that file (C2, step 2b): a withdrawal follows what it withdraws.
+# And where such a withdrawal is the current state, a state a Before took out is asked about where a live pull gives it after
+# the first day a file brought the withdrawal in, or, where a clock is discounted, by an act that follows its import
+# (states-given-live-after-a-withdrawal.rq), whatever change time the record carries: a live pull gives what its source says
+# as it answers. Only the first such pull asks (?firstGiven), until the person answers it: their word stands, and later
+# pulls that give the same state say nothing new. A document that says when it was made gives it then, at the earliest that
+# date can mean.
 # Only a pull whose clock is no later than that of one it follows, or whose own clock a ClockDiscounted discounts, so that its
 # time is not weighed, can change which time is the greatest, so only those are compared.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -129,5 +136,54 @@ WHERE {
   ?newImport prov:startedAtTime ?importedAt .
   FILTER (?importedAt > ?saidOfIt && (?proved <= ?day || EXISTS { ?new cascade:observationTimeDiscountedBy ?dayDiscount }))
   FILTER NOT EXISTS { ?shown cascade:givenLiveAfter ?newImport }
+ } UNION {
+  { SELECT ?hidden (MIN(?pulledAt) AS ?firstGiven)
+    WHERE {
+      { SELECT DISTINCT ?hidden ?current ?firstDay
+        WHERE {
+          ?anyHidden cascade:takenOutByBefore ?anyPlacing ; cascade:version ?hidden ; cascade:revisionOf ?ofRecord .
+          ?ofRecord cascade:currentRevision/cascade:version ?current . ?current cascade:withdrawnNoLaterThan ?firstDay .
+        } }
+      {
+        ?gives cascade:version ?hidden . ?live cascade:sightingOf ?gives ; cascade:sightedInDocument ?answer ; cascade:sightedInAct ?pull .
+        FILTER (EXISTS { ?answer pav:retrievedBy ?puller } || EXISTS { ?pull cascade:retrievedAgainOn ?pulledAgain })
+      } UNION {
+        ?gives cascade:version ?hidden . ?live cascade:sightingOf ?gives ; cascade:sightedInDocument ?answer .
+        ?pull prov:used ?answer ; cascade:retrievedAgainOn ?repulled .
+      }
+      ?live cascade:observedAsOfBasis ?liveBasis ; cascade:observedAsOf ?liveSeen .
+      FILTER (?liveBasis IN (cascade:ObservedFromSourceChanged, cascade:ObservedFromDocumentCreated, cascade:ObservedFromAnswered,
+                             cascade:ObservedFromGathered, cascade:ObservedFromRetrieved)
+              && (!BOUND(?repulled) || ?liveBasis = cascade:ObservedFromSourceChanged))
+      ?pull prov:startedAtTime ?pulledAt .
+      OPTIONAL { ?answer dct:created ?created }
+      OPTIONAL { ?answer cascade:answeredAsOf ?answeredAt }
+      OPTIONAL { ?answer cascade:gatheredOn ?gatheredAt }
+      OPTIONAL { ?answer pav:retrievedBy ?retrievedBy ; pav:retrievedOn ?retrievedAt }
+      OPTIONAL { ?live cascade:observationTimeDiscountedBy ?liveDiscount }
+      OPTIONAL { ?pull cascade:clockDiscountedBy ?pullDiscount }
+      BIND (REPLACE(STR(?created), "(Z|[+-][0-9][0-9]:[0-9][0-9])$", "") AS ?createdClock)
+      BIND (SUBSTR(STR(?created), STRLEN(?createdClock) + 1) AS ?createdZone)
+      BIND (IF(DATATYPE(?created) = xsd:gYear, "-01-01T00:00:00", IF(DATATYPE(?created) = xsd:gYearMonth, "-01T00:00:00",
+            IF(DATATYPE(?created) = xsd:date, "T00:00:00", ""))) AS ?createdStart)
+      BIND (STRDT(CONCAT(?createdClock, ?createdStart, IF(?createdZone = "", "+14:00", ?createdZone)), xsd:dateTime) AS ?madeFrom)
+      BIND (IF(BOUND(?pullDiscount), 1/0, COALESCE(?repulled, ?retrievedAt)) AS ?pulledOn)
+      BIND (IF(?liveBasis = cascade:ObservedFromDocumentCreated, ?madeFrom,
+            IF(?liveBasis = cascade:ObservedFromSourceChanged, COALESCE(?answeredAt, ?gatheredAt, ?pulledOn),
+            IF(BOUND(?liveDiscount), 1/0, ?liveSeen))) AS ?givenAtSource)
+      FILTER (COALESCE(?givenAtSource > ?firstDay, false)
+              || (?liveBasis != cascade:ObservedFromDocumentCreated && EXISTS {
+                    ?currentOf cascade:version ?current . ?broughtBy cascade:sightingOf ?currentOf ; cascade:sightedInAct ?broughtIn .
+                    FILTER (?broughtIn != ?pull)
+                    FILTER (EXISTS { ?pull cascade:clockDiscountedBy ?onePulls } || EXISTS { ?broughtIn cascade:clockDiscountedBy ?oneBrought })
+                    ?pullSnapshot prov:wasGeneratedBy ?pull ; (cascade:firstParentSnapshot|cascade:mergedParentSnapshot)+ ?broughtSnapshot .
+                    ?broughtSnapshot prov:wasGeneratedBy ?broughtIn
+                  }))
+    }
+    GROUP BY ?hidden }
+  ?hidden cascade:lastJudgedOn ?saidOfHidden .
+  FILTER (?firstGiven > ?saidOfHidden)
+  ?named cascade:version ?hidden ; cascade:takenOutByBefore ?hiddenBy ; cascade:revisionOf ?record .
+  FILTER NOT EXISTS { ?named cascade:stateJudgedErroneousBy ?hiddenWrong }
  }
 }
