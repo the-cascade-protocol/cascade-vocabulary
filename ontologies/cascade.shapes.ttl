@@ -8140,6 +8140,12 @@ cascade:MatcherRunShape a sh:NodeShape ;
         sh:maxCount 1 ;
         sh:message "A matcher run is informed by at most one act, the import, entry session or sync whose records it takes."@en ;
         sh:severity sh:Violation
+    ] ;
+    sh:property [
+        sh:path cascade:tookRecordsOf ;
+        sh:nodeKind sh:IRI ;
+        sh:message "A matcher run names whose records it took by an IRI: a patient profile's, the subject's or an import's."@en ;
+        sh:severity sh:Violation
     ] .
 
 cascade:SyncFromAnotherWriterShape a sh:NodeShape ;
