@@ -3925,7 +3925,7 @@ cascade:leadMemberCandidate a owl:ObjectProperty ;
 
 cascade:statusMemberCandidate a owl:ObjectProperty ;
     rdfs:label "status member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry its status may be taken from: one that states a status, is no cascade:passedOverMember, is no proposal of a medication while another member that is none states a workflow status, and, of a kind whose status comes only from documents, is one a document gave."@en .
+    rdfs:comment "Derived: a member of the entry its status may be taken from: one that states a status, is no cascade:passedOverMember, is no proposal of a medication, unless of the class cascade:MedicationDoNotTake, while another member is of that class or is no proposal and states a workflow status, and, of a kind whose status comes only from documents, is one a document gave."@en .
 
 cascade:dateMemberCandidate a owl:ObjectProperty ;
     rdfs:label "date member candidate"@en ;
@@ -6022,7 +6022,7 @@ cascade:medicationExposureEnd a owl:DatatypeProperty ;
 
 cascade:medicationExposureOngoing a owl:DatatypeProperty ;
     rdfs:label "medication exposure ongoing"@en ;
-    rdfs:comment "Derived: true of a medication record with a cascade:medicationExposureStart and no end whose own cascade:currentVersionStatusLifecycle is active, or do not take (a request that the medication not be taken, in force), or that is a proposal of status active, so its exposure is known through its current revision's cascade:lastObservedAsOf, when a source is last taken to have said the copy was active (cascade:lastObservedAsOfBasis names how that is known); a rule closes it at the earlier of that and the day it asks. Never written false: absent means not known. A record with no end that is not active has neither an end nor this, and its exposure is not known to have lasted past its start."@en ;
+    rdfs:comment "Derived: true of a medication record with a cascade:medicationExposureStart and no end whose own cascade:currentVersionStatusLifecycle is active, or do not take (a request that the medication not be taken, which no status has ended), or that is a proposal of status active, so its exposure is known through its current revision's cascade:lastObservedAsOf, when a source is last taken to have said the copy was active (cascade:lastObservedAsOfBasis names how that is known); a rule closes it at the earlier of that and the day it asks. Never written false: absent means not known. A record with no end that is not active has neither an end nor this, and its exposure is not known to have lasted past its start."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range xsd:boolean ;
     rdfs:seeAlso <https://github.com/cqframework/ecqm-content-qicore-2024/blob/07c68e5e76d96d167627469f0face771c702023f/input/cql/CumulativeMedicationDuration.cql> .
@@ -6107,7 +6107,7 @@ cascade:MedicationActive a skos:Concept ;
 cascade:MedicationDoNotTake a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;
     skos:prefLabel "do-not-take" ;
-    skos:definition "The source asks that the medication not be taken, and the request is in force: cascade:doNotPerform true, whatever its status but one that ends it. FHIR R4: \"If true indicates that the provider is asking for the medication request not to occur.\" One that was itself stopped, cancelled or entered in error asks nothing any more and has the class of that status. It says what was asked, and never that the person did not take the medication, which is cascade:MedicationNotTaken."@en .
+    skos:definition "The source asks that the medication not be taken, and states nothing that ends the request: cascade:doNotPerform true, with the status active, on hold, draft, completed or unknown, a status nothing reads, or none. So it does not say that the request is in force: a draft is not yet \"actionable\", and is kept here because a warning is not to be lost. FHIR R4: \"If true indicates that the provider is asking for the medication request not to occur.\" One that was itself stopped, cancelled or entered in error asks nothing any more and has the class of that status. It says what was asked, and never that the person did not take the medication, which is cascade:MedicationNotTaken."@en .
 
 cascade:MedicationStopped a skos:Concept ;
     skos:inScheme cascade:MedicationLifecycle ;

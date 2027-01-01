@@ -406,8 +406,9 @@ Feature: Currency
     from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq). Befores that place A before X
     and X before B place A before B, whatever X says: one that is passed over as below, or that states no status, still
     orders the two around it. A proposal of a medication (cascade:medicationRequestIntent "proposal") gives the entry no
-    status while another member that is none, and is not passed over, states a workflow status: it is a suggestion, and
-    never hides that the medication is active, or that it was stopped.
+    status while another member that is not passed over is do-not-take (L1), or is no proposal and states a workflow
+    status: it is a suggestion, and never hides that the medication is active, that it was stopped, or that it is not to
+    be taken. A proposal that is itself do-not-take (cascade:doNotPerform true) is not set aside so.
 
     A medicine or a dispense its source says was entered in error stays in its entry, since the person may have taken it
     (FHIR R4, MedicationRequest.status: "Some of the actions that are implied by the medication request may have

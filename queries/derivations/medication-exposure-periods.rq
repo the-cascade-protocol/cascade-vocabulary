@@ -18,7 +18,7 @@
 # supply end is added twice because the two Oxigraph builds disagree on adding a computed duration to a date:
 # pyoxigraph adds it only once bound to a variable, Oxigraph JS only written inline; rdflib adds both.
 # With no end, the exposure is ongoing when the record's own lifecycle is active, or do not take, as a request that the
-# medication not be taken is in force until it ends, or when it is a proposal of status active, whose class is unknown: so
+# medication not be taken stands until a status ends it, or when it is a proposal of status active, whose class is unknown: so
 # two sources' copies of one such request still meet. It is neither ended nor ongoing otherwise. A record with no start, or whose end so read falls before its start, has no exposure, as the library gives
 # no period. Copies are never collapsed here: an entry's exposure is a rule's, over every member.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>

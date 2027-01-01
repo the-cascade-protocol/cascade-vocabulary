@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "medication-lifecycles" ;
-  rdfs:comment "One medication for each way a status reaches an entry: each FHIR R4 code the table needs, completed and expired each as a request and as a statement, no status at all, the HL7 v3 ActStatus codes aborted and suspended as C-CDA writes them, a synonym, a fragment that a more conservative one outranks, text nothing matches, and the R4 code entered-in-error and the ActStatus code nullified; requests not to take the medication, from FHIR and from C-CDA, in force, on hold, with no status, stopped, cancelled and in error, and one whose doNotPerform is false; a proposal; and two dispenses, one in progress and one completed." ;
+  rdfs:comment "One medication for each way a status reaches an entry: each FHIR R4 code the table needs, completed and expired each as a request and as a statement, no status at all, the HL7 v3 ActStatus codes aborted and suspended as C-CDA writes them, a synonym, a fragment that a more conservative one outranks, text nothing matches, and the R4 code entered-in-error and the ActStatus code nullified; requests not to take the medication, from FHIR and from C-CDA, active, on hold, with no status, stopped, cancelled and in error, and one whose doNotPerform is false; a proposal; and two dispenses, one in progress and one completed." ;
   mf:entries (
     <#the-entry-list>
   ) .

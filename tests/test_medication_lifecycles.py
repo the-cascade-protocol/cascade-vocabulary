@@ -176,9 +176,9 @@ class TestMedicationStatusCodes:
             """
             ended = {"stopped": "MedicationStopped", "aborted": "MedicationStopped", "cancelled": "MedicationNotTaken",
                      "entered-in-error": "MedicationEnteredInError", "nullified": "MedicationEnteredInError"}
-            in_force = ["active", "on-hold", "completed", "draft", "unknown", "see pharmacy", None]
-            assert medication_lifecycles(engine, [*in_force, *ended], (*stated, ("doNotPerform", True))) == {
-                **dict.fromkeys(in_force, "MedicationDoNotTake"), **ended}
+            not_ended = ["active", "on-hold", "completed", "draft", "unknown", "see pharmacy", None]
+            assert medication_lifecycles(engine, [*not_ended, *ended], (*stated, ("doNotPerform", True))) == {
+                **dict.fromkeys(not_ended, "MedicationDoNotTake"), **ended}
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
         def test_is_read_by_its_status_where_do_not_perform_is_false(self, engine):

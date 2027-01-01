@@ -49,15 +49,17 @@ Feature: Medication lifecycle
 
     - A version that states cascade:doNotPerform true is do-not-take. FHIR R4: "If true indicates that the provider is
       asking for the medication request not to occur." Its status active says that the request is in force, and never
-      that the medication is being taken, which is what the class active says. A C-CDA Medication Activity in INT mood
-      that its entry negates states the same.
+      that the medication is being taken, which is what the class active says. One on hold, a draft, completed, unknown
+      or of no status is do-not-take too: no status says that it ended, and a warning is not to be lost. A C-CDA
+      Medication Activity in INT mood that its entry negates states the same.
     - Else, one that states cascade:medicationRequestIntent "proposal" is unknown, as a draft is. FHIR R4 calls it "a
       suggestion made by someone/something that doesn't have an intention to ensure it occurs and without providing an
       authorization to act": no evidence either way.
 
     The version's cascade:workflowStatus stays as its source wrote it. A version that states cascade:doNotPerform true
     states a status by itself, so an entry of one that states no workflow status is do-not-take. An entry takes no status from a
-    proposal while another member states one (currency.feature, C6): a suggestion never hides that the medication is active.
+    proposal while another member states one (currency.feature, C6): a suggestion never hides that the medication is
+    active, or that it is not to be taken. A proposal that is itself do-not-take is no such suggestion.
 
     A negated hold, as "no longer on hold", is not read: no order of fragments reads it right, and it is classed stopped.
 
