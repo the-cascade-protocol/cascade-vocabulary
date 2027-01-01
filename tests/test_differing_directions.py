@@ -345,11 +345,41 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             shown = in_every_order([like(june, made="2026-12-28"), like(november, status="stopped")])
             assert (shown.first, shown.status, shown.differ) == ("june", "active", frozenset())
 
-        @pytest.mark.parametrize("changes", [{"intent": "proposal"}, {"not_to_be_taken": True}], ids=["a proposal", "one not to be taken"])
+        @pytest.mark.parametrize("changes", [{"intent": "proposal"}, {"not_to_be_taken": True}, {"not_to_be_taken": True, "status": "completed"}],
+                                 ids=["a proposal", "one not to be taken", "one not to be taken, over"])
         def test_counts_no_record_that_is_no_prescription_to_take(self, changes):
             """gives no weight to the later written day, or the directions, of what is no prescription to take"""
             shown = in_every_order([like(june, made="2026-12-28"), like(november, **changes)])
             assert (shown.first, shown.differ) == ("june", frozenset())
+
+        def test_compares_no_directions_of_a_lead_that_asked_that_it_not_be_taken(self):
+            """says nothing of a difference where the record shown first asked that it not be taken, and no longer does"""
+            shown = in_every_order([june], entered=[(like(november, not_to_be_taken=True, status="completed"), "2026-12-01")])
+            assert (shown.lead, shown.differ) == ("november", frozenset())
+
+        @pytest.mark.parametrize("status, shows", [("active", "active"), ("stopped", "stopped")])
+        def test_takes_no_status_from_a_proposal_beside_an_order(self, status, shows):
+            """shows the order's status, where a proposal of the medicine is in the newer document, and never the proposal's"""
+            shown = in_every_order([like(june, status=status), like(november, intent="proposal", made="2026-12-28")])
+            assert (shown.status_from, shown.status) == ("june", shows)
+
+        def test_shows_a_proposal_alone_as_unknown(self):
+            """takes the status of a proposal where the entry holds no other record that states one"""
+            assert in_every_order([like(june, status=None), like(november, intent="proposal")]).status == "unknown"
+
+        @pytest.mark.parametrize("asks", [dict(), dict(status=None), dict(intent="proposal"), dict(intent="proposal", status=None)],
+                                 ids=["an order", "one of no status", "itself a proposal", "a proposal of no status"])
+        @pytest.mark.parametrize("newer", ["june", "november"])
+        def test_says_do_not_take_beside_a_proposal(self, asks, newer):
+            """says do not take where a request that it not be taken is beside a proposal, whichever document is the newer"""
+            shown = in_every_order([like(each, **says, **({"made": "2026-12-28"} if each.name == newer else {})) for each, says in
+                                    [(june, {"not_to_be_taken": True, **asks}), (november, {"intent": "proposal"})]])
+            assert (shown.status_from, shown.status) == ("june", "do-not-take")
+
+        def test_takes_no_status_from_a_proposal_not_to_take_it_that_was_stopped(self):
+            """shows the order as active beside a proposal that it not be taken, since stopped, in the newer document"""
+            shown = in_every_order([june, like(november, intent="proposal", not_to_be_taken=True, status="stopped", made="2026-12-28")])
+            assert (shown.status_from, shown.status) == ("june", "active")
 
     class TestGivenAPrescriptionEnteredInError:
         """given a prescription its source has marked entered in error · runtime/currency.feature C6"""
