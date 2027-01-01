@@ -4,7 +4,7 @@
 # shown from (N16), and each that says the same of the allergy under another name (allergies-that-say-the-same.rq).
 # One put into the pod after it was said (D1a) stands for a record it names only as such a one on a medication does
 # (answers-on-the-use-of-records.rq): where the pod holds the record in one state alone, of a day no later than the one they
-# spoke on, and no other answer may be the newer. One said on a day no one knows stands for none.
+# spoke on (records-held-in-one-state.rq), and no other answer may be the newer. One said on a day no one knows stands for none.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -20,13 +20,7 @@ WHERE {
                           FILTER NOT EXISTS { ?answer prov:wasDerivedFrom ?document } }
       FILTER NOT EXISTS { ?answer cascade:valueAbsentForReason ?noDay }
       FILTER (NOT EXISTS { ?answer pav:createdOn ?putIn } || (
-        NOT EXISTS { ?shown pav:hasCurrentVersion ?now . ?revision cascade:revisionOf ?shown ; cascade:version ?state FILTER (?state != ?now) }
-        && EXISTS {
-          ?answer prov:generatedAtTime ?said .
-          ?sighting cascade:sightingOf/cascade:revisionOf ?shown ; cascade:observedAsOf ?seen ; cascade:observedAsOfBasis ?basis .
-          OPTIONAL { ?sighting pav:lastUpdateOn ?changed }
-          FILTER (COALESCE(?changed <= ?said, ?basis != cascade:ObservedFromImportStarted && ?seen <= ?said))
-        }
+        EXISTS { ?answer prov:generatedAtTime ?said . ?shown cascade:heldInOneStateFrom ?first FILTER (?first <= ?said) }
         && NOT EXISTS {
           ?mate cascade:inEntry ?entry .
           ?other prov:hadMember ?mate ; cascade:countsUnderLens true ; cascade:verdict ?otherVerdict ;

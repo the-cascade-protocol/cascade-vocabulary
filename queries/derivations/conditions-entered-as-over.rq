@@ -1,0 +1,32 @@
+# The records of a condition that the person has answered by entering it as over (cascade:enteredAsOver, C6h): each with their
+# entry of it as resolved, inactive or in remission, made while the pod held the state the record is in now. They knew what
+# that source says, so their own word stands against it. Of a record, or a state of it, that came in since, they have said
+# nothing, whatever its day: an old file may be the first to say that the condition is active.
+# An entry says the day they spoke (cascade:observedAsOf). One written later than that (prov:generatedAtTime) was put in after
+# it was said (D1a), so what the pod held does not say what they had seen: it answers a record only as such an answer on an
+# allergy does, one held in one state alone, of a day no later than the one they spoke on (records-held-in-one-state.rq). One
+# of a day no one knows answers none.
+# What they entered of an episode that was over before another began (conditions-over-before-another-began.rq), or that says no,
+# answers none, nor does one whose state a person's Before (C4) places before the record's.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?record cascade:enteredAsOver ?entered }
+WHERE {
+  ?entered cascade:recordKind "Condition" ; cascade:inEntry ?entry ; cascade:currentRevision ?enteredState ; pav:hasCurrentVersion ?said .
+  ?said cascade:clinicalStatus ?status .
+  FILTER (?status IN ("resolved", "inactive", "remission"))
+  FILTER NOT EXISTS { ?enteredState prov:wasDerivedFrom ?document }
+  FILTER NOT EXISTS { ?entered cascade:currentVersionNegativeStatement ?saysNo }
+  FILTER NOT EXISTS { ?entered cascade:overBefore ?later }
+  ?revision cascade:version ?said ; cascade:observedAsOf ?at ; cascade:observedAsOfBasis ?basis ; prov:generatedAtTime ?written .
+  FILTER (?basis = cascade:ObservedFromEntrySessionStarted)
+  ?record cascade:inEntry ?entry ; cascade:currentRevision ?state ; pav:hasCurrentVersion ?now .
+  FILTER (?record != ?entered)
+  FILTER ((?written <= ?at && EXISTS {
+            ?holding cascade:version ?now . ?sighting cascade:sightingOf ?holding ; cascade:sightedInAct ?act .
+            ?act prov:startedAtTime ?started FILTER (?started <= ?at)
+          }) || (?written > ?at && EXISTS { ?record cascade:heldInOneStateFrom ?first FILTER (?first <= ?at) }))
+  FILTER NOT EXISTS { ?enteredState cascade:judgedBefore+ ?state FILTER NOT EXISTS { ?state cascade:judgedBefore+ ?enteredState } }
+}

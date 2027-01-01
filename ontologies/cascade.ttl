@@ -1546,7 +1546,7 @@ cascade:ConditionEnteredInError a skos:Concept ;
 
 cascade:ConditionStatusGroups a skos:ConceptScheme ;
     rdfs:label "condition status groups"@en ;
-    rdfs:comment "The groups a reader filters a condition's entries by, so it names no status code. A group takes the status it matches by skos:exactMatch, each it matches by skos:narrowMatch, and each status under one of those by skos:broader. An entry is in the group that takes its status as the entries read gives it: a verification status of refuted reads refuted, a version stated as absent (cascade:statedAbsent) reads stated-absent, and otherwise the clinical status stands. The one group whose cascade:takesTheRest is true matches no status and takes every entry no other group takes: one that states no status, and one whose status no group matches (HL7's unknown). So each entry is in exactly one group. Its skos:notation is the word a read takes."@en ;
+    rdfs:comment "The groups a reader filters a condition's entries by, so it names no status code. A group takes the status it matches by skos:exactMatch, each it matches by skos:narrowMatch, and each status under one of those by skos:broader. An entry is in the group that takes its status as the entries read gives it: a verification status of refuted reads refuted, a version stated as absent (cascade:statedAbsent) reads stated-absent, and otherwise the clinical status stands. The one group whose cascade:takesTheRest is true matches no status and takes every entry no other group takes: one that states no status, and one whose status no group matches (HL7's unknown). An entry with cascade:listedAsActive is in the group that takes active, whatever its status reads, and in no other. So each entry is in exactly one group. Its skos:notation is the word a read takes."@en ;
     skos:hasTopConcept cascade:CurrentConditions , cascade:PastConditions , cascade:RefutedConditions ,
         cascade:UnstatedConditions .
 
@@ -4105,9 +4105,9 @@ cascade:reportWithNoStopDate a owl:ObjectProperty ;
 
 cascade:overBefore a owl:ObjectProperty ;
     rdfs:label "over before"@en ;
-    rdfs:comment "Derived: of a medication record that was stopped or is on hold, or a report that it is not taken, another of its entry, or for the report of one with the same medication code, in use (of the class cascade:MedicationActive, or a cascade:reportWithNoStopDate) that began after it: on a later day, as the prescription that follows it, or, but for the report, as a person's Before says; or, but for a stop the person entered, one whose source reported on a later day that it is still taken (queries/derivations/medications-over-before-another-in-use.rq, rule C6h)."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
-    rdfs:range cascade:PrescribedOrReportedMedication .
+    rdfs:comment "Derived: of a medication record that was stopped or is on hold, or a report that it is not taken, another of its entry, or for the report of one with the same medication code, in use (of the class cascade:MedicationActive, or a cascade:reportWithNoStopDate) that began after it: on a later day, as the prescription that follows it, or, but for the report, as a person's Before says; or, but for a stop the person entered, one whose source reported on a later day that it is still taken (queries/derivations/medications-over-before-another-in-use.rq, rule C6h). Of a condition record that is resolved, inactive or in remission, another of its entry, one that states no end, whose onset is on a later day than the end this one gives: this one gives the entry neither its status nor its dates (queries/derivations/conditions-over-before-another-began.rq, rule C6)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:ProblemOrDiagnosis ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:ProblemOrDiagnosis ) ] .
 
 cascade:overByReportAlone a owl:ObjectProperty ;
     rdfs:label "over by report alone"@en ;
@@ -4191,7 +4191,7 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
 
 cascade:EntryDisagreements a skos:ConceptScheme ;
     rdfs:label "entry disagreements"@en ;
-    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next three ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the one after them, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers. The next four are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. The last, cascade:SameNumberPlan, is on the row alone too, and asks nothing. A reader shows a word it does not know as written."@en ;
+    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next three ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the one after them, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers; of a condition it asks nothing. The next four are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. The last, cascade:SameNumberPlan, is on the row alone too, and asks nothing. A reader shows a word it does not know as written."@en ;
     skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:OneNotTakenDisagreement , cascade:NoStopDateGiven , cascade:StillActiveDisagreement ,
         cascade:DifferentResultValues , cascade:DifferentResultUnits , cascade:CriticalValueNotShown , cascade:FlagNotShown , cascade:SameNumberPlan .
 
@@ -4234,7 +4234,7 @@ cascade:StillActiveDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "one record says it is over and another that it is active"@en ;
     skos:notation "still-active" ;
-    skos:definition "One record of an allergy says that it is active, and another of the entry that it is over: resolved or inactive. FHIR R4 says of active: \"The subject is currently experiencing, or is at risk of, a reaction to the identified substance\", of inactive: \"The subject is no longer at risk of a reaction to the identified substance\", and of resolved: \"A reaction to the identified substance has been clinically reassessed by testing or re-exposure and is considered no longer to be present.\" Each is the status of one source's record, and no standard says that it ends another's. That the allergy stays listed among the active ones until the person answers is this vocabulary's choice, and no source's word."@en ;
+    skos:definition "One record of an allergy or a condition says that it is active, and another of the entry that it is over. Of an allergy, over is resolved or inactive. FHIR R4 says of active: \"The subject is currently experiencing, or is at risk of, a reaction to the identified substance\", of inactive: \"The subject is no longer at risk of a reaction to the identified substance\", and of resolved: \"A reaction to the identified substance has been clinically reassessed by testing or re-exposure and is considered no longer to be present.\" Each is the status of one source's record, and no standard says that it ends another's. That the allergy stays listed among the active ones until the person answers is this vocabulary's choice, and no source's word. Of a condition, active has recurrence and relapse under it, and inactive has remission and resolved, by FHIR R4's hierarchy: \"The subject is currently experiencing the symptoms of the condition or there is evidence of the condition.\" and \"The subject is no longer experiencing the symptoms of the condition or there is no longer evidence of the condition.\" It stays listed with this word, and nothing is asked. A condition record with no status and no end counts as active here where a day that would say whether it began after the other had ended is missing: \"If there is no abatement element, it is unknown whether the condition has resolved or entered remission; applications and users should generally assume that the condition is still valid.\" Two episodes, the one begun after the other had ended, are no disagreement, nor is a source that has since said itself that the condition is over."@en ;
     cascade:disagreementProperty cascade:besideOver .
 
 cascade:DifferentResultValues a skos:Concept ;
@@ -4328,7 +4328,7 @@ cascade:numberAlsoNamesAPlan a owl:ObjectProperty ;
 
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;
-    rdfs:comment "Derived: of a medication record, or of an allergy record of an entry with a cascade:activeWhereOver, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a medication record, or of a record of an entry with a cascade:activeWhereOver, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
     rdfs:domain cascade:Record .
 
 cascade:repeatsUseOf a owl:ObjectProperty ;
@@ -4375,15 +4375,33 @@ cascade:listedAsTaken a owl:DatatypeProperty ;
 
 cascade:activeWhereOver a owl:ObjectProperty ;
     rdfs:label "active where over"@en ;
-    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where no person's Before says which state is the newer (queries/derivations/active-allergies-with-one-over.rq, rule C6h). Those that no later day settles are a cascade:besideOver."@en ;
-    rdfs:domain cascade:AllergyOrIntolerance ;
-    rdfs:range cascade:AllergyOrIntolerance .
+    rdfs:comment "Derived: of an allergy or a condition record whose cascade:clinicalStatus is active, recurrence or relapse, as a document gave it or the person entered it, another of its entry that is resolved, inactive or remission and that a document gave, or that the person entered and the entry takes its status from, where no person's Before says which state is the newer and, of a condition, that other is not cascade:overBefore any and this one has no cascade:enteredAsOver. A condition record that a document gave and that states no status and no end is such a record too where a day that would say whether it began after the other had ended is missing (queries/derivations/active-allergies-with-one-over.rq, rule C6h). Those that no later day settles are a cascade:besideOver."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] .
+
+cascade:enteredAsOver a owl:ObjectProperty ;
+    rdfs:label "entered as over"@en ;
+    rdfs:comment "Derived: of a condition record, another of its entry that the person entered as resolved, inactive or in remission while the pod held the state this one is in, so that they had it before them; where the entry was put in later than it was said, while this one has a cascade:heldInOneStateFrom no later than the day they spoke (queries/derivations/conditions-entered-as-over.rq, rule C6h)."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:range cascade:ProblemOrDiagnosis .
+
+cascade:heldInOneStateFrom a owl:DatatypeProperty ;
+    rdfs:label "held in one state from"@en ;
+    rdfs:comment "Derived: of an allergy or a condition record that the pod holds in one state alone, the first day a source gives it: the source change time a document gives, else the document's own, and never the start of an import. What a person said elsewhere, put into the pod after it was said, is read by it (queries/derivations/records-held-in-one-state.rq, rule C6h)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
+    rdfs:range xsd:dateTime .
+
+cascade:endedSinceBySource a owl:ObjectProperty ;
+    rdfs:label "ended since by source"@en ;
+    rdfs:comment "Derived: of a condition record with a cascade:activeWhereOver, such a record with the same cascade:listedBy, where a document that gives that one was made on a later day than each that gives this one as it now is: the source has said since that the condition is over. Not where this one gives no onset and the end of that one can be before a day on which the source still said that it is active (queries/derivations/active-conditions-their-source-ended-since.rq, rule C6h)."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:range cascade:ProblemOrDiagnosis .
 
 cascade:besideOver a owl:ObjectProperty ;
     rdfs:label "beside over"@en ;
-    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where a later day of the sources' own does not settle which stands, for this one that is over or for another of the entry, and no person's Before says it; while the newest answer is a cascade:NoLongerPresent no day settles any (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
-    rdfs:domain cascade:AllergyOrIntolerance ;
-    rdfs:range cascade:AllergyOrIntolerance .
+    rdfs:comment "Derived: of an allergy or a condition record with a cascade:activeWhereOver and no cascade:endedSinceBySource, another of its entry that is one of such a record, where a later day of the sources' own does not settle which stands, for that one or for another of the entry, and the entry's status is not from what the person entered as active; while the newest answer is a cascade:NoLongerPresent no day settles any (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] .
 
 cascade:saysSameOfAllergyAs a owl:ObjectProperty ;
     rdfs:label "says same of allergy as"@en ;
@@ -4399,7 +4417,7 @@ cascade:answersPresenceOf a owl:ObjectProperty ;
 
 cascade:listedAsActive a owl:DatatypeProperty ;
     rdfs:label "listed as active"@en ;
-    rdfs:comment "Derived: true of an allergy entry with cascade:StillActiveDisagreement that a list of active allergies has, whatever its status reads, which is a leaning and no source's word. It leaves the list when the newest answer is that the allergy is no longer present, and stands for every record that says it is active, until such a record says something new or another joins; one that says it is over agrees, and is no news. An entry with no such word is listed by its status, and has none of this (queries/derivations/allergies-listed-as-active.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: true of an entry of an allergy or a condition with cascade:StillActiveDisagreement that a list of active ones has, whatever its status reads, which is a leaning and no source's word. A condition stays on it while it has the word. An allergy leaves the list when the newest answer is that the allergy is no longer present, and stands for every record that says it is active, until such a record says something new or another joins; one that says it is over agrees, and is no news. An entry with no such word is listed by its status, and has none of this (queries/derivations/allergies-listed-as-active.rq, rule C6h)."@en ;
     rdfs:range xsd:boolean .
 
 cascade:topCriticality a owl:DatatypeProperty ;
