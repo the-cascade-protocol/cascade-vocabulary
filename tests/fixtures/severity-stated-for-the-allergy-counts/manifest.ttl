@@ -20,7 +20,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists the entry, naming the hospital, which said less; the clinic said the most and neither the record that said none nor the one stating it absent is named." ;
+  rdfs:comment "GET /review lists the entry, naming the hospital, which said less; the clinic said the most and neither the record that said none nor the one stating it absent is named for it. It lists the entry again with all four, as one states the allergy absent (C6h)." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .
