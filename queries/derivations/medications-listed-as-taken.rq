@@ -1,5 +1,5 @@
-# The medication entries a list of what is taken now has (cascade:listedAsTaken, C6h): those of the class active, and those
-# that read unknown because a report gives a start and no stop (reports-that-give-no-stop-date.rq). The second is a
+# The medication entries a list of what is taken now has (cascade:listedAsTaken, C6h): those of the class active, by a record
+# that makes no negative statement (negative-members.rq), and those that read unknown because a report gives a start and no stop (reports-that-give-no-stop-date.rq). The second is a
 # leaning, and no source's word: it ends with the person's answer that they stopped taking it, while that is the newest
 # answer over the entry (L3), names every such report and was shown each from the document its current revision came from
 # (N16). So a report that changed is listed again.
@@ -8,7 +8,8 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?entry cascade:listedAsTaken true }
 WHERE {
-  { ?entry cascade:statusLifecycle cascade:MedicationActive }
+  { ?entry cascade:statusLifecycle cascade:MedicationActive ; cascade:statusFrom ?from
+    FILTER NOT EXISTS { ?from cascade:currentVersionNegativeStatement ?no } }
   UNION
   { { SELECT DISTINCT ?entry WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry } }
     FILTER NOT EXISTS {

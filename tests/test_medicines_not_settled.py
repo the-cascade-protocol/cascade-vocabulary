@@ -279,3 +279,10 @@ class TestAMedicineTheRecordsDoNotSettle:
             pod.is_answered(CASCADE.StoppedTaking, "a")
             pod.is_answered(CASCADE.Taking, "a")
             assert pod.medicine()[0] == replace(OPEN, asked=())
+
+        @pytest.mark.parametrize("term, value", [("statedAbsent", True), ("noneKnownCode", URIRef("http://snomed.info/id/787481004"))])
+        def test_lists_none_that_says_no(self, term, value):
+            """derives no medicine as listed from a record that is active and says no"""
+            pod = Medicines()
+            pod.says("a", report("active", more=((term, value),)))
+            assert not [t for t in pod.derived("oxigraph", EVERYDAY).triples() if t[1] == URIRef(CASCADE + "listedAsTaken")]
