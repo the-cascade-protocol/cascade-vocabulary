@@ -1,0 +1,42 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "matcher-same-condition-business-identifier-within-one-organization-key-joined-first" ;
+  rdfs:comment "Conditions whose sources gave them numbers. One number of one system, P-1, on the epilepsy a hospital's problem list says ended in 2020, and in its later summary on visit diagnoses: dated after that end, with no date, in ICD-10-CM alone, in a broader ICD-10-CM category, in the list's words with no code, in other words with no code, and on a health concern; on the list of the organization a merger gave the hospital, which the person judged the same as it; on a clinic's list; on a pull whose document names no organization; under another system; and on a version since replaced by one with no number. One number copied from a template on two pneumonias and two asthmas. A number with no system on two gouts. A number on two conditions of one code in a local system, one on two of two codes in it, and one on two diabetes records that share an ICD-9-CM code and not the SNOMED CT code beside it. Every record but the one after the merger is a record of the run." ;
+  mf:entries (
+    <#same-condition-business-identifier-within-one-organization-key-joined-first>
+  ) .
+
+<#same-condition-business-identifier-within-one-organization-key-joined-first> a mf:QueryEvaluationTest ;
+  mf:name "same-condition-business-identifier-within-one-organization-key-joined-first" ;
+  rdfs:comment "The six coded epilepsies of the hospital match one another, whatever their dates and code systems: the listed one, the three visit diagnoses in SNOMED CT or ICD-10-CM, the one in the broader category, and the one after the merger, the organizations being judged one. The diagnosis in words alone matches the two whose name it has. The two of one local code match, and the two diabetes records, which share a code. Not matched: the diagnosis in other words, the concern, the clinic's, the pulled one, the one under another system, the one that no longer carries the number, every condition of the template's number, which two illnesses carry, the two gouts, whose number names no system, and the two of two local codes." ;
+  mf:action [ qt:query <../../../queries/matcher/same-condition-business-identifier-within-one-organization-key-joined-first.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:clinics> ,
+                                  <urn:x:concern> ,
+                                  <urn:x:listed> ,
+                                  <urn:x:localCodeListed> ,
+                                  <urn:x:localCodeOfAnother> ,
+                                  <urn:x:localCodeOfOneIllness> ,
+                                  <urn:x:localCodeVisit> ,
+                                  <urn:x:noSystemListed> ,
+                                  <urn:x:noSystemVisit> ,
+                                  <urn:x:numberDropped> ,
+                                  <urn:x:otherSystem> ,
+                                  <urn:x:pulled> ,
+                                  <urn:x:templateAsthma> ,
+                                  <urn:x:templateAsthmaInWords> ,
+                                  <urn:x:templatePneumonia> ,
+                                  <urn:x:templatePneumoniaAgain> ,
+                                  <urn:x:translatedListed> ,
+                                  <urn:x:translatedVisit> ,
+                                  <urn:x:visitBilled> ,
+                                  <urn:x:visitBilledBroader> ,
+                                  <urn:x:visitInOtherWords> ,
+                                  <urn:x:visitInWords> ,
+                                  <urn:x:visitLater> ,
+                                  <urn:x:visitNoDate> ] ;
+  mf:result <same-condition-business-identifier-within-one-organization-key-joined-first.tsv> .
