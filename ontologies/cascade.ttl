@@ -4170,7 +4170,7 @@ cascade:givesNoStopDate a owl:ObjectProperty ;
 
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;
-    rdfs:comment "Derived: of a cascade:reportWithNoStopDate, or of an allergy record on either side of a cascade:besideOver, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a cascade:reportWithNoStopDate, or of an allergy record of an entry with a cascade:activeWhereOver, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
     rdfs:domain cascade:Record .
 
 cascade:saysSameUseAs a owl:ObjectProperty ;
@@ -4190,15 +4190,21 @@ cascade:listedAsTaken a owl:DatatypeProperty ;
     rdfs:comment "Derived: true of a medication entry that a list of what is taken now has: one of the class cascade:MedicationActive, or one that reads unknown with cascade:NoStopDateGiven, which is a leaning and no source's word: the entry's status stays unknown. One with cascade:NoStopDateGiven or cascade:OneStoppedDisagreement leaves it when the person's newest answer is that they stopped taking it, until a source says something new (queries/derivations/medications-listed-as-taken.rq, rule C6h)."@en ;
     rdfs:range xsd:boolean .
 
+cascade:activeWhereOver a owl:ObjectProperty ;
+    rdfs:label "active where over"@en ;
+    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where no person's Before says which state is the newer (queries/derivations/active-allergies-with-one-over.rq, rule C6h). Those that no later day settles are a cascade:besideOver."@en ;
+    rdfs:domain cascade:AllergyOrIntolerance ;
+    rdfs:range cascade:AllergyOrIntolerance .
+
 cascade:besideOver a owl:ObjectProperty ;
     rdfs:label "beside over"@en ;
-    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where neither a later day of the sources' own nor a person's Before settles which stands (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
+    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where neither a later day of the sources' own nor a person's Before settles which stands; after a cascade:NoLongerPresent, a source that only says active again settles nothing (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
     rdfs:domain cascade:AllergyOrIntolerance ;
     rdfs:range cascade:AllergyOrIntolerance .
 
 cascade:saysSameOfAllergyAs a owl:ObjectProperty ;
     rdfs:label "says same of allergy as"@en ;
-    rdfs:comment "Derived: of an allergy record on either side of a cascade:besideOver, another such of its entry with the same cascade:listedBy, statuses, criticality, severity, dates and reactions, so that the source has said nothing new of it (queries/derivations/allergies-that-say-the-same.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of an allergy record of an entry with a cascade:activeWhereOver, another of its entry with the same cascade:listedBy, statuses, whether it says no, criticality, severity, dates and reactions, so that the source has said nothing new of it (queries/derivations/allergies-that-say-the-same.rq, rule C6h)."@en ;
     rdfs:domain cascade:AllergyOrIntolerance ;
     rdfs:range cascade:AllergyOrIntolerance .
 

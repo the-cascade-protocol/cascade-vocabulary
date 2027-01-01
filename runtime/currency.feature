@@ -900,6 +900,9 @@ Feature: Currency
       is over: nothing is hidden, and the later word is the one shown. Such a day is the one a document was made on or the
       record last changed on, by its source. Where either gives none, or both give the same, nothing settles which is newer: the
       allergy is listed, and the person is asked. The day a file was brought in is none, nor the day a server was asked.
+      Nor does a later day settle it after the person said that the allergy is no longer present, while that is their newest
+      answer and it stands for every record that says active or over: a hospital that says active again, and nothing new, does
+      not take back what the person said of it.
       Each record speaks for itself, and two records of one hospital are read as two hospitals' are, since neither says that it
       replaces the other: a hospital ends an allergy by its own record of it turning resolved or inactive, and then no record
       says active, the entry is off the list and no word is said. Where one document calls one allergy both, both stand too.

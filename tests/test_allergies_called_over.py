@@ -379,12 +379,12 @@ class TestAnAllergyOneRecordSaysIsOver:
             pod.joins("a", "c")
             assert pod.allergy() == ACTIVE
 
-        def test_needs_no_answer_over_one_the_question_did_not_name(self):
-            """stays off the list though a third record was over before the active one, which the question did not name"""
+        def test_lists_it_while_a_record_on_either_side_is_not_answered_for(self):
+            """lists it while a record on either side is one the person was not asked about, whatever repeats itself"""
             pod = of_two_hospitals()
-            pod.says("c", over("2026-09-05"), custodian="east")
-            pod.joins("a", "c")
-            assert pod.allergy() == disputed("resolved", "ab")
             pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
+            pod.says("c", over(NOVEMBER), custodian="east")
+            pod.joins("a", "c")
+            assert pod.allergy() == disputed("resolved", "abc")
             repeats(pod, "a", active(DECEMBER))
-            assert pod.allergy() == Reads("active", False, "ab")
+            assert pod.allergy() == ACTIVE
