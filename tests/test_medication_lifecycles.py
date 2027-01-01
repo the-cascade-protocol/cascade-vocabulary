@@ -166,19 +166,23 @@ class TestMedicationStatusCodes:
         """given a request that the medication not be taken, as FHIR's doNotPerform or a negated C-CDA activity in INT mood"""
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
-        @pytest.mark.parametrize("stated", [INTENT, ACTIVITY_IN_INT_MOOD], ids=["request", "int-mood-activity"])
-        def test_says_do_not_take_unless_its_status_ends_the_request(self, engine, stated):
-            """says do not take unless its status ends the request
+        @pytest.mark.parametrize("stated, not_standing", [(INTENT, ["on-hold", "draft", "completed"]), (ACTIVITY_IN_INT_MOOD, ["on-hold", "suspended"])],
+                                 ids=["request", "int-mood-activity"])
+        def test_says_do_not_take_unless_its_status_says_the_request_does_not_stand(self, engine, stated, not_standing):
+            """says do not take unless its status says that the request does not stand
 
-            "If true indicates that the provider is asking for the medication request not to occur": an active one is in
-            force, so it is never active, which says that the medication is being taken. One stopped, cancelled or
-            entered in error asks nothing any more, and has the class of its status.
+            FHIR R4's Request pattern: "A status of 'active' when doNotPerform is true means that the request to not
+            perform is currently in force. A status of completed for a "doNotPerform" request indicates that the period of
+            non-performance is now satisfied and the request no longer holds." One on hold "has been temporarily
+            withdrawn", and a draft is "not yet complete or ready for action". A C-CDA activity's completed may say only that
+            "the prescription writing has been completed" (C-CDA on FHIR), so it does not say that the request is over.
+            One stopped, cancelled or entered in error has the class of its status.
             """
             ended = {"stopped": "MedicationStopped", "aborted": "MedicationStopped", "cancelled": "MedicationNotTaken",
                      "entered-in-error": "MedicationEnteredInError", "nullified": "MedicationEnteredInError"}
-            not_ended = ["active", "on-hold", "completed", "draft", "unknown", "see pharmacy", None]
-            assert medication_lifecycles(engine, [*not_ended, *ended], (*stated, ("doNotPerform", True))) == {
-                **dict.fromkeys(not_ended, "MedicationDoNotTake"), **ended}
+            standing = [each for each in ["active", "completed", "unknown", "see pharmacy", None] if each not in not_standing]
+            assert medication_lifecycles(engine, [*standing, *not_standing, *ended], (*stated, ("doNotPerform", True))) == {
+                **dict.fromkeys(standing, "MedicationDoNotTake"), **dict.fromkeys(not_standing, "MedicationUnknown"), **ended}
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
         def test_is_read_by_its_status_where_do_not_perform_is_false(self, engine):

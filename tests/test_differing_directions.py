@@ -345,11 +345,17 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             shown = in_every_order([like(june, made="2026-12-28"), like(november, status="stopped")])
             assert (shown.first, shown.status, shown.differ) == ("june", "active", frozenset())
 
-        @pytest.mark.parametrize("changes", [{"intent": "proposal"}, {"not_to_be_taken": True}], ids=["a proposal", "one not to be taken"])
+        @pytest.mark.parametrize("changes", [{"intent": "proposal"}, {"not_to_be_taken": True}, {"not_to_be_taken": True, "status": "completed"}],
+                                 ids=["a proposal", "one not to be taken", "one not to be taken, over"])
         def test_counts_no_record_that_is_no_prescription_to_take(self, changes):
             """gives no weight to the later written day, or the directions, of what is no prescription to take"""
             shown = in_every_order([like(june, made="2026-12-28"), like(november, **changes)])
             assert (shown.first, shown.differ) == ("june", frozenset())
+
+        def test_compares_no_directions_of_a_lead_that_asked_that_it_not_be_taken(self):
+            """says nothing of a difference where the record shown first asked that it not be taken, and no longer does"""
+            shown = in_every_order([june], entered=[(like(november, not_to_be_taken=True, status="completed"), "2026-12-01")])
+            assert (shown.lead, shown.differ) == ("november", frozenset())
 
         @pytest.mark.parametrize("status, shows", [("active", "active"), ("stopped", "stopped")])
         def test_takes_no_status_from_a_proposal_beside_an_order(self, status, shows):
