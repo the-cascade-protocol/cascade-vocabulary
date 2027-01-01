@@ -403,7 +403,8 @@ Feature: Currency
     member's older state. So the latest change time, and whether any date is better than the day a file was brought in,
     are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
     current version. The entry's status and dates are taken the same way, a person's Before included,
-    from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq). Befores that place A before X
+    from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq), but for the status of a lab
+    result or an observation, which goes with its value (C6g). Befores that place A before X
     and X before B place A before B, whatever X says: one that is passed over as below, or that states no status, still
     orders the two around it.
 
@@ -485,8 +486,8 @@ Feature: Currency
   Rule: C6c. A lab result entry's list row shows one reference range, the one normal range for everyone its source gave, and says how many it states when it has none
     A lab result's version states a cascade:ReferenceRange node for each range its source gave (cascade:referenceRange):
     a normal range, a critical range, a child's range. A row has room for one range's bounds, so the entry's
-    cascade:rowRange is the one normal range with no appliesTo and no age that the lead's current version states, when it
-    states exactly one, and nothing else is ever the row's range. A range is normal when its source states no type (FHIR:
+    cascade:rowRange is the one normal range with no appliesTo and no age that one version states, when it states exactly
+    one: the current version of the member its value is from (C6g), or the lead's where no member states a value; and nothing else is ever the row's range. A range is normal when its source states no type (FHIR:
     "If this element is not present then the normal range is assumed") or states a normal code: referencerange-meaning's
     normal, or ObservationInterpretation's N, which a C-CDA range's interpretationCode carries; and it is normal for
     everyone when it also states no population (an appliesTo code or text) and no age. FHIR's rule is that an absent
@@ -508,6 +509,36 @@ Feature: Currency
     a-normal-and-a-critical-range-give-the-normal-one, two-normal-ranges-give-none-and-a-count,
     a-lone-high-range-is-no-row-range, a-range-for-a-population-is-no-row-range and a-type-in-words-is-not-normal show
     it, and queries/derivations/row-ranges.rq reads it.
+
+  Rule: C6g. A lab result's or an observation's value, unit, range and status come from one record: the lead, or the next that states a value when the lead states none
+    Two records of one test are often joined while one is still waiting: it has no value, and a newer document makes it the
+    lead. So the entry's cascade:valueFrom is the lead where it states a value, and otherwise the member that would lead
+    those that state one, ranked as C6 ranks the members. The value, its unit, the reference range (C6c) and the status
+    are all that member's, and never mixed: a number beside another record's range is judged by the wrong range, and a
+    "final" another record states does not say that this number is final. So where that member states no range or no
+    status, the entry shows none. Where no member states a value, the range is the lead's and the status is taken as C6
+    takes it. The lead, the name, the codes and the dates do not change.
+
+    A version states a value when it states:
+    - any of cascade:ResultValueKinds, so a quantity, a coded answer, words, a range, a ratio, a boolean, a date, a time, a
+      period and samples alike. A coded answer with no words is a value, so the entry shows its code and no other record's
+      number;
+    - a cascade:component that states one itself, as a blood pressure's does, or the records a panel names
+      (obo:RO_0002351). Its value is in its parts, and another record's words are not put in front of them.
+
+    A reason why there is no value (cascade:valueAbsentForReason) is no value, of a version or of a component. FHIR R4,
+    Observation.dataAbsentReason: "Provides a reason why the expected value in the element Observation.value[x] is
+    missing." So a specimen that clotted does not hide the number another record has.
+
+    A record that says no (M26), one cancelled or stated as not observed, gives no value while another member says none of
+    that, whichever leads.
+
+    The flags are every member's still, so one can belong to another member's number. cascade-runtime-js#1564 has what
+    is left to settle there.
+
+    No example here shows this rule: no scripted input joins a result that waits to one that has its value. The fixture
+    tests/fixtures/a-result-takes-its-value-from-the-first-member-that-states-one shows it, and
+    queries/derivations/value-member-candidates.rq and entry-values.rq read it.
 
   Rule: C6d. A systolic and a diastolic blood pressure are shown as one only inside one observation or one panel, and by their own times where a panel holds more than one of either
     A screen shows a systolic blood pressure (LOINC 8480-6) beside a diastolic (8462-4) as one blood pressure only when one

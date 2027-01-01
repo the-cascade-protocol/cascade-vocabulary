@@ -1,4 +1,5 @@
-# Which member leads an entry, and which it takes its status, its date and its onset date from: each the member seen at the
+# Which member leads an entry, which it takes its date and its onset date from, and which ranks first of those that state
+# a status and of those that state a value (entry-values.rq takes its status and value from these): each the member seen at the
 # greatest time among the sightings left for it (entry-sightings.rq), beside each member all of whose sightings left a
 # ClockDiscounted discounts, then the least IRI, as the ladder's last two steps pick a revision (C2). The entry shows every
 # member's fields, the lead's first.
@@ -13,7 +14,8 @@ WHERE {
         WHERE {
           VALUES (?left ?pick) {
             (cascade:leadSighting cascade:leadMember)
-            (cascade:statusSighting cascade:statusFrom)
+            (cascade:statusSighting cascade:firstStatusMember)
+            (cascade:valueSighting cascade:firstValueMember)
             (cascade:dateSighting cascade:dateFrom)
             (cascade:onsetDateSighting cascade:onsetDateFrom)
           }

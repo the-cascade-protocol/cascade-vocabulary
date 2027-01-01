@@ -1,5 +1,6 @@
-# A lab result entry's list row shows one reference range: the one normal range for everyone its lead's current version
-# states, and only when the source gave exactly one. A version states a node for each range its source gave
+# A lab result entry's list row shows one reference range: the one normal range for everyone that one version states, and
+# only when the source gave exactly one. The version is the current one of the member the entry's value is from
+# (cascade:valueFrom, entry-values.rq), or of its lead where no member states a value. A version states a node for each range its source gave
 # (cascade:referenceRange), each with its own type and population, and a row has room for one range's bounds and text. So
 # the row never picks among ranges: where the version states no range, the row shows none; where exactly one is the normal
 # range for everyone, that is its range (cascade:rowRange) and the other ranges, a critical one for instance, are not
@@ -22,12 +23,14 @@ PREFIX pav: <http://purl.org/pav/>
 CONSTRUCT { ?entry cascade:rowRange ?row . ?entry cascade:rangeCount ?count }
 WHERE {
   { SELECT ?entry (COUNT(DISTINCT ?range) AS ?ranges)
-    WHERE { ?entry cascade:leadMember/pav:hasCurrentVersion/cascade:referenceRange ?range }
+    WHERE { { ?entry cascade:valueFrom ?from } UNION { ?entry cascade:leadMember ?from FILTER NOT EXISTS { ?entry cascade:valueFrom ?valued } }
+            ?from pav:hasCurrentVersion/cascade:referenceRange ?range }
     GROUP BY ?entry }
   OPTIONAL {
     { SELECT ?entry (COUNT(DISTINCT ?normal) AS ?normals) (SAMPLE(?normal) AS ?only)
       WHERE {
-        ?entry cascade:leadMember/pav:hasCurrentVersion/cascade:referenceRange ?normal .
+        { ?entry cascade:valueFrom ?from } UNION { ?entry cascade:leadMember ?from FILTER NOT EXISTS { ?entry cascade:valueFrom ?valued } }
+        ?from pav:hasCurrentVersion/cascade:referenceRange ?normal .
         FILTER ((EXISTS { VALUES ?code { <https://ns.cascadeprotocol.org/codes/referencerange-meaning/normal>
                                          <https://ns.cascadeprotocol.org/codes/observationinterpretation/N> }
                           ?normal cascade:referenceRangeTypeCode ?code }
