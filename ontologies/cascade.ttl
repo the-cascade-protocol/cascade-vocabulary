@@ -4276,19 +4276,31 @@ cascade:listedAsTaken a owl:DatatypeProperty ;
 
 cascade:activeWhereOver a owl:ObjectProperty ;
     rdfs:label "active where over"@en ;
-    rdfs:comment "Derived: of an allergy or a condition record that a document gave and whose cascade:clinicalStatus is active, recurrence or relapse, another of its entry that a document gave and that is resolved, inactive or remission, where no person's Before says which state is the newer and, of a condition, that other is not cascade:overBefore any. A condition record that states no status and no end is such a record too where a day that would say whether it began after the other had ended is missing (queries/derivations/active-allergies-with-one-over.rq, rule C6h). Those that no later day settles are a cascade:besideOver."@en ;
+    rdfs:comment "Derived: of an allergy or a condition record whose cascade:clinicalStatus is active, recurrence or relapse, as a document gave it or the person entered it, another of its entry that is resolved, inactive or remission and that a document gave, or that the person entered and the entry takes its status from, where no person's Before says which state is the newer and, of a condition, that other is not cascade:overBefore any and this one has no cascade:enteredAsOver. A condition record that a document gave and that states no status and no end is such a record too where a day that would say whether it began after the other had ended is missing (queries/derivations/active-allergies-with-one-over.rq, rule C6h). Those that no later day settles are a cascade:besideOver."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] .
 
+cascade:enteredAsOver a owl:ObjectProperty ;
+    rdfs:label "entered as over"@en ;
+    rdfs:comment "Derived: of a condition record, another of its entry that the person entered as resolved, inactive or in remission while the pod held the state this one is in, so that they had it before them; where the entry was put in later than it was said, while this one has a cascade:heldInOneStateFrom no later than the day they spoke (queries/derivations/conditions-entered-as-over.rq, rule C6h)."@en ;
+    rdfs:domain cascade:ProblemOrDiagnosis ;
+    rdfs:range cascade:ProblemOrDiagnosis .
+
+cascade:heldInOneStateFrom a owl:DatatypeProperty ;
+    rdfs:label "held in one state from"@en ;
+    rdfs:comment "Derived: of an allergy or a condition record that the pod holds in one state alone, the first day a source gives it: the source change time a document gives, else the document's own, and never the start of an import. What a person said elsewhere, put into the pod after it was said, is read by it (queries/derivations/records-held-in-one-state.rq, rule C6h)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
+    rdfs:range xsd:dateTime .
+
 cascade:endedSinceBySource a owl:ObjectProperty ;
     rdfs:label "ended since by source"@en ;
-    rdfs:comment "Derived: of a condition record with a cascade:activeWhereOver, such a record with the same cascade:listedBy, where a document that gives that one was made on a later day than each that gives this one as it now is: the source has said since that the condition is over (queries/derivations/active-conditions-their-source-ended-since.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a condition record with a cascade:activeWhereOver, such a record with the same cascade:listedBy, where a document that gives that one was made on a later day than each that gives this one as it now is: the source has said since that the condition is over. Not where this one gives no onset and the end of that one can be before a day on which the source still said that it is active (queries/derivations/active-conditions-their-source-ended-since.rq, rule C6h)."@en ;
     rdfs:domain cascade:ProblemOrDiagnosis ;
     rdfs:range cascade:ProblemOrDiagnosis .
 
 cascade:besideOver a owl:ObjectProperty ;
     rdfs:label "beside over"@en ;
-    rdfs:comment "Derived: of an allergy or a condition record with a cascade:activeWhereOver and no cascade:endedSinceBySource, another of its entry that is one of such a record, where a later day of the sources' own does not settle which stands, for this one that is over or for another of the entry, and the entry's status is from a document; while the newest answer is a cascade:NoLongerPresent no day settles any (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
+    rdfs:comment "Derived: of an allergy or a condition record with a cascade:activeWhereOver and no cascade:endedSinceBySource, another of its entry that is one of such a record, where a later day of the sources' own does not settle which stands, for that one or for another of the entry, and the entry's status is not from what the person entered as active; while the newest answer is a cascade:NoLongerPresent no day settles any (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] .
 

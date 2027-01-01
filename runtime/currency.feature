@@ -952,7 +952,9 @@ Feature: Currency
       replaces the other: a hospital ends an allergy by its own record of it turning resolved or inactive, and then no record
       says active, the entry is off the list and no word is said. Where one document calls one allergy both, both stand too.
       A record that also says no (M26: refuted, stated as absent, none known) says neither that the allergy is active nor that
-      it is over. Nor does one with no clinical status, nor what the person entered, which gives an allergy no status (C6).
+      it is over. Nor does one with no clinical status. What the person entered gives an allergy no status (C6), but where they
+      entered it as active that is one record that says so: beside another that is over the allergy is listed, with the word.
+      Where theirs alone says it nothing is asked, since they have said it.
       A person's Before between the two records' states says which is the newer, and then that one stands, unmarked.
 
       A condition is read in the same way, and asks nothing: it stays among the current ones with the word, and the person
@@ -976,8 +978,18 @@ Feature: Currency
       the other ended, the other says how it ended, and there is no word. The same source that says a condition is active and then that it is over has changed its mind: under
       one name that is the record's next state (C2), and under two the active one counts no more once a later document of that
       source says that it is over and gives no active one (cascade:endedSinceBySource). A change time shows no such thing: a
-      server that changed one record still gives the other. And what the person entered of their own condition may be its status
-      (C6): where it is, that is shown as they said it, with no word.
+      server that changed one record still gives the other. Nor does a later document whose own resolved one is an episode
+      before: where the active record gives no onset, and the end the other gives can be before a day on which the source still
+      said active, that end says nothing of the illness it said was active then, and the condition is listed, with the word.
+      And what the person entered of their own condition may be its status (C6). Where that is active, it is shown as they said
+      it, with no word. Where a source's later word makes the entry read over, theirs is a record that says active as any
+      other: the condition stays listed, with the word. What they entered as over answers each record whose state the pod held
+      when they said it (cascade:enteredAsOver): they had it before them, so the condition is over, with no word, until a source
+      says something new. It does not answer one that came in since, whatever its day, since they have said nothing of that:
+      the condition is listed, with the word, and once they enter it again the word is gone. An entry put in with the day it was
+      said (D1a) answers a record only as such an answer on an allergy does: one held in one state alone, of a day no later than
+      the one they spoke on. That the rest is listed is our choice, no source's word: to hide an illness that is still there is
+      the worse mistake.
       Where another hospital gives an old "active" again after that, in a document made later, C6 takes the newer document's
       word, as of any state a document confirms: the condition reads active, unmarked. No source says that it only repeats
       another's, so the list has it, which is the safer reading.

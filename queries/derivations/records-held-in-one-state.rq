@@ -1,0 +1,24 @@
+# The allergy and condition records the pod holds in one state alone, each with the first day a source gives it
+# (cascade:heldInOneStateFrom): the source change time a document gives, else the document's own, and never that of an import.
+# What a person said elsewhere and put into the pod later (runtime/writes.feature, D1a) is read by it: of two states no one
+# knows which they had seen, and of one they had seen it only where it has a day no later than the one they spoke on
+# (answers-on-whether-allergies-are-present.rq, conditions-entered-as-over.rq).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?record cascade:heldInOneStateFrom ?first }
+WHERE {
+  { SELECT ?record (MIN(?day) AS ?first)
+    WHERE {
+      ?record cascade:recordKind ?kind .
+      FILTER (?kind IN ("Allergy", "Condition"))
+      ?revision cascade:revisionOf ?record .
+      ?sighting cascade:sightingOf ?revision ; cascade:observedAsOf ?seen ; cascade:observedAsOfBasis ?basis .
+      OPTIONAL { ?sighting pav:lastUpdateOn ?changed }
+      FILTER (BOUND(?changed) || ?basis != cascade:ObservedFromImportStarted)
+      BIND (COALESCE(?changed, ?seen) AS ?day)
+    }
+    GROUP BY ?record }
+  ?record pav:hasCurrentVersion ?now .
+  FILTER NOT EXISTS { ?other cascade:revisionOf ?record ; cascade:version ?state FILTER (?state != ?now) }
+}
