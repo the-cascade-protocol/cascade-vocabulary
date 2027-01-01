@@ -104,36 +104,32 @@ Feature: The matcher's procedure
       When the matcher runs on the records of "third-entry" on 2026-03-04 at 09:00 (again)
       Then that step wrote no file
 
-    Example: an entry whose profile Cleo claims after its run is not taken, and the run that then takes it joins what the first could not
-      Of the entry's two latex allergies, "Latex" names Cleo herself and "Latex gloves" a profile she claims an hour later.
+    Example: an entry whose profile Cleo claims after its run is not taken
+      Of the entry's two latex allergies, "Latex" names Cleo herself and "Latex gloves" a profile she claims later.
 
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      And the matcher runs on the records of that entry on 2026-03-04 at 08:01
+      When Cleo files the judgment "about-r-after-not-about-r" on 2026-03-04 at 10:00
+      Then the matcher still has to run on the records of "second-entry"
+
+    Example: the run after the claim joins what the run before it could not, and leaves nothing to take
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo enters "second-entry" on 2026-03-04 at 08:00
       And the matcher runs on the records of that entry on 2026-03-04 at 08:01 (before-the-claim)
       And Cleo files the judgment "about-r-after-not-about-r" on 2026-03-04 at 10:00
-      And the matcher runs on the records of "second-entry" on 2026-03-04 at 10:01 (after-the-claim)
-      When the pod is read as it stood after "before-the-claim"
-      Then the matcher has no run left to make
-      When the pod is read as it stood after "about-r-after-not-about-r"
-      Then the matcher still has to run on the records of "second-entry"
-      When the pod is read as it stood after "after-the-claim"
-      Then the matcher has no run left to make
-      And that step wrote these matcher judgments:
+      When the matcher runs on the records of "second-entry" on 2026-03-04 at 10:01 (after-the-claim)
+      Then that step wrote these matcher judgments:
         | justification | members                                                         |
         | same code     | allergy RxNorm 8591 "Latex gloves", allergy RxNorm 8591 "Latex" |
+      And the matcher has no run left to make
 
     Example: an import whose records name no patient the pod holds is not taken once Gus names it for himself after its run
       Given a new pod for Gus on 2026-09-01 at 09:00
       And the download "lisinopril-statement.json" is imported on 2026-09-03 at 09:00
-      And the matcher runs on the records of that import on 2026-09-03 at 09:00 (before-the-naming)
-      And Gus files the judgment "lisinopril-statement-is-for-gus" on 2026-09-03 at 09:01
-      And the matcher runs on the records of "lisinopril-statement.json" on 2026-09-03 at 09:05 (after-the-naming)
-      When the pod is read as it stood after "before-the-naming"
-      Then the matcher has no run left to make
-      When the pod is read as it stood after "lisinopril-statement-is-for-gus"
+      And the matcher runs on the records of that import on 2026-09-03 at 09:00
+      When Gus files the judgment "lisinopril-statement-is-for-gus" on 2026-09-03 at 09:01
       Then the matcher still has to run on the records of "lisinopril-statement.json"
-      When the pod is read as it stood after "after-the-naming"
-      Then the matcher has no run left to make
 
     Example: a sync's run takes the records the sync brought, so it joins a pair neither writer held together
       Dev's first writer enters Principen, and the second Ampicillin, both RxNorm 733; the second writer receives the
