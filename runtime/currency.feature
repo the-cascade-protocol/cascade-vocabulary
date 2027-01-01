@@ -453,7 +453,9 @@ Feature: Currency
       never have withdrawn the record, or given it again. The person's word stands, and once they have answered, later pulls
       that give the same state ask nothing new.
     - the state not shown of the two a Before put into the pod later orders, where no one can tell whether the source of the
-      state placed first gave it again after the person spoke (C2). A Before between the two said now answers it.
+      state placed first gave it again after the person spoke (C2). Where that is the state placed first and a third state is
+      shown, it is listed too, unless a Before whose order is not in doubt places it earlier as well. A Before between the two
+      said now answers it.
     A document the person had not seen is one imported after the last they said of that state, whenever it was made: a Before
     that places it earlier, an Erroneous over it, or an entry of it or of the state shown. So each of those, made after the
     import, answers either of the last two. But for such a withdrawal and such a pull,

@@ -17,7 +17,8 @@
 #     it again and nothing shows that state to be newer than that one;
 #   a state a judgment took out that a document the person had not seen gives (cascade:stateGivenSinceJudged);
 #   the state not shown of the two a Before orders where no one can tell whether the source gave the first again since it was
-#     said (cascade:orderInDoubtOver), while the other of the two is the one shown.
+#     said (cascade:orderInDoubtOver), while the other of the two is the one shown; or the first itself, while the Before takes
+#     it out, a third state is shown, and no Before that is not in doubt takes it out too.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
@@ -81,5 +82,13 @@ WHERE {
     ?inDoubt cascade:orderInDoubtOver ?noBasis ; prov:hadMember ?beside . ?noBasis cascade:version ?notShown ; cascade:revisionOf ?record .
     ?beside cascade:version ?besideState . ?record cascade:currentRevision/cascade:version ?besideState .
     FILTER (?besideState != ?notShown)
+  } UNION {
+    ?doubted cascade:orderInDoubtOver ?noBasis . ?noBasis cascade:takenOutByBefore ?doubted ; cascade:version ?outOfDoubt ; cascade:revisionOf ?record .
+    ?record cascade:currentRevision/cascade:version ?thirdState .
+    FILTER (?thirdState != ?outOfDoubt)
+    FILTER NOT EXISTS {
+      ?alsoOut cascade:version ?outOfDoubt ; cascade:takenOutByBefore ?settling .
+      FILTER NOT EXISTS { ?settling cascade:orderInDoubtOver ?settledOver }
+    }
   }
 }
