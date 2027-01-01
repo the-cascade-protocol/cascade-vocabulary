@@ -611,9 +611,9 @@ Feature: Currency
     unsupported, as-text, not-permitted and the other null flavors say that the value is not given here or not in this form,
     never that there is none. It is then passed over.
 
-    A final record with a reason that has no code says that there is none. No standard says what such a reason means: this is a cautious
-    choice, since the words are there to be read and the rule cannot read them. A component's reason is of that component
-    (FHIR R4, Observation.component.dataAbsentReason), not of the result.
+    So is a record whose reason has no code, whatever its words ("See comment", "Pending"): FHIR says of such a reason what
+    is quoted above, why this record has no value, and nothing of another record's number, and the rule cannot read the
+    words. A component's reason is of that component (FHIR R4, Observation.component.dataAbsentReason), not of the result.
 
     A record that says no (M26), one cancelled or stated as not observed, gives no value while another member says none of
     that, whichever leads.
