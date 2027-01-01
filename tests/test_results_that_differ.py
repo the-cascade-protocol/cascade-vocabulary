@@ -87,7 +87,8 @@ def pressure(of, made, systolic, diastolic=None, *flags):
 
 @dataclass(frozen=True)
 class Case:
-    """The documents, the codes of the flags the entry of them shows, and each word with the other record it is said of.
+    """The documents, the codes of the flags the entry of them shows, each word with the other record it is said of, and each
+    flag the entry shows of a component, with the component's LOINC code and number.
     `certain` joins them by the one business identifier and code of one organization (R18), and `matched` has the matcher
     say so and not a person."""
     documents: tuple
@@ -95,6 +96,11 @@ class Case:
     words: dict = None
     certain: bool = False
     matched: bool = False
+    parts: tuple = ()
+
+    @property
+    def said(self):
+        return self.flags, {word: {other} for word, other in (self.words or {}).items()}, self.parts
 
 
 def either(name, older, newer, **expected):
@@ -187,6 +193,19 @@ CASES = {
     **either("one blood pressure", pressure("north", OLD, "120", "80"), pressure("south", NEW, "120.0", "80")),
     **either("two blood pressures, the older flagged critical", pressure("north", OLD, "210", "80", "HH"), pressure("south", NEW, "120", "80"),
              words={VALUES: "north", CRITICAL: "north"}),
+    **either("one blood pressure, the older flagged critical", pressure("north", OLD, "210", "80", "HH"), pressure("south", NEW, "210.0", "80"),
+             parts=(("8480-6", "210", "HH"),)),
+    **either("one blood pressure, each flagged", pressure("north", OLD, "210", "80", "H"), pressure("south", NEW, "210", "80", "HH"),
+             parts=(("8480-6", "210", "H"), ("8480-6", "210", "HH"))),
+    **either("two blood pressures, each flagged", pressure("north", OLD, "210", "80", "HH"), pressure("south", NEW, "160", "80", "H"),
+             words={VALUES: "north", CRITICAL: "north"}, parts=(("8480-6", "160", "H"),)),
+    **either("a critical blood pressure, and a waiting record", pressure("north", OLD, "210", "80", "HH"), Result("south", NEW, status="registered"),
+             parts=(("8480-6", "210", "HH"),)),
+    **either("a blood pressure, and a record whose systolic has a flag and no number",
+             Result("north", OLD, parts=(Gives(flags=("HH", "N"), code=SYSTOLIC),)), pressure("south", NEW, "120", "80"),
+             parts=(("8480-6", None, "HH"),)),
+    **either("a critical blood pressure after which the test was called off", pressure("north", OLD, "210", "80", "HH"),
+             Result("south", NEW, status="cancelled"), words={CRITICAL: "north"}),
     **either("a blood pressure and its systolic alone", pressure("north", OLD, "120", "80", "H"), pressure("south", NEW, "120"),
              words={UNSHOWN: "north"}),
     "a flag on the whole of an older blood pressure": Case(
@@ -228,15 +247,24 @@ def told(case, documents):
 
 
 def shows(pod, engine="oxigraph"):
-    """The codes of the flags the one entry shows, and each of its words with the records it is said of, the one the
-    entry shows left out."""
+    """The codes of the flags the one entry shows, each of its words with the records it is said of, the one the entry shows
+    left out, and each flag it shows of a component, with the component's code and number."""
     store = pod.derived(engine, EVERYDAY)
     triples = list(store.triples())
     flags = tuple(sorted(str(o).removeprefix(FLAG) for _, p, o in triples if p == CASCADE.showsFlag))
     listed = {}
     for row in store.select(query("reads/disagreements.rq")):
         listed.setdefault(str(row["disagreement"]), set()).add(name_of(row["other"]))
-    return flags, listed
+    of = {}
+    for s, p, o in triples:
+        of.setdefault((s, p), []).append(o)
+    number_of = lambda part: next((str(number) for node in of.get((part, CASCADE.resultQuantity), ())
+                                   for number in of[node, CASCADE.writtenValue]), None)
+    parts = {(str(code).rpartition("/")[2], number_of(part), str(flag).removeprefix(FLAG))
+             for _, p, part in triples if p == CASCADE.showsFlaggedComponent
+             for code in of[part, CASCADE.testCode] for flag in of[part, CASCADE.resultInterpretationCode]
+             if str(flag) != FLAG + "N"}
+    return flags, listed, tuple(sorted(parts, key=str))
 
 
 class TestWhatTheEntryOfAResultSaysOfItsRecords:
@@ -256,13 +284,12 @@ class TestWhatTheEntryOfAResultSaysOfItsRecords:
             A flag is an assessment of its own record's value, so a 7.1 never reads as normal by the flag of a 4.1, and a
             critical flag of a number that is not shown is said by a word.
             """
-            assert shows(told(case, order)) == (case.flags, {word: {other} for word, other in (case.words or {}).items()})
+            assert shows(told(case, order)) == case.said
 
         @pytest.mark.parametrize("case", CASES.values(), ids=CASES)
         def test_says_the_same_on_rdflib(self, case):
             """says the same on rdflib too"""
-            assert shows(told(case, case.documents), "rdflib") == (
-                case.flags, {word: {other} for word, other in (case.words or {}).items()})
+            assert shows(told(case, case.documents), "rdflib") == case.said
 
     class TestGivenOneRecord:
         """given one record"""
@@ -271,7 +298,25 @@ class TestWhatTheEntryOfAResultSaysOfItsRecords:
             """shows its flags, and no word"""
             alone = Case((number("north", OLD, "7.1", "HH"),), ("HH",))
             pod = told(Case(()), alone.documents)
-            assert shows(pod) == (("HH",), {})
+            assert shows(pod) == (("HH",), {}, ())
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("systolic, diastolic, parts", [
+            pytest.param(("HH",), (), (("8480-6", "210", "HH"),), id="the systolic critical"),
+            pytest.param(("HH",), ("N",), (("8480-6", "210", "HH"),), id="the systolic critical and the diastolic normal"),
+            pytest.param(("H",), ("POS",), (("8462-4", "80", "POS"), ("8480-6", "210", "H")), id="each with a flag"),
+            pytest.param(("N",), ("N",), (), id="both normal"),
+            pytest.param((), (), (), id="neither flagged"),
+        ])
+        @pytest.mark.parametrize("status", ["final", "cancelled"])
+        def test_shows_which_part_of_a_blood_pressure_is_flagged(self, status, systolic, diastolic, parts, engine):
+            """shows which part of a blood pressure is flagged, and never as a flag of the whole
+
+            A 210 over 80 whose source flagged the 210 critical says so of the 210 (cascade:showsFlaggedComponent). A
+            part flagged normal is not said, and POS, which the hierarchy does not place, is.
+            """
+            alone = Result("north", OLD, status=status, parts=(Gives("210", "mm[Hg]", systolic, code=SYSTOLIC), Gives("80", "mm[Hg]", diastolic, code=DIASTOLIC)))
+            assert shows(told(Case(()), (alone,)), engine) == ((), {}, parts)
 
     class TestGivenAnAllergyAndAResult:
         """given an allergy one record calls over and another active, and a result whose records differ"""
