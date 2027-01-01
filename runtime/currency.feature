@@ -511,11 +511,11 @@ Feature: Currency
     a-lone-high-range-is-no-row-range, a-range-for-a-population-is-no-row-range and a-type-in-words-is-not-normal show
     it, and queries/derivations/row-ranges.rq reads it.
 
-  Rule: C6g. A lab result's or an observation's value, unit, range and status come from one record: the lead, or the next that states a value when the lead states none and does not say that there is none
+  Rule: C6g. A lab result's or an observation's value, unit, range and status come from one record: the lead, or the next that states a value when the lead says only that it does not have one
     Two records of one test are often joined while one is still waiting: it has no value, and a newer document makes it the
-    lead. So the entry's cascade:valueFrom is the lead where it states a value, and otherwise, unless the lead says that
-    there is no value, the member that would lead those that state one, ranked as C6 ranks the members. The value, its unit, the reference range (C6c) and the status
-    are all that member's, and never mixed: a number beside another record's range is judged by the wrong range, and a
+    lead. So the entry's cascade:valueFrom is the lead where it states a value, and otherwise, where the lead says only
+    that it does not have the value, the member that would lead those that state one, ranked as C6 ranks the members. The
+    value, its unit, the reference range (C6c) and the status are all that member's, and never mixed: a number beside another record's range is judged by the wrong range, and a
     "final" another record states does not say that this number is final. So where that member states no range or no
     status, the entry shows none. Where no member states a value, the range is the lead's and the status is taken as C6
     takes it. The lead, the name, the codes and the dates do not change.
@@ -531,22 +531,37 @@ Feature: Currency
     Observation.dataAbsentReason: "Provides a reason why the expected value in the element Observation.value[x] is
     missing."
 
-    A lead with no value may still say that there is none, and then the entry has no value and no other record's range, and
-    its status is the lead's: an older record's number is not put back after a laboratory took it away. It says so when:
-    - its workflow status is corrected, amended or cancelled, whatever reason it gives. FHIR R4, ObservationStatus:
-      corrected is "Subsequent to being Final, the observation has been modified to correct an error in the test result",
-      amended is modified after it was final too, and cancelled is "The observation is unavailable because the measurement
-      was not started or not completed";
-    - it is stated as not observed (cascade:statedAbsent), and then a value it states is not shown either, nor its range;
-    - its reason for having no value is error or not-performed, whatever its status. FHIR R4, data-absent-reason: error is
-      "Some system or workflow process error means that the information is not available", and its narrower codes
-      not-a-number, negative-infinity and positive-infinity are errors too; not-performed is "The value is not available
-      because the observation procedure (test, etc.) was not performed";
-    - it is final and gives a reason with no code, since a laboratory wrote why there is no number.
-    So a specimen that clotted shows no number, though an older record has one. A lead that waits (registered, preliminary
-    or no status), or is final, and gives no reason or another one, as unknown, "The value is expected to exist but is not
-    known", says only that this record does not have the value, and the entry takes the other's. A component's reason is
-    of that component, not of the result.
+    Showing another record's value is this rule's choice of what to show first, and nothing a source said. It is made only
+    where the lead says no more than that it does not have the value. Where the lead says more, the entry has no value and
+    no other record's range, and its status is the lead's. What a lead says is what its code system defines:
+    - a workflow status (FHIR R4, https://hl7.org/fhir/R4/codesystem-observation-status.html). cancelled: "The observation is
+      unavailable because the measurement was not started or not completed (also sometimes called "aborted")." corrected:
+      "Subsequent to being Final, the observation has been modified to correct an error in the test result." amended:
+      "Subsequent to being Final, the observation has been modified subsequent. This includes updates/new information and
+      corrections." FHIR does not say that a corrected or an amended observation with no value took its value back. It says
+      that the result was changed after it was final, so the older number may be the one that was changed, and not showing
+      it is a cautious choice;
+    - stated as not observed (cascade:statedAbsent, which quotes CDA's negationInd): a value it states is what was not
+      observed, so that value and its range are not shown either;
+    - a reason for having no value (FHIR R4, https://hl7.org/fhir/R4/codesystem-data-absent-reason.html). error: "Some system
+      or workflow process error means that the information is not available", of which Observation.dataAbsentReason says that
+      it "could be used when the measurement was not completed"; its narrower codes not-a-number, negative-infinity and
+      positive-infinity, a numeric value "undefined or unrepresentable", "excessively low" or "excessively high";
+      not-performed: "The value is not available because the observation procedure (test, etc.) was not performed";
+      not-applicable: "There is no proper value for this element";
+    - a null flavor (HL7 v3, https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html). NA: "Known to have no proper value";
+      NINF and PINF: "Negative infinity of numbers", "Positive infinity of numbers"; TRC: "The content is greater than zero,
+      but too small to be quantified", which is what the test found.
+
+    A lead says only that it does not have the value when it waits, registered ("there is no result yet available") or
+    preliminary ("data may be incomplete or unverified"), states no status or the status unknown, or is final with no
+    reason, and gives no reason or any other one: unknown is "The value is expected to exist but is not known", and masked,
+    unsupported, as-text, not-permitted and the other null flavors say that the value is not given here or not in this form,
+    never that there is none. The entry then takes the other record's.
+
+    A final lead with a reason that has no code takes none. No standard says what such a reason means: this is a cautious
+    choice, since the words are there to be read and the rule cannot read them. A component's reason is of that component
+    (FHIR R4, Observation.component.dataAbsentReason), not of the result.
 
     A record that says no (M26), one cancelled or stated as not observed, gives no value while another member says none of
     that, whichever leads.

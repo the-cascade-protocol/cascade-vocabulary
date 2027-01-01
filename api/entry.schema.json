@@ -485,11 +485,11 @@
           "items": { "type": "string" }
         },
         "statusFrom": {
-          "description": "The member the status comes from, or null when no member states one. Of a lab result or an observation, the member its value is from, or the lead when it says that there is no value, and null when that one states no status (rule C6g).",
+          "description": "The member the status comes from, or null when no member states one. Of a lab result or an observation, the member its value is from, or the lead when what it says leaves the entry with no value (rule C6g), and null when that one states no status (rule C6g).",
           "$ref": "reads.schema.json#/$defs/fullNameOrNull"
         },
         "valueFrom": {
-          "description": "Of a lab result or an observation whose lead states no value: the member whose value, unit, reference range and status a row of `entries` shows (cascade:valueFrom, rule C6g). Left out when they are the lead's, when no member states a value, and when the lead says that there is none: it was corrected, amended, cancelled or not observed, or its reason is that the test gave no good value.",
+          "description": "Of a lab result or an observation whose lead states no value: the member whose value, unit, reference range and status a row of `entries` shows (cascade:valueFrom, rule C6g). Left out when they are the lead's, when no member states a value, and when the lead says more than that it does not have one: it was corrected, amended, cancelled or not observed, or its reason is another than that the value is not known or not given here.",
           "$ref": "common.schema.json#/$defs/fullName"
         },
         "abatement": {

@@ -3961,7 +3961,7 @@ cascade:onsetDateSighting a owl:ObjectProperty ;
 
 cascade:statusFrom a owl:ObjectProperty ;
     rdfs:label "status from"@en ;
-    rdfs:comment "Derived: the member whose status the entry shows: its cascade:firstStatusMember, or, of an entry with a cascade:valueFrom, that member, or, of one whose lead says that there is no value another member states, the lead; and none where that one is no cascade:statusMemberCandidate (queries/derivations/entry-values.rq)."@en .
+    rdfs:comment "Derived: the member whose status the entry shows: its cascade:firstStatusMember, or, of an entry with a cascade:valueFrom, that member, or, of one that has no cascade:valueFrom for what its lead says while another member states a value, the lead; and none where that one is no cascade:statusMemberCandidate (queries/derivations/entry-values.rq)."@en .
 
 cascade:firstStatusMember a owl:ObjectProperty ;
     rdfs:label "first status member"@en ;
@@ -3973,7 +3973,7 @@ cascade:firstValueMember a owl:ObjectProperty ;
 
 cascade:valueFrom a owl:ObjectProperty ;
     rdfs:label "value from"@en ;
-    rdfs:comment "Derived: of the entry of a lab result or an observation, the one member whose value, unit, reference range and status the entry shows: its cascade:leadMember where that is a cascade:valueMemberCandidate, else its cascade:firstValueMember (queries/derivations/entry-values.rq, rule C6g). None where no member states a value, and where the lead says that there is none: it was corrected, amended, cancelled or not observed, or its reason is that the test gave no good value."@en .
+    rdfs:comment "Derived: of the entry of a lab result or an observation, the one member whose value, unit, reference range and status the entry shows: its cascade:leadMember where that is a cascade:valueMemberCandidate, else its cascade:firstValueMember (queries/derivations/entry-values.rq, rule C6g). None where no member states a value, and where the lead, with none to show, says more than that it does not have one: it was corrected, amended, cancelled or not observed, or its reason is another than that the value is not known or not given here."@en .
 
 cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;
