@@ -48,6 +48,13 @@
 #     (queries/reads/disagreements.rq), until a person's Acknowledged of that word names every record the item names and, for
 #     each, the document its current revision came from (N16): so it is listed again once one of them changed or another says
 #     no. It names the records on both sides, and for do-not-take the one that says so may be in another entry.
+#   one-stopped (C6h): a medication entry with a record in use and another stopped or on hold (cascade:besideStopped), until a
+#     person's answer that they take it, stopped or are not sure stands for every record the item names
+#     (cascade:answersUseOf): so it asks once, until a source says something new.
+#   no-stop-date (C6h): one source's list of medications with a start and no stop (cascade:givesNoStopDate), one item for
+#     the source (cascade:listedBy), which it is about, whatever the number of its medications and documents. It names every such
+#     report of each entry that no such answer stands for, and leaves with the last. An entry two sources list is asked about
+#     once, under the source of the least IRI; one that is one-stopped is asked about there alone.
 #   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
 #     other Sames still join in one entry, with the least of the counting Differents and Separates that keep both apart.
 #   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, not one negative and
@@ -193,6 +200,35 @@ WHERE {
         VALUES ?side { 1 2 }
         BIND (IF(?side = 1, ?record, ?other) AS ?named)
       } }
+  } UNION {
+    BIND ("one-stopped" AS ?kind)
+    { SELECT DISTINCT ?about ?named
+      WHERE {
+        ?record cascade:besideStopped ?other ; cascade:inEntry ?about .
+        FILTER NOT EXISTS {
+          ?answer cascade:answersUseOf ?record .
+          FILTER NOT EXISTS {
+            ?each cascade:besideStopped|^cascade:besideStopped ?beside ; cascade:inEntry ?about .
+            FILTER NOT EXISTS { ?answer cascade:answersUseOf ?each }
+          }
+        }
+        VALUES ?side { 1 2 }
+        BIND (IF(?side = 1, ?record, ?other) AS ?named)
+      } }
+  } UNION {
+    BIND ("no-stop-date" AS ?kind)
+    { SELECT ?entry (IRI(MIN(STR(?source))) AS ?about)
+      WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry ; cascade:listedBy ?source }
+      GROUP BY ?entry }
+    ?named cascade:givesNoStopDate ?named ; cascade:inEntry ?entry .
+    FILTER NOT EXISTS { ?inUse cascade:besideStopped ?stopped ; cascade:inEntry ?entry }
+    FILTER NOT EXISTS {
+      ?answer cascade:answersUseOf ?named .
+      FILTER NOT EXISTS {
+        ?each cascade:givesNoStopDate ?each ; cascade:inEntry ?entry .
+        FILTER NOT EXISTS { ?answer cascade:answersUseOf ?each }
+      }
+    }
   } UNION {
     BIND ("judged-different-still-joined" AS ?kind)
     ?record cascade:currentlyDifferent ?otherRecord ; cascade:inEntry ?entry .

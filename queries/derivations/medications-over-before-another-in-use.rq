@@ -1,0 +1,76 @@
+# The records of a medication entry that say it was halted, stopped or on hold (L1), before another of the entry, one in use,
+# began (cascade:overBefore, C6h): one of the class active, or a report with a start and no stop
+# (reports-with-no-stop-date.rq). What was over before the other began says nothing against it, as each renewal of a
+# medication leaves one behind. It was over before when any of these holds:
+#   - the last day the one can have run to is before the first day the other can: the one's is the stop a report gives, or for a
+#     request the last of the ends it was planned to run to (cascade:dosageBoundsPeriodEnd), since one stopped early was over by then, else
+#     the day it was written; the other's the day it was written, or the start a report gives. A month or a year is every day in
+#     it. When a request was stopped is not read: FHIR R4 has no element for it. One that states no such day is in no order;
+#   - the other is a report of the class active, and its source said so on a later day than the stop the one gives: FHIR R4's
+#     active, of a statement, is "The medication is still being taken", so a use that goes on after that stop was reported. The day is the one the
+#     ladder ranks its record by (cascade:lastObservedAsOf), and never the day a file was brought in, which says nothing of when;
+#   - the other names it as its prior prescription, and the days put neither later (cascade:followsPriorPrescription);
+#   - a person's Before places it before the other, directly or through others, outside a cycle (C4).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?over cascade:overBefore ?inUse }
+WHERE {
+  { SELECT DISTINCT ?over ?overNow ?inUse ?inUseNow
+    WHERE {
+      ?over cascade:currentVersionStatusLifecycle ?halted ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?overNow .
+      FILTER (?halted IN (cascade:MedicationStopped, cascade:MedicationPaused))
+      { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
+      UNION
+      { ?entry cascade:reportWithNoStopDate ?inUse }
+      ?inUse pav:hasCurrentVersion ?inUseNow .
+    } }
+  OPTIONAL {
+    { SELECT ?overNow (MAX(CONCAT(SUBSTR(STR(?end), 1, ?endLength), ?endLast)) AS ?lastDay) (MAX(?stops) AS ?stopGiven)
+      WHERE {
+        ?anyOver cascade:currentVersionStatusLifecycle ?anyHalted ; pav:hasCurrentVersion ?overNow .
+        FILTER (?anyHalted IN (cascade:MedicationStopped, cascade:MedicationPaused))
+        BIND (EXISTS { ?overNow cascade:medicationRequestIntent ?intent } || EXISTS { ?overNow cascade:prescribedOrReported "prescribed" } AS ?isRequest)
+        { ?overNow cascade:medicationUseEndDate ?end BIND (1 AS ?stops) }
+        UNION
+        { ?overNow cascade:structuredDosage/cascade:dosageBoundsPeriodEnd ?end
+          FILTER NOT EXISTS { ?overNow cascade:medicationUseEndDate ?itsStop }
+          BIND (0 AS ?stops) }
+        UNION
+        { ?overNow cascade:prescriptionWrittenDate ?end
+          FILTER NOT EXISTS { ?overNow cascade:medicationUseEndDate|(cascade:structuredDosage/cascade:dosageBoundsPeriodEnd) ?itsEnd }
+          BIND (0 AS ?stops) }
+        FILTER (?isRequest || ?stops = 1)
+        VALUES (?endDated ?endLength ?endLast) { (xsd:gYear 4 "-12-31") (xsd:gYearMonth 7 "-31") (xsd:date 10 "") (xsd:dateTime 10 "") }
+        FILTER (DATATYPE(?end) = ?endDated)
+      }
+      GROUP BY ?overNow }
+  }
+  OPTIONAL {
+    { ?inUseNow cascade:prescriptionWrittenDate ?start
+      FILTER (EXISTS { ?inUseNow cascade:medicationRequestIntent ?itsIntent } || EXISTS { ?inUseNow cascade:prescribedOrReported "prescribed" }) }
+    UNION
+    { ?inUseNow cascade:medicationUseStartDate ?start
+      FILTER NOT EXISTS { ?inUseNow cascade:medicationRequestIntent ?itsIntent }
+      FILTER NOT EXISTS { ?inUseNow cascade:prescribedOrReported "prescribed" } }
+    VALUES (?startDated ?startLength ?startFirst) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+    FILTER (DATATYPE(?start) = ?startDated)
+    BIND (CONCAT(SUBSTR(STR(?start), 1, ?startLength), ?startFirst) AS ?firstDay)
+  }
+  OPTIONAL {
+    ?inUse cascade:currentVersionStatusLifecycle ?class ; cascade:currentRevision ?reported .
+    FILTER (?class = cascade:MedicationActive)
+    ?reported cascade:lastObservedAsOf ?seen ; cascade:lastObservedAsOfBasis ?basis .
+    FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
+    FILTER NOT EXISTS { ?inUseNow cascade:medicationRequestIntent ?seenIntent }
+    FILTER NOT EXISTS { ?inUseNow cascade:prescribedOrReported "prescribed" }
+    BIND (SUBSTR(STR(?seen), 1, 10) AS ?saidOn)
+  }
+  FILTER (COALESCE(?firstDay > ?lastDay, false)
+          || COALESCE(?stopGiven = 1 && ?saidOn > ?lastDay, false)
+          || EXISTS { ?inUse cascade:followsPriorPrescription ?over }
+          || EXISTS { ?over cascade:currentRevision ?overState . ?inUse cascade:currentRevision ?inUseState .
+                      ?overState cascade:judgedBefore+ ?inUseState
+                      FILTER NOT EXISTS { ?inUseState cascade:judgedBefore+ ?overState } })
+}

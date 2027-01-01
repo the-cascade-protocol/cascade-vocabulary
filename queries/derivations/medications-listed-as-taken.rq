@@ -1,0 +1,31 @@
+# The medication entries a list of what is taken now has (cascade:listedAsTaken, C6h): those of the class active, by a record
+# that makes no negative statement (negative-members.rq), and those that read unknown because a report gives a start and no
+# stop (reports-that-give-no-stop-date.rq). The second is a leaning, and no source's word.
+# One whose records do not settle whether it is taken (cascade:givesNoStopDate, cascade:besideStopped) leaves the list when
+# the newest answer over the entry is that the person stopped taking it (L3) and stands for every record that leaves it open
+# (answers-on-the-use-of-records.rq), until a source says something new. One that its sources plainly give as active stays.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?entry cascade:listedAsTaken true }
+WHERE {
+  { ?entry cascade:statusLifecycle cascade:MedicationActive ; cascade:statusFrom ?from
+    FILTER NOT EXISTS { ?from cascade:currentVersionNegativeStatement ?no } }
+  UNION
+  { SELECT DISTINCT ?entry WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry } }
+  FILTER NOT EXISTS {
+    ?open cascade:givesNoStopDate|cascade:besideStopped ?beside ; cascade:inEntry ?entry .
+    ?answer cascade:answersUseOf ?open ; cascade:verdict cascade:StoppedTaking ; prov:generatedAtTime ?at .
+    FILTER NOT EXISTS {
+      ?each cascade:givesNoStopDate|cascade:besideStopped|^cascade:besideStopped ?other ; cascade:inEntry ?entry .
+      FILTER NOT EXISTS { ?answer cascade:answersUseOf ?each }
+    }
+    FILTER NOT EXISTS {
+      ?answered cascade:inEntry ?entry .
+      ?newer prov:hadMember ?answered ; cascade:countsUnderLens true ; cascade:verdict ?verdict ;
+             prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
+      FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+      FILTER (?newerAt > ?at || (?newerAt = ?at && STR(?newer) > STR(?answer)))
+    }
+  }
+}
