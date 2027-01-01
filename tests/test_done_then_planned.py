@@ -19,6 +19,9 @@ KINDS = {"vaccine": VACCINE, "procedure": PROCEDURE, "visit": VISIT}
 # What a version of each state says, by the first of these its name holds. "a plan" comes before "done" by name, and
 # "planned" after it, so that no case rests on how two names sort.
 STATES = {
+    "plan in error": (("planned", True), ("workflowStatus", "entered-in-error")),
+    "none known": (("noneKnownCode", "no known immunizations"),),
+    "said not to be there": (("statedAbsent", True),),
     "withdrawn": (("workflowStatus", "entered-in-error"),),
     "never done": (("workflowStatus", "not-done"),),
     "not to be": (("doNotPerform", True),),
@@ -94,6 +97,9 @@ CASES = {
     "being got ready, then planned": (("planned", False), [file("getting ready", MARCH), file("planned", JUNE)]),
     "not known, then planned": (("planned", False), [file("not known", MARCH), file("planned", JUNE)]),
     "called off, then planned": (("planned", False), [file("called off", MARCH), file("planned", JUNE)]),
+    "none known, then planned": (("planned", False), [file("none known", MARCH), file("planned", JUNE)]),
+    "said not to be there, then planned": (("planned", False), [file("said not to be there", MARCH), file("planned", JUNE)]),
+    "done, then a plan entered in error": (("a plan in error", False), [file("done", MARCH), file("a plan in error", JUNE)]),
     "done, withdrawn, then planned": (("planned", False), [
         file("done", MARCH), file("withdrawn", APRIL), file("planned", JUNE)]),
     "done, corrected to never done, then planned": (("planned", False), [

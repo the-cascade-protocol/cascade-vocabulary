@@ -3,9 +3,10 @@
 # is planned or is not to be done, and those that say it was done or has begun (cascade:doneState). HL7's RIM, which CDA R2
 # is made of, has one identifier name one act, and an act never turn from an event into a plan: "The moodCode of a single
 # Act-instance never changes. Mood is not state." So a plan is no newer state of what was done.
-# What was done is a version that states neither, and no status by which nothing was: FHIR R4's not-done, cancelled ("has
-# ended before it has begun"), preparation ("The core event has not started yet"), unknown or entered-in-error. One with no
-# status is the act itself (cascade:planned). A plan the person entered is no such plan: what they say last counts.
+# What was done is a version that states neither, no other negative (cascade:NegativeStatements), and no status by which nothing
+# was: FHIR R4's not-done, cancelled ("has ended before it has begun"), preparation ("The core event has not started yet"),
+# unknown or entered-in-error. One with no status is the act itself (cascade:planned). A plan the person entered is no such
+# plan: what they say last counts. Nor is one marked as entered in error: that takes the record back (C5).
 # A medication is not read: that it is planned is an order, which has classes of its own (L1).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -19,6 +20,7 @@ WHERE {
   ?record cascade:recordKind ?kind .
   FILTER (?kind IN ("Immunization", "Procedure", "Visit"))
   FILTER EXISTS { ?planRevision cascade:version ?plan ; cascade:revisionOf ?record . ?planSeen cascade:sightingOf ?planRevision . ?record cascade:standingSighting ?planSeen }
+  FILTER NOT EXISTS { ?plan cascade:workflowStatus ?planStatus FILTER (?planStatus = "entered-in-error") }
   FILTER NOT EXISTS {
     ?entered cascade:version ?plan ; cascade:observedAsOfBasis cascade:ObservedFromEntrySessionStarted . ?enteredSeen cascade:sightingOf ?entered .
     ?record cascade:standingSighting ?enteredSeen .
@@ -26,6 +28,8 @@ WHERE {
   ?done prov:specializationOf ?record .
   FILTER NOT EXISTS { ?done cascade:planned ?donePlanned FILTER (?donePlanned = true) }
   FILTER NOT EXISTS { ?done cascade:doNotPerform ?doneNotToBe FILTER (?doneNotToBe = true) }
+  FILTER NOT EXISTS { ?done cascade:noneKnownCode ?noneKnown }
+  FILTER NOT EXISTS { ?done cascade:statedAbsent ?isAbsent FILTER (?isAbsent = true) }
   FILTER NOT EXISTS {
     ?done cascade:workflowStatus ?status .
     FILTER (?status IN ("not-done", "cancelled", "preparation", "unknown", "entered-in-error"))

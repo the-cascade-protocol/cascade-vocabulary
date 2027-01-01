@@ -3500,11 +3500,11 @@ cascade:sightingSetAsideByWithdrawal a owl:ObjectProperty ;
 
 cascade:planState a owl:ObjectProperty ;
     rdfs:label "plan state"@en ;
-    rdfs:comment "Derived: of a vaccination, a procedure or a visit whose source gives it as done under the same number too (cascade:doneState), a version that says it is planned (cascade:planned) or is not to be done (cascade:doNotPerform), and that no person entered (queries/derivations/states-done-and-planned.rq; runtime/currency.feature, C2, step 2c)."@en .
+    rdfs:comment "Derived: of a vaccination, a procedure or a visit whose source gives it as done under the same number too (cascade:doneState), a version that says it is planned (cascade:planned) or is not to be done (cascade:doNotPerform), that no person entered and that is not entered-in-error (queries/derivations/states-done-and-planned.rq; runtime/currency.feature, C2, step 2c)."@en .
 
 cascade:doneState a owl:ObjectProperty ;
     rdfs:label "done state"@en ;
-    rdfs:comment "Derived: of a record with a cascade:planState, a version that says the act was done or has begun: it states no plan, and no cascade:workflowStatus of not-done, cancelled, preparation, unknown or entered-in-error (queries/derivations/states-done-and-planned.rq; runtime/currency.feature, C2, step 2c)."@en .
+    rdfs:comment "Derived: of a record with a cascade:planState, a version that says the act was done or has begun: it states no plan, no other of cascade:NegativeStatements, and no cascade:workflowStatus of not-done, cancelled, preparation, unknown or entered-in-error (queries/derivations/states-done-and-planned.rq; runtime/currency.feature, C2, step 2c)."@en .
 
 cascade:weighedWithPlans a owl:ObjectProperty ;
     rdfs:label "weighed with plans"@en ;

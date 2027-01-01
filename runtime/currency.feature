@@ -259,7 +259,7 @@ Feature: Currency
     2c. of a vaccination, a procedure or a visit, remove every state that says it is planned, or is not to be done, where
        these steps would pick one and would without them pick a state that says it was done; and so where such a plan was
        seen as late as what was done, and only its name came second. What was done so stays done, whatever the dates. A
-       plan the person entered stays;
+       plan the person entered stays, and one marked as entered in error is a withdrawal, no plan;
     3. keep the sightings at the latest source change time, and those carrying none;
     4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
        cascade:ObservedFromImportStarted) when one resting on another time that stands is left, whatever its time; and
@@ -307,7 +307,7 @@ Feature: Currency
     by it. The plan may be the one that was then carried out, and else is another, as the next dose is. Of a visit alone
     FHIR R4 has one record go from plan to event, and in that order: "Typically these are in order or the organization's
     workflow: planned, in-progress, finished/cancelled" (encounter.html, 8.11.1.1).
-    A state says that the act was done where it states no plan, nor a status by which nothing was: not-done, cancelled, preparation
+    A state says that the act was done where it states no plan, no other negative, nor a status by which nothing was: not-done, cancelled, preparation
     ("The core event has not started yet"), unknown or entered-in-error. So one under way, and one stopped "after at least
     some of the 'main' activity (beyond preparation) has occurred" (codesystem-event-status.html), count as done; and so does
     one that states no status, which is an act in the mood of an event. That one on hold does is the same reading: it "has been
