@@ -17,3 +17,7 @@
 :snapshot3 a cascade:Snapshot ; prov:wasGeneratedBy :import3 ; cascade:firstParentSnapshot :snapshot2 ;
     cascade:setHash "3333333333333333333333333333333333333333333333333333333333333333" ;
     cascade:fileAddedToSet "provenance/imports/33/import-3.ttl" .
+:import4 a cascade:DocumentImport ; prov:startedAtTime "2026-10-01T09:00:00Z"^^xsd:dateTime ; prov:used :pulledInOctober , :madeInJanuaryPulledInOctober .
+:snapshot4 a cascade:Snapshot ; prov:wasGeneratedBy :import4 ; cascade:firstParentSnapshot :snapshot3 ;
+    cascade:setHash "4444444444444444444444444444444444444444444444444444444444444444" ;
+    cascade:fileAddedToSet "provenance/imports/44/import-4.ttl" .

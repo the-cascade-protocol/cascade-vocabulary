@@ -1,44 +1,83 @@
 # The sightings a withdrawal sets aside before the dates rank (C2, step 2b): each standing sighting of a record's other
 # states, where a state by which its source took it back is known from files with no date alone (withdrawn-states.rq). A
-# withdrawal follows a release by definition (FHIR R4, ObservationStatus entered-in-error: "The observation has been
-# withdrawn following previous final release"), so of two states whose dates do not settle it, it is the later. A state
-# stays whole where one of its sightings is provably newer than each such withdrawal, by ?proved, the first instant it can
-# be of: its source changed it, its document was made, or a pull or a gathering was done, after the withdrawal's file first
-# came in. A creation date is read at the earliest it can mean, as in candidate-date-spans.rq. The day a file was brought
-# in, and a time a ClockDiscounted discounts, prove nothing. What a person entered stays, whatever its day. A record with
-# no such withdrawal has nothing set aside, and is not read.
+# withdrawal follows what it withdraws (FHIR R4, ObservationStatus entered-in-error: "The observation has been
+# withdrawn following previous final release"), so of two states whose dates do not settle it, it is shown. A state
+# stays whole where it is provably newer than each such withdrawal: by ?proved, the latest first instant one of its
+# sightings can be of (cascade:shownNoEarlierThan), or as a live pull gave it that follows the withdrawal's import, where
+# a clock is discounted (cascade:givenLiveAfter). Then the day that withdrawal was brought in is set aside instead.
+#   ?seen is of the sighting's own time: a creation date at the earliest it can mean, as in candidate-date-spans.rq, or when
+#     its source answered, or a pull or a gathering was done. The day a file was brought in, and a time a ClockDiscounted
+#     discounts, prove nothing.
+#   ?changed is when its source changed it.
+#   ?live and ?liveAgain are when a live pull gave a state that ranks by its change time, in a document that does not say
+#     when it was made: a read "accesses the current contents of a resource" and a search's results are "current at the
+#     instant the operation is executed" (FHIR R4, http.html#read, search.html#currency), however long ago it changed.
+# What a person entered stays, whatever its day. A record with no such withdrawal has nothing set aside, and is not read.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-CONSTRUCT { ?record cascade:sightingSetAsideByWithdrawal ?s }
+CONSTRUCT { ?version cascade:shownNoEarlierThan ?proved . ?record cascade:sightingSetAsideByWithdrawal ?s }
 WHERE {
-  { SELECT ?record ?version ?by (MAX(?proved0) AS ?proved)
-    WHERE {
-      { SELECT ?record (MAX(?by0) AS ?by)
-        WHERE { ?withdrawn cascade:withdrawnNoLaterThan ?by0 . ?itsRevision cascade:version ?withdrawn ; cascade:revisionOf ?record }
-        GROUP BY ?record }
-      ?record cascade:standingSighting ?s0 .
-      ?s0 cascade:sightingOf ?revision0 ; cascade:observedAsOf ?observed0 ; cascade:observedAsOfBasis ?basis0 .
-      ?revision0 cascade:version ?version .
-      FILTER NOT EXISTS { ?version cascade:withdrawnNoLaterThan ?itsOwn }
-      OPTIONAL { ?s0 pav:lastUpdateOn ?changed0 }
-      OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
-      OPTIONAL { ?s0 cascade:sightedInDocument/dct:created ?created0 }
-      BIND (REPLACE(STR(?created0), "(Z|[+-][0-9][0-9]:[0-9][0-9])$", "") AS ?clock0)
-      BIND (SUBSTR(STR(?created0), STRLEN(?clock0) + 1) AS ?zone0)
-      BIND (IF(DATATYPE(?created0) = xsd:gYear, "-01-01T00:00:00", IF(DATATYPE(?created0) = xsd:gYearMonth, "-01T00:00:00",
-            IF(DATATYPE(?created0) = xsd:date, "T00:00:00", ""))) AS ?start0)
-      BIND (STRDT(CONCAT(?clock0, ?start0, IF(?zone0 = "", "+14:00", ?zone0)), xsd:dateTime) AS ?first0)
-      BIND ("0001-01-01T00:00:00Z"^^xsd:dateTime AS ?nothing0)
-      BIND (IF(BOUND(?discount0) || ?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?nothing0,
-            IF(?basis0 = cascade:ObservedFromDocumentCreated, COALESCE(?first0, ?nothing0), ?observed0)) AS ?seen0)
-      BIND (IF(COALESCE(?changed0 > ?seen0, false), ?changed0, ?seen0) AS ?proved0)
-      BIND (IF(?basis0 = cascade:ObservedFromEntrySessionStarted, 1, 0) AS ?entered0)
+  {
+    { SELECT ?record ?version (MAX(?proved0) AS ?proved) (MAX(?entered0) AS ?entered)
+      WHERE {
+        { SELECT DISTINCT ?record
+          WHERE { ?anyWithdrawn cascade:withdrawnNoLaterThan ?anyBy . ?anyRevision cascade:version ?anyWithdrawn ; cascade:revisionOf ?record } }
+        ?record cascade:standingSighting ?s0 .
+        ?s0 cascade:sightingOf ?revision0 ; cascade:observedAsOf ?observed0 ; cascade:observedAsOfBasis ?basis0 .
+        ?revision0 cascade:version ?version .
+        FILTER NOT EXISTS { ?version cascade:withdrawnNoLaterThan ?itsOwn }
+        OPTIONAL { ?s0 pav:lastUpdateOn ?changed0 }
+        OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+        OPTIONAL { ?s0 cascade:sightedInDocument/dct:created ?created0 }
+        OPTIONAL { ?s0 cascade:sightedInDocument/cascade:answeredAsOf ?answered0 }
+        OPTIONAL { ?s0 cascade:sightedInDocument/cascade:gatheredOn ?gathered0 }
+        OPTIONAL { ?s0 cascade:sightedInDocument ?pulled0 . ?pulled0 pav:retrievedBy ?retriever0 ; pav:retrievedOn ?retrieved0 }
+        OPTIONAL { ?s0 cascade:sightedInAct/cascade:clockDiscountedBy ?clock0Discount }
+        OPTIONAL { ?s0 cascade:sightedInDocument/^prov:used ?act0 . ?act0 cascade:retrievedAgainOn ?again0
+                   FILTER NOT EXISTS { ?act0 cascade:clockDiscountedBy ?act0Discount } }
+        BIND (REPLACE(STR(?created0), "(Z|[+-][0-9][0-9]:[0-9][0-9])$", "") AS ?clock0)
+        BIND (SUBSTR(STR(?created0), STRLEN(?clock0) + 1) AS ?zone0)
+        BIND (IF(DATATYPE(?created0) = xsd:gYear, "-01-01T00:00:00", IF(DATATYPE(?created0) = xsd:gYearMonth, "-01T00:00:00",
+              IF(DATATYPE(?created0) = xsd:date, "T00:00:00", ""))) AS ?start0)
+        BIND (STRDT(CONCAT(?clock0, ?start0, IF(?zone0 = "", "+14:00", ?zone0)), xsd:dateTime) AS ?first0)
+        BIND ("0001-01-01T00:00:00Z"^^xsd:dateTime AS ?nothing0)
+        BIND (IF(BOUND(?discount0) || ?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?nothing0,
+              IF(?basis0 = cascade:ObservedFromDocumentCreated, COALESCE(?first0, ?nothing0), ?observed0)) AS ?seen0)
+        BIND (?basis0 = cascade:ObservedFromSourceChanged AS ?byChange0)
+        BIND (IF(?byChange0 && BOUND(?retriever0),
+                 COALESCE(?answered0, ?gathered0, IF(BOUND(?clock0Discount), ?nothing0, ?retrieved0)), ?nothing0) AS ?live0)
+        BIND (IF(?byChange0 && BOUND(?again0), COALESCE(?answered0, ?gathered0, ?again0), ?nothing0) AS ?liveAgain0)
+        BIND (IF(COALESCE(?changed0 > ?seen0, false), ?changed0, ?seen0) AS ?dated0)
+        BIND (IF(?live0 > ?liveAgain0, ?live0, ?liveAgain0) AS ?answer0)
+        BIND (IF(?answer0 > ?dated0, ?answer0, ?dated0) AS ?proved0)
+        BIND (IF(?basis0 = cascade:ObservedFromEntrySessionStarted, 1, 0) AS ?entered0)
+      }
+      GROUP BY ?record ?version }
+    OPTIONAL {
+      ?record cascade:standingSighting ?s .
+      ?s cascade:sightingOf/cascade:version ?version .
+      FILTER (?entered = 0 && EXISTS {
+        ?record cascade:standingSighting/cascade:sightingOf/cascade:version ?withdrawn .
+        ?withdrawn cascade:withdrawnNoLaterThan ?by .
+        FILTER (?by >= ?proved)
+        FILTER NOT EXISTS { ?version cascade:givenLiveAfter ?brought . ?brought ^cascade:sightedInAct/cascade:sightingOf/cascade:version ?withdrawn }
+      })
     }
-    GROUP BY ?record ?version ?by
-    HAVING (MAX(?proved0) <= ?by && MAX(?entered0) = 0) }
-  ?record cascade:standingSighting ?s .
-  ?s cascade:sightingOf/cascade:version ?version .
+  } UNION {
+    { SELECT DISTINCT ?record ?s
+      WHERE {
+        ?newer cascade:givenLiveAfter ?itsImport .
+        ?itsImport ^cascade:sightedInAct/cascade:sightingOf ?gaveWay .
+        ?gaveWay cascade:version ?itsWithdrawal ; cascade:revisionOf ?record .
+        ?itsWithdrawal cascade:withdrawnNoLaterThan ?itsDay .
+        ?record cascade:standingSighting/cascade:sightingOf/cascade:version ?newer .
+        ?record cascade:standingSighting ?s .
+        ?s cascade:sightingOf/cascade:version ?itsWithdrawal ; cascade:observedAsOfBasis ?itsBasis .
+        FILTER (?itsBasis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
+      } }
+  }
 }

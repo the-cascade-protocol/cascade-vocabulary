@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-withdrawn-record-with-no-date-stays-withdrawn" ;
-  rdfs:comment "Eight records a file with no date, brought in on 1 March, says were entered in error, each given as real by another file imported later. Potassium's other file has no date either; sodium's says only that it was made on 1 March; that of the allergy, the medicine, the dispense, the note and the family history was made in January, and the withdrawals of the medicine and the dispense read nullified and Entered in Error, words of their classes; glucose's was made in August." ;
+  rdfs:comment "Ten records a file with no date, brought in on 1 March, says were entered in error, each given as real by another file imported later. Potassium's other file has no date either; sodium's says only that it was made on 1 March; that of the allergy, the medicine, the dispense, the note and the family history was made in January, and the withdrawals of the medicine and the dispense read nullified and Entered in Error, words of their classes; glucose's was made in August. Calcium and magnesium come from a live pull of October: calcium's record says it last changed in January, and magnesium's document that it was made then." ;
   mf:entries (
     <#the-current-revisions>
     <#review>
@@ -13,14 +13,14 @@
 
 <#the-current-revisions> a mf:QueryEvaluationTest ;
   mf:name "the-current-revisions" ;
-  rdfs:comment "All but glucose are withdrawn (C2, step 2b): no date shows that the real state is the newer. A document made on 1 March may have been made before 09:00 that day. Glucose's was made after the withdrawal came in, so its source reinstated it." ;
+  rdfs:comment "All but glucose and calcium are withdrawn (C2, step 2b): no date shows that the real state is the newer. A document made on 1 March may have been made before 09:00 that day. Glucose's was made after the withdrawal came in, so its source reinstated it. Calcium's source gave it live after the withdrawal came in, so it stands however long ago the record changed; a document made in January is of January whenever it is pulled, so magnesium stays withdrawn." ;
   mf:action [ qt:query <the-current-revisions.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-current-revisions.tsv> .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists each withdrawn record with no basis (C5), beside the state the withdrawal set aside. Glucose is settled by its document's date and not listed." ;
+  rdfs:comment "GET /review lists each withdrawn record with no basis (C5), beside the state the withdrawal set aside. Glucose is settled by its document's date and calcium by its pull, and neither is listed." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

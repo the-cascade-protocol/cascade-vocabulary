@@ -7,3 +7,5 @@
 <urn:x:dispense>	<urn:x:dispenseWithdrawnInWithdrawal>
 <urn:x:note>	<urn:x:noteWithdrawnInWithdrawal>
 <urn:x:familyHistory>	<urn:x:familyHistoryWithdrawnInWithdrawal>
+<urn:x:calcium>	<urn:x:calciumRealInPulledInOctober>
+<urn:x:magnesium>	<urn:x:magnesiumWithdrawnInWithdrawal>

@@ -11,7 +11,10 @@
 #     later pull of its source follows it;
 #   a state a withdrawal set aside (cascade:sightingSetAsideByWithdrawal), where the withdrawal is shown, so that one of
 #     the two rests on the day a file was brought in; where another state is, as it would be listed were it a candidate,
-#     unless both dates are a source's or its own is the day a file was brought in. Nor one a later pull follows;
+#     unless both dates are a source's or its own is the day a file was brought in. Nor one a later pull follows. Nor a
+#     withdrawal whose own day was set aside;
+#   a withdrawal that gave way to a state newer than the first file with no date that gave it, where another such file gives
+#     it again and nothing shows that state to be newer than that one;
 #   a state a judgment took out that a document the person had not seen gives (cascade:stateGivenSinceJudged).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 
@@ -50,6 +53,7 @@ WHERE {
     ?gone cascade:sightingOf ?noBasis ; cascade:sightedInAct ?act ; cascade:observedAsOfBasis ?goneBasis .
     ?noBasis cascade:version ?itsVersion .
     FILTER (?itsVersion != ?version)
+    FILTER NOT EXISTS { ?record cascade:sightingSetAsideByWithdrawal ?gone . ?itsVersion cascade:withdrawnNoLaterThan ?itsDay }
     FILTER (?nowBasis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)
             || (?goneBasis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)
                 && !(?nowBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged)
@@ -60,6 +64,14 @@ WHERE {
       ?following cascade:pulledFrom ?source ; cascade:sightedInAct ?followingAct .
       ?followingAct cascade:laterPullThan ?act .
     }
+  } UNION {
+    ?withdrawn cascade:withdrawnNoLaterThan ?by . ?noBasis cascade:version ?withdrawn ; cascade:revisionOf ?record .
+    ?record cascade:currentRevision/cascade:version ?newer ; cascade:standingSighting ?again .
+    ?newer cascade:shownNoEarlierThan ?proved .
+    ?again cascade:sightingOf ?noBasis ; cascade:observedAsOf ?day ; cascade:sightedInAct ?import .
+    FILTER (?proved <= ?day || EXISTS { ?again cascade:observationTimeDiscountedBy ?dayDiscount })
+    FILTER NOT EXISTS { ?newer cascade:givenLiveAfter ?import }
+    FILTER (?proved > ?by || EXISTS { ?newer cascade:givenLiveAfter ?first . ?first ^cascade:sightedInAct/cascade:sightingOf/cascade:version ?withdrawn })
   } UNION {
     ?record cascade:stateGivenSinceJudged ?noBasis .
   }

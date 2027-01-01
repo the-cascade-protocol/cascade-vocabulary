@@ -17,7 +17,8 @@ Feature: Arrivals
     written, with prov:used that document and, as cascade:retrievedAgainOn, when the pull retrieved it, so that each state
     counts as last seen then (C2); it adds no document and no revision. It holds the types, the label and start the pull
     gives, the runtime's association and its snapshot, and no adapter's association, since nothing was converted. Where
-    every state the document gave carries a source change time, which the pull gives again, nothing is written.
+    every state the document gave carries a source change time, which the pull gives again, and is its record's current one,
+    nothing is written. Where a record's current state is another, its source says now that this one is so (C2, step 2b).
 
     Example: an export bringing a document the pod already keeps writes nothing
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -76,7 +77,9 @@ Feature: Arrivals
     arrival's change time, if it has one. It names nothing where the pod already holds a sighting that would rank the same:
     the document has no dct:created, the arrival carries a change time, and a document with no dct:created gave that
     version with that change time before, whether it wrote a revision or repeated one. A revision whose document says when
-    it was made does not rank the same, being ranked by that.
+    it was made does not rank the same, being ranked by that. But a live pull's document names it where the record's current
+    state is another one: the source says now that this one is so, which a withdrawal in a file with no date gives way to
+    (C2, step 2b).
 
     Example: an older state the record holds arrives again after a newer one, and writes nothing
       Given a new pod for Ada on 2026-01-01 at 09:00

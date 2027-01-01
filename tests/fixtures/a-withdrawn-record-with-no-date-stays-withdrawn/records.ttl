@@ -9,6 +9,10 @@
 :madeInJanuary dct:created "2026-01-10T10:00:00Z"^^xsd:dateTime .
 :madeThatDay dct:created "2026-03-01"^^xsd:date .
 :madeInAugust dct:created "2026-08-20T10:00:00Z"^^xsd:dateTime .
+:pulledInOctober pav:retrievedBy cascade:CascadeRuntime ; pav:retrievedOn "2026-10-01T08:59:00Z"^^xsd:dateTime ;
+    cascade:serverBaseUrl "https://fhir.hospital.example/r4" .
+:madeInJanuaryPulledInOctober dct:created "2026-01-10T10:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    pav:retrievedOn "2026-10-01T08:59:00Z"^^xsd:dateTime ; cascade:serverBaseUrl "https://fhir.hospital.example/r4" .
 
 :potassium a cascade:LaboratoryTestResult .
 :potassiumWithdrawn prov:specializationOf :potassium ; cascade:patient :subject ; cascade:testName "Potassium" ; cascade:workflowStatus "entered-in-error" .
@@ -88,4 +92,25 @@
     cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 :familyHistoryRealInMadeInJanuary a cascade:Revision ; cascade:revisionOf :familyHistory ; cascade:version :familyHistoryReal ; prov:wasRevisionOf :familyHistoryWithdrawnInWithdrawal ;
     prov:wasDerivedFrom :madeInJanuary ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:calcium a cascade:LaboratoryTestResult .
+:calciumWithdrawn prov:specializationOf :calcium ; cascade:patient :subject ; cascade:testName "Calcium" ; cascade:workflowStatus "entered-in-error" .
+:calciumReal prov:specializationOf :calcium ; cascade:patient :subject ; cascade:testName "Calcium" ; cascade:workflowStatus "final" .
+:calciumWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :calcium ; cascade:version :calciumWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:calciumRealInPulledInOctober a cascade:Revision ; cascade:revisionOf :calcium ; cascade:version :calciumReal ; prov:wasRevisionOf :calciumWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :pulledInOctober ; prov:wasGeneratedBy :import4 ; prov:generatedAtTime "2026-10-01T09:00:00Z"^^xsd:dateTime ;
+    pav:lastUpdateOn "2026-01-10T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+
+:magnesium a cascade:LaboratoryTestResult .
+:magnesiumWithdrawn prov:specializationOf :magnesium ; cascade:patient :subject ; cascade:testName "Magnesium" ; cascade:workflowStatus "entered-in-error" .
+:magnesiumReal prov:specializationOf :magnesium ; cascade:patient :subject ; cascade:testName "Magnesium" ; cascade:workflowStatus "final" .
+:magnesiumWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :magnesium ; cascade:version :magnesiumWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:magnesiumRealInMadeInJanuaryPulledInOctober a cascade:Revision ; cascade:revisionOf :magnesium ; cascade:version :magnesiumReal ; prov:wasRevisionOf :magnesiumWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :madeInJanuaryPulledInOctober ; prov:wasGeneratedBy :import4 ; prov:generatedAtTime "2026-10-01T09:00:00Z"^^xsd:dateTime ;
     cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

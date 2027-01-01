@@ -10,6 +10,9 @@
 #     document with no change time; one with an old one says that nothing changed. A live pull that gives no date says
 #     something only where its source's answer changed: a pull of that source before it gave the record another state,
 #     and none the pod held gave this one after that. One that says only when its source answered never does.
+# It is asked about too where a state a Before took out is one by which the source took the record back, known from files
+# with no date alone (cascade:withdrawnNoLaterThan), and such a file the person had not seen gives it again, where nothing
+# shows the current state to be newer than that file (C2, step 2b): a withdrawal follows what it withdraws.
 # Only a pull whose clock is no later than that of one it follows, or whose own clock a ClockDiscounted discounts, so that its
 # time is not weighed, can change which time is the greatest, so only those are compared.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -19,6 +22,7 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?record cascade:stateGivenSinceJudged ?named }
 WHERE {
+ {
   { SELECT ?version (MAX(?seen) AS ?greatest) (MAX(IF(?isNew, ?seen, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?greatestNew)
     WHERE {
       ?version cascade:lastJudgedOn ?lastSaid ; cascade:sightingIfNotJudged ?s .
@@ -116,4 +120,14 @@ WHERE {
     ?named cascade:takenOutByBefore ?itsBefore ; cascade:version ?version ; cascade:revisionOf ?record .
     FILTER NOT EXISTS { ?named cascade:stateJudgedErroneousBy ?anyErroneous }
   }
+ } UNION {
+  ?withdrawn cascade:withdrawnNoLaterThan ?by ; cascade:lastJudgedOn ?saidOfIt .
+  ?named cascade:version ?withdrawn ; cascade:takenOutByBefore ?placedBy ; cascade:revisionOf ?record .
+  FILTER NOT EXISTS { ?named cascade:stateJudgedErroneousBy ?calledWrong }
+  ?record cascade:currentRevision/cascade:version ?shown . ?shown cascade:shownNoEarlierThan ?proved .
+  ?givenAgain cascade:version ?withdrawn . ?new cascade:sightingOf ?givenAgain ; cascade:observedAsOf ?day ; cascade:sightedInAct ?newImport .
+  ?newImport prov:startedAtTime ?importedAt .
+  FILTER (?importedAt > ?saidOfIt && (?proved <= ?day || EXISTS { ?new cascade:observationTimeDiscountedBy ?dayDiscount }))
+  FILTER NOT EXISTS { ?shown cascade:givenLiveAfter ?newImport }
+ }
 }
