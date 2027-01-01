@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from itertools import permutations, product
 
 import pytest
-from rdflib import Literal, URIRef
+from rdflib import RDF, Literal, URIRef
 
 from contract import CASCADE, PROV, query
 from test_entry_disagreements import IBUPROFEN, Clinics, name_of, record
@@ -56,6 +56,28 @@ class Medicines(Clinics):
         if each.status is not None:
             self.add((version, CASCADE.workflowStatus, Literal(each.status)))
         return version
+
+    def lists(self, name, each, custodian=None, server=None, dose=None):
+        """The same, in a document a hospital keeps, or its server gave; the medicine is taken by a dose."""
+        version, document, custody = self.says(name, each), URIRef(f"urn:x:document-{self.acts}-0"), URIRef(f"urn:x:custody-{self.acts}")
+        if custodian:
+            self.add((URIRef(f"urn:x:{custodian}"), RDF.type, CASCADE.Organization), (document, PROV.wasAttributedTo, URIRef(f"urn:x:{custodian}")),
+                     (document, PROV.wasGeneratedBy, custody), (custody, PROV.qualifiedAssociation, URIRef(f"{custody}-by")),
+                     (URIRef(f"{custody}-by"), PROV.hadRole, CASCADE.CustodianRole), (URIRef(f"{custody}-by"), PROV.agent, URIRef(f"urn:x:{custodian}")))
+        if server:
+            self.add((document, CASCADE.serverBaseUrl, Literal(server)))
+        if dose:
+            dosage = URIRef(f"{version}-dosage")
+            self.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE.dosageText, Literal("as told")),
+                     (dosage, CASCADE.dosageDoseQuantity, URIRef(f"{dosage}-dose")), (URIRef(f"{dosage}-dose"), CASCADE.decimalValue, Literal(dose)))
+
+    def questions(self, engine="oxigraph"):
+        """What the review asks of lists that give no stop date: each source, with the records it names."""
+        asked = {}
+        for each in self.derived(engine, EVERYDAY).select(query("reads/review.rq")):
+            if str(each["kind"]) == NO_STOP:
+                asked.setdefault(str(each["about"]).removeprefix("urn:x:"), set()).add(name_of(each["named"]))
+        return asked
 
     def is_answered(self, verdict, *names):
         """A person's answer over the records, which names the document each is shown from (N16)."""
@@ -289,12 +311,18 @@ class TestAMedicineTheRecordsDoNotSettle:
             (NO_STOP_GIVEN, report(None, LATER), OPEN)], ids=["a stopped one", "no stop date and a stopped one", "no stop date"])
         @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
         def test_asks_once(self, one, other, shown, verdict):
-            """asks once, and keeps the word; a medicine listed only for want of a stop date leaves the list when the person
-            stopped taking it"""
+            """asks once, and keeps the word; a medicine the records do not settle leaves the list when the person stopped
+            taking it"""
             pod = told(one, other)
             pod.is_answered(verdict, "a", "b")
-            listed = shown.status == "active" or verdict != CASCADE.StoppedTaking
-            assert pod.medicine()[0] == replace(shown, asked=(), now=listed)
+            assert pod.medicine()[0] == replace(shown, asked=(), now=verdict != CASCADE.StoppedTaking)
+
+        def test_keeps_a_medicine_its_source_plainly_gives(self):
+            """keeps on the list a medicine that a source plainly gives, though the person stopped taking it: their answer shows beside it"""
+            pod = Medicines()
+            pod.says("a", PRESCRIBED)
+            pod.is_answered(CASCADE.StoppedTaking, "a")
+            assert pod.medicine()[0] == ACTIVE
 
         @pytest.mark.parametrize("one, other, shown", [
             (PRESCRIBED, order("stopped", LATER), ACTIVE_STOPPED), (NO_STOP_GIVEN, report(None, LATER), OPEN)],
@@ -326,3 +354,69 @@ class TestAMedicineTheRecordsDoNotSettle:
             pod = Medicines()
             pod.says("a", report("active", more=((term, value),)))
             assert not [t for t in pod.derived("oxigraph", EVERYDAY).triples() if t[1] == URIRef(CASCADE + "listedAsTaken")]
+
+    class TestGivenWholeLists:
+        """given whole lists that give no stop date"""
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("source, about", [
+            ({"custodian": "hospital"}, "hospital"), ({"server": "https://a.example/fhir"}, "https://a.example/fhir"),
+            ({"custodian": "hospital", "server": "https://a.example/fhir"}, "hospital")], ids=["a custodian", "a server", "both"])
+        def test_asks_one_question_for_a_source(self, source, about, engine):
+            """asks one question for all the medicines of a source, in however many documents"""
+            pod = Medicines()
+            for name in "abc":
+                pod.lists(name, NO_STOP_GIVEN, **source)
+            assert pod.questions(engine) == {about: {"a", "b", "c"}}
+
+        def test_asks_one_for_each_document_of_no_known_source(self):
+            """asks one question for each document that names neither a custodian nor a server"""
+            pod = Medicines()
+            for name in "ab":
+                pod.lists(name, NO_STOP_GIVEN)
+            assert pod.questions() == {"document-1-0": {"a"}, "document-2-0": {"b"}}
+
+        def test_asks_one_for_what_a_person_entered(self):
+            """asks of a medicine the person entered with no stop, which no document gave, by its entry"""
+            pod = Medicines()
+            pod.says("a", NO_STOP_GIVEN)
+            pod.triples -= {each for each in pod.triples if each[1] == PROV.wasDerivedFrom}
+            [(about, named)] = pod.questions().items()
+            assert about.startswith("urn:cascade:entry:") and named == {"a"}
+
+        @pytest.mark.parametrize("names", list(permutations("ab")), ids="".join)
+        def test_asks_once_of_a_medicine_two_sources_list(self, names):
+            """asks once of a medicine that two sources list, naming the record of each"""
+            pod = Medicines()
+            for name, custodian in zip(names, ("east", "west")):
+                pod.lists(name, NO_STOP_GIVEN, custodian=custodian)
+            pod.lists("c", NO_STOP_GIVEN, custodian="west")
+            pod.joins("a", "b")
+            assert pod.questions() == {"east": {"a", "b"}, "west": {"c"}}
+
+        def test_names_those_not_answered_yet(self):
+            """names those not answered yet, and leaves the review with the last"""
+            pod = Medicines()
+            for name in "abc":
+                pod.lists(name, NO_STOP_GIVEN, custodian="hospital")
+            pod.is_answered(CASCADE.Taking, "b")
+            assert pod.questions() == {"hospital": {"a", "c"}}
+            pod.is_answered(CASCADE.StoppedTaking, "a")
+            pod.is_answered(CASCADE.NotSureIfTaking, "c")
+            assert pod.questions() == {}
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("each, told, covered", [
+            (NO_STOP_GIVEN, {}, True), (report("unknown"), {}, False), (report(None, "2026-06-11"), {}, False),
+            (NO_STOP_GIVEN, {"dose": 2}, False), (NO_STOP_GIVEN, {"dose": None}, False), (NO_STOP_GIVEN, {"custodian": "west"}, False)],
+            ids=["nothing new", "a status", "another start", "another dose", "no dose", "another hospital"])
+        def test_does_not_ask_again_for_a_new_name(self, each, told, covered, engine):
+            """does not ask again, nor list a medicine the person stopped, when the same source's next document gives the same
+            under another name; it does when that says something new"""
+            pod, same = Medicines(), {"custodian": "hospital", "dose": 1}
+            pod.lists("a", NO_STOP_GIVEN, **same)
+            pod.is_answered(CASCADE.StoppedTaking, "a")
+            pod.lists("b", replace(each, made=LATER), **{**same, **told})
+            pod.joins("a", "b")
+            read = pod.medicine(engine)[0]
+            assert read == (replace(OPEN, asked=(), now=False) if covered else OPEN)
