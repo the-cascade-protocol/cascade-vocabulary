@@ -13,8 +13,8 @@ from test_newest_document import EVERYDAY, time
 
 AUGUST, OCTOBER, NOVEMBER, DECEMBER = "2026-08-05", "2026-10-05", "2026-11-05", "2026-12-05"
 # The pod's imports start on 2, 3, 4... June 2026: the person speaks between two of them.
-MARCH, APRIL = "2026-03-05", "2026-04-05"
-AFTER_NONE, AFTER_ONE, AFTER_TWO = (f"2026-06-0{day}T12:00:00Z" for day in (1, 2, 3))
+MARCH, APRIL, MAY = "2026-03-05", "2026-04-05", "2026-05-05"
+AFTER_NONE, AFTER_ONE, AFTER_TWO, AFTER_THREE = (f"2026-06-0{day}T12:00:00Z" for day in (1, 2, 3, 4))
 
 
 class Conditions(Allergies):
@@ -310,6 +310,26 @@ class TestAConditionOneRecordSaysIsOver:
             pod.says("a", over(APRIL, "recurrence"), custodian="north")
             pod.joins("a", "b")
             assert pod.allergy() == flagged("resolved")
+
+        @pytest.mark.parametrize("since", [
+            [over(APRIL), active(MAY)], [active(MAY), over(APRIL)], [over(changed=APRIL), active(changed=MAY)]],
+            ids=["in the order of their days", "the newer one first", "by when it changed"])
+        @pytest.mark.parametrize("names, engine", [("ab", "oxigraph"), ("ba", "oxigraph"), ("ab", "rdflib")])
+        def test_marks_a_record_its_source_ended_and_then_called_active_again(self, since, names, engine):
+            """marks one that the pod held, once its source has called it over and then active in the words it had before: that is news, until they enter it again"""
+            pod, (own, hospital) = Conditions(), names
+            pod.says(hospital, active(changed=MARCH) if since[0].changed else active(MARCH), custodian="north")
+            words = pod.worded[hospital]
+            pod.enters(own, "resolved", AFTER_ONE)
+            for each in since:
+                if each.status == "active":
+                    pod.worded[hospital] = words
+                pod.says(hospital, each, custodian="north", again=each.status == "active")
+            pod.joins(*names)
+            assert pod.allergy(engine) == flagged("resolved")
+            pod.enters("c", "resolved", AFTER_THREE)
+            pod.joins("a", "c")
+            assert pod.allergy(engine) == OVER
 
         def test_follows_their_newest_word_of_their_own(self):
             """follows, unmarked, what they entered last over what they entered before"""
