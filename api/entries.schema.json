@@ -215,7 +215,7 @@
         }
       },
       "required": ["property", "reasons"],
-      "if": { "type": "object", "required": ["words"] },
+      "if": { "type": "object", "properties": { "words": { "type": "array" } }, "required": ["words"] },
       "else": { "type": "object", "properties": { "reasons": { "type": "array", "minItems": 1 } } },
       "additionalProperties": false
     },

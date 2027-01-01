@@ -258,7 +258,7 @@
         "labels": { "description": "What HL7 calls each code of `reasons`, as \"Not Performed\" (its skos:prefLabel), in their order. Given of a lab result, an observation and a component of one, and of a family history, a visit and a practitioner; left out elsewhere, where no code has one, and by a store not given the vocabulary's terms.", "type": "array", "minItems": 1, "items": { "type": "string" } }
       },
       "required": ["property", "reasons"],
-      "if": { "type": "object", "required": ["words"] },
+      "if": { "type": "object", "properties": { "words": { "type": "array" } }, "required": ["words"] },
       "else": { "type": "object", "properties": { "reasons": { "type": "array", "minItems": 1 } } },
       "additionalProperties": false
     },
