@@ -1,30 +1,52 @@
 # The records each answer on whether the person takes a medication stands for though their source has given them again since
-# (cascade:answersRepeatOf, L3, C6h): each it names whose current version says the same of the use as the state it was shown
-# (cascade:repeatsUseOf, uses-given-again.rq), the last of those from a document it was shown from (N16), and each
-# other record that says the same as that one. One whose current state is the one shown is answers-on-the-use-of-records.rq's.
-# Of a report that it is taken that gives no start, nothing tells a use begun again from the same one said again, so the
-# answer stands for none such.
+# (cascade:answersRepeatOf, L3, C6h): each whose current state says again (cascade:repeatsUseOf, uses-given-again.rq) the one
+# that the answer was shown, the last of a record it names from a document it was shown from (N16): that record, or one that
+# came since from the same source under another name. One that was in the pod by then and not named was not asked about.
+# Its source has said nothing else since: what it gave after the answer of the record, of the one named or of another of the entry or
+# with a code of it, was each time what the answer was shown. Once it said something else, an answer stands for no
+# repeat, also where it goes back to what it said. Something older than the state shown is no news; what no time places before it is.
+# Nothing tells a use begun again from the same one said again where a report that it is taken gives no start, nor a new
+# prescription from an old one under another name where none gives the day it was written: the answer stands for none such.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?answer cascade:answersRepeatOf ?record }
 WHERE {
-  { SELECT DISTINCT ?answer ?named
+  { SELECT DISTINCT ?answer ?at ?record ?source ?seen
     WHERE {
-      ?answer cascade:verdict ?verdict ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ; prov:hadMember ?named .
+      ?answer cascade:verdict ?verdict ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ;
+              prov:generatedAtTime ?at ; prov:hadMember ?named ; prov:wasDerivedFrom ?document .
       FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
-      ?named cascade:inEntry ?entry ; pav:hasCurrentVersion ?now ; cascade:repeatsUseOf ?state .
-      ?was cascade:revisionOf ?named ; cascade:version ?state ; prov:wasDerivedFrom ?document .
-      ?answer prov:wasDerivedFrom ?document .
-      OPTIONAL { ?was cascade:observedAsOf ?seen }
+      ?was cascade:revisionOf ?named ; prov:wasDerivedFrom ?document ; cascade:version ?state ; cascade:observedAsOf ?seen .
+      ?record cascade:repeatsUseOf ?state ; cascade:inEntry ?entry ; cascade:listedBy ?source ; pav:hasCurrentVersion ?now .
+      BIND (EXISTS { ?now cascade:medicationRequestIntent ?intent } || EXISTS { ?now cascade:prescribedOrReported "prescribed" } AS ?isRequest)
+      FILTER (?isRequest || EXISTS { ?now cascade:medicationUseStartDate ?start }
+              || NOT EXISTS { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive })
+      FILTER (?record = ?named
+              || (NOT EXISTS { ?answer prov:hadMember ?record }
+                  && NOT EXISTS { ?record ^cascade:revisionOf/^cascade:sightingOf/cascade:sightedInAct/prov:startedAtTime ?held FILTER (?held <= ?at) }
+                  && (!?isRequest || EXISTS { ?now cascade:prescriptionWrittenDate ?written })))
       FILTER NOT EXISTS {
-        ?later cascade:revisionOf ?named ; cascade:observedAsOf ?seenLater ; prov:wasDerivedFrom ?itsDocument .
+        ?newer cascade:revisionOf ?named ; prov:wasDerivedFrom ?itsDocument ; cascade:version ?itsState ; cascade:observedAsOf ?itsSeen .
         ?answer prov:wasDerivedFrom ?itsDocument .
-        FILTER (?seenLater > ?seen)
+        FILTER (?itsSeen >= ?seen && ?itsState != ?state)
       }
-      FILTER (NOT EXISTS { ?named cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?now cascade:medicationUseStartDate ?start }
-              || EXISTS { ?now cascade:medicationRequestIntent ?intent } || EXISTS { ?now cascade:prescribedOrReported "prescribed" })
     } }
-  ?named cascade:saysSameUseAs? ?record .
+  FILTER NOT EXISTS {
+    { ?record cascade:inEntry ?shared . ?each cascade:inEntry ?shared }
+    UNION
+    { VALUES ?code { cascade:rxNormCode cascade:ndcCode }
+      ?record pav:hasCurrentVersion ?itsNow . ?itsNow ?code ?its . ?sharing ?code ?its . ?each pav:hasCurrentVersion ?sharing }
+    ?each cascade:recordKind "Medication" ; cascade:listedBy ?source .
+    ?given cascade:revisionOf ?each ; cascade:version ?said . ?sighting cascade:sightingOf ?given .
+    OPTIONAL { ?sighting cascade:sightedInAct/prov:startedAtTime ?brought }
+    OPTIONAL { ?sighting cascade:observedAsOf ?seenThen }
+    FILTER (!COALESCE(?brought <= ?at, false) && !COALESCE(?seenThen < ?seen, false))
+    FILTER NOT EXISTS {
+      ?each cascade:repeatsUseOf ?said , ?shownState .
+      ?answer prov:hadMember ?shown ; prov:wasDerivedFrom ?from .
+      ?shownRevision cascade:revisionOf ?shown ; prov:wasDerivedFrom ?from ; cascade:version ?shownState .
+    }
+  }
 }

@@ -946,21 +946,27 @@ Feature: Currency
     code. So the entries that such lists join, directly or through others, are asked about together (cascade:askedAboutWith),
     and the item names the records of each. Two entries of one code with no such list are asked about and answered one by one.
     An answer stands for a record it names as it was shown it: its current revision came from a document the answer was shown from
-    (N16, cascade:answersUseOf). It stands too while the source only says the same again (cascade:answersRepeatOf): the same
-    source, with the same start, stop, written day, status and dosages (cascade:repeatsUseOf), under the same name on a later
-    day, or under a new one, as a hospital's next document may give a medicine (cascade:saysSameUseAs). The day a list was
-    asserted is no part of the use: FHIR R4 (https://hl7.org/fhir/R4/medicationstatement.html) says of its status: "The
-    status is only representative at the point when it was asserted." That says when a status holds, and not that the same
-    start is one unbroken use; to read it as one is our choice. So a repeat never asks again a person who still takes it, and asks
-    one who stopped only on a new start, prescription, dosage or status. Two records tell no repeat from news: a report that it is
-    taken that gives no start may be of a use begun again, so a person who stopped is asked again; and a prescription
-    that states no written day may be a new one, so no answer to another name stands for it.
+    (N16, cascade:answersUseOf). It stands too while the source only says the same again (cascade:answersRepeatOf), under the
+    same name on a later day or under a new one that came since, as a hospital's next document may give a medicine.
+    Everything else is news, and is asked about: a wrong guess could hide a medicine that is taken, and to ask once too often is
+    the cheaper mistake. A state is the same again (cascade:repeatsUseOf) only where it states all that the one the person was
+    shown states, and nothing else (cascade:statesAsCompared): the medicine itself, its codes, strength, dates, status, dosages,
+    supply, refills, reasons and notes. Left out is what says only when or in which document it was said: the day it was asserted,
+    and ids. FHIR R4 (https://hl7.org/fhir/R4/medicationstatement.html) says of a statement's status: "The status is only
+    representative at the point when it was asserted." That says when a status holds, and not that the same start is one unbroken
+    use; to read it as one is our choice. Left out of a name, dosage instructions, a reason or a note is also how it was written:
+    letter case, runs of spaces and closing punctuation.
+    A source that says something else ends it, for good: one that says a medicine was stopped, or gives another dose, and then what
+    it said before, is asked about. So is one whose states nothing puts in order. What is known to be older than the state the
+    person was shown is no news. Two records tell no repeat from news: a report that it is taken that gives no start may be of a use begun
+    again, so a person who stopped is asked again; and a prescription that states no written day may be a new one, so no
+    answer to another name stands for it.
     A later record that says what the person said is no news either: after "stopped taking" one that says it was stopped or is not
-    taken, and after "taking" one in use. It is so only of the newest answer over the medicine.
+    taken, and after "taking" one in use. It is so only of the newest answer over the medicine, and takes no other record with it.
     An answer settles the question when every record that leaves it open in one of its entries is one it stands for or that agrees with
-    it, and each of the others, the list among them, is too, or was in the pod when it was given, as it is now or saying the
-    same (prov:generatedAtTime of its revision). So an answer over one entry settles it for all, though the app that
-    took it knew of no other, and it is asked again once a source says something new of any, or a record that does comes.
+    it, and each of the others, the list among them, is too. An answer over one entry settles it for all, though the app that took it
+    knew of no other, while no source has given anything since of the medicines it asks about: it is then the question that was answered.
+    One that a list joins to it later was not asked about: a prescription stays on the list until the person is asked.
     A list in use that is given again on a later day puts an older stop or "not taken" behind it, and the word would go with
     the question. Where the person had answered that they stopped taking it, and the list says only what it said then, the word
     stays (cascade:stillAgainst), and the answer with it: the medication does not come back to what is taken with nothing new said.

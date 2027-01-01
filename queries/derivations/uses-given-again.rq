@@ -1,97 +1,44 @@
-# The states that say the same of the use of a medication (C6h): the same start, stop, time of use and written day, the same
-# status or none, both asked for or both reported, and the same dosages, each statement of each as written, and of each
-# quantity. Any difference counts as new, so a dosage in other words does. The day a report was asserted is none of these: a
-# source that gives its list again has said nothing new of a use. That one start is read as one unbroken use is our choice:
-# FHIR R4 (https://hl7.org/fhir/R4/medicationstatement.html), of a statement's status, "The status is only representative at
-# the point when it was asserted." The terms that directions-dosages.rq and the two queries after it derive of a dosage are
-# left out.
-# cascade:repeatsUseOf is from a record to a version of which its current one says the same: one it was given in, that one itself
-# too, as a later document may give the very same state, or the current
-# one of another record of its entry, or with an RxNorm code or an NDC of its own, that the same source lists
-# (reports-by-who-lists-them.rq), as a hospital's next document may name its medicines anew.
-# Read only where a person answered whether they take a medication, as nothing else asks.
+# The states of a medication that a record's current one says again (cascade:repeatsUseOf, C6h): each of the two states
+# all that the other does (cascade:statesAsCompared, medications-as-compared.rq), each of its dosages too. Anything else is
+# news: a wrong guess could hide a medication that is taken, and to ask once too often is the cheaper mistake.
+# The states are each that the record was in, and each of another record of its entry, or with an RxNorm code or an NDC of its
+# own, that the same source lists (reports-by-who-lists-them.rq), as a hospital's next document may name its medicines anew.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
-CONSTRUCT { ?one cascade:repeatsUseOf ?otherVersion }
+CONSTRUCT { ?one cascade:repeatsUseOf ?then }
 WHERE {
-  { SELECT DISTINCT ?one ?version ?otherVersion
+  { SELECT DISTINCT ?one ?now ?then
     WHERE {
-      ?one cascade:recordKind "Medication" ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
-      FILTER EXISTS { ?answer cascade:verdict ?verdict FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking)) }
-      { ?earlier cascade:revisionOf ?one ; cascade:version ?otherVersion }
+      ?one cascade:recordKind "Medication" ; cascade:inEntry ?entry ; cascade:listedBy ?source ; pav:hasCurrentVersion ?now .
+      ?now cascade:statesAsCompared ?any .
+      { ?state cascade:revisionOf ?one }
       UNION
       { { ?another cascade:inEntry ?entry }
         UNION
         { VALUES ?code { cascade:rxNormCode cascade:ndcCode }
-          ?version ?code ?shared . ?sharing ?code ?shared .
+          ?now ?code ?shared . ?sharing ?code ?shared .
           ?another pav:hasCurrentVersion ?sharing }
-        ?another cascade:recordKind "Medication" ; pav:hasCurrentVersion ?otherVersion ; cascade:listedBy ?source .
-        ?one cascade:listedBy ?source .
-        FILTER (?another != ?one) }
+        ?another cascade:recordKind "Medication" ; cascade:listedBy ?source .
+        ?state cascade:revisionOf ?another }
+      ?state cascade:version ?then .
     } }
-  FILTER NOT EXISTS { ?version ?term ?said
-                      FILTER (?term IN (cascade:medicationUseStartDate, cascade:medicationUseEndDate, cascade:medicationUseTime, cascade:prescriptionWrittenDate,
-                                       cascade:workflowStatus, cascade:medicationRequestIntent, cascade:prescribedOrReported))
-                      FILTER NOT EXISTS { ?otherVersion ?term ?said } }
-  FILTER NOT EXISTS { ?otherVersion ?term ?said
-                      FILTER (?term IN (cascade:medicationUseStartDate, cascade:medicationUseEndDate, cascade:medicationUseTime, cascade:prescriptionWrittenDate,
-                                       cascade:workflowStatus, cascade:medicationRequestIntent, cascade:prescribedOrReported))
-                      FILTER NOT EXISTS { ?version ?term ?said } }
+  FILTER NOT EXISTS { ?now cascade:statesAsCompared ?says FILTER NOT EXISTS { ?then cascade:statesAsCompared ?says } }
+  FILTER NOT EXISTS { ?then cascade:statesAsCompared ?says FILTER NOT EXISTS { ?now cascade:statesAsCompared ?says } }
   FILTER NOT EXISTS {
-    ?version cascade:structuredDosage ?dosage .
+    ?now cascade:structuredDosage ?dosage .
     FILTER NOT EXISTS {
-      ?otherVersion cascade:structuredDosage ?like .
-      FILTER NOT EXISTS {
-        ?dosage ?says ?what .
-        FILTER (?says NOT IN (cascade:directionsWords, cascade:statesSameAmountAs, cascade:statesSameTimingAs))
-        FILTER NOT EXISTS { ?like ?says ?what }
-        FILTER NOT EXISTS {
-          ?what cascade:decimalValue|cascade:writtenValue|cascade:quantityComparator|cascade:ucumUnit|cascade:unitText ?any .
-          ?like ?says ?quantity .
-          FILTER NOT EXISTS { ?what ?part ?value FILTER NOT EXISTS { ?quantity ?part ?value } }
-          FILTER NOT EXISTS { ?quantity ?part ?value FILTER NOT EXISTS { ?what ?part ?value } }
-        }
-      }
-      FILTER NOT EXISTS {
-        ?like ?says ?what .
-        FILTER (?says NOT IN (cascade:directionsWords, cascade:statesSameAmountAs, cascade:statesSameTimingAs))
-        FILTER NOT EXISTS { ?dosage ?says ?what }
-        FILTER NOT EXISTS {
-          ?what cascade:decimalValue|cascade:writtenValue|cascade:quantityComparator|cascade:ucumUnit|cascade:unitText ?any .
-          ?dosage ?says ?quantity .
-          FILTER NOT EXISTS { ?what ?part ?value FILTER NOT EXISTS { ?quantity ?part ?value } }
-          FILTER NOT EXISTS { ?quantity ?part ?value FILTER NOT EXISTS { ?what ?part ?value } }
-        }
-      }
+      ?then cascade:structuredDosage ?like .
+      FILTER NOT EXISTS { ?dosage cascade:statesAsCompared ?says FILTER NOT EXISTS { ?like cascade:statesAsCompared ?says } }
+      FILTER NOT EXISTS { ?like cascade:statesAsCompared ?says FILTER NOT EXISTS { ?dosage cascade:statesAsCompared ?says } }
     }
   }
   FILTER NOT EXISTS {
-    ?otherVersion cascade:structuredDosage ?dosage .
+    ?then cascade:structuredDosage ?dosage .
     FILTER NOT EXISTS {
-      ?version cascade:structuredDosage ?like .
-      FILTER NOT EXISTS {
-        ?dosage ?says ?what .
-        FILTER (?says NOT IN (cascade:directionsWords, cascade:statesSameAmountAs, cascade:statesSameTimingAs))
-        FILTER NOT EXISTS { ?like ?says ?what }
-        FILTER NOT EXISTS {
-          ?what cascade:decimalValue|cascade:writtenValue|cascade:quantityComparator|cascade:ucumUnit|cascade:unitText ?any .
-          ?like ?says ?quantity .
-          FILTER NOT EXISTS { ?what ?part ?value FILTER NOT EXISTS { ?quantity ?part ?value } }
-          FILTER NOT EXISTS { ?quantity ?part ?value FILTER NOT EXISTS { ?what ?part ?value } }
-        }
-      }
-      FILTER NOT EXISTS {
-        ?like ?says ?what .
-        FILTER (?says NOT IN (cascade:directionsWords, cascade:statesSameAmountAs, cascade:statesSameTimingAs))
-        FILTER NOT EXISTS { ?dosage ?says ?what }
-        FILTER NOT EXISTS {
-          ?what cascade:decimalValue|cascade:writtenValue|cascade:quantityComparator|cascade:ucumUnit|cascade:unitText ?any .
-          ?dosage ?says ?quantity .
-          FILTER NOT EXISTS { ?what ?part ?value FILTER NOT EXISTS { ?quantity ?part ?value } }
-          FILTER NOT EXISTS { ?quantity ?part ?value FILTER NOT EXISTS { ?what ?part ?value } }
-        }
-      }
+      ?now cascade:structuredDosage ?like .
+      FILTER NOT EXISTS { ?dosage cascade:statesAsCompared ?says FILTER NOT EXISTS { ?like cascade:statesAsCompared ?says } }
+      FILTER NOT EXISTS { ?like cascade:statesAsCompared ?says FILTER NOT EXISTS { ?dosage cascade:statesAsCompared ?says } }
     }
   }
 }

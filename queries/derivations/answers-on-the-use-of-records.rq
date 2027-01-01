@@ -1,20 +1,28 @@
-# The records each answer on whether the person takes a medication stands for as its source gives them now
-# (cascade:answersUseOf, L3, C6h): a person's counting Taking, StoppedTaking or NotSureIfTaking, and each record it names whose
-# current revision came from a document it was shown from (N16), and each report that says the same of the use under
-# another name (reports-that-say-the-same.rq). So a source that says something new is asked about, and one that only names
-# the same medicine anew is not. What an answer settles is answers-that-settle-a-question.rq's.
+# The records each answer on whether the person takes a medication stands for as they were shown it (cascade:answersUseOf,
+# L3, C6h): a person's counting Taking, StoppedTaking or NotSureIfTaking, and each record it names whose current revision came
+# from a document it was shown from (N16). So a source that says something new is asked about. One that said something else since the answer,
+# and then the same again, has said something new: no answer stands for a state its source came back to. One it gives
+# again is answers-on-uses-given-again.rq's, and what an answer settles answers-that-settle-a-question.rq's.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?answer cascade:answersUseOf ?record }
 WHERE {
-  { SELECT DISTINCT ?answer ?shown
+  { SELECT DISTINCT ?answer ?record ?at ?seen
     WHERE {
-      ?answer cascade:verdict ?verdict ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ; prov:hadMember ?shown .
+      ?answer cascade:verdict ?verdict ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ; prov:hadMember ?record .
       FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
-      ?shown cascade:inEntry ?entry .
-      FILTER NOT EXISTS { ?shown cascade:currentRevision/prov:wasDerivedFrom ?document
+      ?record cascade:inEntry ?entry ; cascade:currentRevision ?revision .
+      FILTER NOT EXISTS { ?revision prov:wasDerivedFrom ?document
                           FILTER NOT EXISTS { ?answer prov:wasDerivedFrom ?document } }
+      OPTIONAL { ?answer prov:generatedAtTime ?at }
+      OPTIONAL { ?revision cascade:observedAsOf ?seen }
     } }
-  ?shown cascade:saysSameUseAs? ?record .
+  FILTER NOT EXISTS {
+    ?sighting cascade:sightingOf ?given . ?given cascade:revisionOf ?record ; cascade:version ?state .
+    OPTIONAL { ?sighting cascade:sightedInAct/prov:startedAtTime ?brought }
+    OPTIONAL { ?sighting cascade:observedAsOf ?seenThen }
+    FILTER (!COALESCE(?brought <= ?at, false) && !COALESCE(?seenThen < ?seen, false))
+    FILTER NOT EXISTS { ?record cascade:repeatsUseOf ?state }
+  }
 }
