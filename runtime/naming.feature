@@ -161,7 +161,7 @@ Feature: Naming
     https://github.com/the-cascade-protocol/cascade-runtime-js/tree/<commit>/#uncommitted for a build with uncommitted changes and
     https://github.com/the-cascade-protocol/cascade-runtime-js#unidentified for one whose commit it cannot read. A matcher run is a
     cascade:MatcherRun and a prov:Activity, prov:wasInformedBy the import or entry session whose records it takes, and is
-    written only when it writes something else. A rule list version migration is a new random UUID too, a
+    written only when M1 says so. A rule list version migration is a new random UUID too, a
     cascade:RuleListVersionMigration and a prov:Activity that prov:used each release whose retractions it writes, and
     whose own file says each of those retractions prov:wasInformedBy it, written only when it writes a retraction (N15). The kit's
     check 3 holds each of a replay's acts to it.

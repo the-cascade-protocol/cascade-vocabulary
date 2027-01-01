@@ -6769,7 +6769,7 @@ cascade:HandEntrySession a owl:Class ;
 
 cascade:MatcherRun a owl:Class ;
     rdfs:label "matcher run"@en ;
-    rdfs:comment "An act of the matcher over the records an import, an entry session or a sync brought, or over the pod at an open or a recheck; prov:wasInformedBy the act whose records it takes."@en ;
+    rdfs:comment "An act of the matcher over the records an import, an entry session or a sync brought, or over the pod at an open or a recheck; prov:wasInformedBy the act whose records it takes. It prov:used each judgment of whose those records are that stood when it ran, an About, a NotAbout or an ImportedFor, and prov:wasInfluencedBy each retraction of such a NotAbout: a judgment taken back is no longer there to be used (runtime/matcher.feature, M1)."@en ;
     rdfs:subClassOf prov:Activity .
 
 cascade:SyncFromAnotherWriter a owl:Class ;
