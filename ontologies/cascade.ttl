@@ -3961,7 +3961,7 @@ cascade:onsetDateSighting a owl:ObjectProperty ;
 
 cascade:statusFrom a owl:ObjectProperty ;
     rdfs:label "status from"@en ;
-    rdfs:comment "Derived: the member whose status the entry shows: its cascade:firstStatusMember, or, of an entry with a cascade:valueFrom, that member, and none where that one is no cascade:statusMemberCandidate (queries/derivations/entry-values.rq)."@en .
+    rdfs:comment "Derived: the member whose status the entry shows: its cascade:firstStatusMember, or, of an entry with a cascade:valueFrom, that member, or, of one whose lead says that there is no value another member states, the lead; and none where that one is no cascade:statusMemberCandidate (queries/derivations/entry-values.rq)."@en .
 
 cascade:firstStatusMember a owl:ObjectProperty ;
     rdfs:label "first status member"@en ;
@@ -3973,7 +3973,7 @@ cascade:firstValueMember a owl:ObjectProperty ;
 
 cascade:valueFrom a owl:ObjectProperty ;
     rdfs:label "value from"@en ;
-    rdfs:comment "Derived: of the entry of a lab result or an observation, the one member whose value, unit, reference range and status the entry shows: its cascade:leadMember where that is a cascade:valueMemberCandidate, else its cascade:firstValueMember (queries/derivations/entry-values.rq, rule C6g). None where no member states a value."@en .
+    rdfs:comment "Derived: of the entry of a lab result or an observation, the one member whose value, unit, reference range and status the entry shows: its cascade:leadMember where that is a cascade:valueMemberCandidate, else its cascade:firstValueMember (queries/derivations/entry-values.rq, rule C6g). None where no member states a value, and where the lead says that there is none: it was corrected, amended, cancelled or not observed, or its reason is that the test gave no good value."@en .
 
 cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;
@@ -4067,7 +4067,7 @@ cascade:topSeverityNotRanked a owl:DatatypeProperty ;
 
 cascade:rowRange a owl:ObjectProperty ;
     rdfs:label "row range"@en ;
-    rdfs:comment "Derived: of a lab result entry, the one normal reference range for everyone of the current version of the member its value is from (cascade:valueFrom), or of its lead where no member states a value, the cascade:ReferenceRange node a list row shows the bounds and text of: written only when the version states exactly one range that is normal (no type, or a normal type code) and states no population and no age (no cascade:referenceRangeAppliesToCode, ...CodeInOtherSystem, ...AppliesToText, cascade:referenceRangeAgeLow or ...AgeHigh), as queries/derivations/row-ranges.rq reads them (rule C6c). FHIR's rule is that a range with no appliesTo is the normal population, so a range for females, for pregnancy or for an age is a population's and is never shown for everyone. A range of any other type is never it either, so a lone range typed high is carried as a range of its type and shown by the page that lists them all."@en ;
+    rdfs:comment "Derived: of a lab result entry, the one normal reference range for everyone of the current version of the member its value is from (cascade:valueFrom), or of its lead where the entry has none and the lead states no value, the cascade:ReferenceRange node a list row shows the bounds and text of: written only when the version states exactly one range that is normal (no type, or a normal type code) and states no population and no age (no cascade:referenceRangeAppliesToCode, ...CodeInOtherSystem, ...AppliesToText, cascade:referenceRangeAgeLow or ...AgeHigh), as queries/derivations/row-ranges.rq reads them (rule C6c). FHIR's rule is that a range with no appliesTo is the normal population, so a range for females, for pregnancy or for an age is a population's and is never shown for everyone. A range of any other type is never it either, so a lone range typed high is carried as a range of its type and shown by the page that lists them all."@en ;
     rdfs:range cascade:ReferenceRange .
 
 cascade:pairedDiastolic a owl:ObjectProperty ;

@@ -487,7 +487,8 @@ Feature: Currency
     A lab result's version states a cascade:ReferenceRange node for each range its source gave (cascade:referenceRange):
     a normal range, a critical range, a child's range. A row has room for one range's bounds, so the entry's
     cascade:rowRange is the one normal range with no appliesTo and no age that one version states, when it states exactly
-    one: the current version of the member its value is from (C6g), or the lead's where no member states a value; and nothing else is ever the row's range. A range is normal when its source states no type (FHIR:
+    one: the current version of the member its value is from (C6g), or the lead's where the entry has no value and the
+    lead states none; and nothing else is ever the row's range. A range is normal when its source states no type (FHIR:
     "If this element is not present then the normal range is assumed") or states a normal code: referencerange-meaning's
     normal, or ObservationInterpretation's N, which a C-CDA range's interpretationCode carries; and it is normal for
     everyone when it also states no population (an appliesTo code or text) and no age. FHIR's rule is that an absent
@@ -510,10 +511,10 @@ Feature: Currency
     a-lone-high-range-is-no-row-range, a-range-for-a-population-is-no-row-range and a-type-in-words-is-not-normal show
     it, and queries/derivations/row-ranges.rq reads it.
 
-  Rule: C6g. A lab result's or an observation's value, unit, range and status come from one record: the lead, or the next that states a value when the lead states none
+  Rule: C6g. A lab result's or an observation's value, unit, range and status come from one record: the lead, or the next that states a value when the lead states none and does not say that there is none
     Two records of one test are often joined while one is still waiting: it has no value, and a newer document makes it the
-    lead. So the entry's cascade:valueFrom is the lead where it states a value, and otherwise the member that would lead
-    those that state one, ranked as C6 ranks the members. The value, its unit, the reference range (C6c) and the status
+    lead. So the entry's cascade:valueFrom is the lead where it states a value, and otherwise, unless the lead says that
+    there is no value, the member that would lead those that state one, ranked as C6 ranks the members. The value, its unit, the reference range (C6c) and the status
     are all that member's, and never mixed: a number beside another record's range is judged by the wrong range, and a
     "final" another record states does not say that this number is final. So where that member states no range or no
     status, the entry shows none. Where no member states a value, the range is the lead's and the status is taken as C6
@@ -528,7 +529,24 @@ Feature: Currency
 
     A reason why there is no value (cascade:valueAbsentForReason) is no value, of a version or of a component. FHIR R4,
     Observation.dataAbsentReason: "Provides a reason why the expected value in the element Observation.value[x] is
-    missing." So a specimen that clotted does not hide the number another record has.
+    missing."
+
+    A lead with no value may still say that there is none, and then the entry has no value and no other record's range, and
+    its status is the lead's: an older record's number is not put back after a laboratory took it away. It says so when:
+    - its workflow status is corrected, amended or cancelled, whatever reason it gives. FHIR R4, ObservationStatus:
+      corrected is "Subsequent to being Final, the observation has been modified to correct an error in the test result",
+      amended is modified after it was final too, and cancelled is "The observation is unavailable because the measurement
+      was not started or not completed";
+    - it is stated as not observed (cascade:statedAbsent), and then a value it states is not shown either, nor its range;
+    - its reason for having no value is error or not-performed, whatever its status. FHIR R4, data-absent-reason: error is
+      "Some system or workflow process error means that the information is not available", and its narrower codes
+      not-a-number, negative-infinity and positive-infinity are errors too; not-performed is "The value is not available
+      because the observation procedure (test, etc.) was not performed";
+    - it is final and gives a reason with no code, since a laboratory wrote why there is no number.
+    So a specimen that clotted shows no number, though an older record has one. A lead that waits (registered, preliminary
+    or no status), or is final, and gives no reason or another one, as unknown, "The value is expected to exist but is not
+    known", says only that this record does not have the value, and the entry takes the other's. A component's reason is
+    of that component, not of the result.
 
     A record that says no (M26), one cancelled or stated as not observed, gives no value while another member says none of
     that, whichever leads.
