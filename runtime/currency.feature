@@ -741,7 +741,10 @@ Feature: Currency
          when its directions differ. But it gives no status while another says more: one of the class active, or, unless it is
          itself a report with a start and no stop, such a report;
        - what a person said comes first: not a record a Before places after one in use, whichever that is, and not one the
-         person entered, where the other came from a document.
+         person entered, where the other came from a document. But a completed prescription the person entered, beside an
+         active record from a document, leads the entry and gives it no status: completed is "All actions that are implied by
+         the prescription have occurred." (https://hl7.org/fhir/R4/valueset-medicationrequest-status.html), which says
+         nothing of whether the medicine is taken, so nothing the person said is overruled.
     6. Where nothing above picks one of two records shown at one time, their names would, and a name says nothing. So before the
        name: an active prescription, then another record in use, then the rest; and of those the one written last, one that
        states no written day coming after those that do.
