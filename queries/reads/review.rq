@@ -41,7 +41,7 @@
 #     unknown (queries/derivations/compared-medications.rq), give directions whose amount or timing differ
 #     (cascade:directionsDifferFrom, queries/derivations/directions-that-differ.rq); it names each member whose directions
 #     differ from another's, and says of none that it is the one to follow.
-#   do-not-take, says-no (C6g): an entry whose records disagree on the word of cascade:EntryDisagreements that is the kind
+#   do-not-take, says-no (C6h): an entry whose records disagree on the word of cascade:EntryDisagreements that is the kind
 #     (queries/reads/disagreements.rq), until a person's Acknowledged of that word names every record the item names and, for
 #     each, the document its current revision came from (N16): so it is listed again once one of them changed or another says
 #     no. It names the records on both sides, and for do-not-take the one that says so may be in another entry.

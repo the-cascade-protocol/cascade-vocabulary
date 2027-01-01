@@ -1,4 +1,4 @@
-# The records that say "do not take" of a medication which another record of it stands beside (cascade:besideDoNotTake, C6g):
+# The records that say "do not take" of a medication which another record of it stands beside (cascade:besideDoNotTake, C6h):
 # one in the record's own entry, or one in another whose current version shares an RxNorm code or an NDC with it, as
 # queries/reads/review.rq reads two medications that may be the same. So it is found whether the two are joined or not.
 #

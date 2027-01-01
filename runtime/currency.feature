@@ -412,7 +412,7 @@ Feature: Currency
     and are no proposal; those of the class do-not-take (L1); the others that make a negative statement; and the proposals
     of a medication (cascade:medicationRequestIntent "proposal"). No source says which of two records an entry shows: this
     order is a choice, so that one record's status does not change with the order of import, or with which of a request to take
-    it and a request not to take it is newer. What the record not shown states is said beside the status (C6g).
+    it and a request not to take it is newer. What the record not shown states is said beside the status (C6h).
 
     A medicine or a dispense its source says was entered in error stays in its entry, since the person may have taken it
     (FHIR R4, MedicationRequest.status: "Some of the actions that are implied by the medication request may have
@@ -676,7 +676,7 @@ Feature: Currency
         | needs             | records                                                                                                 |
         | directions-differ | medication RxNorm 197361 "amlodipine 5 MG, November", medication RxNorm 197361 "amlodipine 5 MG, on a list" |
 
-  Rule: C6g. An entry says what one of its records states that its status does not, and picks neither
+  Rule: C6h. An entry says what one of its records states that its status does not, and picks neither
     cascade-vocabulary#829. An entry shows one status, and two records of one thing may not agree on it. So beside the
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
     word, with the records on both sides. A word says what a record states. It never says which record is right, and no

@@ -271,7 +271,7 @@ Feature: The calls that write
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
     one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
     notSureIfTaking, and separate, which takes a from and its to records in place of members (below). about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. acknowledged takes a warning too, a word
-    of cascade:EntryDisagreements (currency.feature, C6g), and the two or more records the review's item of that word names; an acknowledged of a
+    of cascade:EntryDisagreements (currency.feature, C6h), and the two or more records the review's item of that word names; an acknowledged of a
     finding, or with no warning, is refused: a finding is acknowledged another way. Any other,
     or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
     takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications

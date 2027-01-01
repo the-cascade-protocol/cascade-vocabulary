@@ -236,7 +236,7 @@ class TestWhatAnEntrysRecordsDisagreeOn:
     """What an entry's records disagree on · queries/derivations/do-not-take-disagreements.rq, says-no-disagreements.rq,
     queries/reads/disagreements.rq
 
-    @rule currency C6g
+    @rule currency C6h
     """
 
     class TestGivenTheRecordsOfSeveralClinics:
@@ -297,7 +297,7 @@ class TestWhatAnEntrysRecordsDisagreeOn:
 class TestWords:
     """The words of cascade:EntryDisagreements · queries/reads/, api/judge.schema.json
 
-    @rule currency C6g
+    @rule currency C6h
     """
 
     def test_has_each_word_in_both_reads_and_among_the_warnings_a_person_answers(self):

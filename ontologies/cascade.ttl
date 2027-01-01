@@ -4041,7 +4041,7 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
 
 cascade:EntryDisagreements a skos:ConceptScheme ;
     rdfs:label "entry disagreements"@en ;
-    rdfs:comment "What one record of an entry states that the status shown beside it does not say, where that matters for care (rule C6g). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. A reader shows a word it does not know as written."@en ;
+    rdfs:comment "What one record of an entry states that the status shown beside it does not say, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. A reader shows a word it does not know as written."@en ;
     skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement .
 
 cascade:DoNotTakeDisagreement a skos:Concept ;
@@ -4065,13 +4065,13 @@ cascade:disagreementProperty a owl:AnnotationProperty ;
 
 cascade:besideDoNotTake a owl:ObjectProperty ;
     rdfs:label "beside do not take"@en ;
-    rdfs:comment "Derived: of a medication record that makes no negative statement and is no proposal, a record that asks that the medication not be taken, in its own entry or in another with a code of its own (queries/derivations/do-not-take-disagreements.rq, rule C6g). It says what each states, never which to follow."@en ;
+    rdfs:comment "Derived: of a medication record that makes no negative statement and is no proposal, a record that asks that the medication not be taken, in its own entry or in another with a code of its own (queries/derivations/do-not-take-disagreements.rq, rule C6h). It says what each states, never which to follow."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
 cascade:besideSaysNo a owl:ObjectProperty ;
     rdfs:label "beside says no"@en ;
-    rdfs:comment "Derived: of a record that makes no negative statement, another of its entry that is refuted, stated as absent or not done (queries/derivations/says-no-disagreements.rq, rule C6g). It says what each states, never which is right."@en .
+    rdfs:comment "Derived: of a record that makes no negative statement, another of its entry that is refuted, stated as absent or not done (queries/derivations/says-no-disagreements.rq, rule C6h). It says what each states, never which is right."@en .
 
 cascade:topCriticality a owl:DatatypeProperty ;
     rdfs:label "top criticality"@en ;
