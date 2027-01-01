@@ -6,15 +6,14 @@
 # and with "taking" one in use. A further list that says what the person said is no news. It takes no other record with it. With an
 # older answer none agrees, as the person has said something else since, nor with one put into the pod after it was said (D1a). One on hold agrees with neither.
 # The question is of the medicine and not of one record, so an answer over one entry of it settles it for the others, whatever the
-# app that took it knew of them. That is so while it is the question that was answered: no source has given anything since of
-# a record of its entries, or of a list beside them, so none has come into it that the person was not asked about.
+# app that took it knew of them, while it is still the question that was answered (cascade:reachesQuestion, answers-that-reach-a-question.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?answer cascade:settlesQuestion ?question }
 WHERE {
-  { SELECT DISTINCT ?answer ?question ?at ?entry ?verdict ?isNewest
+  { SELECT DISTINCT ?answer ?question ?entry ?verdict ?isNewest
     WHERE {
       ?answer cascade:answersUseOf|cascade:answersRepeatOf ?known ; prov:generatedAtTime ?at ; cascade:verdict ?verdict .
       ?known cascade:leavesOpen ?question ; cascade:inEntry ?entry .
@@ -38,11 +37,6 @@ WHERE {
       FILTER ((?verdict = cascade:StoppedTaking && ?class IN (cascade:MedicationStopped, cascade:MedicationNotTaken))
               || (?verdict = cascade:Taking && (?class = cascade:MedicationActive || EXISTS { ?any cascade:reportWithNoStopDate ?each })))
     }
-    FILTER (EXISTS { ?each cascade:inEntry ?entry } || EXISTS {
-      { ?held cascade:leavesOpen ?question } UNION { ?held cascade:inEntry/cascade:askedAboutWith ?question }
-      ?sighting cascade:sightingOf/cascade:revisionOf ?held .
-      OPTIONAL { ?sighting cascade:sightedInAct/prov:startedAtTime ?brought }
-      FILTER (!COALESCE(?brought <= ?at, false))
-    })
+    FILTER (EXISTS { ?each cascade:inEntry ?entry } || NOT EXISTS { ?answer cascade:reachesQuestion ?question })
   }
 }

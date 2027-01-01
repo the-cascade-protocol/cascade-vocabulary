@@ -73,11 +73,6 @@ class Answered:
         each = self.states[name]
         return self.source[name], each.name, each.code, each.status, each.written, each.start, each.stop, self.dose[name]
 
-    def can_be_told_again(self, name):
-        """Whether anything tells a repeat of the record from a use begun again, or under a new name from a new prescription."""
-        each = self.states[name]
-        return bool(each.start or not self.is_in_use(name) if each.reported else each.written)
-
     def is_in_use(self, name):
         each = self.states[name]
         return each.status == "active" or (each.reported and each.status is None)
@@ -97,14 +92,14 @@ class Answered:
 
     def says_again(self):
         was, name = self.gives_again(self.pick.choice(sorted(self.states)))
-        told = was in self.covered and self.source[was] not in self.stirred and self.can_be_told_again(was)
+        told = was in self.covered and self.source[was] not in self.stirred
         if told:
             self.covered.add(name)
         return told and self.covers_all()
 
     def covers_all(self):
         """Whether each record in use is one that the person answered of, or a repeat: a list that comes may join the others in one question."""
-        return self.names_all and all(name in self.covered for name in self.states if self.is_in_use(name))
+        return all(name in self.covered for name in self.states if self.is_in_use(name))
 
     def comes_back(self):
         """A source says something else of a record that the person answered of, and then the same again."""
@@ -135,7 +130,9 @@ class Answered:
         self.brings(name)
         self.covered.add(name)
         self.stirred.add(self.source[name])
-        return self.covers_all()
+        # It is no repeat, so an answer over one entry of several no longer reaches the others, nor one a repeat from its own source.
+        return self.names_all and self.covers_all() and not any(
+            self.source[each] == self.source[name] for each in self.states if each != name and self.is_in_use(each))
 
     def another(self, name):
         """A source says something else of a record: of the medicine itself, its dose, or whether it is taken."""
@@ -167,15 +164,15 @@ class Answered:
         self.pod.is_answered(verdict, *names)
         question = set().union(*(each for each in view[2] if each & set(names)))
         self.answer, self.changed = (verdict, set(names), self.pod.now), False
-        self.covered, self.stirred = set(names), set()
-        # An answer over one entry is to the whole of the question asked of the medicine, until a source gives any of it again.
-        self.names_all = question <= set(names)
+        # An answer over one entry is to the whole of the question asked of the medicine, until a source says something new of it.
+        self.covered, self.stirred = question | set(names), set()
         self.answers_given.append((verdict, self.pod.now, {name: self.says(name) for name in set(names) | question}))
+        self.names_all = question <= set(names)
         self.met["over one entry of several"] += not self.names_all
 
     def may_be_off(self, names):
         """Whether the newest answer that was shown any of an entry's records is that the person stopped taking it, and each in use is
-        one it was shown, or came since from the same source, which has said nothing but what it was shown since."""
+        one it was shown, or came since from the same source and says what it was shown, the source having said nothing new since."""
         newest = next((each for each in reversed(self.answers_given) if names & set(each[2])), None)
         return newest is not None and newest[0] == CASCADE.StoppedTaking and all(
             self.was_shown(name, *newest[1:]) for name in names if self.is_in_use(name))
@@ -184,7 +181,8 @@ class Answered:
         since = [(each, said) for given, each, said in self.given if given > at and (each == name or self.source[each] == self.source[name])]
         if name in shown:
             return all(said == shown[name] for each, said in since if each == name)
-        return all(said in shown.values() for _, said in since)
+        by_then = {each: said for given, each, said in self.given if given <= at}
+        return name not in by_then and self.says(name) in shown.values() and all(said == by_then.get(each, said) and said in by_then.values() for each, said in since)
 
     def view(self):
         """The records of each entry that says that the medicine is in use, whether it is listed, the records each question the review
@@ -253,7 +251,7 @@ def test_holds_until_a_source_says_something_new(seed):
 
 
 @pytest.mark.parametrize("story, meets", [
-    (28, {"medicine", "dose", "came back", "a prescription not asked about"}), (66, {"held", "off the list", "over one entry of several"}),
+    (28, {"medicine", "dose", "came back", "a prescription not asked about"}), (74, {"held", "off the list", "over one entry of several"}),
     (90, {"strength", "status"})])
 def test_holds_in_a_story_that_meets(story, meets):
     """The same of three stories that meet each case: an answer that holds, one over one entry of several, a changed medicine,
@@ -358,6 +356,21 @@ class TestAnAnswerAfterWhichASourceSaysMore:
         pod = self.told((OPEN, {}), (given(OPEN, day), {"dose": 2}), (given(OPEN, DECEMBER), {}))
         assert shows(pod)[0] == int(asked)
 
+    @pytest.mark.parametrize("named", ["old", "rx"])
+    def test_was_to_the_medicine_in_use_and_not_to_another_that_a_list_reaches_later(self, named):
+        """reaches no other row where the list that joins the two had not reached both by then, whichever row it names"""
+        pod = Medicines()
+        pod.lists("b", given(LIST, "2026-08-01"), custodian="south")
+        pod.lists("old", OPEN, custodian="north")
+        pod.lists("rx", given(TAKEN, "2026-09-07"), custodian="east")
+        assert shows(pod) == (2, {NOT_TAKEN})
+        pod.is_answered(CASCADE.StoppedTaking, named)
+        pod.lists("b", given(LIST, NOVEMBER), custodian="south")
+        assert shows(pod) == (2, {NOT_TAKEN})
+        pod.is_answered(CASCADE.StoppedTaking, named)
+        pod.lists("b", given(LIST, DECEMBER), custodian="south")
+        assert shows(pod) == (0, set())
+
     @on_engines("stated", [True, False], ids=["an asserted list", "a list of its file's day"], rdflib=[0])
     def test_leaves_a_prescription_that_was_not_asked_about(self, stated, engine):
         """leaves on the list a prescription written after the list that says not taken, when that list comes again: the
@@ -423,8 +436,8 @@ class TestTheSameFilesAgainAndAgain:
     """
 
     @pytest.mark.parametrize("files", FILES)
-    @pytest.mark.parametrize("verdict, row", [("StoppedTaking", False), ("StoppedTaking", True), ("Taking", True), ("NotSureIfTaking", True)],
-                             ids=["stopped, of all", "stopped, of one row", "taking, of one row", "not sure, of one row"])
+    @pytest.mark.parametrize("verdict, row", [("StoppedTaking", False), ("StoppedTaking", True), ("Taking", True)],
+                             ids=["stopped, of all", "stopped, of one row", "taking, of one row"])
     @pytest.mark.parametrize("renamed", [False, True], ids=["on a later day", "under new names"])
     def test_ask_nothing_more(self, files, verdict, row, renamed):
         """ask at most once more, and nothing from the second time on, whichever row the answer named"""

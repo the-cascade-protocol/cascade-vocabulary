@@ -2,12 +2,12 @@
 # (cascade:answersRepeatOf, L3, C6h): each whose current state says again (cascade:repeatsUseOf, uses-given-again.rq) the one
 # that the answer was shown, the last of a record it names from a document it was shown from (N16): that record, or one that
 # came since from the same source under another name. One that was in the pod by then and not named was not asked about.
-# Its source has said nothing else since: what it gave after the answer of the record, of the one named or of another of the entry or
-# with a code of it, was each time what the answer was shown. Once it said something else, an answer stands for no
-# repeat, also where it goes back to what it said. Something older than the state shown is no news; what no time places before it is.
-# Nothing tells a use begun again from the same one said again where a report that it is taken gives no start, nor a new
-# prescription from an old one under another name where none gives the day it was written: the answer stands for none such.
-# Nor does one put into the pod after it was said (pav:createdOn) for any: nothing says what its person had seen (D1a).
+# Its source has said nothing new since (cascade:bringsNews, news-of-a-medication.rq): of the record, of the one named or of another
+# of the entry or with a code of it. Once it did, an answer stands for no repeat, also where it goes back to what it said.
+# Something older than the state shown is no news; what no time places before it is.
+# A report that it is taken that gives no start, and a prescription that gives no day it was written, are no others: the same
+# again, word for word, brings nothing new, and a question at each import is soon answered without reading.
+# One put into the pod after it was said (pav:createdOn) stands for no repeat: nothing says what its person had seen (D1a).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -21,14 +21,10 @@ WHERE {
       FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
       FILTER NOT EXISTS { ?answer pav:createdOn|cascade:valueAbsentForReason ?putIn }
       ?was cascade:revisionOf ?named ; prov:wasDerivedFrom ?document ; cascade:version ?state ; cascade:observedAsOf ?seen .
-      ?record cascade:repeatsUseOf ?state ; cascade:inEntry ?entry ; cascade:listedBy ?source ; pav:hasCurrentVersion ?now .
-      BIND (EXISTS { ?now cascade:medicationRequestIntent ?intent } || EXISTS { ?now cascade:prescribedOrReported "prescribed" } AS ?isRequest)
-      FILTER (?isRequest || EXISTS { ?now cascade:medicationUseStartDate ?start }
-              || NOT EXISTS { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive })
+      ?record cascade:repeatsUseOf ?state ; cascade:listedBy ?source .
       FILTER (?record = ?named
               || (NOT EXISTS { ?answer prov:hadMember ?record }
-                  && NOT EXISTS { ?record ^cascade:revisionOf/^cascade:sightingOf/cascade:sightedInAct/prov:startedAtTime ?held FILTER (?held <= ?at) }
-                  && (!?isRequest || EXISTS { ?now cascade:prescriptionWrittenDate ?written })))
+                  && NOT EXISTS { ?record ^cascade:revisionOf/^cascade:sightingOf/cascade:sightedInAct/prov:startedAtTime ?held FILTER (?held <= ?at) }))
       FILTER NOT EXISTS {
         ?newer cascade:revisionOf ?named ; prov:wasDerivedFrom ?itsDocument ; cascade:version ?itsState ; cascade:observedAsOf ?itsSeen .
         ?answer prov:wasDerivedFrom ?itsDocument .
@@ -39,14 +35,9 @@ WHERE {
     ?record (cascade:inEntry/^cascade:inEntry)|(pav:hasCurrentVersion/cascade:rxNormCode/^cascade:rxNormCode/^pav:hasCurrentVersion)
             |(pav:hasCurrentVersion/cascade:ndcCode/^cascade:ndcCode/^pav:hasCurrentVersion) ?each .
     ?each cascade:recordKind "Medication" ; cascade:listedBy ?source .
-    ?given cascade:revisionOf ?each ; cascade:version ?said . ?sighting cascade:sightingOf ?given .
+    ?sighting cascade:sightingOf/cascade:revisionOf ?each ; cascade:bringsNews true .
     OPTIONAL { ?sighting cascade:sightedInAct/prov:startedAtTime ?brought }
     OPTIONAL { ?sighting cascade:observedAsOf ?seenThen }
     FILTER (!COALESCE(?brought <= ?at, false) && !COALESCE(?seenThen < ?seen, false))
-    FILTER NOT EXISTS {
-      ?each cascade:repeatsUseOf ?said , ?shownState .
-      ?answer prov:hadMember ?shown ; prov:wasDerivedFrom ?from .
-      ?shownRevision cascade:revisionOf ?shown ; prov:wasDerivedFrom ?from ; cascade:version ?shownState .
-    }
   }
 }

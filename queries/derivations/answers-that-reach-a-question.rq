@@ -1,0 +1,74 @@
+# The questions, whether a person takes a medication, that an answer reaches in every entry asked about (cascade:reachesQuestion,
+# C6h), also those of which it names no record: it is still the question that was answered. So no source has said anything new since
+# (cascade:bringsNews, news-of-a-medication.rq) of a record of its entries, or of a list beside them. The same again leaves it that
+# question, but where a list that says the medication is not taken had not reached a record in use by then, as that one began, or was
+# reported, after the day the list was of, and does now that it is given again on a later day: nobody was asked about those.
+# Those days are read as medications-over-before-another-in-use.rq reads them, of what each source had said by then of the
+# record as it is now. A list of no known day reaches every one. Of an answer put into the pod after it was said, any file since is new (D1a).
+# answers-that-settle-a-question.rq reads it.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?answer cascade:reachesQuestion ?question }
+WHERE {
+  { SELECT DISTINCT ?answer ?question ?at
+    WHERE { ?answer cascade:answersUseOf|cascade:answersRepeatOf ?known ; prov:generatedAtTime ?at . ?known cascade:leavesOpen ?question } }
+  FILTER NOT EXISTS {
+    { ?held cascade:leavesOpen ?question } UNION { ?held cascade:inEntry/cascade:askedAboutWith ?question }
+    ?sighting cascade:sightingOf/cascade:revisionOf ?held .
+    FILTER (EXISTS { ?sighting cascade:bringsNews true } || EXISTS { ?answer pav:createdOn ?putIn })
+    OPTIONAL { ?sighting cascade:sightedInAct/prov:startedAtTime ?brought }
+    FILTER (!COALESCE(?brought <= ?at, false))
+  }
+  MINUS {
+    { SELECT DISTINCT ?answer ?question ?inUse ?list
+      WHERE { ?answer (cascade:answersUseOf|cascade:answersRepeatOf)/cascade:leavesOpen ?question . ?inUse cascade:leavesOpen ?question ; cascade:besideNotTaken ?list } }
+    OPTIONAL {
+      SELECT ?answer ?list (MAX(?last) AS ?listsLast)
+      WHERE {
+        { SELECT DISTINCT ?answer ?at ?list ?then
+          WHERE { ?answer (cascade:answersUseOf|cascade:answersRepeatOf)/cascade:leavesOpen ?question ; prov:generatedAtTime ?at .
+                  ?inUse cascade:leavesOpen ?question ; cascade:besideNotTaken ?list . ?list cascade:repeatsUseOf ?then } }
+        ?given cascade:sightingOf/cascade:version ?then ; cascade:sightedInAct/prov:startedAtTime ?brought .
+        FILTER (?brought <= ?at)
+        OPTIONAL { ?then cascade:medicationUseEndDate ?stop }
+        OPTIONAL { ?then cascade:assertedDate ?asserted }
+        OPTIONAL { ?given cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis
+                   FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)) }
+        BIND (COALESCE(?stop, ?asserted, ?observed) AS ?said)
+        BIND (STR(DATATYPE(?said)) AS ?as)
+        BIND (COALESCE(IF(?as = STR(xsd:gYear), CONCAT(SUBSTR(STR(?said), 1, 4), "-12-31"),
+                       IF(?as = STR(xsd:gYearMonth), CONCAT(SUBSTR(STR(?said), 1, 7), "-31"),
+                       IF(?as IN (STR(xsd:date), STR(xsd:dateTime)), SUBSTR(STR(?said), 1, 10), ?none))), "9999-12-31") AS ?last)
+      }
+      GROUP BY ?answer ?list
+    }
+    OPTIONAL {
+      SELECT ?answer ?inUse (MAX(?first) AS ?usesFirst)
+      WHERE {
+        { SELECT DISTINCT ?answer ?at ?inUse ?now
+          WHERE { ?answer (cascade:answersUseOf|cascade:answersRepeatOf)/cascade:leavesOpen ?question ; prov:generatedAtTime ?at .
+                  ?inUse cascade:leavesOpen ?question ; cascade:besideNotTaken ?any ; pav:hasCurrentVersion ?now } }
+        BIND (EXISTS { ?now cascade:medicationRequestIntent ?intent } || EXISTS { ?now cascade:prescribedOrReported "prescribed" } AS ?isRequest)
+        { ?now cascade:prescriptionWrittenDate ?said BIND (true AS ?ofRequest) }
+        UNION
+        { ?now cascade:medicationUseStartDate ?said BIND (false AS ?ofRequest) }
+        UNION
+        { ?inUse cascade:currentVersionStatusLifecycle ?class ; cascade:repeatsUseOf ?then . FILTER (?class = cascade:MedicationActive)
+          ?given cascade:sightingOf/cascade:version ?then ; cascade:sightedInAct/prov:startedAtTime ?brought .
+          OPTIONAL { ?then cascade:assertedDate ?asserted }
+          OPTIONAL { ?given cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis
+                     FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)) }
+          BIND (COALESCE(?asserted, ?observed) AS ?said) BIND (false AS ?ofRequest) }
+        FILTER (?ofRequest = ?isRequest && (!BOUND(?brought) || ?brought <= ?at))
+        VALUES (?dated ?length ?rest) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+        FILTER (DATATYPE(?said) = ?dated)
+        BIND (CONCAT(SUBSTR(STR(?said), 1, ?length), ?rest) AS ?first)
+      }
+      GROUP BY ?answer ?inUse
+    }
+    FILTER (!BOUND(?listsLast) || COALESCE(?usesFirst > ?listsLast, false))
+  }
+}

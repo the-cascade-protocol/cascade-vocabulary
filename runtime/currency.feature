@@ -1018,9 +1018,11 @@ Feature: Currency
     letter case, runs of spaces and closing punctuation.
     A source that says something else ends it, for good: one that says a medicine was stopped, or gives another dose, and then what
     it said before, is asked about. So is one whose states nothing puts in order. What is known to be older than the state the
-    person was shown is no news. Two records tell no repeat from news: a report that it is taken that gives no start may be of a use begun
-    again, so a person who stopped is asked again; and a prescription that states no written day may be a new one, so no
-    answer to another name stands for it.
+    person was shown is no news. What comes again is measured by what its source had said of it by then (cascade:bringsNews), and there is this
+    one rule for an exact repeat. It is one with no date too: a report that it is taken that gives no start, or a prescription that
+    states no written day, may be of a use begun again or a new one, and its source does not say so. It states the same again, word for word, and a question that
+    comes back at every import is soon answered without reading. So it is settled by the answer, which is our choice, and the
+    entry keeps its word, so nothing is hidden in silence. A date where there was none is news, and so is the first such record of another source.
     An answer put into this pod after it was said (D1a) was given elsewhere, and a file this pod holds may say something they had not
     seen. So it stands for a record it names only where this pod holds that record in one state alone, and that state has a day no
     later than the day they spoke: the source change time a document gives, else the document's own by C2, and never an
@@ -1034,12 +1036,14 @@ Feature: Currency
     taken, and after "taking" one in use. It is so only of the newest answer over the medicine, and takes no other record with it.
     An answer settles the question when every record that leaves it open in one of its entries is one it stands for or that agrees with
     it, and each of the others, the list among them, is too. An answer over one entry settles it for all, though the app that took it
-    knew of no other, while no source has given anything since of the medicines it asks about: it is then the question that was answered.
-    One that a list joins to it later was not asked about: a prescription stays on the list until the person is asked.
+    knew of no other, while no source has said anything new since of the medicines it asks about: it is then the question that was answered,
+    and the same files again, however often, ask nothing more.
+    One that a list joins to it later was not asked about: a prescription written after the day a list was of, which the list
+    reaches only as it is given again on a later day, stays on the list until the person is asked. That is once: their next answer covers it.
     A list in use that is given again on a later day puts an older stop or "not taken" behind it, and the word would go with
     the question. Where the person had answered that they stopped taking it, and the list says only what it said then, the word
     stays (cascade:stillAgainst), and the answer with it: the medication does not come back to what is taken with nothing new said.
-    Where the answer does not stand for that list, as it gives no start or said something else between, the word stays and the person is asked.
+    Where the answer does not stand for that list, as it said something else between, the word stays and the person is asked.
     A question with several of these words is asked once: as
     one-stopped, naming the records of one-not-taken too, else as one-not-taken, about the entry of the least name that has that word.
 

@@ -3,7 +3,7 @@
 # it again on a later day. Such a report puts the other behind it (cascade:overByReportAlone,
 # medications-over-before-another-in-use.rq), so the word would go, and the medication come back to what is taken with
 # nothing said or asked. Nothing new was said, so stopped-beside-in-use.rq and not-taken-beside-in-use.rq keep the
-# word. The answer then still settles it, or, where it does not stand for the one in use (one that gives no start, or that said something else
+# word. The answer then still settles it, or, where it does not stand for the one in use (one that said something else
 # between), the person is asked, and not only shown the medication as taken. The entry's status is as if nobody had answered (L3).
 # The answer stands for the one in use (answers-on-the-use-of-records.rq, answers-on-uses-given-again.rq) or is over its entry, and is the
 # newest that is. The other was not over before the state it was shown, the last from a document it was shown from (N16).

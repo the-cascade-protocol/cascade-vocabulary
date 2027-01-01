@@ -4293,6 +4293,11 @@ cascade:repeatsUseOf a owl:ObjectProperty ;
     rdfs:comment "Derived: of a medication record, a version that its current one states the same as, all of it and nothing else (cascade:statesAsCompared), and each of its dosages too: one it was given in, that one itself among them, or one of another record with the same cascade:listedBy, in its entry or with an RxNorm code or an NDC of its own. Anything else that a source says is news (queries/derivations/uses-given-again.rq, rule C6h). Read only where a person answered whether they take a medication."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication .
 
+cascade:bringsNews a owl:DatatypeProperty ;
+    rdfs:label "brings news"@en ;
+    rdfs:comment "Derived: true of a sighting of a medication record in which its source said something new: not the same (cascade:repeatsUseOf) as the last state the record was in by then, or, of a record given for the first time, as the last state of another with the same cascade:listedBy. None for the same again, whatever day or name it is given under, with or without a date of its own, and none for something older than what the record said by then (queries/derivations/news-of-a-medication.rq, rule C6h). Read only where a person answered whether they take a medication."@en ;
+    rdfs:range xsd:boolean .
+
 cascade:statesAsCompared a owl:DatatypeProperty ;
     rdfs:label "states as compared"@en ;
     rdfs:comment "Derived: of a version of a medication, or of a dosage of one, each thing it states as one text, by which two are compared: everything but when or in which document it was said (the day it was asserted, and ids), and of a name, dosage instructions, a reason or a note also but its letter case, runs of spaces and closing punctuation (queries/derivations/medications-as-compared.rq, rule C6h). Read only where a person answered whether they take a medication."@en ;
@@ -4306,13 +4311,18 @@ cascade:answersUseOf a owl:ObjectProperty ;
 
 cascade:answersRepeatOf a owl:ObjectProperty ;
     rdfs:label "answers repeat of"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it still stands for though its source has given it again since: one it names, or one that came since under another name, whose current version states the same (cascade:repeatsUseOf) as the last state the answer was shown (rule N16), where that source has said nothing else of the medication since. Never a report that it is taken that gives no start, nor under another name a prescription with no written day, as nothing tells either from a new one. An answer put into the pod after it was said (pav:createdOn) stands for no repeat (queries/derivations/answers-on-uses-given-again.rq, rules L3 and C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it still stands for though its source has given it again since: one it names, or one that came since under another name, whose current version states the same (cascade:repeatsUseOf) as the last state the answer was shown (rule N16), where that source has said nothing new of the medication since (cascade:bringsNews). An answer put into the pod after it was said (pav:createdOn) stands for no repeat (queries/derivations/answers-on-uses-given-again.rq, rules L3 and C6h)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
+cascade:reachesQuestion a owl:ObjectProperty ;
+    rdfs:label "reaches question"@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, the entry that names a question (cascade:askedAboutWith) that is still the one it was given to, so that it holds for each entry asked about, also those it names no record of: no source has said anything new of it since (cascade:bringsNews), and each list that says the medication is not taken stood beside the records in use by then, and not only as it was given again on a later day (queries/derivations/answers-that-reach-a-question.rq, rule C6h)."@en ;
+    rdfs:domain cascade:Judgment .
+
 cascade:settlesQuestion a owl:ObjectProperty ;
     rdfs:label "settles question"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, the entry that names a question it settles (cascade:askedAboutWith): it stands (cascade:answersUseOf, cascade:answersRepeatOf) for a record of one entry asked about, and every other record that cascade:leavesOpen the question is one it stands for, or agrees with it, being the newest answer, or is of another entry while no source has given anything of the question since (queries/derivations/answers-that-settle-a-question.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, the entry that names a question it settles (cascade:askedAboutWith): it stands (cascade:answersUseOf, cascade:answersRepeatOf) for a record of one entry asked about, and every other record that cascade:leavesOpen the question is one it stands for, or agrees with it, being the newest answer, or is of another entry while the answer still reaches the whole question (cascade:reachesQuestion) (queries/derivations/answers-that-settle-a-question.rq, rule C6h)."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:listedAsTaken a owl:DatatypeProperty ;
