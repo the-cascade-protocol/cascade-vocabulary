@@ -45,3 +45,9 @@ jobs:
         with:
           node-version: '24'
       - uses: the-cascade-protocol/cascade-bridge-spec/.github/actions/start@main
+      # The runtime keeps copies of the calls' schemas, the naming rules and the fields. A change here that it has not
+      # followed is red on this pull request, not on every pull request there. start leaves the runtime installed.
+      - name: the runtime's copies of the vocabulary are up to date
+        if: ${{ !cancelled() }}
+        working-directory: cascade-runtime-js
+        run: npm run test:vocabulary
