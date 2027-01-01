@@ -17,8 +17,9 @@ VACCINE, PROCEDURE, VISIT = CASCADE.Vaccination, CASCADE.MedicalProcedure, CASCA
 KINDS = {"vaccine": VACCINE, "procedure": PROCEDURE, "visit": VISIT}
 
 # What a version of each state says, by the first of these its name holds. "a plan" comes before "done" by name, and
-# "planned" after it, so that no case rests on how two names sort.
+# "planned" after it, so that no case rests on how two names sort. A "booked" visit is one whose status is planned.
 STATES = {
+    "booked": (("planned", True), ("workflowStatus", "planned")),
     "plan in error": (("planned", True), ("workflowStatus", "entered-in-error")),
     "none known": (("noneKnownCode", "no known immunizations"),),
     "said not to be there": (("statedAbsent", True),),
@@ -109,6 +110,16 @@ CASES = {
         file("done", MARCH), file("planned", APRIL), file("withdrawn", JUNE)]),
     "done, then corrected to never done": (("never done", False), [file("done", MARCH), file("never done", JUNE)]),
 }
+# A visit whose source states the status planned, which FHIR's Encounter can go back to.
+BY_STATUS = {
+    "held, then planned by its status": (("booked", False), [file("done", changed=MARCH), file("booked", changed=JUNE)]),
+    "under way, then planned by its status": (("booked", False), [file("under way", MARCH), file("booked", JUNE)]),
+    "planned by its status, then held": (("done", False), [file("booked", MARCH), file("done", JUNE)]),
+    "held, planned by its status, then a plan": (("planned", False), [
+        file("done", MARCH), file("booked", APRIL), file("planned", JUNE)]),
+    "planned by its status, held, then a plan": (("done", True), [
+        file("booked", MARCH), file("done", APRIL), file("planned", JUNE)]),
+}
 ORDERS = [pytest.param(expected, order, id=f"{name}, order {number}")
           for name, (expected, documents) in CASES.items() for number, order in enumerate(permutations(documents), 1)]
 
@@ -138,6 +149,13 @@ class TestAnActDoneAndAPlanUnderOneNumber:
             for later in (JUNE, MARCH):
                 pod = told(kind, file("done", MARCH), file("a plan", later))
                 assert (pod.shows(), pod.asked()) == (("done", True), [])
+
+        @pytest.mark.parametrize("expected, documents", BY_STATUS.values(), ids=BY_STATUS)
+        def test_shows_a_visit_its_source_set_back_to_planned(self, expected, documents):
+            """shows a visit whose status its source set back to planned as planned: a status is the source's own later word"""
+            for order in permutations(documents):
+                assert told(VISIT, *order).shows() == expected
+            assert told(VISIT, *documents).shows("rdflib") == expected
 
         def test_reads_both_of_one_document_as_done(self):
             """reads an act one import gives as done and as planned as done"""
@@ -187,9 +205,9 @@ class PlannedStory(WithdrawnStory):
 
     def __init__(self, rng):
         self.rng, self.records, self.action = rng, "a", "nothing"
-        states = ("done", "done anew", "a plan", "planned", "not to be done", "never done", "not known", "withdrawn")
+        states = ("done", "done anew", "a plan", "planned", "not to be done", "never done", "not known", "withdrawn", "booked")
         self.early = [self.document("a", says=says) for says in
-                      ("done", rng.choice(("a plan", "planned", "not to be done")), *(rng.choice(states) for _ in range(2)))]
+                      ("done", rng.choice(("a plan", "planned", "not to be done", "booked")), *(rng.choice(states) for _ in range(2)))]
 
     def rule(self, order):
         """The ladder's pick of all; but where that is a plan, or a plan was seen as late, its pick with no plan among them,
