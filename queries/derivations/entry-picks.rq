@@ -4,7 +4,9 @@
 # ClockDiscounted discounts, then the least IRI, as the ladder's last two steps pick a revision (C2). Of a medication's, two
 # steps come before the least IRI, since a name says nothing (C6e): an active prescription, then another in use (of the class
 # active, or a report with a start and no stop), then the rest; and of those left the one written last, by the first day its
-# written date can mean. The entry shows every member's fields, the lead's first.
+# written date can mean. Where no sighting is left for a pick, these last steps choose among all its candidates in the
+# running, those no Before places before another and none puts aside, as entry-sightings.rq has them: so a pick with a
+# candidate has a member, whatever a pod's writer stated. The entry shows every member's fields, the lead's first.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -13,29 +15,47 @@ CONSTRUCT { ?entry ?pick ?picked }
 WHERE {
   { SELECT ?entry ?pick (IRI(SUBSTR(MIN(CONCAT(?place, ?sinceWritten, STR(?member))), 10)) AS ?picked)
     WHERE {
-      { SELECT ?entry ?left ?pick (MAX(IF(BOUND(?discount0), "0001-01-01T00:00:00Z"^^xsd:dateTime, ?observed0)) AS ?greatest)
-        WHERE {
-          VALUES (?left ?pick) {
-            (cascade:leadSighting cascade:leadMember)
-            (cascade:statusSighting cascade:firstStatusMember)
-            (cascade:valueSighting cascade:firstValueMember)
-            (cascade:dateSighting cascade:dateFrom)
-            (cascade:onsetDateSighting cascade:onsetDateFrom)
+      {
+        { SELECT ?entry ?left ?pick (MAX(IF(BOUND(?discount0), "0001-01-01T00:00:00Z"^^xsd:dateTime, ?observed0)) AS ?greatest)
+          WHERE {
+            VALUES (?left ?pick) {
+              (cascade:leadSighting cascade:leadMember)
+              (cascade:statusSighting cascade:firstStatusMember)
+              (cascade:valueSighting cascade:firstValueMember)
+              (cascade:dateSighting cascade:dateFrom)
+              (cascade:onsetDateSighting cascade:onsetDateFrom)
+            }
+            ?entry ?left ?s0 .
+            ?s0 cascade:observedAsOf ?observed0 .
+            OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
           }
-          ?entry ?left ?s0 .
-          ?s0 cascade:observedAsOf ?observed0 .
-          OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+          GROUP BY ?entry ?left ?pick }
+        ?entry ?left ?s .
+        ?s cascade:observedAsOf ?observed ; cascade:sightingOf ?revision .
+        ?revision cascade:revisionOf ?member .
+        OPTIONAL { ?s cascade:observationTimeDiscountedBy ?discount }
+        FILTER (IF(BOUND(?discount), NOT EXISTS {
+          ?entry ?left ?timed .
+          ?timed cascade:sightingOf ?timedRevision . ?timedRevision cascade:revisionOf ?member .
+          FILTER NOT EXISTS { ?timed cascade:observationTimeDiscountedBy ?anyDiscount }
+        }, ?observed = ?greatest))
+      } UNION {
+        VALUES (?candidate ?left ?pick) {
+          (cascade:leadMemberCandidate cascade:leadSighting cascade:leadMember)
+          (cascade:statusMemberCandidate cascade:statusSighting cascade:firstStatusMember)
+          (cascade:valueDecidingCandidate cascade:valueSighting cascade:firstValueMember)
+          (cascade:dateMemberCandidate cascade:dateSighting cascade:dateFrom)
+          (cascade:onsetDateMemberCandidate cascade:onsetDateSighting cascade:onsetDateFrom)
         }
-        GROUP BY ?entry ?left ?pick }
-      ?entry ?left ?s .
-      ?s cascade:observedAsOf ?observed ; cascade:sightingOf ?revision .
-      ?revision cascade:revisionOf ?member .
-      OPTIONAL { ?s cascade:observationTimeDiscountedBy ?discount }
-      FILTER (IF(BOUND(?discount), NOT EXISTS {
-        ?entry ?left ?timed .
-        ?timed cascade:sightingOf ?timedRevision . ?timedRevision cascade:revisionOf ?member .
-        FILTER NOT EXISTS { ?timed cascade:observationTimeDiscountedBy ?anyDiscount }
-      }, ?observed = ?greatest))
+        ?entry ?candidate ?member .
+        FILTER NOT EXISTS { ?entry ?left ?anySighting }
+        MINUS {
+          ?member cascade:currentRevision ?placed . ?placed cascade:judgedBefore+ ?after .
+          ?other cascade:currentRevision ?after . ?entry ?candidate ?other .
+          FILTER NOT EXISTS { ?after cascade:judgedBefore+ ?placed }
+        }
+        MINUS { ?member cascade:putAsideBy ?instead . ?entry ?candidate ?instead }
+      }
       OPTIONAL {
         ?member pav:hasCurrentVersion/cascade:prescriptionWrittenDate ?written .
         FILTER (DATATYPE(?written) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime))
