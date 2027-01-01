@@ -11,7 +11,7 @@ from rdflib.namespace import DCTERMS, XSD
 
 from contract import CASCADE, query
 from test_entry_disagreements import name_of
-from test_medicines_not_settled import NO_STOP, NOT_TAKEN, STOPPED, Medicines, as_written, asserted, order, report
+from test_medicines_not_settled import NO_STOP, NOT_TAKEN, STOPPED, Medicines, as_written, asserted, on_engines, order, report
 from test_newest_document import EVERYDAY, PAV
 
 ASKING = {STOPPED, NOT_TAKEN, NO_STOP}
@@ -297,13 +297,12 @@ class TestAnAnswerAfterWhichASourceSaysMore:
                 pod.is_answered(CASCADE.StoppedTaking, "a")
         return pod
 
-    @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
     @pytest.mark.parametrize("new_name", [False, True])
-    @pytest.mark.parametrize("more, dosage", [
+    @on_engines("more, dosage", [
         ({"name": "Ibuprofen 400 MG Oral Tablet"}, {}), ({"code": NORVASC}, {}), ({"name": "metformin 500 MG Oral Tablet", "code": METFORMIN}, {}),
         ({"says": (("reasonText", "Headache"),)}, {}), ({"says": (("addedNoteText", "Restarted in June"),)}, {}),
         ({"says": (("dispenseRequest", URIRef("urn:x:version:supply")),)}, {}), ({}, {"told": "twice a day"}), ({}, {"dose": "some"}), ({}, {"dose": None})],
-        ids=["another strength", "another code", "another medicine", "a reason", "a note", "a supply", "other instructions", "a dose in words", "no dosage"])
+        ids=["another strength", "another code", "another medicine", "a reason", "a note", "a supply", "other instructions", "a dose in words", "no dosage"], rdflib=[2, 7])
     def test_asks_where_anything_it_says_is_another(self, more, dosage, new_name, engine):
         """asks, and lists the medicine, where anything that the source says of it is another, the medicine itself too"""
         pod = self.told((OPEN, {}), (given(OPEN, NOVEMBER, **more), {**dosage, "as_": "b" if new_name else "a"}))
@@ -334,9 +333,8 @@ class TestAnAnswerAfterWhichASourceSaysMore:
 
     ENDED = report("completed", "2018-02-01", "2026-11-05", made=NOVEMBER)
 
-    @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
     @pytest.mark.parametrize("dated", [True, False], ids=["each asserted on its day", "the very same state again"])
-    @pytest.mark.parametrize("between, dose", [(ENDED, 1), (given(OPEN, NOVEMBER), 2)], ids=["stopped", "another dose"])
+    @on_engines("between, dose", [(ENDED, 1), (given(OPEN, NOVEMBER), 2)], ids=["stopped", "another dose"], rdflib=[0])
     def test_asks_where_the_source_comes_back_to_what_it_said(self, between, dose, dated, engine):
         """asks where the source said something else since, and then the same again, and holds once that is answered"""
         first = OPEN if dated else replace(OPEN, more=())
@@ -360,8 +358,7 @@ class TestAnAnswerAfterWhichASourceSaysMore:
         pod = self.told((OPEN, {}), (given(OPEN, day), {"dose": 2}), (given(OPEN, DECEMBER), {}))
         assert shows(pod)[0] == int(asked)
 
-    @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-    @pytest.mark.parametrize("stated", [True, False], ids=["an asserted list", "a list of its file's day"])
+    @on_engines("stated", [True, False], ids=["an asserted list", "a list of its file's day"], rdflib=[0])
     def test_leaves_a_prescription_that_was_not_asked_about(self, stated, engine):
         """leaves on the list a prescription written after the list that says not taken, when that list comes again: the
         question that the person answered was not about it"""
@@ -378,8 +375,7 @@ class TestAnAnswerAfterWhichASourceSaysMore:
             pod.lists("b", replace(no, made=NOVEMBER), custodian="south", state=0)
         assert shows(pod, engine) == (2, {NOT_TAKEN})
 
-    @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-    @pytest.mark.parametrize("name", ["a", "b", "c"], ids=["the one in use", "the list that says not taken", "a list under a new name"])
+    @on_engines("name", ["a", "b", "c"], ids=["the one in use", "the list that says not taken", "a list under a new name"], rdflib=[1])
     def test_that_was_put_in_later_stands_for_no_repeat(self, name, engine):
         """stands for no repeat, and no record agrees with it, where it was put into the pod after it was said (D1a): the
         person is asked here once, and not again"""

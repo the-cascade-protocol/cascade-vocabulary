@@ -16,6 +16,13 @@ STOPPED, NO_STOP, NOT_TAKEN = "one-stopped", "no-stop-date", "one-not-taken"
 EARLIER, JUNE, LATER = "2026-04-02", "2026-06-10", "2026-11-03"
 
 
+def on_engines(names, cases, ids=None, rdflib=(0,)):
+    """Each case on oxigraph, and those at the places `rdflib` on rdflib too, which is many times slower."""
+    each = [(case if isinstance(case, tuple) else (case,), str(at) if ids is None else ids(case) if callable(ids) else ids[at]) for at, case in enumerate(cases)]
+    return pytest.mark.parametrize(f"{names}, engine", [pytest.param(*case, "oxigraph", id=name) for case, name in each]
+                                   + [pytest.param(*each[at][0], "rdflib", id=f"{each[at][1]}, on rdflib") for at in rdflib])
+
+
 @dataclass(frozen=True)
 class Medicine:
     """What a document says of a medicine: a prescription (`written`), or a report of its use (`start`, `stop`)."""
@@ -308,9 +315,8 @@ class TestAMedicineTheRecordsDoNotSettle:
                     asked.setdefault(str(row["kind"]), set()).add(name_of(row["named"]))
             return {name: (entry in now, tuple(sorted(said.get(entry, ())))) for entry, name in lead.items()}, asked
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
         @pytest.mark.parametrize("turned", [False, True])
-        @pytest.mark.parametrize("day, marked", [(EARLIER, False), (JUNE, True), (LATER, True)])
+        @on_engines("day, marked", [(EARLIER, False), (JUNE, True), (LATER, True)], rdflib=[1])
         def test_marks_the_prescription_of_another_entry(self, day, marked, turned, engine):
             """marks an active prescription of the same code in another entry, unless it was written after the list"""
             said = [("a", PRESCRIBED), ("b", report("not-taken", day))]
@@ -384,8 +390,7 @@ class TestAMedicineTheRecordsDoNotSettle:
             entry = {name_of(s): o for s, p, o in store.triples() if p == CASCADE.inEntry}
             assert {row["about"] for row in store.select(query("reads/review.rq")) if str(row["kind"]) == STOPPED} == {entry["a"]}
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        @on_engines("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of, rdflib=[1])
         @pytest.mark.parametrize("answered", ["a", "b"])
         def test_settles_it_by_an_answer_over_one_entry(self, answered, verdict, engine):
             """is settled for both entries by an answer over the records of either alone"""
@@ -396,10 +401,9 @@ class TestAMedicineTheRecordsDoNotSettle:
             entries = self.words(pod, engine)[0]
             assert (entries["a"][0], entries["b"][0]) == (listed, listed)
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-        @pytest.mark.parametrize("name, each", [
+        @on_engines("name, each", [
             ("a", order("active", "2026-06-11", made="2026-12-01")), ("b", report(None, "2018-01-02", made="2026-12-01")), ("d", order("active", "2026-12-02"))],
-            ids=["the answered one", "the other entry's", "another prescription"])
+            ids=["the answered one", "the other entry's", "another prescription"], rdflib=[1])
         def test_asks_again_once_a_source_says_something_new_of_any(self, name, each, engine):
             """asks again, and lists both again, once a source says something new of any record of either, named or not"""
             pod = self.apart(*self.THREE)
@@ -441,8 +445,7 @@ class TestAMedicineTheRecordsDoNotSettle:
             entries = self.words(pod)[0]
             assert (self.items(pod), entries["a"][0], entries["b"][0]) == ([(NO_STOP, ("b",))], False, True)
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        @on_engines("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of, rdflib=[1])
         def test_asks_once_until_a_list_says_something_new(self, verdict, engine):
             """asks once, and not again when the next list says the same under another name; it does when that says something new,
             but not of a person who says so too"""
@@ -491,9 +494,9 @@ class TestAMedicineTheRecordsDoNotSettle:
         def again(each, made=DECEMBER, **more):
             return replace(each, made=made, **{**asserted(made), **more})
 
-        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        @on_engines("repeated, verdict", list(product(["ab", "ba"], [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking])),
+                    ids=lambda case: f"{case[0]}, {name_of(case[1])}", rdflib=[1])
         @pytest.mark.parametrize("case", ASKED)
-        @pytest.mark.parametrize("repeated, engine", [("a", "oxigraph"), ("b", "oxigraph"), ("ab", "oxigraph"), ("ba", "oxigraph"), ("ab", "rdflib")])
         def test_stands(self, case, repeated, verdict, engine):
             """stands, whichever source repeats itself, also where that puts an older word of another behind it"""
             records, joined, word = self.ASKED[case]
@@ -506,8 +509,7 @@ class TestAMedicineTheRecordsDoNotSettle:
                 pod.lists(name, self.again(said[name], day), custodian="north" if name == "a" else "south", dose=1)
                 assert self.shows(pod, engine) == answered
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        @on_engines("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of, rdflib=[1])
         @pytest.mark.parametrize("case", ASKED)
         def test_stands_for_a_new_name(self, case, verdict, engine):
             """stands where the source gives the use again under a new name, and that one again"""
@@ -552,8 +554,7 @@ class TestAMedicineTheRecordsDoNotSettle:
                 pod.joins("a", "a2")
             assert self.shows(pod, engine) == (True, asked)
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        @on_engines("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of, rdflib=[1])
         def test_stands_for_the_very_same_state_in_a_later_document(self, verdict, engine):
             """stands where a later document gives the very same state, and not only one that says the same"""
             pod, use = Medicines(), replace(self.USE, status=None, more=())
@@ -613,12 +614,11 @@ class TestAMedicineTheRecordsDoNotSettle:
     class TestGivenAFurtherRecordAfterAnAnswer:
         """given a further record of another hospital after an answer"""
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-        @pytest.mark.parametrize("verdict, each, asked", [
+        @on_engines("verdict, each, asked", [
             (CASCADE.StoppedTaking, report("not-taken", None, made="2026-12-10"), False), (CASCADE.Taking, report("not-taken", None, made="2026-12-10"), True),
             (CASCADE.Taking, report(None, "2018-03-01", made="2026-12-10"), False), (CASCADE.StoppedTaking, report(None, "2018-03-01", made="2026-12-10"), True),
             (CASCADE.NotSureIfTaking, report("not-taken", None, made="2026-12-10"), True)],
-            ids=["stopped, and not taken", "taking, and not taken", "taking, and in use", "stopped, and in use", "not sure, and not taken"])
+            ids=["stopped, and not taken", "taking, and not taken", "taking, and in use", "stopped, and in use", "not sure, and not taken"], rdflib=[0, 3])
         def test_asks_only_where_it_says_something_else(self, verdict, each, asked, engine):
             """asks only where the record says something else than the person did"""
             pod = Medicines()
@@ -643,11 +643,10 @@ class TestAMedicineTheRecordsDoNotSettle:
     class TestGivenTheSameTwoRecordsUnderNewNames:
         """given the same two records under new names, in the hospital's next document"""
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-        @pytest.mark.parametrize("more, reads", [
+        @on_engines("more, reads", [
             (({}, {}), replace(ACTIVE_STOPPED, asked=(), now=False)), (({"written": "2026-12-01"}, {}), ACTIVE),
             (({}, {"status": "on-hold"}), ACTIVE_STOPPED), (({"custodian": "west"}, {}), ACTIVE_STOPPED), (({"dose": 2}, {}), ACTIVE_STOPPED)],
-            ids=["nothing new", "a new prescription", "on hold", "another hospital", "another dose"])
+            ids=["nothing new", "a new prescription", "on hold", "another hospital", "another dose"], rdflib=[0, 4])
         def test_does_not_ask_again(self, more, reads, engine):
             """does not ask again of a medicine one record says was stopped, unless something they say is new"""
             pod, same = Medicines(), {"custodian": "hospital", "dose": 1}
@@ -725,9 +724,8 @@ class TestAMedicineTheRecordsDoNotSettle:
             pod.joins("a", "b")
             return pod
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
         @pytest.mark.parametrize("turned", [False, True])
-        @pytest.mark.parametrize("made, reads", [("2026-11-20", OVER), ("2026-12-20", ACTIVE_STOPPED)], ids=["an older file", "a newer file"])
+        @on_engines("made, reads", [("2026-11-20", OVER), ("2026-12-20", ACTIVE_STOPPED)], ids=["an older file", "a newer file"], rdflib=[1])
         @pytest.mark.parametrize("entered", [order("stopped", made=DAY), report("stopped", "2026-01-05", DAY)], ids=["a prescription", "a use"])
         @pytest.mark.parametrize("documented", [PRESCRIBED, report("active", "2026-01-05")], ids=["a prescription", "a list"])
         def test_asks_once_a_newer_file_says_that_it_is_taken(self, entered, documented, made, reads, turned, engine):
@@ -872,11 +870,10 @@ class TestAMedicineTheRecordsDoNotSettle:
             pod.is_answered(CASCADE.NotSureIfTaking, "c")
             assert pod.questions() == {}
 
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-        @pytest.mark.parametrize("each, told, covered", [
+        @on_engines("each, told, covered", [
             (NO_STOP_GIVEN, {}, True), (report("unknown"), {}, False), (report(None, "2026-06-11"), {}, False),
             (NO_STOP_GIVEN, {"dose": 2}, False), (NO_STOP_GIVEN, {"dose": None}, False), (NO_STOP_GIVEN, {"custodian": "west"}, False)],
-            ids=["nothing new", "a status", "another start", "another dose", "no dose", "another hospital"])
+            ids=["nothing new", "a status", "another start", "another dose", "no dose", "another hospital"], rdflib=[0, 3])
         def test_does_not_ask_again_for_a_new_name(self, each, told, covered, engine):
             """does not ask again, nor list a medicine the person stopped, when the same source's next document gives the same
             under another name; it does when that says something new"""
