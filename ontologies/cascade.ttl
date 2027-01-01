@@ -3998,7 +3998,7 @@ cascade:onsetDateSighting a owl:ObjectProperty ;
 
 cascade:statusFrom a owl:ObjectProperty ;
     rdfs:label "status from"@en ;
-    rdfs:comment "Derived: the member whose status the entry shows: its cascade:firstStatusMember, or, of an entry with a cascade:valueFrom, that member, or, of one that has no cascade:valueFrom though a member states a value, the lead; and none where that one is no cascade:statusMemberCandidate (queries/derivations/entry-values.rq)."@en .
+    rdfs:comment "Derived: the member whose status the entry shows: its cascade:firstStatusMember, or, of an entry with a cascade:valueFrom, that member, or, of one that has no cascade:valueFrom though a member states a value, the lead; and none where that one states no status. That lead gives its own status also where it says no, as a cancelled one does, and so is no cascade:statusMemberCandidate (queries/derivations/entry-values.rq)."@en .
 
 cascade:firstStatusMember a owl:ObjectProperty ;
     rdfs:label "first status member"@en ;
@@ -4089,7 +4089,7 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
 
 cascade:EntryDisagreements a skos:ConceptScheme ;
     rdfs:label "entry disagreements"@en ;
-    rdfs:comment "What one record of an entry states that the status shown beside it does not say, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. A reader shows a word it does not know as written."@en ;
+    rdfs:comment "What the records of an entry disagree on, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. A reader shows a word it does not know as written."@en ;
     skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement .
 
 cascade:DoNotTakeDisagreement a skos:Concept ;
@@ -4103,7 +4103,7 @@ cascade:SaysNoDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "one record says no"@en ;
     skos:notation "says-no" ;
-    skos:definition "A record of the entry is refuted, stated as absent or not done (cascade:RefutedStatement, cascade:StatedAbsentStatement, cascade:NotDoneStatement, whose definitions quote the standards), and another makes no negative statement. What the first says is its own status: ruled out, not observed or not done are three things. One that says none is known (cascade:NoneKnownStatement) does not count: it names no one allergy or condition. A warning of this kind is about the records on both sides."@en ;
+    skos:definition "One record of the entry says no and another does not: the one is refuted, stated as absent, not done or says that none is known (cascade:RefutedStatement, cascade:StatedAbsentStatement, cascade:NotDoneStatement, cascade:NoneKnownStatement, whose definitions quote the standards), and the other makes no negative statement. What the first says is its own: ruled out, not observed, not done and none known are four things. The entry's status may be either's. Which negative statements count is this vocabulary's choice (rule C6h). A warning of this kind is about the records on both sides."@en ;
     cascade:disagreementProperty cascade:besideSaysNo .
 
 cascade:disagreementProperty a owl:AnnotationProperty ;
@@ -4119,7 +4119,7 @@ cascade:besideDoNotTake a owl:ObjectProperty ;
 
 cascade:besideSaysNo a owl:ObjectProperty ;
     rdfs:label "beside says no"@en ;
-    rdfs:comment "Derived: of a record that makes no negative statement, another of its entry that is refuted, stated as absent or not done (queries/derivations/says-no-disagreements.rq, rule C6h). It says what each states, never which is right."@en .
+    rdfs:comment "Derived: of a record that makes no negative statement, another of its entry that is refuted, stated as absent, not done or says that none is known (queries/derivations/says-no-disagreements.rq, rule C6h). It says what each states, never which is right."@en .
 
 cascade:topCriticality a owl:DatatypeProperty ;
     rdfs:label "top criticality"@en ;

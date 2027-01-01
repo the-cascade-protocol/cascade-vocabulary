@@ -447,13 +447,13 @@ Feature: Currency
     and X before B place A before B, whatever X says: one that is passed over as below, or that states no status, still
     orders the two around it.
 
-    The status and the dates come from the members of the first of these that the entry holds any of, those passed over
-    left out (cascade:speakingMember, queries/derivations/speaking-members.rq): those that make no negative statement (M26)
+    The status and the dates, but not a result's status, which goes with its value (C6g), come from the members of the
+    first of these that the entry holds any of, those passed over left out (cascade:speakingMember, queries/derivations/speaking-members.rq): those that make no negative statement (M26)
     and are no proposal; those of the class do-not-take (L1); the others that make a negative statement; and the proposals
     of a medication (cascade:medicationRequestIntent "proposal"). So one clinic's request not to take it that is on hold,
     over or withdrawn never hides another clinic's that is not. No source says which of two records an entry shows: this
     order is a choice, so that the status does not change with the order of import, or with which of a request to take it and
-    a request not to take it is newer. What the record not shown states is said beside the status (C6h).
+    a request not to take it is newer. What the records disagree on is said beside the status (C6h).
 
     A medicine or a dispense its source says was entered in error stays in its entry, since the person may have taken it
     (FHIR R4, MedicationRequest.status: "Some of the actions that are implied by the medication request may have
@@ -790,7 +790,7 @@ Feature: Currency
         | needs             | records                                                                                                 |
         | directions-differ | medication RxNorm 197361 "amlodipine 5 MG, November", medication RxNorm 197361 "amlodipine 5 MG, on a list" |
 
-  Rule: C6h. An entry says what one of its records states that its status does not, and picks neither
+  Rule: C6h. An entry says what its records disagree on beside its status, and picks neither
     cascade-vocabulary#829. An entry shows one status, and two records of one thing may not agree on it. So beside the
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
     word, with the records on both sides. A word says what a record states. It never says which record is right, and no
@@ -808,10 +808,15 @@ Feature: Currency
       or an NDC, as in M16, which is a choice. M26 keeps the matcher from joining the two, so most pairs are of this sort. The
       word is then on the entry of the record that does not ask it; that of the one that does reads do-not-take already. A
       medicine with no code is found only within its entry. Other strengths and brands are not found.
-    - says-no: a record is refuted, stated as absent or not done, and another of the entry makes no negative statement
-      (cascade:besideSaysNo). The three are three statements (cascade:NegativeStatements quotes the standards) and each member
-      keeps its own status. A record that says none is known names no one allergy or condition, so it does not count; nor does
-      an act only planned, one withdrawn, a dispense declined, a medication not taken or a record in error.
+    - says-no: one record of the entry says no and another does not: the one is refuted, stated as absent, not done or says
+      that none is known, and the other makes no negative statement (cascade:besideSaysNo). These are four statements
+      (cascade:NegativeStatements quotes the standards) and each member keeps its own. The entry's status may be either's: a
+      result's goes with its value (C6g), so it can be that of the record that says no. A record that no allergy is known,
+      joined to one of an allergy, counts, and the entry is that allergy whichever is newer. FHIR R4
+      (https://hl7.org/fhir/R4/allergyintolerance.html, 9.1.3.3): "Prior to adding a new allergy/intolerance, a list of
+      existing negated and refuted reactions should be reviewed and reconciled."
+      That the other negative statements do not count is a choice, and no standard's word: an act only planned, a cancelled
+      or withdrawn one, a dispense declined, a medication not taken, and a record in error.
 
     A person's Different between the two takes nothing off: the medicine is the same by its code. The person answers the item
     with an Acknowledged of that word (writes.feature, D4). It leaves the review, and the entry still says the word. It is listed again once an

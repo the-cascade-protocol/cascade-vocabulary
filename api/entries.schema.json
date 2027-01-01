@@ -107,7 +107,7 @@
       "type": "boolean"
     },
     "noneKnown": {
-      "description": "Only allergies whose lead's current version says none were known by the term cascade:noneKnownCode, as a no known allergy (`true`), or the others (`false`). A refuted one is among the others: it does not count as saying none are known. One entered in error is in no entry, so neither value lists it. For `kind: \"allergy\"` alone.",
+      "description": "Only allergies whose lead's current version says none were known by the term cascade:noneKnownCode, as a no known allergy (`true`), or the others (`false`). One that also holds a record of an allergy is among the others, whichever record is newer: it is an allergy, and `disagreements` says that a record says no. A refuted one is among the others: it does not count as saying none are known. One entered in error is in no entry, so neither value lists it. For `kind: \"allergy\"` alone.",
       "type": "boolean"
     },
     "notSupplement": {
@@ -134,7 +134,7 @@
       "enum": ["use-start", "use-time", "planned-start", "written-date"]
     },
     "disagreements": {
-      "description": "What the entry's records disagree on that matters for care (cascade:EntryDisagreements, rule C6h), each word once: `do-not-take`, a record asks that the medication not be taken, one in the entry or one in another with the same medication code, and the status is another record's; `says-no`, a record says it was ruled out, not observed or not done, and the status is another record's. Each says what a record states, never which is right, so a reader shows it beside the status; `review` names the records. On a row that has one whether or not the request names it, and left out otherwise. More words may be added: a reader shows one it does not know as written.",
+      "description": "What the entry's records disagree on that matters for care (cascade:EntryDisagreements, rule C6h), each word once: `do-not-take`, a record asks that the medication not be taken, one in the entry or one in another with the same medication code, and a record of the entry does not; `says-no`, one record of the entry says no (ruled out, not observed, not done, or none known) and another does not, whichever of them the status is from. Each says what a record states, never which is right, so a reader shows it beside the status; `review` names the records. On a row that has one whether or not the request names it, and left out otherwise. More words may be added: a reader shows one it does not know as written.",
       "type": "array",
       "items": { "enum": ["do-not-take", "says-no"] },
       "minItems": 1,

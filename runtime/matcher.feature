@@ -1652,8 +1652,8 @@ Feature: The matcher's procedure
     are the same. A planned vaccination or procedure is negative: it never joins a record of the act itself, and a
     read of what was given counts it not. The comparisons are unchanged, so a rule list names the same queries by the
     same hashes (M11). A Same over a negative and a positive that the person judged, or that a matcher filed before a
-    member's newer version made it negative, still counts: the records are of one thing, and the entry says what the one states
-    that its status does not (currency.feature, C6h).
+    member's newer version made it negative, still counts: the records are of one thing, and the entry says that they
+    disagree (currency.feature, C6h).
 
     Background:
       Given a new pod for Dev on 2026-04-01 at 09:00
