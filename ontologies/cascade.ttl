@@ -4229,7 +4229,7 @@ cascade:activeWhereOver a owl:ObjectProperty ;
 
 cascade:besideOver a owl:ObjectProperty ;
     rdfs:label "beside over"@en ;
-    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where neither a later day of the sources' own nor a person's Before settles which stands; after a cascade:NoLongerPresent, a source that only says active again settles nothing (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
+    rdfs:comment "Derived: of an allergy record that a document gave and whose cascade:clinicalStatus is active, another of its entry that a document gave and that is resolved or inactive, where neither a later day of the sources' own nor a person's Before settles which stands; after a cascade:NoLongerPresent, a source that only says active again settles nothing, and after one put into the pod after it was said, no later day does (queries/derivations/active-allergies-beside-one-over.rq, rule C6h). It says what each states, never which is right."@en ;
     rdfs:domain cascade:AllergyOrIntolerance ;
     rdfs:range cascade:AllergyOrIntolerance .
 
@@ -4241,7 +4241,7 @@ cascade:saysSameOfAllergyAs a owl:ObjectProperty ;
 
 cascade:answersPresenceOf a owl:ObjectProperty ;
     rdfs:label "answers presence of"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), or one that cascade:saysSameOfAllergyAs such a record (queries/derivations/answers-on-whether-allergies-are-present.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), and, for an answer put into the pod after it was said (pav:createdOn), of which the source is known to have said nothing else since that day, or one that cascade:saysSameOfAllergyAs such a record (queries/derivations/answers-on-whether-allergies-are-present.rq, rule C6h)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range cascade:AllergyOrIntolerance .
 

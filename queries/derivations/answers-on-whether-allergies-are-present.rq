@@ -2,7 +2,11 @@
 # (cascade:answersPresenceOf, C6h), as answers-on-the-use-of-records.rq says it of a medication: a person's counting
 # StillPresent, NoLongerPresent or NotSureIfPresent, each record it names whose current revision came from a document it was
 # shown from (N16), and each that says the same of the allergy under another name (allergies-that-say-the-same.rq).
+# One put into the pod after it was said (D1a) stands for a record it names only where its source is known to have said nothing
+# else since that day, by the days of its documents, and one said on a day no one knows for none, both as
+# answers-on-the-use-of-records.rq works it out: an old answer never hides what a source said later.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?answer cascade:answersPresenceOf ?record }
@@ -14,6 +18,25 @@ WHERE {
       ?shown cascade:inEntry ?entry .
       FILTER NOT EXISTS { ?shown cascade:currentRevision/prov:wasDerivedFrom ?document
                           FILTER NOT EXISTS { ?answer prov:wasDerivedFrom ?document } }
+      FILTER NOT EXISTS { ?answer cascade:valueAbsentForReason ?noDay }
     } }
+  MINUS {
+    SELECT ?answer ?shown
+    WHERE {
+      ?answer pav:createdOn ?putIn ; cascade:verdict ?itsVerdict ; prov:generatedAtTime ?said ; prov:hadMember ?shown .
+      FILTER (?itsVerdict IN (cascade:StillPresent, cascade:NoLongerPresent, cascade:NotSureIfPresent))
+      ?shown pav:hasCurrentVersion ?now .
+      ?revision cascade:revisionOf ?shown ; cascade:version ?state .
+      ?sighting cascade:sightingOf ?revision ; cascade:sightedInDocument ?sightedIn ; cascade:observedAsOf ?seen ; cascade:observedAsOfBasis ?basis .
+      OPTIONAL { ?sighting pav:lastUpdateOn ?changed }
+      BIND (?state = ?now AS ?isNow)
+      BIND (COALESCE(?changed <= ?said, ?basis != cascade:ObservedFromImportStarted && ?seen <= ?said) AS ?isByThen)
+      BIND (!BOUND(?changed) && (?basis = cascade:ObservedFromImportStarted || (?basis = cascade:ObservedFromReceived && ?seen > ?said)) AS ?hasNoDay)
+    }
+    GROUP BY ?answer ?shown
+    HAVING (MAX(IF(?isNow || ?isByThen, 0, 1)) = 1
+            || (MAX(IF(?isNow, 1, 0)) = 1 && MAX(IF(?isNow && ?isByThen, 1, 0)) = 0
+                && (MAX(IF(?isNow, 0, 1)) = 1 || MAX(IF(?isNow && ?hasNoDay, 1, 0)) = 0)))
+  }
   ?shown cascade:saysSameOfAllergyAs? ?record .
 }

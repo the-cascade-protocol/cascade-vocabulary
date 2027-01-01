@@ -6,6 +6,9 @@
 # No later day does while the person's newest answer over the entry is that the allergy is no longer present, and it stands for
 # every record on both sides (answers-on-whether-allergies-are-present.rq): each of these only says again what the person was
 # shown, and a source that repeats itself has said nothing new.
+# Nor does one while their newest answer is a no longer present that was put into the pod after it was said (pav:createdOn, or said on a
+# day no one knows; runtime/writes.feature, D1a), also where it does not stand for every such record: what the sources said since, or may
+# have, the person was not asked about here. They are, until they answer in this pod.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -40,6 +43,18 @@ WHERE {
              prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
       FILTER (?verdict IN (cascade:StillPresent, cascade:NoLongerPresent, cascade:NotSureIfPresent))
       FILTER (?newerAt > ?goneAt || (?newerAt = ?goneAt && STR(?newer) > STR(?gone)))
+    }
+  } || EXISTS {
+    ?held cascade:inEntry ?entry .
+    ?putIn prov:hadMember ?held ; cascade:countsUnderLens true ; cascade:verdict cascade:NoLongerPresent ; prov:wasAttributedTo/a prov:Person ;
+           pav:createdOn|cascade:valueAbsentForReason ?asPutIn .
+    FILTER NOT EXISTS {
+      ?answered cascade:inEntry ?entry .
+      ?newer prov:hadMember ?answered ; cascade:countsUnderLens true ; cascade:verdict ?verdict ;
+             prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
+      FILTER (?verdict IN (cascade:StillPresent, cascade:NoLongerPresent, cascade:NotSureIfPresent))
+      FILTER NOT EXISTS { ?putIn prov:generatedAtTime ?putInAt
+                          FILTER (?putInAt > ?newerAt || (?putInAt = ?newerAt && STR(?putIn) >= STR(?newer))) }
     }
   })
 }
