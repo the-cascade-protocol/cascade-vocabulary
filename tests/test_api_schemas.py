@@ -565,6 +565,8 @@ PINNED["0.42.0"] = {
 # One that says when one record calls an allergy over and another active, and lets judge say whether it is still there.
 PINNED["0.43.0"] = {**PINNED["0.42.0"], **{f"judge {verdict}": "id verdict members | saidBy draftedByModel saidAt"
                                            for verdict in ("stillPresent", "noLongerPresent", "notSureIfPresent")}}
+# One whose still-active is said of a condition too, which is then among the current ones; no key is new.
+PINNED["0.44.0"] = PINNED["0.43.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
