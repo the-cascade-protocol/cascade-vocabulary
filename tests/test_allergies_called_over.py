@@ -264,16 +264,43 @@ class TestAnAllergyOneRecordSaysIsOver:
             pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
             assert pod.allergy() == Reads("active", False, "ab")
 
-        @pytest.mark.parametrize("name, each", [("a", active(DECEMBER)), ("b", over(DECEMBER, "inactive")), ("c", over(DECEMBER)), ("c", active(OCTOBER))])
-        def test_asks_again_once_a_source_says_something_new(self, name, each):
-            """lists it again once a source says something new, and asks again where the records still do not settle it"""
+        @pytest.mark.parametrize("name, each, status, news", [
+            ("a", active(DECEMBER), "active", True), ("c", active(DECEMBER), "active", True), ("c", active(OCTOBER), "resolved", True),
+            ("b", over(DECEMBER, "inactive"), "inactive", False), ("c", over(DECEMBER), "resolved", False)],
+            ids=["the active one changed", "another active, later", "another active, earlier", "the one that is over changed", "another that is over"])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_lists_and_asks_again_only_once_a_source_disagrees_with_them(self, name, each, status, news, engine):
+            """lists it again, marked and asked about, once a record says something new and is active; one that agrees it is over is no news"""
             pod = told(*CALLED_OVER)
             pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
             pod.says(name, each)
             if name == "c":
                 pod.joins("a", "c")
+            names = "".join(sorted({"a", "b", name}))
+            assert pod.allergy(engine) == Reads(status, news, names, names if news else "")
+
+        @pytest.mark.parametrize("name, each, asked", [("c", over(NOVEMBER), True), ("b", over(DECEMBER, "inactive"), True), ("c", active(OCTOBER), False), ("a", active(NOVEMBER), False)],
+                                 ids=["another that is over", "the one that is over changed", "another active", "the active one changed"])
+        def test_asks_again_after_still_present_only_once_a_source_says_it_is_over(self, name, each, asked):
+            """asks again after "still present" once a record says something new and is over; one that agrees it is active is no news"""
+            pod = told(*CALLED_OVER)
+            pod.is_answered(CASCADE.StillPresent, "a", "b")
+            pod.says(name, each)
+            if name == "c":
+                pod.joins("a", "c")
+            read, names = pod.allergy(), "".join(sorted({"a", "b", name}))
+            assert (read.listed, read.marked, read.asked) == (True, names, names if asked else "")
+
+        @pytest.mark.parametrize("names", list(permutations("abc")), ids="".join)
+        def test_names_each_record_of_both_sides(self, names):
+            """names a record that a later active one settled too, where another is not settled, so that one answer stands for all"""
+            settled, newest, undated = names
+            pod = Allergies()
+            for name, each in ((settled, over(OCTOBER)), (newest, active(NOVEMBER)), (undated, over())):
+                pod.says(name, each)
+            pod.joins(*names)
             read = pod.allergy()
-            assert read.listed and read.marked == read.asked == ("" if each.status == "active" and each.made == DECEMBER else "".join(sorted({"a", "b", name})))
+            assert (read.listed, read.marked, read.asked) == (True, "abc", "abc")
 
         def test_asks_while_an_answer_names_only_one_of_the_records(self):
             """asks, and lists it, while an answer names only one of the records it is about"""
@@ -370,31 +397,31 @@ class TestAnAllergyOneRecordSaysIsOver:
         @pytest.mark.parametrize("more", [(("allergyCriticality", "high"),), (("severityStatedForAllergy", "severe"),)], ids=["criticality", "severity"])
         @pytest.mark.parametrize("name", ["a", "c"], ids=["its own name", "a new name"])
         def test_lists_it_again_when_a_later_active_says_more(self, name, more):
-            """lists it again when the later document that says it is active says something new of it"""
+            """lists it again, marked and asked about, when the later document that says it is active says something new of it"""
             pod = of_two_hospitals()
             pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
             pod.says(name, active(DECEMBER, more=more), custodian="north")
             if name == "c":
                 pod.joins("a", "c")
-            assert pod.allergy() == ACTIVE
+            assert pod.allergy() == disputed("active", "".join(sorted({"a", "b", name})))
 
         def test_lists_it_again_when_another_hospital_says_it_is_active(self):
-            """lists it again when a hospital the person was not asked about says later that it is active"""
+            """lists it again, marked and asked about, when a hospital the person was not asked about says later that it is active"""
             pod = of_two_hospitals()
             pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
             pod.says("c", active(DECEMBER), custodian="east")
             pod.joins("a", "c")
-            assert pod.allergy() == ACTIVE
+            assert pod.allergy() == disputed("active", "abc")
 
-        def test_lists_it_while_a_record_on_either_side_is_not_answered_for(self):
-            """lists it while a record on either side is one the person was not asked about, whatever repeats itself"""
+        def test_stays_off_the_list_when_another_agrees_and_a_hospital_repeats_itself(self):
+            """stays off the list when a third clinic agrees that it is over, and then the first hospital says the same again"""
             pod = of_two_hospitals()
             pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
             pod.says("c", over(NOVEMBER), custodian="east")
             pod.joins("a", "c")
-            assert pod.allergy() == disputed("resolved", "abc")
+            assert pod.allergy() == Reads("resolved", False, "abc")
             repeats(pod, "a", active(DECEMBER))
-            assert pod.allergy() == ACTIVE
+            assert pod.allergy() == Reads("active", False, "abc")
 
     class TestGivenAnAnswerPutInAfterItWasSaid:
         """given an answer put into this pod after it was said"""
@@ -442,12 +469,44 @@ class TestAnAllergyOneRecordSaysIsOver:
         @pytest.mark.parametrize("files, reads", [
             ((NORTH, SOUTH, ("c", active(MAY, more=SEVERE), "north")), Reads("active", True, "abc", "abc")),
             ((NORTH, SOUTH, ("a", active(more=SEVERE), "north")), Reads(None, True, "ab", "ab")),
-            ((NORTH, ("b", over(MAY), "south")), disputed("resolved"))],
-            ids=["under a new name", "with no date", "the one that is over, first given since"])
+            ((NORTH, ("b", over(MAY), "south")), disputed("resolved")),
+            ((("a", active(), "north"), SOUTH), disputed("resolved"))],
+            ids=["under a new name", "with no date", "the one that is over, first given since", "the active one, with no date"])
         def test_lists_and_asks_where_a_source_may_have_said_it_since(self, files, reads):
             """keeps it listed, and asks, where a source says something new of it on a later day, or on none"""
             reads = replace(reads, status=str(reads.status))
             assert shown(self.put_in(*files), reads) == reads
+
+        CHANGED_IN_APRIL = ("a", active("2026-04-20", changed="2026-04-01", more=SEVERE), "north")
+        OVER_ONCE_ACTIVE = (("b", active("2026-02-05"), "south"), SOUTH)
+
+        @pytest.mark.parametrize("files", [*permutations([NORTH, SOUTH, CHANGED_IN_APRIL]), *permutations([NORTH, *OVER_ONCE_ACTIVE])])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_lists_and_asks_where_a_record_was_given_in_two_states(self, files, engine):
+            """keeps it listed, and asks, where the files give a record in two states, though both are of an earlier day: no one knows which the person had seen"""
+            read = self.put_in(*files).allergy(engine)
+            assert (read.listed, read.marked, read.asked) == (True, "ab", "ab")
+
+        @pytest.mark.parametrize("other", [CASCADE.StillPresent, CASCADE.NotSureIfPresent], ids=name_of)
+        @pytest.mark.parametrize("unknown_first", [False, True])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_lists_and_asks_beside_another_answer_of_an_unknown_day(self, other, unknown_first, engine):
+            """keeps it listed, and asks, where the person also gave another answer, on a day no one knows: it may be the newer"""
+            pod = self.pod_of(self.NORTH, self.SOUTH)
+            answers = [(CASCADE.NoLongerPresent, self.SAID), (other, None)]
+            for verdict, at in reversed(answers) if unknown_first else answers:
+                pod.is_answered(verdict, "a", "b", at=at, put_in=True)
+            assert pod.allergy(engine) == disputed("resolved")
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
+            assert pod.allergy(engine) == Reads("resolved", False, "ab")
+
+        @pytest.mark.parametrize("after", [("c", over(MAY), "east"), ("c", active(MAY), "north")], ids=["another agrees that it is over", "its hospital repeats itself under a new name"])
+        def test_stays_off_the_list_where_a_record_it_does_not_name_says_nothing_new(self, after):
+            """stays off the list, as in the first pod, where a record that came after the answer agrees with it or says the same again"""
+            pod = self.pod_of(self.NORTH, self.SOUTH, after)
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b", at=self.SAID, put_in=True)
+            read = pod.allergy()
+            assert (read.listed, read.marked, read.asked) == (False, "abc", "")
 
         @pytest.mark.parametrize("name", ["a", "c"], ids=["its own name", "a new name"])
         def test_stays_off_the_list_where_a_hospital_only_repeats_itself(self, name):
