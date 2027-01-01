@@ -27,6 +27,8 @@ class Medicine:
     reported: bool = False
     planned: tuple = ()
     more: tuple = ()
+    name: str = "Ibuprofen 200 MG Oral Tablet"
+    code: URIRef | None = IBUPROFEN
 
 
 def order(status, written=JUNE, **more):
@@ -49,12 +51,13 @@ class Medicines(Clinics):
         self.import_(Document(words, made=each.made, of=name))
         version = URIRef(f"urn:x:version:{words.replace(' ', '-')}")
         dates = {"prescriptionWrittenDate": each.written, "medicationUseStartDate": each.start, "medicationUseEndDate": each.stop}
-        self.add((version, CASCADE.patient, SUBJECT), (version, CASCADE.rxNormCode, IBUPROFEN),
+        self.triples -= {(version, CASCADE.drugName, Literal(words))}
+        self.add((version, CASCADE.patient, SUBJECT), (version, CASCADE.drugName, Literal(each.name)), *([(version, CASCADE.rxNormCode, each.code)] if each.code else []),
                  (version, CASCADE.prescribedOrReported, Literal("reportedUse" if each.reported else "prescribed")),
                  *((version, CASCADE[term], as_written(day)) for term, day in dates.items() if day),
                  *((version, CASCADE[term], value if isinstance(value, URIRef) else Literal(value)) for term, value in each.more))
         for step, day in enumerate(each.planned):
-            dosage = URIRef(f"{version}-dosage-{step}")
+            dosage = URIRef(f"{version}#structured-dosage-{step}-{day}")
             self.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE.dosageBoundsPeriodEnd, as_written(day)))
         if not each.reported:
             self.add((version, CASCADE.medicationRequestIntent, Literal("order")))
@@ -62,8 +65,9 @@ class Medicines(Clinics):
             self.add((version, CASCADE.workflowStatus, Literal(each.status)))
         return version
 
-    def lists(self, name, each, custodian=None, server=None, dose=None, state=None):
-        """The same, in a document a hospital keeps, or its server gave; the medicine is taken by a dose."""
+    def lists(self, name, each, custodian=None, server=None, dose=None, state=None, told="as told"):
+        """The same, in a document a hospital keeps, or its server gave; the medicine is taken by a dose, with instructions. A
+        node is named by what it says (N3)."""
         version, document, custody = self.says(name, each, state), URIRef(f"urn:x:document-{self.acts}-0"), URIRef(f"urn:x:custody-{self.acts}")
         if custodian:
             self.add((URIRef(f"urn:x:{custodian}"), RDF.type, CASCADE.Organization), (document, PROV.wasAttributedTo, URIRef(f"urn:x:{custodian}")),
@@ -72,9 +76,10 @@ class Medicines(Clinics):
         if server:
             self.add((document, CASCADE.serverBaseUrl, Literal(server)))
         if dose:
-            dosage = URIRef(f"{version}-dosage")
-            self.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE.dosageText, Literal("as told")),
-                     (dosage, CASCADE.dosageDoseQuantity, URIRef(f"{dosage}-dose")), (URIRef(f"{dosage}-dose"), CASCADE.writtenValue if isinstance(dose, str) else CASCADE.decimalValue, Literal(dose)))
+            dosage = URIRef(f"{version}#structured-dosage-{dose}-{told.replace(' ', '-')}")
+            quantity = URIRef(f"{dosage}-dosage-dose-quantity-{dose}")
+            self.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE.dosageText, Literal(told)),
+                     (dosage, CASCADE.dosageDoseQuantity, quantity), (quantity, CASCADE.writtenValue if isinstance(dose, str) else CASCADE.decimalValue, Literal(dose)))
 
     def questions(self, engine="oxigraph"):
         """What the review asks of lists that give no stop date: each source, with the records it names."""
@@ -514,13 +519,13 @@ class TestAMedicineTheRecordsDoNotSettle:
                 pod.joins(*(joined or "a"), "a2")
                 assert self.shows(pod, engine) == (verdict != CASCADE.StoppedTaking, set())
 
-        def test_stands_for_the_entry_it_does_not_name(self):
-            """stands for the other entry of the question too, whose records were in the pod"""
+        def test_stands_for_the_entry_it_does_not_name_until_a_source_gives_any_again(self):
+            """stands for the other entry of the question too, until a source gives a record of it again: the answer names none of them"""
             pod = self.told((("a", self.USE), ("b", self.LIST), ("c", order("active", "2026-06-02"))), "")
             pod.is_answered(CASCADE.StoppedTaking, "c")
             assert self.shows(pod) == (False, set())
             pod.lists("a", self.again(self.USE), custodian="north", dose=1)
-            assert self.shows(pod) == (False, set())
+            assert self.shows(pod) == (True, {NOT_TAKEN})
 
         @pytest.mark.parametrize("more, dose, reads", [
             ({"start": "2026-12-01"}, 1, (True, set())), ({"status": None}, 1, (True, {NOT_TAKEN})), ({"stop": "2026-12-09"}, 1, (True, set())), ({}, 2, (True, set()))],
