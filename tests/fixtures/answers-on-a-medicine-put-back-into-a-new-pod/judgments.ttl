@@ -54,3 +54,13 @@
 :irbesartanAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :irbesartan , :irbesartanStopped ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:wasDerivedFrom :january , :march ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:losartanAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :losartan ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january ; prov:generatedAtTime "2026-02-01T10:00:00Z"^^xsd:dateTime ; pav:createdOn "2026-12-20T09:00:00Z"^^xsd:dateTime .
+
+:losartanOtherAnswer a cascade:Judgment ; cascade:verdict cascade:Taking ; prov:hadMember :losartan ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:wasDerivedFrom :january ; cascade:valueAbsentForReason <urn:x:losartanOtherAnswer#absent-generatedAtTime> .
+<urn:x:losartanOtherAnswer#absent-generatedAtTime> a cascade:ValueAbsentForReason ; cascade:absentValueProperty prov:generatedAtTime ;
+    cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> .

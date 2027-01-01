@@ -1788,6 +1788,15 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:AdherenceVerdictShape ] ] .
 
+<#judgment-presence/valid> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-presence/valid.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#judgment-presence/of-a-condition> a sht:Validate ;
+  mf:action [ sht:dataGraph <judgment-presence/of-a-condition.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:PresenceVerdictShape ] ] .
+
 <#judgment-link/valid> a sht:Validate ;
   mf:action [ sht:dataGraph <judgment-link/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
