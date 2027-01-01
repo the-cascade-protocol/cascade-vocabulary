@@ -4,7 +4,8 @@
 # (prov:invalidated), from when it started, if someone is associated with it. A release's retraction carries no time
 # and no one (N15): it is listed from when the earliest migration it was informed by (prov:wasInformedBy, which the
 # migration's own file states) started, the one of least IRI at one instant, said by the release and caused by that
-# migration.
+# migration. An entry session, a judgment, a note or a retraction whose day no one knows, which it says by a
+# cascade:ValueAbsentForReason of that time, is listed with ?started unbound, before every act with a time.
 #
 # Who said it: an import is said by whoever each document it used is attributed to; a matcher run by
 # cascade:CascadeMatcher; a judgment, note or question by whom it is attributed to; a retraction by whom it is
@@ -40,7 +41,8 @@ WHERE {
       (cascade:ConnectToServer "connect") (cascade:SyncFromAnotherWriter "sync")
       (cascade:MatcherRun "matcher") (cascade:RuleListVersionMigration "migration")
     }
-    ?act a ?class ; prov:startedAtTime ?started .
+    ?act a ?class .
+    { ?act prov:startedAtTime ?started } UNION { ?act cascade:valueAbsentForReason/cascade:absentValueProperty prov:startedAtTime }
     OPTIONAL { ?act rdfs:label ?label }
     OPTIONAL { ?act prov:qualifiedAssociation/prov:hadPlan/rdfs:label ?adapter FILTER (?kind = "import") }
     BIND (EXISTS { ?act prov:qualifiedAssociation/prov:hadRole cascade:ModelProposerRole } AS ?proposed)
@@ -61,7 +63,8 @@ WHERE {
   UNION
   {
     VALUES (?class ?kind) { (cascade:Judgment "judgment") (oa:Annotation "note") }
-    ?act a ?class ; prov:generatedAtTime ?started ; prov:wasAttributedTo ?saidBy .
+    ?act a ?class ; prov:wasAttributedTo ?saidBy .
+    { ?act prov:generatedAtTime ?started } UNION { ?act cascade:valueAbsentForReason/cascade:absentValueProperty prov:generatedAtTime }
     OPTIONAL { ?act rdfs:label ?label }
     BIND (EXISTS { ?act prov:wasGeneratedBy/prov:qualifiedAssociation/prov:hadRole cascade:ModelProposerRole }
           AS ?proposed)
@@ -77,7 +80,8 @@ WHERE {
   }
   UNION
   {
-    ?act a prov:Activity ; prov:invalidated [] ; prov:wasAssociatedWith ?saidBy ; prov:startedAtTime ?started .
+    ?act a prov:Activity ; prov:invalidated [] ; prov:wasAssociatedWith ?saidBy .
+    { ?act prov:startedAtTime ?started } UNION { ?act cascade:valueAbsentForReason/cascade:absentValueProperty prov:startedAtTime }
     BIND ("retraction" AS ?kind)
     OPTIONAL { ?act rdfs:label ?label }
     BIND (EXISTS { ?act prov:qualifiedAssociation/prov:hadRole cascade:ModelProposerRole } AS ?proposed)

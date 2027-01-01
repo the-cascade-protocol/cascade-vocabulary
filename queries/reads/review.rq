@@ -219,7 +219,7 @@ WHERE {
                  prov:wasAttributedTo ?maker ; prov:generatedAtTime ?laterAt .
           OPTIONAL { ?later cascade:subject ?laterFor }
           FILTER ((!BOUND(?claimedFor) && !BOUND(?laterFor)) || ?claimedFor = ?laterFor)
-          FILTER (?laterAt > ?claimedAt)
+          FILTER (!BOUND(?claimedAt) || ?laterAt > ?claimedAt)
         }
       } }
     BIND (?about AS ?named)

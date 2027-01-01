@@ -14,7 +14,9 @@ Feature: Currency
     it carries as pav:lastUpdateOn. Then the date it was pulled or gathered: its document's cascade:answeredAsOf, else
     cascade:gatheredOn, else pav:retrievedOn. Then the day a file was brought in: its document's cascade:receivedOn, else
     the start of the import. A revision a hand entry session or a connect generated has that act's start: the person, or
-    the server, said it then. Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
+    the server, said it then, which for an entry may be before the pod was told (D1a). One of an entry whose day no one knows has
+    when it was written, on the basis of a file with no date (cascade:ObservedFromImportStarted), so it ranks below any
+    other. Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
 
     A FHIR collection Bundle's timestamp is its document's cascade:gatheredOn, when whoever put it together did, never its
     dct:created, which a document, searchset or history Bundle's timestamp is. The time an app says a person received a
@@ -239,7 +241,10 @@ Feature: Currency
        change time, whichever wrote the revision placed; and a document that says nothing new does not undo the Before,
        also where the source's change time had moved and the state had not. The state is placed, whichever of its
        revisions the person named, since which document wrote one depends on the order of import. They judged with what the
-       pod held then in front of them, so what counts as changed since is read from that. A revision they placed as the
+       pod held then in front of them, so what counts as changed since is read from that. A Before said before the imports
+       that brought the revisions it names, or on a day no one knows, was put into this pod later (D1a), which held nothing then:
+       what they had in front of them is each sighting dated no later than the day they said it, or, where no one knows
+       it, than those imports, a sighting resting on the day its file was brought in being as late as those. A revision they placed as the
        later of two stays;
     2b. where a state by which the source took the record back is known from files with no date alone, so that it rests on
        the day its file was brought in, remove every other state of the record, but for one that is provably newer than
@@ -395,6 +400,10 @@ Feature: Currency
     is no candidate: so not one resting on the day a file was brought in beside one that does not, and not the earlier
     of two live pulls of one source that give no date. Two exports, a file and a pull, two transmitters or two servers
     are never ordered by ancestry.
+
+    A document the person had not seen is one imported after the last thing they said of the state. They had seen the revision
+    their judgment names whenever they said it, so one put into a new pod (D1a) asks nothing of the import that
+    brought that revision.
 
     Six picks are listed with "no basis" though two dates differ or the state is no candidate:
     - two dates a source gave that can mean one time: the way C1 ranks such a date picked, not a date. A day, a month or a

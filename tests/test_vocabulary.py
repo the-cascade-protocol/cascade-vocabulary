@@ -406,13 +406,15 @@ class TestTermsTheShapesAndOntologyAgreeOn:
 
             The classes that the properties a value can be absent for are read on are compared with the classes in the
             domain of `cascade:valueAbsentForReason`; a class on one side only fails. `prov:Entity` is left out: the two
-            ends of a service period are read on a kept document too, which is given no absent value.
+            ends of a service period are read on a kept document too, which is given no absent value. PROV-O gives
+            prov:generatedAtTime to any prov:Entity; the two that may say it is absent are a judgment and a note.
             """
             graph = vocabulary()
             of_those = {c for p in listed_by_a_shape(CASCADE_NS.absentValueProperty) for c in classes_read_on(p)}
             stated = {c for domain in graph.objects(CASCADE_NS.valueAbsentForReason, RDFS.domain)
                       for c in members(graph, domain)}
-            assert len(of_those) > 9 and stated == of_those - {PROV.Entity}
+            said = {CASCADE_NS.Judgment, URIRef("http://www.w3.org/ns/oa#Annotation")}
+            assert len(of_those) > 9 and stated == of_those - {PROV.Entity} | said
 
     class TestGivenAPropertyForACodeInAnotherSystem:
         @pytest.mark.parametrize("path", [

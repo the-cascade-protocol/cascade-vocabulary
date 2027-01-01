@@ -9,7 +9,9 @@
 # latest time one was observed: never the named revision's own alone, which is whichever document was imported first. It is also no earlier than the state they were placed before
 # (?stop), since what was said before that is no restart: that state's latest change time, read the same way over its
 # revisions, or, where none gave one, the latest time it was observed; what a person entered of it is dated by their
-# entry. So which of the state's revisions the person named decides nothing: that turns on which document came first. A
+# entry. A Before said before the imports that brought the revisions it names, or on a day no one knows, was put back into
+# a new pod: what was given before it is then read by the dates of the documents, up to the day it was said or else
+# those imports. So which of the state's revisions the person named decides nothing: that turns on which document came first. A
 # revision they placed as the later of two keeps its sightings, so a record is never left with nothing.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -31,11 +33,16 @@ WHERE {
           ?out cascade:takenOutByBefore ?outBy ; cascade:version ?version ; cascade:observedAsOf ?observed0 .
           OPTIONAL { ?out pav:lastUpdateOn ?change0 }
         } UNION {
-          ?anyOut cascade:takenOutByBefore/prov:generatedAtTime ?placedAt ; cascade:version ?version .
+          ?anyOut cascade:takenOutByBefore ?anyBefore ; cascade:version ?version .
+          OPTIONAL { ?anyBefore prov:generatedAtTime ?placedAt }
+          OPTIONAL { { SELECT ?anyBefore (MAX(?start) AS ?cameAt)
+                       WHERE { ?anyBefore cascade:earlierMember ?firstOf ; prov:hadMember/prov:wasGeneratedBy/prov:startedAtTime ?start } GROUP BY ?anyBefore } }
           ?known cascade:version ?version ; cascade:takenOutByBefore ?itsBefore .
-          ?s0 cascade:sightingOf ?known ; cascade:observedAsOf ?observed0 ; cascade:sightedInAct/prov:startedAtTime ?broughtAt .
-          FILTER (?broughtAt < ?placedAt)
+          ?s0 cascade:sightingOf ?known ; cascade:observedAsOf ?observed0 ; cascade:observedAsOfBasis ?basis0 ; cascade:sightedInAct/prov:startedAtTime ?broughtAt .
           OPTIONAL { ?s0 pav:lastUpdateOn ?change0 }
+          FILTER (IF(COALESCE(?cameAt > ?placedAt, !BOUND(?placedAt)),
+                     COALESCE(?change0, IF(?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?cameAt, ?observed0)) <= COALESCE(?placedAt, ?cameAt),
+                     ?broughtAt < ?placedAt))
         } UNION {
           ?placedOut cascade:takenOutByBefore ?someBefore ; cascade:version ?version .
           ?entered cascade:version ?version ; cascade:observedAsOfBasis cascade:ObservedFromEntrySessionStarted ; cascade:observedAsOf ?change0 .
@@ -43,7 +50,10 @@ WHERE {
           { SELECT ?version (MAX(COALESCE(?saidOn, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSaid) (MAX(?seenOn) AS ?lastSeen)
             WHERE {
               ?earlier cascade:takenOutByBefore ?placing ; cascade:version ?version .
-              ?placing prov:generatedAtTime ?placedOn ; prov:hadMember ?later . FILTER (?later != ?earlier)
+              ?placing prov:hadMember ?later . FILTER (?later != ?earlier)
+              OPTIONAL { ?placing prov:generatedAtTime ?placedOn }
+              OPTIONAL { { SELECT ?placing (MAX(?start) AS ?cameAt)
+                           WHERE { ?placing cascade:earlierMember ?firstOf ; prov:hadMember/prov:wasGeneratedBy/prov:startedAtTime ?start } GROUP BY ?placing } }
               ?later cascade:version ?laterVersion .
               {
                 ?later cascade:observedAsOf ?seenOn ; cascade:observedAsOfBasis ?seenBasis .
@@ -53,7 +63,9 @@ WHERE {
                   cascade:observedAsOfBasis ?seenBasis ; cascade:sightedInAct/prov:startedAtTime ?heldOn .
                 OPTIONAL { ?s1 pav:lastUpdateOn ?stated }
               }
-              FILTER (!BOUND(?heldOn) || ?heldOn < ?placedOn)
+              FILTER (!BOUND(?heldOn) || IF(COALESCE(?cameAt > ?placedOn, !BOUND(?placedOn)),
+                                            COALESCE(?stated, IF(?seenBasis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?cameAt, ?seenOn)) <= COALESCE(?placedOn, ?cameAt),
+                                            ?heldOn < ?placedOn))
               BIND (IF(?seenBasis = cascade:ObservedFromEntrySessionStarted, ?seenOn, ?stated) AS ?saidOn)
             }
             GROUP BY ?version ?laterVersion }

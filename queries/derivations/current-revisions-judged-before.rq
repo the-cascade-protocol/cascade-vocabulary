@@ -8,7 +8,9 @@
 # (standing-sightings.rq), it ends once the state placed first was given again since: a document gives it a source change
 # time later than ?since, or the person entered it after they judged it. ?since is the later of what each state was dated when they judged: the
 # latest change time the pod held for it then, what the person entered of it dated by their entry, or, where it held
-# none, when it was last observed. The revision named counts whatever the clocks say. The sightings of the states named are
+# none, when it was last observed. A judgment said before the imports that brought the revisions it names, or on a day no
+# one knows, was put back into a new pod: what the pod held then says nothing, so what was given by then is read by the
+# dates of the documents, up to the day it was said or else those imports. The revision named counts whatever the clocks say. The sightings of the states named are
 # found once, in a sub-select of their own, so that a pod of many pulls is not read again for each judgment.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -25,7 +27,10 @@ WHERE {
                (MAX(IF(?named = ?first && BOUND(?document), COALESCE(?changed, "0001-01-01T00:00:00Z"^^xsd:dateTime), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastGiven)
         WHERE {
           ?judgment cascade:countsUnderLens true ; cascade:verdict cascade:Before ; prov:wasAttributedTo/a prov:Person ;
-                    cascade:earlierMember ?first ; prov:hadMember ?second , ?named ; prov:generatedAtTime ?at .
+                    cascade:earlierMember ?first ; prov:hadMember ?second , ?named .
+          OPTIONAL { ?judgment prov:generatedAtTime ?at }
+          OPTIONAL { { SELECT ?judgment (MAX(?start) AS ?cameAt)
+                       WHERE { ?judgment cascade:earlierMember ?firstOf ; prov:hadMember/prov:wasGeneratedBy/prov:startedAtTime ?start } GROUP BY ?judgment } }
           ?first cascade:revisionOf ?firstRecord . ?second cascade:revisionOf ?secondRecord .
           FILTER (?firstRecord != ?secondRecord)
           {
@@ -42,13 +47,17 @@ WHERE {
             OPTIONAL { ?s cascade:sightedInDocument ?document }
             OPTIONAL { ?s pav:lastUpdateOn ?changed }
           }
-          BIND (COALESCE(?broughtAt < ?at, !BOUND(?s)) AS ?heldThen)
+          BIND (COALESCE(IF(COALESCE(?cameAt > ?at, !BOUND(?at)),
+                            COALESCE(?changed, IF(?basis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?cameAt, ?seen)) <= COALESCE(?at, ?cameAt),
+                            ?broughtAt < ?at),
+                         !BOUND(?s)) AS ?heldThen)
           BIND (IF(?basis = cascade:ObservedFromEntrySessionStarted, ?seen, ?changed) AS ?said)
         }
         GROUP BY ?judgment ?named }
     }
     GROUP BY ?judgment }
-  ?judgment cascade:earlierMember ?earlier ; prov:hadMember ?later ; prov:generatedAtTime ?placedAt .
+  ?judgment cascade:earlierMember ?earlier ; prov:hadMember ?later .
+  OPTIONAL { ?judgment prov:generatedAtTime ?placedAt }
   ?earlier cascade:revisionOf ?record ; cascade:version ?placed .
   ?later cascade:revisionOf ?otherRecord ; cascade:version ?otherState .
   FILTER (?record != ?otherRecord)
@@ -62,6 +71,6 @@ WHERE {
   FILTER NOT EXISTS {
     ?entered cascade:version ?placed ; prov:wasGeneratedBy ?session .
     ?session a cascade:HandEntrySession ; prov:startedAtTime ?enteredAt .
-    FILTER (?enteredAt > ?placedAt)
+    FILTER (!BOUND(?placedAt) || ?enteredAt > ?placedAt)
   }
 }

@@ -18,7 +18,7 @@ Feature: Audit records
     (cascade:auditRequestingPerson), if it names one; the app, by its package URL (cascade:auditApp); the runtime, as N7
     names it (cascade:auditObserver); the pod's subject (cascade:auditPatient); each thing the call wrote
     (cascade:auditEntity), which of an import is the import and each document it kept and of a connect the connect,
-    never the records they wrote; when it recorded the call, by its own clock (cascade:auditRecorded); the id the call carried
+    never the records they wrote; when it recorded the call, by its own clock (cascade:auditRecorded), whatever day the body says the thing was said (D1a); the id the call carried
     (cascade:auditCallId); and the digest of its body (cascade:auditRequestBodyDigest). The person and the app are as
     the app declared them, and nothing is authenticated. It changes no attribution: who said a thing and who wrote it
     down are what the statements written say.

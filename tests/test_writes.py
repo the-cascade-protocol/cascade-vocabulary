@@ -30,6 +30,7 @@ REFUSED_FOR_ITS_SHAPE = {
     "judge-separate-with-members": "a separate that names members, which its arm does not take",
     "judge-different-with-a-from-and-to": "a Different that names a from and a to, which its arm does not take",
     "judge-said-by-no-one": "an empty name",
+    "judge-taking-ventolin-said-on-a-day-alone": "a day with no time, as when it was said",
     "judge-same-over-one-medicine": "fewer members than its verdict's arm takes",
     "retract-nothing-named": "a key its call needs, left out",
     "enter-nothing": "a list with nothing in it",
