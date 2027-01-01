@@ -406,7 +406,10 @@ Feature: Currency
     from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq), but for the status of a lab
     result or an observation, which goes with its value (C6g). Befores that place A before X
     and X before B place A before B, whatever X says: one that is passed over as below, or that states no status, still
-    orders the two around it.
+    orders the two around it. A proposal of a medication (cascade:medicationRequestIntent "proposal") gives the entry no
+    status while another member that is not passed over is do-not-take (L1), or is no proposal and states a workflow
+    status: it is a suggestion, and never hides that the medication is active, that it was stopped, or that it is not to
+    be taken. A proposal that is itself do-not-take (cascade:doNotPerform true) is not set aside so.
 
     A medicine or a dispense its source says was entered in error stays in its entry, since the person may have taken it
     (FHIR R4, MedicationRequest.status: "Some of the actions that are implied by the medication request may have
@@ -613,7 +616,7 @@ Feature: Currency
     date of the document that gave it, is not. So of the prescriptions of one entry, one that another active one puts
     aside gives the entry neither its lead, its status nor its date. An active prescription (cascade:activePrescription)
     is a member whose current version is a request (cascade:prescribedOrReported "prescribed") of the class active (L1),
-    is no request that it not be taken (cascade:doNotPerform true) and no proposal. The one put aside is a request too, in
+    which neither a request that it not be taken nor a proposal has. The one put aside is a request too, in
     any status. A list of what the person takes is no request ("reportedUse"): it puts nothing aside and is never put
     aside, so it can still come first, and C6f says so when its directions differ.
 

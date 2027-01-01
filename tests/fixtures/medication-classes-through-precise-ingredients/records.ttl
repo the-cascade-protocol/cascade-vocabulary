@@ -73,3 +73,17 @@
     cascade:rxNormCode rxnorm:2588846 ; cascade:prescribedOrReported "prescribed" ; cascade:workflowStatus "stopped" .
 :stoppedRevision a cascade:Revision ; cascade:revisionOf :stopped ; cascade:version :stoppedVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:notToBeTaken a cascade:PrescribedOrReportedMedication .
+:notToBeTakenVersion prov:specializationOf :notToBeTaken ; cascade:patient :subject ; cascade:drugName "Estradiol 1 MG Oral Tablet, not to be taken" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:rxNormCode rxnorm:197658 ; cascade:medicationRequestIntent "order" ; cascade:doNotPerform true ;
+    cascade:workflowStatus "active" .
+:notToBeTakenRevision a cascade:Revision ; cascade:revisionOf :notToBeTaken ; cascade:version :notToBeTakenVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:proposed a cascade:PrescribedOrReportedMedication .
+:proposedVersion prov:specializationOf :proposed ; cascade:patient :subject ; cascade:drugName "Estradiol 1 MG Oral Tablet, a proposal" ; cascade:prescribedOrReported "prescribed" ;
+    cascade:rxNormCode rxnorm:197658 ; cascade:medicationRequestIntent "proposal" ;
+    cascade:workflowStatus "active" .
+:proposedRevision a cascade:Revision ; cascade:revisionOf :proposed ; cascade:version :proposedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

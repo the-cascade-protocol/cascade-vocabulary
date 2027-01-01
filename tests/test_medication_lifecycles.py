@@ -162,6 +162,55 @@ class TestMedicationStatusCodes:
             assert medication_lifecycles(engine, only, AS_LIST[listed]) == {
                 code: STEP_3_CLASSES[other][code] for code in only}
 
+    class TestGivenARequestThatTheMedicationNotBeTaken:
+        """given a request that the medication not be taken, as FHIR's doNotPerform or a negated C-CDA activity in INT mood"""
+
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        @pytest.mark.parametrize("stated, not_standing", [(INTENT, ["on-hold", "draft", "completed", "stopped", "cancelled"]),
+                                                          (ACTIVITY_IN_INT_MOOD, ["on-hold", "suspended", "aborted", "cancelled"])],
+                                 ids=["request", "int-mood-activity"])
+        def test_says_do_not_take_unless_its_status_says_the_request_does_not_stand(self, engine, stated, not_standing):
+            """says do not take unless its status says that the request does not stand
+
+            FHIR R4's Request pattern: "A status of 'active' when doNotPerform is true means that the request to not
+            perform is currently in force. A status of completed for a "doNotPerform" request indicates that the period of
+            non-performance is now satisfied and the request no longer holds." One on hold "has been temporarily
+            withdrawn", and a draft is "not yet complete or ready for action". A C-CDA activity's completed may say only that
+            "the prescription writing has been completed" (C-CDA on FHIR), so it does not say that the request is over.
+            One stopped or cancelled was withdrawn, and says neither that taking the medication ended nor that it was not
+            taken, so it is unknown too. One entered in error has that class, which says only that the record is void.
+            """
+            void = dict.fromkeys(["entered-in-error", "nullified"], "MedicationEnteredInError")
+            standing = [each for each in ["active", "completed", "unknown", "see pharmacy", None] if each not in not_standing]
+            assert medication_lifecycles(engine, [*standing, *not_standing, *void], (*stated, ("doNotPerform", True))) == {
+                **dict.fromkeys(standing, "MedicationDoNotTake"), **dict.fromkeys(not_standing, "MedicationUnknown"), **void}
+
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        def test_is_read_by_its_status_where_do_not_perform_is_false(self, engine):
+            """is read by its status where doNotPerform is false, which asks that it be taken"""
+            assert medication_lifecycles(engine, ["active"], (*INTENT, ("doNotPerform", False))) == {
+                "active": "MedicationActive"}
+
+    class TestGivenAProposal:
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        def test_is_unknown_unless_entered_in_error(self, engine):
+            """is unknown unless entered in error
+
+            FHIR R4 calls a request of intent proposal "a suggestion made by someone/something that doesn't have an
+            intention to ensure it occurs", which is no evidence that the medication is being taken, nor that it is not. One
+            stopped or cancelled says only that the suggestion was withdrawn.
+            """
+            suggested = ["active", "on-hold", "completed", "draft", "unknown", "stopped", "cancelled"]
+            proposal = (("medicationRequestIntent", "proposal"), ("prescribedOrReported", "prescribed"))
+            assert medication_lifecycles(engine, [*suggested, "entered-in-error"], proposal) == {
+                **dict.fromkeys(suggested, "MedicationUnknown"), "entered-in-error": "MedicationEnteredInError"}
+
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        def test_that_the_medication_not_be_taken_says_do_not_take(self, engine):
+            """that the medication not be taken says do not take, the first of the two that L1 reads"""
+            stated = (("medicationRequestIntent", "proposal"), ("prescribedOrReported", "prescribed"), ("doNotPerform", True))
+            assert medication_lifecycles(engine, ["active"], stated) == {"active": "MedicationDoNotTake"}
+
     class TestGivenTheDerivationsRowsForHl7sCodes:
         def test_keys_each_by_its_code_system_and_has_one_for_every_code_of_each_list(self):
             """keys each by its CodeSystem and has one for every code of each list

@@ -36,11 +36,16 @@ A pod holds claims and observations from many sources, each with its maker. Wher
 
 *Dates.* Each date is the source's own date for that thing, read from the element that means it: planned is not done, written is not started, recorded is not occurred. Which version is newer is decided by the date the source gave, the document's or the record's change time, never by the order files were imported or documents were downloaded in. A person's own judgment of which is newer comes before the dates. Only where the source gave none does the pod use the date the record was pulled or gathered, and only where there is neither the day a file was brought in, the least to be trusted, which never beats the others. It says which it used.
 
+*When the sources don't settle it, ask. Don't decide.* The protocol carries what sources say and points out where they are unclear or disagree. Working out what is true takes judgment, and that belongs to someone who can be named: ideally a person, sometimes an AI. Until someone decides, show the uncertainty and lean towards the safer reading. Record who decided, and let a person overrule it. An AI's answer is always labelled as an AI's. Ask only where the answer matters to the person's care; note the rest, so that the questions that count are not lost among those that do not.
+
+*Example:* one hospital lists a penicillin allergy and another calls it resolved. The allergy stays on the list, marked as disputed, until a person says which is right.
+
 *Example:* `cascade:ValueAbsentForReason` is written only where a source said why a value is missing; a value left out with no reason gets nothing, since a missing triple says nothing was said.
 
 - If two sources disagree, does this keep both, each with its maker?
 - Could this make the pod say something no source said, or hide that it does not know?
 - Does this need the protocol to know medicine or to pick a winner?
+- Where the sources leave it open, who is asked, and what is shown until they answer?
 
 ## 5. Make everything traceable and undoable
 For anything in a pod or shown from it, someone can find out where it came from, who made it, what it rests on, and why something else was left out. Plenty may happen without asking the person. Nothing happens without a trace, and a wrong step can be found and reversed. Removing something is the one step that cannot be reversed: it leaves a record that something was removed and by whom, without the content.
