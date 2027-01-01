@@ -1,6 +1,7 @@
 """When an entry says that its records disagree in a way that matters for care, in every order their documents can be
 imported in: the words of cascade:EntryDisagreements, what the review lists for each and what answers it."""
 
+import re
 from dataclasses import dataclass, field
 from itertools import permutations
 
@@ -8,6 +9,7 @@ import pytest
 from rdflib import RDF, BNode, Literal, URIRef
 from rdflib.namespace import SKOS
 
+from api import documents
 from contract import CASCADE, PROV, query
 from engines import ENGINES
 from ontologies import terms
@@ -91,6 +93,20 @@ MEDICINES = {
     "a no and a stopped prescription": Case(
         (Said("north", "2026-10-01", "stopped"), no("south", "2026-11-01")), (("north", "south"),),
         {("north", "south"): ("stopped", {DNT: ("north", "south")})}),
+    "a no still being drafted, which is not yet actionable": Case(
+        (Said("north", "2026-10-01"), no("south", "2026-11-01", "draft")), (("north", "south"),), {("north", "south"): ("active", {})}),
+    "a suggestion not to take it, which authorizes nothing": Case(
+        (Said("north", "2026-10-01"), no("south", "2026-11-01", more=(("medicationRequestIntent", "proposal"),))),
+        (("north", "south"),), {("north", "south"): ("active", {})}),
+    "a no on hold": Case(
+        (Said("north", "2026-10-01"), no("south", "2026-11-01", "on-hold")), (("north", "south"),),
+        {("north", "south"): ("active", {DNT: ("north", "south")})}),
+    "a no whose status is completed": Case(
+        (Said("north", "2026-10-01"), no("south", "2026-11-01", "completed")), (("north", "south"),),
+        {("north", "south"): ("active", {DNT: ("north", "south")})}),
+    "a no of no stated status": Case(
+        (Said("north", "2026-10-01"), no("south", "2026-11-01", None)), (("north", "south"),),
+        {("north", "south"): ("active", {DNT: ("north", "south")})}),
     "two nos": Case(
         (no("north", "2026-10-01"), no("south", "2026-11-01")), (("north", "south"),), {("north", "south"): (DNT, {})}),
     "medicines with no code, joined by a person": Case(
@@ -124,6 +140,10 @@ OTHERS = {
     "a vaccine given and one planned": Case(
         (Said("north", "2026-10-01", "completed"), Said("south", "2026-11-01", None, None, stating(planned=True))),
         (("north", "south"),), {("north", "south"): ("completed", {})}, CASCADE.Vaccination),
+    "an allergy beside a record that none is known": Case(
+        (Said("north", "2026-10-01", None, None, stating(clinicalStatus="active")),
+         Said("south", "2026-11-01", None, None, stating(noneKnownCode="716186003", clinicalStatus="active"))),
+        (("north", "south"),), {("north", "south"): ("active", {})}, CASCADE.AllergyOrIntolerance),
     "a condition two hospitals rule out": Case(
         (Said("north", "2026-10-01", None, None, stating(verificationStatus="refuted")),
          Said("south", "2026-11-01", None, None, stating(verificationStatus="refuted"))),
@@ -272,6 +292,26 @@ class TestWhatAnEntrysRecordsDisagreeOn:
             pod = self.seen()
             pod.brought(no("west", "2026-12-01"))
             assert pod.shows()[1] == {("north", "south"): {DNT: ("north", "south", "west")}}
+
+
+class TestWords:
+    """The words of cascade:EntryDisagreements · queries/reads/, api/judge.schema.json
+
+    @rule currency C6g
+    """
+
+    def test_has_each_word_in_both_reads_and_among_the_warnings_a_person_answers(self):
+        """has each word in both reads, and among the warnings a person answers"""
+        scheme, concepts = terms(), set(terms().subjects(SKOS.inScheme, CASCADE.EntryDisagreements))
+        words = {str(scheme.value(each, SKOS.notation)): (name_of(scheme.value(each, CASCADE.disagreementProperty).replace("#", ":")),
+                                                          name_of(each.replace("#", ":"))) for each in concepts}
+        rows = {word: (against, concept) for against, word, concept in
+                re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\s+cascade:(\w+)\)', query("reads/review.rq"))}
+        listed = dict(re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\)', query("reads/disagreements.rq")))
+        warning = documents()["judge.schema.json"]["$defs"]["acknowledged"]["properties"]["warning"]["x-cascade-values"]
+        assert rows == words
+        assert listed == {against: word for word, (against, _) in words.items()}
+        assert warning == {word: f"cascade:{concept}" for word, (_, concept) in words.items()}
 
 
 CASE = MEDICINES["one clinic's order becomes a no after the two were joined"]

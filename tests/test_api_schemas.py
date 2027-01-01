@@ -552,6 +552,8 @@ PINNED["0.36.0"] = PINNED["0.35.0"]
 PINNED["0.37.0"] = PINNED["0.36.0"]
 # So did one that added whether a medication's active prescriptions give directions that differ.
 PINNED["0.38.0"] = PINNED["0.37.0"]
+# One that says what an entry's records disagree on, and lets judge acknowledge it.
+PINNED["0.39.0"] = {**PINNED["0.38.0"], "judge acknowledged": "id verdict warning members | saidBy draftedByModel"}
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
@@ -786,6 +788,23 @@ def constrained(shape, seen=None):
 def counts(verdict, kind):
     return [int(value) for shape in verdict_shapes(verdict) for each in constraints(shape)
             if shapes().value(each, SH.path) == PROV.hadMember for value in shapes().objects(each, kind)]
+
+
+def warned(schema, resolver):
+    """The least members the shape asks of an Acknowledged of each of the warnings the arm's `warning` names, if it has one:
+    the `sh:minCount` of each `sh:or` of it that exempts every other warning."""
+    warning = keys(schema, resolver)[0].get("warning")
+    if warning is None:
+        return []
+    named, found = {term(each) for each in warning[0]["x-cascade-values"].values()}, []
+    for choice in shapes().objects(None, SH["or"]):
+        options = list(shapes().items(choice))
+        exempt = shapes().value(options[0], SH["not"]) if len(options) == 2 else None
+        if exempt is not None and shapes().value(exempt, SH.path) == CASCADE.answersWarningOfKind:
+            kinds = shapes().value(exempt, SH["in"])
+            if kinds is not None and named <= set(shapes().items(kinds)):
+                found.append(int(shapes().value(options[1], SH.minCount)))
+    return found
 
 
 def required(verdict):
@@ -1051,10 +1070,11 @@ class TestApiSchemas:
             """takes as many members as its verdict's shape
 
             The least members its keys name is the greatest `sh:minCount` the verdict's shape gives `prov:hadMember`,
-            and the most the least `sh:maxCount`, or none.
+            and the most the least `sh:maxCount`, or none. An arm that names a warning takes as many as the shape asks of
+            every kind it names.
             """
             verdict = verdict_of(schema, resolver)
-            assert member_counts(schema, resolver) == (max(counts(verdict, SH.minCount), default=0),
+            assert member_counts(schema, resolver) == (max([*counts(verdict, SH.minCount), *warned(schema, resolver)], default=0),
                                                        min(counts(verdict, SH.maxCount), default=math.inf))
 
         def test_replaces_only_within_one_family(self):

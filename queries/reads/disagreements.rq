@@ -1,0 +1,17 @@
+# What an entry's records disagree on that matters for care (C6g): for each word of cascade:EntryDisagreements that holds of
+# the entry, each record of it that stands beside one that says so, and that other, which for do-not-take may be in another entry. The
+# row of an entry says the words, and queries/reads/review.rq lists the records of each until a person has seen it. No record
+# is said to be the one that is right.
+# The table has a row for each word: the derived property its derivation writes, from a record of the entry to the other.
+#
+# The runtime gives the words on a row of GET /entries and on GET /entries/{entry}.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+SELECT DISTINCT ?entry ?disagreement ?record ?other
+WHERE {
+  VALUES (?against ?disagreement) {
+    (cascade:besideDoNotTake "do-not-take")
+    (cascade:besideSaysNo  "says-no")
+  }
+  ?record ?against ?other ; cascade:inEntry ?entry .
+}

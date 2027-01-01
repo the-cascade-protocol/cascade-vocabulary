@@ -405,9 +405,14 @@ Feature: Currency
     current version. The entry's status and dates are taken the same way, a person's Before included,
     from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq). Befores that place A before X
     and X before B place A before B, whatever X says: one that is passed over as below, or that states no status, still
-    orders the two around it. A proposal of a medication (cascade:medicationRequestIntent "proposal") gives the entry no
-    status while another member that is none, and is not passed over, states a workflow status: it is a suggestion, and
-    never hides that the medication is active, or that it was stopped.
+    orders the two around it.
+
+    The status and the dates come from the members of the first of these that the entry holds any of, those passed over
+    left out (cascade:speakingMember, queries/derivations/speaking-members.rq): those that make no negative statement (M26)
+    and are no proposal; those of the class do-not-take (L1); the others that make a negative statement; and the proposals
+    of a medication (cascade:medicationRequestIntent "proposal"). No source says which of two records an entry shows: this
+    order is a choice, so that one record's status does not change with the order of import, or with which of a request to take
+    it and a request not to take it is newer. What the record not shown states is said beside the status (C6g).
 
     A medicine or a dispense its source says was entered in error stays in its entry, since the person may have taken it
     (FHIR R4, MedicationRequest.status: "Some of the actions that are implied by the medication request may have
@@ -670,6 +675,55 @@ Feature: Currency
       And the review lists:
         | needs             | records                                                                                                 |
         | directions-differ | medication RxNorm 197361 "amlodipine 5 MG, November", medication RxNorm 197361 "amlodipine 5 MG, on a list" |
+
+  Rule: C6g. An entry says what one of its records states that its status does not, and picks neither
+    cascade-vocabulary#829. An entry shows one status, and two records of one thing may not agree on it. So beside the
+    status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
+    word, with the records on both sides. A word says what a record states. It never says which record is right, and no
+    source said that the two disagree. To add a word is to add a concept, the derived property its
+    cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
+    queries/reads/disagreements.rq and queries/reads/review.rq.
+
+    - do-not-take: a record asks that the medication not be taken, and another of it does not (cascade:besideDoNotTake).
+      FHIR R4's MedicationRequest.doNotPerform: "If true indicates that the provider is asking for the medication request
+      not to occur." Which such record counts follows FHIR R4's definition of its status and intent. These do not: cancelled, "The
+      prescription has been withdrawn before any administrations have occurred"; stopped, "Actions implied by the
+      prescription are to be permanently halted"; entered-in-error; draft, "The prescription is not yet 'actionable'"; and
+      the intent proposal, "without providing an authorization to act". Active does, "The prescription is 'actionable'". FHIR
+      does not say what on-hold, completed and unknown, or no status, mean for a request that something not occur. None of
+      them withdraws it, so that it counts is a choice: what its source states is shown.
+      The other record makes no negative statement and is neither a proposal nor in error. One that was stopped or completed
+      is one too, since the entry then shows that and not the request.
+      That the two are in one entry is not needed: one in another entry counts when the current versions share an RxNorm code
+      or an NDC, as in M16, which is a choice. M26 keeps the matcher from joining the two, so most pairs are of this sort. The
+      word is then on the entry of the record that does not ask it; that of the one that does reads do-not-take already. A
+      medicine with no code is found only within its entry. Other strengths and brands are not found.
+    - says-no: a record is refuted, stated as absent or not done, and another of the entry makes no negative statement
+      (cascade:besideSaysNo). The three are three statements (cascade:NegativeStatements quotes the standards) and each member
+      keeps its own status. A record that says none is known names no one allergy or condition, so it does not count; nor does
+      an act only planned, one withdrawn, a dispense declined, a medication not taken or a record in error.
+
+    A person's Different between the two takes nothing off: the medicine is the same by its code. The person answers the item
+    with an Acknowledged of that word (writes.feature, D4). It leaves the review, and the entry still says the word. It is listed again once an
+    Acknowledged no longer covers it: a record on either side is not among its members, or the document a member's current
+    revision came from is not among those the Acknowledged was shown from (N16), as when that record changed. A record the
+    person entered has no document, so a change of it alone does not list the item again: a known limit.
+
+    tests/test_entry_disagreements.py shows each case in every order of import.
+
+    Example: a request not to take amlodipine and a prescription of it are two entries, and the prescription's item in the review names both
+      Given a new pod for Gus on 2026-12-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-12-01 at 09:01
+      And Gus enters "amlodipine-not-to-be-taken-in-november" on 2026-12-02 at 09:00
+      And Gus enters "amlodipine-once-a-day-in-june" on 2026-12-03 at 09:00
+      When the matcher runs on the records of that entry on 2026-12-03 at 09:05
+      Then these entries have these statuses:
+        | record                                                  | status      |
+        | medication RxNorm 197361 "amlodipine 5 MG, June"        | active      |
+        | medication RxNorm 197361 "amlodipine 5 MG, do not take" | do-not-take |
+      And the review lists:
+        | needs       | records                                                                                                   |
+        | do-not-take | medication RxNorm 197361 "amlodipine 5 MG, June", medication RxNorm 197361 "amlodipine 5 MG, do not take" |
 
   Rule: C7. A person's ClockDiscounted ranks every sighting whose time its act's clock gave as carrying no time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a

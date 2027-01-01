@@ -3919,21 +3919,30 @@ cascade:passedOverMember a owl:ObjectProperty ;
     rdfs:label "passed over member"@en ;
     rdfs:comment "Derived: of the entry of a medication or a dispense, a member whose current version is of the class entered in error (cascade:MedicationEnteredInError, cascade:MedicationDispenseEnteredInError) while another member's is not (queries/derivations/members-passed-over.rq, rule C6). The entry takes neither its lead, its status nor its date from it, and shows it among its members."@en .
 
+cascade:currentVersionNegativeStatement a owl:ObjectProperty ;
+    rdfs:label "current version negative statement"@en ;
+    rdfs:comment "Derived: of a record in an entry, a concept of cascade:NegativeStatements that its current version states (queries/derivations/negative-members.rq). A record that has one says no (runtime/matcher.feature, M26)."@en ;
+    rdfs:range skos:Concept .
+
+cascade:speakingMember a owl:ObjectProperty ;
+    rdfs:label "speaking member"@en ;
+    rdfs:comment "Derived: of an entry, a member its status and its dates may be taken from (queries/derivations/speaking-members.rq, rule C6). While a member says yes, one that says no or a proposal is none, whichever is newer; cascade:disagreementProperty's properties say that it is there."@en .
+
 cascade:leadMemberCandidate a owl:ObjectProperty ;
     rdfs:label "lead member candidate"@en ;
     rdfs:comment "Derived: a member of the entry in the running for its lead before the sources' dates rank them: of its members but each cascade:passedOverMember, those the person entered if there are any, else all."@en .
 
 cascade:statusMemberCandidate a owl:ObjectProperty ;
     rdfs:label "status member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry its status may be taken from: one that states a status, is no cascade:passedOverMember, is no proposal of a medication while another member that is none states a workflow status, and, of a kind whose status comes only from documents, is one a document gave."@en .
+    rdfs:comment "Derived: a member of the entry its status may be taken from: a cascade:speakingMember that states a status and, of a kind whose status comes only from documents, is one a document gave."@en .
 
 cascade:dateMemberCandidate a owl:ObjectProperty ;
     rdfs:label "date member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry its date may be taken from: one whose current version has a cascade:displayDate, and that is no cascade:passedOverMember."@en .
+    rdfs:comment "Derived: a member of the entry its date may be taken from: a cascade:speakingMember whose current version has a cascade:displayDate."@en .
 
 cascade:onsetDateMemberCandidate a owl:ObjectProperty ;
     rdfs:label "onset date member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry its onset date may be taken from: one whose current version states a cascade:onsetDate."@en .
+    rdfs:comment "Derived: a member of the entry its onset date may be taken from: a cascade:speakingMember whose current version states a cascade:onsetDate."@en .
 
 cascade:leadSighting a owl:ObjectProperty ;
     rdfs:label "lead sighting"@en ;
@@ -4029,6 +4038,40 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
     rdfs:comment "Derived: of a compared member of a medication entry (cascade:comparedMedicationMember), be it a prescription, a list of what the person takes or what the person entered, another whose directions state another amount or another timing (queries/derivations/directions-that-differ.rq, rule C6f). Both may be right, as one tablet in the morning and one at noon: it says that what is written differs, never that the two conflict or which to follow, and no source said it."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
+
+cascade:EntryDisagreements a skos:ConceptScheme ;
+    rdfs:label "entry disagreements"@en ;
+    rdfs:comment "What one record of an entry states that the status shown beside it does not say, where that matters for care (rule C6g). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. A reader shows a word it does not know as written."@en ;
+    skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement .
+
+cascade:DoNotTakeDisagreement a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "one record says do not take"@en ;
+    skos:notation "do-not-take" ;
+    skos:definition "A record states cascade:doNotPerform true, and another record of the medication, one in the entry, does not. FHIR R4's MedicationRequest.doNotPerform: \"If true indicates that the provider is asking for the medication request not to occur.\" By FHIR R4's own definitions of the status, one cancelled (\"withdrawn\"), stopped (\"permanently halted\"), entered in error or draft (\"not yet 'actionable'\") does not count, nor does one of intent proposal (\"without providing an authorization to act\"). FHIR does not say what on-hold, completed or unknown mean for a request that something not occur; that such a one counts, since none of them withdraws it, is this vocabulary's choice. So is that a record in another entry counts when it shares an RxNorm code or an NDC. A warning of this kind is about the records on both sides."@en ;
+    cascade:disagreementProperty cascade:besideDoNotTake .
+
+cascade:SaysNoDisagreement a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "one record says no"@en ;
+    skos:notation "says-no" ;
+    skos:definition "A record of the entry is refuted, stated as absent or not done (cascade:RefutedStatement, cascade:StatedAbsentStatement, cascade:NotDoneStatement, whose definitions quote the standards), and another makes no negative statement. What the first says is its own status: ruled out, not observed or not done are three things. One that says none is known (cascade:NoneKnownStatement) does not count: it names no one allergy or condition. A warning of this kind is about the records on both sides."@en ;
+    cascade:disagreementProperty cascade:besideSaysNo .
+
+cascade:disagreementProperty a owl:AnnotationProperty ;
+    rdfs:label "disagreement property"@en ;
+    rdfs:comment "Of a concept of cascade:EntryDisagreements, the derived property that holds from a record of the entry to the one it stands beside: the concept holds of each entry with such a record."@en ;
+    rdfs:range rdf:Property .
+
+cascade:besideDoNotTake a owl:ObjectProperty ;
+    rdfs:label "beside do not take"@en ;
+    rdfs:comment "Derived: of a medication record that makes no negative statement and is no proposal, a record that asks that the medication not be taken, in its own entry or in another with a code of its own (queries/derivations/do-not-take-disagreements.rq, rule C6g). It says what each states, never which to follow."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
+cascade:besideSaysNo a owl:ObjectProperty ;
+    rdfs:label "beside says no"@en ;
+    rdfs:comment "Derived: of a record that makes no negative statement, another of its entry that is refuted, stated as absent or not done (queries/derivations/says-no-disagreements.rq, rule C6g). It says what each states, never which is right."@en .
 
 cascade:topCriticality a owl:DatatypeProperty ;
     rdfs:label "top criticality"@en ;
@@ -6207,11 +6250,11 @@ cascade:earlierMember a owl:ObjectProperty ;
 
 cascade:Acknowledged a owl:NamedIndividual ;
     rdfs:label "acknowledged"@en ;
-    rdfs:comment "A person has seen a warning and needs nothing done. The judgment names the warning's kind (cascade:answersWarningOfKind) and, as its members, what the warning is about: the records, documents or acts the kind says its targets resolve to, never the warning or anything else the pod derives. A warning of that kind leaves the review page while an Acknowledged of its kind that stands names every one of those things, and, for a warning about two records, those two and no other, however the pod works the warning out again; the warning still stands, and nothing else changes."@en .
+    rdfs:comment "A person has seen a warning and needs nothing done. The judgment names the warning's kind (cascade:answersWarningOfKind) and, as its members, what the warning is about: the records, documents or acts the kind says its targets resolve to, never the warning or anything else the pod derives. A warning of that kind leaves the review page while an Acknowledged of its kind that stands names every one of those things, and, for a finding about two records, those two and no other, however the pod works the warning out again; one of cascade:EntryDisagreements comes back once a record it is about changed, its current revision being from a document the Acknowledged does not name; the warning still stands, and nothing else changes."@en .
 
 cascade:answersWarningOfKind a owl:ObjectProperty ;
     rdfs:label "answers warning of kind"@en ;
-    rdfs:comment "The kind of warning an Acknowledged judgment answers: a concept of cascade:FindingForReviewKinds, whose definition says which kept things a warning of that kind is about. Every Acknowledged names one, and no other judgment does."@en ;
+    rdfs:comment "The kind of warning an Acknowledged judgment answers: a concept of cascade:FindingForReviewKinds, or of cascade:EntryDisagreements for what the records of an entry disagree on, whose definition says which kept things a warning of that kind is about. Every Acknowledged names one, and no other judgment does."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range skos:Concept .
 

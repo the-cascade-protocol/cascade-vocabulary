@@ -1,0 +1,29 @@
+# The records that say "do not take" of a medication which another record of it stands beside (cascade:besideDoNotTake, C6g):
+# one in the record's own entry, or one in another whose current version shares an RxNorm code or an NDC with it, as
+# queries/reads/review.rq reads two medications that may be the same. So it is found whether the two are joined or not.
+#
+# One says it when it is of the class do not take (L1), which one cancelled, stopped or entered in error is not, and is neither
+# a draft ("The prescription is not yet 'actionable'") nor a proposal ("without providing an authorization to act"). The
+# record beside it makes no negative statement (negative-members.rq) and is neither a proposal nor entered in error. That one
+# was stopped is no reason to leave it out: the entry then reads stopped, which is not what the other asks.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?record cascade:besideDoNotTake ?request }
+WHERE {
+  { SELECT DISTINCT ?record ?request
+    WHERE {
+      ?request cascade:currentVersionStatusLifecycle cascade:MedicationDoNotTake ; cascade:inEntry ?entry .
+      FILTER NOT EXISTS { ?request pav:hasCurrentVersion/cascade:medicationRequestIntent "proposal" }
+      FILTER NOT EXISTS { ?request pav:hasCurrentVersion/cascade:workflowStatus ?status FILTER (LCASE(STR(?status)) = "draft") }
+      { ?record cascade:inEntry ?entry }
+      UNION
+      { VALUES ?code { cascade:rxNormCode cascade:ndcCode }
+        ?request pav:hasCurrentVersion ?requestNow . ?requestNow ?code ?shared .
+        ?recordNow ?code ?shared . ?record pav:hasCurrentVersion ?recordNow ; cascade:recordKind "Medication" ; cascade:inEntry ?another }
+    } }
+  ?record cascade:currentVersionStatusLifecycle ?class .
+  FILTER (?class NOT IN (cascade:MedicationDoNotTake, cascade:MedicationEnteredInError))
+  FILTER NOT EXISTS { ?record cascade:currentVersionNegativeStatement ?no }
+  FILTER NOT EXISTS { ?record pav:hasCurrentVersion/cascade:medicationRequestIntent "proposal" }
+}

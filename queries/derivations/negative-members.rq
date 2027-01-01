@@ -1,0 +1,33 @@
+# The negative statements each member of an entry makes by its current version (cascade:currentVersionNegativeStatement): the
+# concepts of cascade:NegativeStatements, each with the property and the value that state it, any value where UNDEF, and the
+# kinds it is stated by where not every kind's (runtime/matcher.feature, M26). A member that makes one says no, so it gives
+# nothing to an entry another member of which says yes (speaking-members.rq).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?member cascade:currentVersionNegativeStatement ?statement }
+WHERE {
+  VALUES (?property ?value ?statement) {
+    (cascade:verificationStatus          "refuted"          cascade:RefutedStatement)
+    (cascade:verificationStatus          "entered-in-error" cascade:EnteredInErrorVerificationStatement)
+    (cascade:workflowStatus              "entered-in-error" cascade:EnteredInErrorWorkflowStatement)
+    (cascade:workflowStatus              "not-done"         cascade:NotDoneStatement)
+    (cascade:workflowStatus              "not-taken"        cascade:NotTakenStatement)
+    (cascade:workflowStatus              "cancelled"        cascade:CancelledStatement)
+    (cascade:workflowStatus              "declined"         cascade:DeclinedStatement)
+    (cascade:noteOrDocumentContentStatus "entered-in-error" cascade:ContentEnteredInErrorStatement)
+    (cascade:familyHistoryStatus         "entered-in-error" cascade:FamilyHistoryEnteredInErrorStatement)
+    (cascade:doNotPerform                true               cascade:DoNotPerformStatement)
+    (cascade:planned                     true               cascade:PlannedStatement)
+    (cascade:statedAbsent                true               cascade:StatedAbsentStatement)
+    (cascade:noneKnownCode               UNDEF              cascade:NoneKnownStatement)
+  }
+  ?member cascade:inEntry [] ; cascade:recordKind ?kind ; pav:hasCurrentVersion ?version .
+  ?version ?property ?stated .
+  FILTER (!BOUND(?value) || ?stated = ?value)
+  FILTER (?statement != cascade:CancelledStatement
+          || ?kind IN ("Report", "Lab result", "Observation", "Variant", "Variant interpretation", "Medication", "Medication dispense", "Visit"))
+  FILTER (?statement != cascade:DeclinedStatement || ?kind = "Medication dispense")
+  FILTER (?statement != cascade:ContentEnteredInErrorStatement || ?kind = "Note or document")
+  FILTER (?statement != cascade:FamilyHistoryEnteredInErrorStatement || ?kind = "Family history")
+}

@@ -19,7 +19,7 @@ REFUSED_FOR_ITS_SHAPE = {
     "annotate-with-no-text": "a text with no character",
     "annotate-for-a-reminder": "a purpose that is neither of its two",
     "judge-about-the-peanut-allergy": "an About that names no subject",
-    "judge-acknowledged-the-peanut-allergy": "a verdict no arm takes",
+    "judge-acknowledged-the-peanut-allergy": "an acknowledged that names no warning",
     "judge-about-two-members": "more members than its verdict's arm takes",
     "judge-before-with-no-earlier": "a Before that names no earlier",
     "judge-before-with-no-later": "a Before that names no later",

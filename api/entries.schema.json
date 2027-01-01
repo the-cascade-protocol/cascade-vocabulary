@@ -133,6 +133,13 @@
       "description": "What a member's exposure start was read from, the skos:notation of its concept of cascade:MedicationExposureStartBases: the start of use the source states, a time the statement is about (which does not say use began then), the dosage's planned start, or the day the prescription was written, from which the start is an estimate.",
       "enum": ["use-start", "use-time", "planned-start", "written-date"]
     },
+    "disagreements": {
+      "description": "What the entry's records disagree on that matters for care (cascade:EntryDisagreements, rule C6g), each word once: `do-not-take`, a record asks that the medication not be taken, one in the entry or one in another with the same medication code, and the status is another record's; `says-no`, a record says it was ruled out, not observed or not done, and the status is another record's. Each says what a record states, never which is right, so a reader shows it beside the status; `review` names the records. On a row that has one whether or not the request names it, and left out otherwise. More words may be added: a reader shows one it does not know as written.",
+      "type": "array",
+      "items": { "enum": ["do-not-take", "says-no"] },
+      "minItems": 1,
+      "uniqueItems": true
+    },
     "dateBasis": {
       "description": "What an entry's `date` was read from, the skos:notation of its concept of cascade:DisplayDateBases: a start of use, a time of use (no start is stated), the day written (a prescription's or a note's), the day a note was indexed (no written date is stated), or the time an act is planned for.",
       "enum": ["use-start", "use-time", "written-date", "indexed-date", "planned-time"]
@@ -315,6 +322,15 @@
             "takingJudgment": null,
             "directionsDiffer": "items[].directionsDiffer"
           }
+        },
+        {
+          "query": "queries/reads/disagreements.rq",
+          "columns": {
+            "entry": "items[].id",
+            "disagreement": "items[].disagreements[]",
+            "record": null,
+            "other": null
+          }
         }
       ],
       "x-cascade-runtime-adds": [
@@ -329,7 +345,7 @@
         "items[].negative",
         "items[].test", "items[].report", "items[].results[]", "items[].notes[]",
         "items[].laboratory.answer", "items[].laboratory.table", "items[].members[].basedOn[].record", "items[].members[].basedOn[].ref", "items[].members[].bodySite.codesInOtherSystem[].code", "items[].members[].bodySite.codesInOtherSystem[].system", "items[].members[].bodySite.codes[]", "items[].members[].bodySite.text", "items[].members[].components[].interpretationTexts[]", "items[].members[].components[].sampledData.dimensions", "items[].members[].components[].sampledData.factor", "items[].members[].components[].sampledData.intervalMilliseconds", "items[].members[].components[].sampledData.lowerLimit", "items[].members[].components[].sampledData.node", "items[].members[].components[].sampledData.origin", "items[].members[].components[].sampledData.originUnit", "items[].members[].components[].sampledData.originUnitText", "items[].members[].components[].sampledData.traceNotSent", "items[].members[].components[].sampledData.upperLimit", "items[].members[].components[].sampledData.values", "items[].members[].components[].valueBoolean", "items[].members[].components[].valueDateTime", "items[].members[].components[].valuePeriod.end", "items[].members[].components[].valuePeriod.start", "items[].members[].components[].valueTimeOfDay", "items[].members[].interpretationTexts[]", "items[].members[].laboratory.answer", "items[].members[].laboratory.table", "items[].members[].media[].comment", "items[].members[].media[].link", "items[].members[].media[].node", "items[].members[].method.codesInOtherSystem[].code", "items[].members[].method.codesInOtherSystem[].system", "items[].members[].method.codes[]", "items[].members[].method.text", "items[].members[].sampledData.dimensions", "items[].members[].sampledData.factor", "items[].members[].sampledData.intervalMilliseconds", "items[].members[].sampledData.lowerLimit", "items[].members[].sampledData.node", "items[].members[].sampledData.origin", "items[].members[].sampledData.originUnit", "items[].members[].sampledData.originUnitText", "items[].members[].sampledData.traceNotSent", "items[].members[].sampledData.upperLimit", "items[].members[].sampledData.values", "items[].members[].specimenCollected", "items[].members[].specimenType.codesInOtherSystem[].code", "items[].members[].specimenType.codesInOtherSystem[].system", "items[].members[].specimenType.codes[]", "items[].members[].specimenType.text", "items[].members[].specimens[].collected", "items[].members[].specimens[].record", "items[].members[].specimens[].ref", "items[].members[].specimens[].report", "items[].members[].specimens[].type.codesInOtherSystem[].code", "items[].members[].specimens[].type.codesInOtherSystem[].system", "items[].members[].specimens[].type.codes[]", "items[].members[].specimens[].type.text", "items[].members[].valueBoolean", "items[].members[].valueDateTime", "items[].members[].valuePeriod.end", "items[].members[].valuePeriod.start", "items[].members[].valueTimeOfDay",
-        "items[].members[].specimens[].negative", "items[].members[].specimens[].status",
+        "items[].members[].negative", "items[].members[].specimens[].negative", "items[].members[].specimens[].status",
         "items[].members[].identifiers[].system", "items[].members[].identifiers[].value", "items[].members[].addedNoteTexts[]",
         "items[].members[].reason.texts[]", "items[].members[].reason.codes[]", "items[].members[].reason.codesInOtherSystem[].system",
         "items[].members[].reason.codesInOtherSystem[].code", "items[].members[].reason.conditions[].record",
@@ -840,6 +856,7 @@
           "description": "A medication's row: true when two of its members give directions whose amount or timing differ, of its active ones, be they prescriptions, lists of what the person takes or what the person entered, and its lead when the lead itself says neither that it is active nor that it is over (rule C6f), so the row never shows its lead's directions as the only ones; `review` names the members, and neither is picked. Left out otherwise.",
           "const": true
         },
+        "disagreements": { "$ref": "#/$defs/disagreements" },
         "negative": {
           "description": "Whether the entry is negative: every member, but one passed over as entered in error while another is not, states a term of cascade:NegativeStatements (refuted, stated as absent, entered in error, not done, cancelled, declined, not taken, do not perform, none known, planned; some for certain kinds alone, by cascade:appliesToClass) or is a medication request of intent proposal. A negative entry is never counted as current. Present, as `true`, only on a negative entry; left out otherwise.",
           "type": "boolean"

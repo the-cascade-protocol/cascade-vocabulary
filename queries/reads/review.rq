@@ -41,6 +41,10 @@
 #     unknown (queries/derivations/compared-medications.rq), give directions whose amount or timing differ
 #     (cascade:directionsDifferFrom, queries/derivations/directions-that-differ.rq); it names each member whose directions
 #     differ from another's, and says of none that it is the one to follow.
+#   do-not-take, says-no (C6g): an entry whose records disagree on the word of cascade:EntryDisagreements that is the kind
+#     (queries/reads/disagreements.rq), until a person's Acknowledged of that word names every record the item names and, for
+#     each, the document its current revision came from (N16): so it is listed again once one of them changed or another says
+#     no. It names the records on both sides, and for do-not-take the one that says so may be in another entry.
 #   judged-different-still-joined (C6): two records currently different (queries/derivations/different-pairs.rq) that
 #     other Sames still join in one entry, with the least of the counting Differents and Separates that keep both apart.
 #   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, not one negative and
@@ -150,6 +154,29 @@ WHERE {
     BIND ("directions-differ" AS ?kind)
     { SELECT DISTINCT ?about ?named
       WHERE { ?named cascade:directionsDifferFrom ?another ; cascade:inEntry ?about } }
+  } UNION {
+    { SELECT DISTINCT ?kind ?about ?named
+      WHERE {
+        VALUES (?against ?kind ?warning) {
+          (cascade:besideDoNotTake "do-not-take" cascade:DoNotTakeDisagreement)
+          (cascade:besideSaysNo  "says-no"     cascade:SaysNoDisagreement)
+        }
+        ?record ?against ?other ; cascade:inEntry ?about .
+        FILTER NOT EXISTS {
+          ?seen cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ; cascade:answersWarningOfKind ?warning ;
+                prov:wasAttributedTo/a prov:Person .
+          FILTER NOT EXISTS {
+            ?one ?against ?two . ?one cascade:inEntry ?about .
+            VALUES ?place { 1 2 }
+            BIND (IF(?place = 1, ?one, ?two) AS ?each)
+            FILTER (NOT EXISTS { ?seen prov:hadMember ?each }
+                    || EXISTS { ?each cascade:currentRevision/prov:wasDerivedFrom ?document
+                                FILTER NOT EXISTS { ?seen prov:wasDerivedFrom ?document } })
+          }
+        }
+        VALUES ?side { 1 2 }
+        BIND (IF(?side = 1, ?record, ?other) AS ?named)
+      } }
   } UNION {
     BIND ("judged-different-still-joined" AS ?kind)
     ?record cascade:currentlyDifferent ?otherRecord ; cascade:inEntry ?entry .

@@ -1,6 +1,6 @@
-# The members of an entry its date may be taken from, before the sources' dates rank them (entry-picks.rq): those that
-# state one, but for one entered in error while another member is not (members-passed-over.rq). Any entry whose members state an onset date, a condition's as well as an allergy's, takes its onset date the
-# same way, among the members that state one.
+# The members of an entry its date may be taken from, before the sources' dates rank them (entry-picks.rq): those that may
+# speak for it (speaking-members.rq) and state one. Any entry whose members state an onset date, a condition's as well as an
+# allergy's, takes its onset date the same way, among the members that state one.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
@@ -10,7 +10,7 @@ WHERE {
     (cascade:displayDate cascade:dateMemberCandidate)
     (cascade:onsetDate   cascade:onsetDateMemberCandidate)
   }
-  ?member cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+  ?entry cascade:speakingMember ?member .
+  ?member pav:hasCurrentVersion ?version .
   ?version ?dateProperty ?date .
-  MINUS { ?entry cascade:passedOverMember ?member }
 }

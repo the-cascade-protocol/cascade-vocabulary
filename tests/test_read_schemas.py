@@ -343,7 +343,8 @@ VALID = {
                        {"items": [{"ref": "allergy@e:25a4876c740b", "name": "Peanut", "status": "active", "criticality": "high",
                                    "severity": "mild", "severityNotRanked": True, "members": [ALLERGY_MEMBER]},
                                   {"ref": "allergy@e:25a4876c740b", "name": "Latex", "severityNotRanked": True},
-                                  {"ref": "medication@e:25a4876c740b", "name": "Amlodipine", "status": "active", "directionsDiffer": True},
+                                  {"ref": "medication@e:25a4876c740b", "name": "Amlodipine", "status": "active", "directionsDiffer": True,
+                                   "disagreements": ["do-not-take"]},
                                   {"ref": "allergy@e:25a4876c740b", "name": "Shellfish", "severity": "severe"}]},
                        {"items": [{"ref": "observation@e:25a4876c740b", "name": "Blood pressure",
                                    "members": [OBSERVATION_MEMBER, PANEL_MEMBER]}]},
@@ -658,6 +659,7 @@ BROKEN = {
         "name": "x", "severityNotRanked": False}]}),
     "an entries row whose directions do not differ, as false": ("entries", "answer", {"items": [{
         "name": "x", "directionsDiffer": False}]}),
+    "an entry whose records disagree on nothing, as an empty list": ("entry", "answer", {**SHOWN, "disagreements": []}),
     "an entry whose directions do not differ, as false": ("entry", "answer", {**SHOWN, "directionsDiffer": False}),
     "an entry whose severity is a word outside the three": ("entry", "answer", {**SHOWN, "severity": "bad"}),
     "an entry with no severity flag": ("entry", "answer", {k: v for k, v in SHOWN.items() if k != "severityNotRanked"}),
@@ -1148,6 +1150,7 @@ class TestReadSchemas:
                                                          ("exposureStartBasis", "MedicationExposureStartBases", "entries"),
                                                          ("exposureEndBasis", "MedicationExposureEndBases", "entries"),
                                                          ("dateBasis", "DisplayDateBases", "entries"),
+                                                         ("disagreements", "EntryDisagreements", "entries"),
                                                          ("observedAsOfBasis", "ObservedAsOfBases", "record")])
         def test_takes_the_words_of_the_vocabularys_groups(self, words, scheme, file):
             """takes the words of the vocabulary's groups
@@ -1159,7 +1162,8 @@ class TestReadSchemas:
             defs = documents()[f"{file}.schema.json"]["$defs"]
             notations = sorted(str(terms().value(concept, SKOS.notation))
                                for concept in terms().subjects(SKOS.inScheme, CASCADE[scheme]))
-            assert sorted(defs[words]["enum"]) == notations
+            words = defs[words]
+            assert sorted(words.get("items", words)["enum"]) == notations
 
     class TestGivenTheReviewKinds:
         def test_has_the_kinds_the_query_binds_and_the_reference_clash_the_runtime_finds(self):
