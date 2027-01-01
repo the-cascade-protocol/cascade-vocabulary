@@ -96,3 +96,43 @@
 :sameTrace a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderTrace , :newerTrace ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameAfterCorrected a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestAfterCorrected , :betweenAfterCorrected , :newestAfterCorrected ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameAfterAmended a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestAfterAmended , :betweenAfterAmended , :newestAfterAmended ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameAfterCancelled a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestAfterCancelled , :betweenAfterCancelled , :newestAfterCancelled ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameAfterError a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestAfterError , :betweenAfterError , :newestAfterError ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameAfterAbsent a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestAfterAbsent , :betweenAfterAbsent , :newestAfterAbsent ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameAfterUnknown a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestAfterUnknown , :betweenAfterUnknown , :newestAfterUnknown ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameAfterValue a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestAfterValue , :betweenAfterValue , :newestAfterValue ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameEnteredWaiting a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestEnteredWaiting , :betweenEnteredWaiting , :newestEnteredWaiting ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameEnteredValue a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestEnteredValue , :betweenEnteredValue , :newestEnteredValue ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameEnteredCancelled a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :oldestEnteredCancelled , :betweenEnteredCancelled , :newestEnteredCancelled ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .

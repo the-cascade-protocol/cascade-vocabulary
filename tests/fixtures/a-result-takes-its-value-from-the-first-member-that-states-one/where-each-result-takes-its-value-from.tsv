@@ -22,3 +22,13 @@
 <urn:x:newerNotApplicable>		<urn:x:newerNotApplicable>	
 <urn:x:newerNoProperValue>		<urn:x:newerNoProperValue>	
 <urn:x:newerTrace>		<urn:x:newerTrace>	
+<urn:x:newestAfterCorrected>		<urn:x:newestAfterCorrected>	
+<urn:x:newestAfterAmended>		<urn:x:newestAfterAmended>	
+<urn:x:newestAfterCancelled>		<urn:x:newestAfterCancelled>	
+<urn:x:newestAfterError>		<urn:x:newestAfterError>	
+<urn:x:newestAfterAbsent>		<urn:x:newestAfterAbsent>	
+<urn:x:newestAfterUnknown>	<urn:x:oldestAfterUnknown>	<urn:x:oldestAfterUnknown>	"0.5"
+<urn:x:newestAfterValue>	<urn:x:betweenAfterValue>	<urn:x:betweenAfterValue>	"0.5"
+<urn:x:newestEnteredWaiting>		<urn:x:newestEnteredWaiting>	
+<urn:x:newestEnteredValue>	<urn:x:oldestEnteredValue>	<urn:x:oldestEnteredValue>	"0.5"
+<urn:x:newestEnteredCancelled>		<urn:x:newestEnteredCancelled>	
