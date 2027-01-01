@@ -1,0 +1,73 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:person a prov:Person .
+
+:aNorthDocument a prov:Entity .
+:aNorth a cascade:ProblemOrDiagnosis .
+:aNorthVersion prov:specializationOf :aNorth ; cascade:patient :subject ; cascade:conditionName "Heart failure" ; cascade:clinicalStatus "active" .
+:aNorthRevision a cascade:Revision ; cascade:revisionOf :aNorth ; cascade:version :aNorthVersion ; prov:wasDerivedFrom :aNorthDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:aSouthDocument a prov:Entity .
+:aSouth a cascade:ProblemOrDiagnosis .
+:aSouthVersion prov:specializationOf :aSouth ; cascade:patient :subject ; cascade:conditionName "Heart failure" ; cascade:clinicalStatus "resolved" .
+:aSouthRevision a cascade:Revision ; cascade:revisionOf :aSouth ; cascade:version :aSouthVersion ; prov:wasDerivedFrom :aSouthDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:aSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :aNorth , :aSouth ; prov:wasAttributedTo :person ;
+    prov:generatedAtTime "2026-12-31T01:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :aNorthDocument , :aSouthDocument .
+
+:bNorthDocument a prov:Entity .
+:bNorth a cascade:ProblemOrDiagnosis .
+:bNorthVersion prov:specializationOf :bNorth ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "active" .
+:bNorthRevision a cascade:Revision ; cascade:revisionOf :bNorth ; cascade:version :bNorthVersion ; prov:wasDerivedFrom :bNorthDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:bSouthDocument a prov:Entity .
+:bSouth a cascade:ProblemOrDiagnosis .
+:bSouthVersion prov:specializationOf :bSouth ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:clinicalStatus "resolved" .
+:bSouthRevision a cascade:Revision ; cascade:revisionOf :bSouth ; cascade:version :bSouthVersion ; prov:wasDerivedFrom :bSouthDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:bSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :bNorth , :bSouth ; prov:wasAttributedTo :person ;
+    prov:generatedAtTime "2026-12-31T01:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :bNorthDocument , :bSouthDocument .
+
+:cNorthDocument a prov:Entity .
+:cNorth a cascade:ProblemOrDiagnosis .
+:cNorthVersion prov:specializationOf :cNorth ; cascade:patient :subject ; cascade:conditionName "Urinary tract infection" ; cascade:clinicalStatus "active" ; cascade:onsetDate "2026-09-20"^^xsd:date .
+:cNorthRevision a cascade:Revision ; cascade:revisionOf :cNorth ; cascade:version :cNorthVersion ; prov:wasDerivedFrom :cNorthDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:cSouthDocument a prov:Entity .
+:cSouth a cascade:ProblemOrDiagnosis .
+:cSouthVersion prov:specializationOf :cSouth ; cascade:patient :subject ; cascade:conditionName "Urinary tract infection" ; cascade:clinicalStatus "resolved" ; cascade:onsetDate "2024-03-01"^^xsd:date ; cascade:abatementDate "2024-03-15"^^xsd:date .
+:cSouthRevision a cascade:Revision ; cascade:revisionOf :cSouth ; cascade:version :cSouthVersion ; prov:wasDerivedFrom :cSouthDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:cSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :cNorth , :cSouth ; prov:wasAttributedTo :person ;
+    prov:generatedAtTime "2026-12-31T01:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :cNorthDocument , :cSouthDocument .
+
+:dNorthDocument a prov:Entity ; prov:wasGeneratedBy :dNorthCustody .
+:dNorthCustody prov:qualifiedAssociation :dNorthCustodyBy .
+:dNorthCustodyBy prov:hadRole cascade:CustodianRole ; prov:agent :north .
+:dNorth a cascade:ProblemOrDiagnosis .
+:dNorthVersion prov:specializationOf :dNorth ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "active" .
+:dNorthRevision a cascade:Revision ; cascade:revisionOf :dNorth ; cascade:version :dNorthVersion ; prov:wasDerivedFrom :dNorthDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-10-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:dAgainDocument a prov:Entity ; prov:wasGeneratedBy :dAgainCustody .
+:dAgainCustody prov:qualifiedAssociation :dAgainCustodyBy .
+:dAgainCustodyBy prov:hadRole cascade:CustodianRole ; prov:agent :north .
+:dAgain a cascade:ProblemOrDiagnosis .
+:dAgainVersion prov:specializationOf :dAgain ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:clinicalStatus "resolved" .
+:dAgainRevision a cascade:Revision ; cascade:revisionOf :dAgain ; cascade:version :dAgainVersion ; prov:wasDerivedFrom :dAgainDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-05T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:dSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :dNorth , :dAgain ; prov:wasAttributedTo :person ;
+    prov:generatedAtTime "2026-12-31T01:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :dNorthDocument , :dAgainDocument .
+
+:north a cascade:Organization .
