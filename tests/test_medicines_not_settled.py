@@ -25,6 +25,7 @@ class Medicine:
     stop: str | None = None
     made: str = JUNE
     reported: bool = False
+    planned: tuple = ()
     more: tuple = ()
 
 
@@ -47,6 +48,9 @@ class Medicines(Clinics):
                  (version, CASCADE.prescribedOrReported, Literal("reportedUse" if each.reported else "prescribed")),
                  *((version, CASCADE[term], as_written(day)) for term, day in dates.items() if day),
                  *((version, CASCADE[term], value if isinstance(value, URIRef) else Literal(value)) for term, value in each.more))
+        for step, day in enumerate(each.planned):
+            dosage = URIRef(f"{version}-dosage-{step}")
+            self.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE.dosageBoundsPeriodEnd, as_written(day)))
         if not each.reported:
             self.add((version, CASCADE.medicationRequestIntent, Literal("order")))
         if each.status is not None:
@@ -89,6 +93,7 @@ ACTIVE_STOPPED = Reads("active", True, (STOPPED,), (STOPPED,))
 OPEN = Reads("unknown", True, (NO_STOP,), (NO_STOP,))
 OPEN_STOPPED = Reads("unknown", True, (NO_STOP, STOPPED), (STOPPED,))
 OVER = Reads("stopped", False)
+HELD = Reads("paused", False)
 
 # Each pair: the one of June, the other, and what the entry reads where the other is earlier, of the same day and later.
 PRESCRIBED = order("active")
@@ -103,6 +108,12 @@ PAIRS = {
     "an active prescription and a report with no stop": (PRESCRIBED, lambda day: report(None, day), (ACTIVE,) * 3),
     "an active prescription and a report that it ended": (
         PRESCRIBED, lambda day: report("completed", "2026-01-05", day), (ACTIVE, ACTIVE_STOPPED, ACTIVE_STOPPED)),
+    "an active prescription of July and one of June, stopped, planned to run to December": (
+        order("active", "2026-07-01"), lambda day: order("stopped", planned=("2026-12-15",), made=day), (ACTIVE_STOPPED,) * 3),
+    "an active prescription of July and one of May, stopped, planned to run to June": (
+        order("active", "2026-07-01"), lambda day: order("stopped", "2026-05-01", planned=("2026-05-20", JUNE), made=day), (ACTIVE,) * 3),
+    "an active prescription of July and one of May, stopped, of two steps, the last planned to run to August": (
+        order("active", "2026-07-01"), lambda day: order("stopped", "2026-05-01", planned=(JUNE, "2026-08-01"), made=day), (ACTIVE_STOPPED,) * 3),
     "an active prescription and a report on hold": (PRESCRIBED, lambda day: report("on-hold", day), (ACTIVE_STOPPED,) * 3),
     "an active prescription and a report that it was not taken": (PRESCRIBED, lambda day: report("not-taken", day), (ACTIVE,) * 3),
     **{f"a report that it is taken and a prescription {status}": (LISTED, lambda day, status=status: order(status, day), expected)
@@ -111,6 +122,11 @@ PAIRS = {
            "cancelled": (ACTIVE,) * 3, "completed": (ACTIVE,) * 3, "unknown": (ACTIVE,) * 3}.items()},
     "a report that it is taken and one that it ended": (
         LISTED, lambda day: report("completed", "2026-01-05", day), (ACTIVE, ACTIVE_STOPPED, OVER)),
+    "a report that it is taken since 2018 and a list of a course that ended in 2019": (
+        report("active", "2018-01-01", made=JUNE), lambda day: report("completed", "2018-01-01", "2019-03-01", made=day), (ACTIVE,) * 3),
+    "a report that it is taken, with no start, and a list of a course that ended in 2019": (
+        report("active", None), lambda day: report("completed", "2018-01-01", "2019-03-01", made=day), (ACTIVE,) * 3),
+    "a report that it is taken and one on hold": (LISTED, lambda day: report("on-hold", day), (ACTIVE_STOPPED, ACTIVE_STOPPED, HELD)),
     **{f"a report with no stop and a prescription {status}": (NO_STOP_GIVEN, lambda day, status=status: order(status, day), expected)
        for status, expected in {
            "active": (ACTIVE,) * 3, "stopped": (OPEN, OPEN_STOPPED, OPEN_STOPPED), "on-hold": (OPEN, OPEN_STOPPED, OPEN_STOPPED),
@@ -195,6 +211,17 @@ class TestAMedicineTheRecordsDoNotSettle:
             version, dosage = pod.says("a", NO_STOP_GIVEN), URIRef("urn:x:dosage")
             pod.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE[term], value))
             assert pod.medicine()[0] == Reads("unknown", False)
+
+        @pytest.mark.parametrize("lengths, reads", [((5, None), OPEN), ((5, 7), Reads("unknown", False))], ids=["the last has none", "each has one"])
+        def test_lists_a_taper_unless_each_step_states_its_length(self, lengths, reads):
+            """lists a taper unless each of its steps states its length: two a day for five days, then one a day, goes on"""
+            pod = Medicines()
+            version = pod.says("a", NO_STOP_GIVEN)
+            for step, count in enumerate(lengths, 1):
+                dosage = URIRef(f"urn:x:dosage-{step}")
+                pod.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE.dosageSequence, Literal(step)),
+                        *([(dosage, CASCADE.dosageCount, Literal(count))] if count else []))
+            assert pod.medicine()[0] == reads
 
     class TestGivenRecordsNoTimeOrders:
         """given two records that no time orders, whatever they are named"""
