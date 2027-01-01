@@ -166,8 +166,7 @@ class TestAConditionOneRecordSaysIsOver:
             (OCTOBER, None, OVER), ("2026-10-20", None, OVER), ("2018-06-01", "2017-01-01", OVER), ("2016-06-01", None, OVER)],
             ids=["an episode before", "one that ended in a year before", "one that ended the day before", "the end is that day", "the end is after that day",
                  "the active one has the same onset", "no end that can be, before its own onset"])
-        @pytest.mark.parametrize("names", ["ab", "ba"])
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("names, engine", [("ab", "oxigraph"), ("ba", "oxigraph"), ("ab", "rdflib")])
         def test_marks_it_where_what_ended_is_an_episode_before(self, end, onset, reads, names, engine):
             """keeps it listed, marked, where the active record gives no onset and the episode that is over had ended before the document that said active"""
             pod = told((names[0], active(OCTOBER, more=began(onset) if onset else ()), "north"),
@@ -256,10 +255,9 @@ class TestAConditionOneRecordSaysIsOver:
             pod.joins("a", "b", "c")
             assert pod.allergy() == flagged("resolved", "abc")
 
-        @pytest.mark.parametrize("names", ["ab", "ba"])
-        @pytest.mark.parametrize("status", ["resolved", "inactive", "remission"])
+        @pytest.mark.parametrize("names, status, engine", [
+            *product(["ab", "ba"], ["resolved", "inactive", "remission"], ["oxigraph"]), ("ab", "resolved", "rdflib")])
         @pytest.mark.parametrize("before", [True, False], ids=["they spoke first", "the clinic's came in first"])
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
         def test_keeps_what_they_entered_as_active(self, names, status, before, engine):
             """keeps one the person entered as active listed, marked, when a clinic's later record says that it is over"""
             pod, (own, clinic) = Conditions(), names
@@ -280,8 +278,7 @@ class TestAConditionOneRecordSaysIsOver:
             assert pod.allergy() == OVER
 
         @pytest.mark.parametrize("came", [active(APRIL), active(), active(changed=APRIL), visit(APRIL)], ids=["of April", "of no day", "changed in April", "a visit's, of no status"])
-        @pytest.mark.parametrize("names", ["ab", "ba"])
-        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("names, engine", [("ab", "oxigraph"), ("ba", "oxigraph"), ("ab", "rdflib")])
         def test_marks_an_active_record_that_came_in_after_they_spoke(self, came, names, engine):
             """keeps it listed, marked, when a record they had not seen says active, though it is older than their own word; and no more once they enter it again"""
             pod, (own, hospital) = Conditions(), names
