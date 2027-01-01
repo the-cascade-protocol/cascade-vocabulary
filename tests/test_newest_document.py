@@ -1191,6 +1191,14 @@ def states_placed_before(pod, earlier, later, named=0, at=None):
     pod.judged(CASCADE.Before, first, second, earlier=first, at=at)
 
 
+def rests_on_its_import(pod, says):
+    """Has the state's one revision rest on the day its file was brought in beside its source's change time, which no import writes and another program could."""
+    pod.turn_to(says.split()[0])
+    (revision,) = pod.saying(says)
+    pod.triples.remove((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromSourceChanged))
+    pod.add((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromImportStarted))
+
+
 class TestWhichMemberAnEntryShows:
     """Which member an entry takes its lead, its status and its onset date from · runtime/currency.feature C6"""
 
@@ -1344,13 +1352,26 @@ class TestWhichMemberAnEntryShows:
             documents = [of(f"{dated} active", "2026-02-01"), of(f"{dated} resolved", changed="2026-03-10"), of(f"{undated} active", changed="2026-03-11")]
             for order in permutations(documents):
                 pod = imported_one_by_one(*order)
-                pod.turn_to(undated)
-                (revision,) = pod.saying(f"{undated} active")
-                pod.triples.remove((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromSourceChanged))
-                pod.add((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromImportStarted))
+                rests_on_its_import(pod, f"{undated} active")
                 expected = "a active" if undated == "a" else "a resolved"
                 assert entry(pod) == {"lead": expected, "status": expected, "onset": expected}, order
             assert entry(pod, "rdflib") == {"lead": expected, "status": expected, "onset": expected}
+
+        @pytest.mark.parametrize("earlier, later", [("a", "b"), ("b", "a")])
+        def test_lets_no_earlier_change_put_a_later_one_out(self, earlier, later):
+            """takes all three from the record changed last though its time rests on the day its file was brought in, since the other's earlier change is out before the kinds of date are compared"""
+            for order in permutations([of(f"{earlier} active", changed="2026-03-10"), of(f"{later} resolved", changed="2026-03-11")]):
+                pod = imported_one_by_one(*order)
+                rests_on_its_import(pod, f"{later} resolved")
+                assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {f"{later} resolved"}, order
+
+        def test_lets_no_earlier_change_leave_a_record_without_a_state(self):
+            """keeps a record's state changed last, though its time rests on the day its file was brought in, over one its source changed earlier"""
+            for order in permutations([of("a active", changed="2026-03-10"), of("a resolved", changed="2026-03-11")]):
+                pod = imported_one_by_one(*order)
+                pod.turn_to("a")
+                rests_on_its_import(pod, "a resolved")
+                assert pod.reads() == pod.reads("rdflib") == "a resolved", order
 
         @pytest.mark.parametrize("day, expected", [("2026-06-14", "b active"), ("2026-06-16", "a resolved")])
         def test_compares_a_change_with_when_the_person_entered_the_other_state(self, day, expected):
