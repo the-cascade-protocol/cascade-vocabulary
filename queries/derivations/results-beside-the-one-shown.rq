@@ -54,38 +54,34 @@ WHERE {
                                                 <https://ns.cascadeprotocol.org/codes/observationinterpretation/LL>,
                                                 <https://ns.cascadeprotocol.org/codes/observationinterpretation/LU>))))
   } UNION {
-    ?entry cascade:leadMember ?lead .
-    ?lead cascade:recordKind ?recordKind . FILTER (?recordKind IN ("Lab result", "Observation"))
-    OPTIONAL { ?entry cascade:firstValueMember ?first }
-    BIND (IF(EXISTS { ?entry cascade:valueDecidingCandidate ?lead }, ?lead, COALESCE(?first, ?lead)) AS ?deciding)
-    OPTIONAL { ?entry cascade:valueFrom ?shown }
-    BIND (COALESCE(?shown, ?lead) AS ?showing)
-    ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
-    FILTER (!BOUND(?shown) || ?record != ?shown)
-    BIND (EXISTS { ?version cascade:resultValueKind|cascade:component/cascade:resultValueKind ?kind } AS ?valued)
-    FILTER (?valued || BOUND(?shown))
-    OPTIONAL {
+    {
       { SELECT ?entry ?record (MAX(?nearest) AS ?apart)
         WHERE {
           { SELECT ?entry ?record ?side ?part (MIN(?distance) AS ?nearest)
             WHERE {
-              ?entry cascade:valueFrom ?from . ?from pav:hasCurrentVersion ?fromVersion .
-              ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?ownVersion .
+              { ?entry cascade:valueFrom ?from . ?from pav:hasCurrentVersion ?one .
+                ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?two . BIND (1 AS ?side) }
+              UNION
+              { ?entry cascade:valueFrom ?from . ?from pav:hasCurrentVersion ?two .
+                ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?one . BIND (2 AS ?side) }
               FILTER (?record != ?from)
-              VALUES ?side { 1 2 }
-              BIND (IF(?side = 1, ?fromVersion, ?ownVersion) AS ?one)
-              BIND (IF(?side = 1, ?ownVersion, ?fromVersion) AS ?two)
+              # Each part starts from the two records of one entry, or an engine pairs every result of the pod with every other.
               {
+                ?one ^pav:hasCurrentVersion/cascade:inEntry ?entry . ?two ^pav:hasCurrentVersion/cascade:inEntry ?entry .
                 ?one cascade:resultValueKind ?valueKind . ?two cascade:resultValueKind ?otherValueKind .
                 BIND (?one AS ?part) BIND (?two AS ?otherPart)
               } UNION {
+                ?one ^pav:hasCurrentVersion/cascade:inEntry ?entry . ?two ^pav:hasCurrentVersion/cascade:inEntry ?entry .
                 ?one cascade:component ?part . ?part cascade:resultValueKind ?valueKind ; cascade:testCode|cascade:testCodeInOtherSystem ?code .
                 ?two cascade:component ?otherPart . ?otherPart cascade:testCode|cascade:testCodeInOtherSystem ?code ; cascade:resultValueKind ?otherValueKind .
               } UNION {
                 # Each part once with nothing beside it, which counts only where the other states no such part.
                 { ?one cascade:resultValueKind ?valueKind . BIND (?one AS ?part) } UNION { ?one cascade:component ?part . ?part cascade:resultValueKind ?valueKind }
+              } UNION {
+                # Each pair once more, so that one with no value at all has a row too; it counts for nothing beside another.
+                ?entry cascade:valueFrom ?from . BIND (?entry AS ?part)
               }
-              BIND (IF(!BOUND(?otherPart),
+              BIND (IF(?part = ?entry, -1, IF(!BOUND(?otherPart),
                        IF(IF(?part = ?one, EXISTS { ?two cascade:resultValueKind ?none },
                              EXISTS { ?part cascade:testCode|cascade:testCodeInOtherSystem ?shared .
                                       ?two cascade:component ?like . ?like cascade:testCode|cascade:testCodeInOtherSystem ?shared ; cascade:resultValueKind ?likeKind }), 4, 1),
@@ -136,13 +132,26 @@ WHERE {
                                 OPTIONAL { ?node cascade:quantityComparator ?comparator }
                                 OPTIONAL { ?otherPart ?place ?otherNode . ?otherNode cascade:decimalValue ?otherNumber
                                            OPTIONAL { ?otherNode cascade:quantityComparator ?otherComparator } }
-                                FILTER (!BOUND(?otherNumber) || ?number != ?otherNumber || COALESCE(STR(?comparator), "") != COALESCE(STR(?otherComparator), "")) }, 3, 0))))))))
+                                FILTER (!BOUND(?otherNumber) || ?number != ?otherNumber || COALESCE(STR(?comparator), "") != COALESCE(STR(?otherComparator), "")) }, 3, 0)))))))))
                     AS ?distance)
             }
             GROUP BY ?entry ?record ?side ?part }
         }
         GROUP BY ?entry ?record }
+    } UNION {
+      ?entry cascade:leadMember ?lead . ?record cascade:inEntry ?entry .
+      FILTER NOT EXISTS { ?entry cascade:valueFrom ?from }
     }
+    ?entry cascade:leadMember ?lead .
+    ?lead cascade:recordKind ?recordKind . FILTER (?recordKind IN ("Lab result", "Observation"))
+    OPTIONAL { ?entry cascade:firstValueMember ?first }
+    BIND (IF(EXISTS { ?entry cascade:valueDecidingCandidate ?lead }, ?lead, COALESCE(?first, ?lead)) AS ?deciding)
+    OPTIONAL { ?entry cascade:valueFrom ?shown }
+    BIND (COALESCE(?shown, ?lead) AS ?showing)
+    ?record cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+    FILTER (!BOUND(?shown) || ?record != ?shown)
+    BIND (EXISTS { ?version cascade:resultValueKind|cascade:component/cascade:resultValueKind ?kind } AS ?valued)
+    FILTER (?valued || BOUND(?shown))
     BIND (EXISTS { ?record cascade:currentVersionNegativeStatement cascade:CancelledStatement } AS ?cancelled)
     BIND (EXISTS { ?record cascade:currentVersionNegativeStatement ?no FILTER (?no != cascade:CancelledStatement) }
           || (EXISTS { ?deciding pav:hasCurrentVersion/cascade:workflowStatus ?status FILTER (STR(?status) IN ("corrected", "amended")) }
@@ -150,7 +159,7 @@ WHERE {
               && EXISTS { ?certain cascade:countsUnderLens true ; cascade:verdict cascade:Same ;
                                    cascade:justification cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization ;
                                    prov:hadMember ?deciding , ?record }) AS ?silent)
-    BIND (COALESCE(?apart, 1) AS ?how)
+    BIND (COALESCE(IF(?apart < 0, 1, ?apart), 1) AS ?how)
     BIND (EXISTS { ?version cascade:resultInterpretationCode|cascade:component/cascade:resultInterpretationCode ?given
                    FILTER (?given IN (<https://ns.cascadeprotocol.org/codes/observationinterpretation/AA>,
                                      <https://ns.cascadeprotocol.org/codes/observationinterpretation/HH>,
