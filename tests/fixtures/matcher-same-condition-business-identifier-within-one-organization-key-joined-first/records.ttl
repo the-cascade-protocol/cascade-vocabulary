@@ -94,43 +94,53 @@
     prov:wasDerivedFrom :hospitalJune ;
     prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
-:afterMerger a cascade:ProblemOrDiagnosis .
-:afterMergerVersion prov:specializationOf :afterMerger ;
-    dct:identifier "P-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
-    cascade:conditionName "Epilepsy" ;
-    cascade:conditionCode <http://snomed.info/id/84757009> ;
+:thyroidListed a cascade:ProblemOrDiagnosis .
+:thyroidListedVersion prov:specializationOf :thyroidListed ;
+    dct:identifier "P-2"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Hypothyroidism" ;
+    cascade:conditionCode <http://snomed.info/id/40930008> ;
     cascade:conditionCategory "problem-list-item" .
-:afterMergerRevision a cascade:Revision ; cascade:revisionOf :afterMerger ; cascade:version :afterMergerVersion ;
+:thyroidListedRevision a cascade:Revision ; cascade:revisionOf :thyroidListed ; cascade:version :thyroidListedVersion ;
+    prov:wasDerivedFrom :hospitalMarch ;
+    prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:thyroidAfterMerger a cascade:ProblemOrDiagnosis .
+:thyroidAfterMergerVersion prov:specializationOf :thyroidAfterMerger ;
+    dct:identifier "P-2"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Hypothyroidism" ;
+    cascade:conditionCode <http://snomed.info/id/40930008> ;
+    cascade:conditionCategory "problem-list-item" .
+:thyroidAfterMergerRevision a cascade:Revision ; cascade:revisionOf :thyroidAfterMerger ; cascade:version :thyroidAfterMergerVersion ;
     prov:wasDerivedFrom :mergedSummary ;
     prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
-:concern a cascade:ProblemOrDiagnosis .
-:concernVersion prov:specializationOf :concern ;
-    dct:identifier "P-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
-    cascade:conditionName "Epilepsy" ;
-    cascade:conditionCode <http://snomed.info/id/84757009> ;
+:thyroidConcern a cascade:ProblemOrDiagnosis .
+:thyroidConcernVersion prov:specializationOf :thyroidConcern ;
+    dct:identifier "P-2"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Hypothyroidism" ;
+    cascade:conditionCode <http://snomed.info/id/40930008> ;
     cascade:conditionCategory "health-concern" .
-:concernRevision a cascade:Revision ; cascade:revisionOf :concern ; cascade:version :concernVersion ;
+:thyroidConcernRevision a cascade:Revision ; cascade:revisionOf :thyroidConcern ; cascade:version :thyroidConcernVersion ;
     prov:wasDerivedFrom :hospitalJune ;
     prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
-:clinics a cascade:ProblemOrDiagnosis .
-:clinicsVersion prov:specializationOf :clinics ;
-    dct:identifier "P-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
-    cascade:conditionName "Epilepsy" ;
-    cascade:conditionCode <http://snomed.info/id/84757009> ;
+:thyroidClinics a cascade:ProblemOrDiagnosis .
+:thyroidClinicsVersion prov:specializationOf :thyroidClinics ;
+    dct:identifier "P-2"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Hypothyroidism" ;
+    cascade:conditionCode <http://snomed.info/id/40930008> ;
     cascade:conditionCategory "problem-list-item" .
-:clinicsRevision a cascade:Revision ; cascade:revisionOf :clinics ; cascade:version :clinicsVersion ;
+:thyroidClinicsRevision a cascade:Revision ; cascade:revisionOf :thyroidClinics ; cascade:version :thyroidClinicsVersion ;
     prov:wasDerivedFrom :clinicSummary ;
     prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
-:pulled a cascade:ProblemOrDiagnosis .
-:pulledVersion prov:specializationOf :pulled ;
-    dct:identifier "P-1"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
-    cascade:conditionName "Epilepsy" ;
-    cascade:conditionCode <http://snomed.info/id/84757009> ;
+:thyroidPulled a cascade:ProblemOrDiagnosis .
+:thyroidPulledVersion prov:specializationOf :thyroidPulled ;
+    dct:identifier "P-2"^^<urn:oid:2.16.840.1.113883.19.5.99999.5> ;
+    cascade:conditionName "Hypothyroidism" ;
+    cascade:conditionCode <http://snomed.info/id/40930008> ;
     cascade:conditionCategory "problem-list-item" .
-:pulledRevision a cascade:Revision ; cascade:revisionOf :pulled ; cascade:version :pulledVersion ;
+:thyroidPulledRevision a cascade:Revision ; cascade:revisionOf :thyroidPulled ; cascade:version :thyroidPulledVersion ;
     prov:wasDerivedFrom :pull ;
     prov:generatedAtTime "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
