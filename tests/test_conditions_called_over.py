@@ -5,10 +5,11 @@ from dataclasses import replace
 from itertools import permutations, product
 
 import pytest
-from rdflib import XSD, Literal
+from rdflib import XSD, Literal, URIRef
 
-from contract import CASCADE
+from contract import CASCADE, query
 from test_allergies_called_over import Allergies, Reads, active, over
+from test_newest_document import EVERYDAY
 
 AUGUST, OCTOBER, NOVEMBER, DECEMBER = "2026-08-05", "2026-10-05", "2026-11-05", "2026-12-05"
 
@@ -30,7 +31,13 @@ def flagged(status, names="ab"):
     return Reads(status, True, names)
 
 
-ACTIVE, OVER = Reads("active", True), Reads("resolved", False)
+def visit(day=None, **more):
+    """A visit's diagnosis, which gives the condition no clinical status."""
+    return replace(active(day, **more), status=None)
+
+
+ACTIVE, OVER, UNSTATED = Reads("active", True), Reads("resolved", False), Reads("None", False)
+IN_2020, IN_JUNE = began("2019-03-01", ended="2020-04-01"), began("2026-06-01")
 
 # Each pair, and what the entry reads; where no time orders the two its status is by a name, and is not checked.
 PAIRS = {
@@ -41,24 +48,36 @@ PAIRS = {
     "a relapse in October and in remission in November": (over(OCTOBER, "relapse"), over(NOVEMBER, "remission"), flagged("remission")),
     "resolved in October and active in November": (active(NOVEMBER), over(OCTOBER), ACTIVE),
     "resolved in October and a recurrence in November": (over(NOVEMBER, "recurrence"), over(OCTOBER), Reads("recurrence", False)),
-    "of one day": (active(OCTOBER), over(OCTOBER), flagged("None")),
+    "of one day": (active(OCTOBER), over(OCTOBER), flagged("any")),
     "active with no date and resolved in October": (active(), over(OCTOBER), flagged("resolved")),
     "active in October and resolved with no date": (active(OCTOBER), over(), flagged("active")),
     "resolved in both": (over(OCTOBER), over(NOVEMBER), OVER),
-    "no status in October, and resolved in November": (replace(active(OCTOBER), status=None), over(NOVEMBER), OVER),
+    "no status and no days in October, and resolved in November": (visit(OCTOBER), over(NOVEMBER), flagged("resolved")),
+    "no status, begun in June, and resolved with no end in November": (visit(OCTOBER, more=IN_JUNE), over(NOVEMBER), flagged("resolved")),
+    "no status and no days in October, and over in 2020": (visit(OCTOBER), over(NOVEMBER, more=IN_2020), flagged("resolved")),
+    "no status, begun in June, and over in 2020": (visit(OCTOBER, more=IN_JUNE), over(NOVEMBER, more=IN_2020), UNSTATED),
+    "no status, begun in June, in the newer document, and over in 2020": (visit(NOVEMBER, more=IN_JUNE), over(OCTOBER, more=IN_2020), UNSTATED),
+    "no status, begun before the other ended": (visit(OCTOBER, more=began("2019-05-01")), over(NOVEMBER, more=IN_2020), OVER),
+    "no status, begun the day the other ended": (visit(OCTOBER, more=began("2020-04-01")), over(NOVEMBER, more=IN_2020), OVER),
+    "no status, begun in the year the other ended": (visit(OCTOBER, more=began("2020")), over(NOVEMBER, more=IN_2020), flagged("resolved")),
+    "no status, with an end of its own, and resolved": (visit(OCTOBER, more=began("2026-06-01", ended="2026-06-09")), over(NOVEMBER), OVER),
+    "active, begun in June with an end of its own, and over in 2020": (
+        active(OCTOBER, more=began("2026-06-01", ended="2026-06-09")), over(NOVEMBER, more=IN_2020), flagged("resolved")),
+    "refuted, begun in June, and over in 2020": (
+        active(OCTOBER, more=(*IN_JUNE, ("verificationStatus", "refuted"))), over(NOVEMBER, more=IN_2020), OVER),
     "refuted in October, and resolved in November": (active(OCTOBER, more=(("verificationStatus", "refuted"),)), over(NOVEMBER), OVER),
     "one episode, which the other says has ended": (
         active(OCTOBER, more=began("2024-03-01")), over(NOVEMBER, more=began("2024-03-01", ended="2026-09-01")), flagged("resolved")),
     "an episode that began after the other had ended": (
-        active(OCTOBER, more=began("2026-09-01")), over(NOVEMBER, more=began("2024-03-01", ended="2024-04-01")), OVER),
+        active(OCTOBER, more=began("2026-09-01")), over(NOVEMBER, more=began("2024-03-01", ended="2024-04-01")), ACTIVE),
     "an episode that began after the other, of no known onset, had ended": (
-        active(OCTOBER, more=began("2026-09-01")), over(NOVEMBER, more=began("2024-03-01", ended="2024-04-01")[1:]), OVER),
+        active(OCTOBER, more=began("2026-09-01")), over(NOVEMBER, more=began("2024-03-01", ended="2024-04-01")[1:]), ACTIVE),
     "an episode that began the day the other ended": (
         active(OCTOBER, more=began("2024-04-01")), over(NOVEMBER, more=began("2024-03-01", ended="2024-04-01")), flagged("resolved")),
     "an episode that began in the year the other ended": (
         active(OCTOBER, more=began("2024-09-01")), over(NOVEMBER, more=began("2024-03-01", ended="2024")), flagged("resolved")),
     "an episode that began in the month after the other ended": (
-        active(OCTOBER, more=began("2024-05")), over(NOVEMBER, more=began("2024-03-01", ended="2024-04")), OVER),
+        active(OCTOBER, more=began("2024-05")), over(NOVEMBER, more=began("2024-03-01", ended="2024-04")), ACTIVE),
     "an episode beside one that ended before it began": (
         active(OCTOBER, more=began("2026-09-01")), over(NOVEMBER, more=began("2025-03-01", ended="2024-04-01")), flagged("resolved")),
     "an episode of no known onset beside one that ended": (
@@ -81,7 +100,7 @@ def told(*files, turned=False):
 
 def shown(pod, expected, engine="oxigraph"):
     found = pod.allergy(engine)
-    return found if expected.status != "None" else replace(found, status="None")
+    return found if expected.status != "any" else replace(found, status="any")
 
 
 class TestAConditionOneRecordSaysIsOver:
@@ -150,10 +169,46 @@ class TestAConditionOneRecordSaysIsOver:
             """reads active, unmarked, when another hospital's later document says so, be it a repeat (C6)"""
             assert told(*files).allergy() == ACTIVE
 
-        def test_keeps_an_episode_that_began_since(self):
-            """keeps it off the list where the one left that is active began after the one that is over had ended"""
+        def test_lists_an_episode_that_began_since(self):
+            """lists it, unmarked, where another that is active began after the one that is over had ended"""
             assert told(("a", active(OCTOBER, more=began("2024-03-01")), "north"), ("b", over(NOVEMBER, more=began("2024-03-01", ended="2024-04-01")), "north"),
-                        ("c", active(OCTOBER, more=began("2026-09-01")), "south")).allergy() == OVER
+                        ("c", active(OCTOBER, more=began("2026-09-01")), "south")).allergy() == ACTIVE
+
+    class TestGivenAnIllnessThatCameBack:
+        """given a list that says that it was over in 2020, and a record of it that began since"""
+
+        @pytest.mark.parametrize("status, reads", [("active", ACTIVE), (None, UNSTATED)], ids=["active", "no status"])
+        @pytest.mark.parametrize("listed, seen", [(OCTOBER, OCTOBER), (NOVEMBER, OCTOBER), (OCTOBER, NOVEMBER)],
+                                 ids=["of one day", "the list's file newer", "the visit's file newer"])
+        @pytest.mark.parametrize("names", ["ab", "ba"])
+        @pytest.mark.parametrize("turned", [False, True])
+        def test_reads_as_the_later_record_says(self, status, reads, listed, seen, names, turned):
+            """reads as the later record says, unmarked, and takes its date from it, in any order of one hospital's files"""
+            pod = told((names[0], over(listed, more=IN_2020), "north"), (names[1], replace(visit(seen, more=IN_JUNE), status=status), "north"), turned=turned)
+            assert pod.allergy() == reads
+            [row] = pod.derived("oxigraph", EVERYDAY).select(query("reads/entries.rq"))
+            assert str(row.get("date")) == "2026-06-01"
+
+        @pytest.mark.parametrize("files", list(permutations([
+            ("a", over(NOVEMBER, more=IN_2020), "north"), ("b", visit(OCTOBER, more=IN_JUNE), "north"), ("c", over(NOVEMBER, more=began("2026-06-01", ended="2026-07-01")), "south")])))
+        def test_reads_over_once_that_episode_is(self, files):
+            """is over again, unmarked, once a record says when that episode ended"""
+            assert told(*files).allergy() == OVER
+
+        @pytest.mark.parametrize("status, reads", [("active", ACTIVE), (None, UNSTATED)], ids=["active", "no status"])
+        def test_puts_aside_what_the_person_entered_of_the_old_one(self, status, reads):
+            """reads as the hospital's later record says where the person entered that the earlier one was over"""
+            pod = told(("a", replace(visit(OCTOBER, more=IN_JUNE), status=status), "north"))
+            pod.enters("b", "resolved", NOVEMBER)
+            pod.add(*((URIRef("urn:x:version:b-entered"), CASCADE[term], value) for term, value in IN_2020))
+            pod.joins("a", "b")
+            assert pod.allergy() == reads
+
+        def test_follows_a_before(self):
+            """reads over where the person says that the later record's state is the older one"""
+            pod = told(("a", active(OCTOBER, more=IN_JUNE), "north"), ("b", over(NOVEMBER, more=IN_2020), "south"))
+            pod.is_placed_before("a", "b")
+            assert pod.allergy() == OVER
 
     class TestGivenWhatAPersonSaid:
         """given what a person said"""
