@@ -99,7 +99,7 @@ Feature: The calls that write
       When Ben writes "<body>" on 2026-03-02 at 09:00
       And the query is:
         """
-        SELECT ?at ?absent ?reason WHERE {
+        SELECT DISTINCT ?at ?absent ?reason WHERE {
           GRAPH <urn:cascade:steps> { <urn:cascade:step:<body>> prov:generated ?file }
           GRAPH ?file {
             ?act prov:qualifiedAssociation|(prov:wasGeneratedBy/prov:qualifiedAssociation) ?association .
@@ -117,10 +117,60 @@ Feature: The calls that write
         | what                         | body                                               | at                                   | absent               | reason                                                            |
         | judgment                     | judge-taking-ventolin-said-in-january              | "2026-01-15T09:00:00Z"^^xsd:dateTime |                      |                                                                   |
         | note                         | annotate-asthma-comment-said-in-january            | "2026-01-15T09:00:00Z"^^xsd:dateTime |                      |                                                                   |
-        | entry                        | enter-hay-fever-said-in-january                    | "2026-01-15T09:00:00Z"^^xsd:dateTime |                      |                                                                   |
         | judgment of an unknown day   | judge-taking-ventolin-said-on-an-unknown-day       |                                      | prov:generatedAtTime | <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> |
         | retraction of an unknown day | retract-the-peanut-question-said-on-an-unknown-day |                                      | prov:startedAtTime   | <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> |
-        | entry of an unknown day      | enter-hay-fever-said-on-an-unknown-day             |                                      | prov:startedAtTime   | <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> |
+
+    Scenario Outline: an entry said <when> states that day for its session, and says it on no other
+      Given a new pod for Dev on 2026-02-01 at 08:00
+      When Dev writes "<body>" on 2026-03-02 at 09:00
+      And the query is:
+        """
+        SELECT DISTINCT ?at ?absent ?reason WHERE {
+          GRAPH <urn:cascade:steps> { <urn:cascade:step:<body>> prov:generated ?file }
+          GRAPH ?file {
+            ?act prov:qualifiedAssociation|(prov:wasGeneratedBy/prov:qualifiedAssociation) ?association .
+            FILTER (isIRI(?act))
+            OPTIONAL { ?act prov:generatedAtTime|prov:startedAtTime ?at }
+            OPTIONAL { ?act cascade:valueAbsentForReason [ cascade:absentValueProperty ?absent ; cascade:absentReasonCode ?reason ] }
+          }
+        }
+        """
+      Then it answers:
+        | at   | absent   | reason   |
+        | <at> | <absent> | <reason> |
+
+      Examples:
+        | when                         | body                                               | at                                   | absent               | reason                                                            |
+        | in January                   | enter-hay-fever-said-in-january                    | "2026-01-15T09:00:00Z"^^xsd:dateTime |                      |                                                                   |
+        | on a day no one knows        | enter-hay-fever-said-on-an-unknown-day             |                                      | prov:startedAtTime   | <https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown> |
+
+    Scenario Outline: of an answer said in January and one said in February, put into a new pod <order>, the later said is the entry's
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "<first>" on 2026-04-01 at 09:00
+      And Ben writes "<second>" on 2026-04-01 at 09:01
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                                         |
+        | taking answer          | stoppedTaking                                                 |
+        | taking answer at       | 2026-02-15 at 09:00                                           |
+        | taking answer judgment | the judgment "judge-stopped-taking-ventolin-said-in-february" |
+
+      Examples:
+        | order                   | first                                          | second                                         |
+        | in the order said       | judge-taking-ventolin-said-in-january          | judge-stopped-taking-ventolin-said-in-february |
+        | the later one first     | judge-stopped-taking-ventolin-said-in-february | judge-taking-ventolin-said-in-january          |
+        | after an undated one    | judge-taking-ventolin-said-on-an-unknown-day   | judge-stopped-taking-ventolin-said-in-february |
+        | before an undated one   | judge-stopped-taking-ventolin-said-in-february | judge-taking-ventolin-said-on-an-unknown-day   |
+
+    Example: an answer said on a day no one knows stands where no other does, and shows no day
+      Given a new pod for Ben on 2026-02-01 at 08:00
+      And Ben enters "inhalers" on 2026-02-01 at 08:30
+      When Ben writes "judge-taking-ventolin-said-on-an-unknown-day" on 2026-04-01 at 09:00
+      Then the entry of medication "Ventolin" shows:
+        | field                  | value                                                       |
+        | taking answer          | taking                                                      |
+        | taking answer at       | none                                                        |
+        | taking answer judgment | the judgment "judge-taking-ventolin-said-on-an-unknown-day" |
 
     Scenario Outline: an answer said <when> is refused, and writes nothing
       Given a new pod for Ben on 2026-02-01 at 08:00

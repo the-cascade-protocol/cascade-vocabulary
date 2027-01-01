@@ -47,10 +47,10 @@ WHERE {
             OPTIONAL { ?s cascade:sightedInDocument ?document }
             OPTIONAL { ?s pav:lastUpdateOn ?changed }
           }
-          BIND (COALESCE(IF(COALESCE(?cameAt > ?at, !BOUND(?at)),
+          BIND (!BOUND(?s) || COALESCE(IF(COALESCE(?cameAt > ?at, !BOUND(?at)),
                             COALESCE(?changed, IF(?basis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?cameAt, ?seen)) <= COALESCE(?at, ?cameAt),
                             ?broughtAt < ?at),
-                         !BOUND(?s)) AS ?heldThen)
+                         false) AS ?heldThen)
           BIND (IF(?basis = cascade:ObservedFromEntrySessionStarted, ?seen, ?changed) AS ?said)
         }
         GROUP BY ?judgment ?named }
