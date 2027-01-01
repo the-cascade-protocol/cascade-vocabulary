@@ -1402,6 +1402,24 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:ValueAbsentForReasonShape ; sh:resultPath cascade:absentReasonCode ] ] .
 
+<#dates-and-absent-values/absent-reason-in-words> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-reason-in-words.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-reason-in-words-and-a-code> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-reason-in-words-and-a-code.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#dates-and-absent-values/absent-with-no-reason> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-with-no-reason.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ValueAbsentForReasonShape ] ] .
+
+<#dates-and-absent-values/absent-reason-in-empty-words> a sht:Validate ;
+  mf:action [ sht:dataGraph <dates-and-absent-values/absent-reason-in-empty-words.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:ValueAbsentForReasonShape ; sh:resultPath cascade:absentReasonText ] ] .
+
 <#dates-and-absent-values/padded-time-misnamed> a sht:Validate ;
   mf:action [ sht:dataGraph <dates-and-absent-values/padded-time-misnamed.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
