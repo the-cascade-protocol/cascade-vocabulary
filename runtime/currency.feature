@@ -623,8 +623,7 @@ Feature: Currency
     cancelled is not replaced by a document's number. A record the person entered that only waits says nothing of the value,
     so the documents decide, and a newer one of them that says there is none still hides an older one's number.
 
-    The flags are every member's still, so one can belong to another member's number. cascade-runtime-js#1564 has what
-    is left to settle there.
+    The flags go with the value (C6i).
 
     No example here shows this rule: no scripted input joins a result that waits to one that has its value. The fixture
     tests/fixtures/a-result-takes-its-value-from-the-first-member-that-states-one shows it, and
@@ -815,7 +814,7 @@ Feature: Currency
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
     word, with the records on both sides. A word says what a record states. It never says which record is right, and no
     source said that the two disagree. An entry may also leave open what matters, and then
-    one record alone carries the word. To add a word is to add a concept, the derived property its
+    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review. To add a word is to add a concept, the derived property its
     cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
     queries/reads/disagreements.rq and queries/reads/review.rq.
 
@@ -942,6 +941,41 @@ Feature: Currency
       And the review lists:
         | needs       | records                                                                                                   |
         | do-not-take | medication RxNorm 197361 "amlodipine 5 MG, June", medication RxNorm 197361 "amlodipine 5 MG, do not take" |
+
+  Rule: C6i. A result's entry shows the flags of the value it shows, and says when another record gives another value
+    cascade-runtime-js#1564. FHIR R4 (https://hl7.org/fhir/R4/observation-definitions.html#Observation.interpretation) calls
+    an interpretation "A categorical assessment of an observation value", and says the same of a component's. So a flag goes
+    with its own record's value, and a 7.1 never reads as normal because another record flagged its 4.1 so. The entry shows
+    the flags of each member that states the value shown, and of each that states no value (cascade:flagsFrom). That the flag
+    of a record with no value is shown is a choice: no standard says which value such a flag is of, and to drop it would hide it.
+
+    A flag left out must still reach the person, and so must the number it is of. So the row says, in its disagreements
+    (C6h), what another member gives:
+    - different-result-values: a value that differs from the one shown;
+    - different-result-units: a number in another unit, where no value is found to differ;
+    - critical-value-not-shown, beside either of these or alone: a value that is not the one shown, flagged AA, HH or LL. HL7's
+      ObservationInterpretation names these critical abnormal, critical high and critical low, and has the last two under the first. Of HH it says
+      (https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html) "above a reference level at which immediate
+      action should be considered for patient safety";
+    - flag-not-shown: a value that no rule can compare with the one shown, as two answers in different words, with a flag that
+      is neither N nor critical and that the record shown does not state.
+    The last two hold also where the entry shows no value because the member that decides says that there is none (C6g).
+
+    Values are compared as the matcher compares them (matcher.feature, M21), so the row and the review's finding of two
+    results never say different things: 7.1 and 7.10 are one value, mmol/l is mmol/L, and 190 mg/dL beside 10.5 mmol/L is a
+    number in two units, which no rule converts. Two texts are one value when only letter case and spaces differ, and otherwise
+    are not compared. A blood pressure is compared by its components, each with the one of the same code.
+
+    Nothing is said of a record that says no (M26): says-no has what it says, and one cancelled says that there is no
+    observation. Nor of one that the record shown corrects: the two have one business identifier and code within one
+    organization (M22), and the one shown says that it was corrected or amended. Where it is the other that says so, or both, the row
+    does say it: the number shown may then be the one that was wrong. The review leaves both cases out.
+
+    The review has no item of these words. What it asks of two results is the matcher's finding of them, of the kind
+    different-result-values or different-result-units, which a person answers; the row says the words after that too.
+
+    No example here shows this rule: no scripted input joins two results that differ. tests/test_results_that_differ.py shows
+    each case in every order of import.
 
   Rule: C7. A person's ClockDiscounted ranks every sighting whose time its act's clock gave as carrying no time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a
