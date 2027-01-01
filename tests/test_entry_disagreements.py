@@ -55,6 +55,7 @@ class Case:
 
 
 DNT = "do-not-take"
+OF_A_RESULT = {"different-result-values", "different-result-units", "critical-value-not-shown", "flag-not-shown"}
 MEDICINES = {
     "one clinic's order becomes a no after the two were joined": Case(
         (Said("north", "2026-10-01"), Said("south", "2026-10-01"), no("south", "2026-11-01")), (("north", "south"),),
@@ -321,7 +322,10 @@ class TestWords:
     """
 
     def test_has_each_word_in_both_reads_and_among_the_warnings_a_person_answers(self):
-        """has each word in both reads, and among the warnings a person acknowledges but for those a Taking answers"""
+        """has each word in both reads, and among the warnings a person acknowledges but for those a Taking answers
+
+        The words of a result's value and flags are on the row alone (C6i): the review has the matcher's finding of the two.
+        """
         scheme, concepts = terms(), set(terms().subjects(SKOS.inScheme, CASCADE.EntryDisagreements))
         words = {str(scheme.value(each, SKOS.notation)): (name_of(scheme.value(each, CASCADE.disagreementProperty).replace("#", ":")),
                                                           name_of(each.replace("#", ":"))) for each in concepts}
@@ -335,7 +339,7 @@ class TestWords:
         listed = dict(re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\)', query("reads/disagreements.rq")))
         warning = documents()["judge.schema.json"]["$defs"]["acknowledged"]["properties"]["warning"]["x-cascade-values"]
         assert rows == warns
-        assert asks == {against: word for word, (against, _) in words.items() if word not in warns}
+        assert asks == {against: word for word, (against, _) in words.items() if word not in warns and word not in OF_A_RESULT}
         assert listed == {against: word for word, (against, _) in words.items()}
         assert warning == {word: f"cascade:{concept}" for word, (_, concept) in warns.items()}
 
