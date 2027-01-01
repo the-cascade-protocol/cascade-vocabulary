@@ -37,10 +37,11 @@ def over(made=None, status="resolved", **more):
 class Allergies(Clinics):
     def __init__(self):
         super().__init__(CASCADE.AllergyOrIntolerance)
+        self.worded = {}
 
-    def says(self, name, each, custodian=None):
-        """One import of one document that gives the record this state."""
-        words = f"{name} {self.acts}"
+    def says(self, name, each, custodian=None, again=False):
+        """One import of one document that gives the record this state; again, in the words of its last one."""
+        words = self.worded[name] = self.worded[name] if again else f"{name} {self.acts}"
         self.import_(Document(words, made=each.made, changed=each.changed, pulled=each.pulled, of=name,
                               server=f"https://{name}.example/fhir" if each.pulled else None))
         version, document = URIRef(f"urn:x:version:{words.replace(' ', '-')}"), URIRef(f"urn:x:document-{self.acts}-0")
@@ -150,6 +151,22 @@ def shown(pod, expected, engine="oxigraph"):
 
 
 CALLED_OVER = (active(OCTOBER), over(NOVEMBER))
+ANSWERS = [CASCADE.StillPresent, CASCADE.NoLongerPresent, CASCADE.NotSureIfPresent]
+
+
+def of_two_hospitals(one=CALLED_OVER[0], other=CALLED_OVER[1]):
+    pod = Allergies()
+    pod.says("a", one, custodian="north")
+    pod.says("b", other, custodian="south")
+    pod.joins("a", "b")
+    return pod
+
+
+def repeats(pod, name, each, under=None):
+    """The next document of the record's hospital, which says the same of it, under its own name or a new one."""
+    pod.says(under or name, each, custodian={"a": "north", "b": "south"}[name], again=under is None)
+    if under:
+        pod.joins(name, under)
 
 
 class TestAnAllergyOneRecordSaysIsOver:
@@ -308,3 +325,66 @@ class TestAnAllergyOneRecordSaysIsOver:
             pod.says("c", active(NOVEMBER, more=more), custodian=custodian)
             pod.joins("a", "c")
             assert pod.allergy(engine) == Reads("resolved", not covered, "abc", "" if covered else "abc")
+
+        @pytest.mark.parametrize("under", [None, "c"], ids=["its own name", "a new name"])
+        @pytest.mark.parametrize("name", ["a", "b"], ids=["the active one", "the one that is over"])
+        @pytest.mark.parametrize("verdict", [None, *ANSWERS], ids=lambda each: each and name_of(each) or "no answer")
+        def test_reads_a_hospitals_repeat_as_nothing_new(self, verdict, name, under):
+            """reads a hospital's later repeat as nothing new: what the person said was over stays off the list, and no answer is asked for twice"""
+            pod = of_two_hospitals()
+            if verdict:
+                pod.is_answered(verdict, "a", "b")
+            repeats(pod, name, active(DECEMBER) if name == "a" else over(DECEMBER), under)
+            marked = f"ab{under or ''}"
+            if verdict == CASCADE.NoLongerPresent:
+                assert pod.allergy() == Reads("active" if name == "a" else "resolved", False, marked)
+            elif name == "a":
+                assert pod.allergy() == ACTIVE
+            else:
+                assert pod.allergy() == replace(disputed("resolved", marked), asked="" if verdict else marked)
+
+        @pytest.mark.parametrize("under", [None, "c"], ids=["its own name", "a new name"])
+        def test_reads_a_repeat_the_same_on_rdflib(self, under):
+            """reads the repeat of one the person said is over the same on rdflib too"""
+            pod = of_two_hospitals()
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
+            repeats(pod, "a", active(DECEMBER), under)
+            assert pod.allergy("rdflib") == Reads("active", False, f"ab{under or ''}")
+
+        @pytest.mark.parametrize("verdict, listed", [(CASCADE.NoLongerPresent, False), (CASCADE.StillPresent, True)], ids=["over", "still there"])
+        def test_takes_an_answer_given_after_the_repeat(self, verdict, listed):
+            """takes the newest answer, also one given after the repeat"""
+            pod = of_two_hospitals()
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b", at=NOVEMBER)
+            repeats(pod, "a", active(DECEMBER))
+            pod.is_answered(verdict, "a", "b", at=DECEMBER)
+            assert pod.allergy() == (ACTIVE if listed else Reads("active", False, "ab"))
+
+        @pytest.mark.parametrize("more", [(("allergyCriticality", "high"),), (("severityStatedForAllergy", "severe"),)], ids=["criticality", "severity"])
+        @pytest.mark.parametrize("name", ["a", "c"], ids=["its own name", "a new name"])
+        def test_lists_it_again_when_a_later_active_says_more(self, name, more):
+            """lists it again when the later document that says it is active says something new of it"""
+            pod = of_two_hospitals()
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
+            pod.says(name, active(DECEMBER, more=more), custodian="north")
+            if name == "c":
+                pod.joins("a", "c")
+            assert pod.allergy() == ACTIVE
+
+        def test_lists_it_again_when_another_hospital_says_it_is_active(self):
+            """lists it again when a hospital the person was not asked about says later that it is active"""
+            pod = of_two_hospitals()
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
+            pod.says("c", active(DECEMBER), custodian="east")
+            pod.joins("a", "c")
+            assert pod.allergy() == ACTIVE
+
+        def test_needs_no_answer_over_one_the_question_did_not_name(self):
+            """stays off the list though a third record was over before the active one, which the question did not name"""
+            pod = of_two_hospitals()
+            pod.says("c", over("2026-09-05"), custodian="east")
+            pod.joins("a", "c")
+            assert pod.allergy() == disputed("resolved", "ab")
+            pod.is_answered(CASCADE.NoLongerPresent, "a", "b")
+            repeats(pod, "a", active(DECEMBER))
+            assert pod.allergy() == Reads("active", False, "ab")
