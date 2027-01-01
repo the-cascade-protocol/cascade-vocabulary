@@ -402,3 +402,57 @@ class TestAnAnswerAfterWhichASourceSaysMore:
         pod.joins("a", "b")
         pod.is_answered(CASCADE.StoppedTaking, "a")
         assert shows(pod) == (1, {NO_STOP})
+
+
+TAKEN = report("active", "2018-02-01", made=JUNE, **asserted(JUNE))
+PRESCRIBED, UNDATED = order("active", JUNE), replace(order("active", None), made=JUNE)
+# The files of one or two hospitals, each record with the source that lists it.
+FILES = {
+    "a prescription and a list": {"a": (PRESCRIBED, "north"), "n": (LIST, "south")},
+    "a prescription with no day and a list": {"a": (UNDATED, "north"), "n": (LIST, "south")},
+    "a use with no start and a list": {"a": (replace(TAKEN, start=None), "north"), "n": (LIST, "south")},
+    "two rows of one hospital and a list": {"a": (OPEN, "north"), "b": (PRESCRIBED, "north"), "n": (LIST, "south")},
+    "an open use and a stopped prescription": {"a": (OPEN, "north"), "a2": (order("stopped", OCTOBER), "south")},
+}
+
+
+class TestTheSameFilesAgainAndAgain:
+    """A question that was answered, when the same files come again · queries/derivations/news-of-a-medication.rq
+
+    @rule currency C6h
+    """
+
+    @pytest.mark.parametrize("files", FILES)
+    @pytest.mark.parametrize("verdict, row", [("StoppedTaking", False), ("StoppedTaking", True), ("Taking", True), ("NotSureIfTaking", True)],
+                             ids=["stopped, of all", "stopped, of one row", "taking, of one row", "not sure, of one row"])
+    @pytest.mark.parametrize("renamed", [False, True], ids=["on a later day", "under new names"])
+    def test_ask_nothing_more(self, files, verdict, row, renamed):
+        """ask at most once more, and nothing from the second time on, whichever row the answer named"""
+        pod, rows, asked = Medicines(), {}, []
+
+        def brings(time):
+            for name, (each, source) in FILES[files].items():
+                new = f"{name}v{time}" if renamed and time else name
+                day = f"2026-11-{10 + time}"
+                again = each if not time else replace(each, made=day, more=(("assertedDate", as_written(day)),) if each.more else ())
+                pod.lists(new, again, custodian=source, dose=1)
+                # The matcher joins neither a list that says no (M26) nor a prescription with no day (M15).
+                key = new if each.status == "not-taken" or each == UNDATED else name[0]
+                rows.setdefault(key, []).append(new) if new not in rows.get(key, []) else None
+                if len(rows[key]) > 1:
+                    pod.joins(*rows[key])
+
+        def answers():
+            store = pod.derived("oxigraph", EVERYDAY)
+            item = {name_of(each["named"]) for each in store.select(query("reads/review.rq")) if str(each["kind"]) in ASKING}
+            if not item:
+                return 0
+            one = next(names for key, names in sorted(rows.items()) if key[0] != "n" and item & set(names))
+            pod.import_()
+            pod.is_answered(CASCADE[verdict], *(one if row else item))
+            return 1
+
+        for time in range(5):
+            brings(time)
+            asked.append(answers())
+        assert asked[0] == 1 and sum(asked[1:]) <= 1 and asked[2:] == [0, 0, 0], asked
