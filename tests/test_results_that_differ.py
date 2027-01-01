@@ -1,14 +1,16 @@
 """What the entry of a lab result says when its records give different values, in every order their documents can be
 imported in: whose flags it shows, and the words that say another record gives another value."""
 
+import re
 from dataclasses import dataclass
 from itertools import permutations
 
 import pytest
 from rdflib import Literal, URIRef
-from rdflib.namespace import XSD
+from rdflib.namespace import SKOS, XSD
 
 from contract import CASCADE, PROV, query
+from ontologies import terms
 from test_entry_disagreements import Clinics, Said, name_of, record
 from test_newest_document import CURRENT_VERSION, EVERYDAY, PERSON
 
@@ -83,7 +85,7 @@ def pressure(of, made, systolic, diastolic=None, *flags):
 
 @dataclass(frozen=True)
 class Case:
-    """The documents, the records whose flags the entry of them shows, and each word with the other record it is said of.
+    """The documents, the codes of the flags the entry of them shows, and each word with the other record it is said of.
     `certain` joins them by the one business identifier and code of one organization (R18), and `matched` has the matcher
     say so and not a person."""
     documents: tuple
@@ -101,22 +103,22 @@ def either(name, older, newer, **expected):
 CASES = {
     # The five of cascade-runtime-js#1564.
     **either("a waiting record and a critical one", number("north", OLD, "7.1", "HH"), Result("south", NEW, status="registered"),
-             flags=("north",)),
+             flags=("HH",)),
     **either("a waiting record with a flag of its own", number("north", OLD, "7.1"), Result("south", NEW, Gives(flags=("HH",)), "registered"),
-             flags=("south",)),
+             flags=("HH",)),
     **either("a dangerous number beside an older one flagged normal", number("north", OLD, "4.1", "N"), number("south", NEW, "7.1"),
              words={VALUES: "north"}),
     **either("an ordinary number beside an older one flagged critical", number("north", OLD, "7.1", "HH"), number("south", NEW, "4.1"),
              words={VALUES: "north", CRITICAL: "north"}),
     **either("an ordinary number flagged normal beside an older one flagged critical", number("north", OLD, "7.1", "HH"),
-             number("south", NEW, "4.1", "N"), flags=("south",), words={VALUES: "north", CRITICAL: "north"}),
+             number("south", NEW, "4.1", "N"), flags=("N",), words={VALUES: "north", CRITICAL: "north"}),
     # One value.
     **either("one number written 7.1 and 7.10, in mmol/L and mmol/l", number("north", OLD, "7.1", "H"), number("south", NEW, "7.10", unit="mmol/l"),
-             flags=("north",)),
-    **either("one number, each with a flag", number("north", OLD, "7.1", "H"), number("south", NEW, "7.1", "N"), flags=("north", "south")),
-    **either("one answer in words, in two cases", words("north", OLD, "POSITIVE", "A"), words("south", NEW, "Positive "), flags=("north",)),
+             flags=("H",)),
+    **either("one number, each with a flag", number("north", OLD, "7.1", "H"), number("south", NEW, "7.1", "N"), flags=("H", "N")),
+    **either("one answer in words, in two cases", words("north", OLD, "POSITIVE", "A"), words("south", NEW, "Positive "), flags=("A",)),
     **either("one coded answer", Result("north", OLD, Gives(answer="http://snomed.info/id/1", flags=("A",))),
-             Result("south", NEW, Gives(answer="http://snomed.info/id/1")), flags=("north",)),
+             Result("south", NEW, Gives(answer="http://snomed.info/id/1")), flags=("A",)),
     # Two values.
     **either("one number in two units", number("north", OLD, "190", "HH", unit="mg/dL"), number("south", NEW, "10.5"),
              words={UNITS: "north", CRITICAL: "north"}),
@@ -132,7 +134,7 @@ CASES = {
              words={CRITICAL: "north"}),
     **either("two answers in words, the older flagged normal", words("north", OLD, "Not seen", "N"), words("south", NEW, "Detected")),
     **either("two answers in words, each flagged abnormal", words("north", OLD, "Detected", "A"), words("south", NEW, "Seen", "A"),
-             flags=("south",)),
+             flags=("A",)),
     # One says that it corrects the other.
     **either("a corrected result of the same identifier", number("north", OLD, "7.1", "HH"), number("south", NEW, "4.1", status="corrected"),
              certain=True),
@@ -141,7 +143,7 @@ CASES = {
     **either("a corrected result only joined", number("north", OLD, "7.1", "HH"), number("south", NEW, "4.1", status="corrected"),
              words={VALUES: "north", CRITICAL: "north"}),
     **either("an older corrected result of the same identifier, flagged critical", number("north", OLD, "7.1", "HH", status="corrected"),
-             number("south", NEW, "4.1", "N"), certain=True, flags=("south",), words={VALUES: "north", CRITICAL: "north"}),
+             number("south", NEW, "4.1", "N"), certain=True, flags=("N",), words={VALUES: "north", CRITICAL: "north"}),
     **either("two corrected results of the same identifier", number("north", OLD, "7.1", "HH", status="corrected"),
              number("south", NEW, "4.1", status="amended"), certain=True, words={VALUES: "north", CRITICAL: "north"}),
     # No number is shown.
@@ -151,10 +153,33 @@ CASES = {
              words={UNSHOWN: "north"}),
     **either("an older record that the number was not observed", Result("north", OLD, Gives("7.1", flags=("HH",)), absent=True),
              number("south", NEW, "4.1"), words={"says-no": "north"}),
-    **either("an older number that was called off", number("north", OLD, "7.1", "HH", status="cancelled"), number("south", NEW, "4.1")),
+    # One was called off: it holds a number, and its critical flag is said.
+    **either("an older number that was called off", number("north", OLD, "7.1", "HH", status="cancelled"), number("south", NEW, "4.1"),
+             words={CRITICAL: "north"}),
+    **either("an older number that was called off, flagged high", number("north", OLD, "7.1", "H", status="cancelled"), number("south", NEW, "4.1")),
+    **either("an older number that was called off, and a waiting record", number("north", OLD, "7.1", "HH", status="cancelled"),
+             Result("south", NEW, status="registered"), words={CRITICAL: "north"}),
+    **either("a newer number that was called off, which hides the older and is not shown", number("north", OLD, "4.1"),
+             number("south", NEW, "7.1", "HH", status="cancelled"), words={CRITICAL: "south"}),
+    # A record with no number, and a flag, beside another's number.
+    **{f"a number, and a record with none that is {status} and flagged normal": Case(
+        (number("south", NEW, "7.1"), Result("north", OLD, Gives(flags=("N",)), status)))
+       for status in ("final", "registered", "cancelled", "corrected")},
+    **either("a critical number, and a waiting record flagged normal", number("north", OLD, "7.1", "HH"),
+             Result("south", NEW, Gives(flags=("N",)), "registered"), flags=("HH",)),
+    **either("a number, and a record with none that is flagged normal and high", number("south", NEW, "7.1"),
+             Result("north", OLD, Gives(flags=("N", "H"))), flags=("H",)),
+    **either("a number, and a record with none that was called off and is flagged critical", number("south", NEW, "4.1"),
+             Result("north", OLD, Gives(flags=("HH",)), "cancelled"), flags=("HH",)),
+    **either("a number, and a record with none whose flag is not one of how normal it is", number("south", NEW, "7.1"),
+             Result("north", OLD, Gives(flags=("POS",))), words={UNSHOWN: "north"}),
+    **either("a blood pressure, and a record with none that is flagged normal", pressure("south", NEW, "210", "80"),
+             Result("north", OLD, Gives(flags=("N",)))),
+    **either("no number is shown, and the record that says so is flagged normal", number("north", OLD, "7.1", "HH"),
+             Result("south", NEW, Gives(flags=("N",)), "amended"), flags=("N",), words={CRITICAL: "north"}),
     # A reason in words alone hides no number (C6g).
     **{f"a newer final record with a reason in words alone, joined by {by}": Case(
-        (number("north", OLD, "7.1", "HH"), Result("south", NEW, reason=True)), ("north",), matched=matched)
+        (number("north", OLD, "7.1", "HH"), Result("south", NEW, reason=True)), ("HH",), matched=matched)
        for by, matched in (("a person", False), ("the matcher", True))},
     # Blood pressures.
     **either("one blood pressure", pressure("north", OLD, "120", "80"), pressure("south", NEW, "120.0", "80")),
@@ -167,7 +192,7 @@ CASES = {
         words={VALUES: "north"}),
     "three records, two of one number": Case(
         (number("north", OLD, "7.1", "HH"), number("east", "2026-10-15", "4.10", "N"), number("south", NEW, "4.1")),
-        flags=("east",), words={VALUES: "north", CRITICAL: "north"}),
+        flags=("N",), words={VALUES: "north", CRITICAL: "north"}),
 }
 ORDERS = [pytest.param(case, order, id=f"{name}, order {at}") for name, case in CASES.items()
           for at, order in enumerate(permutations(case.documents), 1)]
@@ -201,11 +226,11 @@ def told(case, documents):
 
 
 def shows(pod, engine="oxigraph"):
-    """The records whose flags the one entry shows, and each of its words with the records it is said of, the one the
+    """The codes of the flags the one entry shows, and each of its words with the records it is said of, the one the
     entry shows left out."""
     store = pod.derived(engine, EVERYDAY)
     triples = list(store.triples())
-    flags = tuple(sorted(name_of(o) for _, p, o in triples if p == CASCADE.flagsFrom))
+    flags = tuple(sorted(str(o).removeprefix(FLAG) for _, p, o in triples if p == CASCADE.showsFlag))
     listed = {}
     for row in store.select(query("reads/disagreements.rq")):
         listed.setdefault(str(row["disagreement"]), set()).add(name_of(row["other"]))
@@ -242,6 +267,28 @@ class TestWhatTheEntryOfAResultSaysOfItsRecords:
 
         def test_shows_its_flags_and_no_word(self):
             """shows its flags, and no word"""
-            alone = Case((number("north", OLD, "7.1", "HH"),), ("north",))
+            alone = Case((number("north", OLD, "7.1", "HH"),), ("HH",))
             pod = told(Case(()), alone.documents)
-            assert shows(pod) == (("north",), {})
+            assert shows(pod) == (("HH",), {})
+
+
+class TestTheCodesTheRuleNames:
+    """The codes the rule names · queries/derivations/results-beside-the-one-shown.rq, cascade:ResultFlagMeanings"""
+
+    def test_are_those_under_abnormal_and_under_critical_abnormal(self):
+        """are those the vocabulary's hierarchy has at or under A, and at or under AA
+
+        So each flag whose meaning is other than normal is one, and N, the one code that means normal, is none.
+        """
+        scheme = terms()
+
+        def under(code):
+            return {str(each).removeprefix(FLAG) for each in scheme.transitive_subjects(SKOS.broader, URIRef(FLAG + code))}
+
+        lists = [set(re.findall(r"<" + re.escape(FLAG) + r"([^>]+)>", each))
+                 for each in re.findall(r" IN \(([^()]*)\)", query("derivations/results-beside-the-one-shown.rq")) if FLAG in each]
+        matched = {str(scheme.value(each, SKOS.exactMatch)).removeprefix(FLAG): str(scheme.value(each, SKOS.notation))
+                   for each in scheme.subjects(SKOS.inScheme, CASCADE.ResultFlagMeanings)}
+        assert sorted(lists, key=len) == [under("AA"), under("A")]
+        assert set(matched) - under("A") == {"N"}
+        assert under("N") == {"N"}
