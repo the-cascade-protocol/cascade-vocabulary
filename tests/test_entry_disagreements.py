@@ -109,6 +109,9 @@ MEDICINES = {
         {("north", "south"): ("active", {DNT: ("north", "south")})}),
     "two nos": Case(
         (no("north", "2026-10-01"), no("south", "2026-11-01")), (("north", "south"),), {("north", "south"): (DNT, {})}),
+    **{f"a no in force and another clinic's newer copy of it, {status}": Case(
+        (no("north", "2026-10-01"), no("south", "2026-11-01", status)), (("north", "south"),), {("north", "south"): (DNT, {})})
+       for status in ["on-hold", "draft", "completed", "stopped", "cancelled"]},
     "medicines with no code, joined by a person": Case(
         (Said("north", "2026-10-01", code=None), no("south", "2026-11-01", code=None)), (("north", "south"),),
         {("north", "south"): ("active", {DNT: ("north", "south")})}),

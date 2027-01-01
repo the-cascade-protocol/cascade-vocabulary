@@ -410,9 +410,10 @@ Feature: Currency
     The status and the dates come from the members of the first of these that the entry holds any of, those passed over
     left out (cascade:speakingMember, queries/derivations/speaking-members.rq): those that make no negative statement (M26)
     and are no proposal; those of the class do-not-take (L1); the others that make a negative statement; and the proposals
-    of a medication (cascade:medicationRequestIntent "proposal"). No source says which of two records an entry shows: this
-    order is a choice, so that one record's status does not change with the order of import, or with which of a request to take
-    it and a request not to take it is newer. What the record not shown states is said beside the status (C6h).
+    of a medication (cascade:medicationRequestIntent "proposal"). So one clinic's request not to take it that is on hold,
+    over or withdrawn never hides another clinic's that is not. No source says which of two records an entry shows: this
+    order is a choice, so that the status does not change with the order of import, or with which of a request to take it and
+    a request not to take it is newer. What the record not shown states is said beside the status (C6h).
 
     A medicine or a dispense its source says was entered in error stays in its entry, since the person may have taken it
     (FHIR R4, MedicationRequest.status: "Some of the actions that are implied by the medication request may have
