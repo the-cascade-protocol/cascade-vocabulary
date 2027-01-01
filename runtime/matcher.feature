@@ -1761,3 +1761,30 @@ Feature: The matcher's procedure
         | record                                               | status   |
         | condition SNOMED 84757009 "Epilepsy"                 | resolved |
         | condition SNOMED 84757009 "Epilepsy, seen in clinic" | resolved |
+
+    Example: an epilepsy the hospital lists as over and its later visit for it that says it is active are one, and active
+      The listed one ended in June 2020, and the visit's began in June 2026 and has no end.
+
+      Given the download "epilepsy-on-the-problem-list.xml" is imported on 2026-07-11 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
+      And the download "epilepsy-active-at-a-visit-in-june.xml" is imported on 2026-07-12 at 09:00
+      When the matcher runs on the records of that import on 2026-07-12 at 09:05 (match-active-visit)
+      Then the condition entries include these:
+        | members                                                                                    |
+        | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seizures again" |
+      And these entries have these statuses:
+        | record                                               | status |
+        | condition SNOMED 84757009 "Epilepsy"                 | active |
+        | condition SNOMED 84757009 "Epilepsy, seizures again" | active |
+
+    Example: an epilepsy the matcher joined and the hospital's next problem list rules out is no longer one with the visit's (M26)
+      Given the download "epilepsy-on-the-problem-list.xml" is imported on 2026-07-11 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
+      And the download "epilepsy-at-a-visit-in-june.xml" is imported on 2026-07-12 at 09:00
+      And the matcher runs on the records of that import on 2026-07-12 at 09:05 (match-visit)
+      And the download "no-epilepsy-on-the-problem-list-in-august.xml" is imported on 2026-08-04 at 09:00
+      When the matcher runs on the records of that import on 2026-08-04 at 09:05 (match-ruled-out)
+      Then the condition entries include these:
+        | members                                              |
+        | condition SNOMED 84757009 "Epilepsy"                 |
+        | condition SNOMED 84757009 "Epilepsy, seen in clinic" |
