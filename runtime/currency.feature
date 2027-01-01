@@ -600,7 +600,7 @@ Feature: Currency
     - the entry's lead, when its class is unknown, as that of a list that states no status is, or of a completed request.
       A person reads the lead's directions first, so they count though no source says that they are current. No other
       member of class unknown counts: an old completed prescription behind the lead is no difference to report.
-    A request that the medication not be taken (of the class do-not-take) and a proposal
+    A request that the medication not be taken (cascade:doNotPerform true) and a proposal
     (cascade:medicationRequestIntent "proposal") never count, nor does a lead that is stopped, paused, not taken or entered
     in error. The lead is picked by C6 to C6e, which read nothing of this rule.
 
