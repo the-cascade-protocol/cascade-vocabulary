@@ -1,0 +1,37 @@
+# The records that say a condition is over, each with one of its entry that began after it had ended (cascade:overBefore, C6):
+# an illness that came back. Two such records do not disagree, and the one that is over says nothing of the later one, so it
+# gives the entry neither its status nor its dates (status-member-candidates.rq, date-member-candidates.rq). FHIR R4's clinicalStatus is
+# "The clinical status of the condition", as that record has it, and its abatement "The date or estimated date that the
+# condition resolved or went into remission."
+# It is over by its clinical status, and gives the day it ended, no earlier than its own onset (M14). The other says no no
+# (negative-members.rq), states no end, dated or not, and its onset is on a later day, each day read as the days its precision covers. What
+# that one says of its status makes no difference, and it may say nothing. Where either day is missing, or the two can meet,
+# nothing here says which came first (active-allergies-with-one-over.rq).
+# A person's Before (C4) that places the later one's state before the other's stands above the days.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?over cascade:overBefore ?later }
+WHERE {
+  ?over cascade:recordKind "Condition" ; cascade:inEntry ?entry ; cascade:currentRevision ?overState ; pav:hasCurrentVersion ?ended .
+  ?ended cascade:clinicalStatus ?status ; cascade:abatementDate ?end .
+  FILTER (?status IN ("resolved", "inactive", "remission"))
+  ?later cascade:inEntry ?entry ; cascade:currentRevision ?laterState ; pav:hasCurrentVersion ?episode .
+  ?episode cascade:onsetDate ?began .
+  OPTIONAL { ?ended cascade:onsetDate ?onset }
+  FILTER (DATATYPE(?end) IN (xsd:date, xsd:dateTime, xsd:gYearMonth, xsd:gYear))
+  BIND (IF(DATATYPE(?end) = xsd:gYear, CONCAT(SUBSTR(STR(?end), 1, 4), "-12-31"),
+           IF(DATATYPE(?end) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?end), 1, 7), "-31"), SUBSTR(STR(?end), 1, 10))) AS ?lastDay)
+  BIND (IF(DATATYPE(?began) = xsd:gYear, CONCAT(SUBSTR(STR(?began), 1, 4), "-01-01"),
+           IF(DATATYPE(?began) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?began), 1, 7), "-01"), SUBSTR(STR(?began), 1, 10))) AS ?firstDay)
+  BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-01-01"),
+           IF(DATATYPE(?onset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?onset), 1, 7), "-01"), SUBSTR(STR(?onset), 1, 10))) AS ?onsetDay)
+  FILTER (?lastDay < ?firstDay && COALESCE(?onsetDay <= ?lastDay, true))
+  FILTER NOT EXISTS { ?over cascade:currentVersionNegativeStatement ?overSaysNo }
+  FILTER NOT EXISTS { ?later cascade:currentVersionNegativeStatement ?laterSaysNo }
+  FILTER NOT EXISTS { ?episode cascade:abatementDate ?itsEnd }
+  FILTER NOT EXISTS { ?episode cascade:valueAbsentForReason ?undated .
+                      ?undated cascade:absentValueProperty cascade:abatementDate ; cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> }
+  FILTER NOT EXISTS { ?laterState cascade:judgedBefore+ ?overState FILTER NOT EXISTS { ?overState cascade:judgedBefore+ ?laterState } }
+}
