@@ -4847,6 +4847,13 @@ cascade:absentReasonCode a owl:ObjectProperty ;
     rdfs:comment "Why the value is absent, as the source said it: the code's IRI in cascade:DataAbsentReason, as FHIR's dataAbsentReason or data-absent-reason extension gives it, or in cascade:NullFlavor, as CDA's nullFlavor gives it, one for each such coding the source gave. A null flavor means what HL7 says it does: ASKU is \"Information was sought but not found\", never that the person declined. It is never mapped from one system into the other when written: an app that needs one list maps at read, and shows the source's own code where HL7's map has none."@en ;
     rdfs:domain cascade:ValueAbsentForReason .
 
+cascade:absentReasonText a owl:DatatypeProperty ;
+    rdfs:label "absent reason text"@en ;
+    rdfs:comment "Why the value is absent, in the source's words, as written: one for each the source gave, beside its cascade:absentReasonCode or with none. FHIR R4's Observation.dataAbsentReason, and its component's, \"Provides a reason why the expected value in the element Observation.value[x] is missing\"; it is a CodeableConcept, whose text is \"A human language representation of the concept as seen/selected/uttered by the user who entered the data and/or which represents the intended meaning of the user\", so a lab can write \"Sample spoiled, please repeat\" and no code. A reader shows the words, and reads no code out of them."@en ;
+    rdfs:domain cascade:ValueAbsentForReason ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/observation-definitions.html#Observation.dataAbsentReason> , <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
+
 # Reference tables and the matcher's rule list, as a runtime is given them; none of these is written to a pod
 
 cascade:defaultTableVersion a owl:ObjectProperty ;
