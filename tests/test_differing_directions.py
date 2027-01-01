@@ -434,8 +434,11 @@ class TestWhichPrescriptionAnEntryShowsFirst:
         @pytest.mark.parametrize("changes", [{"status": "stopped"}, {"status": "cancelled"}, {"status": "not-taken"}, {"not_to_be_taken": True, "status": "active"}],
                                  ids=["stopped", "cancelled", "not taken", "not to be taken"])
         def test_leaves_one_that_says_no_in_another_way(self, changes):
-            """shows November's first, the last its source changed, where it is not in error, whatever else it says"""
-            assert in_every_order([self.JUNE, like(self.IN_ERROR, **changes)]).first == "november"
+            """shows November's first, the last its source changed, where it is not in error, whatever else it says; and takes its
+            status and day from it only where it makes no negative statement, as one stopped makes none"""
+            shown = in_every_order([self.JUNE, like(self.IN_ERROR, **changes)])
+            speaks = "november" if changes == {"status": "stopped"} else "june"
+            assert (shown.lead, shown.status_from, shown.date_from) == ("november", speaks, speaks)
 
         def test_does_the_same_for_a_dispense(self):
             """shows the other of two dispenses where the later is in error in words that no exclusion reads, by either engine"""
