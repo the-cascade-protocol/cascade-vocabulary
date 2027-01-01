@@ -597,7 +597,7 @@ _:northgate rdfs:label "Northgate" .
 
 :betweenAfterAbsent a cascade:LaboratoryTestResult .
 :betweenAfterAbsentVersion prov:specializationOf :betweenAfterAbsent ; cascade:patient :subject ; cascade:testName "Lactate" ; cascade:testCode <http://loinc.org/rdf/2524-7> ;
-    cascade:resultClinicallyRelevantTime "2026-01-10T08:00:00Z"^^xsd:dateTime ;
+    cascade:resultClinicallyRelevantTime "2026-01-11T08:00:00Z"^^xsd:dateTime ;
     cascade:statedAbsent true ;
     cascade:resultValueKind cascade:TextResultValue ; cascade:resultValueText "9.9" ;
     cascade:referenceRange <urn:x:betweenAfterAbsentVersion#reference-range-BBBBBBBBBBBBBBBB> .
