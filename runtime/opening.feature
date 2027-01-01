@@ -153,6 +153,7 @@ Feature: Opening a pod
         | Matcher rules version 0a |
 
   Rule: O2. A series the tables do not hold the pod's version of is left out, and nothing is written of it
+    The rule list is not such a series: O1 says what becomes of one the tables do not hold.
     The tables may not hold the series at all, as for a pod made on other tables, or not the pod's version, as for a
     pod a newer app has opened. Rules reading that series' kind read no version of it, and the rest of the matcher
     runs. Its Sames are not rechecked, since no version the tables hold revises theirs, and they still count; the
