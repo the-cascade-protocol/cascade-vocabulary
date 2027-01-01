@@ -1,8 +1,8 @@
 # The records of a medication entry that say it was halted, stopped or on hold (L1), before another of the entry, one in use,
 # began (cascade:overBefore, C6h): one of the class active, or a report with a start and no stop
 # (reports-with-no-stop-date.rq). So with a list that says the medication is not taken (a report of that class), which also is
-# set beside the records in use of each other entry that shares an RxNorm code or an NDC with it (not-taken-beside-in-use.rq). What was over before the other began says nothing against it, as each renewal of a
-# medication leaves one behind. It was over before when any of these holds:
+# set beside the records in use of each other entry that shares an RxNorm code or an NDC with it (not-taken-beside-in-use.rq).
+# What was over before the other began says nothing against it, as each renewal of a medication leaves one behind. It was over before when any of these holds:
 #   - the last day the one can have run to is before the first day the other can: the one's is the stop a report gives, or for a
 #     request the last of the ends it was planned to run to (cascade:dosageBoundsPeriodEnd), since one stopped early was over by then, else
 #     the day it was written; the other's the day it was written, or the start a report gives. A month or a year is every day in
@@ -64,7 +64,7 @@ WHERE {
           FILTER NOT EXISTS { ?overNow cascade:medicationUseEndDate|(cascade:structuredDosage/cascade:dosageBoundsPeriodEnd) ?itsEnd }
           BIND (0 AS ?stops) }
         UNION
-        { ?anyOver cascade:currentVersionStatusLifecycle cascade:MedicationNotTaken ; cascade:currentRevision ?saying .
+        { ?anyOver cascade:currentVersionStatusLifecycle cascade:MedicationNotTaken ; pav:hasCurrentVersion ?overNow ; cascade:currentRevision ?saying .
           ?saying cascade:lastObservedAsOf ?end ; cascade:lastObservedAsOfBasis ?sayingBasis .
           FILTER (?sayingBasis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
           FILTER NOT EXISTS { ?overNow cascade:medicationUseEndDate ?itsStop }

@@ -296,6 +296,14 @@ class TestAMedicineTheRecordsDoNotSettle:
             assert entries == {"a": (True, (NOT_TAKEN,) if marked else ()), "b": (False, ())}
             assert asked == ({NOT_TAKEN: {"a", "b"}} if marked else {})
 
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_reads_when_it_was_said_beside_a_stop_of_another_medicine(self, engine):
+            """marks none for a list older than the prescription, also in a pod where another medicine has a stop date"""
+            pod = self.apart(("a", PRESCRIBED), ("b", report("not-taken", EARLIER)), ("c", report("stopped", EARLIER, LATER)))
+            version = next(each for each in pod.triples if "c" in name_of(each[0]).split("-") and each[1] == CASCADE.rxNormCode)
+            pod.triples -= {version}
+            assert self.words(pod, engine)[0]["a"] == (True, ())
+
         def test_marks_none_for_a_cancelled_prescription(self):
             """marks none for a prescription that was cancelled, which was "withdrawn before any administrations have occurred\""""
             assert self.words(self.apart(("a", PRESCRIBED), ("b", order("cancelled", LATER))))[0]["a"] == (True, ())
