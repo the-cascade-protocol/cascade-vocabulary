@@ -66,10 +66,17 @@ class Allergies(Clinics):
         """The current revision of each record."""
         return {name_of(s): o for s, p, o in self.derived("oxigraph", EVERYDAY).triples() if p == URIRef(CASCADE + "currentRevision")}
 
-    def is_answered(self, verdict, *names, at=None):
-        """A person's answer over the records, which names the document each is shown from (N16)."""
+    def is_answered(self, verdict, *names, at=None, put_in=False):
+        """A person's answer over the records, which names the document each is shown from (N16); one put in after it was said
+        says so, and with no time that no one knows the day (D1a)."""
         shown = self.current()
-        judgment = self.judged(verdict, *map(record, names), at=at)
+        judgment = self.judged(verdict, *map(record, names), at=at, put_in=put_in and at is not None)
+        if put_in and at is None:
+            absent = URIRef(f"{judgment}#absent-generatedAtTime")
+            self.triples -= {each for each in self.triples if each[:2] == (judgment, PROV.generatedAtTime)}
+            self.add((judgment, CASCADE.valueAbsentForReason, absent), (absent, RDF.type, CASCADE.ValueAbsentForReason),
+                     (absent, CASCADE.absentValueProperty, PROV.generatedAtTime),
+                     (absent, CASCADE.absentReasonCode, URIRef("https://ns.cascadeprotocol.org/codes/data-absent-reason/unknown")))
         revisions = {shown[name] for name in names}
         self.add(*((judgment, PROV.wasDerivedFrom, o) for s, p, o in list(self.triples) if p == PROV.wasDerivedFrom and s in revisions))
 
@@ -388,3 +395,78 @@ class TestAnAllergyOneRecordSaysIsOver:
             assert pod.allergy() == disputed("resolved", "abc")
             repeats(pod, "a", active(DECEMBER))
             assert pod.allergy() == ACTIVE
+
+    class TestGivenAnAnswerPutInAfterItWasSaid:
+        """given an answer put into this pod after it was said"""
+
+        JANUARY, MARCH, SAID, MAY = "2026-01-05", "2026-03-05", "2026-04-15", "2026-05-05"
+        SEVERE = (("severityStatedForAllergy", "severe"),)
+        NORTH, SOUTH = ("a", active(JANUARY), "north"), ("b", over(MARCH), "south")
+        IN_MAY = ("a", active(MAY, more=SEVERE), "north")
+        LISTED_AND_ASKED = Reads("active", True, "ab", "ab")
+
+        def pod_of(self, *files):
+            pod = Allergies()
+            for name, each, custodian in files:
+                pod.says(name, each, custodian=custodian)
+            pod.joins(*sorted({name for name, _, _ in files}))
+            return pod
+
+        def put_in(self, *files, verdict=CASCADE.NoLongerPresent, at=SAID):
+            pod = self.pod_of(*files)
+            pod.is_answered(verdict, *sorted({name for name, _, _ in files}), at=at, put_in=True)
+            return pod
+
+        @pytest.mark.parametrize("files", list(permutations([NORTH, SOUTH])), ids=["north first", "south first"])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_takes_it_off_the_list_where_the_sources_said_nothing_since(self, files, engine):
+            """takes the allergy off the list, as in the pod it was said in, where the sources said nothing since"""
+            assert self.put_in(*files).allergy(engine) == Reads("resolved", False, "ab")
+
+        @pytest.mark.parametrize("files", list(permutations([NORTH, SOUTH, IN_MAY])), ids=["north, south, may", "north, may, south", "south, north, may", "south, may, north", "may, north, south", "may, south, north"])
+        @pytest.mark.parametrize("at", [SAID, None], ids=["a known day", "an unknown day"])
+        def test_lists_and_asks_where_a_source_said_something_new_since(self, files, at):
+            """keeps it listed, and asks, where a source said something new after that day, in any order of the files"""
+            assert self.put_in(*files, at=at).allergy() == self.LISTED_AND_ASKED
+
+        @pytest.mark.parametrize("at", [SAID, None], ids=["a known day", "an unknown day"])
+        def test_reads_something_new_the_same_on_rdflib(self, at):
+            """reads that the same on rdflib too"""
+            assert self.put_in(self.NORTH, self.SOUTH, self.IN_MAY, at=at).allergy("rdflib") == self.LISTED_AND_ASKED
+
+        @pytest.mark.parametrize("verdict", ANSWERS, ids=name_of)
+        def test_asks_where_no_one_knows_the_day(self, verdict):
+            """keeps it listed, and asks, where no one knows the day it was said"""
+            assert self.put_in(self.NORTH, self.SOUTH, verdict=verdict, at=None).allergy() == disputed("resolved")
+
+        @pytest.mark.parametrize("files, reads", [
+            ((NORTH, SOUTH, ("c", active(MAY, more=SEVERE), "north")), Reads("active", True, "abc", "abc")),
+            ((NORTH, SOUTH, ("a", active(more=SEVERE), "north")), Reads(None, True, "ab", "ab")),
+            ((NORTH, ("b", over(MAY), "south")), disputed("resolved"))],
+            ids=["under a new name", "with no date", "the one that is over, first given since"])
+        def test_lists_and_asks_where_a_source_may_have_said_it_since(self, files, reads):
+            """keeps it listed, and asks, where a source says something new of it on a later day, or on none"""
+            reads = replace(reads, status=str(reads.status))
+            assert shown(self.put_in(*files), reads) == reads
+
+        @pytest.mark.parametrize("name", ["a", "c"], ids=["its own name", "a new name"])
+        def test_stays_off_the_list_where_a_hospital_only_repeats_itself(self, name):
+            """stays off the list where the hospital only says the same again since"""
+            pod = self.pod_of(self.NORTH, self.SOUTH)
+            repeats(pod, "a", active(self.MAY), None if name == "a" else name)
+            pod.is_answered(CASCADE.NoLongerPresent, *sorted({"a", "b", name}), at=self.SAID, put_in=True)
+            assert pod.allergy() == Reads("active", False, "".join(sorted({"a", "b", name})))
+
+        @pytest.mark.parametrize("verdict", [CASCADE.StillPresent, CASCADE.NotSureIfPresent], ids=name_of)
+        def test_lets_a_later_active_settle_it_after_another_answer(self, verdict):
+            """lets a later active settle it, unasked, where the answer put in was another"""
+            assert self.put_in(self.NORTH, self.SOUTH, self.IN_MAY, verdict=verdict).allergy() == ACTIVE
+
+        @pytest.mark.parametrize("verdict, reads", [
+            (CASCADE.StillPresent, ACTIVE), (CASCADE.NotSureIfPresent, ACTIVE), (CASCADE.NoLongerPresent, Reads("active", False, "ab"))], ids=["still there", "not sure", "over"])
+        @pytest.mark.parametrize("at", [SAID, None], ids=["a known day", "an unknown day"])
+        def test_asks_no_more_once_they_answer_now(self, verdict, reads, at):
+            """asks no more once the person answers in this pod, and does as they say"""
+            pod = self.put_in(self.NORTH, self.SOUTH, self.IN_MAY, at=at)
+            pod.is_answered(verdict, "a", "b")
+            assert pod.allergy() == reads
