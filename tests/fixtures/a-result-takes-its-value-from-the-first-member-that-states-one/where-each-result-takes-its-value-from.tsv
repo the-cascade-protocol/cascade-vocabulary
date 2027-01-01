@@ -1,0 +1,34 @@
+?lead	?valueFrom	?statusFrom	?low
+<urn:x:potassiumWaiting>	<urn:x:potassiumFinal>	<urn:x:potassiumFinal>	"3.5"
+<urn:x:glucoseLater>	<urn:x:glucoseLater>		
+<urn:x:sodiumClotted>		<urn:x:sodiumClotted>	
+<urn:x:strepCoded>	<urn:x:strepCoded>	<urn:x:strepCoded>	
+<urn:x:pressureInParts>	<urn:x:pressureInParts>	<urn:x:pressureInParts>	
+<urn:x:apgarOfNoPart>	<urn:x:apgarInAll>	<urn:x:apgarInAll>	
+<urn:x:panelOfRecords>	<urn:x:panelOfRecords>	<urn:x:panelOfRecords>	
+<urn:x:ironNotObserved>		<urn:x:ironNotObserved>	
+<urn:x:calciumEnteredLater>	<urn:x:calciumEntered>	<urn:x:calciumEntered>	
+<urn:x:zincWaiting>		<urn:x:zincFinal>	
+<urn:x:newerCorrected>		<urn:x:newerCorrected>	
+<urn:x:newerAmended>		<urn:x:newerAmended>	
+<urn:x:newerCancelled>		<urn:x:newerCancelled>	
+<urn:x:newerFinalError>		<urn:x:newerFinalError>	
+<urn:x:newerFinalNotANumber>		<urn:x:newerFinalNotANumber>	
+<urn:x:newerNotPerformed>		<urn:x:newerNotPerformed>	
+<urn:x:newerFinalInWords>		<urn:x:newerFinalInWords>	
+<urn:x:newerFinalUnknown>	<urn:x:olderFinalUnknown>	<urn:x:olderFinalUnknown>	"0.5"
+<urn:x:newerFinalNoReason>	<urn:x:olderFinalNoReason>	<urn:x:olderFinalNoReason>	"0.5"
+<urn:x:newerWaitingUnknown>	<urn:x:olderWaitingUnknown>	<urn:x:olderWaitingUnknown>	"0.5"
+<urn:x:newerNotApplicable>		<urn:x:newerNotApplicable>	
+<urn:x:newerNoProperValue>		<urn:x:newerNoProperValue>	
+<urn:x:newerTrace>		<urn:x:newerTrace>	
+<urn:x:newestAfterCorrected>		<urn:x:newestAfterCorrected>	
+<urn:x:newestAfterAmended>		<urn:x:newestAfterAmended>	
+<urn:x:newestAfterCancelled>		<urn:x:newestAfterCancelled>	
+<urn:x:newestAfterError>		<urn:x:newestAfterError>	
+<urn:x:newestAfterAbsent>		<urn:x:newestAfterAbsent>	
+<urn:x:newestAfterUnknown>	<urn:x:oldestAfterUnknown>	<urn:x:oldestAfterUnknown>	"0.5"
+<urn:x:newestAfterValue>	<urn:x:betweenAfterValue>	<urn:x:betweenAfterValue>	"0.5"
+<urn:x:newestEnteredWaiting>		<urn:x:newestEnteredWaiting>	
+<urn:x:newestEnteredValue>	<urn:x:oldestEnteredValue>	<urn:x:oldestEnteredValue>	"0.5"
+<urn:x:newestEnteredCancelled>		<urn:x:newestEnteredCancelled>	
