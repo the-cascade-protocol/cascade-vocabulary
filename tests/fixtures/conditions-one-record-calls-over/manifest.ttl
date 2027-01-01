@@ -15,14 +15,14 @@
 
 <#the-entry-list> a mf:QueryEvaluationTest ;
   mf:name "the-entry-list" ;
-  rdfs:comment "Heart failure, the infection and Gout read resolved, as the newest record of each says, and Asthma active (C6)." ;
+  rdfs:comment "Heart failure and Gout read resolved, as the newest record of each says, and Asthma active. The infection reads active, and has that record's date: the one that is over ended before it began (C6)." ;
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry-list.tsv> .
 
 <#the-active-list> a mf:QueryEvaluationTest ;
   mf:name "the-active-list" ;
-  rdfs:comment "GET /entries?status=active, ?wanted bound to \"active\": Asthma; and Heart failure, which still reads resolved (C6h). The infection is off it, as its two records are of two episodes, and Gout, as its own hospital has said since that it is over." ;
+  rdfs:comment "GET /entries?status=active, ?wanted bound to \"active\": Asthma; the infection; and Heart failure, which still reads resolved (C6h). Gout is off it, as its own hospital has said since that it is over." ;
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ; ctm:binding [ ctm:variable "wanted" ; ctm:value "active" ] ] ;
   mf:result <the-active-list.tsv> .

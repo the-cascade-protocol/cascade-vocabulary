@@ -515,6 +515,14 @@ Feature: Currency
     (queries/derivations/current-revisions-judged-before.rq).
     tests/fixtures/a-before-orders-states-not-revisions shows it.
 
+    An illness comes back. A condition record that says it is over and gives the day it ended says nothing of one that began
+    later, so it gives the entry neither its status nor its dates while another member began on a later day
+    (cascade:overBefore, queries/derivations/conditions-over-before-another-began.rq): one that is not negative and states no
+    end. Each day is read as the days its precision covers, and an end before its own onset is none (M14). The entry reads as
+    the members left say: active where the later one does, and with no status where none of them states one, as a visit's
+    diagnosis often does not; never resolved for an episode that ended before. It is so whichever file is the newer, and of
+    what the person entered too, but not where their Before places the later one's state before the other's.
+
     An entry takes its name and codes from its lead, and shows
     each member's current values, the lead's first, then those of the member that would lead the rest, and so on, so a
     reader orders members by the sources' dates and never by when each arrived. No merged record is stored, and no triple of a version is copied, so no count over the union sees one twice.
@@ -962,10 +970,11 @@ Feature: Currency
       condition has resolved or entered remission; applications and users should generally assume that the condition is still
       valid."
       Three things differ from an allergy.
-      A condition comes back, and two episodes are no disagreement: where the one that is over gives the day it ended, and the
-      active one began on a later day, there is no word, and the entry reads as C6 has it. Each day is read as the days its
-      precision covers, and an end before its own onset is none (M14). Where either day is missing, or the two meet, nothing
-      tells the two apart. The same source that says a condition is active and then that it is over has changed its mind: under
+      A condition comes back, and two episodes are no disagreement: one that was over before another began is set aside (C6),
+      and there is no word. Where either day is missing, or the two meet, nothing tells an active one apart. A record that
+      states no status and no end, as a visit's diagnosis, is read as active beside one that is over where a day that would tell
+      the two apart is missing: FHIR's "generally assume that the condition is still valid" above. Where it began by the day
+      the other ended, the other says how it ended, and there is no word. The same source that says a condition is active and then that it is over has changed its mind: under
       one name that is the record's next state (C2), and under two the active one counts no more once a later document of that
       source says that it is over and gives no active one (cascade:endedSinceBySource). A change time shows no such thing: a
       server that changed one record still gives the other. And what the person entered of their own condition may be its status

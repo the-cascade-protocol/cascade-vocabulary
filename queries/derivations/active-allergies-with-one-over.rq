@@ -5,8 +5,12 @@
 # hierarchy has recurrence and relapse under active, and remission and resolved under inactive, "The subject is no longer
 # experiencing the symptoms of the condition or there is no longer evidence of the condition."
 # Each is said by one source of its own record, and none says that it ends another's.
-# Two episodes of a condition are no disagreement: a record that says it is over gives the day it ended, and the active one
-# began on a later day, each day read as the days its precision covers and an end before its own onset as none (M14).
+# Two episodes of a condition are no disagreement: one that was over before another of the entry began is none of these
+# (conditions-over-before-another-began.rq).
+# A condition record with no clinical status and no end, as a visit's diagnosis often is, counts as active here where a day
+# that would tell the two apart is missing: FHIR R4 says "If there is no abatement element, it is unknown whether the condition
+# has resolved or entered remission; applications and users should generally assume that the condition is still valid." Where it
+# began by the day the other ended at the latest, the other tells how it ended.
 # It is none of a record whose state a person's Before (C4) places before that of any record here that says the other.
 # A record that also says no (negative-members.rq) says neither, and what the person entered is no document's.
 # Whether a later day settles which stands is active-allergies-beside-one-over.rq's, which reads the person's answers too.
@@ -21,26 +25,33 @@ WHERE {
         pav:hasCurrentVersion/cascade:clinicalStatus ?ended .
   FILTER (?kind IN ("Allergy", "Condition"))
   FILTER (?ended IN ("resolved", "inactive", "remission"))
-  ?active cascade:inEntry ?entry ; cascade:currentRevision ?activeState ; pav:hasCurrentVersion/cascade:clinicalStatus ?going .
-  FILTER (?going IN ("active", "recurrence", "relapse"))
+  ?active cascade:inEntry ?entry ; cascade:currentRevision ?activeState ; pav:hasCurrentVersion ?activeNow .
+  OPTIONAL { ?activeNow cascade:clinicalStatus ?going }
+  FILTER (COALESCE(?going IN ("active", "recurrence", "relapse"), ?kind = "Condition"))
   FILTER EXISTS { ?overState prov:wasDerivedFrom ?overDocument }
   FILTER EXISTS { ?activeState prov:wasDerivedFrom ?activeDocument }
   FILTER NOT EXISTS { ?over cascade:currentVersionNegativeStatement ?overSaysNo }
   FILTER NOT EXISTS { ?active cascade:currentVersionNegativeStatement ?activeSaysNo }
-  FILTER NOT EXISTS {
-    ?over cascade:recordKind "Condition" ; pav:hasCurrentVersion ?episode .
-    ?episode cascade:abatementDate ?end .
-    ?active pav:hasCurrentVersion/cascade:onsetDate ?began .
+  FILTER NOT EXISTS { ?over cascade:recordKind "Condition" ; cascade:overBefore ?later }
+  FILTER (BOUND(?going) || NOT EXISTS { ?activeNow cascade:abatementDate ?itsEnd })
+  FILTER (BOUND(?going) || NOT EXISTS { ?activeNow cascade:valueAbsentForReason ?undated .
+                                        ?undated cascade:absentValueProperty cascade:abatementDate ; cascade:absentReasonCode <https://ns.cascadeprotocol.org/codes/nullflavor/UNK> })
+  FILTER (BOUND(?going) || NOT EXISTS {
+    ?over pav:hasCurrentVersion ?episode . ?episode cascade:abatementDate ?end .
+    ?activeNow cascade:onsetDate ?began .
     OPTIONAL { ?episode cascade:onsetDate ?onset }
     FILTER (DATATYPE(?end) IN (xsd:date, xsd:dateTime, xsd:gYearMonth, xsd:gYear))
+    FILTER (DATATYPE(?began) IN (xsd:date, xsd:dateTime, xsd:gYearMonth, xsd:gYear))
+    BIND (IF(DATATYPE(?end) = xsd:gYear, CONCAT(SUBSTR(STR(?end), 1, 4), "-01-01"),
+             IF(DATATYPE(?end) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?end), 1, 7), "-01"), SUBSTR(STR(?end), 1, 10))) AS ?firstEnd)
     BIND (IF(DATATYPE(?end) = xsd:gYear, CONCAT(SUBSTR(STR(?end), 1, 4), "-12-31"),
-             IF(DATATYPE(?end) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?end), 1, 7), "-31"), SUBSTR(STR(?end), 1, 10))) AS ?lastDay)
-    BIND (IF(DATATYPE(?began) = xsd:gYear, CONCAT(SUBSTR(STR(?began), 1, 4), "-01-01"),
-             IF(DATATYPE(?began) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?began), 1, 7), "-01"), SUBSTR(STR(?began), 1, 10))) AS ?firstDay)
+             IF(DATATYPE(?end) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?end), 1, 7), "-31"), SUBSTR(STR(?end), 1, 10))) AS ?lastEnd)
+    BIND (IF(DATATYPE(?began) = xsd:gYear, CONCAT(SUBSTR(STR(?began), 1, 4), "-12-31"),
+             IF(DATATYPE(?began) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?began), 1, 7), "-31"), SUBSTR(STR(?began), 1, 10))) AS ?beganBy)
     BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-01-01"),
              IF(DATATYPE(?onset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?onset), 1, 7), "-01"), SUBSTR(STR(?onset), 1, 10))) AS ?onsetDay)
-    FILTER (?lastDay < ?firstDay && COALESCE(?onsetDay <= ?lastDay, true))
-  }
+    FILTER (?beganBy <= ?firstEnd && COALESCE(?onsetDay <= ?lastEnd, true))
+  })
   FILTER NOT EXISTS {
     ?activeState cascade:judgedBefore+ ?newerState .
     ?newer cascade:currentRevision ?newerState ; cascade:inEntry ?entry ; pav:hasCurrentVersion/cascade:clinicalStatus ?newerEnded .

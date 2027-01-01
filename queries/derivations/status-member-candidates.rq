@@ -8,6 +8,7 @@
 # A medication of the class unknown gives none while another that speaks says more: one of the class active, or, unless it is
 # such a report itself, such a report (C6e). FHIR R4's completed, of a prescription, says "All actions that are implied by the
 # prescription have occurred", which says nothing against another.
+# A condition that was over before another of the entry began gives none (conditions-over-before-another-began.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -26,5 +27,6 @@ WHERE {
   FILTER (NOT EXISTS { ?member cascade:currentVersionStatusLifecycle cascade:MedicationUnknown }
           || (NOT EXISTS { ?entry cascade:speakingMember/cascade:currentVersionStatusLifecycle cascade:MedicationActive }
               && (?open || NOT EXISTS { ?entry cascade:speakingMember ?report ; cascade:reportWithNoStopDate ?report })))
+  FILTER NOT EXISTS { ?member cascade:recordKind "Condition" ; cascade:overBefore ?later }
   FILTER (!?documentsOnly || EXISTS { ?revision prov:wasDerivedFrom [] })
 }
