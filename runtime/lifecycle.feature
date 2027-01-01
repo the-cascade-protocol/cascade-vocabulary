@@ -1,12 +1,13 @@
 Feature: Medication lifecycle
 
   Each pod starts empty, at https://pod.example/, with one person as its subject (scripted-input/people.ttl). Ben
-  enters nineteen medications, each named by the status it states: a FHIR code in capitals, an abbreviation, none, a
+  enters twenty-three medications, each named by the status it states: a FHIR code in capitals, an abbreviation, none, a
   blank one, FHIR codes, the HL7 v3 ActStatus codes a C-CDA medication activity carries, a synonym, phrases, run-together text and text
-  nothing matches, and as requests a completed one and an active one. He also enters five dispenses, each named by the
+  nothing matches, and as requests a completed one, an active one, three that the medication not be taken (active, active
+  as C-CDA's INT mood states it, and stopped) and a proposal. He also enters five dispenses, each named by the
   status it states, and eight medications whose exposure L5 reads. Gus enters the medications whose dates L4 reads.
 
-  Rule: L1. A medication record's status, and so its entry's, is classed active, stopped, not-taken, paused, unknown or entered-in-error by the first step of this order that holds
+  Rule: L1. A medication record's status, and so its entry's, is classed active, do-not-take, stopped, not-taken, paused, unknown or entered-in-error by what it asks and the first step of this order that holds
     Each record in an entry is classed by the status of its own current version, derived as
     cascade:currentVersionStatusLifecycle, which a rule reads. The entry has the class of the member it takes its status
     from, and is unknown when no member gives one. The class is the concept of cascade:MedicationLifecycle the entry
@@ -42,6 +43,21 @@ Feature: Medication lifecycle
        that say a medication was never taken or is not being taken (never started, never taken, not started, did not
        start, not taking, cancel) are not-taken; one that says taking ended, as no longer or discontinu, is stopped.
     6. Any other status is unknown.
+
+    What a request asks comes before these steps, but where they class its status stopped, not-taken or entered-in-error:
+    the request is over, or never was, and has that class.
+
+    - A version that states cascade:doNotPerform true is do-not-take. FHIR R4: "If true indicates that the provider is
+      asking for the medication request not to occur." Its status active says that the request is in force, and never
+      that the medication is being taken, which is what the class active says. A C-CDA Medication Activity in INT mood
+      that its entry negates states the same.
+    - Else, one that states cascade:medicationRequestIntent "proposal" is unknown, as a draft is. FHIR R4 calls it "a
+      suggestion made by someone/something that doesn't have an intention to ensure it occurs and without providing an
+      authorization to act": no evidence either way.
+
+    The version's cascade:workflowStatus stays as its source wrote it. A version that states cascade:doNotPerform true
+    states a status by itself, so an entry of one that states no workflow status is do-not-take. An entry takes no status from a
+    proposal while another member states one (currency.feature, C6): a suggestion never hides that the medication is active.
 
     A negated hold, as "no longer on hold", is not read: no order of fragments reads it right, and it is classed stopped.
 
@@ -99,6 +115,18 @@ Feature: Medication lifecycle
         | record                            | status  |
         | medication "status: see pharmacy" | unknown |
         | medication "status: new"          | unknown |
+
+    Example: a request that the medication not be taken reads do-not-take and never active, from FHIR and from C-CDA, until it is stopped
+      Then these entries have these statuses:
+        | record                                       | status      |
+        | medication "do not take: active"             | do-not-take |
+        | medication "do not take, INT mood: active"   | do-not-take |
+        | medication "do not take: stopped"            | stopped     |
+
+    Example: a proposal is unknown, never active
+      Then these entries have these statuses:
+        | record                        | status  |
+        | medication "proposal: active" | unknown |
 
   Rule: L2. A pharmacy's dispense is classed completed, in progress, not completed, unknown or entered-in-error by its own status, and never by L1
     Each dispense in an entry is classed by the status of its own current version, derived as

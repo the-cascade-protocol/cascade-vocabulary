@@ -162,6 +162,51 @@ class TestMedicationStatusCodes:
             assert medication_lifecycles(engine, only, AS_LIST[listed]) == {
                 code: STEP_3_CLASSES[other][code] for code in only}
 
+    class TestGivenARequestThatTheMedicationNotBeTaken:
+        """given a request that the medication not be taken, as FHIR's doNotPerform or a negated C-CDA activity in INT mood"""
+
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        @pytest.mark.parametrize("stated", [INTENT, ACTIVITY_IN_INT_MOOD], ids=["request", "int-mood-activity"])
+        def test_says_do_not_take_unless_its_status_ends_the_request(self, engine, stated):
+            """says do not take unless its status ends the request
+
+            "If true indicates that the provider is asking for the medication request not to occur": an active one is in
+            force, so it is never active, which says that the medication is being taken. One stopped, cancelled or
+            entered in error asks nothing any more, and has the class of its status.
+            """
+            ended = {"stopped": "MedicationStopped", "aborted": "MedicationStopped", "cancelled": "MedicationNotTaken",
+                     "entered-in-error": "MedicationEnteredInError", "nullified": "MedicationEnteredInError"}
+            in_force = ["active", "on-hold", "completed", "draft", "unknown", "see pharmacy", None]
+            assert medication_lifecycles(engine, [*in_force, *ended], (*stated, ("doNotPerform", True))) == {
+                **dict.fromkeys(in_force, "MedicationDoNotTake"), **ended}
+
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        def test_is_read_by_its_status_where_do_not_perform_is_false(self, engine):
+            """is read by its status where doNotPerform is false, which asks that it be taken"""
+            assert medication_lifecycles(engine, ["active"], (*INTENT, ("doNotPerform", False))) == {
+                "active": "MedicationActive"}
+
+    class TestGivenAProposal:
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        def test_is_unknown_unless_its_status_ends_it(self, engine):
+            """is unknown unless its status ends it
+
+            FHIR R4 calls a request of intent proposal "a suggestion made by someone/something that doesn't have an
+            intention to ensure it occurs", which is no evidence that the medication is being taken, nor that it is not.
+            """
+            open_, ended = ["active", "on-hold", "completed", "draft", "unknown"], {
+                "stopped": "MedicationStopped", "cancelled": "MedicationNotTaken",
+                "entered-in-error": "MedicationEnteredInError"}
+            proposal = (("medicationRequestIntent", "proposal"), ("prescribedOrReported", "prescribed"))
+            assert medication_lifecycles(engine, [*open_, *ended], proposal) == {
+                **dict.fromkeys(open_, "MedicationUnknown"), **ended}
+
+        @pytest.mark.parametrize("engine", sorted(ENGINES))
+        def test_that_the_medication_not_be_taken_says_do_not_take(self, engine):
+            """that the medication not be taken says do not take, the first of the two that L1 reads"""
+            stated = (("medicationRequestIntent", "proposal"), ("prescribedOrReported", "prescribed"), ("doNotPerform", True))
+            assert medication_lifecycles(engine, ["active"], stated) == {"active": "MedicationDoNotTake"}
+
     class TestGivenTheDerivationsRowsForHl7sCodes:
         def test_keys_each_by_its_code_system_and_has_one_for_every_code_of_each_list(self):
             """keys each by its CodeSystem and has one for every code of each list

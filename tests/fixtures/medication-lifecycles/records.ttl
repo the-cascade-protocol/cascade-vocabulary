@@ -158,3 +158,56 @@
     cascade:workflowStatus "completed" .
 :dispenseCompletedRevision a cascade:Revision ; cascade:revisionOf :dispenseCompleted ; cascade:version :dispenseCompletedVersion ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:doNotTake a cascade:PrescribedOrReportedMedication .
+:doNotTakeVersion prov:specializationOf :doNotTake ; cascade:patient :subject ; cascade:drugName "do not take: active" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:doNotPerform true ;
+    cascade:workflowStatus "active" .
+:doNotTakeRevision a cascade:Revision ; cascade:revisionOf :doNotTake ; cascade:version :doNotTakeVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:doNotTakeInIntMood a cascade:PrescribedOrReportedMedication .
+:doNotTakeInIntMoodVersion prov:specializationOf :doNotTakeInIntMood ; cascade:patient :subject ; cascade:drugName "do not take: active, INT mood" ; cascade:prescribedOrReported "prescribed" ; cascade:doNotPerform true ;
+    cascade:workflowStatus "active" .
+:doNotTakeInIntMoodRevision a cascade:Revision ; cascade:revisionOf :doNotTakeInIntMood ; cascade:version :doNotTakeInIntMoodVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:doNotTakeOnHold a cascade:PrescribedOrReportedMedication .
+:doNotTakeOnHoldVersion prov:specializationOf :doNotTakeOnHold ; cascade:patient :subject ; cascade:drugName "do not take: on-hold" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:doNotPerform true ;
+    cascade:workflowStatus "on-hold" .
+:doNotTakeOnHoldRevision a cascade:Revision ; cascade:revisionOf :doNotTakeOnHold ; cascade:version :doNotTakeOnHoldVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:doNotTakeNoStatus a cascade:PrescribedOrReportedMedication .
+:doNotTakeNoStatusVersion prov:specializationOf :doNotTakeNoStatus ; cascade:patient :subject ; cascade:drugName "do not take: no status" ; cascade:prescribedOrReported "prescribed" ; cascade:doNotPerform true .
+:doNotTakeNoStatusRevision a cascade:Revision ; cascade:revisionOf :doNotTakeNoStatus ; cascade:version :doNotTakeNoStatusVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:doNotTakeStopped a cascade:PrescribedOrReportedMedication .
+:doNotTakeStoppedVersion prov:specializationOf :doNotTakeStopped ; cascade:patient :subject ; cascade:drugName "do not take: stopped" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:doNotPerform true ;
+    cascade:workflowStatus "stopped" .
+:doNotTakeStoppedRevision a cascade:Revision ; cascade:revisionOf :doNotTakeStopped ; cascade:version :doNotTakeStoppedVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:doNotTakeCancelled a cascade:PrescribedOrReportedMedication .
+:doNotTakeCancelledVersion prov:specializationOf :doNotTakeCancelled ; cascade:patient :subject ; cascade:drugName "do not take: cancelled" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:doNotPerform true ;
+    cascade:workflowStatus "cancelled" .
+:doNotTakeCancelledRevision a cascade:Revision ; cascade:revisionOf :doNotTakeCancelled ; cascade:version :doNotTakeCancelledVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:doNotTakeInError a cascade:PrescribedOrReportedMedication .
+:doNotTakeInErrorVersion prov:specializationOf :doNotTakeInError ; cascade:patient :subject ; cascade:drugName "do not take: entered-in-error" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:doNotPerform true ;
+    cascade:workflowStatus "entered-in-error" .
+:doNotTakeInErrorRevision a cascade:Revision ; cascade:revisionOf :doNotTakeInError ; cascade:version :doNotTakeInErrorVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:doNotTakeFalse a cascade:PrescribedOrReportedMedication .
+:doNotTakeFalseVersion prov:specializationOf :doNotTakeFalse ; cascade:patient :subject ; cascade:drugName "do not take, false: active" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:doNotPerform false ;
+    cascade:workflowStatus "active" .
+:doNotTakeFalseRevision a cascade:Revision ; cascade:revisionOf :doNotTakeFalse ; cascade:version :doNotTakeFalseVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:proposal a cascade:PrescribedOrReportedMedication .
+:proposalVersion prov:specializationOf :proposal ; cascade:patient :subject ; cascade:drugName "proposal: active" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "proposal" ;
+    cascade:workflowStatus "active" .
+:proposalRevision a cascade:Revision ; cascade:revisionOf :proposal ; cascade:version :proposalVersion ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

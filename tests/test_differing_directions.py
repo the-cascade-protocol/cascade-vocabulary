@@ -351,6 +351,16 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             shown = in_every_order([like(june, made="2026-12-28"), like(november, **changes)])
             assert (shown.first, shown.differ) == ("june", frozenset())
 
+        @pytest.mark.parametrize("status, shows", [("active", "active"), ("stopped", "stopped")])
+        def test_takes_no_status_from_a_proposal_beside_an_order(self, status, shows):
+            """shows the order's status, where a proposal of the medicine is in the newer document, and never the proposal's"""
+            shown = in_every_order([like(june, status=status), like(november, intent="proposal", made="2026-12-28")])
+            assert (shown.status_from, shown.status) == ("june", shows)
+
+        def test_shows_a_proposal_alone_as_unknown(self):
+            """takes the status of a proposal where the entry holds no other record that states one"""
+            assert in_every_order([like(june, status=None), like(november, intent="proposal")]).status == "unknown"
+
     class TestGivenAPrescriptionEnteredInError:
         """given a prescription its source has marked entered in error · runtime/currency.feature C6"""
 
