@@ -543,16 +543,16 @@ class TestAMedicineTheRecordsDoNotSettle:
 
         @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
         @pytest.mark.parametrize("new_name", [False, True])
-        @pytest.mark.parametrize("verdict, asked", [(CASCADE.StoppedTaking, {NOT_TAKEN}), (CASCADE.Taking, set())], ids=["stopped taking", "taking"])
-        def test_asks_again_of_a_use_with_no_start(self, verdict, asked, new_name, engine):
-            """asks again, of a person who stopped, where the list that it is taken gives no start: nothing tells a use begun again from a repeat"""
+        @pytest.mark.parametrize("verdict", [CASCADE.StoppedTaking, CASCADE.Taking], ids=name_of)
+        def test_stands_for_a_use_with_no_start(self, verdict, new_name, engine):
+            """stands where the list that it is taken gives no start and says the very same again: that is no news of a use begun again"""
             use = replace(self.USE, start=None)
             pod = self.told((("a", use), ("b", self.LIST)), "")
             pod.is_answered(verdict, "a", "b")
             pod.lists("a2" if new_name else "a", self.again(use), custodian="north", dose=1)
             if new_name:
                 pod.joins("a", "a2")
-            assert self.shows(pod, engine) == (True, asked)
+            assert self.shows(pod, engine) == (verdict != CASCADE.StoppedTaking, set())
 
         @on_engines("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of, rdflib=[1])
         def test_stands_for_the_very_same_state_in_a_later_document(self, verdict, engine):
@@ -661,16 +661,17 @@ class TestAMedicineTheRecordsDoNotSettle:
             pod.joins("a", "b", "c", "d")
             assert pod.medicine(engine)[0] == reads
 
-        def test_asks_again_of_a_prescription_with_no_day(self):
-            """asks again of a prescription with no written day, which may be a new one"""
+        @pytest.mark.parametrize("written, asks", [(None, False), ("2026-12-01", True)], ids=["still no day", "a day"])
+        def test_asks_again_of_a_prescription_with_no_day_only_once_it_has_one(self, written, asks):
+            """does not ask again of a prescription with no written day that says the same under a new name; asks once it gives a day"""
             pod, undated = Medicines(), order("active", None, made=JUNE)
             for name, each in (("a", undated), ("b", order("stopped"))):
                 pod.lists(name, each, custodian="hospital")
             pod.joins("a", "b")
             pod.is_answered(CASCADE.StoppedTaking, "a", "b")
-            pod.lists("c", replace(undated, made=LATER), custodian="hospital")
+            pod.lists("c", replace(undated, written=written, made=LATER), custodian="hospital")
             pod.joins("a", "c")
-            assert pod.medicine()[0] == ACTIVE_STOPPED
+            assert pod.medicine()[0] == (ACTIVE if asks else replace(ACTIVE_STOPPED, asked=(), now=False))
 
     class TestGivenRecordsNoTimeOrders:
         """given two records that no time orders, whatever they are named"""

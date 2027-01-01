@@ -435,6 +435,26 @@ class TestTheSameFilesAgainAndAgain:
     @rule currency C6h
     """
 
+    @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+    @pytest.mark.parametrize("met", [True, False], ids=["had met", "had not met"])
+    def test_ask_nothing_where_the_answer_came_between_them(self, met, engine):
+        """ask nothing where the answer came when the one file had been given again and the other not yet, if the two had met before it"""
+        pod, (use, _), (no, _) = Medicines(), *FILES["a use with no start and a list"].values()
+
+        def brings(name, each, day, source):
+            pod.lists(name, replace(each, made=day, more=(("assertedDate", as_written(day)),) if each.more else ()), custodian=source, dose=1)
+
+        if met:
+            brings("m", use, "2026-11-10", "north")
+        brings("n", no, "2026-11-10", "south")
+        brings("m", use, "2026-11-12", "north")
+        brings("r", order("active", None, made="2026-11-01"), "2026-11-01", "west")
+        pod.import_()
+        pod.is_answered(CASCADE.Taking, "r")
+        brings("n", no, "2026-11-12", "south")
+        asked = {name_of(each["named"]) for each in pod.derived(engine, EVERYDAY).select(query("reads/review.rq")) if str(each["kind"]) in ASKING}
+        assert ("m" in asked) == (not met)
+
     @pytest.mark.parametrize("files", FILES)
     @pytest.mark.parametrize("verdict, row", [("StoppedTaking", False), ("StoppedTaking", True), ("Taking", True)],
                              ids=["stopped, of all", "stopped, of one row", "taking, of one row"])

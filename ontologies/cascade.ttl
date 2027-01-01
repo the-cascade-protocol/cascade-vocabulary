@@ -4360,7 +4360,7 @@ cascade:answersRepeatOf a owl:ObjectProperty ;
 
 cascade:reachesQuestion a owl:ObjectProperty ;
     rdfs:label "reaches question"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, the entry that names a question (cascade:askedAboutWith) that is still the one it was given to, so that it holds for each entry asked about, also those it names no record of: no source has said anything new of it since (cascade:bringsNews), and each list that says the medication is not taken stood beside the records in use by then, and not only as it was given again on a later day (queries/derivations/answers-that-reach-a-question.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, the entry that names a question (cascade:askedAboutWith) that is still the one it was given to, so that it holds for each entry asked about, also those it names no record of: no source has said anything new of it since (cascade:bringsNews), and each record in use had stood beside a list that says the medication is not taken by then, and does not only now that one was given again on a later day (queries/derivations/answers-that-reach-a-question.rq, rule C6h)."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:settlesQuestion a owl:ObjectProperty ;
