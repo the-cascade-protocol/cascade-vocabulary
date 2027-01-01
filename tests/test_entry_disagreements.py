@@ -261,6 +261,14 @@ class TestWhatAnEntrysRecordsDisagreeOn:
             """says the same on rdflib too"""
             assert told(case, case.documents).shows("rdflib")[0] == case.shows
 
+        def test_says_it_of_two_a_person_calls_different(self):
+            """says it of two that a person calls different, as they share a code"""
+            case = MEDICINES["a no and an order never joined"]
+            pod = told(case, case.documents)
+            pod.judged(CASCADE.Different, record("north"), record("south"))
+            rows, review = pod.shows()
+            assert (rows, review) == (case.shows, {("north",): {DNT: ("north", "south")}})
+
     class TestGivenADisagreementThePersonHasSeen:
         """given a disagreement the person has seen"""
 
