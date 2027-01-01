@@ -814,7 +814,9 @@ Feature: Currency
       result's goes with its value (C6g), so it can be that of the record that says no. A record that no allergy is known,
       joined to one of an allergy, counts, and the entry is that allergy whichever is newer. FHIR R4
       (https://hl7.org/fhir/R4/allergyintolerance.html, 9.1.3.3): "Prior to adding a new allergy/intolerance, a list of
-      existing negated and refuted reactions should be reviewed and reconciled."
+      existing negated and refuted reactions should be reviewed and reconciled." And that the entry is that allergy: "care
+      should be used when adding new AllergyIntolerances to a list to ensure that any negation statements that are voided by
+      the addition of a new record are removed from the list."
       That the other negative statements do not count is a choice, and no standard's word: an act only planned, a cancelled
       or withdrawn one, a dispense declined, a medication not taken, and a record in error.
 
