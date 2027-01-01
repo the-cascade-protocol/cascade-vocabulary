@@ -1799,7 +1799,7 @@ cascade:NoneKnownShape a sh:NodeShape ;
         sh:path cascade:noneKnownCode ;
         sh:nodeKind sh:IRI ;
         sh:node cascade:CodeInAListedSystemShape ;
-        sh:message "A version says none known by a code IRI, one for each coding its source gave, as http://snomed.info/id/716186003 No known allergy"@en ;
+        sh:message "A version says none known by a code IRI, one for each coding its source gave or, where its words say none is known, the code for what they say, as http://snomed.info/id/716186003 No known allergy"@en ;
         sh:severity sh:Violation
     ] ;
 

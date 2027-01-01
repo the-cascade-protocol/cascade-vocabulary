@@ -5,7 +5,7 @@ imported in."""
 import copy
 import random
 from dataclasses import dataclass
-from itertools import combinations, permutations
+from itertools import combinations, permutations, product
 
 import pytest
 from rdflib import RDF, BNode, Literal, URIRef
@@ -344,6 +344,21 @@ class TestWhichPrescriptionAnEntryShowsFirst:
             """shows June's, in the newer document, where November's was stopped"""
             shown = in_every_order([like(june, made="2026-12-28"), like(november, status="stopped")])
             assert (shown.first, shown.status, shown.differ) == ("june", "active", frozenset())
+
+        def test_takes_the_status_from_it_beside_a_completed_one_the_person_entered(self):
+            """leads with the one the person entered, completed, and takes the status from the document's, active, whichever was
+            written or said last, as completed says nothing of whether the medicine is taken"""
+            for (entered, document), made in product(((june, november), (november, june)), ("2026-11-20", "2026-12-20")):
+                shown = in_every_order([like(document, made=made)], entered=[(like(entered, status="completed"), "2026-12-01")])
+                assert (shown.lead, shown.status_from, shown.status) == (entered.name, document.name, "active")
+                assert shown.differ == {"june", "november"}
+
+        def test_keeps_the_word_of_a_person_who_entered_that_it_was_stopped(self):
+            """leads with the one the person entered, stopped, and takes the status from it, beside one a document gave before as
+            active, whichever was written last"""
+            for entered, document in ((june, november), (november, june)):
+                shown = in_every_order([like(document, made="2026-11-20")], entered=[(like(entered, status="stopped"), "2026-12-01")])
+                assert (shown.first, shown.status) == (entered.name, "stopped")
 
         @pytest.mark.parametrize("changes", [{"intent": "proposal"}, {"not_to_be_taken": True}, {"not_to_be_taken": True, "status": "completed"}],
                                  ids=["a proposal", "one not to be taken", "one not to be taken, over"])
@@ -726,6 +741,13 @@ class Prescribed:
         """The names of the members in the running: those not entered in error, or all where each is."""
         return {each.name for each in self.prescriptions if each.status != "entered-in-error"} or {each.name for each in self.prescriptions}
 
+    def giving_status(self):
+        """The names of the members in the running that may give the status: each that states one, but for a completed
+        prescription while another in the running is active, as it says nothing of whether the medicine is taken."""
+        stating = [each for each in self.prescriptions if each.name in self.left() and each.status]
+        active = any(each.status == "active" for each in stating)
+        return {each.name for each in stating if not (active and (each.status, each.said) == ("completed", "prescribed"))}
+
     def placed(self):
         """Each pair a person's Befores order, directly or through others."""
         return {*self.befores, *((first, last) for first, middle in self.befores for again, last in self.befores if middle == again)}
@@ -752,14 +774,14 @@ class TestWhatNoOrderOfImportChanges:
     @pytest.mark.parametrize("seed", range(30))
     def test_shows_the_last_written_and_says_what_differs(self, seed):
         """shows one answer for every order of import, none entered in error while another is not, of the others what the
-        person entered first, else no active prescription behind an earlier one unless a person said so, and a difference exactly where two members that count have one, a list's
+        person entered first, but for the status of a completed prescription beside an active record, else no active
+        prescription behind an earlier one unless a person said so, and a difference exactly where two members that count have one, a list's
         or the person's own included, which no choice of the first depends on"""
         story = Prescribed(random.Random(seed))
         shown = {story.shown(order) for order in story.orders}
         assert len(shown) == 1, story
         shown, by_name = shown.pop(), {each.name: each for each in story.prescriptions}
-        left = story.left()
-        for first, running in ((shown.lead, left), (shown.status_from, {name for name in left if by_name[name].status})):
+        for first, running in ((shown.lead, story.left()), (shown.status_from, story.giving_status())):
             befores = [before for before in story.placed() if running.issuperset(before)]
             if not running:
                 assert first is None, story
