@@ -4325,7 +4325,7 @@ cascade:activeWhereOver a owl:ObjectProperty ;
 
 cascade:enteredAsOver a owl:ObjectProperty ;
     rdfs:label "entered as over"@en ;
-    rdfs:comment "Derived: of a condition record, another of its entry that the person entered as resolved, inactive or in remission while the pod held the state this one is in, so that they had it before them; where the entry was put in later than it was said, while this one has a cascade:heldInOneStateFrom no later than the day they spoke (queries/derivations/conditions-entered-as-over.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a condition record, another of its entry that the person entered as resolved, inactive or in remission while the pod held the state this one is in, so that they had it before them, and its source has given no other state since; where the entry was put in later than it was said, while this one has a cascade:heldInOneStateFrom no later than the day they spoke (queries/derivations/conditions-entered-as-over.rq, rule C6h)."@en ;
     rdfs:domain cascade:ProblemOrDiagnosis ;
     rdfs:range cascade:ProblemOrDiagnosis .
 

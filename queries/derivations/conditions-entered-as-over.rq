@@ -1,7 +1,8 @@
 # The records of a condition that the person has answered by entering it as over (cascade:enteredAsOver, C6h): each with their
 # entry of it as resolved, inactive or in remission, made while the pod held the state the record is in now. They knew what
 # that source says, so their own word stands against it. Of a record, or a state of it, that came in since, they have said
-# nothing, whatever its day: an old file may be the first to say that the condition is active.
+# nothing, whatever its day: an old file may be the first to say that the condition is active. Nor have they of one whose source
+# has given it in another state since, as resolved and then active again in the same words: that it is active is news.
 # An entry says the day they spoke (cascade:observedAsOf). One written later than that (prov:generatedAtTime) was put in after
 # it was said (D1a), so what the pod held does not say what they had seen: it answers a record only as such an answer on an
 # allergy does, one held in one state alone, of a day no later than the one they spoke on (records-held-in-one-state.rq). One
@@ -27,6 +28,9 @@ WHERE {
   FILTER ((?written <= ?at && EXISTS {
             ?holding cascade:version ?now . ?sighting cascade:sightingOf ?holding ; cascade:sightedInAct ?act .
             ?act prov:startedAtTime ?started FILTER (?started <= ?at)
+          } && NOT EXISTS {
+            ?changed cascade:revisionOf ?record ; cascade:version ?another . ?since cascade:sightingOf ?changed ; cascade:sightedInAct ?later .
+            ?later prov:startedAtTime ?came FILTER (?another != ?now && ?came > ?at)
           }) || (?written > ?at && EXISTS { ?record cascade:heldInOneStateFrom ?first FILTER (?first <= ?at) }))
   FILTER NOT EXISTS { ?enteredState cascade:judgedBefore+ ?state FILTER NOT EXISTS { ?state cascade:judgedBefore+ ?enteredState } }
 }

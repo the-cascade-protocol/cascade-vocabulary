@@ -1011,7 +1011,8 @@ Feature: Currency
       it, with no word. Where a source's later word makes the entry read over, theirs is a record that says active as any
       other: the condition stays listed, with the word. What they entered as over answers each record whose state the pod held
       when they said it (cascade:enteredAsOver): they had it before them, so the condition is over, with no word, until a source
-      says something new. It does not answer one that came in since, whatever its day, since they have said nothing of that:
+      says something new. A source that calls it over after that, and then active again, has said something new, be it in the words
+      it used before: the condition is listed, with the word. Theirs does not answer one that came in since, whatever its day, since they have said nothing of that:
       the condition is listed, with the word, and once they enter it again the word is gone. An entry put in with the day it was
       said (D1a) answers a record only as such an answer on an allergy does: one held in one state alone, of a day no later than
       the one they spoke on. That the rest is listed is our choice, no source's word: to hide an illness that is still there is
