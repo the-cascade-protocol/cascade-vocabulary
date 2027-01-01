@@ -1066,6 +1066,13 @@ Feature: Currency
     cascade:ResultFlagMeanings gives a meaning other than normal is shown, since to drop it would hide a warning; N is not, since
     a 7.1 would read as normal by it; and any other, as POS, is said by flag-not-shown.
 
+    FHIR R4 (https://hl7.org/fhir/R4/observation-definitions.html#Observation.component.interpretation) gives a component an
+    interpretation of its own, so the flag of a blood pressure's systolic is of that number and never of the whole. The entry
+    gives each component of those same members that has a flag (cascade:showsFlaggedComponent), with its code, its own number
+    and its flags, so a 210 over 80 whose clinic called the 210 critical says "systolic 210: critical high". Every flag but N
+    is given, POS too, since it stands beside the component it is of; of a component with no number, the flag alone is. A
+    component that several of the members flag alike, with one value, is given once.
+
     A flag left out must still reach the person, and so must the number it is of. So the row says, in its disagreements
     (C6h), what another member gives:
     - different-result-values: a value that differs from the one shown;
