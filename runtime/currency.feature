@@ -514,11 +514,13 @@ Feature: Currency
     a-lone-high-range-is-no-row-range, a-range-for-a-population-is-no-row-range and a-type-in-words-is-not-normal show
     it, and queries/derivations/row-ranges.rq reads it.
 
-  Rule: C6g. A lab result's or an observation's value, unit, range and status come from one record: the lead, or the next that states a value when the lead says only that it does not have one
+  Rule: C6g. A lab result's or an observation's value, unit, range and status come from one record, the newest that says anything of the value: it gives a value, or says that there is none
     Two records of one test are often joined while one is still waiting: it has no value, and a newer document makes it the
-    lead. So the entry's cascade:valueFrom is the lead where it states a value, and otherwise, where the lead says only
-    that it does not have the value, the member that would lead those that state one, ranked as C6 ranks the members. The
-    value, its unit, the reference range (C6c) and the status are all that member's, and never mixed: a number beside another record's range is judged by the wrong range, and a
+    lead. So one member decides: the lead where it says anything of the value, and otherwise the member that would lead
+    those that do, ranked as C6 ranks the members. A member says something of the value when it states one, or when it says
+    more than that it does not have one; one that says only that is passed over. Where the member that decides states a
+    value, it is the entry's cascade:valueFrom. The value, its unit, the reference range (C6c) and the status are all that
+    member's, and never mixed: a number beside another record's range is judged by the wrong range, and a
     "final" another record states does not say that this number is final. So where that member states no range or no
     status, the entry shows none. Where no member states a value, the range is the lead's and the status is taken as C6
     takes it. The lead, the name, the codes and the dates do not change.
@@ -534,9 +536,12 @@ Feature: Currency
     Observation.dataAbsentReason: "Provides a reason why the expected value in the element Observation.value[x] is
     missing."
 
-    Showing another record's value is this rule's choice of what to show first, and nothing a source said. It is made only
-    where the lead says no more than that it does not have the value. Where the lead says more, the entry has no value and
-    no other record's range, and its status is the lead's. What a lead says is what its code system defines:
+    Showing another record's value is this rule's choice of what to show first, and nothing a source said. Where the member
+    that decides says more than that it does not have the value, the entry has no value and no other record's range, and its
+    status is the lead's. So of a final 7.1, a newer record corrected with no value and a newest one that waits, the entry
+    shows no number: the waiting one says nothing of the value, and the corrected one is newer than the 7.1. For cancelled,
+    error and not-performed the standard says only that this record has no value; that the other, older record's number is not
+    shown either is this rule's choice. What a record says is what its code system defines:
     - a workflow status (FHIR R4, https://hl7.org/fhir/R4/codesystem-observation-status.html). cancelled: "The observation is
       unavailable because the measurement was not started or not completed (also sometimes called "aborted")." corrected:
       "Subsequent to being Final, the observation has been modified to correct an error in the test result." amended:
@@ -552,29 +557,34 @@ Feature: Currency
       positive-infinity, a numeric value "undefined or unrepresentable", "excessively low" or "excessively high";
       not-performed: "The value is not available because the observation procedure (test, etc.) was not performed";
       not-applicable: "There is no proper value for this element";
-    - a null flavor (HL7 v3, https://terminology.hl7.org/CodeSystem-v3-NullFlavor.html). NA: "Known to have no proper value";
+    - a null flavor (HL7 v3, https://terminology.hl7.org/7.0.0/CodeSystem-v3-NullFlavor.html). NA: "Known to have no proper value";
       NINF and PINF: "Negative infinity of numbers", "Positive infinity of numbers"; TRC: "The content is greater than zero,
       but too small to be quantified", which is what the test found.
 
-    A lead says only that it does not have the value when it waits, registered ("there is no result yet available") or
+    A record says only that it does not have the value when it waits, registered ("there is no result yet available") or
     preliminary ("data may be incomplete or unverified"), states no status or the status unknown, or is final with no
     reason, and gives no reason or any other one: unknown is "The value is expected to exist but is not known", and masked,
     unsupported, as-text, not-permitted and the other null flavors say that the value is not given here or not in this form,
-    never that there is none. The entry then takes the other record's.
+    never that there is none. It is then passed over.
 
-    A final lead with a reason that has no code takes none. No standard says what such a reason means: this is a cautious
+    A final record with a reason that has no code says that there is none. No standard says what such a reason means: this is a cautious
     choice, since the words are there to be read and the rule cannot read them. A component's reason is of that component
     (FHIR R4, Observation.component.dataAbsentReason), not of the result.
 
     A record that says no (M26), one cancelled or stated as not observed, gives no value while another member says none of
     that, whichever leads.
 
+    What the person entered comes before a document's here as it does for the lead (C6), among the members that say anything
+    of the value: a number the person entered stays beside a document corrected later, and one the person entered as
+    cancelled is not replaced by a document's number. A record the person entered that only waits says nothing of the value,
+    so the documents decide, and a newer one of them that says there is none still hides an older one's number.
+
     The flags are every member's still, so one can belong to another member's number. cascade-runtime-js#1564 has what
     is left to settle there.
 
     No example here shows this rule: no scripted input joins a result that waits to one that has its value. The fixture
     tests/fixtures/a-result-takes-its-value-from-the-first-member-that-states-one shows it, and
-    queries/derivations/value-member-candidates.rq and entry-values.rq read it.
+    queries/derivations/value-member-candidates.rq, value-deciding-candidates.rq and entry-values.rq read it.
 
   Rule: C6d. A systolic and a diastolic blood pressure are shown as one only inside one observation or one panel, and by their own times where a panel holds more than one of either
     A screen shows a systolic blood pressure (LOINC 8480-6) beside a diastolic (8462-4) as one blood pressure only when one

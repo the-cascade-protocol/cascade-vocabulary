@@ -1,6 +1,6 @@
 # The sightings an entry's lead, its status, its value, its date and its onset date are each picked by (entry-picks.rq): one
-# rule for all five, the third and fourth steps of the ladder (C2, C6), over their own candidate members (lead-, status-,
-# value- and date-member-candidates.rq). First a candidate is out when a Before that still holds places its current state
+# rule for all five, the third and fourth steps of the ladder (C2, C6), over their own candidate members (lead-, status-
+# and date-member-candidates.rq, and value-deciding-candidates.rq). First a candidate is out when a Before that still holds places its current state
 # before another candidate's for the same pick (current-revisions-judged-before.rq), directly or through others, which
 # need not be candidates themselves, as one passed over is not, unless that one is placed before it in turn the same way; and so is a prescription that another active one still in the running puts aside, as written later
 # (prescriptions-put-aside.rq, C6e). Then the sightings the candidates' own records' ladders left are ranked together, and those of any revision
@@ -23,7 +23,7 @@ WHERE {
       VALUES (?candidate ?left) {
         (cascade:leadMemberCandidate cascade:leadSighting)
         (cascade:statusMemberCandidate cascade:statusSighting)
-        (cascade:valueMemberCandidate cascade:valueSighting)
+        (cascade:valueDecidingCandidate cascade:valueSighting)
         (cascade:dateMemberCandidate cascade:dateSighting)
         (cascade:onsetDateMemberCandidate cascade:onsetDateSighting)
       }

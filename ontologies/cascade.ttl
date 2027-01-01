@@ -3931,6 +3931,10 @@ cascade:valueMemberCandidate a owl:ObjectProperty ;
     rdfs:label "value member candidate"@en ;
     rdfs:comment "Derived: of the entry of a lab result or an observation, a member its value may be taken from: one whose current version states a value (queries/derivations/value-member-candidates.rq, rule C6g), none that says no while another member does not, and those the person entered if there are any, else all."@en .
 
+cascade:valueDecidingCandidate a owl:ObjectProperty ;
+    rdfs:label "value deciding candidate"@en ;
+    rdfs:comment "Derived: of the entry of a lab result or an observation with a cascade:valueMemberCandidate, a member that says anything of its value (queries/derivations/value-deciding-candidates.rq, rule C6g): a cascade:valueMemberCandidate, or one that says more than that it does not have a value, as one corrected, amended, cancelled or not observed, or one whose reason is another than that the value is not known or not given here; of these, those the person entered if there are any, else all."@en .
+
 cascade:dateMemberCandidate a owl:ObjectProperty ;
     rdfs:label "date member candidate"@en ;
     rdfs:comment "Derived: a member of the entry its date may be taken from: one whose current version has a cascade:displayDate, and that is no cascade:passedOverMember."@en .
@@ -3949,7 +3953,7 @@ cascade:statusSighting a owl:ObjectProperty ;
 
 cascade:valueSighting a owl:ObjectProperty ;
     rdfs:label "value sighting"@en ;
-    rdfs:comment "Derived: a sighting the entry's cascade:firstValueMember is picked by, chosen as a cascade:leadSighting is, among the cascade:valueMemberCandidate members."@en .
+    rdfs:comment "Derived: a sighting the entry's cascade:firstValueMember is picked by, chosen as a cascade:leadSighting is, among the cascade:valueDecidingCandidate members."@en .
 
 cascade:dateSighting a owl:ObjectProperty ;
     rdfs:label "date sighting"@en ;
@@ -3961,7 +3965,7 @@ cascade:onsetDateSighting a owl:ObjectProperty ;
 
 cascade:statusFrom a owl:ObjectProperty ;
     rdfs:label "status from"@en ;
-    rdfs:comment "Derived: the member whose status the entry shows: its cascade:firstStatusMember, or, of an entry with a cascade:valueFrom, that member, or, of one that has no cascade:valueFrom for what its lead says while another member states a value, the lead; and none where that one is no cascade:statusMemberCandidate (queries/derivations/entry-values.rq)."@en .
+    rdfs:comment "Derived: the member whose status the entry shows: its cascade:firstStatusMember, or, of an entry with a cascade:valueFrom, that member, or, of one that has no cascade:valueFrom though a member states a value, the lead; and none where that one is no cascade:statusMemberCandidate (queries/derivations/entry-values.rq)."@en .
 
 cascade:firstStatusMember a owl:ObjectProperty ;
     rdfs:label "first status member"@en ;
@@ -3969,11 +3973,11 @@ cascade:firstStatusMember a owl:ObjectProperty ;
 
 cascade:firstValueMember a owl:ObjectProperty ;
     rdfs:label "first value member"@en ;
-    rdfs:comment "Derived: the member picked from the entry's cascade:valueMemberCandidate members as its cascade:leadMember is from its own candidates: the one its value is from where its lead states none."@en .
+    rdfs:comment "Derived: the member picked from the entry's cascade:valueDecidingCandidate members as its cascade:leadMember is from its own candidates: the one that decides whether the entry has a value where its lead says nothing of it."@en .
 
 cascade:valueFrom a owl:ObjectProperty ;
     rdfs:label "value from"@en ;
-    rdfs:comment "Derived: of the entry of a lab result or an observation, the one member whose value, unit, reference range and status the entry shows: its cascade:leadMember where that is a cascade:valueMemberCandidate, else its cascade:firstValueMember (queries/derivations/entry-values.rq, rule C6g). None where no member states a value, and where the lead, with none to show, says more than that it does not have one: it was corrected, amended, cancelled or not observed, or its reason is another than that the value is not known or not given here."@en .
+    rdfs:comment "Derived: of the entry of a lab result or an observation, the one member whose value, unit, reference range and status the entry shows: the one that decides, its cascade:leadMember where that is a cascade:valueDecidingCandidate, else its cascade:firstValueMember, where that is a cascade:valueMemberCandidate (queries/derivations/entry-values.rq, rule C6g). None where no member states a value, and where the one that decides says that there is none."@en .
 
 cascade:dateFrom a owl:ObjectProperty ;
     rdfs:label "date from"@en ;

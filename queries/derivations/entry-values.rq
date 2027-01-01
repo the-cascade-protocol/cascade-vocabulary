@@ -1,42 +1,20 @@
 # The one member a lab result's or an observation's entry takes its value, its unit, its reference range (row-ranges.rq)
-# and its status from (cascade:valueFrom, rule C6g): its lead where the lead states a value that may be taken, and
-# otherwise the first ranked of the members that state one (value-member-candidates.rq, entry-picks.rq), unless the lead
-# says more than that it does not have one. It does by a workflow status of corrected, amended, cancelled or
-# entered-in-error, by cascade:statedAbsent true, or by a reason for having no value other than that it is not known or not
-# given here, each read as its code system defines it (C6g quotes them); and, of a final result, a reason with no code is
-# taken so too, which is this rule's caution and no standard's. Then the entry has no value, and its status is the lead's.
-# The status of an entry with a value is that member's or none, never another's, so a "final" one
-# record states is not said of another record's number. The status of any other entry is that of the first ranked of the
-# members that state one (status-member-candidates.rq).
+# and its status from (cascade:valueFrom, rule C6g). One member decides: the lead where it says anything of the value, and
+# otherwise the first ranked of those that do (value-deciding-candidates.rq, entry-picks.rq). Where the one that decides
+# states a value that may be taken (value-member-candidates.rq), the entry's is that one's. Where it says that there is
+# none, the entry has no value, and its status is the lead's. The status of an entry with a value is that member's or none,
+# never another's, so a "final" one record states is not said of another record's number. The status of any other entry is
+# that of the first ranked of the members that state one (status-member-candidates.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
-PREFIX pav: <http://purl.org/pav/>
 
 CONSTRUCT { ?entry cascade:valueFrom ?from ; cascade:statusFrom ?stating }
 WHERE {
   {
     ?entry cascade:firstValueMember ?first ; cascade:leadMember ?lead .
-    ?lead pav:hasCurrentVersion ?version .
-    BIND (EXISTS { ?entry cascade:valueMemberCandidate ?lead } AS ?states)
-    BIND (EXISTS { ?version cascade:statedAbsent true }
-          || EXISTS { ?version cascade:workflowStatus ?status
-                      FILTER (?status IN ("corrected", "amended", "cancelled", "entered-in-error")) }
-          || EXISTS { ?version cascade:valueAbsentForReason ?absent .
-                      ?absent cascade:absentValueProperty cascade:resultValueKind ; cascade:absentReasonCode ?reason
-                      FILTER (?reason IN (<https://ns.cascadeprotocol.org/codes/data-absent-reason/error>,
-                                          <https://ns.cascadeprotocol.org/codes/data-absent-reason/not-a-number>,
-                                          <https://ns.cascadeprotocol.org/codes/data-absent-reason/negative-infinity>,
-                                          <https://ns.cascadeprotocol.org/codes/data-absent-reason/positive-infinity>,
-                                          <https://ns.cascadeprotocol.org/codes/data-absent-reason/not-performed>,
-                                          <https://ns.cascadeprotocol.org/codes/data-absent-reason/not-applicable>,
-                                          <https://ns.cascadeprotocol.org/codes/nullflavor/NA>,
-                                          <https://ns.cascadeprotocol.org/codes/nullflavor/NINF>,
-                                          <https://ns.cascadeprotocol.org/codes/nullflavor/PINF>,
-                                          <https://ns.cascadeprotocol.org/codes/nullflavor/TRC>)) }
-          || EXISTS { ?version cascade:workflowStatus "final" ; cascade:valueAbsentForReason ?worded .
-                      ?worded cascade:absentValueProperty cascade:resultValueKind
-                      FILTER NOT EXISTS { ?worded cascade:absentReasonCode ?code } } AS ?saysNone)
-    BIND (IF(?states || ?saysNone, ?lead, ?first) AS ?speaking)
-    BIND (IF(?states || !?saysNone, ?speaking, ?none) AS ?from)
+    BIND (IF(EXISTS { ?entry cascade:valueDecidingCandidate ?lead }, ?lead, ?first) AS ?deciding)
+    BIND (EXISTS { ?entry cascade:valueMemberCandidate ?deciding } AS ?states)
+    BIND (IF(?states, ?deciding, ?none) AS ?from)
+    BIND (IF(?states, ?deciding, ?lead) AS ?speaking)
     OPTIONAL { ?entry cascade:statusMemberCandidate ?stating FILTER (?stating = ?speaking) }
   } UNION {
     ?entry cascade:firstStatusMember ?stating .
