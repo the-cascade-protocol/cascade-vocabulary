@@ -8,16 +8,16 @@
 :subject a cascade:Subject .
 
 :january a prov:Entity .
-:june cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :latexActive ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ] ,
+:june a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :latexActive ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :metforminActive ; pav:lastUpdateOn "2026-06-01T10:00:00Z"^^xsd:dateTime ] .
-:september cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :peanutActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
+:september a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :peanutActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :eggActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :penicillinActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :asthmaOver ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] ,
         [ a cascade:RepeatedState ; cascade:version :sesameActive ; pav:lastUpdateOn "2026-09-01T10:00:00Z"^^xsd:dateTime ] .
 :undatedOne a prov:Entity .
-:undatedTwo cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :pollenActive ] .
-:undatedThree cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :dustActive ] .
+:undatedTwo a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :pollenActive ] .
+:undatedThree a prov:Entity ; cascade:repeatsState [ a cascade:RepeatedState ; cascade:version :dustActive ] .
 
 :peanut a cascade:AllergyOrIntolerance .
 :peanutActive prov:specializationOf :peanut ; cascade:patient :subject ; cascade:allergenName "Peanut" ; cascade:clinicalStatus "active" .
