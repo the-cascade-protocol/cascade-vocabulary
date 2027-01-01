@@ -1736,10 +1736,10 @@ Feature: The matcher's procedure
     and a negative never a positive (M26). Where the two differ on whether the illness is over, the entry takes its
     status from the members that state one (C6).
 
-    Known limits, both because a run compares only the records it takes (M1), so the order of the files can decide:
-    a number found to be of two illnesses only by a later import does not undo what the matcher joined before, which a
-    person's Different does; and a number that a later import shows to be of one illness after all, as by a corrected code, joins
-    only the records that import brought or changed, not two that were there before.
+    Known limits, both because a run compares only the records its import brings for the first time (M1), so the order of
+    the files can decide: a number found to be of two illnesses only by a later import does not undo what the matcher
+    joined before, which a person's Different does; and where a later import corrects a code or a name, so that two records
+    the pod already held are of one illness after all, they stay two.
 
     Background:
       Given a new pod for Gus on 2026-07-10 at 09:00
