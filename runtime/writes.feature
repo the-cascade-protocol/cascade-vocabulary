@@ -335,7 +335,9 @@ Feature: The calls that write
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
     one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
-    notSureIfTaking, and separate, which takes a from and its to records in place of members (below). about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. Any other, as acknowledged,
+    notSureIfTaking, and separate, which takes a from and its to records in place of members (below). about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. acknowledged takes a warning too, a word
+    of cascade:EntryDisagreements (currency.feature, C6h), and the two or more records the review's item of that word names; an acknowledged of a
+    finding, or with no warning, is refused: a finding is acknowledged another way. Any other,
     or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
     takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
     only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
@@ -420,7 +422,7 @@ Feature: The calls that write
         | over a version                        | judge-a-version                                      | true    |           |                             |
         | over an entry                         | judge-an-entry                                       | true    |           |                             |
         | of About that names no subject        | judge-about-the-peanut-allergy                       | true    |           |                             |
-        | of a verdict no arm takes             | judge-acknowledged-the-peanut-allergy                | true    |           |                             |
+        | of an acknowledged with no warning    | judge-acknowledged-the-peanut-allergy                | true    |           |                             |
         | of a separate that names no to        | judge-separate-with-no-to                            | true    |           |                             |
         | of a separate that names members too  | judge-separate-with-members                          | true    |           |                             |
         | of a separate from one of its to      | judge-separate-from-one-of-its-to                    | true    |           |                             |

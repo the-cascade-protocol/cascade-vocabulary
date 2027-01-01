@@ -26,6 +26,8 @@
         "criticality-disagrees",
         "severity-disagrees",
         "directions-differ",
+        "do-not-take",
+        "says-no",
         "judged-different-still-joined",
         "dates-cannot-tell",
         "joined-on-one-day",

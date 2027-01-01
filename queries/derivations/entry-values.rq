@@ -3,9 +3,11 @@
 # otherwise the first ranked of those that do (value-deciding-candidates.rq, entry-picks.rq). Where the one that decides
 # states a value that may be taken (value-member-candidates.rq), the entry's is that one's. Where it says that there is
 # none, the entry has no value, and its status is the lead's. The status of an entry with a value is that member's or none,
-# never another's, so a "final" one record states is not said of another record's number. The status of any other entry is
+# never another's, so a "final" one record states is not said of another record's number; it is so also where that member
+# says no and so is no cascade:speakingMember, as a lead that was cancelled is. The status of any other entry is
 # that of the first ranked of the members that state one (status-member-candidates.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
 
 CONSTRUCT { ?entry cascade:valueFrom ?from ; cascade:statusFrom ?stating }
 WHERE {
@@ -15,7 +17,12 @@ WHERE {
     BIND (EXISTS { ?entry cascade:valueMemberCandidate ?deciding } AS ?states)
     BIND (IF(?states, ?deciding, ?none) AS ?from)
     BIND (IF(?states, ?deciding, ?lead) AS ?speaking)
-    OPTIONAL { ?entry cascade:statusMemberCandidate ?stating FILTER (?stating = ?speaking) }
+    OPTIONAL {
+      ?stating cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+      FILTER (?stating = ?speaking)
+      FILTER (EXISTS { ?version cascade:workflowStatus|cascade:clinicalStatus ?stated }
+              || EXISTS { ?version cascade:verificationStatus "refuted" } || EXISTS { ?version cascade:statedAbsent true })
+    }
   } UNION {
     ?entry cascade:firstStatusMember ?stating .
     FILTER NOT EXISTS { ?entry cascade:firstValueMember ?valued }

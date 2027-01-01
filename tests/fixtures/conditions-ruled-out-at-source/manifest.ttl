@@ -11,18 +11,19 @@
     <#the-entry-list>
     <#the-refuted-list>
     <#the-active-list>
+    <#the-disagreements>
   ) .
 
 <#the-entry-list> a mf:QueryEvaluationTest ;
   mf:name "the-entry-list" ;
-  rdfs:comment "GET /entries lists each condition but the appendicitis entered in error (C9): the embolism and the thrombosis read refuted whatever clinical status they state; the negated observation, which names no condition and carries no verification status, has no status; the chest pain, led by its later record that rules it out, reads refuted; the cough, led by its later record that confirms it, reads active; the hypertension active and the ankle resolved; the asthma, stated as absent, reads stated-absent and not refuted." ;
+  rdfs:comment "GET /entries lists each condition but the appendicitis entered in error (C9): the embolism and the thrombosis read refuted whatever clinical status they state; the negated observation, which names no condition and carries no verification status, has no status; the chest pain, led by its later record that rules it out, reads active, from the record that does not say no (C6), and the cough active for the same reason, each with a says-no beside it; the hypertension active and the ankle resolved; the asthma, stated as absent, reads stated-absent and not refuted." ;
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry-list.tsv> .
 
 <#the-refuted-list> a mf:QueryEvaluationTest ;
   mf:name "the-refuted-list" ;
-  rdfs:comment "GET /entries?status=refuted, ?wanted bound to \"refuted\", lists only the entries whose status reads refuted: the embolism, the thrombosis and the chest pain; the negated observation, which carries no verification status, is left out." ;
+  rdfs:comment "GET /entries?status=refuted, ?wanted bound to \"refuted\", lists only the entries whose status reads refuted: the embolism and the thrombosis; the negated observation, which carries no verification status, is left out." ;
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
               ctm:binding [ ctm:variable "wanted" ; ctm:value "refuted" ] ] ;
@@ -30,9 +31,16 @@
 
 <#the-active-list> a mf:QueryEvaluationTest ;
   mf:name "the-active-list" ;
-  rdfs:comment "GET /entries?kind=&status=active, ?kind bound to cascade:ProblemOrDiagnosis and ?wanted to \"active\", lists the hypertension and the cough; the thrombosis, which states active, reads refuted and is left out." ;
+  rdfs:comment "GET /entries?kind=&status=active, ?kind bound to cascade:ProblemOrDiagnosis and ?wanted to \"active\", lists the hypertension, the cough and the chest pain; the thrombosis, which states active, reads refuted and is left out." ;
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
               ctm:binding [ ctm:variable "kind" ; ctm:value cascade:ProblemOrDiagnosis ] ,
                           [ ctm:variable "wanted" ; ctm:value "active" ] ] ;
   mf:result <the-active-list.tsv> .
+
+<#the-disagreements> a mf:QueryEvaluationTest ;
+  mf:name "the-disagreements" ;
+  rdfs:comment "The chest pain and the cough are each an entry of a record that is ruled out and one that is not, so each says says-no (C6h), whichever record is the later." ;
+  mf:action [ qt:query <../../../queries/reads/disagreements.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-disagreements.tsv> .

@@ -1,0 +1,18 @@
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:uuid:5d0a7c31-94be-4e62-8b1f-27c3f6a9d014> a prov:Activity ;
+  rdfs:label "entered in the Cascade app" ;
+  prov:qualifiedAssociation [ prov:agent <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> ; prov:hadRole cascade:AuthorRole , cascade:PatientRole ] .
+<urn:cascade:output-0> a cascade:PrescribedOrReportedMedication .
+<urn:cascade:output-0-version> prov:specializationOf <urn:cascade:output-0> ;
+  cascade:drugName "amlodipine 5 MG, do not take" ;
+  cascade:rxNormCode <https://ns.cascadeprotocol.org/codes/rxnorm/197361> ;
+  cascade:prescribedOrReported "prescribed" ;
+  cascade:medicationRequestIntent "order" ;
+  cascade:doNotPerform true ;
+  cascade:workflowStatus "active" ;
+  cascade:prescriptionWrittenDate "2026-11-02"^^xsd:date ;
+  cascade:patient <urn:uuid:1392db7d-f82b-4f91-bde1-cbb601a0f79c> .

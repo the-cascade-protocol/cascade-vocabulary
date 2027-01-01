@@ -454,10 +454,15 @@ Feature: Currency
     from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq), but for the status of a lab
     result or an observation, which goes with its value (C6g). Befores that place A before X
     and X before B place A before B, whatever X says: one that is passed over as below, or that states no status, still
-    orders the two around it. A proposal of a medication (cascade:medicationRequestIntent "proposal") gives the entry no
-    status while another member that is not passed over is do-not-take (L1), or is no proposal and states a workflow
-    status: it is a suggestion, and never hides that the medication is active, that it was stopped, or that it is not to
-    be taken. A proposal that is itself do-not-take (cascade:doNotPerform true) is not set aside so.
+    orders the two around it.
+
+    The status and the dates, but not a result's status, which goes with its value (C6g), come from the members of the
+    first of these that the entry holds any of, those passed over left out (cascade:speakingMember, queries/derivations/speaking-members.rq): those that make no negative statement (M26)
+    and are no proposal; those of the class do-not-take (L1); the others that make a negative statement; and the proposals
+    of a medication (cascade:medicationRequestIntent "proposal"). So one clinic's request not to take it that is on hold,
+    over or withdrawn never hides another clinic's that is not. No source says which of two records an entry shows: this
+    order is a choice, so that the status does not change with the order of import, or with which of a request to take it and
+    a request not to take it is newer. What the records disagree on is said beside the status (C6h).
 
     A medicine or a dispense its source says was entered in error stays in its entry, since the person may have taken it
     (FHIR R4, MedicationRequest.status: "Some of the actions that are implied by the medication request may have
@@ -793,6 +798,56 @@ Feature: Currency
       And the review lists:
         | needs             | records                                                                                                 |
         | directions-differ | medication RxNorm 197361 "amlodipine 5 MG, November", medication RxNorm 197361 "amlodipine 5 MG, on a list" |
+
+  Rule: C6h. An entry says what its records disagree on beside its status, and picks neither
+    cascade-vocabulary#829. An entry shows one status, and two records of one thing may not agree on it. So beside the
+    status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
+    word, with the records on both sides. A word says what a record states. It never says which record is right, and no
+    source said that the two disagree. To add a word is to add a concept, the derived property its
+    cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
+    queries/reads/disagreements.rq and queries/reads/review.rq.
+
+    - do-not-take: a record asks that the medication not be taken, and another of it does not (cascade:besideDoNotTake).
+      FHIR R4's MedicationRequest.doNotPerform: "If true indicates that the provider is asking for the medication request
+      not to occur." Which such record counts is the class do-not-take's to say (L1, lifecycle.feature, which quotes FHIR
+      R4's Request.status for it): one withdrawn, stopped, on hold, a draft or satisfied does not.
+      The other record makes no negative statement and is neither a proposal nor in error. One that was stopped or completed
+      is one too, since the entry then shows that and not the request.
+      That the two are in one entry is not needed: one in another entry counts when the current versions share an RxNorm code
+      or an NDC, as in M16, which is a choice. M26 keeps the matcher from joining the two, so most pairs are of this sort. The
+      word is then on the entry of the record that does not ask it; that of the one that does reads do-not-take already. A
+      medicine with no code is found only within its entry. Other strengths and brands are not found.
+    - says-no: one record of the entry says no and another does not: the one is refuted, stated as absent, not done or says
+      that none is known, and the other makes no negative statement (cascade:besideSaysNo). These are four statements
+      (cascade:NegativeStatements quotes the standards) and each member keeps its own. The entry's status may be either's: a
+      result's goes with its value (C6g), so it can be that of the record that says no. A record that no allergy is known,
+      joined to one of an allergy, counts, and the entry is that allergy whichever is newer. FHIR R4
+      (https://hl7.org/fhir/R4/allergyintolerance.html, 9.1.3.3): "Prior to adding a new allergy/intolerance, a list of
+      existing negated and refuted reactions should be reviewed and reconciled."
+      That the other negative statements do not count is a choice, and no standard's word: an act only planned, a cancelled
+      or withdrawn one, a dispense declined, a medication not taken, and a record in error.
+
+    A person's Different between the two takes nothing off: the medicine is the same by its code. The person answers the item
+    with an Acknowledged of that word (writes.feature, D4). It leaves the review, and the entry still says the word. It is listed again once an
+    Acknowledged no longer covers it: a record on either side is not among its members, or the document a member's current
+    revision came from is not among those the Acknowledged was shown from (N16), as when that record changed. A record the
+    person entered has no document, so a change of it alone does not list the item again: a known limit.
+
+    tests/test_entry_disagreements.py shows each case in every order of import.
+
+    Example: a request not to take amlodipine and a prescription of it are two entries, and the prescription's item in the review names both
+      Given a new pod for Gus on 2026-12-01 at 09:00
+      And the pod is opened with the tables "app-drug-products" on 2026-12-01 at 09:01
+      And Gus enters "amlodipine-not-to-be-taken-in-november" on 2026-12-02 at 09:00
+      And Gus enters "amlodipine-once-a-day-in-june" on 2026-12-03 at 09:00
+      When the matcher runs on the records of that entry on 2026-12-03 at 09:05
+      Then these entries have these statuses:
+        | record                                                  | status      |
+        | medication RxNorm 197361 "amlodipine 5 MG, June"        | active      |
+        | medication RxNorm 197361 "amlodipine 5 MG, do not take" | do-not-take |
+      And the review lists:
+        | needs       | records                                                                                                   |
+        | do-not-take | medication RxNorm 197361 "amlodipine 5 MG, June", medication RxNorm 197361 "amlodipine 5 MG, do not take" |
 
   Rule: C7. A person's ClockDiscounted ranks every sighting whose time its act's clock gave as carrying no time
     A cascade:Judgment with the verdict cascade:ClockDiscounted, by a
