@@ -1793,10 +1793,11 @@ Feature: The matcher's procedure
         | condition SNOMED 84757009 "Epilepsy"                 | active |
         | condition SNOMED 84757009 "Epilepsy, seizures again" | active |
 
-    Example: one summary that lists the epilepsy as over and names it active at a visit gives one, and active
-      Given the download "epilepsy-over-on-the-list-and-active-at-a-visit.xml" is imported on 2026-07-11 at 09:00
+    Example: an epilepsy active at a visit stays active when a newer problem list still says that the earlier one is over
+      Given the download "epilepsy-active-at-a-visit-in-june.xml" is imported on 2026-07-11 at 09:00
       And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
-      When the matcher runs on the records of that import on 2026-07-11 at 09:10 (match-one-summary)
+      And the download "epilepsy-on-the-problem-list-in-july.xml" is imported on 2026-07-12 at 09:00
+      When the matcher runs on the records of that import on 2026-07-12 at 09:05 (match-newer-list)
       Then the condition entries include these:
         | members                                                                                    |
         | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seizures again" |
