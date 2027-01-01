@@ -142,7 +142,7 @@ Feature: The matcher's procedure
         | verdict                                        |
         | <https://ns.cascadeprotocol.org/cascade#About> |
 
-    Example: an entry whose profile Cleo says is not her, and then takes that back, is not taken until a run names the retraction
+    Example: an entry whose profile Cleo says is not hers, and then takes that back, is not taken
       Given a new pod for Cleo on 2026-03-01 at 09:00
       And Cleo files the judgment "about-r" on 2026-03-04 at 07:00
       And Cleo enters "second-entry" on 2026-03-04 at 08:00
@@ -150,6 +150,14 @@ Feature: The matcher's procedure
       And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
       When Cleo files the judgment "retract-not-about-r" on 2026-03-04 at 11:00
       Then the matcher still has to run on the records of "second-entry"
+
+    Example: the run after the denial is taken back names the retraction, and leaves nothing to take
+      Given a new pod for Cleo on 2026-03-01 at 09:00
+      And Cleo files the judgment "about-r" on 2026-03-04 at 07:00
+      And Cleo enters "second-entry" on 2026-03-04 at 08:00
+      And the matcher runs on the records of that entry on 2026-03-04 at 08:01 (before-the-denial)
+      And Cleo files the judgment "not-about-r" on 2026-03-04 at 09:00
+      And Cleo files the judgment "retract-not-about-r" on 2026-03-04 at 11:00
       When the matcher runs on the records of "second-entry" on 2026-03-04 at 11:01 (after-the-retraction)
       Then the matcher has no run left to make
       When the query is:
