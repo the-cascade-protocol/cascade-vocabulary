@@ -125,12 +125,12 @@ Feature: Medication lifecycle
         | medication "status: see pharmacy" | unknown |
         | medication "status: new"          | unknown |
 
-    Example: a request that the medication not be taken reads do-not-take and never active, from FHIR and from C-CDA, until it is stopped
+    Example: a request that the medication not be taken reads do-not-take and never active, from FHIR and from C-CDA, and once stopped unknown
       Then these entries have these statuses:
         | record                                       | status      |
         | medication "do not take: active"             | do-not-take |
         | medication "do not take, INT mood: active"   | do-not-take |
-        | medication "do not take: stopped"            | stopped     |
+        | medication "do not take: stopped"            | unknown     |
 
     Example: a proposal is unknown, never active
       Then these entries have these statuses:
