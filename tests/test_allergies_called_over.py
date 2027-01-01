@@ -208,9 +208,11 @@ class TestAnAllergyOneRecordSaysIsOver:
             pod.joins("a", "b")
             assert pod.allergy() == disputed("resolved")
 
-        @pytest.mark.parametrize("status, document, reads", [("active", over(OCTOBER), OVER), ("resolved", active(OCTOBER), ACTIVE)])
-        def test_reads_no_status_of_what_the_person_entered(self, status, document, reads):
-            """reads no status of what the person entered, as no allergy does (C6): their own word is not asked about"""
+        @pytest.mark.parametrize("status, document, reads", [
+            ("active", over(OCTOBER), Reads("resolved", True, "ab")), ("active", over(DECEMBER), Reads("resolved", True, "ab")),
+            ("resolved", active(OCTOBER), ACTIVE)])
+        def test_lists_what_the_person_entered_as_active(self, status, document, reads):
+            """takes no status from what the person entered, as no allergy does (C6), but lists one they say is active, marked and not asked about"""
             pod = Allergies()
             pod.says("a", document)
             pod.enters("b", status, NOVEMBER)
@@ -316,6 +318,13 @@ class TestAnAllergyOneRecordSaysIsOver:
             for day, verdict in ((NOVEMBER, CASCADE.NoLongerPresent), (DECEMBER, CASCADE.StillPresent)):
                 pod.is_answered(verdict, "a", "b", at=day)
             assert pod.allergy() == replace(disputed("resolved"), asked="")
+
+        def test_names_what_they_entered_beside_a_hospitals_active(self):
+            """asks where a hospital says that it is active too, and names what the person entered with it"""
+            pod = told(*CALLED_OVER)
+            pod.enters("c", "active", DECEMBER)
+            pod.joins("a", "c")
+            assert pod.allergy() == disputed("resolved", "abc")
 
         def test_keeps_one_its_sources_plainly_give(self):
             """keeps one that its sources plainly give as active, though the person says it is over"""

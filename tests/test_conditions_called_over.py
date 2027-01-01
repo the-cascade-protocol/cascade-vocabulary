@@ -7,15 +7,26 @@ from itertools import permutations, product
 import pytest
 from rdflib import XSD, Literal, URIRef
 
-from contract import CASCADE, query
+from contract import CASCADE, PROV, query
 from test_allergies_called_over import Allergies, Reads, active, over
-from test_newest_document import EVERYDAY
+from test_newest_document import EVERYDAY, time
 
 AUGUST, OCTOBER, NOVEMBER, DECEMBER = "2026-08-05", "2026-10-05", "2026-11-05", "2026-12-05"
+# The pod's imports start on 2, 3, 4... June 2026: the person speaks between two of them.
+MARCH, APRIL = "2026-03-05", "2026-04-05"
+AFTER_NONE, AFTER_ONE, AFTER_TWO = (f"2026-06-0{day}T12:00:00Z" for day in (1, 2, 3))
 
 
 class Conditions(Allergies):
     OF, NAMED = CASCADE.ProblemOrDiagnosis, (CASCADE.conditionName, Literal("Heart failure"))
+
+    def enters(self, name, status, day, written=None):
+        """What a person enters of the condition themselves; written later than said, where it was put in with its day (A12, D1a)."""
+        super().enters(name, status, day)
+        if written:
+            revision = URIRef(f"urn:x:entered-{day}")
+            self.triples -= {each for each in self.triples if each[:2] == (revision, PROV.generatedAtTime)}
+            self.add((revision, PROV.generatedAtTime, time(written)))
 
 
 def typed(day):
@@ -150,6 +161,19 @@ class TestAConditionOneRecordSaysIsOver:
             read = told(("a", one, "north"), ("b", other, "north"), turned=turned).allergy()
             assert (read.listed, read.marked, read.asked) == (True, "ab", "")
 
+        @pytest.mark.parametrize("end, onset, reads", [
+            ("2018-06-01", None, flagged("resolved")), ("2018", None, flagged("resolved")), ("2026-10-04", None, flagged("resolved")),
+            (OCTOBER, None, OVER), ("2026-10-20", None, OVER), ("2018-06-01", "2017-01-01", OVER), ("2016-06-01", None, OVER)],
+            ids=["an episode before", "one that ended in a year before", "one that ended the day before", "the end is that day", "the end is after that day",
+                 "the active one has the same onset", "no end that can be, before its own onset"])
+        @pytest.mark.parametrize("names", ["ab", "ba"])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_marks_it_where_what_ended_is_an_episode_before(self, end, onset, reads, names, engine):
+            """keeps it listed, marked, where the active record gives no onset and the episode that is over had ended before the document that said active"""
+            pod = told((names[0], active(OCTOBER, more=began(onset) if onset else ()), "north"),
+                       (names[1], over(NOVEMBER, more=began("2017-01-01", ended=end)), "north"))
+            assert pod.allergy(engine) == reads
+
         def test_marks_it_where_its_latest_document_says_both(self):
             """keeps it listed, marked, where its latest document gives the active one again beside the one that is over"""
             pod = told(("a", active(OCTOBER), "north"), ("b", over(NOVEMBER), "north"))
@@ -226,11 +250,99 @@ class TestAConditionOneRecordSaysIsOver:
             assert pod.allergy() == reads
 
         def test_marks_hospitals_that_disagree_after_an_older_entry(self):
-            """marks two hospitals' records that disagree after what the person entered, and names theirs not"""
+            """marks two hospitals' records that disagree after what the person entered as active, and names theirs too"""
             pod = told(("a", active(OCTOBER), "north"), ("b", over(NOVEMBER), "south"))
             pod.enters("c", "active", AUGUST)
             pod.joins("a", "b", "c")
+            assert pod.allergy() == flagged("resolved", "abc")
+
+        @pytest.mark.parametrize("names", ["ab", "ba"])
+        @pytest.mark.parametrize("status", ["resolved", "inactive", "remission"])
+        @pytest.mark.parametrize("before", [True, False], ids=["they spoke first", "the clinic's came in first"])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_keeps_what_they_entered_as_active(self, names, status, before, engine):
+            """keeps one the person entered as active listed, marked, when a clinic's later record says that it is over"""
+            pod, (own, clinic) = Conditions(), names
+            if before:
+                pod.enters(own, "active", AFTER_NONE)
+            pod.says(clinic, over(DECEMBER, status), custodian="south")
+            if not before:
+                pod.enters(own, "active", AFTER_ONE)
+            pod.joins(*names)
+            assert pod.allergy(engine) == flagged(status)
+
+        def test_reads_no_word_of_an_entry_with_no_status(self):
+            """marks none where the person entered it with no status: they did not say that it is active"""
+            pod = told(("a", over(DECEMBER), "south"))
+            pod.enters("b", "active", AFTER_ONE)
+            pod.triples -= {each for each in pod.triples if each[:2] == (URIRef("urn:x:version:b-entered"), CASCADE.clinicalStatus)}
+            pod.joins("a", "b")
+            assert pod.allergy() == OVER
+
+        @pytest.mark.parametrize("came", [active(APRIL), active(), active(changed=APRIL), visit(APRIL)], ids=["of April", "of no day", "changed in April", "a visit's, of no status"])
+        @pytest.mark.parametrize("names", ["ab", "ba"])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_marks_an_active_record_that_came_in_after_they_spoke(self, came, names, engine):
+            """keeps it listed, marked, when a record they had not seen says active, though it is older than their own word; and no more once they enter it again"""
+            pod, (own, hospital) = Conditions(), names
+            pod.enters(own, "resolved", AFTER_NONE)
+            pod.says(hospital, came, custodian="north")
+            pod.joins(*names)
+            assert pod.allergy(engine) == flagged("resolved")
+            pod.enters("c", "resolved", AFTER_ONE)
+            pod.joins("a", "c")
+            assert pod.allergy(engine) == OVER
+
+        @pytest.mark.parametrize("came", [active(APRIL), active(), active(changed=APRIL), visit(APRIL)], ids=["of April", "of no day", "changed in April", "a visit's, of no status"])
+        def test_follows_them_over_a_record_they_had(self, came):
+            """follows, unmarked, their word over a record the pod held when they spoke, also once another says with them that it is over"""
+            pod = told(("a", came, "north"))
+            pod.enters("b", "resolved", AFTER_ONE)
+            pod.joins("a", "b")
+            assert pod.allergy() == OVER
+            pod.says("a", came, custodian="north", again=True)
+            assert pod.allergy() == OVER
+            pod.says("c", over(DECEMBER), custodian="south")
+            pod.joins("a", "c")
+            assert pod.allergy() == OVER
+
+        def test_marks_a_record_that_says_something_new(self):
+            """marks one that the pod held, once its source gives it in another state that is active, of an older day than they spoke on"""
+            pod = told(("a", active(MARCH), "north"))
+            pod.enters("b", "resolved", AFTER_ONE)
+            pod.says("a", over(APRIL, "recurrence"), custodian="north")
+            pod.joins("a", "b")
             assert pod.allergy() == flagged("resolved")
+
+        def test_follows_their_newest_word_of_their_own(self):
+            """follows, unmarked, what they entered last over what they entered before"""
+            pod = Conditions()
+            pod.enters("a", "active", AFTER_NONE)
+            pod.enters("b", "resolved", AFTER_ONE)
+            pod.joins("a", "b")
+            assert pod.allergy() == OVER
+
+        @pytest.mark.parametrize("held, reads", [
+            ([active(APRIL)], OVER), ([active(changed=APRIL)], OVER), ([active(OCTOBER, changed=APRIL)], ACTIVE), ([active()], flagged("resolved")),
+            ([active(MARCH), over(APRIL, "recurrence")], flagged("resolved"))],
+            ids=["of an earlier day", "changed on an earlier day", "changed on an earlier day, in a later document", "of no day", "in two states"])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_reads_an_entry_put_in_with_its_day_by_the_days_alone(self, held, reads, engine):
+            """of an entry put in with the day it was said, follows it over a record held in one state, of a day no later, and no other"""
+            pod = Conditions()
+            for each in held:
+                pod.says("a", each, custodian="north")
+            pod.enters("b", "resolved", "2026-05-05", written=DECEMBER)
+            pod.joins("a", "b")
+            assert pod.allergy(engine) == reads
+
+        def test_follows_an_entry_put_in_before_an_older_record_came(self):
+            """follows an entry put in with its day over a record of an earlier day that came in later: no one can tell that they had not seen it"""
+            pod = Conditions()
+            pod.enters("b", "resolved", "2026-05-05", written=AFTER_NONE)
+            pod.says("a", active(APRIL), custodian="north")
+            pod.joins("a", "b")
+            assert pod.allergy() == OVER
 
         @pytest.mark.parametrize("earlier, later, reads", [("a", "b", OVER), ("b", "a", ACTIVE)])
         def test_follows_a_before(self, earlier, later, reads):
