@@ -3446,7 +3446,7 @@ cascade:placedEarlierBy a owl:ObjectProperty ;
 
 cascade:saidBeforeImport a owl:DatatypeProperty ;
     rdfs:label "said before import"@en ;
-    rdfs:comment "Derived: true of a person's Before that says it was put into this pod after it was said (pav:createdOn, or a cascade:valueAbsentForReason in place of its time; runtime/writes.feature, D1a), and was said before the imports that brought the revisions it names, or on a day no one knows: what they had in front of them is read from the dates of the documents, never from the order of the imports (queries/derivations/befores-put-in-later.rq)."@en ;
+    rdfs:comment "Derived: true of a person's Before that says it was put into this pod after it was said (pav:createdOn, or a cascade:valueAbsentForReason in place of its time; runtime/writes.feature, D1a), so that it was said before it was brought into this pod, whether or not the pod held the files by then: what they had in front of them is read from the dates of the documents, never from the order of the imports (queries/derivations/befores-put-in-later.rq)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range xsd:boolean .
 
@@ -4205,7 +4205,7 @@ cascade:saysSameUseAs a owl:ObjectProperty ;
 
 cascade:answersUseOf a owl:ObjectProperty ;
     rdfs:label "answers use of"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), or one that cascade:saysSameUseAs such a record (queries/derivations/answers-on-the-use-of-records.rq, rules L3 and C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), and, for an answer put into the pod after it was said (pav:createdOn), of which the source is known to have said nothing else since that day, or one that cascade:saysSameUseAs such a record (queries/derivations/answers-on-the-use-of-records.rq, rules L3 and C6h)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 

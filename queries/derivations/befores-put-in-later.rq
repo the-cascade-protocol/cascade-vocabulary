@@ -1,8 +1,7 @@
 # The Befores put into this pod after they were said (cascade:saidBeforeImport; runtime/writes.feature, D1a): each says so, by
-# when it was put in (pav:createdOn) or by why it has no time, and was said before the imports that brought the revisions it
-# names, or on a day no one knows. One that says neither was said when it was written, and a clock that ran behind is all that
-# dates it before them: it is none of these. The pod held nothing when they were said, so what
-# the person had in front of them is read from the dates of the documents, and never from the order of the imports or from
+# when it was put in (pav:createdOn) or by why it has no time. One that says neither was said when it was written, whatever
+# the clock that dates it says: it is none of these. Nor does it matter whether the files came into this pod before the day one
+# was said: it was said elsewhere, so what the person had in front of them is read from the dates of the documents, and never from the order of the imports or from
 # which document wrote the revision named (C2). Of the state placed first:
 #   its source gave it again since, where a document gives it a source change time after the day they spoke and another gives
 #     it no later than that, or with no day: the Before then
@@ -35,16 +34,13 @@ WHERE {
            (MIN(?datedFrom) AS ?firstDay) (MAX(?datedTo) AS ?lastDay)
            (MAX(?changedOn) AS ?lastChange)
     WHERE {
-      { SELECT ?judgment ?said (MAX(?start) AS ?came)
+      { SELECT DISTINCT ?judgment ?said
         WHERE {
-          ?judgment cascade:verdict cascade:Before ; cascade:earlierMember ?itsFirst ; prov:wasAttributedTo/a prov:Person ;
-                    pav:createdOn|cascade:valueAbsentForReason ?putIn ;
-                    prov:hadMember/prov:wasGeneratedBy/prov:startedAtTime ?start .
+          ?judgment cascade:verdict cascade:Before ; prov:wasAttributedTo/a prov:Person ;
+                    pav:createdOn|cascade:valueAbsentForReason ?putIn .
           OPTIONAL { ?judgment prov:generatedAtTime ?at }
           BIND (COALESCE(?at, "0001-01-01T00:00:00Z"^^xsd:dateTime) AS ?said)
-        }
-        GROUP BY ?judgment ?said }
-      FILTER (?came > ?said)
+        } }
       ?judgment cascade:earlierMember ?first ; prov:hadMember ?second . FILTER (?second != ?first)
       ?first cascade:version ?placed . ?second cascade:version ?other .
       OPTIONAL {
@@ -77,9 +73,7 @@ WHERE {
   BIND (?placed != ?other && ?isDayKnown && ?lastChange > ?said && (?undated > 0 || ?firstDay <= ?said) AS ?isGivenSince)
   BIND (EXISTS {
           ?against cascade:verdict cascade:Before ; cascade:earlierMember/cascade:version ?other ; prov:hadMember/cascade:version ?placed ;
-                   prov:wasAttributedTo/a prov:Person ; pav:createdOn|cascade:valueAbsentForReason ?alsoPutIn ;
-                   prov:hadMember/prov:wasGeneratedBy/prov:startedAtTime ?itsStart .
-          FILTER NOT EXISTS { ?against prov:generatedAtTime ?againstSaid FILTER (?againstSaid >= ?itsStart) }
+                   prov:wasAttributedTo/a prov:Person ; pav:createdOn|cascade:valueAbsentForReason ?alsoPutIn .
           FILTER NOT EXISTS {
             ?replacingIt dct:replaces ?against
             FILTER NOT EXISTS { ?undoingIt prov:invalidated ?replacingIt }
@@ -92,10 +86,7 @@ WHERE {
           ?rather cascade:verdict cascade:Before ; prov:hadMember/cascade:version ?placed , ?other ; prov:wasAttributedTo/a prov:Person ;
                   prov:generatedAtTime ?later .
           FILTER (?rather != ?judgment && ?later > ?said)
-          FILTER NOT EXISTS {
-            ?rather pav:createdOn ?ratherPutIn ; prov:hadMember/prov:wasGeneratedBy/prov:startedAtTime ?ratherStart .
-            FILTER (?ratherStart > ?later)
-          }
+          FILTER NOT EXISTS { ?rather pav:createdOn ?ratherPutIn }
           FILTER NOT EXISTS {
             ?replacing dct:replaces ?rather
             FILTER NOT EXISTS { ?undoing prov:invalidated ?replacing }

@@ -242,8 +242,7 @@ Feature: Currency
        also where the source's change time had moved and the state had not. The state is placed, whichever of its
        revisions the person named, since which document wrote one depends on the order of import. They judged with what the
        pod held then in front of them, so what counts as changed since is read from that. A Before that
-       says it was put into the pod after it was said (D1a), and was said before the imports that brought the revisions it
-       names or on a day no one knows, is of a pod that held nothing then,
+       says it was put into the pod after it was said (D1a) was said elsewhere, also where this pod held the files by that day,
        so it is read by the days of the documents and not by the order of the imports or the revision named: below. One that
        does not say so was said when it was written, whatever the clocks say. A revision they placed as the
        later of two stays;
@@ -943,7 +942,13 @@ Feature: Currency
     until one such answer stands for each record that leaves it open (cascade:answersUseOf). It stands for a record it names
     and was shown from the document its current revision came from (N16), and for a report of the same entry that says the same
     again: listed by the same source, with the same start, status and dosages and no stop (cascade:saysSameUseAs), as a hospital's
-    next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An entry with both words is asked about once, as one-stopped.
+    next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An answer put into this pod after it
+    was said (D1a) was given elsewhere, and a file this pod holds may say something they had not seen. So it stands for a record
+    it names only where every document that gives another state of that record is of no later than the day they spoke, and one
+    that gives its current state is too, by the days C2 reads; where no document that gives its current state has a day, only while the
+    record has no other. One said on a day no one knows stands for none. That the question is then asked, and the medication
+    stays listed, is this rule's choice: to miss one that is taken is the worse mistake.
+    tests/fixtures/answers-on-a-medicine-put-back-into-a-new-pod shows each. An entry with both words is asked about once, as one-stopped.
 
     one-stopped is an item for each entry. no-stop-date is one item for each source's list, as one question covers it: "This
     list gives no stop date for 14 medicines. Which do you still take?" The item is about the source (cascade:listedBy):
