@@ -1,9 +1,9 @@
 # The status of each medication record's current version, however its source wrote it, is classed by the first step of
-# runtime rule L1 that holds, and then by what the version asks, unless that class says the request is over (stopped, not
-# taken or entered in error): one that asks that the medication not be taken (cascade:doNotPerform true) is do not take,
-# or unknown where its status says that the request does not stand: paused, or a FHIR request's draft or completed (one
-# with an intent, which R4 requires; C-CDA's completed may say only that the prescription was written). Any other
-# proposal is unknown; its entry's class is read from it by medication-and-medication-dispense-entry-lifecycles.rq.
+# runtime rule L1 that holds, and then by what the version asks, unless that class is entered in error: one that asks that
+# the medication not be taken (cascade:doNotPerform true) is do not take, or unknown where its status says that the
+# request does not stand: paused, stopped or not taken (a request withdrawn, which says nothing of whether the medication
+# was taken), or a FHIR request's draft or completed (one with an intent, which R4 requires; C-CDA's completed may say
+# only that the prescription was written). Any other proposal is unknown; its entry's class is read from it by medication-and-medication-dispense-entry-lifecycles.rq.
 # The key is the status lower-cased, each run of other characters than a-z and 0-9 made one space, trimmed.
 # A step-2 to step-4 row holds when it equals the key, or equals it with the spaces of both removed ('d/c' is dc). A
 # step-5 row, a fragment, holds when the compact key contains the fragment with its spaces removed (so NotActive is read as not active), and the class among those that do is the most conservative: the
@@ -133,9 +133,9 @@ WHERE {
     (cascade:MedicationNotTaken 3) (cascade:MedicationUnknown 4) (cascade:MedicationActive 5)
   }
   FILTER (?held = ?best - 10 * ?step)
-  BIND (IF(?byStatus IN (cascade:MedicationStopped, cascade:MedicationNotTaken, cascade:MedicationEnteredInError), ?byStatus,
+  BIND (IF(?byStatus = cascade:MedicationEnteredInError, ?byStatus,
            IF(EXISTS { ?record pav:hasCurrentVersion/cascade:doNotPerform true },
-              IF(?byStatus = cascade:MedicationPaused || EXISTS {
+              IF(?byStatus IN (cascade:MedicationPaused, cascade:MedicationStopped, cascade:MedicationNotTaken) || EXISTS {
                    ?record pav:hasCurrentVersion ?asking .
                    ?asking cascade:medicationRequestIntent ?asked ; cascade:workflowStatus ?code
                    FILTER (LCASE(STR(?code)) IN ("draft", "completed")) },

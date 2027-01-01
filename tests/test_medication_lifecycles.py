@@ -166,7 +166,8 @@ class TestMedicationStatusCodes:
         """given a request that the medication not be taken, as FHIR's doNotPerform or a negated C-CDA activity in INT mood"""
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
-        @pytest.mark.parametrize("stated, not_standing", [(INTENT, ["on-hold", "draft", "completed"]), (ACTIVITY_IN_INT_MOOD, ["on-hold", "suspended"])],
+        @pytest.mark.parametrize("stated, not_standing", [(INTENT, ["on-hold", "draft", "completed", "stopped", "cancelled"]),
+                                                          (ACTIVITY_IN_INT_MOOD, ["on-hold", "suspended", "aborted", "cancelled"])],
                                  ids=["request", "int-mood-activity"])
         def test_says_do_not_take_unless_its_status_says_the_request_does_not_stand(self, engine, stated, not_standing):
             """says do not take unless its status says that the request does not stand
@@ -176,13 +177,13 @@ class TestMedicationStatusCodes:
             non-performance is now satisfied and the request no longer holds." One on hold "has been temporarily
             withdrawn", and a draft is "not yet complete or ready for action". A C-CDA activity's completed may say only that
             "the prescription writing has been completed" (C-CDA on FHIR), so it does not say that the request is over.
-            One stopped, cancelled or entered in error has the class of its status.
+            One stopped or cancelled was withdrawn, and says neither that taking the medication ended nor that it was not
+            taken, so it is unknown too. One entered in error has that class, which says only that the record is void.
             """
-            ended = {"stopped": "MedicationStopped", "aborted": "MedicationStopped", "cancelled": "MedicationNotTaken",
-                     "entered-in-error": "MedicationEnteredInError", "nullified": "MedicationEnteredInError"}
+            void = dict.fromkeys(["entered-in-error", "nullified"], "MedicationEnteredInError")
             standing = [each for each in ["active", "completed", "unknown", "see pharmacy", None] if each not in not_standing]
-            assert medication_lifecycles(engine, [*standing, *not_standing, *ended], (*stated, ("doNotPerform", True))) == {
-                **dict.fromkeys(standing, "MedicationDoNotTake"), **dict.fromkeys(not_standing, "MedicationUnknown"), **ended}
+            assert medication_lifecycles(engine, [*standing, *not_standing, *void], (*stated, ("doNotPerform", True))) == {
+                **dict.fromkeys(standing, "MedicationDoNotTake"), **dict.fromkeys(not_standing, "MedicationUnknown"), **void}
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
         def test_is_read_by_its_status_where_do_not_perform_is_false(self, engine):
@@ -192,18 +193,17 @@ class TestMedicationStatusCodes:
 
     class TestGivenAProposal:
         @pytest.mark.parametrize("engine", sorted(ENGINES))
-        def test_is_unknown_unless_its_status_ends_it(self, engine):
-            """is unknown unless its status ends it
+        def test_is_unknown_unless_entered_in_error(self, engine):
+            """is unknown unless entered in error
 
             FHIR R4 calls a request of intent proposal "a suggestion made by someone/something that doesn't have an
-            intention to ensure it occurs", which is no evidence that the medication is being taken, nor that it is not.
+            intention to ensure it occurs", which is no evidence that the medication is being taken, nor that it is not. One
+            stopped or cancelled says only that the suggestion was withdrawn.
             """
-            open_, ended = ["active", "on-hold", "completed", "draft", "unknown"], {
-                "stopped": "MedicationStopped", "cancelled": "MedicationNotTaken",
-                "entered-in-error": "MedicationEnteredInError"}
+            suggested = ["active", "on-hold", "completed", "draft", "unknown", "stopped", "cancelled"]
             proposal = (("medicationRequestIntent", "proposal"), ("prescribedOrReported", "prescribed"))
-            assert medication_lifecycles(engine, [*open_, *ended], proposal) == {
-                **dict.fromkeys(open_, "MedicationUnknown"), **ended}
+            assert medication_lifecycles(engine, [*suggested, "entered-in-error"], proposal) == {
+                **dict.fromkeys(suggested, "MedicationUnknown"), "entered-in-error": "MedicationEnteredInError"}
 
         @pytest.mark.parametrize("engine", sorted(ENGINES))
         def test_that_the_medication_not_be_taken_says_do_not_take(self, engine):
