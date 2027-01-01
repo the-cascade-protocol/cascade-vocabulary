@@ -241,6 +241,16 @@ Feature: Currency
        revisions the person named, since which document wrote one depends on the order of import. They judged with what the
        pod held then in front of them, so what counts as changed since is read from that. A revision they placed as the
        later of two stays;
+    2b. where a state by which the source took the record back is known from files with no date alone, so that it rests on
+       the day its file was brought in, remove every other state of the record, but for one that is provably newer than
+       the first such file: its document was made, or its source changed it, after that file came in; or its source gave
+       it since, in a live pull, whatever change time the record carries, or in a gathering that gives no change time.
+       A document that says when it was made is of that time, whenever it was pulled, and a creation date counts from the
+       earliest instant it can mean. The day a file was brought in proves nothing, nor does a time a ClockDiscounted
+       discounts. Where one discounts the clock of a live pull or of the withdrawal's import, their times do not order
+       them: the pull is newer where its act's snapshot descends from that import's, and the day the withdrawal was
+       brought in is removed; no date then beats a withdrawal all of whose imports are discounted. What the person
+       entered stays;
     3. keep the sightings at the latest source change time, and those carrying none;
     4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
        cascade:ObservedFromImportStarted) when one resting on another time that stands is left, whatever its time; and
@@ -250,6 +260,23 @@ Feature: Currency
     6. keep the greatest time, with each revision whose times a ClockDiscounted all discounts (C7);
     7. the least version IRI, then the least revision IRI: a version is named from what it says (N3), so the state is the
        same whatever the order of import.
+
+    A source took a record back where a version states one of the entered-in-error statements of cascade:NegativeStatements,
+    or a medicine or a dispense has a status of the class entered-in-error (L1, L2). FHIR R4 has it follow what it withdraws:
+    of an observation, "The observation has been withdrawn following previous final release"
+    (valueset-observation-status.html), and of every kind, that the data "is subsequently found to be an erroneous entry",
+    a record that "should be ignored" (lifecycle.html, 2.2.7). It does not say which of two states with no date is the
+    later: showing the withdrawn one is this rule's choice, no source's word, so the review lists it. Where both
+    states have a date a source gave, or a pull's, the dates rank them as any two, and a record withdrawn and then given
+    again by a later document counts again.
+
+    A live pull is its source's answer, and FHIR R4 says what that is: a read "accesses the current contents of a resource"
+    (http.html#read), and a search's results are "only guaranteed to be current at the instant the operation is executed"
+    (search.html#currency). So a record a live pull gives after the withdrawal came in is not withdrawn at its source then.
+    Its meta.lastUpdated is "When the resource last changed" (resource-definitions.html#Meta.lastUpdated), not when the source
+    last said so, and may be long before. That is so for step 2b alone: the other steps rank such a sighting by its change
+    time. A document's own date is of that document: a searchset's is "the time that the search set was assembled"
+    (bundle-definitions.html#Bundle.timestamp). tests/fixtures/a-withdrawn-record-with-no-date-stays-withdrawn shows step 2b.
 
     A live pull is a document that states pav:retrievedBy, which a file never does, or an import that retrieved a kept
     document again (cascade:retrievedAgainOn, A1). Two are of one source when both name one transmitter, the same agent,
@@ -369,13 +396,19 @@ Feature: Currency
     of two live pulls of one source that give no date. Two exports, a file and a pull, two transmitters or two servers
     are never ordered by ancestry.
 
-    Four picks are listed with "no basis" though two dates differ or the state is no candidate:
+    Six picks are listed with "no basis" though two dates differ or the state is no candidate:
     - two dates a source gave that can mean one time: the way C1 ranks such a date picked, not a date. A day, a month or a
       year can be any time in it, and a date or time with no zone can be in any, from +14:00 to -12:00, but two that both
       lack one are taken to be in the same, whichever it is. So a month and a day in it are listed, and a day and a time
       just after midnight far to the east, and not two days that follow each other;
     - a state a live pull gave, that gave way to a date the source gave because a ClockDiscounted discounts the pull (C7),
       unless a later pull of that source follows it;
+    - a state a withdrawal set aside (C2, step 2b): no date shows when it was withdrawn. Beside a state shown that is not
+      that withdrawal, only one that would be listed without it: not one resting on the day a file was brought in, nor where
+      both dates are ones a source gave, nor one a later pull of its source follows;
+    - a withdrawal that gave way to the state shown, newer than the first file with no date that gave it, where another
+      such file gives it again and nothing shows, as step 2b asks it, that the state shown is newer than that file too: the
+      source may have withdrawn the record a second time;
     - a state an Erroneous removed that a document the person had not seen gives as changed since: with a source change time
       later than any the pod held for that state then, or, where it held none, later than when it was last observed. It may
       have become true;
@@ -383,10 +416,16 @@ Feature: Currency
       before the state it was placed before did, so that it is no restart; or gives with no change time: such a source cannot
       say that a medicine was started again, so each newer document asks again. A live pull that gives no date asks only where
       its source's answer changed: the pull of that source before it that gave the record gave another state. One that
-      says only when its source answered (cascade:answeredAsOf) does not ask.
+      says only when its source answered (cascade:answeredAsOf) does not ask. A withdrawal known from files with no date
+      alone asks too where such a file the person had not seen gives it again and nothing shows, as step 2b asks it, that the
+      state shown is newer than that file. Where the state shown is such a withdrawal, the first live pull that gives the
+      removed state after it, as step 2b counts that, asks too, whatever change time the record carries: its source may
+      never have withdrawn the record, or given it again. The person's word stands, and once they have answered, later pulls
+      that give the same state ask nothing new.
     A document the person had not seen is one imported after the last they said of that state, whenever it was made: a Before
     that places it earlier, an Erroneous over it, or an entry of it or of the state shown. So each of those, made after the
-    import, answers either of the last two. Neither is listed unless, by the dates alone, such a document is the newest:
+    import, answers either of the last two. But for such a withdrawal and such a pull,
+    neither is listed unless, by the dates alone, such a document is the newest:
     among the sightings steps 1 and 2 leave and every one of that state, steps 3 to 5 leave it and none has a later time. An
     older document asks nothing. With no current state, the removed one is named alone.
 

@@ -1,0 +1,17 @@
+?kind	?about	?named	?release
+"no-basis"	<urn:x:potassium>	<urn:x:potassiumWithdrawnInWithdrawal>	
+"no-basis"	<urn:x:potassium>	<urn:x:potassiumRealInOlder>	
+"no-basis"	<urn:x:sodium>	<urn:x:sodiumWithdrawnInWithdrawal>	
+"no-basis"	<urn:x:sodium>	<urn:x:sodiumRealInMadeThatDay>	
+"no-basis"	<urn:x:penicillin>	<urn:x:penicillinWithdrawnInWithdrawal>	
+"no-basis"	<urn:x:penicillin>	<urn:x:penicillinRealInMadeInJanuary>	
+"no-basis"	<urn:x:ibuprofen>	<urn:x:ibuprofenWithdrawnInWithdrawal>	
+"no-basis"	<urn:x:ibuprofen>	<urn:x:ibuprofenRealInMadeInJanuary>	
+"no-basis"	<urn:x:dispense>	<urn:x:dispenseWithdrawnInWithdrawal>	
+"no-basis"	<urn:x:dispense>	<urn:x:dispenseRealInMadeInJanuary>	
+"no-basis"	<urn:x:note>	<urn:x:noteWithdrawnInWithdrawal>	
+"no-basis"	<urn:x:note>	<urn:x:noteRealInMadeInJanuary>	
+"no-basis"	<urn:x:familyHistory>	<urn:x:familyHistoryWithdrawnInWithdrawal>	
+"no-basis"	<urn:x:familyHistory>	<urn:x:familyHistoryRealInMadeInJanuary>	
+"no-basis"	<urn:x:magnesium>	<urn:x:magnesiumWithdrawnInWithdrawal>	
+"no-basis"	<urn:x:magnesium>	<urn:x:magnesiumRealInMadeInJanuaryPulledInOctober>	

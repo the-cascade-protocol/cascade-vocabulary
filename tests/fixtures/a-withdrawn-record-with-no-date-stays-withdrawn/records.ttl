@@ -1,0 +1,116 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:madeInJanuary dct:created "2026-01-10T10:00:00Z"^^xsd:dateTime .
+:madeThatDay dct:created "2026-03-01"^^xsd:date .
+:madeInAugust dct:created "2026-08-20T10:00:00Z"^^xsd:dateTime .
+:pulledInOctober pav:retrievedBy cascade:CascadeRuntime ; pav:retrievedOn "2026-10-01T08:59:00Z"^^xsd:dateTime ;
+    cascade:serverBaseUrl "https://fhir.hospital.example/r4" .
+:madeInJanuaryPulledInOctober dct:created "2026-01-10T10:00:00Z"^^xsd:dateTime ; pav:retrievedBy cascade:CascadeRuntime ;
+    pav:retrievedOn "2026-10-01T08:59:00Z"^^xsd:dateTime ; cascade:serverBaseUrl "https://fhir.hospital.example/r4" .
+
+:potassium a cascade:LaboratoryTestResult .
+:potassiumWithdrawn prov:specializationOf :potassium ; cascade:patient :subject ; cascade:testName "Potassium" ; cascade:workflowStatus "entered-in-error" .
+:potassiumReal prov:specializationOf :potassium ; cascade:patient :subject ; cascade:testName "Potassium" ; cascade:workflowStatus "final" .
+:potassiumWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :potassium ; cascade:version :potassiumWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:potassiumRealInOlder a cascade:Revision ; cascade:revisionOf :potassium ; cascade:version :potassiumReal ; prov:wasRevisionOf :potassiumWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :older ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-04-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:sodium a cascade:LaboratoryTestResult .
+:sodiumWithdrawn prov:specializationOf :sodium ; cascade:patient :subject ; cascade:testName "Sodium" ; cascade:workflowStatus "entered-in-error" .
+:sodiumReal prov:specializationOf :sodium ; cascade:patient :subject ; cascade:testName "Sodium" ; cascade:workflowStatus "final" .
+:sodiumWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :sodium ; cascade:version :sodiumWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:sodiumRealInMadeThatDay a cascade:Revision ; cascade:revisionOf :sodium ; cascade:version :sodiumReal ; prov:wasRevisionOf :sodiumWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :madeThatDay ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T00:00:00-12:00"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:glucose a cascade:LaboratoryTestResult .
+:glucoseWithdrawn prov:specializationOf :glucose ; cascade:patient :subject ; cascade:testName "Glucose" ; cascade:workflowStatus "entered-in-error" .
+:glucoseReal prov:specializationOf :glucose ; cascade:patient :subject ; cascade:testName "Glucose" ; cascade:workflowStatus "final" .
+:glucoseWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :glucose ; cascade:version :glucoseWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:glucoseRealInMadeInAugust a cascade:Revision ; cascade:revisionOf :glucose ; cascade:version :glucoseReal ; prov:wasRevisionOf :glucoseWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :madeInAugust ; prov:wasGeneratedBy :import3 ; prov:generatedAtTime "2026-09-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-08-20T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:penicillin a cascade:AllergyOrIntolerance .
+:penicillinWithdrawn prov:specializationOf :penicillin ; cascade:patient :subject ; cascade:allergenName "Penicillin" ; cascade:verificationStatus "entered-in-error" .
+:penicillinReal prov:specializationOf :penicillin ; cascade:patient :subject ; cascade:allergenName "Penicillin" ; cascade:verificationStatus "confirmed" .
+:penicillinWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :penicillinWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:penicillinRealInMadeInJanuary a cascade:Revision ; cascade:revisionOf :penicillin ; cascade:version :penicillinReal ; prov:wasRevisionOf :penicillinWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :madeInJanuary ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:ibuprofen a cascade:PrescribedOrReportedMedication .
+:ibuprofenWithdrawn prov:specializationOf :ibuprofen ; cascade:patient :subject ; cascade:drugName "Ibuprofen" ; cascade:workflowStatus "nullified" .
+:ibuprofenReal prov:specializationOf :ibuprofen ; cascade:patient :subject ; cascade:drugName "Ibuprofen" ; cascade:workflowStatus "active" .
+:ibuprofenWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :ibuprofen ; cascade:version :ibuprofenWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:ibuprofenRealInMadeInJanuary a cascade:Revision ; cascade:revisionOf :ibuprofen ; cascade:version :ibuprofenReal ; prov:wasRevisionOf :ibuprofenWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :madeInJanuary ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:dispense a cascade:MedicationDispense .
+:dispenseWithdrawn prov:specializationOf :dispense ; cascade:patient :subject ; cascade:drugName "Metformin" ; cascade:workflowStatus "Entered in Error" .
+:dispenseReal prov:specializationOf :dispense ; cascade:patient :subject ; cascade:drugName "Metformin" ; cascade:workflowStatus "completed" .
+:dispenseWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :dispense ; cascade:version :dispenseWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:dispenseRealInMadeInJanuary a cascade:Revision ; cascade:revisionOf :dispense ; cascade:version :dispenseReal ; prov:wasRevisionOf :dispenseWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :madeInJanuary ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:note a cascade:ClinicalNoteOrDocument .
+:noteWithdrawn prov:specializationOf :note ; cascade:patient :subject ; cascade:narrativeText "Seen for a cough" ; cascade:noteOrDocumentContentStatus "entered-in-error" .
+:noteReal prov:specializationOf :note ; cascade:patient :subject ; cascade:narrativeText "Seen for a cough" ; cascade:noteOrDocumentContentStatus "final" .
+:noteWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :note ; cascade:version :noteWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:noteRealInMadeInJanuary a cascade:Revision ; cascade:revisionOf :note ; cascade:version :noteReal ; prov:wasRevisionOf :noteWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :madeInJanuary ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:familyHistory a cascade:FamilyMemberHistory .
+:familyHistoryWithdrawn prov:specializationOf :familyHistory ; cascade:patient :subject ; cascade:relationshipToSubjectText "Mother" ; cascade:familyHistoryStatus "entered-in-error" .
+:familyHistoryReal prov:specializationOf :familyHistory ; cascade:patient :subject ; cascade:relationshipToSubjectText "Mother" ; cascade:familyHistoryStatus "completed" .
+:familyHistoryWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :familyHistory ; cascade:version :familyHistoryWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:familyHistoryRealInMadeInJanuary a cascade:Revision ; cascade:revisionOf :familyHistory ; cascade:version :familyHistoryReal ; prov:wasRevisionOf :familyHistoryWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :madeInJanuary ; prov:wasGeneratedBy :import2 ; prov:generatedAtTime "2026-04-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:calcium a cascade:LaboratoryTestResult .
+:calciumWithdrawn prov:specializationOf :calcium ; cascade:patient :subject ; cascade:testName "Calcium" ; cascade:workflowStatus "entered-in-error" .
+:calciumReal prov:specializationOf :calcium ; cascade:patient :subject ; cascade:testName "Calcium" ; cascade:workflowStatus "final" .
+:calciumWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :calcium ; cascade:version :calciumWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:calciumRealInPulledInOctober a cascade:Revision ; cascade:revisionOf :calcium ; cascade:version :calciumReal ; prov:wasRevisionOf :calciumWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :pulledInOctober ; prov:wasGeneratedBy :import4 ; prov:generatedAtTime "2026-10-01T09:00:00Z"^^xsd:dateTime ;
+    pav:lastUpdateOn "2026-01-10T10:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromSourceChanged .
+
+:magnesium a cascade:LaboratoryTestResult .
+:magnesiumWithdrawn prov:specializationOf :magnesium ; cascade:patient :subject ; cascade:testName "Magnesium" ; cascade:workflowStatus "entered-in-error" .
+:magnesiumReal prov:specializationOf :magnesium ; cascade:patient :subject ; cascade:testName "Magnesium" ; cascade:workflowStatus "final" .
+:magnesiumWithdrawnInWithdrawal a cascade:Revision ; cascade:revisionOf :magnesium ; cascade:version :magnesiumWithdrawn ;
+    prov:wasDerivedFrom :withdrawal ; prov:wasGeneratedBy :import1 ; prov:generatedAtTime "2026-03-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-03-01T09:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:magnesiumRealInMadeInJanuaryPulledInOctober a cascade:Revision ; cascade:revisionOf :magnesium ; cascade:version :magnesiumReal ; prov:wasRevisionOf :magnesiumWithdrawnInWithdrawal ;
+    prov:wasDerivedFrom :madeInJanuaryPulledInOctober ; prov:wasGeneratedBy :import4 ; prov:generatedAtTime "2026-10-01T09:00:00Z"^^xsd:dateTime ;
+    cascade:observedAsOf "2026-01-10T10:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

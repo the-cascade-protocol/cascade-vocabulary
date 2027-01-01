@@ -4,16 +4,17 @@ puts in a pod what runtime/arrivals.feature A1 to A7 and A11 say an import write
 import copy
 import random
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from itertools import permutations
 
 import pytest
 from rdflib import RDF, BNode, Literal, URIRef
-from rdflib.namespace import DCTERMS, XSD
+from rdflib.namespace import DCTERMS, SKOS, XSD
 
 from contract import CASCADE, PROV, derivations, query
 from engines import ENGINES
+from ontologies import terms
 
 PAV = "http://purl.org/pav/"
 CHANGED, RETRIEVED, RETRIEVER = (URIRef(PAV + name) for name in ("lastUpdateOn", "retrievedOn", "retrievedBy"))
@@ -78,7 +79,7 @@ class Pod:
     KIND, NAME = CASCADE.ProblemOrDiagnosis, CASCADE.conditionName
 
     def __init__(self):
-        self.triples, self.acts, self.held, self.kept, self.last = set(), 0, {}, {}, None
+        self.triples, self.acts, self.held, self.kept, self.last, self.answered = set(), 0, {}, {}, None, {}
         self.now = datetime(2026, 6, 1, 9, tzinfo=timezone.utc)
         self.turn_to("record")
 
@@ -107,6 +108,14 @@ class Pod:
         """The record's current state."""
         return self.states(engine).get(self.record)
 
+    def says_more(self, each):
+        """A1, A3: whether a live pull is the first to give a state since the withdrawal in files with no date that is current."""
+        graph = self.derived("oxigraph", TO_THE_PICK).triples()
+        now = {s: o for s, p, o in graph if p == CURRENT_VERSION}.get(URIRef(f"urn:x:{each.of}"))
+        first_day = {s: o for s, p, o in graph if p == CASCADE.withdrawnNoLaterThan}.get(now)
+        return (first_day is not None and state_named(now) != each.says
+                and not any(answered > first_day.toPython() for answered in self.answered.get((each.of, each.says), ())))
+
     def review(self, engine="oxigraph"):
         """The picks the review lists (C5): each one's kind, and the state of each revision it names."""
         said = {revision: says for revisions, _ in self.held.values() for revision, (says, _) in revisions.items()}
@@ -131,8 +140,11 @@ class Pod:
         """Whether the import wrote anything for the document (A1)."""
         document = self.kept.get(each.kept_as)
         if document:
-            if not each.server or each.made or each.answered or each.gathered or each.changed:
+            if not each.server or each.made or each.answered or each.gathered:
                 return False
+            if each.changed and not self.says_more(each):
+                return False
+            self.answers(each)
             self.add((act, PROV.used, document), (act, CASCADE.retrievedAgainOn, time(each.pulled)))
             return True
         document = self.kept[each.kept_as or name] = URIRef(f"urn:x:document-{name}")
@@ -153,14 +165,15 @@ class Pod:
     def arrives(self, act, started, each, document, name, before):
         version, changed = URIRef(f"urn:x:version:{each.says.replace(' ', '-')}"), each.changed and time(each.changed)
         self.add((self.record, RDF.type, self.KIND), (version, PROV.specializationOf, self.record),
-                 (version, self.NAME, Literal(each.says)))
+                 (version, self.NAME, Literal(each.says)), *self.withdrawal(version, each.says))
         held = {revision: stamp for revision, (says, stamp) in self.revisions.items() if says == each.says}
         same = [revision for revision, stamp in held.items() if stamp == changed]
         ranks_as_one_held = changed and not each.made and (each.says, changed) in self.sighted_when_changed
         if changed and not each.made:
             self.sighted_when_changed.add((each.says, changed))
-        if ranks_as_one_held:
+        if ranks_as_one_held and not (each.server and self.says_more(each)):
             return
+        self.answers(each)
         if same:
             self.add(*((document, CASCADE.repeatsState, revision) for revision in same))
         elif held and (not changed or each.says == before):
@@ -184,12 +197,21 @@ class Pod:
                      *([(revision, CHANGED, changed)] if changed else []))
             self.revisions[revision] = (each.says, changed)
 
+    def answers(self, each):
+        """Keeps when a live pull gave the state, as the pod does where it writes that it did."""
+        if each.server:
+            self.answered.setdefault((each.of, each.says), []).append(time(each.made or each.answered or each.gathered or each.pulled).toPython())
+
+    def withdrawal(self, version, says):
+        """What a version states when its source took the record back: a state named withdrawn."""
+        return [(version, CASCADE.verificationStatus, Literal("entered-in-error"))] if says.startswith("withdrawn") else []
+
     def enters(self, says, day):
         """A person's entry of a state (A12)."""
         session, revision, version = (URIRef(f"urn:x:session-{day}"), URIRef(f"urn:x:entered-{day}"), URIRef(f"urn:x:version:{says.replace(' ', '-')}"))
         self.add((session, RDF.type, CASCADE.HandEntrySession), (session, PROV.startedAtTime, time(day)),
                  (self.record, RDF.type, self.KIND), (version, PROV.specializationOf, self.record),
-                 (version, self.NAME, Literal(says)),
+                 (version, self.NAME, Literal(says)), *self.withdrawal(version, says),
                  (revision, RDF.type, CASCADE.Revision), (revision, CASCADE.revisionOf, self.record),
                  (revision, CASCADE.version, version), (revision, PROV.generatedAtTime, time(day)),
                  (revision, PROV.wasGeneratedBy, session), (revision, CASCADE.observedAsOf, time(day)),
@@ -1574,6 +1596,65 @@ class JudgedStory(Story):
         return self.newest(self.standing(others)), wins and bool(news)
 
 
+class WithdrawnStory(Story):
+    """Documents of one record, some of which say its source withdrew it, and nothing a person says. Some are live pulls, of
+    records with a change time and of dated documents too, and some answer with the bytes of another."""
+
+    def __init__(self, rng):
+        self.rng, self.records, self.action = rng, "a", "nothing"
+        self.early = [self.document("a", says=says) for says in
+                      ("withdrawn", *(rng.choice(("active", "resolved", "withdrawn", "withdrawn again")) for _ in range(3)))]
+        again = [at for at, each in enumerate(self.early) if each.server]
+        if again and rng.random() < .6:
+            first = self.early[again[0]] = replace(self.early[again[0]], kept_as="one")
+            self.early[3 if again[0] < 3 else 2] = replace(first, pulled=self.day(rng.randint(1, 12)))
+
+    def document(self, name, late=False, says=None):
+        rng, day = self.rng, self.day(self.rng.randint(1, 12))
+        kind = rng.choice(("received", "received", "made") if says.startswith("withdrawn") else ("made", "gathered", "received", "pulled", "pulled", "pulled"))
+        changed = {"changed": min(day, self.day(rng.randint(1, 3 if kind == "pulled" else 12)))} if kind != "received" and rng.random() < (.8 if kind == "pulled" else .3) else {}
+        made = {"made": min(day, self.day(rng.randint(1, 12)))} if kind == "pulled" and rng.random() < .2 else {}
+        return pull(says, day, **changed, **made) if kind == "pulled" else Document(says, **{kind: day}, **changed)
+
+    def rule(self, order):
+        """A withdrawal known from undated files alone stands but against a state shown to be newer than its first file: by a
+        date, or by a live pull done since, which the pod keeps where it says more than the pod held."""
+        return self.told(order)[0]
+
+    def told(self, order):
+        """That state, and the first day a withdrawal known from undated files alone came in, where it is that one."""
+        seen, live, kept, changes = [], {}, set(), set()
+        for place, each in enumerate(order):
+            now, since = self.told(order[:place]) if place else (None, None)
+            says_more = since is not None and now != each.says and not any(answered > since for answered in live.get(each.says, ()))
+            answers = each.server and not each.made
+            if each.kept_as in kept:
+                if answers and (not each.changed or says_more):
+                    live.setdefault(each.says, []).append(time(each.pulled).toPython())
+                    if not each.changed:
+                        seen.append((each, self.seen(each, place)))
+                continue
+            kept |= {each.kept_as} - {None}
+            if answers and (not each.changed or (each.says, each.changed) not in changes or says_more):
+                live.setdefault(each.says, []).append(time(each.pulled).toPython())
+            if each.changed and not each.made:
+                changes.add((each.says, each.changed))
+            seen.append((each, self.seen(each, place)))
+        undated = {}
+        for each, sighting in seen:
+            if each.says.startswith("withdrawn"):
+                undated.setdefault(each.says, []).append(sighting)
+        undated = {says: min(each.when for each in of) for says, of in undated.items() if all(each.level == 3 for each in of)}
+        if undated:
+            came = max(undated.values())
+            newer = {each.says for each, sighting in seen if sighting.changed and sighting.changed > came
+                     or sighting.level < 3 and sighting.when - timedelta(hours=26 if each.made else 0) > came
+                     or any(answered > came for answered in live.get(each.says, ()))}
+            seen = [(each, sighting) for each, sighting in seen if each.says in newer or each.says in undated]
+        state = self.newest(self.standing([sighting for _, sighting in seen]))
+        return state, undated.get(state)
+
+
 class TestWhatAJudgmentLeavesInEveryOrder:
     """What a person's judgment of a state leaves, and what the review asks · runtime/currency.feature C2, C5"""
 
@@ -1691,3 +1772,335 @@ class TestWhatNoOrderAndNoOldDocumentChanges:
             for early, late in [*(([*story.early[:at], old, *story.early[at:]], story.late) for at in range(len(story.early) + 1) if held),
                                 *((story.early, [*story.late[:at], old, *story.late[at:]]) for at in range(len(story.late) + 1))]:
                 assert story.told(early, late).reads() == reads, (story, old, early, late)
+
+
+WITHDRAWN = {
+    "neither with a date": ("withdrawn", [file("withdrawn"), file("active")]),
+    "the withdrawal with no date, the older file with one": ("withdrawn", [file("withdrawn"), file("active", "2026-05-01")]),
+    "the withdrawal with no date, the older file with a change time": ("withdrawn", [
+        file("withdrawn"), file("active", changed="2026-05-01")]),
+    "the withdrawal with no date, two older states with one": ("withdrawn", [
+        file("withdrawn"), file("active", "2026-04-01"), file("resolved", "2026-05-01")]),
+    "the withdrawal with no date, an older pull with none": ("withdrawn", [file("withdrawn"), pull("active", "2026-05-01")]),
+    "the withdrawal with no date, the older file in an older withdrawal's words too": ("withdrawn", [
+        file("withdrawn"), file("withdrawn by mistake", "2026-05-02"), file("active", "2026-05-01")]),
+    "the withdrawal with a date, the older file with none": ("withdrawn", [file("withdrawn", "2026-05-01"), file("active")]),
+    "both with a date": ("withdrawn", [file("withdrawn", "2026-05-01"), file("active", "2026-04-01")]),
+    "reinstated by a dated document": ("active", [file("withdrawn", "2026-04-01"), file("active", "2026-05-01")]),
+    "reinstated by a dated document, the withdrawal given again with no date": ("active", [
+        file("withdrawn", "2026-04-01"), file("active", "2026-05-01"), file("withdrawn")]),
+    "a document made after the withdrawal's file came in": ("active", [file("withdrawn"), file("active", "2026-07-01")]),
+    "a change after the withdrawal's file came in": ("active", [file("withdrawn"), file("active", changed="2026-07-01")]),
+    "a pull done after the withdrawal's file came in": ("active", [file("withdrawn"), pull("active", "2026-07-01")]),
+    "a pull done after the withdrawal's file came in, of a record last changed before": ("active", [
+        file("withdrawn", received="2026-05-01"), pull("active", "2026-06-05", changed="2026-01-10")]),
+    "a pull done before the withdrawal's file came in, of a record with a change time": ("withdrawn", [
+        file("withdrawn", received="2026-05-01"), pull("active", "2026-04-05", changed="2026-01-10")]),
+    "a pull done after the withdrawal's file came in, of a document made before": ("withdrawn", [
+        file("withdrawn", received="2026-05-01"), pull("active", "2026-06-05", made="2026-04-01")]),
+    "a pull done after the withdrawal's file came in, of a document made before and a record with a change time": ("withdrawn", [
+        file("withdrawn", received="2026-05-01"), pull("active", "2026-06-05", made="2026-04-01", changed="2026-01-10")]),
+    "a pull done after the withdrawal's file came in, of a document made after": ("active", [
+        file("withdrawn", received="2026-05-01"), pull("active", "2026-06-05", made="2026-06-04")]),
+    "a pull done after the withdrawal's file came in, that says when its source answered": ("active", [
+        file("withdrawn", received="2026-05-01"), pull("active", "2026-06-05", answered="2026-06-04", changed="2026-01-10")]),
+    "a pull done after the withdrawal's file came in, whose source answered as of a time before": ("withdrawn", [
+        file("withdrawn", received="2026-05-01"), pull("active", "2026-06-05", answered="2026-04-04", changed="2026-01-10")]),
+    "a pull done between two files of the withdrawal, of a record last changed before": ("active", [
+        file("withdrawn", received="2026-01-10"), pull("active", "2026-02-10", changed="2025-12-01"), file("withdrawn", received="2026-03-10")]),
+    "a pull done after the withdrawal's file came in, and an older document": ("active", [
+        file("withdrawn"), pull("active", "2026-07-01"), file("active", "2026-04-01")]),
+    "a pull done between two files of the withdrawal": ("active", [
+        file("withdrawn", received="2026-01-10"), pull("active", "2026-02-10"), file("withdrawn", received="2026-03-10")]),
+    "a pull done between files of two withdrawals in other words": ("withdrawn again", [
+        file("withdrawn", received="2026-01-10"), pull("active", "2026-02-10"), file("withdrawn again", received="2026-03-10")]),
+    "the withdrawal received on a day, a document made the day before": ("withdrawn", [
+        file("withdrawn", received="2026-03-10"), file("active", "2026-03-09")]),
+    "a document of the day, which may be made before the withdrawal was received": ("withdrawn", [
+        file("withdrawn", received="2026-03-10T06:00:00Z"), file("active", "2026-03-10")]),
+    "a time with no zone, which may be before the withdrawal was received": ("withdrawn", [
+        file("withdrawn", received="2026-03-10T06:00:00Z"), file("active", "2026-03-10T12:00:00")]),
+    "a time with a zone, after the withdrawal was received": ("active", [
+        file("withdrawn", received="2026-03-10T06:00:00Z"), file("active", "2026-03-10T12:00:00Z")]),
+    "a document of the month, which may be made before the withdrawal was received": ("withdrawn", [
+        file("withdrawn", received="2026-02-28T12:00:00Z"), file("active", "2026-03")]),
+    "a document of the next day, in any zone made after the withdrawal was received": ("active", [
+        file("withdrawn", received="2026-03-10T06:00:00Z"), file("active", "2026-03-11")]),
+}
+WITHDRAWN_ORDERS = [pytest.param(expected, order, id=f"{name}, order {number}")
+                    for name, (expected, documents) in WITHDRAWN.items()
+                    for number, order in enumerate(permutations(documents), 1)]
+
+
+class TestAStateItsSourceWithdrew:
+    """Whether a record its source entered in error reads so · runtime/currency.feature C2, C5"""
+
+    class TestGivenTheWithdrawalAndOtherStatesImportedInAnyOrder:
+        """given the withdrawal and other states of the record, imported in any order"""
+
+        @pytest.mark.parametrize("expected, order", WITHDRAWN_ORDERS)
+        def test_reads_withdrawn_unless_another_state_is_provably_newer(self, expected, order):
+            """reads withdrawn unless another state is provably newer, each imported on its own"""
+            assert imported_one_by_one(*order).reads() == expected
+
+        @pytest.mark.parametrize("expected, order", [each for each in WITHDRAWN_ORDERS if each.id.endswith("order 1")])
+        def test_reads_the_same_on_rdflib(self, expected, order):
+            """reads the same on rdflib"""
+            assert imported_one_by_one(*order).reads("rdflib") == expected
+
+        @pytest.mark.parametrize("older, listed", [
+            (file("active"), True), (file("active", "2026-05-01"), True), (pull("active", "2026-05-01"), True),
+            (file("active", "2026-07-01"), False), (pull("active", "2026-07-01", changed="2026-01-10"), False),
+            (pull("active", "2026-05-01", changed="2026-01-10"), True), (pull("active", "2026-07-01", made="2026-05-01"), True)])
+        def test_lists_what_no_date_settled(self, older, listed):
+            """lists the withdrawn state beside the one it set aside, in both orders, and not one a later date settled"""
+            for order in permutations((file("withdrawn"), older)):
+                assert imported_one_by_one(*order).review() == (
+                    [("no-basis", "active"), ("no-basis", "withdrawn")] if listed else []), order
+
+        def test_lists_the_later_of_two_pulls_it_set_aside(self):
+            """lists, of two pulls of one source it set aside, the later alone"""
+            pod = imported_one_by_one(pull("active", "2026-05-01"), pull("resolved", "2026-05-02"), file("withdrawn"))
+            assert pod.review() == [("no-basis", "resolved"), ("no-basis", "withdrawn")]
+
+        def test_lists_a_pull_it_set_aside_beside_a_later_source(self):
+            """lists a pull it set aside beside the state a later pull of another source gives, as it would with no withdrawal"""
+            pod = imported_one_by_one(pull("resolved", "2026-05-01", server="https://b.example/fhir"), file("withdrawn"),
+                                      pull("active", "2026-07-01"))
+            assert pod.reads() == "active"
+            assert ("no-basis", "resolved") in pod.review()
+
+        @pytest.mark.parametrize("stamp", [{}, {"changed": "2026-01-10"}], ids=["no change time", "a change time"])
+        def test_lists_a_withdrawal_given_again_after_the_date_it_gave_way_to(self, stamp):
+            """lists the withdrawal a second undated file gives after the pull it gave way to, in every order, and not the first alone"""
+            first, between = file("withdrawn", received="2026-01-10"), pull("active", "2026-02-10", **{k: "2025-12-01" for k in stamp})
+            for order in permutations((first, between, file("withdrawn", received="2026-03-10"))):
+                pod = imported_one_by_one(*order)
+                assert (pod.reads(), pod.review()) == ("active", [("no-basis", "active"), ("no-basis", "withdrawn")]), order
+            for order in permutations((first, between)):
+                assert imported_one_by_one(*order).review() == [], order
+
+        def test_lists_it_no_more_once_a_later_pull_gives_the_other_state(self):
+            """lists it no more once a pull after the second file gives the other state again"""
+            pod = imported_one_by_one(file("withdrawn", received="2026-01-10"), pull("active", "2026-02-10"),
+                                      file("withdrawn", received="2026-03-10"), pull("active", "2026-04-10"))
+            assert (pod.reads(), pod.review()) == ("active", [])
+
+    class TestGivenALivePullThatRepeatsAStateFromBeforeTheWithdrawal:
+        """given a live pull, after the withdrawal, of a state with a change time that was pulled before it too"""
+
+        @pytest.mark.parametrize("bytes_", [None, "one"], ids=["in other bytes", "in the same bytes"])
+        def test_reads_what_the_source_gives_now(self, bytes_):
+            """reads what the source gives now, once it was pulled again, and withdrawn until then"""
+            pulled = [pull("active", day, changed="2026-01-10", kept_as=bytes_) for day in ("2026-04-01", "2026-06-05", "2026-06-06")]
+            withdrawal = file("withdrawn", received="2026-05-01")
+            assert imported_one_by_one(pulled[0], withdrawal).reads() == "withdrawn"
+            for engine in ENGINES:
+                assert imported_one_by_one(pulled[0], withdrawal, *pulled[1:]).reads(engine) == "active"
+
+        def test_writes_nothing_more_while_the_state_is_current(self):
+            """writes nothing for the repeat where the state is already the record's current one"""
+            pod = imported_one_by_one(pull("active", "2026-04-01", changed="2026-01-10"), pull("active", "2026-06-05", changed="2026-01-10"))
+            assert not [p for _, p, _ in pod.triples if p == CASCADE.repeatsState]
+
+        @pytest.mark.parametrize("others, placed, written", [
+            pytest.param([file("resolved", "2026-06-01")], None, 0, id="a dated state is current"),
+            pytest.param([file("withdrawn", "2026-06-01")], None, 0, id="a dated withdrawal is current"),
+            pytest.param([file("withdrawn")], None, 1, id="an undated withdrawal is current"),
+            pytest.param([file("withdrawn")], ("active", "withdrawn"), 1, id="an undated withdrawal the person placed last is current")])
+        @pytest.mark.parametrize("bytes_", [None, "one"], ids=["in other bytes", "in the same bytes"])
+        def test_writes_the_repeat_once_and_only_over_an_undated_withdrawal(self, bytes_, others, placed, written):
+            """writes the repeat once, and only where a withdrawal known from files with no date is the record's current state"""
+            pod = imported_one_by_one(pull("active", "2026-05-01", changed="2026-01-10", kept_as=bytes_), *others)
+            if placed:
+                pod.placed_before(*placed)
+            for day in ("2026-07-01", "2026-07-02", "2026-07-03"):
+                pod.import_(pull("active", day, changed="2026-01-10", kept_as=bytes_))
+            assert sum(p in (CASCADE.repeatsState, CASCADE.retrievedAgainOn) for _, p, _ in pod.triples) == written
+
+    class TestGivenAWithdrawalOnAClockThePersonDiscounted:
+        """given the withdrawal's import on a clock the person discounted"""
+
+        def test_reads_withdrawn_whatever_the_others_date(self):
+            """reads withdrawn: nothing shows another state to be newer"""
+            pod = Pod()
+            act = pod.import_(file("withdrawn"))
+            pod.import_(file("active", "2026-07-01"))
+            pod.judged(CASCADE.ClockDiscounted, act)
+            assert pod.reads() == pod.reads("rdflib") == "withdrawn"
+
+        @pytest.mark.parametrize("wrong", ["withdrawn", "active"])
+        @pytest.mark.parametrize("changed", [None, "2026-01-10"])
+        def test_reads_what_a_live_pull_imported_after_it_gives(self, changed, wrong):
+            """reads what a live pull imported after the withdrawal gives, whichever of the two clocks is discounted, and
+            withdrawn where the pull was imported before"""
+            withdrawal, pulled = file("withdrawn"), pull("active", "2026-07-01", changed=changed)
+            for order, expected in (((withdrawal, pulled), "active"), ((pulled, withdrawal), "withdrawn")):
+                pod = Pod()
+                acts = {each.says: pod.import_(each) for each in order}
+                pod.judged(CASCADE.ClockDiscounted, acts[wrong])
+                assert pod.reads() == pod.reads("rdflib") == expected, order
+
+        def test_reads_withdrawn_over_a_later_pull_of_an_older_document(self):
+            """reads withdrawn beside a later pull whose document says it was made at a date: no date beats the withdrawal"""
+            pod = Pod()
+            act = pod.import_(file("withdrawn"))
+            pod.import_(pull("active", "2026-07-01", made="2026-05-01"))
+            pod.judged(CASCADE.ClockDiscounted, act)
+            assert pod.reads() == pod.reads("rdflib") == "withdrawn"
+
+    class TestGivenWhatThePersonSays:
+        """given what the person says of the record"""
+
+        def test_reads_what_they_entered(self):
+            """reads the state the person entered, before the withdrawal's file came in or after"""
+            for day in ("2026-05-01", "2026-07-01"):
+                pod = imported_one_by_one(file("withdrawn"), file("active"))
+                pod.enters("active", day)
+                assert pod.reads() == "active", day
+
+        @pytest.mark.parametrize("say", [
+            lambda pod: pod.judged(CASCADE.Erroneous, *pod.saying("withdrawn")),
+            lambda pod: pod.placed_before("withdrawn", "active")], ids=["Erroneous", "Before"])
+        def test_reads_the_other_state_once_they_judge_the_withdrawal(self, say):
+            """reads the other state once the person calls the withdrawal wrong, or places it earlier"""
+            pod = imported_one_by_one(file("withdrawn"), file("active", "2026-05-01"))
+            say(pod)
+            assert pod.reads() == pod.reads("rdflib") == "active"
+
+        @pytest.mark.parametrize("other", [file("active", "2026-05-01"), pull("active", "2026-06-20", changed="2026-01-10"), pull("active", "2026-06-20")],
+                                 ids=["dated", "pulled with a change time", "pulled with none"])
+        def test_asks_where_a_file_with_no_date_gives_the_withdrawal_again(self, other):
+            """reads the state they placed after the withdrawal, and asks once a new undated file gives it again, until they answer"""
+            pod = imported_one_by_one(file("withdrawn"), other)
+            pod.placed_before("withdrawn", "active")
+            assert (pod.reads(), pod.review()) == ("active", [])
+            pod.now = datetime(2026, 7, 1, 9, tzinfo=timezone.utc)
+            pod.import_(file("withdrawn"))
+            assert (pod.reads(), pod.review()) == ("active", [("no-basis", "active"), ("no-basis", "withdrawn")])
+            pod.placed_before("withdrawn", "active")
+            assert (pod.reads(), pod.review()) == ("active", [])
+
+        @pytest.mark.parametrize("first, again", [
+            pytest.param(file("active", "2026-05-01", changed="2026-01-10"), {"changed": "2026-01-10"}, id="a change time"),
+            pytest.param(pull("active", "2026-05-01", changed="2026-01-10"), {"changed": "2026-01-10"}, id="a change time, pulled before"),
+            pytest.param(pull("active", "2026-05-01", changed="2026-01-10", kept_as="one"), {"changed": "2026-01-10", "kept_as": "one"}, id="a change time, in the same bytes"),
+            pytest.param(file("active", "2026-05-01"), {"changed": "2026-01-10"}, id="a change time the first did not give"),
+            pytest.param(pull("active", "2026-05-01"), {}, id="no change time"),
+            pytest.param(file("active"), {}, id="no change time, after a file with no date"),
+            pytest.param(pull("active", "2026-05-01", kept_as="one"), {"kept_as": "one"}, id="no change time, in the same bytes"),
+            pytest.param(pull("active", "2026-05-01"), {"answered": "2026-06-20"}, id="an answer as of a time")])
+        def test_asks_once_where_a_live_pull_gives_the_state_they_placed_before_the_withdrawal(self, first, again):
+            """reads withdrawn as they said, asks once a live pull after it gives the other state, and no more once they answer again"""
+            pod = imported_one_by_one(first, file("withdrawn"))
+            pod.placed_before("active", "withdrawn")
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+            asked = ("withdrawn", [("no-basis", "active"), ("no-basis", "withdrawn")])
+            pod.import_(pull("active", "2026-06-20", **again))
+            assert (pod.reads(), pod.review()) == (pod.reads("rdflib"), pod.review("rdflib")) == asked
+            pod.import_(pull("active", "2026-06-21", **again))
+            assert (pod.reads(), pod.review()) == asked
+            pod.placed_before("active", "withdrawn")
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+            pod.import_(pull("active", "2026-07-20", **again))
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+
+        def test_asks_where_a_live_pulls_document_was_made_after_the_withdrawal(self):
+            """asks where the live pull's document says it was made after the withdrawal came in, and not where before"""
+            for made, listed in (("2026-06-20", True), ("2026-05-20", False)):
+                pod = imported_one_by_one(file("active", "2026-05-01", changed="2026-01-10"), file("withdrawn"))
+                pod.placed_before("active", "withdrawn")
+                pod.import_(pull("active", "2026-06-20", made=made, changed="2026-01-10"))
+                assert (pod.reads(), bool(pod.review())) == ("withdrawn", listed), made
+
+        @pytest.mark.parametrize("stamp", [{}, {"changed": "2026-01-10"}], ids=["no change time", "a change time"])
+        def test_does_not_ask_where_the_live_pull_was_done_before_the_withdrawal(self, stamp):
+            """asks nothing where the live pull was done before the withdrawal came in, though imported after they answered"""
+            pod = imported_one_by_one(file("active", "2026-04-01"), file("withdrawn", received="2026-05-01"))
+            pod.placed_before("active", "withdrawn")
+            pod.import_(pull("active", "2026-04-20", **stamp))
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+
+        @pytest.mark.parametrize("stamp", [{}, {"changed": "2026-01-10"}], ids=["no change time", "a change time"])
+        def test_asks_where_the_withdrawals_clock_is_discounted(self, stamp):
+            """asks where the withdrawal's clock is discounted and the live pull was imported after it, until they answer"""
+            pod = imported_one_by_one(file("active", "2026-04-01"))
+            pod.judged(CASCADE.ClockDiscounted, pod.import_(file("withdrawn")))
+            pod.placed_before("active", "withdrawn")
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+            pod.import_(pull("active", "2026-04-20", **stamp))
+            assert (pod.reads(), pod.review()) == (pod.reads("rdflib"), pod.review("rdflib")) == (
+                "withdrawn", [("no-basis", "active"), ("no-basis", "withdrawn")])
+            pod.placed_before("active", "withdrawn")
+            assert (pod.reads(), pod.review()) == ("withdrawn", [])
+
+        def test_does_not_ask_where_a_pull_since_gives_the_other_state(self):
+            """asks nothing where a live pull after that file gives the state they chose"""
+            pod = imported_one_by_one(file("withdrawn"), file("active", "2026-05-01"))
+            pod.placed_before("withdrawn", "active")
+            pod.import_(file("withdrawn"))
+            pod.import_(pull("active", "2026-07-01", changed="2026-06-30"))
+            assert (pod.reads(), pod.review()) == ("active", [])
+
+    class TestGivenEveryWayASourceSaysSo:
+        """given every way a source says that a record was entered in error"""
+
+        STATEMENTS = [(each, kind) for each in terms().subjects(SKOS.inScheme, CASCADE.NegativeStatements)
+                      if str(terms().value(each, CASCADE.negativeValue)) == "entered-in-error"
+                      for kind in [*terms().objects(each, CASCADE.appliesToClass)] or [
+                          CASCADE.AllergyOrIntolerance, CASCADE.LaboratoryTestResult, CASCADE.Specimen]]
+
+        @pytest.mark.parametrize("statement, kind", STATEMENTS)
+        def test_reads_each_statement_of_the_scheme(self, statement, kind):
+            """reads each entered-in-error statement of cascade:NegativeStatements as a withdrawal"""
+            stated = (terms().value(statement, CASCADE.negativeProperty), Literal("entered-in-error"))
+            assert self.reads(kind, stated) == "taken back"
+
+        @pytest.mark.parametrize("kind, words, withdraws", [
+            (kind, words, withdraws)
+            for kind in (CASCADE.PrescribedOrReportedMedication, CASCADE.MedicationDispense)
+            for words, withdraws in (("Entered in Error", True), ("enteredInError", True), ("completed", False), ("stopped", False),
+                                     ("nullified", kind == CASCADE.PrescribedOrReportedMedication),
+                                     ("error: entered in error", kind == CASCADE.PrescribedOrReportedMedication))])
+        def test_reads_a_medicines_or_a_dispenses_by_its_class(self, kind, words, withdraws):
+            """reads a medicine's or a dispense's status as a withdrawal by its class, L1 and L2, whichever words say so"""
+            assert self.reads(kind, (CASCADE.workflowStatus, Literal(words))) == ("taken back" if withdraws else "active")
+            pod = Pod()
+            pod.KIND = kind
+            pod.import_(file("taken back"))
+            pod.add((URIRef("urn:x:version:taken-back"), CASCADE.workflowStatus, Literal(words)),
+                    (URIRef("urn:x:version:taken-back"), CASCADE.patient, SUBJECT), (SUBJECT, RDF.type, CASCADE.Subject))
+            classes = {o for _, p, o in pod.derived("oxigraph", EVERYDAY).triples() if p == CASCADE.currentVersionStatusLifecycle}
+            in_error = {CASCADE.MedicationEnteredInError, CASCADE.MedicationDispenseEnteredInError}
+            assert classes and bool(classes & in_error) == withdraws
+
+        @pytest.mark.parametrize("stated", [
+            (CASCADE.verificationStatus, Literal("refuted")), (CASCADE.workflowStatus, Literal("cancelled")),
+            (CASCADE.workflowStatus, Literal("nullified"))])
+        def test_reads_no_other_statement_as_one(self, stated):
+            """reads no other negative statement as a withdrawal, nor another kind's status in other words"""
+            assert self.reads(CASCADE.AllergyOrIntolerance, stated) == "active"
+
+        def reads(self, kind, stated):
+            pod = Pod()
+            pod.KIND = kind
+            pod.import_(file("taken back"))
+            pod.import_(file("active", "2026-05-01"))
+            pod.add((URIRef("urn:x:version:taken-back"), *stated))
+            return pod.reads()
+
+    class TestGivenRandomDocuments:
+        """given random documents of a record some of which withdraw it, in every order"""
+
+        @pytest.mark.parametrize("seed", range(40))
+        def test_reads_what_the_rule_says(self, seed):
+            """reads the state the rule written out below gives, in every order"""
+            story = WithdrawnStory(random.Random(seed))
+            for order in permutations(story.early):
+                assert imported_one_by_one(*order).reads() == story.rule(order), (story, order)
+
+        def test_a_record_never_withdrawn_gains_nothing(self):
+            """derives no statement more for a record no source withdrew, nor for one withdrawn by a dated document"""
+            pod = imported_one_by_one(file("active"), file("resolved", "2026-05-01"), file("withdrawn", "2026-05-02"))
+            assert not [p for _, p, _ in pod.derived("oxigraph", TO_THE_PICK).triples()
+                        if p in (CASCADE.withdrawnNoLaterThan, CASCADE.sightingSetAsideByWithdrawal)]
