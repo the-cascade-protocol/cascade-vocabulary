@@ -389,7 +389,9 @@ Feature: Currency
       just after midnight far to the east, and not two days that follow each other;
     - a state a live pull gave, that gave way to a date the source gave because a ClockDiscounted discounts the pull (C7),
       unless a later pull of that source follows it;
-    - a state a withdrawal set aside (C2, step 2b), beside the withdrawal: no date shows that the one is later than the other;
+    - a state a withdrawal set aside (C2, step 2b): no date shows when it was withdrawn. Beside a state shown that is not
+      that withdrawal, only one that would be listed without it: not one resting on the day a file was brought in, nor where
+      both dates are ones a source gave, nor one a later pull of its source follows;
     - a state an Erroneous removed that a document the person had not seen gives as changed since: with a source change time
       later than any the pod held for that state then, or, where it held none, later than when it was last observed. It may
       have become true;

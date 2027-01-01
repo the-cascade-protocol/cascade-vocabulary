@@ -22,17 +22,17 @@ WHERE {
             VALUES (?property ?kind) {
               (cascade:verificationStatus UNDEF)
               (cascade:workflowStatus UNDEF)
-              (cascade:noteOrDocumentContentStatus cascade:ClinicalNoteOrDocument)
-              (cascade:familyHistoryStatus cascade:FamilyMemberHistory)
+              (cascade:noteOrDocumentContentStatus "Note or document")
+              (cascade:familyHistoryStatus "Family history")
             }
-            ?withdrawn ?property "entered-in-error" ; prov:specializationOf ?itsRecord .
-            FILTER (!BOUND(?kind) || EXISTS { ?itsRecord a ?kind })
+            ?withdrawn ?property "entered-in-error" ; prov:specializationOf/cascade:recordKind ?itsKind .
+            FILTER (!BOUND(?kind) || ?kind = ?itsKind)
           } UNION {
-            VALUES ?classed { cascade:PrescribedOrReportedMedication cascade:MedicationDispense }
-            ?classedRecord a ?classed . ?withdrawn prov:specializationOf ?classedRecord ; cascade:workflowStatus ?stated .
+            VALUES ?classed { "Medication" "Medication dispense" }
+            ?classedRecord cascade:recordKind ?classed . ?withdrawn prov:specializationOf ?classedRecord ; cascade:workflowStatus ?stated .
             BIND (REPLACE(LCASE(STR(?stated)), "[^a-z0-9]", "") AS ?key)
             FILTER (?key = "enteredinerror"
-                    || (?classed = cascade:PrescribedOrReportedMedication && (?key = "nullified" || CONTAINS(?key, "enteredinerror"))))
+                    || (?classed = "Medication" && (?key = "nullified" || CONTAINS(?key, "enteredinerror"))))
           }
         } }
       ?revision0 cascade:version ?withdrawn . ?s0 cascade:sightingOf ?revision0 ; cascade:observedAsOfBasis ?basis0 ; cascade:observedAsOf ?observed0 .

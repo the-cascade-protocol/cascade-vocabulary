@@ -1869,7 +1869,8 @@ class TestAStateItsSourceWithdrew:
             pod = Pod()
             pod.KIND = kind
             pod.import_(file("taken back"))
-            pod.add((URIRef("urn:x:version:taken-back"), CASCADE.workflowStatus, Literal(words)))
+            pod.add((URIRef("urn:x:version:taken-back"), CASCADE.workflowStatus, Literal(words)),
+                    (URIRef("urn:x:version:taken-back"), CASCADE.patient, SUBJECT), (SUBJECT, RDF.type, CASCADE.Subject))
             classes = {o for _, p, o in pod.derived("oxigraph", EVERYDAY).triples() if p == CASCADE.currentVersionStatusLifecycle}
             in_error = {CASCADE.MedicationEnteredInError, CASCADE.MedicationDispenseEnteredInError}
             assert classes and bool(classes & in_error) == withdraws
