@@ -328,7 +328,8 @@ class TestWords:
         review, warns = query("reads/review.rq"), {word: pair for word, pair in words.items() if word in (DNT, "says-no")}
         rows = {word: (against, concept) for against, word, concept in
                 re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\s+cascade:(\w+)\)', review)}
-        asks = {against: word for against, word in re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\)', review) if word in words}
+        asks = {against: word for word, against in
+                re.findall(r'BIND \("([a-z-]+)" AS \?kind\)\s+\{ SELECT .*\s+WHERE \{\s+\?\w+ cascade:(\w+)', review) if word in words}
         listed = dict(re.findall(r'\(cascade:(\w+)\s+"([a-z-]+)"\)', query("reads/disagreements.rq")))
         warning = documents()["judge.schema.json"]["$defs"]["acknowledged"]["properties"]["warning"]["x-cascade-values"]
         assert rows == warns

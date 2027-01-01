@@ -1,6 +1,7 @@
-# Each class of each active medication entry, by the drug class rows of the tables an app holds. It reads each entry by
+# Each class of each medication entry listed among those taken now, by the drug class rows of the tables an app holds. It reads each entry by
 # its lead's current version, and the rows inside GRAPH ?product and GRAPH ?origin, as a rule's query does. The entry
-# is active by rule L1 (cascade:statusLifecycle), and its name and codes are its lead's: the RxNorm codes it states, the
+# is one that is active or that its records leave open (cascade:listedAsTaken, C6h), so that no check misses what a list
+# of what is taken shows, and its name and codes are its lead's: the RxNorm codes it states, the
 # one the source selected and each it carries, a literal read as the IRI of that code. ?entry, ?medication and ?class
 # are as they sound, ?relation is the class row's predicate (cascade:establishedPharmacologicClass, cascade:mechanismOfActionClass,
 # cascade:physiologicEffectClass or cascade:chemicalStructureClass), ?origin the version of the drug classes table that holds the row,
@@ -33,7 +34,7 @@ WHERE {
   {
     { SELECT ?entry ?medication ?code
       WHERE {
-        ?entry cascade:leadMember ?lead ; cascade:statusLifecycle cascade:MedicationActive .
+        ?entry cascade:leadMember ?lead ; cascade:listedAsTaken true .
         ?lead a cascade:PrescribedOrReportedMedication ; pav:hasCurrentVersion ?leadVersion .
         ?leadVersion cascade:drugName ?medication ; (cascade:userSelectedCode | cascade:rxNormCode) ?written .
         BIND (IF(isIRI(?written), ?written, IRI(CONCAT("https://ns.cascadeprotocol.org/codes/rxnorm/", ENCODE_FOR_URI(STR(?written))))) AS ?code)
@@ -57,7 +58,7 @@ WHERE {
       GROUP BY ?product ?ingredient ?origin ?relation ?code }
     { SELECT ?entry ?medication ?code
       WHERE {
-        ?entry cascade:leadMember ?lead ; cascade:statusLifecycle cascade:MedicationActive .
+        ?entry cascade:leadMember ?lead ; cascade:listedAsTaken true .
         ?lead a cascade:PrescribedOrReportedMedication ; pav:hasCurrentVersion ?leadVersion .
         ?leadVersion cascade:drugName ?medication ; (cascade:userSelectedCode | cascade:rxNormCode) ?written .
         BIND (IF(isIRI(?written), ?written, IRI(CONCAT("https://ns.cascadeprotocol.org/codes/rxnorm/", ENCODE_FOR_URI(STR(?written))))) AS ?code)
@@ -82,7 +83,7 @@ WHERE {
       GROUP BY ?product ?ingredient ?origin ?relation ?code }
     { SELECT ?entry ?medication ?code
       WHERE {
-        ?entry cascade:leadMember ?lead ; cascade:statusLifecycle cascade:MedicationActive .
+        ?entry cascade:leadMember ?lead ; cascade:listedAsTaken true .
         ?lead a cascade:PrescribedOrReportedMedication ; pav:hasCurrentVersion ?leadVersion .
         ?leadVersion cascade:drugName ?medication ; (cascade:userSelectedCode | cascade:rxNormCode) ?written .
         BIND (IF(isIRI(?written), ?written, IRI(CONCAT("https://ns.cascadeprotocol.org/codes/rxnorm/", ENCODE_FOR_URI(STR(?written))))) AS ?code)

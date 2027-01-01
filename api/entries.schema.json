@@ -79,7 +79,7 @@
       "additionalProperties": false
     },
     "status": {
-      "description": "Only entries with this status, any case; `all` or left out for every entry; `null` alone for the entries that state none. A list keeps the entries with any of its statuses, `null` standing for an entry that states none; `all` is no status in a list. `active` asks for what is taken now: it also keeps a medication whose status is `unknown` because its source gave no stop date (`disagreements` has `no-stop-date`), until the person's newest answer is that they stopped taking it. Its row still says `unknown`, and `unknown` keeps it too, so the two are never added up.",
+      "description": "Only entries with this status, any case; `all` or left out for every entry; `null` alone for the entries that state none. A list keeps the entries with any of its statuses, `null` standing for an entry that states none; `all` is no status in a list. `active` asks for what is taken now: it also keeps a medication whose status is `unknown` because its source gave no stop date (`disagreements` has `no-stop-date`). Its row still says `unknown`, and `unknown` keeps it too, so the two are never added up. It leaves out a medication with `no-stop-date` or `one-stopped` whose person's newest answer is that they stopped taking it, until a source says something new, though a `one-stopped` one's row still says `active`.",
       "anyOf": [
         { "type": "string" },
         { "type": "null" },
@@ -87,7 +87,7 @@
       ]
     },
     "notStatus": {
-      "description": "Only entries with none of these statuses, any case: a status, `null` alone, or a list of them, `null` standing for an entry that states none (an entry that states none is kept unless `null` is named). `all` is no status here: name the statuses to leave out. `active` also leaves out each medication that `status` `active` keeps, whatever status its row says.",
+      "description": "Only entries with none of these statuses, any case: a status, `null` alone, or a list of them, `null` standing for an entry that states none (an entry that states none is kept unless `null` is named). `all` is no status here: name the statuses to leave out. `active` leaves out each medication that `status` `active` keeps, whatever status its row says, and no other.",
       "anyOf": [
         { "type": "string", "not": { "const": "all" } },
         { "type": "null" },
@@ -337,7 +337,7 @@
         "items[].takingAnswer.saidBy", "items[].takingAnswer.judgment", "items[].takingAnswer.records[]", "items[].ref", "items[].kind", "items[].abatement", "items[].sources", "items[].codes[]", "items[].value", "items[].unit", "items[].rangeLow", "items[].rangeLowUnit", "items[].rangeHigh", "items[].rangeHighUnit", "items[].rangeText", "items[].rangeCount", "items[].flag", "items[].flagMeaning", "items[].subpotent", "items[].supplement", "next",
         "items[].class",
         "items[].from.activities[]", "items[].from.arrived", "items[].from.documents[].id", "items[].from.documents[].label", "items[].from.documents[].created", "items[].from.documents[].createdAsWritten", "items[].from.documents[].retrieved", "items[].from.documents[].received", "items[].from.documents[].retrievedFrom", "items[].from.documents[].title", "items[].from.documents[].language", "items[].from.documents[].identifiers[].system", "items[].from.documents[].identifiers[].value", "items[].from.documents[].setIdentifier.system", "items[].from.documents[].setIdentifier.value", "items[].from.documents[].version", "items[].from.documents[].type.text", "items[].from.documents[].type.codes[]", "items[].from.documents[].type.codesInOtherSystem[].system", "items[].from.documents[].type.codesInOtherSystem[].code", "items[].from.documents[].documentedActs.texts[]", "items[].from.documents[].documentedActs.codes[]", "items[].from.documents[].documentedActs.codesInOtherSystem[].system", "items[].from.documents[].documentedActs.codesInOtherSystem[].code", "items[].from.documents[].replaces[].record", "items[].from.documents[].replaces[].identifier.system", "items[].from.documents[].replaces[].identifier.value", "items[].from.documents[].replaces[].ref", "items[].from.documents[].appends[].record", "items[].from.documents[].appends[].identifier.system", "items[].from.documents[].appends[].identifier.value", "items[].from.documents[].appends[].ref", "items[].from.from[]", "items[].from.label", "items[].from.sessions[].id", "items[].from.sessions[].kind", "items[].from.sessions[].label", "items[].from.writers[].id", "items[].from.writers[].kind", "items[].from.writers[].name",
-        "items[].history.code", "items[].history.ended", "items[].history.lead", "items[].history.lifecycle", "items[].history.medication", "items[].history.started", "items[].history.status", "items[].history.written",
+        "items[].history.code", "items[].history.ended", "items[].history.lead", "items[].history.lifecycle", "items[].history.listedAsTaken", "items[].history.medication", "items[].history.started", "items[].history.status", "items[].history.written",
         "items[].ingredientName",
         "items[].judgments[].judgments[].at", "items[].judgments[].judgments[].by", "items[].judgments[].judgments[].earlier", "items[].judgments[].judgments[].earlierRef", "items[].judgments[].judgments[].from", "items[].judgments[].judgments[].fromRef", "items[].judgments[].judgments[].id", "items[].judgments[].judgments[].members[]", "items[].judgments[].judgments[].ref", "items[].judgments[].judgments[].stands", "items[].judgments[].judgments[].verdict", "items[].judgments[].record", "items[].judgments[].ref",
         "items[].lead.record", "items[].lead.statements[].literal", "items[].lead.statements[].predicate", "items[].lead.statements[].value",
@@ -992,7 +992,7 @@
       "additionalProperties": false
     },
     "history": {
-      "description": "A medication's composed status and dates, by its lead: the medication's name and code, the status word its entry shows, its lifecycle class, when it started, was written and ended, each left out when none is stated.",
+      "description": "A medication's composed status and dates, by its lead: the medication's name and code, the status word its entry shows, its lifecycle class, whether it is among those taken now, when it started, was written and ended, each left out when none is stated.",
       "type": "object",
       "properties": {
         "lead": { "$ref": "common.schema.json#/$defs/fullName" },
@@ -1000,6 +1000,10 @@
         "code": { "type": "string" },
         "status": { "type": "string" },
         "lifecycle": { "type": "string" },
+        "listedAsTaken": {
+          "description": "`true` when the medication is among those taken now, as a list asked for by the status `active` has it (cascade:listedAsTaken, rule C6h): a check of what is taken reads this, and not `lifecycle`. Left out otherwise.",
+          "const": true
+        },
         "started": {
           "description": "When its use started, as rule L4 of runtime/lifecycle.feature gives it: the start of the member the entry takes its date from, else the earliest start any of its members states, but for one passed over as entered in error (rule C6 of runtime/currency.feature).",
           "type": "string"

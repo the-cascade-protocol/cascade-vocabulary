@@ -72,7 +72,7 @@
       "properties": {
         "kind": { "$ref": "#/$defs/kind" },
         "about": {
-          "description": "The finding or judgment it is about; for a `reference-clash`, the reference two things share.",
+          "description": "The finding, judgment, record or entry it is about; for a `reference-clash`, the reference two things share. For a `no-stop-date`, the source whose list gives no stop date, one item for each: the organization that keeps the document, else the address of its server, else the document, or the entry of a medication the person entered (cascade:listedBy, rule C6h).",
           "anyOf": [
             { "$ref": "common.schema.json#/$defs/fullName" },
             { "$ref": "common.schema.json#/$defs/reference" }
@@ -83,7 +83,7 @@
           "$ref": "common.schema.json#/$defs/reference"
         },
         "names": {
-          "description": "What it names, each with what it is.",
+          "description": "What it names, each with what it is. A `no-stop-date` item names each record not answered yet, of every medication the source lists so: answer each medication with a judgment of its own over its records, and the item leaves with the last.",
           "type": "array",
           "items": {
             "type": "object",

@@ -4161,9 +4161,26 @@ cascade:givesNoStopDate a owl:ObjectProperty ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
+cascade:listedBy a owl:ObjectProperty ;
+    rdfs:label "listed by"@en ;
+    rdfs:comment "Derived: of a cascade:reportWithNoStopDate, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication .
+
+cascade:saysSameUseAs a owl:ObjectProperty ;
+    rdfs:label "says same use as"@en ;
+    rdfs:comment "Derived: of a cascade:reportWithNoStopDate, another of its entry with the same cascade:listedBy, start, status and dosages, so that the source has said nothing new of it (queries/derivations/reports-that-say-the-same.rq, rule C6h)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
+cascade:answersUseOf a owl:ObjectProperty ;
+    rdfs:label "answers use of"@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, a record it stands for as its source gives it now: one it names whose current revision came from a document the answer was shown from (rule N16), or one that cascade:saysSameUseAs such a record (queries/derivations/answers-on-the-use-of-records.rq, rules L3 and C6h)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
 cascade:listedAsTaken a owl:DatatypeProperty ;
     rdfs:label "listed as taken"@en ;
-    rdfs:comment "Derived: true of a medication entry that a list of what is taken now has: one of the class cascade:MedicationActive, or one that reads unknown with cascade:NoStopDateGiven, until the person's newest answer is that they stopped taking it (queries/derivations/medications-listed-as-taken.rq, rule C6h). Of the second it is a leaning, and no source's word: the entry's status stays unknown."@en ;
+    rdfs:comment "Derived: true of a medication entry that a list of what is taken now has: one of the class cascade:MedicationActive, or one that reads unknown with cascade:NoStopDateGiven, which is a leaning and no source's word: the entry's status stays unknown. One with cascade:NoStopDateGiven or cascade:OneStoppedDisagreement leaves it when the person's newest answer is that they stopped taking it, until a source says something new (queries/derivations/medications-listed-as-taken.rq, rule C6h)."@en ;
     rdfs:range xsd:boolean .
 
 cascade:topCriticality a owl:DatatypeProperty ;

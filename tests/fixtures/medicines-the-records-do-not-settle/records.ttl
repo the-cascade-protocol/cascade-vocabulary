@@ -32,9 +32,20 @@
 :bSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :bOld , :bNew ; prov:wasAttributedTo :person ;
     prov:generatedAtTime "2026-12-31T01:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :bOldDocument , :bNewDocument .
 
+:hospital a cascade:Organization .
+:cListDocument a prov:Entity ; prov:wasAttributedTo :hospital ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:CustodianRole ; prov:agent :hospital ] ] .
+:gListDocument a prov:Entity ; prov:wasAttributedTo :hospital ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:CustodianRole ; prov:agent :hospital ] ] .
+
 :cList a cascade:PrescribedOrReportedMedication .
 :cListVersion prov:specializationOf :cList ; cascade:patient :subject ; cascade:drugName "Metformin" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2026-06-01"^^xsd:date .
 :cListRevision a cascade:Revision ; cascade:revisionOf :cList ; cascade:version :cListVersion ; prov:wasDerivedFrom :cListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:gList a cascade:PrescribedOrReportedMedication .
+:gListVersion prov:specializationOf :gList ; cascade:patient :subject ; cascade:drugName "Omeprazole" ; cascade:prescribedOrReported "reportedUse" ; cascade:medicationUseStartDate "2026-06-01"^^xsd:date .
+:gListRevision a cascade:Revision ; cascade:revisionOf :gList ; cascade:version :gListVersion ; prov:wasDerivedFrom :gListDocument ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
 
 :dList a cascade:PrescribedOrReportedMedication .
@@ -62,3 +73,19 @@
 
 :fSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :fList , :fOrder ; prov:wasAttributedTo :person ;
     prov:generatedAtTime "2026-12-31T01:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :fListDocument , :fOrderDocument .
+
+:hNorth a cascade:PrescribedOrReportedMedication .
+:hNorthVersion prov:specializationOf :hNorth ; cascade:patient :subject ; cascade:drugName "Simvastatin" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date .
+:hNorthRevision a cascade:Revision ; cascade:revisionOf :hNorth ; cascade:version :hNorthVersion ; prov:wasDerivedFrom :hNorthDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:hSouth a cascade:PrescribedOrReportedMedication .
+:hSouthVersion prov:specializationOf :hSouth ; cascade:patient :subject ; cascade:drugName "Simvastatin" ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "stopped" ; cascade:prescriptionWrittenDate "2026-06-10"^^xsd:date .
+:hSouthRevision a cascade:Revision ; cascade:revisionOf :hSouth ; cascade:version :hSouthVersion ; prov:wasDerivedFrom :hSouthDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:hSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :hNorth , :hSouth ; prov:wasAttributedTo :person ;
+    prov:generatedAtTime "2026-12-31T01:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :hNorthDocument , :hSouthDocument .
+
+:hAnswer a cascade:Judgment ; cascade:verdict cascade:StoppedTaking ; prov:hadMember :hNorth , :hSouth ; prov:wasAttributedTo :person ;
+    prov:generatedAtTime "2026-12-31T02:00:00Z"^^xsd:dateTime ; prov:wasDerivedFrom :hNorthDocument , :hSouthDocument .

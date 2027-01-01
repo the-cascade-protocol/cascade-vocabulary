@@ -59,7 +59,8 @@ WHERE {
     BIND (CONCAT(SUBSTR(STR(?start), 1, ?startLength), ?startFirst) AS ?firstDay)
   }
   OPTIONAL {
-    ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:currentRevision ?reported .
+    ?inUse cascade:currentVersionStatusLifecycle ?class ; cascade:currentRevision ?reported .
+    FILTER (?class = cascade:MedicationActive)
     ?reported cascade:lastObservedAsOf ?seen ; cascade:lastObservedAsOfBasis ?basis .
     FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
     FILTER NOT EXISTS { ?inUseNow cascade:medicationRequestIntent ?seenIntent }
