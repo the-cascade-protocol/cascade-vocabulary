@@ -1,0 +1,44 @@
+# The records of an entry that one source gave under two names and that say the same of the allergy (cascade:saysSameOfAllergyAs,
+# C6h), of those that disagree on whether it is over (active-allergies-beside-one-over.rq): listed by the same
+# (reports-by-who-lists-them.rq), with the same statuses, criticality, severity and dates, and the same reactions, each
+# statement as written. A hospital's next document may name its allergies anew, and has then said nothing new of one. Any
+# difference counts as new.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?one cascade:saysSameOfAllergyAs ?other }
+WHERE {
+  { SELECT DISTINCT ?one ?entry WHERE { ?one cascade:besideOver|^cascade:besideOver ?beside ; cascade:inEntry ?entry } }
+  { SELECT DISTINCT ?other ?entry WHERE { ?other cascade:besideOver|^cascade:besideOver ?besideOther ; cascade:inEntry ?entry } }
+  FILTER (?one != ?other)
+  ?one cascade:listedBy ?source ; pav:hasCurrentVersion ?version .
+  ?other cascade:listedBy ?source ; pav:hasCurrentVersion ?otherVersion .
+  FILTER NOT EXISTS {
+    ?version ?states ?said .
+    FILTER (?states IN (cascade:clinicalStatus, cascade:verificationStatus, cascade:allergyCriticality, cascade:severityStatedForAllergy,
+                       cascade:severityCodeStatedForAllergy, cascade:onsetDate, cascade:abatementDate))
+    FILTER NOT EXISTS { ?otherVersion ?states ?said }
+  }
+  FILTER NOT EXISTS {
+    ?otherVersion ?states ?said .
+    FILTER (?states IN (cascade:clinicalStatus, cascade:verificationStatus, cascade:allergyCriticality, cascade:severityStatedForAllergy,
+                       cascade:severityCodeStatedForAllergy, cascade:onsetDate, cascade:abatementDate))
+    FILTER NOT EXISTS { ?version ?states ?said }
+  }
+  FILTER NOT EXISTS {
+    ?version cascade:reaction ?reaction .
+    FILTER NOT EXISTS {
+      ?otherVersion cascade:reaction ?like .
+      FILTER NOT EXISTS { ?reaction ?says ?what FILTER NOT EXISTS { ?like ?says ?what } }
+      FILTER NOT EXISTS { ?like ?says ?what FILTER NOT EXISTS { ?reaction ?says ?what } }
+    }
+  }
+  FILTER NOT EXISTS {
+    ?otherVersion cascade:reaction ?reaction .
+    FILTER NOT EXISTS {
+      ?version cascade:reaction ?like .
+      FILTER NOT EXISTS { ?reaction ?says ?what FILTER NOT EXISTS { ?like ?says ?what } }
+      FILTER NOT EXISTS { ?like ?says ?what FILTER NOT EXISTS { ?reaction ?says ?what } }
+    }
+  }
+}

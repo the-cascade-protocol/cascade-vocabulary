@@ -286,6 +286,14 @@ class TestAnAllergyOneRecordSaysIsOver:
             pod.is_placed_before("a", "b")
             assert pod.allergy() == disputed("resolved", "bc")
 
+        def test_follows_a_before_beside_a_second_that_is_over(self):
+            """follows a Before that says the active state is older than one that is over, where a second record is over too"""
+            pod = told(*CALLED_OVER)
+            pod.says("c", over(NOVEMBER))
+            pod.joins("a", "c")
+            pod.is_placed_before("a", "b")
+            assert pod.allergy() == OVER
+
         @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
         @pytest.mark.parametrize("more, custodian, covered", [
             ((), "north", True), ((("allergyCriticality", "high"),), "north", False), ((), "east", False)],

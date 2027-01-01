@@ -269,13 +269,13 @@ Feature: The calls that write
 
   Rule: D4. judge files a person's judgment of a verdict whose members are records, and answers it
     The body is { id, verdict, members, saidBy }. verdict is a verdict's local name, its first letter in lower case,
-    one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking and
-    notSureIfTaking, and separate, which takes a from and its to records in place of members (below). about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. acknowledged takes a warning too, a word
+    one of those whose members are records: same, different, erroneous, agreed, declined, taking, stoppedTaking,
+    notSureIfTaking, stillPresent, noLongerPresent and notSureIfPresent, and separate, which takes a from and its to records in place of members (below). about and notAbout, whose member is a patient profile, are D4a's, before, whose members are revisions, is D4b's, and givenForLink and isAboutLink, whose members are a record or a note and the records it is for or about, are D4c's. acknowledged takes a warning too, a word
     of cascade:EntryDisagreements (currency.feature, C6h), do-not-take or says-no, and the two or more records the review's item of that word names; an acknowledged of a
     finding, or with no warning, is refused: a finding is acknowledged another way. Any other,
     or a verdict over an import, is refused: those are written another way. members are records, each named by its @r reference or full name: a Same or a Different
     takes at least two, the others at least one, and a Taking, a StoppedTaking or a NotSureIfTaking takes medications
-    only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
+    only, and a StillPresent, a NoLongerPresent or a NotSureIfPresent allergies only. A version, as an @v names one, an entry, or any other thing as a member is refused (N16).
 
     A separate takes { id, verdict, from, to, saidBy } and no members: from is one record and to is one or more, none of them the from. The pod
     holds it as D4c holds a link: its from is its cascade:fromMember and one of its members, and each to a member and nothing more. It keeps the from
@@ -287,8 +287,8 @@ Feature: The calls that write
     who said it and generated at the call's time by an act naming their role and the recorder, with the documents its
     members were shown from (N16), in the judgments folder (N10). It answers { "judgment": "judgment:<id>" }.
 
-    A body has no replaces key. An answer of a family (taking, stoppedTaking and notSureIfTaking are one, agreed and
-    declined another) over the same members as the standing answer of that family by the same author replaces it: the
+    A body has no replaces key. An answer of a family (taking, stoppedTaking and notSureIfTaking are one, stillPresent,
+    noLongerPresent and notSureIfPresent another, agreed and declined a third) over the same members as the standing answer of that family by the same author replaces it: the
     judgment the runtime files then holds dct:replaces to it, and both are kept. The standing answer is the one no
     later answer of that author, family and members replaces.
 

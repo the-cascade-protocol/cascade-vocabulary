@@ -1,0 +1,57 @@
+# The records that say an allergy is over beside one of its entry that says it is active (cascade:besideOver, C6h), each by
+# its clinical status. FHIR R4's resolved is "A reaction to the identified substance has been clinically reassessed by
+# testing or re-exposure and is considered no longer to be present", and inactive "The subject is no longer at risk of a
+# reaction to the identified substance". Each is said by one source of its own record, and none says that it ends another's.
+# It is none where the entry takes its status from a record that says it is active, and that one's source said so on a later
+# day than the other's said that it is over: a day that the document or the record's own change time gives, and never one on
+# which a file was brought in or a server asked, which says nothing of when. A day either leaves out settles nothing.
+# It is none of a record whose state a person's Before (C4) places before that of any record here that says the other.
+# A record that also says no (negative-members.rq) says neither, and what the person entered gives an allergy no status (C6).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?active cascade:besideOver ?over }
+WHERE {
+  ?over cascade:recordKind "Allergy" ; cascade:inEntry ?entry ; cascade:currentRevision ?overState ;
+        pav:hasCurrentVersion/cascade:clinicalStatus ?ended .
+  FILTER (?ended IN ("resolved", "inactive"))
+  ?active cascade:inEntry ?entry ; cascade:currentRevision ?activeState ; pav:hasCurrentVersion/cascade:clinicalStatus ?going .
+  FILTER (?going = "active")
+  FILTER EXISTS { ?overState prov:wasDerivedFrom ?overDocument }
+  FILTER EXISTS { ?activeState prov:wasDerivedFrom ?activeDocument }
+  FILTER NOT EXISTS { ?over cascade:currentVersionNegativeStatement ?overSaysNo }
+  FILTER NOT EXISTS { ?active cascade:currentVersionNegativeStatement ?activeSaysNo }
+  FILTER NOT EXISTS {
+    ?activeState cascade:judgedBefore+ ?newerState .
+    ?newer cascade:currentRevision ?newerState ; cascade:inEntry ?entry ; pav:hasCurrentVersion/cascade:clinicalStatus ?newerEnded .
+    FILTER (?newerEnded IN ("resolved", "inactive"))
+    FILTER EXISTS { ?newerState prov:wasDerivedFrom ?newerDocument }
+    FILTER NOT EXISTS { ?newer cascade:currentVersionNegativeStatement ?newerSaysNo }
+    FILTER NOT EXISTS { ?newerState cascade:judgedBefore+ ?activeState }
+  }
+  FILTER NOT EXISTS {
+    ?overState cascade:judgedBefore+ ?laterState .
+    ?later cascade:currentRevision ?laterState ; cascade:inEntry ?entry ; pav:hasCurrentVersion/cascade:clinicalStatus ?laterGoing .
+    FILTER (?laterGoing = "active")
+    FILTER EXISTS { ?laterState prov:wasDerivedFrom ?laterDocument }
+    FILTER NOT EXISTS { ?later cascade:currentVersionNegativeStatement ?laterSaysNo }
+    FILTER NOT EXISTS { ?laterState cascade:judgedBefore+ ?overState }
+  }
+  FILTER NOT EXISTS {
+    ?entry cascade:statusFrom ?from ; cascade:statusSighting ?said .
+    ?from pav:hasCurrentVersion/cascade:clinicalStatus ?stands .
+    FILTER (?stands = "active")
+    ?said cascade:sightingOf/cascade:revisionOf ?from ; cascade:observedAsOfBasis ?basis ; cascade:observedAsOf ?at .
+    FILTER (?basis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
+    FILTER NOT EXISTS { ?said cascade:observationTimeDiscountedBy ?discount }
+    ?over cascade:candidateSighting ?overSaid ; pav:hasCurrentVersion ?overNow .
+    ?overSaid cascade:sightingOf/cascade:version ?overNow ; cascade:observedAsOfBasis ?overBasis .
+    FILTER (?overBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
+    FILTER NOT EXISTS { ?overSaid cascade:observationTimeDiscountedBy ?overDiscount }
+    FILTER NOT EXISTS {
+      ?entry cascade:statusSighting ?noEarlier . ?noEarlier cascade:sightingOf/cascade:revisionOf ?over ; cascade:observedAsOf ?noEarlierAt .
+      FILTER (SUBSTR(STR(?noEarlierAt), 1, 10) >= SUBSTR(STR(?at), 1, 10))
+    }
+  }
+}

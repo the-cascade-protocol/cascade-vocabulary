@@ -1,0 +1,42 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "allergies-one-record-calls-over" ;
+  rdfs:comment "Five allergies, each but the last of two hospitals' records that a person joined. Penicillin: active in October, resolved in November. Latex: resolved in October, active in November. Peanut: as Penicillin, and the person answered that it is no longer present. Shellfish: as Penicillin, and the person answered that it is still present. Mango: resolved, in one hospital's record alone." ;
+  mf:entries (
+    <#the-entry-list>
+    <#the-active-list>
+    <#the-disagreements>
+    <#review>
+  ) .
+
+<#the-entry-list> a mf:QueryEvaluationTest ;
+  mf:name "the-entry-list" ;
+  rdfs:comment "Penicillin, Peanut, Shellfish and Mango read resolved, as the newest record of each says, and Latex active (C6)." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-entry-list.tsv> .
+
+<#the-active-list> a mf:QueryEvaluationTest ;
+  mf:name "the-active-list" ;
+  rdfs:comment "GET /entries?status=active, ?wanted bound to \"active\": Latex; and Penicillin and Shellfish, which still read resolved (C6h). Peanut is off it by the person's answer, and Mango as its own hospital says that it is over." ;
+  mf:action [ qt:query <../../../queries/reads/entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ; ctm:binding [ ctm:variable "wanted" ; ctm:value "active" ] ] ;
+  mf:result <the-active-list.tsv> .
+
+<#the-disagreements> a mf:QueryEvaluationTest ;
+  mf:name "the-disagreements" ;
+  rdfs:comment "Penicillin, Peanut and Shellfish say still-active, the answers changing nothing of that; Latex nothing, as the later record says it is active." ;
+  mf:action [ qt:query <../../../queries/reads/disagreements.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-disagreements.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "Asks of Penicillin, naming both records; nothing of Peanut and Shellfish, which the person answered." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

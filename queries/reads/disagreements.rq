@@ -15,6 +15,7 @@ WHERE {
     (cascade:besideSaysNo  "says-no")
     (cascade:besideStopped  "one-stopped")
     (cascade:givesNoStopDate  "no-stop-date")
+    (cascade:besideOver  "still-active")
   }
   ?record ?against ?other ; cascade:inEntry ?entry .
 }

@@ -17,6 +17,9 @@
         { "$ref": "#/$defs/taking" },
         { "$ref": "#/$defs/stoppedTaking" },
         { "$ref": "#/$defs/notSureIfTaking" },
+        { "$ref": "#/$defs/stillPresent" },
+        { "$ref": "#/$defs/noLongerPresent" },
+        { "$ref": "#/$defs/notSureIfPresent" },
         { "$ref": "#/$defs/about" },
         { "$ref": "#/$defs/notAbout" },
         { "$ref": "#/$defs/importedFor" },
@@ -167,6 +170,42 @@
       "required": ["members"],
       "unevaluatedProperties": false,
       "x-cascade-replaces": ["taking", "stoppedTaking", "notSureIfTaking"]
+    },
+    "stillPresent": {
+      "description": "The person still has the allergy each member records.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "stillPresent", "x-cascade-value": "cascade:StillPresent" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/allergy" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false,
+      "x-cascade-replaces": ["stillPresent", "noLongerPresent", "notSureIfPresent"]
+    },
+    "noLongerPresent": {
+      "description": "The person no longer has the allergy each member records. An entry whose records disagree on it (`still-active`) leaves the active allergies, until a source says something new.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "noLongerPresent", "x-cascade-value": "cascade:NoLongerPresent" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/allergy" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false,
+      "x-cascade-replaces": ["stillPresent", "noLongerPresent", "notSureIfPresent"]
+    },
+    "notSureIfPresent": {
+      "description": "The person does not know whether they still have the allergy each member records.",
+      "type": "object",
+      "allOf": [{ "$ref": "#/$defs/judgment" }],
+      "properties": {
+        "verdict": { "const": "notSureIfPresent", "x-cascade-value": "cascade:NotSureIfPresent" },
+        "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/allergy" }, "x-cascade-property": "prov:hadMember" }
+      },
+      "required": ["members"],
+      "unevaluatedProperties": false,
+      "x-cascade-replaces": ["stillPresent", "noLongerPresent", "notSureIfPresent"]
     },
     "about": {
       "description": "The person says the member, a source's patient profile, is the subject's: every record naming it is the subject's.",
@@ -324,6 +363,11 @@
       "description": "A record, by its @r reference, or a note, by its annotation: reference, or either by its full name; a version, an entry or any other thing is refused.",
       "$ref": "common.schema.json#/$defs/name",
       "x-cascade-named-by": ["recordReference", "annotationReference", "fullName"]
+    },
+    "allergy": {
+      "description": "An allergy record, by its @r reference or its full name; a record of another kind is refused.",
+      "$ref": "common.schema.json#/$defs/name",
+      "x-cascade-named-by": ["allergyReference", "fullName"]
     },
     "medication": {
       "description": "A medication record, by its @r reference or its full name; a record of another kind is refused.",

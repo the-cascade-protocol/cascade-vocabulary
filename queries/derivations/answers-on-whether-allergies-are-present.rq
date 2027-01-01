@@ -1,0 +1,19 @@
+# The records each answer on whether an allergy is still present stands for as its source gives them now
+# (cascade:answersPresenceOf, C6h), as answers-on-the-use-of-records.rq says it of a medication: a person's counting
+# StillPresent, NoLongerPresent or NotSureIfPresent, each record it names whose current revision came from a document it was
+# shown from (N16), and each that says the same of the allergy under another name (allergies-that-say-the-same.rq).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?answer cascade:answersPresenceOf ?record }
+WHERE {
+  { SELECT DISTINCT ?answer ?shown
+    WHERE {
+      ?answer cascade:verdict ?verdict ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ; prov:hadMember ?shown .
+      FILTER (?verdict IN (cascade:StillPresent, cascade:NoLongerPresent, cascade:NotSureIfPresent))
+      ?shown cascade:inEntry ?entry .
+      FILTER NOT EXISTS { ?shown cascade:currentRevision/prov:wasDerivedFrom ?document
+                          FILTER NOT EXISTS { ?answer prov:wasDerivedFrom ?document } }
+    } }
+  ?shown cascade:saysSameOfAllergyAs? ?record .
+}

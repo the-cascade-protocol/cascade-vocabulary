@@ -884,6 +884,26 @@ Feature: Currency
       source gives no stop is listed, and the person is asked. A prescription with no status is not listed: it says what was
       asked for, and not that it is taken.
 
+    - still-active: one record of an allergy says that it is active, and another that it is over, resolved or inactive
+      (cascade:besideOver). FHIR R4 (https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html) says of active: "The
+      subject is currently experiencing, or is at risk of, a reaction to the identified substance", of inactive: "The subject
+      is no longer at risk of a reaction to the identified substance", and of resolved: "A reaction to the identified substance
+      has been clinically reassessed by testing or re-exposure and is considered no longer to be present." The element is "The
+      clinical status of the allergy or intolerance" as that record has it, and FHIR does not say that one record's ends
+      another's. The status is the one C6 picks. That a list of active allergies has the entry whichever that is
+      (cascade:listedAsActive) is our choice, and no source's word: to miss an allergy that is still there is the worse
+      mistake.
+      It is not said where the entry reads active by a record whose source said so on a later day than the other's said that it
+      is over: nothing is hidden, and the later word is the one shown. Such a day is the one a document was made on or the
+      record last changed on, by its source. Where either gives none, or both give the same, nothing settles which is newer: the
+      allergy is listed, and the person is asked. The day a file was brought in is none, nor the day a server was asked.
+      Each record speaks for itself, and two records of one hospital are read as two hospitals' are, since neither says that it
+      replaces the other: a hospital ends an allergy by its own record of it turning resolved or inactive, and then no record
+      says active, the entry is off the list and no word is said. Where one document calls one allergy both, both stand too.
+      A record that also says no (M26: refuted, stated as absent, none known) says neither that the allergy is active nor that
+      it is over. Nor does one with no clinical status, nor what the person entered, which gives an allergy no status (C6).
+      A person's Before between the two records' states says which is the newer, and then that one stands, unmarked.
+
     What these records give, where the first is of June and the other is earlier, of the same day and later. One that is in
     use and asked about says so; a pharmacy fill is of another kind, so an entry of its own (M3), gives this one nothing and is never marked:
 
@@ -910,6 +930,13 @@ Feature: Currency
     again: listed by the same source, with the same start, status and dosages and no stop (cascade:saysSameUseAs), as a hospital's
     next document may give a medicine a new name. So it is asked again once a source says something new of it, or a record that does joins. An entry with both words is asked about once, as one-stopped.
 
+    still-active asks whether the allergy is still there, and is answered in the same way by a StillPresent, a NoLongerPresent
+    or a NotSureIfPresent (cascade:answersPresenceOf): one that stands for every record that says it is active or over. A
+    record under a new name says the same again when the same source lists it with the same statuses, criticality, severity,
+    dates and reactions (cascade:saysSameOfAllergyAs). After a NoLongerPresent the allergy is off the list of active ones,
+    until a source says something new; after the other two it stays on it. Each allergy is asked about on its own. One with no
+    such word is listed by its status alone, whatever the person answers, as its sources leave nothing open.
+
     one-stopped is an item for each entry. no-stop-date is one item for each source's list, as one question covers it: "This
     list gives no stop date for 14 medicines. Which do you still take?" The item is about the source (cascade:listedBy):
     the custodian of the document, else its server, else the document itself, and of a medicine the person entered its entry. It
@@ -927,7 +954,7 @@ Feature: Currency
     revision came from is not among those the Acknowledged was shown from (N16), as when that record changed. A record the
     person entered has no document, so a change of it alone does not list the item again: a known limit.
 
-    tests/test_entry_disagreements.py and tests/test_medicines_not_settled.py show each case in every order of import.
+    tests/test_entry_disagreements.py, tests/test_medicines_not_settled.py and tests/test_allergies_called_over.py show each case in every order of import.
 
     Example: a request not to take amlodipine and a prescription of it are two entries, and the prescription's item in the review names both
       Given a new pod for Gus on 2026-12-01 at 09:00
