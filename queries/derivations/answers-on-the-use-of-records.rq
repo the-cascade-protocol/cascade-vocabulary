@@ -5,11 +5,10 @@
 # the same medicine anew is not.
 # An answer put into the pod after it was said (pav:createdOn; runtime/writes.feature, D1a) was filed beside every document
 # the pod held by then, also those of after the day it was said, so those it was shown from do not say what its person had
-# seen: the dates of the documents do. It stands for a record it names only where the source is known to have said nothing else
-# since: each document that gives another state of the record is of no later than that day, and so is one that gives the
-# state it is in now. Where none that gives that state has a day, it stands while the record has no other state, as the person
-# then spoke of that one. An answer said on a day no one knows stands for none. A document's day is as
-# in befores-put-in-later.rq.
+# seen, and nothing else does. It stands for a record it names only where the pod holds that record in one state alone, and that
+# state has a day no later than the one they spoke on: the source change time a document gives, else the document's own, and
+# never that of an import. Nor does it where a person gave another answer over the entry on a day no one knows, which may be
+# the newer. An answer said on a day no one knows stands for none.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -24,24 +23,20 @@ WHERE {
       FILTER NOT EXISTS { ?shown cascade:currentRevision/prov:wasDerivedFrom ?document
                           FILTER NOT EXISTS { ?answer prov:wasDerivedFrom ?document } }
       FILTER NOT EXISTS { ?answer cascade:valueAbsentForReason ?noDay }
+      FILTER (NOT EXISTS { ?answer pav:createdOn ?putIn } || (
+        NOT EXISTS { ?shown pav:hasCurrentVersion ?now . ?revision cascade:revisionOf ?shown ; cascade:version ?state FILTER (?state != ?now) }
+        && EXISTS {
+          ?answer prov:generatedAtTime ?said .
+          ?sighting cascade:sightingOf/cascade:revisionOf ?shown ; cascade:observedAsOf ?seen ; cascade:observedAsOfBasis ?basis .
+          OPTIONAL { ?sighting pav:lastUpdateOn ?changed }
+          FILTER (COALESCE(?changed <= ?said, ?basis != cascade:ObservedFromImportStarted && ?seen <= ?said))
+        }
+        && NOT EXISTS {
+          ?mate cascade:inEntry ?entry .
+          ?other prov:hadMember ?mate ; cascade:countsUnderLens true ; cascade:verdict ?otherVerdict ;
+                 prov:wasAttributedTo/a prov:Person ; cascade:valueAbsentForReason ?itsNoDay .
+          FILTER (?otherVerdict != ?verdict && ?otherVerdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+        }))
     } }
-  MINUS {
-    SELECT ?answer ?shown
-    WHERE {
-      ?answer pav:createdOn ?putIn ; cascade:verdict ?itsVerdict ; prov:generatedAtTime ?said ; prov:hadMember ?shown .
-      FILTER (?itsVerdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
-      ?shown pav:hasCurrentVersion ?now .
-      ?revision cascade:revisionOf ?shown ; cascade:version ?state .
-      ?sighting cascade:sightingOf ?revision ; cascade:sightedInDocument ?sightedIn ; cascade:observedAsOf ?seen ; cascade:observedAsOfBasis ?basis .
-      OPTIONAL { ?sighting pav:lastUpdateOn ?changed }
-      BIND (?state = ?now AS ?isNow)
-      BIND (COALESCE(?changed <= ?said, ?basis != cascade:ObservedFromImportStarted && ?seen <= ?said) AS ?isByThen)
-      BIND (!BOUND(?changed) && (?basis = cascade:ObservedFromImportStarted || (?basis = cascade:ObservedFromReceived && ?seen > ?said)) AS ?hasNoDay)
-    }
-    GROUP BY ?answer ?shown
-    HAVING (MAX(IF(?isNow || ?isByThen, 0, 1)) = 1
-            || (MAX(IF(?isNow, 1, 0)) = 1 && MAX(IF(?isNow && ?isByThen, 1, 0)) = 0
-                && (MAX(IF(?isNow, 0, 1)) = 1 || MAX(IF(?isNow && ?hasNoDay, 1, 0)) = 0)))
-  }
   ?shown cascade:saysSameUseAs? ?record .
 }

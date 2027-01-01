@@ -1,5 +1,6 @@
 # Who lists each report that gives a start and no stop (cascade:listedBy, C6h), so that the review asks one question for one
-# source's whole list (queries/reads/review.rq). Of the document the report's current revision came from: its custodian
+# source's whole list (queries/reads/review.rq); and each record of an allergy that one record says is active and another that it is
+# over, so that the same said again under a new name is known (allergies-that-say-the-same.rq). Of the document the report's current revision came from: its custodian
 # (cascade:CustodianRole), else its server, the IRI its cascade:serverBaseUrl is, as
 # cascade:pulledFrom names one, else the document itself; the least where there are several. Of one that no document gave,
 # which the person entered, its entry.
@@ -8,11 +9,13 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?report cascade:listedBy ?source }
 WHERE {
-  ?entry cascade:reportWithNoStopDate ?report .
+  { ?entry cascade:reportWithNoStopDate ?report }
+  UNION
+  { SELECT DISTINCT ?entry ?report WHERE { ?going cascade:activeWhereOver ?over ; cascade:inEntry ?entry . ?report cascade:inEntry ?entry } }
   OPTIONAL {
     { SELECT ?report (MIN(STR(?organization)) AS ?custodian)
       WHERE {
-        ?any cascade:reportWithNoStopDate ?report .
+        { ?any cascade:reportWithNoStopDate ?report } UNION { ?going cascade:activeWhereOver/cascade:inEntry/^cascade:inEntry ?report }
         ?report cascade:currentRevision/prov:wasDerivedFrom/prov:wasGeneratedBy/prov:qualifiedAssociation ?as .
         ?as prov:hadRole ?role ; prov:agent ?organization .
         FILTER (?role = cascade:CustodianRole)
@@ -22,14 +25,17 @@ WHERE {
   OPTIONAL {
     { SELECT ?report (MIN(STR(?base)) AS ?server)
       WHERE {
-        ?any cascade:reportWithNoStopDate ?report .
+        { ?any cascade:reportWithNoStopDate ?report } UNION { ?going cascade:activeWhereOver/cascade:inEntry/^cascade:inEntry ?report }
         ?report cascade:currentRevision/prov:wasDerivedFrom/cascade:serverBaseUrl ?base .
       }
       GROUP BY ?report }
   }
   OPTIONAL {
     { SELECT ?report (MIN(STR(?from)) AS ?document)
-      WHERE { ?any cascade:reportWithNoStopDate ?report . ?report cascade:currentRevision/prov:wasDerivedFrom ?from }
+      WHERE {
+        { ?any cascade:reportWithNoStopDate ?report } UNION { ?going cascade:activeWhereOver/cascade:inEntry/^cascade:inEntry ?report }
+        ?report cascade:currentRevision/prov:wasDerivedFrom ?from .
+      }
       GROUP BY ?report }
   }
   BIND (IRI(COALESCE(?custodian, ?server, ?document, STR(?entry))) AS ?source)
