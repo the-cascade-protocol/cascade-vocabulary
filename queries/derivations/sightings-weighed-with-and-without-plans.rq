@@ -1,0 +1,45 @@
+# The ladder's third and fourth steps, as candidate-sightings.rq takes them, over the sightings of an act that is given as done
+# and as a plan (states-done-and-planned.rq): once over them all (cascade:weighedWithPlans) and once over those of no
+# plan (cascade:weighedWithoutPlans). What each then picks says whether a plan would take the place of what was done
+# (sightings-set-aside-for-what-was-done.rq). A record with no such states is not read.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?record ?weighed ?s }
+WHERE {
+  { SELECT ?record ?weighed ?latest (MIN(?level0) AS ?best)
+    WHERE {
+      { SELECT ?record ?weighed (MAX(COALESCE(?changed1, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?latest)
+        WHERE {
+          { SELECT DISTINCT ?record WHERE { ?record cascade:planState ?anyPlan } }
+          VALUES ?weighed { cascade:weighedWithPlans cascade:weighedWithoutPlans }
+          ?record cascade:standingSighting ?s1 .
+          MINUS { ?record cascade:sightingSetAsideByWithdrawal ?s1 }
+          ?s1 cascade:sightingOf ?r1 . ?r1 cascade:version ?v1 .
+          FILTER (?weighed = cascade:weighedWithPlans || NOT EXISTS { ?record cascade:planState ?v1 })
+          OPTIONAL { ?s1 pav:lastUpdateOn ?changed1 }
+        }
+        GROUP BY ?record ?weighed }
+      ?record cascade:standingSighting ?s0 .
+      MINUS { ?record cascade:sightingSetAsideByWithdrawal ?s0 }
+      ?s0 cascade:sightingOf ?r0 ; cascade:observedAsOfBasis ?basis0 . ?r0 cascade:version ?v0 .
+      FILTER (?weighed = cascade:weighedWithPlans || NOT EXISTS { ?record cascade:planState ?v0 })
+      OPTIONAL { ?s0 pav:lastUpdateOn ?changed0 }
+      FILTER (!BOUND(?changed0) || ?changed0 = ?latest)
+      OPTIONAL { ?s0 cascade:observationTimeDiscountedBy ?discount0 }
+      BIND (IF(BOUND(?discount0), 4,
+            IF(?basis0 IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged), 1,
+            IF(?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), 3, 2))) AS ?level0)
+    }
+    GROUP BY ?record ?weighed ?latest }
+  ?record cascade:standingSighting ?s .
+  MINUS { ?record cascade:sightingSetAsideByWithdrawal ?s }
+  ?s cascade:sightingOf ?r ; cascade:observedAsOfBasis ?basis . ?r cascade:version ?v .
+  FILTER (?weighed = cascade:weighedWithPlans || NOT EXISTS { ?record cascade:planState ?v })
+  OPTIONAL { ?s pav:lastUpdateOn ?changed }
+  OPTIONAL { ?s cascade:observationTimeDiscountedBy ?discount }
+  FILTER (!BOUND(?changed) || ?changed = ?latest)
+  FILTER (IF(?basis IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?best > 2,
+             !BOUND(?discount) || ?best > 1 || ?basis = cascade:ObservedFromEntrySessionStarted))
+}
