@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-result-takes-its-value-from-the-first-member-that-states-one" ;
-  rdfs:comment "Twenty tests, each two or three records a person joined, the lead in the newest document or entered last: one still waiting beside a final 7.1, a lead with its own value and no status, one whose specimen clotted, a coded answer, a blood pressure in parts, one whose only part has no value, a panel that names its members, one not observed, one the person entered twice, one no record gives a value for, and ten of a final 7.1 and a newer record with no value: corrected, amended, cancelled, final or waiting with a reason that says the test gave no good value, final with a reason in words alone, final with an unknown value, final with no reason, and waiting with an unknown value." ;
+  rdfs:comment "Twenty-three tests, each two or three records a person joined, the lead in the newest document or entered last: one still waiting beside a final 7.1, a lead with its own value and no status, one whose specimen clotted, a coded answer, a blood pressure in parts, one whose only part has no value, a panel that names its members, one not observed, one the person entered twice, one no record gives a value for, and thirteen of a final 7.1 and a newer record with no value: corrected, amended, cancelled, final or waiting with a reason that says more than that the value is not known here (an error, not a number, not performed, not applicable, no proper value, a trace), final with a reason in words alone, final with an unknown value, final with no reason, and waiting with an unknown value." ;
   mf:entries (
     <#where-each-result-takes-its-value-from>
   ) .

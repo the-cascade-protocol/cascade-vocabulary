@@ -84,3 +84,15 @@
 :sameWaitingUnknown a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderWaitingUnknown , :newerWaitingUnknown ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameNotApplicable a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderNotApplicable , :newerNotApplicable ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameNoProperValue a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderNoProperValue , :newerNoProperValue ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:sameTrace a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :olderTrace , :newerTrace ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .

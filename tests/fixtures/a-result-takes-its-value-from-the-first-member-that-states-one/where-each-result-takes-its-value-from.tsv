@@ -19,3 +19,6 @@
 <urn:x:newerFinalUnknown>	<urn:x:olderFinalUnknown>	<urn:x:olderFinalUnknown>	"0.5"
 <urn:x:newerFinalNoReason>	<urn:x:olderFinalNoReason>	<urn:x:olderFinalNoReason>	"0.5"
 <urn:x:newerWaitingUnknown>	<urn:x:olderWaitingUnknown>	<urn:x:olderWaitingUnknown>	"0.5"
+<urn:x:newerNotApplicable>		<urn:x:newerNotApplicable>	
+<urn:x:newerNoProperValue>		<urn:x:newerNoProperValue>	
+<urn:x:newerTrace>		<urn:x:newerTrace>	
