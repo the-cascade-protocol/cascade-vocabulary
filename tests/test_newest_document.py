@@ -1338,6 +1338,20 @@ class TestWhichMemberAnEntryShows:
             pod.enters("a resolved", "2026-07-01")
             assert set(entry(pod).values()) == set(entry(pod, "rdflib").values()) == {"a resolved"}
 
+        @pytest.mark.parametrize("dated, undated", [("b", "a"), ("a", "b")], ids=["a second", "a first"])
+        def test_takes_the_least_name_where_no_sighting_is_left(self, dated, undated):
+            """takes all three from the record whose name sorts first where none of their sightings is left to order them by, as in a pod whose writer put a change time beside the day a file was brought in"""
+            documents = [of(f"{dated} active", "2026-02-01"), of(f"{dated} resolved", changed="2026-03-10"), of(f"{undated} active", changed="2026-03-11")]
+            for order in permutations(documents):
+                pod = imported_one_by_one(*order)
+                pod.turn_to(undated)
+                (revision,) = pod.saying(f"{undated} active")
+                pod.triples.remove((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromSourceChanged))
+                pod.add((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromImportStarted))
+                expected = "a active" if undated == "a" else "a resolved"
+                assert entry(pod) == {"lead": expected, "status": expected, "onset": expected}, order
+            assert entry(pod, "rdflib") == {"lead": expected, "status": expected, "onset": expected}
+
         @pytest.mark.parametrize("day, expected", [("2026-06-14", "b active"), ("2026-06-16", "a resolved")])
         def test_compares_a_change_with_when_the_person_entered_the_other_state(self, day, expected):
             """takes the status from the member the person entered until the other's state changed after they did"""
