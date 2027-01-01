@@ -26,6 +26,7 @@
         "criticality-disagrees",
         "severity-disagrees",
         "directions-differ",
+        "taking-answers-differ",
         "do-not-take",
         "says-no",
         "one-stopped",

@@ -1,9 +1,11 @@
 # Each state a person's judgment takes out that is not its record's current one: a version a standing Erroneous takes out
 # (cascade:stateJudgedErroneousBy), or a Before a revision of (cascade:takenOutByBefore). Of each, cascade:lastJudgedOn is
 # when the person last said something of it: an Erroneous over it, a Before that places a revision at it earlier, or an entry
-# of it or of the current state. And cascade:sightingIfNotJudged is each sighting the ladder would weigh were it not judged:
+# of it or of the current state. Of a judgment put into the pod after it was said (pav:createdOn, or no time and why) it is no
+# earlier than the import of the revision the judgment names, which they had seen whenever they said it. And cascade:sightingIfNotJudged is each sighting the ladder would weigh were it not judged:
 # of the sightings the judgments leave (standing-sightings.rq) and every one of this state, those its third and fourth steps
-# leave, by ?latest and ?best as in candidate-sightings.rq. states-given-since-judged.rq reads both.
+# leave, by ?latest and ?best as in candidate-sightings.rq. states-given-since-judged.rq reads both. A state that only Befores put
+# into the pod after they were said take out has no cascade:lastJudgedOn: befores-put-in-later.rq says whether it is asked about.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -17,11 +19,15 @@ WHERE {
       { SELECT DISTINCT ?record ?version
         WHERE {
           ?out cascade:takenOutByBefore|cascade:stateJudgedErroneousBy ?by ; cascade:revisionOf ?record ; cascade:version ?version .
+          FILTER NOT EXISTS { ?by cascade:saidBeforeImport true }
           FILTER NOT EXISTS { ?record cascade:currentRevision ?now . ?now cascade:version ?version }
         } }
       {
         ?judged cascade:version ?version ; cascade:placedEarlierBy|cascade:stateJudgedErroneousBy ?judgment .
         ?judgment prov:generatedAtTime ?saidAt .
+      } UNION {
+        ?named cascade:version ?version ; cascade:placedEarlierBy|cascade:stateJudgedErroneousBy ?naming ; prov:wasGeneratedBy/prov:startedAtTime ?saidAt .
+        ?naming prov:hadMember ?named ; pav:createdOn|cascade:valueAbsentForReason ?putIn .
       } UNION {
         ?entered cascade:version ?version ; prov:wasGeneratedBy ?session .
         ?session a cascade:HandEntrySession ; prov:startedAtTime ?saidAt .

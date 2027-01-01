@@ -558,6 +558,10 @@ PINNED["0.39.0"] = PINNED["0.38.0"]
 PINNED["0.40.0"] = {**PINNED["0.39.0"], "judge acknowledged": "id verdict warning members | saidBy draftedByModel"}
 # One that added two words an entry's records may leave open: one was stopped, and no stop date was given.
 PINNED["0.41.0"] = PINNED["0.40.0"]
+# One whose calls that say something take when it was said.
+PINNED["0.42.0"] = {
+    label: f"{sets} saidAt" if label.split()[0] in ("enter", "judge", "annotate", "retract") and "answer" not in label
+    and "[]" not in label else sets for label, sets in PINNED["0.41.0"].items()}
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [
@@ -602,6 +606,8 @@ GIVEN_FOR = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "verdict": "
 IS_ABOUT = {**GIVEN_FOR, "verdict": "isAboutLink", "from": "annotation:359dcd3d3e76"}
 WHOLE = [*((call, "request", TAKEN[call]) for call in sorted(TAKEN)), ("enter", "request", NESTED), ("judge", "request", BEFORE),
          ("judge", "request", GIVEN_FOR), ("judge", "request", IS_ABOUT), ("import", "answer", IMPORTED),
+         *((call, "request", {**TAKEN[call], "saidAt": said}) for call in ("annotate", "enter", "judge", "retract")
+           for said in ("2026-03-01T09:00:00Z", "2026-03-01T09:00:00.125-05:00", "unknown")),
          ("import", "request", {**IMPORT, "sourceName": "Cascade North Portal \u2014 Kestrel " + "n" * 169,
                                 "receivedAt": "2026-10-06T12:00:00Z"}),
          ("enter", "answer", {"records": [{"ref": "medication@r:25a4876c740b", "version": "medication@v:9a53f8337314",
@@ -638,6 +644,8 @@ BROKEN = {
     "a key its call does not take": ("annotate", "request", {**ANNOTATE, "pod": "ben"}),
     "a key its call needs, left out": ("annotate", "request", {k: v for k, v in ANNOTATE.items() if k != "purpose"}),
     "an id that is no urn:uuid:": ("annotate", "request", {**ANNOTATE, "id": "question-1"}),
+    **{f"{call} said at {said!r}": (call, "request", {**TAKEN[call], "saidAt": said}) for call in ("annotate", "enter", "judge", "retract")
+       for said in ("2026-03-01", "2026-03-01T09:00:00", "2026-03-01 09:00:00Z", "today", "", None)},
     "a name that is no string": ("retract", "request", {**RETRACT, "what": 42}),
     "members that are no list": ("judge", "request", {**JUDGE, "members": JUDGE["members"][0]}),
     "a Before that names no later": ("judge", "request", {k: v for k, v in BEFORE.items() if k != "later"}),
@@ -1129,7 +1137,8 @@ class TestApiSchemas:
             assert (version(), current) == (max(PINNED, key=semantic), pinned(PINNED[version()]))
 
     class TestGivenABodyOfItsCallsShapeWithOneThingBroken:
-        @pytest.mark.parametrize("call, part, value", WHOLE, ids=[f"{call} {part}" for call, part, _ in WHOLE])
+        @pytest.mark.parametrize("call, part, value", WHOLE, ids=[
+            " ".join([call, part, *([value["saidAt"]] if "saidAt" in value else [])]) for call, part, value in WHOLE])
         def test_takes_it_whole(self, call, part, value):
             """takes it whole
 

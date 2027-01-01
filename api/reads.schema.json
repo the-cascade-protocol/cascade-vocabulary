@@ -77,7 +77,7 @@
           "$ref": "common.schema.json#/$defs/personReference"
         },
         "at": {
-          "description": "When it was said, as the judgment states it.",
+          "description": "When it was said, as the judgment states it; left out where the judgment says that no one knows the day.",
           "type": "string"
         },
         "judgment": { "$ref": "common.schema.json#/$defs/judgmentReference" },
@@ -88,7 +88,7 @@
           "items": { "$ref": "common.schema.json#/$defs/fullName" }
         }
       },
-      "required": ["answer", "saidBy", "at", "judgment"],
+      "required": ["answer", "saidBy", "judgment"],
       "additionalProperties": false
     },
     "recordFrom": {
