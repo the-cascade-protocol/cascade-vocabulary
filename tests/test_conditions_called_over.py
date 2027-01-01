@@ -331,6 +331,29 @@ class TestAConditionOneRecordSaysIsOver:
             pod.joins("a", "c")
             assert pod.allergy(engine) == OVER
 
+        @pytest.mark.parametrize("files, again, reads", [
+            ([over(MARCH), active(APRIL)], [over(MARCH), active(APRIL)], OVER),
+            ([over(MARCH), active(APRIL)], [over(MARCH + "T17:00:00Z"), active(APRIL + "T17:00:00Z")], OVER),
+            ([over(changed=MARCH), active(changed=APRIL)], [over(MAY, changed=MARCH), active(MAY, changed=APRIL)], OVER),
+            ([over(MARCH), active(APRIL)], [over(MAY), active("2026-05-06")], flagged("resolved"))],
+            ids=["of the same days", "of the same days, later in them", "changed at the same times, in later documents", "of later days"])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_marks_no_files_they_had_that_come_again(self, files, again, reads, engine):
+            """marks none once the files the pod held when they spoke come again with other bytes, five times; files of later days that say the same are news"""
+            pod, words = Conditions(), []
+            for each in files:
+                pod.says("a", each, custodian="north")
+                words.append(pod.worded["a"])
+            pod.enters("b", "resolved", AFTER_TWO)
+            pod.joins("a", "b")
+            assert pod.allergy(engine) == OVER
+            for month in range(5):
+                for said, each in zip(words, again):
+                    pod.worded["a"] = said
+                    pod.says("a", each, custodian="north", again=True)
+                if engine == "oxigraph" or month == 4:
+                    assert pod.allergy(engine) == reads
+
         def test_follows_their_newest_word_of_their_own(self):
             """follows, unmarked, what they entered last over what they entered before"""
             pod = Conditions()

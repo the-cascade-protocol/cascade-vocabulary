@@ -1,6 +1,4 @@
 ?record	?other
-<urn:x:listed>	<urn:x:visitBilled>
-<urn:x:listed>	<urn:x:visitBilledBroader>
 <urn:x:listed>	<urn:x:visitInWords>
 <urn:x:listed>	<urn:x:visitLater>
 <urn:x:listed>	<urn:x:visitNoDate>
@@ -9,18 +7,12 @@
 <urn:x:thyroidListed>	<urn:x:thyroidAfterMerger>
 <urn:x:translatedListed>	<urn:x:translatedVisit>
 <urn:x:translatedVisit>	<urn:x:translatedListed>
-<urn:x:visitBilled>	<urn:x:listed>
 <urn:x:visitBilled>	<urn:x:visitBilledBroader>
-<urn:x:visitBilled>	<urn:x:visitLater>
-<urn:x:visitBilled>	<urn:x:visitNoDate>
-<urn:x:visitBilledBroader>	<urn:x:listed>
 <urn:x:visitBilledBroader>	<urn:x:visitBilled>
 <urn:x:visitInWords>	<urn:x:listed>
 <urn:x:visitLater>	<urn:x:listed>
-<urn:x:visitLater>	<urn:x:visitBilled>
 <urn:x:visitLater>	<urn:x:visitNoDate>
 <urn:x:visitNoDate>	<urn:x:listed>
-<urn:x:visitNoDate>	<urn:x:visitBilled>
 <urn:x:visitNoDate>	<urn:x:visitLater>
-<urn:x:longNameListed>	<urn:x:longNameBilled>
-<urn:x:longNameBilled>	<urn:x:longNameListed>
+<urn:x:sameNameListed>	<urn:x:sameNameBilled>
+<urn:x:sameNameBilled>	<urn:x:sameNameListed>
