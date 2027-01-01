@@ -552,8 +552,10 @@ PINNED["0.36.0"] = PINNED["0.35.0"]
 PINNED["0.37.0"] = PINNED["0.36.0"]
 # So did one that added whether a medication's active prescriptions give directions that differ.
 PINNED["0.38.0"] = PINNED["0.37.0"]
+# So did one that added which member a result's value is from.
+PINNED["0.39.0"] = PINNED["0.38.0"]
 # One that says what an entry's records disagree on, and lets judge acknowledge it.
-PINNED["0.39.0"] = {**PINNED["0.38.0"], "judge acknowledged": "id verdict warning members | saidBy draftedByModel"}
+PINNED["0.40.0"] = {**PINNED["0.39.0"], "judge acknowledged": "id verdict warning members | saidBy draftedByModel"}
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [

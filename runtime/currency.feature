@@ -442,7 +442,8 @@ Feature: Currency
     member's older state. So the latest change time, and whether any date is better than the day a file was brought in,
     are read from every sighting each record's own ladder left, and a member is ranked by those of any revision at its
     current version. The entry's status and dates are taken the same way, a person's Before included,
-    from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq). Befores that place A before X
+    from the members that state one (queries/derivations/entry-sightings.rq, entry-picks.rq), but for the status of a lab
+    result or an observation, which goes with its value (C6g). Befores that place A before X
     and X before B place A before B, whatever X says: one that is passed over as below, or that states no status, still
     orders the two around it.
 
@@ -532,8 +533,9 @@ Feature: Currency
   Rule: C6c. A lab result entry's list row shows one reference range, the one normal range for everyone its source gave, and says how many it states when it has none
     A lab result's version states a cascade:ReferenceRange node for each range its source gave (cascade:referenceRange):
     a normal range, a critical range, a child's range. A row has room for one range's bounds, so the entry's
-    cascade:rowRange is the one normal range with no appliesTo and no age that the lead's current version states, when it
-    states exactly one, and nothing else is ever the row's range. A range is normal when its source states no type (FHIR:
+    cascade:rowRange is the one normal range with no appliesTo and no age that one version states, when it states exactly
+    one: the current version of the member its value is from (C6g), or the lead's where the entry has no value and the
+    lead states none; and nothing else is ever the row's range. A range is normal when its source states no type (FHIR:
     "If this element is not present then the normal range is assumed") or states a normal code: referencerange-meaning's
     normal, or ObservationInterpretation's N, which a C-CDA range's interpretationCode carries; and it is normal for
     everyone when it also states no population (an appliesTo code or text) and no age. FHIR's rule is that an absent
@@ -555,6 +557,78 @@ Feature: Currency
     a-normal-and-a-critical-range-give-the-normal-one, two-normal-ranges-give-none-and-a-count,
     a-lone-high-range-is-no-row-range, a-range-for-a-population-is-no-row-range and a-type-in-words-is-not-normal show
     it, and queries/derivations/row-ranges.rq reads it.
+
+  Rule: C6g. A lab result's or an observation's value, unit, range and status come from one record, the newest that says anything of the value: it gives a value, or says that there is none
+    Two records of one test are often joined while one is still waiting: it has no value, and a newer document makes it the
+    lead. So one member decides: the lead where it says anything of the value, and otherwise the member that would lead
+    those that do, ranked as C6 ranks the members. A member says something of the value when it states one, or when it says
+    more than that it does not have one; one that says only that is passed over. Where the member that decides states a
+    value, it is the entry's cascade:valueFrom. The value, its unit, the reference range (C6c) and the status are all that
+    member's, and never mixed: a number beside another record's range is judged by the wrong range, and a
+    "final" another record states does not say that this number is final. So where that member states no range or no
+    status, the entry shows none. Where no member states a value, the range is the lead's and the status is taken as C6
+    takes it. The lead, the name, the codes and the dates do not change.
+
+    A version states a value when it states:
+    - any of cascade:ResultValueKinds, so a quantity, a coded answer, words, a range, a ratio, a boolean, a date, a time, a
+      period and samples alike. A coded answer with no words is a value, so the entry shows its code and no other record's
+      number;
+    - a cascade:component that states one itself, as a blood pressure's does, or the records a panel names
+      (obo:RO_0002351). Its value is in its parts, and another record's words are not put in front of them.
+
+    A reason why there is no value (cascade:valueAbsentForReason) is no value, of a version or of a component. FHIR R4,
+    Observation.dataAbsentReason: "Provides a reason why the expected value in the element Observation.value[x] is
+    missing."
+
+    Showing another record's value is this rule's choice of what to show first, and nothing a source said. Where the member
+    that decides says more than that it does not have the value, the entry has no value and no other record's range, and its
+    status is the lead's. So of a final 7.1, a newer record corrected with no value and a newest one that waits, the entry
+    shows no number: the waiting one says nothing of the value, and the corrected one is newer than the 7.1. For cancelled,
+    error and not-performed the standard says only that this record has no value; that the other, older record's number is not
+    shown either is this rule's choice. What a record says is what its code system defines:
+    - a workflow status (FHIR R4, https://hl7.org/fhir/R4/codesystem-observation-status.html). cancelled: "The observation is
+      unavailable because the measurement was not started or not completed (also sometimes called "aborted")." corrected:
+      "Subsequent to being Final, the observation has been modified to correct an error in the test result." amended:
+      "Subsequent to being Final, the observation has been modified subsequent. This includes updates/new information and
+      corrections." FHIR does not say that a corrected or an amended observation with no value took its value back. It says
+      that the result was changed after it was final, so the older number may be the one that was changed, and not showing
+      it is a cautious choice;
+    - stated as not observed (cascade:statedAbsent, which quotes CDA's negationInd): a value it states is what was not
+      observed, so that value and its range are not shown either;
+    - a reason for having no value (FHIR R4, https://hl7.org/fhir/R4/codesystem-data-absent-reason.html). error: "Some system
+      or workflow process error means that the information is not available", of which Observation.dataAbsentReason says that
+      it "could be used when the measurement was not completed"; its narrower codes not-a-number, negative-infinity and
+      positive-infinity, a numeric value "undefined or unrepresentable", "excessively low" or "excessively high";
+      not-performed: "The value is not available because the observation procedure (test, etc.) was not performed";
+      not-applicable: "There is no proper value for this element";
+    - a null flavor (HL7 v3, https://terminology.hl7.org/7.0.0/CodeSystem-v3-NullFlavor.html). NA: "Known to have no proper value";
+      NINF and PINF: "Negative infinity of numbers", "Positive infinity of numbers"; TRC: "The content is greater than zero,
+      but too small to be quantified", which is what the test found.
+
+    A record says only that it does not have the value when it waits, registered ("there is no result yet available") or
+    preliminary ("data may be incomplete or unverified"), states no status or the status unknown, or is final with no
+    reason, and gives no reason or any other one: unknown is "The value is expected to exist but is not known", and masked,
+    unsupported, as-text, not-permitted and the other null flavors say that the value is not given here or not in this form,
+    never that there is none. It is then passed over.
+
+    A final record with a reason that has no code says that there is none. No standard says what such a reason means: this is a cautious
+    choice, since the words are there to be read and the rule cannot read them. A component's reason is of that component
+    (FHIR R4, Observation.component.dataAbsentReason), not of the result.
+
+    A record that says no (M26), one cancelled or stated as not observed, gives no value while another member says none of
+    that, whichever leads.
+
+    What the person entered comes before a document's here as it does for the lead (C6), among the members that say anything
+    of the value: a number the person entered stays beside a document corrected later, and one the person entered as
+    cancelled is not replaced by a document's number. A record the person entered that only waits says nothing of the value,
+    so the documents decide, and a newer one of them that says there is none still hides an older one's number.
+
+    The flags are every member's still, so one can belong to another member's number. cascade-runtime-js#1564 has what
+    is left to settle there.
+
+    No example here shows this rule: no scripted input joins a result that waits to one that has its value. The fixture
+    tests/fixtures/a-result-takes-its-value-from-the-first-member-that-states-one shows it, and
+    queries/derivations/value-member-candidates.rq, value-deciding-candidates.rq and entry-values.rq read it.
 
   Rule: C6d. A systolic and a diastolic blood pressure are shown as one only inside one observation or one panel, and by their own times where a panel holds more than one of either
     A screen shows a systolic blood pressure (LOINC 8480-6) beside a diastolic (8462-4) as one blood pressure only when one
