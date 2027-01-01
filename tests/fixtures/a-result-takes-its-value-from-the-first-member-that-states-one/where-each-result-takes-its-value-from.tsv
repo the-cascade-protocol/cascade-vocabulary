@@ -1,0 +1,11 @@
+?lead	?valueFrom	?statusFrom	?low
+<urn:x:potassiumWaiting>	<urn:x:potassiumFinal>	<urn:x:potassiumFinal>	"3.5"
+<urn:x:glucoseLater>	<urn:x:glucoseLater>		
+<urn:x:sodiumClotted>	<urn:x:sodiumFinal>	<urn:x:sodiumFinal>	
+<urn:x:strepCoded>	<urn:x:strepCoded>	<urn:x:strepCoded>	
+<urn:x:pressureInParts>	<urn:x:pressureInParts>	<urn:x:pressureInParts>	
+<urn:x:apgarOfNoPart>	<urn:x:apgarInAll>	<urn:x:apgarInAll>	
+<urn:x:panelOfRecords>	<urn:x:panelOfRecords>	<urn:x:panelOfRecords>	
+<urn:x:ironNotObserved>	<urn:x:ironFound>	<urn:x:ironFound>	
+<urn:x:calciumEnteredLater>	<urn:x:calciumEntered>	<urn:x:calciumEntered>	
+<urn:x:zincWaiting>		<urn:x:zincFinal>	

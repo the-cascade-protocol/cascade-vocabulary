@@ -1,0 +1,8 @@
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+SELECT ?lead ?valueFrom ?statusFrom ?low WHERE {
+  ?entry cascade:leadMember ?lead .
+  OPTIONAL { ?entry cascade:valueFrom ?valueFrom }
+  OPTIONAL { ?entry cascade:statusFrom ?statusFrom }
+  OPTIONAL { ?entry cascade:rowRange/cascade:referenceRangeLow/cascade:writtenValue ?low }
+}

@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-result-takes-its-value-from-the-first-member-that-states-one" ;
+  rdfs:comment "Ten tests, each two or three records a person joined, the lead in the newest document or entered last: one still waiting beside a final 7.1, a lead with its own value and no status, one whose specimen clotted, a coded answer, a blood pressure in parts, one whose only part has no value, a panel that names its members, one not observed, one the person entered twice, and one no record gives a value for." ;
+  mf:entries (
+    <#where-each-result-takes-its-value-from>
+  ) .
+
+<#where-each-result-takes-its-value-from> a mf:QueryEvaluationTest ;
+  mf:name "where-each-result-takes-its-value-from" ;
+  rdfs:comment "Value, range and status are one record's. The lead's when it states a value, a coded answer, parts and a panel's members among them, and then the other's final is not its status. Else the next member's that states one: a reason for no value is none, a part with no value is none, a record that says not observed gives none beside one that was, and what the person entered comes before a document's. With no value anywhere, the status is the latest stated and the range the lead's." ;
+  mf:action [ qt:query <where-each-result-takes-its-value-from.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <where-each-result-takes-its-value-from.tsv> .
