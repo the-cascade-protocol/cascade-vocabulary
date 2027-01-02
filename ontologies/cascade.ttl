@@ -3674,6 +3674,15 @@ pav:createdOn a owl:DatatypeProperty ;
     dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
     dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
 
+pav:authoredOn a owl:DatatypeProperty ;
+    rdfs:label "Authored on"@en ;
+    rdfs:comment "PAV: \"The date this resource was authored.\" Of a kept document, when its author wrote it, as the document says: of a FHIR document Bundle, its Composition.date, \"The composition editing time, when the composition was last logically changed by the author\", of which FHIR R4 says \"Note that this is the time of authoring. When packaged in a document, Bundle.timestamp is the date of packaging.\"; of a C-CDA, its header's author/time, the latest where its authors give several, as PAV's use is \"indicating the last time of authoring\". HL7's C-CDA R2.1: \"CDA R2 requires that Author and Author timestamp be asserted in the document header. From there, authorship propagates to contained sections and contained entries, unless explicitly overridden.\" Typed by the precision the source wrote it to. Not when its file was made (dct:created). A searchset, a history or a collection Bundle has no author, and states none."@en ;
+    rdfs:isDefinedBy <http://purl.org/pav/> ;
+    rdfs:range [ a rdfs:Datatype ; owl:unionOf ( xsd:gYear xsd:gYearMonth xsd:date xsd:dateTime ) ] ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/composition-definitions.html#Composition.date> , <https://hl7.org/cda/us/ccda/StructureDefinition-AuthorParticipation.html> ;
+    dct:source <https://github.com/pav-ontology/pav/blob/1aff4569e1e14fc1c6c3ee6654c9101e06a4c655/pav.rdf> ;
+    dct:license <http://www.apache.org/licenses/LICENSE-2.0> .
+
 pav:lastUpdateOn a owl:DatatypeProperty ;
     rdfs:label "Last updated on"@en ;
     rdfs:isDefinedBy <http://purl.org/pav/> ;
@@ -4111,19 +4120,31 @@ cascade:reportWithNoStopDate a owl:ObjectProperty ;
 
 cascade:overBefore a owl:ObjectProperty ;
     rdfs:label "over before"@en ;
-    rdfs:comment "Derived: of a medication record that was stopped or is on hold, or a report that it is not taken, another of its entry, or for the report of one with the same medication code, in use (of the class cascade:MedicationActive, or a cascade:reportWithNoStopDate) that began after it: on a later day, as the prescription that follows it, or, but for the report, as a person's Before says; or, but for a stop the person entered, one whose source reported on a later day that it is still taken (queries/derivations/medications-over-before-another-in-use.rq, rule C6h). Of a condition record that is resolved, inactive or in remission, another of its entry, one that states no end, whose onset is on a later day than the end this one gives: this one gives the entry neither its status nor its dates (queries/derivations/conditions-over-before-another-began.rq, rule C6)."@en ;
+    rdfs:comment "Derived: of a medication record that was stopped or is on hold, or a report that it is not taken, another of its entry, or for the report of one with the same medication code, in use (of the class cascade:MedicationActive, or a cascade:reportWithNoStopDate) that began after it: on a later day, as the prescription that follows it, or, but for the report, as a person's Before says; or, but for a stop the person entered, one that was said on a later day (cascade:saidOnDay) to be still taken (queries/derivations/medications-over-before-another-in-use.rq, rule C6h). Of a condition record that is resolved, inactive or in remission, another of its entry, one that states no end, whose onset is on a later day than the end this one gives: this one gives the entry neither its status nor its dates (queries/derivations/conditions-over-before-another-began.rq, rule C6)."@en ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:ProblemOrDiagnosis ) ] ;
     rdfs:range [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:ProblemOrDiagnosis ) ] .
 
 cascade:overByReportAlone a owl:ObjectProperty ;
     rdfs:label "over by report alone"@en ;
-    rdfs:comment "Derived: of a cascade:overBefore that holds only because the source of the one in use reported on a later day that it is still taken, and not by a start, a prescription or a person's Before, that one (queries/derivations/medications-over-before-another-in-use.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a cascade:overBefore that holds only because the one in use was said on a later day (cascade:saidOnDay) to be still taken, and not by a start, a prescription or a person's Before, that one (queries/derivations/medications-over-before-another-in-use.rq, rule C6h)."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
 cascade:stillAgainst a owl:ObjectProperty ;
     rdfs:label "still against"@en ;
     rdfs:comment "Derived: of a record that cascade:overByReportAlone puts behind one in use, that one, where it only says again the use that the person had answered cascade:StoppedTaking of, and the record was not over before the state they were shown: the word between the two then stays, and the answer settles it while it stands for the one in use (queries/derivations/marks-that-a-repeat-leaves.rq, rule C6h)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
+cascade:saidOnDay a owl:DatatypeProperty ;
+    rdfs:label "said on day"@en ;
+    rdfs:comment "Derived: of a sighting of a report of a medication's use, the first day on which it can have been said: when its information source asserted it (cascade:assertedDate), else when its author wrote it (cascade:recordedDate), else when its document's author wrote that (pav:authoredOn), and of what the person entered, the day they did. None where its source gives none of these: when a file was made, a server answered or a record last changed is not when a report was said (queries/derivations/reports-of-use-said-on.rq, rule C6h)."@en ;
+    rdfs:domain cascade:Sighting ;
+    rdfs:range xsd:date .
+
+cascade:notKnownToFollow a owl:ObjectProperty ;
+    rdfs:label "not known to follow"@en ;
+    rdfs:comment "Derived: of a report that a medication ended, is on hold or is not taken, a report of its entry that is in use, where one of the two gives no day on which it was said (cascade:saidOnDay) and nothing else shows that it was said after that one. The medication then stays among those taken, which is this vocabulary's choice and no source's word (queries/derivations/reports-not-known-to-follow.rq, rule C6h)."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 

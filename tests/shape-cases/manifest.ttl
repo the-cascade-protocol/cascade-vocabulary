@@ -1326,6 +1326,16 @@
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
               sh:result [ sh:sourceShape cascade:DocumentSnapshotTimeShape ; sh:resultPath dct:created ] ] .
 
+<#document/authored-a-string> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/authored-a-string.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentSnapshotTimeShape ; sh:resultPath pav:authoredOn ] ] .
+
+<#document/authored-twice> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/authored-twice.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:DocumentSnapshotTimeShape ; sh:resultPath pav:authoredOn ] ] .
+
 <#document/retrieved-by-a-literal> a sht:Validate ;
   mf:action [ sht:dataGraph <document/retrieved-by-a-literal.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;

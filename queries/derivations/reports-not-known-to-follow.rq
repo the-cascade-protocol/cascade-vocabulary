@@ -1,0 +1,63 @@
+# The reports that a medication ended, is on hold or is not taken, each with a report of its entry that is in use, where the
+# sources do not settle that it was said after that one (cascade:notKnownToFollow, C6h): one of the two gives no day on which it
+# was said (reports-of-use-said-on.rq). FHIR R4 (https://hl7.org/fhir/R4/medicationstatement-definitions.html): "The status is only representative at the
+# point when it was asserted." So which of the two holds now is not known, and medications-put-aside-by-one-in-use.rq keeps
+# the medication among those taken: our choice, as to miss one that is taken is the worse mistake.
+# It is known to follow, for all that, where the last day on which the one in use can have been said is before the first the
+# other can. One that states no day it was asserted was said no later than its file was made, or its source last answered with it: the
+# day its source last changed the record is none of these, as the source still gave it so since. And a report that a use ended
+# was said no sooner than that stop.
+# Not read of what the person entered as ended, nor of a prescription, which says nothing of use.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?over cascade:notKnownToFollow ?inUse }
+WHERE {
+  { SELECT DISTINCT ?over ?overNow ?inUse ?inUseNow
+    WHERE {
+      { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
+      UNION
+      { ?entry cascade:reportWithNoStopDate ?inUse }
+      ?over cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle ?class ; pav:hasCurrentVersion ?overNow ; cascade:currentRevision ?overRevision .
+      FILTER (?class IN (cascade:MedicationStopped, cascade:MedicationPaused, cascade:MedicationNotTaken))
+      FILTER EXISTS { ?overRevision prov:wasDerivedFrom ?document }
+      ?inUse pav:hasCurrentVersion ?inUseNow .
+      FILTER NOT EXISTS { ?overNow cascade:medicationRequestIntent ?overIntent }
+      FILTER NOT EXISTS { ?overNow cascade:prescribedOrReported "prescribed" }
+      FILTER NOT EXISTS { ?inUseNow cascade:medicationRequestIntent ?intent }
+      FILTER NOT EXISTS { ?inUseNow cascade:prescribedOrReported "prescribed" }
+    } }
+  OPTIONAL { SELECT ?overNow (MAX(STR(?overDay)) AS ?overSaid)
+             WHERE { ?overSighting cascade:saidOnDay ?overDay ; cascade:sightingOf/cascade:version ?overNow } GROUP BY ?overNow }
+  OPTIONAL { SELECT ?inUseNow (MAX(STR(?inUseDay)) AS ?inUseSaid)
+             WHERE { ?inUseSighting cascade:saidOnDay ?inUseDay ; cascade:sightingOf/cascade:version ?inUseNow } GROUP BY ?inUseNow }
+  FILTER (!BOUND(?overSaid) || !BOUND(?inUseSaid))
+  OPTIONAL {
+    ?overNow cascade:medicationUseEndDate ?stop .
+    VALUES (?stopDated ?stopLength ?stopFirst) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+    FILTER (DATATYPE(?stop) = ?stopDated)
+    BIND (CONCAT(SUBSTR(STR(?stop), 1, ?stopLength), ?stopFirst) AS ?stoppedOn)
+  }
+  OPTIONAL {
+    { SELECT ?inUseNow (MAX(CONCAT(SUBSTR(STR(?held), 1, ?heldLength), ?heldLast)) AS ?heldBy)
+      WHERE {
+        ?anyInUse cascade:currentVersionStatusLifecycle ?anyClass ; pav:hasCurrentVersion ?inUseNow .
+        FILTER (?anyClass IN (cascade:MedicationActive, cascade:MedicationUnknown))
+        { ?inUseNow cascade:assertedDate ?held }
+        UNION
+        { ?given cascade:sightingOf/cascade:version ?inUseNow ; cascade:observedAsOf ?held ; cascade:observedAsOfBasis ?basis .
+          FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted, cascade:ObservedFromSourceChanged))
+          FILTER NOT EXISTS { ?inUseNow cascade:assertedDate ?itsAsserted } }
+        UNION
+        { ?given cascade:sightingOf/cascade:version ?inUseNow ; cascade:sightedInDocument ?from .
+          ?from cascade:answeredAsOf|cascade:gatheredOn|pav:retrievedOn ?held .
+          FILTER NOT EXISTS { ?inUseNow cascade:assertedDate ?itsAsserted } }
+        VALUES (?heldDated ?heldLength ?heldLast) { (xsd:gYear 4 "-12-31") (xsd:gYearMonth 7 "-31") (xsd:date 10 "") (xsd:dateTime 10 "") }
+        FILTER (DATATYPE(?held) = ?heldDated)
+      }
+      GROUP BY ?inUseNow }
+  }
+  FILTER (!COALESCE(COALESCE(?overSaid, ?stoppedOn) > ?heldBy, false))
+}
