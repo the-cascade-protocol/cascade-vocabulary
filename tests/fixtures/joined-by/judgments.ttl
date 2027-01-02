@@ -16,15 +16,15 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 
 # c: a Same that used version 1 of a table that has a version 2 since, beside the Same that used version 2
 :sameCOld a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameMappedCode ; prov:hadMember :c1 , :c2 ;
-    prov:wasDerivedFrom :ingredients1 ; cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+    prov:wasDerivedFrom :ingredients1 , :c1Version , :c2Version ; cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 :sameCNew a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameMappedCode ; prov:hadMember :c1 , :c2 ;
-    prov:wasDerivedFrom :ingredients2 ; cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+    prov:wasDerivedFrom :ingredients2 , :c1Version , :c2Version ; cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 
 # d: two Sames of one pair, each of a table of its own
 :sameDIngredients a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameMappedCode ; prov:hadMember :d1 , :d2 ;
-    prov:wasDerivedFrom :ingredients2 ; cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+    prov:wasDerivedFrom :ingredients2 , :d1Version , :d2Version ; cascade:matcherRule cascade:SameMappedCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 :sameDGroups a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameMappedCodeAndDate ; prov:hadMember :d1 , :d2 ;
-    prov:wasDerivedFrom :groups1 ; cascade:matcherRule cascade:SameMappedCodeAndDateRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+    prov:wasDerivedFrom :groups1 , :d1Version , :d2Version ; cascade:matcherRule cascade:SameMappedCodeAndDateRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 
 :sameAUnderrules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sameA ;
     cascade:assertedUnderRuleListVersion :rules1 .

@@ -10,24 +10,24 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 
 :rules a cascade:ReferenceSeries ; rdfs:label "Rules" .
 :rules1 prov:specializationOf :rules ; pav:version "1" .
-:rules1SameCodeRule cascade:rowOfRuleListVersion :rules1 ; cascade:matcherRule cascade:SameCodeRule ;
-    cascade:queryHash :sameCodeQuery .
+:rules1SameMedicationCodeRule cascade:rowOfRuleListVersion :rules1 ; cascade:matcherRule cascade:SameMedicationCodeRule ;
+    cascade:queryHash :sameMedicationCodeQuery .
 
-:matcherXY a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+:matcherXY a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameMedicationCode ;
     prov:hadMember :x , :y ; prov:wasDerivedFrom :xFirst , :yFirst ;
-    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+    cascade:matcherRule cascade:SameMedicationCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 :matcherXYUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :matcherXY ;
     cascade:assertedUnderRuleListVersion :rules1 .
 
-:matcherPQ a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+:matcherPQ a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameMedicationCode ;
     prov:hadMember :p , :q ; prov:wasDerivedFrom :pFirst , :qFirst ;
-    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+    cascade:matcherRule cascade:SameMedicationCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 :matcherPQUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :matcherPQ ;
     cascade:assertedUnderRuleListVersion :rules1 .
 
-:matcherMN a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+:matcherMN a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameMedicationCode ;
     prov:hadMember :m , :n ; prov:wasDerivedFrom :mFirst , :nFirst ;
-    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+    cascade:matcherRule cascade:SameMedicationCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
 :matcherMNUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :matcherMN ;
     cascade:assertedUnderRuleListVersion :rules1 .
 

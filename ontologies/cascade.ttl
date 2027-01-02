@@ -3940,6 +3940,12 @@ cascade:membersJoinedByCurrentTableVersion a owl:ObjectProperty ;
     rdfs:domain cascade:Judgment ;
     rdfs:range prov:Entity .
 
+cascade:membersNoLongerJoined a owl:DatatypeProperty ;
+    rdfs:label "members no longer joined"@en ;
+    rdfs:comment "Derived: the judgment is a matcher's Same whose rule gives no one of its members with each of the others, as their current versions are, or that hides a record that says yes behind one that does not: what a record of it says has changed, or its rule reads a number that other records carry too (M28)."@en ;
+    rdfs:domain cascade:Judgment ;
+    rdfs:range xsd:boolean .
+
 cascade:lapsed a owl:DatatypeProperty ;
     rdfs:label "lapsed"@en ;
     rdfs:comment "Derived: the judgment is a matcher's Same that does not count because a reference version it used has a newer current one whose rows do not join its members, nothing retracts it, and no judgment not itself retracted replaces it (dct:replaces)."@en ;
