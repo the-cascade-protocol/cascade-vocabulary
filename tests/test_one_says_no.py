@@ -100,6 +100,20 @@ CASES = {
                                       says("south", "2026-03-01", conditionCode=SNOMED["84757009"], verificationStatus="refuted")], False),
 }
 
+# The same of two records that one clinic keeps: its own yes and no are two events, unless they are of one code and one day.
+OF_ONE_CLINIC = {
+    "a vaccine given in place of another of its group": (V, [shot("north", "2026-06-01", "2026-03-10"), shot("south", "2026-03-11", "2026-03-10", "not-done", FLU_OTHER)], False),
+    "one shot given and not given that day": (V, [shot("north", "2026-06-01", "2026-03-10"), shot("south", "2026-03-11", "2026-03-10", "not-done")], True),
+    "a procedure done and not done that day": (P, [scope("north", "2026-06-01", "2026-03-10"), scope("south", "2026-03-11", "2026-03-10", "not-done")], True),
+    "a procedure done years ago, and another not done on no day": (P, [scope("north", "2026-06-01", "2016-02-01"), scope("south", "2026-06-02", None, "not-done")], False),
+    "a procedure of no day, and another not done": (P, [scope("north", "2026-06-01"), scope("south", "2026-03-11", "2026-03-10", "not-done")], False),
+    "a procedure of a month, and one not done on a day of it": (P, [scope("north", "2026-06-01", "2026-03"), scope("south", "2026-03-11", "2026-03-10", "not-done")], False),
+    "two procedures of a month, one not done": (P, [scope("north", "2026-06-01", "2026-03"), scope("south", "2026-03-11", "2026-03", "not-done")], False),
+    "a stay of several days, and one not done within it":
+        (P, [scope("north", "2026-06-01", "2026-03-08", procedureEndDate="2026-03-12"), scope("south", "2026-03-11", "2026-03-10", "not-done")], False),
+    "an allergy ruled out, whose days tell nothing apart": (A, [allergy("north", "2026-06-01"), ruled_out("south", "2026-03-01")], True),
+}
+
 
 class Hospitals(Clinics):
     def __init__(self, kind):
@@ -120,11 +134,21 @@ class Hospitals(Clinics):
             store.add(store.construct(query(relative)))
         return store
 
+    def kept_by(self, organization):
+        """The document that came last is this organization's."""
+        document, act, by = (URIRef(f"urn:x:{name}-{self.acts}{end}") for name, end in (("document", "-0"), ("custody", ""), ("custody-by", "")))
+        keeper = URIRef(f"urn:x:{organization}")
+        self.add((keeper, RDF.type, CASCADE.Organization), (document, PROV.wasGeneratedBy, act), (act, PROV.qualifiedAssociation, by),
+                 (by, PROV.hadRole, CASCADE.CustodianRole), (by, PROV.agent, keeper))
 
-def brought(kind, documents):
+
+def brought(kind, documents, keepers=None):
+    """`keepers` names the organization that keeps each record's documents, where they name one."""
     pod = Hospitals(kind)
     for each in documents:
         pod.brought(each)
+        if keepers:
+            pod.kept_by(keepers[each.of])
     return pod
 
 
@@ -162,6 +186,25 @@ class TestOneRecordSaysNo:
             """says the same on rdflib too"""
             kind, documents, marked = CASES[name]
             assert words(brought(kind, documents), "rdflib")[0] == expected(marked)
+
+    class TestGivenTwoRecordsOfOneClinic:
+        """given the two, both of one clinic, imported in any order"""
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        @pytest.mark.parametrize("name", OF_ONE_CLINIC)
+        def test_marks_an_act_only_of_one_code_and_one_day(self, name, engine):
+            """marks a shot or a procedure only where the two are of one code and one day, and an allergy as it does between two hospitals"""
+            kind, documents, marked = OF_ONE_CLINIC[name]
+            for order in permutations(documents) if engine == "oxigraph" else [documents]:
+                assert words(brought(kind, order, {"north": "clinic", "south": "clinic"}), engine) == (expected(marked), expected(marked))
+
+        def test_reads_two_organizations_judged_the_same_as_one(self):
+            """reads two organizations that were judged the same as one clinic, and two that were not as two"""
+            kind, documents, _ = OF_ONE_CLINIC["a vaccine given in place of another of its group"]
+            pod = brought(kind, documents, {"north": "clinic", "south": "clinic-again"})
+            assert words(pod) == (expected(True), expected(True))
+            pod.joins("clinic", "clinic-again")
+            assert words(pod) == ({}, {})
 
     class TestGivenAnAnswer:
         """given what the person said of the two"""
