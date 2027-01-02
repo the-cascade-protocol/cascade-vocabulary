@@ -528,13 +528,13 @@ class TestAMedicineTheRecordsDoNotSettle:
             assert self.items(pod, engine) == [(NOT_TAKEN, ("a", "b", "c"))]
 
         def test_asks_it_as_stopped_when_one_of_the_entries_has_a_stopped_record(self):
-            """asks it as one that was stopped when a record of either entry says so, about that entry"""
+            """asks it as one that was stopped when a record of either entry says so, which stands beside both, about the one of the least name"""
             pod = self.apart(*self.THREE, ("d", order("stopped", LATER)))
             pod.joins("a", "d")
             assert self.items(pod) == [(STOPPED, ("a", "b", "c", "d"))]
             store = pod.derived("oxigraph", EVERYDAY)
             entry = {name_of(s): o for s, p, o in store.triples() if p == CASCADE.inEntry}
-            assert {row["about"] for row in store.select(query("reads/review.rq")) if str(row["kind"]) == STOPPED} == {entry["a"]}
+            assert {row["about"] for row in store.select(query("reads/review.rq")) if str(row["kind"]) == STOPPED} == {min(entry["a"], entry["b"])}
 
         @on_engines("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of, rdflib=[1])
         @pytest.mark.parametrize("answered", ["a", "b"])

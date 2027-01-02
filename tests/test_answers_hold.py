@@ -526,13 +526,16 @@ class TestAnOlderStoppedTaking:
         pod.lists("north", last, custodian="north")
         return pod
 
-    @on_engines("last, listed", [(ENDED, 1), (given(TAKEN, NOVEMBER), 2), (WITHDRAWN, 1)], ids=["ended", "active", "withdrawn"], rdflib=[0, 1, 2])
+    @on_engines("last, listed, asked", [(ENDED, 1, STOPPED), (given(TAKEN, NOVEMBER), 2, NOT_TAKEN), (WITHDRAWN, 1, NOT_TAKEN)], ids=["ended", "active", "withdrawn"], rdflib=[0, 1, 2])
     @pytest.mark.parametrize("then", [CASCADE.Taking, CASCADE.NotSureIfTaking], ids=["taking", "not sure"])
     @pytest.mark.parametrize("over", [("south",), ("north", "south", "east")], ids=["of the prescription", "of all"])
-    def test_takes_nothing_off_the_list_over_a_newer_answer(self, over, then, last, listed, engine):
-        """leaves the prescription listed and asked about once north's row leaves the question, and the next answer settles it"""
+    def test_takes_nothing_off_the_list_over_a_newer_answer(self, over, then, last, listed, asked, engine):
+        """leaves the prescription listed and asked about once north's row leaves the question, and the next answer settles it
+
+        Where north then says that the use ended, that stands beside the prescription too, and is the word it is asked by.
+        """
         pod = self.told(over, then, last)
-        assert shows(pod, engine) == (listed, {NOT_TAKEN})
+        assert shows(pod, engine) == (listed, {asked})
         pod.import_()
         pod.is_answered(CASCADE.StoppedTaking, "south")
         assert shows(pod, engine) == (listed - 1, set())
