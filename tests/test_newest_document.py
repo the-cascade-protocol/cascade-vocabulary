@@ -18,6 +18,7 @@ from ontologies import terms
 
 PAV = "http://purl.org/pav/"
 CHANGED, RETRIEVED, RETRIEVER = (URIRef(PAV + name) for name in ("lastUpdateOn", "retrievedOn", "retrievedBy"))
+AUTHORED = URIRef(PAV + "authoredOn")
 CURRENT_VERSION = URIRef(PAV + "hasCurrentVersion")
 RECORD, PERSON = URIRef("urn:x:record"), URIRef("urn:x:person")
 EVERYDAY = derivations("everyday")
@@ -28,9 +29,10 @@ TO_THE_PICK = EVERYDAY[:EVERYDAY.index("derivations/current-revisions.rq") + 1]
 class Document:
     """What one document says of the record: its state, and the times the document, its source and its host give. `server`
     makes it a live pull from there; `kept_as` names its bytes, so two documents that share one are one file; `of` names the
-    record, where a pod holds several."""
+    record, where a pod holds several; `authored` is when its author wrote it."""
     says: str
     made: str | None = None
+    authored: str | None = None
     changed: str | None = None
     pulled: str | None = None
     answered: str | None = None
@@ -150,6 +152,7 @@ class Pod:
         document = self.kept[each.kept_as or name] = URIRef(f"urn:x:document-{name}")
         self.add((act, PROV.used, document))
         for value, term in ((each.made and as_written(each.made), DCTERMS.created),
+                            (each.authored and as_written(each.authored), AUTHORED),
                             (each.answered and time(each.answered), CASCADE.answeredAsOf),
                             (each.gathered and time(each.gathered), CASCADE.gatheredOn),
                             (each.pulled and time(each.pulled), RETRIEVED),

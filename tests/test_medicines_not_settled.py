@@ -25,12 +25,16 @@ def on_engines(names, cases, ids=None, rdflib=(0,)):
 
 @dataclass(frozen=True)
 class Medicine:
-    """What a document says of a medicine: a prescription (`written`), or a report of its use (`start`, `stop`)."""
+    """What a document says of a medicine: a prescription (`written`), or a report of its use (`start`, `stop`). Its author
+    wrote the document on the day it was `made`, unless it is no `authored` one: an answer or an export, which says when it was
+    made and not when what it holds was said. `times` are others it gives (test_newest_document.Document)."""
     status: str | None
     written: str | None = None
     start: str | None = None
     stop: str | None = None
-    made: str = JUNE
+    made: str | None = JUNE
+    authored: bool = True
+    times: tuple = ()
     reported: bool = False
     planned: tuple = ()
     more: tuple = ()
@@ -55,7 +59,7 @@ class Medicines(Clinics):
     def says(self, name, each, state=None):
         """One import of one document that gives the record this state, or the very one that was brought in by that act."""
         words = f"{name} {self.acts if state is None else state}"
-        self.import_(Document(words, made=each.made, of=name))
+        self.import_(Document(words, made=each.made, authored=each.made if each.authored else None, of=name, **dict(each.times)))
         version = URIRef(f"urn:x:version:{words.replace(' ', '-')}")
         dates = {"prescriptionWrittenDate": each.written, "medicationUseStartDate": each.start, "medicationUseEndDate": each.stop}
         self.triples -= {(version, CASCADE.drugName, Literal(words))}
@@ -241,6 +245,51 @@ SINGLE = {
 }
 
 
+def export(each):
+    """The same in a file that says when it was made, and not when what it holds was said."""
+    return replace(each, authored=False)
+
+
+AUGUST, OCTOBER, NOVEMBER, DECEMBER = "2026-08-01", "2026-10-01", "2026-11-01", "2026-12-02"
+SINCE_2018 = "2018-01-01"
+TAKEN_IN_JANUARY = report("active", None, made=NOVEMBER, more=(("medicationUseTime", as_written("2026-01-05")),))
+TAKEN = report("active", SINCE_2018, made=NOVEMBER, **asserted(NOVEMBER))
+ENDED = report("completed", SINCE_2018, AUGUST, made=OCTOBER, **asserted(OCTOBER))
+# Each pair: a report in use, one that is not, and what the entry reads, whichever file is the newer.
+SAID = {
+    "his own list says it is taken, and a later answer that it was stopped, on no day": (
+        TAKEN, export(report("stopped", None, made=DECEMBER)), ACTIVE_STOPPED),
+    "a list, and a later answer that it is on hold, on no day": (TAKEN, export(report("on-hold", None, made=DECEMBER)), ACTIVE_STOPPED),
+    "a list with no stop, and a later answer that it was stopped, on no day": (
+        report(None, SINCE_2018, made=NOVEMBER, **asserted(NOVEMBER)), export(report("stopped", None, made=DECEMBER)), OPEN_STOPPED),
+    "an export that says it is taken, on no day, and an older list that it is not": (
+        export(report("active", SINCE_2018, made="2026-10-02")), report("not-taken", None, made=OCTOBER, **asserted(OCTOBER)), ACTIVE_NOT_TAKEN),
+    "an export that says it was taken on a day of January, and an older list that it is not taken": (
+        export(TAKEN_IN_JANUARY), report("not-taken", None, made=OCTOBER, **asserted(OCTOBER)), ACTIVE_NOT_TAKEN),
+    "the same, asserted after that list": (
+        export(replace(TAKEN_IN_JANUARY, more=(*TAKEN_IN_JANUARY.more, *asserted(NOVEMBER)["more"]))),
+        report("not-taken", None, made=OCTOBER, **asserted(OCTOBER)), ACTIVE),
+    "the same, in a document its author wrote after that list": (TAKEN_IN_JANUARY, report("not-taken", None, made=OCTOBER, **asserted(OCTOBER)), ACTIVE),
+    "two exports that say no day": (
+        export(report("active", SINCE_2018, made=OCTOBER)), export(report("stopped", None, made=DECEMBER)), ACTIVE_STOPPED),
+    "an export that says it is taken, on no day, and a list of a course that ended before it": (
+        export(report("active", SINCE_2018, made=NOVEMBER)), ENDED, ACTIVE_STOPPED),
+    "a list, and a later export of a course that ended before it, on no day": (
+        TAKEN, export(report("completed", SINCE_2018, AUGUST, made=DECEMBER)), ACTIVE),
+    "a list, and a later export of a course that ended after it, which was said no sooner": (
+        TAKEN, export(report("completed", SINCE_2018, "2026-11-15", made=DECEMBER)), OVER),
+    "an export made before a list that it ended, which says it is taken on no day": (
+        export(report("active", SINCE_2018, made=JUNE)), ENDED, OVER),
+    "an export made before a list that it is not taken, on no day": (
+        TAKEN, export(report("not-taken", None, made=OCTOBER)), ACTIVE),
+    "a source that still gave it as taken, in an answer after a list that it ended": (
+        replace(report("active", SINCE_2018, made=None), authored=False, times=(("answered", NOVEMBER), ("changed", "2026-07-01"))), ENDED, ACTIVE_STOPPED),
+    "a document of November whose entry its author wrote in January, and a later list that it ended": (
+        report("active", SINCE_2018, made=NOVEMBER, more=(("recordedDate", as_written("2026-01-05")),)),
+        report("completed", SINCE_2018, AUGUST, made=DECEMBER, **asserted(DECEMBER)), ACTIVE_STOPPED),
+}
+
+
 class TestAMedicineTheRecordsDoNotSettle:
     """A medicine the records do not settle · queries/derivations/medications-put-aside-by-one-in-use.rq,
     stopped-beside-in-use.rq, reports-that-give-no-stop-date.rq, medications-listed-as-taken.rq, queries/reads/
@@ -261,6 +310,18 @@ class TestAMedicineTheRecordsDoNotSettle:
         def test_reads_the_same_on_rdflib(self, one, other, reads):
             """reads the same on rdflib too"""
             assert told(one, other).medicine("rdflib")[0] == reads
+
+    class TestGivenAReportThatSaysNoDayOfItsOwn:
+        """given two reports, of which one may not say on which day it was said · queries/derivations/reports-of-use-said-on.rq,
+        reports-not-known-to-follow.rq"""
+
+        @pytest.mark.parametrize("swapped, turned", product([False, True], repeat=2))
+        @on_engines("in_use, over, reads", list(SAID.values()), ids=list(SAID), rdflib=[0, 3])
+        def test_keeps_it_listed_and_asks_once(self, in_use, over, reads, swapped, turned, engine):
+            """keeps the medicine listed, marked and asked about once where their order is not known, in either order of import"""
+            pod = told(in_use, over, ("b", "a") if swapped else ("a", "b"), turned)
+            found, _, asked = pod.medicine(engine)
+            assert (found, asked) == (reads, {word: {"a", "b"} for word in reads.asked})
 
     class TestGivenOneRecord:
         """given one record"""
