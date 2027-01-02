@@ -16,3 +16,5 @@
 <urn:x:visitNoDate>	<urn:x:visitLater>
 <urn:x:sameNameListed>	<urn:x:sameNameBilled>
 <urn:x:sameNameBilled>	<urn:x:sameNameListed>
+<urn:x:infarctListed>	<urn:x:infarctVisit>
+<urn:x:infarctVisit>	<urn:x:infarctListed>

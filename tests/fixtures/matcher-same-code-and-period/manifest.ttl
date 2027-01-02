@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "matcher-same-code-and-period" ;
-  rdfs:comment "Pairs of conditions: periods that overlap, touch, or are apart; an open period and a later onset; a resolved condition with no abatement, or an abatement before the onset; a dateTime against a date; an abatement before the onset counts as none; two records carrying both codes; no onset; each code system; a procedure's code; and, for the query that reads dates as ranges, a year onset against a day in it and one after it, a month abatement, a year abatement that ends after the onset or before it, and two concerns, and a diagnosis, a condition with no category, a problem-list item a problem-list item and a diagnosis that also say health-concern, and a concern that also says sdoh, of one code whose periods all overlap." ;
+  rdfs:comment "Pairs of conditions: periods that overlap, touch, or are apart; an open period and a later onset; a resolved condition with no abatement, or an abatement before the onset; a dateTime against a date; an abatement before the onset counts as none; two records carrying both codes; no onset; each code system; a procedure's code; and, for the query that reads dates as ranges, a year onset against a day in it and one after it, a month abatement, a year abatement that ends after the onset or before it, and two concerns, and a diagnosis, a condition with no category, a problem-list item a problem-list item and a diagnosis that also say health-concern, and a concern that also says sdoh, of one code whose periods all overlap. Of other conditions whose periods overlap: the SNOMED CT code of arthritis of the knee on two of the left knee and one, over, of the right, each with its ICD-10-CM code, and alone on two more; one ICD-9-CM code on two active diabetes records, and one ICD-10-CM code on an active and a resolved heart attack, each beside SNOMED CT codes that differ; and the SNOMED CT code of a problem on a migraine and a nausea whose ICD-9-CM codes differ." ;
   mf:entries (
     <#same-code-and-period-read-as-ranges>
   ) .
 
 <#same-code-and-period-read-as-ranges> a mf:QueryEvaluationTest ;
   mf:name "same-code-and-period-read-as-ranges" ;
-  rdfs:comment "Pairs of one code whose periods overlap match, in either order, once each date is read as the days its precision covers: a year onset and a day within it, a month abatement reaching a day in that month, a year abatement ending after its onset. A day the year after a year onset, and a year abatement ending before its year onset, join nothing. A concern, which says health-concern and neither problem-list-item nor encounter-diagnosis, joins only another concern, a screening category beside it or not; every other condition joins only another that is not a concern." ;
+  rdfs:comment "Pairs of one code whose periods overlap match, in either order, once each date is read as the days its precision covers: a year onset and a day within it, a month abatement reaching a day in that month, a year abatement ending after its onset. A day the year after a year onset, and a year abatement ending before its year onset, join nothing. A concern, which says health-concern and neither problem-list-item nor encounter-diagnosis, joins only another concern, a screening category beside it or not; every other condition joins only another that is not a concern. A code joins no two of which a condition that carries it contradicts one alone: the two left knees match, and the two that name no side match each other, but no left knee matches the right one, and neither of these one that names no side. The two active diabetes records match, and not the active heart attack and the resolved one, nor the migraine and the nausea." ;
   mf:action [ qt:query <../../../queries/matcher/same-code-and-period-read-as-ranges.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
               ctm:boundRecord <urn:x:apartA> ,
@@ -48,5 +48,16 @@
                                   <urn:x:listItemA> ,
                                   <urn:x:listConcern> ,
                                   <urn:x:screeningConcern> ,
-                                  <urn:x:diagnosisConcern> ] ;
+                                  <urn:x:diagnosisConcern> ,
+                                  <urn:x:kneeLeft> ,
+                                  <urn:x:kneeLeftAgain> ,
+                                  <urn:x:kneeRight> ,
+                                  <urn:x:kneeNoSide> ,
+                                  <urn:x:kneeNoSideAgain> ,
+                                  <urn:x:diabetesOne> ,
+                                  <urn:x:diabetesTwo> ,
+                                  <urn:x:infarctOne> ,
+                                  <urn:x:infarctOver> ,
+                                  <urn:x:migraine> ,
+                                  <urn:x:nausea> ] ;
   mf:result <same-code-and-period-read-as-ranges.tsv> .
