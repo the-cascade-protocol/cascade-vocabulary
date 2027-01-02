@@ -1893,8 +1893,8 @@ cascade:VaccinationShape a sh:NodeShape ;
         sh:path cascade:workflowStatus ;
         sh:datatype xsd:string ;
         sh:maxCount 1 ;
-        sh:in ("completed" "entered-in-error" "not-done") ;
-        sh:message "Immunization status must be one of the FHIR R4 ImmunizationStatusCodes: completed, entered-in-error, not-done"@en ;
+        sh:in ("completed" "entered-in-error" "not-done" "in-progress" "on-hold" "stopped") ;
+        sh:message "A vaccination's status is at most one of FHIR R4's ImmunizationStatusCodes, completed, entered-in-error or not-done, or, where its source says it was begun and not completed, in-progress, on-hold or stopped of the same code system, EventStatus"@en ;
         sh:severity sh:Violation
     ] ;
 

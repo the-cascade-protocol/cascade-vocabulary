@@ -1,0 +1,11 @@
+?member	?from
+<urn:x:shotGiven>	<urn:x:shotGiven>
+<urn:x:shotStopped>	<urn:x:shotGiven>
+<urn:x:shotOnHold>	<urn:x:shotGivenSince>
+<urn:x:shotGivenSince>	<urn:x:shotGivenSince>
+<urn:x:procedureDone>	<urn:x:procedureDone>
+<urn:x:procedureUnderWay>	<urn:x:procedureDone>
+<urn:x:procedureNotToBeDone>	<urn:x:procedureOnHold>
+<urn:x:procedureOnHold>	<urn:x:procedureOnHold>
+<urn:x:shotCalledGiven>	<urn:x:shotFoundStopped>
+<urn:x:shotFoundStopped>	<urn:x:shotFoundStopped>

@@ -533,6 +533,13 @@ Feature: Currency
     is the exact code entered-in-error is in no entry (queries/derivations/excluded-at-source.rq); in other words, it is
     an entry's member as any other.
 
+    A vaccination or a procedure whose records are joined reads as completed where one that makes no negative statement says
+    so, whichever record is newer: another that says it was broken off, is on hold or is under way gives the entry no status.
+    FHIR R4's EventStatus has completed as "The event has now concluded.", and no standard says which of two sources' records
+    to show, so this is a choice, and each member still shows what it says. It adds no word and asks nothing. A later state
+    of one record from its own source stands (C2), and so does a person's Before that places the completed state first.
+    tests/fixtures/one-given-beside-one-broken-off shows it.
+
     A Before between two records orders their states, as one within a record does (C2), and not the revisions it names. The
     person said that one record's state is older than the other's, and only news of that record ends it: it changes to
     another state; a document gives the state placed first with a source change time later than what each of the two was dated
@@ -1090,8 +1097,8 @@ Feature: Currency
       another's, so the list has it, which is the safer reading.
 
     - same-number-plan: a vaccination, a procedure or a visit that its source says was done, and whose number the same source
-      gave to a plan no older than that, to do it or not to (cascade:numberAlsoNamesAPlan, C2, step 2c). The entry reads as done. The word
-      says that another may be still to come. It asks nothing, and the review does not list it: neither answer would change
+      gave to a plan no older than that, to do it or not to (cascade:numberAlsoNamesAPlan, C2, step 2c). The entry reads
+      by the status of what was done or begun. The word says that another may be still to come. It asks nothing, and the review does not list it: neither answer would change
       what was done. Where the plan is the older, it was carried out, and there is no word.
 
     What these records give, where the first is of June and the other is earlier, of the same day and later. One that is in
@@ -1244,8 +1251,20 @@ Feature: Currency
       first. Of HH it says (https://terminology.hl7.org/CodeSystem-v3-ObservationInterpretation.html) "above a reference level at which immediate
       action should be considered for patient safety";
     - flag-not-shown: a value that no rule can compare with the one shown, as two answers in different words, with a flag that
-      is neither N nor critical and that the record shown does not state; or no value, and a flag as above.
-    The last two hold also where the entry shows no value because the member that decides says that there is none (C6g).
+      is neither N nor critical and that the record shown does not state; or no value, and a flag as above;
+    - flag-words-not-shown, beside any of these or alone: a value that is not the one shown, or none, and words for its flag that
+      the record shown does not give.
+    The last three hold also where the entry shows no value because the member that decides says that there is none (C6g).
+
+    A source may give a flag in words with no code, as "Critical high" beside a 7.1. FHIR R4
+    (https://hl7.org/fhir/R4/datatypes.html#CodeableConcept) says "A free text only representation of the concept without any
+    coding elements is permitted if there is no appropriate code and only free text is available", and that the text "most
+    closely represents the intended meaning of the user or concept". So the entry shows the words as the source wrote them
+    (cascade:showsFlagWords), with their own record's value as it shows a flag, and never reads them as a code. "Very often the
+    text is the same as a display of one of the codings", and words that only repeat a code of their version, or the name HL7
+    gives it, are left out (cascade:flagWords). Of a record with no value, no rule can tell whether the words mean normal, so
+    beside another's value they are not shown, and flag-words-not-shown says that there are some. The words of a component are
+    with the component, in its record.
 
     Two values are compared as the matcher compares them (matcher.feature, M21): 7.1 and 7.10 are one value, mmol/l is mmol/L,
     and 190 mg/dL beside 10.5 mmol/L is a number in two units, which no rule converts. Two texts are one value when only letter
@@ -1254,7 +1273,7 @@ Feature: Currency
     pressures that differ have the word on the row and no item in the review. And the row sets each record beside the one it
     shows, while the review compares every two results of one instant: of three records, also the two that are not shown.
 
-    Of a record that was cancelled and holds a value, critical-value-not-shown alone is said, also where it is the lead and the
+    Of a record that was cancelled and holds a value, critical-value-not-shown and flag-words-not-shown alone are said, also where it is the lead and the
     entry shows no value because of it. FHIR R4 (https://hl7.org/fhir/R4/codesystem-observation-status.html) says of cancelled "The
     observation is unavailable because the measurement was not started or not completed (also sometimes called "aborted")." It
     does not say what a value such a record holds means, and a person should know that its source called it critical. Of

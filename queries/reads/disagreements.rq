@@ -22,6 +22,7 @@ WHERE {
     (cascade:besideDifferentResultUnit "different-result-units")
     (cascade:besideCriticalValueNotShown "critical-value-not-shown")
     (cascade:besideFlagNotShown "flag-not-shown")
+    (cascade:besideFlagWordsNotShown "flag-words-not-shown")
     (cascade:numberAlsoNamesAPlan  "same-number-plan")
   }
   ?record ?against ?other ; cascade:inEntry ?entry .

@@ -9,6 +9,9 @@
 # such a report itself, such a report (C6e). FHIR R4's completed, of a prescription, says "All actions that are implied by the
 # prescription have occurred", which says nothing against another.
 # A condition that was over before another of the entry began gives none (conditions-over-before-another-began.rq).
+# A vaccination or a procedure that is not completed gives none while another of the entry that says no no is completed (C6),
+# whichever is newer: one record that was broken off takes nothing from another's word that it was given. That is this
+# vocabulary's choice, and no source's word. A person's Before (C4) that places the completed state first stands above it.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -28,5 +31,14 @@ WHERE {
           || (NOT EXISTS { ?entry cascade:speakingMember/cascade:currentVersionStatusLifecycle cascade:MedicationActive }
               && (?open || NOT EXISTS { ?entry cascade:speakingMember ?report ; cascade:reportWithNoStopDate ?report })))
   FILTER NOT EXISTS { ?member cascade:recordKind "Condition" ; cascade:overBefore ?later }
+  FILTER NOT EXISTS {
+    ?member cascade:recordKind ?act ; cascade:currentRevision ?state ; pav:hasCurrentVersion ?own .
+    FILTER (?act IN ("Immunization", "Procedure"))
+    FILTER NOT EXISTS { ?own cascade:workflowStatus "completed" }
+    ?entry cascade:speakingMember ?done .
+    ?done cascade:currentRevision ?doneState ; pav:hasCurrentVersion/cascade:workflowStatus "completed" .
+    FILTER NOT EXISTS { ?done cascade:currentVersionNegativeStatement ?no }
+    FILTER NOT EXISTS { ?doneState cascade:judgedBefore+ ?state FILTER NOT EXISTS { ?state cascade:judgedBefore+ ?doneState } }
+  }
   FILTER (!?documentsOnly || EXISTS { ?revision prov:wasDerivedFrom [] })
 }
