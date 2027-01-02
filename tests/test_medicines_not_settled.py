@@ -12,7 +12,7 @@ from contract import CASCADE, PROV, query
 from test_entry_disagreements import IBUPROFEN, Clinics, name_of, record
 from test_newest_document import EVERYDAY, SUBJECT, Document, as_written
 
-STOPPED, NO_STOP, NOT_TAKEN = "one-stopped", "no-stop-date", "one-not-taken"
+STOPPED, NO_STOP, NOT_TAKEN, NO_STATUS = "one-stopped", "no-stop-date", "one-not-taken", "status-not-known"
 EARLIER, JUNE, LATER = "2026-04-02", "2026-06-10", "2026-11-03"
 
 
@@ -21,6 +21,13 @@ def on_engines(names, cases, ids=None, rdflib=(0,)):
     each = [(case if isinstance(case, tuple) else (case,), str(at) if ids is None else ids(case) if callable(ids) else ids[at]) for at, case in enumerate(cases)]
     return pytest.mark.parametrize(f"{names}, engine", [pytest.param(*case, "oxigraph", id=name) for case, name in each]
                                    + [pytest.param(*each[at][0], "rdflib", id=f"{each[at][1]}, on rdflib") for at in rdflib])
+
+
+def read_on(path, today, wanted=None):
+    """A read, as it is on a day, and of the entries of one status alone where one is asked for."""
+    text = query(path)
+    return (text if today is None else text.replace("?today { UNDEF }", f'?today {{ "{today}" }}')).replace(
+        "(UNDEF UNDEF)", "(UNDEF UNDEF)" if wanted is None else f'(UNDEF "{wanted}")')
 
 
 @dataclass(frozen=True)
@@ -108,17 +115,17 @@ class Medicines(Clinics):
         revisions = {shown[record(name)] for name in names}
         self.add(*((judgment, PROV.wasDerivedFrom, o) for s, p, o in list(self.triples) if p == PROV.wasDerivedFrom and s in revisions))
 
-    def medicine(self, engine="oxigraph"):
-        """Of the one entry: its status, whether it is among the medicines taken now, its words, and what the review asks,
-        each with the records named."""
+    def medicine(self, engine="oxigraph", today=None):
+        """Of the one entry, on a day: its status, whether it is among the medicines taken now, its words, and what the review
+        asks, each with the records named."""
         store = self.derived(engine, EVERYDAY)
-        [row] = store.select(query("reads/entries.rq"))
-        now = store.select(query("reads/entries.rq").replace("(UNDEF UNDEF)", '(UNDEF "active")'))
+        [row] = store.select(read_on("reads/entries.rq", today))
+        now = store.select(read_on("reads/entries.rq", today, "active"))
         words, asked = {}, {}
-        for each in store.select(query("reads/disagreements.rq")):
+        for each in store.select(read_on("reads/disagreements.rq", today)):
             words.setdefault(str(each["disagreement"]), set()).update({name_of(each["record"]), name_of(each["other"])})
-        for each in store.select(query("reads/review.rq")):
-            if str(each["kind"]) in (STOPPED, NO_STOP, NOT_TAKEN):
+        for each in store.select(read_on("reads/review.rq", today)):
+            if str(each["kind"]) in (STOPPED, NO_STOP, NOT_TAKEN, NO_STATUS):
                 asked.setdefault(str(each["kind"]), set()).add(name_of(each["named"]))
         return Reads(str(row["status"]), len(list(now)) == 1, tuple(sorted(words)), tuple(sorted(asked))), name_of(row["lead"]), asked
 
@@ -290,6 +297,39 @@ SAID = {
 }
 
 
+# Of a use that is to end, or ended, on the 8th of January, on three days: before it, on it and after.
+ENDS, BEFORE, AFTER = "2027-01-08", "2027-01-02", "2027-01-09"
+UNTIL_THEN = report("unknown", "2026-12-28", ENDS, made="2026-12-28")
+MAY_RUN = Reads("unknown", True, (NO_STATUS,))
+NOT_LISTED = Reads("unknown", False)
+TO_AN_END = {
+    "one whose status is unknown": (UNTIL_THEN, MAY_RUN, MAY_RUN, NOT_LISTED),
+    "one with no status": (replace(UNTIL_THEN, status=None), MAY_RUN, MAY_RUN, NOT_LISTED),
+    "one with no start": (replace(UNTIL_THEN, start=None), MAY_RUN, MAY_RUN, NOT_LISTED),
+    "one to an end in that month": (replace(UNTIL_THEN, stop="2027-01"), MAY_RUN, MAY_RUN, MAY_RUN),
+    "one to an end in the year before": (replace(UNTIL_THEN, stop="2026"), NOT_LISTED, NOT_LISTED, NOT_LISTED),
+    "one that says it is taken": (replace(UNTIL_THEN, status="active"), ACTIVE, ACTIVE, ACTIVE),
+    "one that says it is no longer taken": (replace(UNTIL_THEN, status="completed"), OVER, OVER, OVER),
+    "one meant for later": (replace(UNTIL_THEN, status="intended"), NOT_LISTED, NOT_LISTED, NOT_LISTED),
+    "one stated as absent": (replace(UNTIL_THEN, more=(("statedAbsent", True),)), *(Reads("stated-absent", False),) * 3),
+    "a prescription": (order("unknown", stop=ENDS), NOT_LISTED, NOT_LISTED, NOT_LISTED),
+}
+# Each other record beside that one, and what the entry reads before that end and after it.
+BESIDE_ONE_TO_AN_END = {
+    "a newer prescription stopped": (order("stopped", "2026-12-30"), Reads("stopped", True, (STOPPED, NO_STATUS), (STOPPED,)), OVER),
+    "a prescription stopped before it began": (order("stopped", JUNE), MAY_RUN, NOT_LISTED),
+    "a newer list that it ended": (report("completed", "2026-12-28", "2026-12-30"), OVER, OVER),
+    "a list of a course that ended in June": (report("completed", "2026-05-01", JUNE), MAY_RUN, NOT_LISTED),
+    "a newer answer that it was stopped, on no day": (
+        export(report("stopped", None, made="2026-12-30")), Reads("stopped", True, (STOPPED, NO_STATUS), (STOPPED,)), OVER),
+    "a newer list that it is not taken": (report("not-taken", None, made="2026-12-30"), *(Reads("not-taken", False),) * 2),
+    "a newer prescription completed": (order("completed", "2026-12-30"), MAY_RUN, NOT_LISTED),
+    "an active prescription": (order("active", JUNE), ACTIVE, ACTIVE),
+    "a list with no stop": (NO_STOP_GIVEN, OPEN, OPEN),
+    "a newer one to an end that is past": (report("unknown", "2026-12-28", "2026-12-30"), MAY_RUN, NOT_LISTED),
+}
+
+
 class TestAMedicineTheRecordsDoNotSettle:
     """A medicine the records do not settle · queries/derivations/medications-put-aside-by-one-in-use.rq,
     stopped-beside-in-use.rq, reports-that-give-no-stop-date.rq, medications-listed-as-taken.rq, queries/reads/
@@ -353,6 +393,45 @@ class TestAMedicineTheRecordsDoNotSettle:
                 pod.add((version, CASCADE.structuredDosage, dosage), (dosage, CASCADE.dosageSequence, Literal(step)),
                         *([(dosage, CASCADE.dosageCount, Literal(count))] if count else []))
             assert pod.medicine()[0] == reads
+
+    class TestGivenAReportOfAUseThatIsToEnd:
+        """given a report that does not know whether the medicine is taken, and gives the day its use ends ·
+        queries/derivations/reports-that-may-still-run.rq"""
+
+        @on_engines("each, before, that_day, after", list(TO_AN_END.values()), ids=list(TO_AN_END), rdflib=[0, 1])
+        def test_lists_it_until_that_day_is_past(self, each, before, that_day, after, engine):
+            """lists it, marked that its status is not known, until that day is past, and asks nothing"""
+            pod = Medicines()
+            pod.says("a", each)
+            assert [pod.medicine(engine, day)[0] for day in (BEFORE, ENDS, AFTER)] == [before, that_day, after]
+
+        @pytest.mark.parametrize("swapped, turned", product([False, True], repeat=2))
+        @on_engines("other, before, after", list(BESIDE_ONE_TO_AN_END.values()), ids=list(BESIDE_ONE_TO_AN_END), rdflib=[0, 2, 4])
+        def test_says_what_another_record_says_until_then(self, other, before, after, swapped, turned, engine):
+            """says beside it until then that another record of it was stopped, in either order of import"""
+            pod = told(UNTIL_THEN, other, ("b", "a") if swapped else ("a", "b"), turned)
+            assert [pod.medicine(engine, day)[0] for day in (BEFORE, AFTER)] == [before, after]
+
+        @on_engines("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of, rdflib=[1])
+        def test_leaves_the_list_once_the_person_says_they_stopped(self, verdict, engine):
+            """leaves the list before then once the person says that they stopped taking it"""
+            pod = Medicines()
+            pod.says("a", UNTIL_THEN)
+            pod.is_answered(verdict, "a")
+            assert pod.medicine(engine, BEFORE)[0] == replace(MAY_RUN, now=verdict != CASCADE.StoppedTaking)
+
+        @pytest.mark.parametrize("day, marked", [(BEFORE, True), (AFTER, False)])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_asks_beside_a_list_that_says_it_is_not_taken(self, day, marked, engine):
+            """asks whether it is taken beside a list, in another entry, that says it is not, and no more once that day is past"""
+            pod = Medicines()
+            pod.says("a", UNTIL_THEN)
+            pod.says("b", report("not-taken", None, made="2026-12-30"))
+            store = pod.derived(engine, EVERYDAY)
+            asked = {(str(each["kind"]), name_of(each["named"])) for each in store.select(read_on("reads/review.rq", day))
+                     if str(each["kind"]) in (STOPPED, NO_STOP, NOT_TAKEN, NO_STATUS)}
+            said = {str(each["disagreement"]) for each in store.select(read_on("reads/disagreements.rq", day))}
+            assert (asked, said) == (({(NOT_TAKEN, "a"), (NOT_TAKEN, "b")}, {NOT_TAKEN, NO_STATUS}) if marked else (set(), set()))
 
     class TestGivenAListThatSaysItIsNotTaken:
         """given a list that says a medicine is not taken, which no matcher joins with one that is (M26)"""
