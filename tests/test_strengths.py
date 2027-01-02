@@ -17,14 +17,18 @@ NDC = Namespace("https://ns.cascadeprotocol.org/codes/ndc/")
 IBUPROFEN, FAMOTIDINE, HYDROCODONE, HYDROCODONE_BITARTRATE = (RXNORM[code] for code in ("5640", "4278", "5489", "142439"))
 IBUPROFEN_200, IBUPROFEN_100, MOTRIN_200 = (RXNORM[code] for code in ("310965", "310963", "201126"))
 COMBINED, WITH_FAMOTIDINE, HYDROCODONE_COMBINED, WITH_HYDROCODONE = (RXNORM[code] for code in ("1100065", "1100066", "214627", "858770"))
+# Atorvastatin, the 20 mg tablet, that of the brand Lipitor, and the brand name (BN).
+ATORVASTATIN, ATORVASTATIN_20, LIPITOR_20, LIPITOR = (RXNORM[code] for code in ("83367", "617310", "617318", "153165"))
 UNLISTED_ONE, UNLISTED_OTHER, UNLISTED_SHARED = (RXNORM[code] for code in ("9000001", "9000002", "9000003"))
 INGREDIENT, PRECISE, COMBINES = OBO.RO_0002248, CASCADE.hasPreciseIngredient, CASCADE.combinesIngredient
 TABLE = [(IBUPROFEN, INGREDIENT, IBUPROFEN), (FAMOTIDINE, INGREDIENT, FAMOTIDINE), (HYDROCODONE, INGREDIENT, HYDROCODONE),
          (HYDROCODONE_BITARTRATE, INGREDIENT, HYDROCODONE), (COMBINED, INGREDIENT, COMBINED), (COMBINED, COMBINES, IBUPROFEN),
          (COMBINED, COMBINES, FAMOTIDINE), (IBUPROFEN_200, INGREDIENT, IBUPROFEN), (IBUPROFEN_100, INGREDIENT, IBUPROFEN),
          (MOTRIN_200, INGREDIENT, IBUPROFEN), (WITH_FAMOTIDINE, INGREDIENT, COMBINED), (HYDROCODONE_COMBINED, INGREDIENT, HYDROCODONE_COMBINED),
-         (WITH_HYDROCODONE, INGREDIENT, HYDROCODONE_COMBINED), (WITH_HYDROCODONE, PRECISE, HYDROCODONE_BITARTRATE)]
-DNT, OTHER = "do-not-take", "do-not-take-other-product"
+         (WITH_HYDROCODONE, INGREDIENT, HYDROCODONE_COMBINED), (WITH_HYDROCODONE, PRECISE, HYDROCODONE_BITARTRATE),
+         (ATORVASTATIN, INGREDIENT, ATORVASTATIN), (ATORVASTATIN_20, INGREDIENT, ATORVASTATIN), (LIPITOR_20, INGREDIENT, ATORVASTATIN),
+         (LIPITOR, INGREDIENT, ATORVASTATIN)]
+DNT = "do-not-take"
 
 
 class Pharmacy(Medicines):
@@ -69,7 +73,7 @@ class Pharmacy(Medicines):
                 words.setdefault(str(row["disagreement"]), set()).add(name_of(row["other"]))
         for row in store.select(query("reads/review.rq")):
             asked.setdefault(str(row["kind"]), set()).add(name_of(row["named"]))
-        return words, {kind: names for kind, names in asked.items() if kind in (DNT, OTHER, NOT_TAKEN)}
+        return words, {kind: names for kind, names in asked.items() if kind in (DNT, NOT_TAKEN)}
 
 
 NO = order("active", more=(("doNotPerform", True),))
@@ -88,8 +92,12 @@ def told(said, taken, other, table=TABLE, turned=False):
 # The codes of the medicine that is taken, those of the other record, and what a list that says it is not taken and a request
 # not to take it each put beside the first; the same with no table, where it differs.
 PAIRS = {
-    "two strengths, each with the ingredient's code too": ((IBUPROFEN, IBUPROFEN_200), (IBUPROFEN, IBUPROFEN_100), (None, OTHER), (None, DNT)),
-    "two strengths by their product codes": ((IBUPROFEN_200,), (IBUPROFEN_100,), (None, OTHER), (None, None)),
+    "two strengths, each with the ingredient's code too": ((IBUPROFEN, IBUPROFEN_200), (IBUPROFEN, IBUPROFEN_100), (None, DNT), (NOT_TAKEN, DNT)),
+    "a generic and a brand, each with the ingredient's code too": ((IBUPROFEN, IBUPROFEN_200), (IBUPROFEN, MOTRIN_200), (None, DNT), (NOT_TAKEN, DNT)),
+    "two products, each with the code of a precise form too": ((HYDROCODONE_BITARTRATE, WITH_HYDROCODONE), (HYDROCODONE_BITARTRATE, UNLISTED_ONE), (None, DNT), (NOT_TAKEN, DNT)),
+    "one product, with its brand's tablet beside and with the brand's name": ((ATORVASTATIN_20, LIPITOR_20), (ATORVASTATIN_20, LIPITOR), (NOT_TAKEN, DNT), None),
+    "one product, with its brand's tablet beside and with the ingredient": ((ATORVASTATIN_20, LIPITOR_20), (ATORVASTATIN_20, ATORVASTATIN), (NOT_TAKEN, DNT), None),
+    "two strengths by their product codes": ((IBUPROFEN_200,), (IBUPROFEN_100,), (None, None), None),
     "one product": ((IBUPROFEN_200,), (IBUPROFEN_200,), (NOT_TAKEN, DNT), None),
     "one product, one record with the ingredient's code too": ((IBUPROFEN_200,), (IBUPROFEN, IBUPROFEN_200), (NOT_TAKEN, DNT), None),
     "one NDC, with other codes beside": ((NDC["00093-7146-56"], IBUPROFEN_200), (NDC["00093-7146-56"], MOTRIN_200), (NOT_TAKEN, DNT), None),
@@ -99,10 +107,10 @@ PAIRS = {
     "the other record of the ingredient, the first of a combination": ((WITH_FAMOTIDINE,), (IBUPROFEN,), (None, DNT), (None, None)),
     "the other record of the ingredient, the first of a combination by its precise form": ((WITH_HYDROCODONE,), (HYDROCODONE,), (None, DNT), (None, None)),
     "the other record of a precise form, the first of a product of it": ((WITH_HYDROCODONE,), (HYDROCODONE_BITARTRATE,), (None, DNT), (None, None)),
-    "the other record of a combination, the first of one of its ingredients": ((IBUPROFEN_200,), (WITH_FAMOTIDINE,), (None, OTHER), (None, None)),
-    "the other record of the combination itself, the first of one of its ingredients": ((IBUPROFEN_200,), (COMBINED,), (None, OTHER), (None, None)),
-    "the other record of a package, by its NDC, and the ingredient": ((IBUPROFEN_200,), (IBUPROFEN, NDC["00904-5309-60"]), (None, OTHER), (None, None)),
-    "two codes of a level not known, and one shared": ((UNLISTED_ONE, UNLISTED_SHARED), (UNLISTED_OTHER, UNLISTED_SHARED), (None, DNT), None),
+    "the other record of a combination, the first of one of its ingredients": ((IBUPROFEN_200,), (WITH_FAMOTIDINE,), (None, None), None),
+    "the other record of the combination itself, the first of one of its ingredients": ((IBUPROFEN_200,), (COMBINED,), (None, None), None),
+    "the other record of a package, by its NDC, and the ingredient": ((IBUPROFEN_200,), (IBUPROFEN, NDC["00904-5309-60"]), (None, None), None),
+    "two codes of a level not known, and one shared": ((UNLISTED_ONE, UNLISTED_SHARED), (UNLISTED_OTHER, UNLISTED_SHARED), (NOT_TAKEN, DNT), None),
     "another ingredient": ((IBUPROFEN_200,), (FAMOTIDINE,), (None, None), None),
     "a code that only an older version of the table maps": ((UNLISTED_ONE,), (IBUPROFEN,), (None, None), None),
 }
@@ -113,7 +121,7 @@ CASES = [pytest.param(taken, other, table, says, turned, id=f"{name}{'' if table
 
 class TestWhatIsSaidOfAnotherStrengthOrProduct:
     """What a record says of another strength or product · queries/derivations/not-taken-beside-in-use.rq,
-    do-not-take-disagreements.rq, do-not-take-of-another-product.rq, medication-codes-by-ingredient.rq
+    do-not-take-disagreements.rq, medication-codes-by-ingredient.rq
 
     @rule currency C6h
     """
@@ -122,14 +130,14 @@ class TestWhatIsSaidOfAnotherStrengthOrProduct:
         """given a medicine in use and a record of another document, imported in either order"""
 
         @pytest.mark.parametrize("taken, other, table, says, turned", CASES)
-        def test_says_what_a_list_says_only_of_the_same_product(self, taken, other, table, says, turned):
-            """says that a list has it as not taken, and asks, only where the two are of the same product"""
+        def test_says_what_a_list_says_of_the_product_it_names(self, taken, other, table, says, turned):
+            """says that a list has it as not taken, and asks, but where all the two share is an ingredient"""
             assert told(LIST, taken, other, table, turned).marks() == (
                 ({NOT_TAKEN: {"other"}}, {NOT_TAKEN: {"taken", "other"}}) if says[0] else ({}, {}))
 
         @pytest.mark.parametrize("taken, other, table, says, turned", CASES)
-        def test_says_a_do_not_take_in_the_words_of_what_it_is_of(self, taken, other, table, says, turned):
-            """says "do not take" of the same product and of the ingredient, and asks that it be seen; of another product says that, and asks nothing"""
+        def test_says_a_do_not_take_of_a_shared_code_or_of_the_ingredient(self, taken, other, table, says, turned):
+            """says "do not take" where the two share a code or the request is of the ingredient, and asks that it be seen"""
             words = {says[1]: {"other"}} if says[1] else {}
             assert told(NO, taken, other, table, turned).marks() == (words, {DNT: {"taken", "other"}} if says[1] == DNT else {})
 
@@ -141,10 +149,10 @@ class TestWhatIsSaidOfAnotherStrengthOrProduct:
             assert told(LIST, taken, other).marks("rdflib")[0] == ({listed: {"other"}} if listed else {})
             assert told(NO, taken, other).marks("rdflib")[0] == {asked: {"other"}}
 
-        def test_says_nothing_of_another_product_once_the_request_was_stopped(self):
-            """says nothing of another product once the request no longer stands"""
+        def test_says_nothing_of_an_ingredient_once_the_request_was_stopped(self):
+            """says nothing of a request not to take the ingredient that no longer stands"""
             stopped = order("stopped", more=(("doNotPerform", True),))
-            assert told(stopped, (IBUPROFEN_200,), (IBUPROFEN_100,)).marks() == ({}, {})
+            assert told(stopped, (IBUPROFEN_200,), (IBUPROFEN,)).marks() == ({}, {})
 
     class TestGivenListsOfTwoStrengths:
         """given two strengths that are taken and a list that says one of them is not"""
