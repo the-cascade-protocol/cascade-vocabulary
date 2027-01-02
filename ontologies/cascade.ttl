@@ -4191,16 +4191,24 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
 
 cascade:EntryDisagreements a skos:ConceptScheme ;
     rdfs:label "entry disagreements"@en ;
-    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next three ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the one after them, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers; of a condition it asks nothing. The next four are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. The last, cascade:SameNumberPlan, is on the row alone too, and asks nothing. A reader shows a word it does not know as written."@en ;
-    skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:OneNotTakenDisagreement , cascade:NoStopDateGiven , cascade:StillActiveDisagreement ,
+    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen cascade:DoNotTakeDisagreement or cascade:SaysNoDisagreement files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. cascade:OneStoppedDisagreement, cascade:OneNotTakenDisagreement and cascade:NoStopDateGiven ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; cascade:StillActiveDisagreement, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers; of a condition it asks nothing. Four are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. Two more, cascade:DoNotTakeOtherProduct and cascade:SameNumberPlan, are on the row alone too, and ask nothing. A reader shows a word it does not know as written."@en ;
+    skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:DoNotTakeOtherProduct , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:OneNotTakenDisagreement , cascade:NoStopDateGiven , cascade:StillActiveDisagreement ,
         cascade:DifferentResultValues , cascade:DifferentResultUnits , cascade:CriticalValueNotShown , cascade:FlagNotShown , cascade:SameNumberPlan .
 
 cascade:DoNotTakeDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "one record says do not take"@en ;
     skos:notation "do-not-take" ;
-    skos:definition "A record asks that the medication not be taken (cascade:MedicationDoNotTake), and another record of the medication, one in the entry, does not. FHIR R4's MedicationRequest.doNotPerform: \"If true indicates that the provider is asking for the medication request not to occur.\" Which such record counts is cascade:MedicationDoNotTake's to say, from FHIR R4's Request.status: one withdrawn, stopped, on hold, a draft or satisfied does not. That a record in another entry counts when it shares an RxNorm code or an NDC is this vocabulary's choice. A warning of this kind is about the records on both sides."@en ;
+    skos:definition "A record asks that the medication not be taken (cascade:MedicationDoNotTake), and another record of the medication, one in the entry, does not. FHIR R4's MedicationRequest.doNotPerform: \"If true indicates that the provider is asking for the medication request not to occur.\" Which such record counts is cascade:MedicationDoNotTake's to say, from FHIR R4's Request.status: one withdrawn, stopped, on hold, a draft or satisfied does not. That a record in another entry counts when it is of the same product, or asks it of an ingredient of it, by their RxNorm codes and NDCs, is this vocabulary's choice. A warning of this kind is about the records on both sides."@en ;
     cascade:disagreementProperty cascade:besideDoNotTake .
+
+cascade:DoNotTakeOtherProduct a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "a record says do not take another product with the same ingredient"@en ;
+    skos:notation "do-not-take-other-product" ;
+    skos:definition "A record asks that another product not be taken (cascade:MedicationDoNotTake) that has an ingredient of this medication: another strength, form or brand, or a combination. NLM's RxNorm tells the two apart: an ingredient (IN) is \"A compound or moiety that gives the drug its distinctive clinical properties.\", and a clinical drug (SCD) \"Ingredient + Strength + Dose Form\". No record says it of this product. That it is said is this vocabulary's choice, as what is behind the request may be of the ingredient, and no source's word; a person is not asked."@en ;
+    rdfs:seeAlso <https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix5.html> ;
+    cascade:disagreementProperty cascade:besideDoNotTakeOfOtherProduct .
 
 cascade:SaysNoDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
@@ -4220,7 +4228,7 @@ cascade:OneNotTakenDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "one list says it is not taken"@en ;
     skos:notation "one-not-taken" ;
-    skos:definition "A record says that the medication is taken or is to be, or gives a start and no stop, and a report of its use, in the entry or in another with the same medication code, says that it is not taken (cascade:MedicationNotTaken), and was not over before the first began. FHIR R4's medication statement status not-taken is \"The medication was not consumed by the patient\". That halts no order, as cascade:OneStoppedDisagreement's stopped does, so both can be true, and neither says what the person takes now. That a record in another entry counts when it shares an RxNorm code or an NDC, and that the entry keeps the medication among those taken until the person answers, are this vocabulary's choices, and no source's word."@en ;
+    skos:definition "A record says that the medication is taken or is to be, or gives a start and no stop, and a report of its use, in the entry or in another of the same product, says that it is not taken (cascade:MedicationNotTaken), and was not over before the first began. FHIR R4's medication statement status not-taken is \"The medication was not consumed by the patient\". That halts no order, as cascade:OneStoppedDisagreement's stopped does, so both can be true, and neither says what the person takes now. That a record in another entry counts when it shares an NDC, or an RxNorm code where not each of the two has one that the other has not, and that the entry keeps the medication among those taken until the person answers, are this vocabulary's choices, and no source's word."@en ;
     cascade:disagreementProperty cascade:besideNotTaken .
 
 cascade:NoStopDateGiven a skos:Concept ;
@@ -4280,9 +4288,19 @@ cascade:disagreementProperty a owl:AnnotationProperty ;
 
 cascade:besideDoNotTake a owl:ObjectProperty ;
     rdfs:label "beside do not take"@en ;
-    rdfs:comment "Derived: of a medication record that makes no negative statement and is no proposal, a record that asks that the medication not be taken, in its own entry or in another with a code of its own (queries/derivations/do-not-take-disagreements.rq, rule C6h). It says what each states, never which to follow."@en ;
+    rdfs:comment "Derived: of a medication record that makes no negative statement and is no proposal, a record that asks that the medication not be taken, in its own entry or in another, of the same product or of an ingredient of it (queries/derivations/do-not-take-disagreements.rq, rule C6h). It says what each states, never which to follow."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
+
+cascade:besideDoNotTakeOfOtherProduct a owl:ObjectProperty ;
+    rdfs:label "beside do not take of other product"@en ;
+    rdfs:comment "Derived: of a medication record that makes no negative statement and is no proposal, a record that asks that another product with one of its ingredients not be taken (cascade:namesIngredient), and not this one (cascade:besideDoNotTake) (queries/derivations/do-not-take-of-another-product.rq, rule C6h)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
+cascade:namesIngredient a owl:ObjectProperty ;
+    rdfs:label "names ingredient"@en ;
+    rdfs:comment "Derived: of an RxNorm code that the current version of a medication states, each ingredient, precise ingredient or combination of several that the current product ingredients tables map it to, in one step or two; of an ingredient's own code, itself (queries/derivations/medication-codes-by-ingredient.rq, rule C6h)."@en .
 
 cascade:besideSaysNo a owl:ObjectProperty ;
     rdfs:label "beside says no"@en ;
@@ -4296,7 +4314,7 @@ cascade:besideStopped a owl:ObjectProperty ;
 
 cascade:besideNotTaken a owl:ObjectProperty ;
     rdfs:label "beside not taken"@en ;
-    rdfs:comment "Derived: of a medication record of the class cascade:MedicationActive, or a cascade:reportWithNoStopDate, whose entry takes its status from such a one, a report a document gave that the medication is not taken, in the entry or in another whose current version shares an RxNorm code or an NDC, and that was over before no record of the entry in use (cascade:overBefore) began (queries/derivations/not-taken-beside-in-use.rq, rule C6h). It says what each states, never which to follow."@en ;
+    rdfs:comment "Derived: of a medication record of the class cascade:MedicationActive, or a cascade:reportWithNoStopDate, whose entry takes its status from such a one, a report a document gave that the medication is not taken, in the entry or in another whose current version shares an NDC, or an RxNorm code where not each of the two has one that the other has not, and that was over before no record of the entry in use (cascade:overBefore) began (queries/derivations/not-taken-beside-in-use.rq, rule C6h). It says what each states, never which to follow."@en ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
@@ -5032,7 +5050,7 @@ cascade:RetiredCodes a cascade:TableKind ;
 
 cascade:ProductIngredients a cascade:TableKind ;
     rdfs:label "product ingredients"@en ;
-    rdfs:comment "An SSSOM mapping kind: an RxNorm concept and its active ingredient (obo:RO_0002248), its one ingredient or, with several, the multiple ingredient concept of exactly those. An ingredient has itself as its ingredient. A concept also has a row to each distinct precise ingredient RxNorm ties to it (cascade:hasPreciseIngredient). A version holding any precise ingredient row holds one for each concept whose RxNorm relations reach a precise ingredient, a brand name, a drug, a component and a dose form or dose form group version of one alike, so a concept such a version gives none holds its ingredient itself."@en ;
+    rdfs:comment "An SSSOM mapping kind: an RxNorm concept and its active ingredient (obo:RO_0002248), its one ingredient or, with several, the multiple ingredient concept of exactly those. An ingredient has itself as its ingredient. A concept also has a row to each distinct precise ingredient RxNorm ties to it (cascade:hasPreciseIngredient). A version holding any precise ingredient row holds one for each concept whose RxNorm relations reach a precise ingredient, a brand name, a drug, a component and a dose form or dose form group version of one alike, so a concept such a version gives none holds its ingredient itself. A multiple ingredient concept may also have a row to each ingredient it combines (cascade:combinesIngredient); a version that holds none says nothing of what such a concept is made of."@en ;
     cascade:rowShape cascade:ProductIngredientRowShape ;
     cascade:foundBy owl:annotatedSource .
 
@@ -5040,6 +5058,11 @@ cascade:hasPreciseIngredient a owl:ObjectProperty ;
     rdfs:label "has precise ingredient"@en ;
     rdfs:comment "Of an RxNorm concept, a precise ingredient (PIN) RxNorm ties to it: a component's or a brand name's has_precise_ingredient, a dose form's has_boss, or a drug's, a brand's or a dose form group's by way of those. The ingredient the PIN is a form of stays the concept's active ingredient (obo:RO_0002248)."@en ;
     dct:source <https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getRelaTypes.html> .
+
+cascade:combinesIngredient a owl:ObjectProperty ;
+    rdfs:label "combines ingredient"@en ;
+    rdfs:comment "Of an RxNorm multiple ingredient concept (MIN), each ingredient (IN), or precise ingredient (PIN), it is made of: RxNorm's has_part, whose example in NLM's Appendix 1 is \"'acetaminophen / diphenhydramine' has_part 'acetaminophen'\"."@en ;
+    dct:source <https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix1.html> .
 
 cascade:BrandGenerics a cascade:TableKind ;
     rdfs:label "brand generics"@en ;

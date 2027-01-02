@@ -1,0 +1,4 @@
+?entry	?disagreement	?record	?other
+<urn:cascade:entry:70d981aee41cfcd77549cc4a90ffa6c8e8dde0474c871f49da846028e83a89ed>	"do-not-take-other-product"	<urn:x:aTaken>	<urn:x:aNo>
+<urn:cascade:entry:eae9f8cac41c1672895c78151b49fc14ce992e4c74b8ea31cc57f85178317fc1>	"do-not-take"	<urn:x:bTaken>	<urn:x:bNo>
+<urn:cascade:entry:eae9f8cac41c1672895c78151b49fc14ce992e4c74b8ea31cc57f85178317fc1>	"do-not-take-other-product"	<urn:x:bTaken>	<urn:x:aNo>

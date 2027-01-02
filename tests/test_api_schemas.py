@@ -577,6 +577,8 @@ PINNED["0.47.0"] = PINNED["0.46.0"]
 PINNED["0.48.0"] = PINNED["0.47.0"]
 # One that gives, on a result's row, why it has no value, in its source's words or by a code.
 PINNED["0.49.0"] = PINNED["0.48.0"]
+# One that added a word: a record says not to take another product with an ingredient of the medication.
+PINNED["0.50.0"] = PINNED["0.49.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [

@@ -6893,8 +6893,8 @@ cascade:ProductIngredientRowShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] , [
         sh:path owl:annotatedProperty ;
-        sh:in ( obo:RO_0002248 cascade:hasPreciseIngredient ) ;
-        sh:message "A product ingredient row gives its code its ingredient with obo:RO_0002248, has active ingredient, or a precise ingredient with cascade:hasPreciseIngredient."@en ;
+        sh:in ( obo:RO_0002248 cascade:hasPreciseIngredient cascade:combinesIngredient ) ;
+        sh:message "A product ingredient row gives its code its ingredient with obo:RO_0002248, has active ingredient, a precise ingredient with cascade:hasPreciseIngredient, or one of several with cascade:combinesIngredient."@en ;
         sh:severity sh:Violation
     ] , [
         sh:path owl:annotatedTarget ;

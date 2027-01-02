@@ -898,7 +898,7 @@ Feature: Currency
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
     word, with the records on both sides. A word says what a record states. It never says which record is right, and no
     source said that the two disagree. An entry may also leave open what matters, and then
-    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review; nor is same-number-plan, which asks nothing. To add a word is to add a concept, the derived property its
+    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review; nor are same-number-plan and do-not-take-other-product, which ask nothing. To add a word is to add a concept, the derived property its
     cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
     queries/reads/disagreements.rq and queries/reads/review.rq.
 
@@ -908,10 +908,24 @@ Feature: Currency
       R4's Request.status for it): one withdrawn, stopped, on hold, a draft or satisfied does not.
       The other record makes no negative statement and is neither a proposal nor in error. One that was stopped or completed
       is one too, since the entry then shows that and not the request.
-      That the two are in one entry is not needed: one in another entry counts when the current versions share an RxNorm code
-      or an NDC, as in M16, which is a choice. M26 keeps the matcher from joining the two, so most pairs are of this sort. The
+      That the two are in one entry is not needed: one in another entry counts when it is of the same product, or of an
+      ingredient of it, which is a choice. M26 keeps the matcher from joining the two, so most pairs are of this sort. The
       word is then on the entry of the record that does not ask it; that of the one that does reads do-not-take already. A
-      medicine with no code is found only within its entry. Other strengths and brands are not found.
+      medicine with no code is found only within its entry.
+      A record may state codes of more than one level, as FHIR R4 (https://hl7.org/fhir/R4/datatypes.html#CodeableConcept) says:
+      "The concept may be coded multiple times in different code systems". NLM's RxNorm (https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix5.html)
+      tells the levels apart: an ingredient (IN) is "A compound or moiety that gives the drug its distinctive clinical
+      properties.", and a clinical drug (SCD) "Ingredient + Strength + Dose Form". The product ingredients tables say which codes
+      are an ingredient's, and which ingredients a product has (cascade:namesIngredient). So the request counts when the two share an
+      NDC; when they share an RxNorm code, unless that is an ingredient's and each has a code that the other has not; and when
+      it names nothing narrower than an ingredient and the record's code is of that one, in any strength, form or brand, or
+      among others in a combination. Where no table held says what a shared code names, the request counts: to miss it is the worse mistake.
+    - do-not-take-other-product: a record asks that another product with an ingredient of this one not be taken
+      (cascade:besideDoNotTakeOfOtherProduct): another strength, form or brand, or a combination. A request for the 100 mg
+      tablet says nothing of the 200 mg one, so it is no do-not-take; but an allergy or an illness of the kidneys may be behind
+      it, so the row says it, in words of its own, and asks nothing. That it is said is our choice. It is found by the product ingredients
+      tables alone. A combination is known to have an ingredient by its precise ingredients, and by its parts where the table
+      has them (cascade:combinesIngredient, RxNorm's has_part, https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix1.html).
     - says-no: one record of the entry says no and another does not: the one is refuted, stated as absent, not done or says
       that none is known, and the other makes no negative statement (cascade:besideSaysNo). These are four statements
       (cascade:NegativeStatements quotes the standards) and each member keeps its own. The entry's status may be either's: a
@@ -969,8 +983,11 @@ Feature: Currency
       own and is no one-stopped: the person reads that a list says it is not taken, and not that it was stopped. Such a report is one of the class
       not-taken (L1). A prescription of that class was cancelled, and says nothing against another. Neither record says what
       the person takes now.
-      The report may be in another entry whose current version shares an RxNorm code or an NDC, as for do-not-take, and mostly
-      is: M26 keeps the matcher from joining the two. The word is on the entry with the record in use; the other reads not-taken.
+      The report may be in another entry whose current version shares an NDC or an RxNorm code, and mostly
+      is: M26 keeps the matcher from joining the two. Where each of the two has an RxNorm code that the other has not, a shared one is not
+      enough: it may be the ingredient's alone, as of two strengths, and a list that says the 100 mg tablet is not taken says
+      nothing of the 200 mg one. So they have no word and are not asked about together. No table is read for it: a mark missed
+      here leaves the medicine listed, as its own record has it. The word is on the entry with the record in use; the other reads not-taken.
       One that was over before any record in use of the entry began is not marked (cascade:overBefore): a list of April says
       nothing of a prescription written in June, or of a use that began or was reported since. It is over by the stop it gives,
       as FHIR R4 (https://hl7.org/fhir/R4/medicationstatement-definitions.html) says of its time: "The interval of time during

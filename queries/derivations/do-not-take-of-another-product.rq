@@ -1,0 +1,23 @@
+# The records that say "do not take" of another product with an ingredient of a medication (cascade:besideDoNotTakeOfOtherProduct, C6h):
+# another strength, form or brand of it, or a combination that has it. Each of the two has a code that names one ingredient
+# (medication-codes-by-ingredient.rq), and the request is not one that do-not-take-disagreements.rq sets beside the record. The request asks
+# nothing of this product. It is said, as what is behind it, an allergy or an illness, may be of the ingredient, and nothing is asked.
+# Which requests and which records count is as there.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?record cascade:besideDoNotTakeOfOtherProduct ?request }
+WHERE {
+  { SELECT DISTINCT ?record ?request
+    WHERE {
+      ?request cascade:currentVersionStatusLifecycle cascade:MedicationDoNotTake ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?requestNow .
+      ?requestNow cascade:rxNormCode/cascade:namesIngredient ?ingredient .
+      ?code cascade:namesIngredient ?ingredient . ?recordNow cascade:rxNormCode ?code .
+      ?record pav:hasCurrentVersion ?recordNow ; cascade:recordKind "Medication" ; cascade:inEntry ?another
+    } }
+  ?record cascade:currentVersionStatusLifecycle ?class .
+  FILTER (?class NOT IN (cascade:MedicationDoNotTake, cascade:MedicationEnteredInError))
+  FILTER NOT EXISTS { ?record cascade:besideDoNotTake ?request }
+  FILTER NOT EXISTS { ?record cascade:currentVersionNegativeStatement ?no }
+  FILTER NOT EXISTS { ?record pav:hasCurrentVersion/cascade:medicationRequestIntent "proposal" }
+}
