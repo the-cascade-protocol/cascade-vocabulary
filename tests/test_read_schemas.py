@@ -192,6 +192,7 @@ FAMILY_UNKNOWN = {**MEMBER, "ref": "family-history@r:25a4876c740b", "versionRef"
                   "name": "Father", "familyHistoryStatus": "health-unknown",
                   "notKnown": [{"property": "https://ns.cascadeprotocol.org/cascade#familyMemberCondition",
                                 "reasons": ["https://ns.cascadeprotocol.org/codes/data-absent-reason/asked-unknown"]}]}
+RESULT_VALUE = "https://ns.cascadeprotocol.org/cascade#resultValueKind"
 # Who took part: every part of a participant, and the parts each kind of record gives.
 WHO = {"node": f"{OTHER}#performer-Xt3kQ9wLmP2vRb7_", "name": "Dr. Rosa Lind", "organizationName": "Fernhill Labs",
        "practitioner": {"record": ID, "ref": "practitioner@r:25a4876c740b"},
@@ -330,7 +331,13 @@ VALID = {
                                       {"name": "Systolic", "codes": ["http://loinc.org/rdf/8480-6"], "value": "210", "unit": "mm[Hg]",
                                        "flag": "HH", "flagMeaning": "critical-high"},
                                       {"codesInOtherSystem": [{"system": "http://example.org/local", "code": "DIA"}], "flag": ["H", "POS"],
-                                       "flagMeaning": "high"}]}],
+                                       "flagMeaning": "high"}]},
+                                  {"ref": "lab-result@e:25a4876c740b", "name": "Potassium", "notKnown": [
+                                      {"property": RESULT_VALUE, "reasons": [], "words": ["Sample spoiled, please repeat"]}]},
+                                  {"ref": "observation@e:25a4876c740b", "name": "Blood pressure", "notKnown": [
+                                      {"property": RESULT_VALUE, "labels": ["Not Performed"],
+                                       "reasons": ["https://ns.cascadeprotocol.org/codes/data-absent-reason/not-performed"],
+                                       "component": {"name": "Diastolic", "codes": ["http://loinc.org/rdf/8462-4"]}}]}],
                         "next": CURSOR},
                        {"items": [{"ref": "report@e:25a4876c740b", "name": "ECG", "class": "ecg"},
                                   {"ref": "report@e:25a4876c740b", "name": "Scan", "class": "imaging"},
@@ -831,6 +838,8 @@ BROKEN = {
         "ref": "lab-result@e:25a4876c740b", "name": "x", "flagMeaning": "H"}]}),
     "an entries lab result row of a flagged component with no flag": ("entries", "answer", {"items": [{
         "ref": "lab-result@e:25a4876c740b", "name": "x", "flaggedComponents": [{"name": "Systolic", "value": "210"}]}]}),
+    "an entries lab result row of a value absent for no reason": ("entries", "answer", {"items": [{
+        "ref": "lab-result@e:25a4876c740b", "name": "x", "notKnown": [{"property": RESULT_VALUE, "reasons": []}]}]}),
     "an entries lab result row of a list of one flag meaning": ("entries", "answer", {"items": [{
         "ref": "lab-result@e:25a4876c740b", "name": "x", "flagMeaning": ["high"]}]}),
     "an entries request of a status list that is empty": ("entries", "request", {"status": []}),
