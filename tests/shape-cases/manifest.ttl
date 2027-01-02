@@ -175,6 +175,15 @@
   mf:action [ sht:dataGraph <record-immunization/valid.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .
 
+<#record-immunization/statuses-of-one-begun-and-not-completed> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/statuses-of-one-begun-and-not-completed.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms true ] .
+
+<#record-immunization/status-not-a-code> a sht:Validate ;
+  mf:action [ sht:dataGraph <record-immunization/status-not-a-code.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:VaccinationShape ; sh:resultPath cascade:workflowStatus ] ] .
+
 <#record-immunization/planned> a sht:Validate ;
   mf:action [ sht:dataGraph <record-immunization/planned.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms true ] .

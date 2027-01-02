@@ -1,0 +1,11 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:5c1d7a90-3e42-4b86-9f05-7a1c2e9d4b64> a cascade:Vaccination .
+
+:version prov:specializationOf <urn:uuid:5c1d7a90-3e42-4b86-9f05-7a1c2e9d4b64> ;
+    cascade:patient :patient ;
+    cascade:vaccineName "Influenza, injectable, quadrivalent" ;
+    cascade:vaccineCode <https://ns.cascadeprotocol.org/codes/cvx/150> ;
+    cascade:workflowStatus "aborted" .
