@@ -11,8 +11,8 @@
 #     another maker no act retracted replaces (dct:replaces); it names what the judgment was about. The recorder of the
 #     act and a model that proposed it, each named on a qualified association alone, are not another.
 #   changed-since-judged (N16): a counting Same a member of which changed since it was made: a person's, once a member's
-#     current revision came from a document the Same does not name; a machine's, once a member's current version is not
-#     one it was made from, unless a person's counting Same over all its members names a document of that revision. It
+#     current revision came from a document the Same does not name; a machine's over medications, once a member's current
+#     version is not one it was made from (every other holds or ends by its rule, matcher.feature M28), unless a person's counting Same over all its members names a document of that revision. It
 #     names every member. A person's stands for a member that is the subject's; a matcher's only while each clinical record among them is the subject's (subjects.rq, M2c).
 #   profile-unanswered, profile-held-back (M2a): a profile a record's current version names that no counting About or
 #     NotAbout answers, never the subject nor a related person (D4a: no About or NotAbout answers a person), and not for
@@ -288,7 +288,8 @@ WHERE {
         FILTER (IF(?byAPerson,
                    EXISTS { ?revision prov:wasDerivedFrom ?document
                             FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?document } },
-                   NOT EXISTS { ?about prov:wasDerivedFrom ?version }
+                   EXISTS { ?member a cascade:PrescribedOrReportedMedication }
+                     && NOT EXISTS { ?about prov:wasDerivedFrom ?version }
                      && NOT EXISTS {
                        ?persons cascade:countsUnderLens true ; cascade:verdict cascade:Same ;
                                 prov:wasAttributedTo/a prov:Person ; prov:hadMember ?member ; prov:wasDerivedFrom ?shown .

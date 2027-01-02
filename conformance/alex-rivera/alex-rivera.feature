@@ -216,17 +216,15 @@ Feature: Alex Rivera's pod
       Then "M2" wrote no file
 
   Rule: P15. A judgment made against versions that later change
-    J3 used H1-ALG-SULFA's first version, and its second arrives at E6: J3 still counts and is listed for review, until
-    J9, Alex's Same over the same two records, naming the documents she was shown them from, answers it at E8.
+    J3 used H1-ALG-SULFA's first version, and its second arrives at E6: the two still have one code, so J3 still counts,
+    and Alex is asked nothing. J9, her own Same over the same two records, comes at E8.
 
-    Example: the matcher's Same of the sulfa records still counts once one of them changed, and is listed for review
+    Example: the matcher's Same of the sulfa records still counts once one of them changed, and asks Alex nothing
       When the pod is read as it stood after "M7"
       Then the matcher's same code of H1-ALG-SULFA and H2O-ALG-SULFA counts
-      And the review lists:
-        | needs                | records                     |
-        | changed-since-judged | H1-ALG-SULFA, H2O-ALG-SULFA |
+      And the review lists no "changed-since-judged"
 
-    Example: once Alex's own Same answers it, the review lists no judgment changed since it was made
+    Example: once Alex files her own Same, the review lists no judgment changed since it was made
       When the pod is read as it stood after "J10"
       Then the review lists no "changed-since-judged"
 

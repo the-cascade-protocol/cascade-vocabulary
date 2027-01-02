@@ -4,6 +4,7 @@
 # row in a version it is asserted under. A matcher judgment is read by its assertions no retraction invalidates: one each of whose
 # assertions a release retracted neither counts nor lapses, since the release declared its rule wrong. An open adopted
 # newer tables or rules and did not file or assert it again, so the pair it joined may now be two entries.
+# One whose members say something else now, and that its rule no longer gives (M28), has not lapsed: nothing is asked of it.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX pav: <http://purl.org/pav/>
@@ -18,6 +19,7 @@ WHERE {
     ?series a cascade:ReferenceSeries ; pav:hasCurrentVersion ?now .
     FILTER (?now != ?input)
     FILTER NOT EXISTS { ?j cascade:countsUnderLens true }
+    FILTER NOT EXISTS { ?j cascade:membersNoLongerJoined true }
     FILTER NOT EXISTS {
       ?replacing dct:replaces ?j
       OPTIONAL { ?undoing prov:invalidated ?replacing }
@@ -29,6 +31,7 @@ WHERE {
     ?keptAssertion cascade:assertedJudgment ?j .
     FILTER NOT EXISTS { ?keptRetraction prov:invalidated ?keptAssertion }
     FILTER NOT EXISTS { ?j cascade:countsUnderLens true }
+    FILTER NOT EXISTS { ?j cascade:membersNoLongerJoined true }
     FILTER NOT EXISTS {
       ?replacing dct:replaces ?j
       OPTIONAL { ?undoing prov:invalidated ?replacing }

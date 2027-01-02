@@ -34,7 +34,7 @@ Feature: The matcher's procedure
     taken (M20). The matcher is given that activity, the sync for a sync, and its run is prov:wasInformedBy it, its cause; it reads no file name and no list of steps. A record's
     arrival is its earliest first revision's prov:generatedAtTime. A record the matcher takes (M2) with no first revision
     fails the run. A run compares
-    only its step's records, each with every other record the matcher takes: each comparison query is evaluated with
+    only its step's records, and those M28 adds, each with every other record the matcher takes: each comparison query is evaluated with
     ?record bound to the step's records (M4a), never over every pair in the pod.
 
     Two runs compare the whole pod, with ?record unbound, and no other: a recheck (M7), which follows a new version of a
@@ -1658,12 +1658,13 @@ Feature: The matcher's procedure
     rule would join them, and two negatives a rule joins, as two allergies of one code that their sources each refute,
     are the same. A planned vaccination or procedure is negative: it never joins a record of the act itself, and a
     read of what was given counts it not. The comparisons are unchanged, so a rule list names the same queries by the
-    same hashes (M11). A Same over a negative and a positive that the person judged, or that a matcher filed before a
-    member's newer version made it negative, still counts: the records are of one thing, and the entry says that they
-    disagree (currency.feature, C6h). Two conditions are the exception: while one says no and the other does not, a
-    matcher's Same does not join them, whichever rule filed it, and still joins its other members (queries/derivations/
-    different-pairs.rq). An illness a source rules out is never shown as one with an illness another record states. When
-    the newer version is replaced by one that says yes again, the Same joins them again. A person's Same joins them always.
+    same hashes (M11). A Same over a negative and a positive that the person judged
+    still counts: the records are of one thing, and the entry says that they disagree (currency.feature, C6h). So does one
+    over medications that a matcher filed before a member's newer version made it negative. Any other that a matcher filed
+    ends then (M28): a shot that was given is never shown inside a plan, nor an illness a source rules out as one with an
+    illness another record states. When the newer version is replaced by one that says yes again, the Same joins them again.
+    Two conditions of which one says no are kept apart whatever matcher's Same names them (queries/derivations/
+    different-pairs.rq). A person's Same joins them always.
 
     Background:
       Given a new pod for Dev on 2026-04-01 at 09:00
@@ -1734,10 +1735,8 @@ Feature: The matcher's procedure
     and a negative never a positive (M26). Where the two differ on whether the illness is over, the entry takes its
     status from the members that state one (C6).
 
-    Known limits, both because a run compares only the records its import brings for the first time (M1), so the order of
-    the files can decide: a number found to be of two illnesses only by a later import does not undo what the matcher
-    joined before, which a person's Different does; and where a later import corrects a code or a name, so that two records
-    the pod already held are of one illness after all, they stay two.
+    The order of the files decides nothing of this (M28): a number that a later import shows to be of two illnesses joins
+    nothing any more, what it joined before among it, and one that a correction leaves to one illness joins its conditions.
 
     Background:
       Given a new pod for Gus on 2026-07-10 at 09:00
@@ -1815,3 +1814,61 @@ Feature: The matcher's procedure
         | members                                              |
         | condition SNOMED 84757009 "Epilepsy"                 |
         | condition SNOMED 84757009 "Epilepsy, seen in clinic" |
+
+  Rule: M28. A join the matcher made holds only while its rule would still make it, and a record that changes is compared again
+    cascade-vocabulary#820. What a parent sees must not depend on which file came first. A source says something new of a
+    record it gave before: a planned shot is given, an allergy is ruled out, a code is corrected. A join made while it said the old thing
+    rested on that, and one that was not possible then may be now.
+
+    A matcher's Same counts only while its rule gives one of its members with each of the others, both negative or neither
+    (M26), as their current versions are. That is asked of a Same one of whose members has a current version it was not
+    made from, and of every Same of R23, whose match rests on what all the conditions of a number say (M27). A runtime
+    derives cascade:membersNoLongerJoined of each that its rule does not give, just before the lens, as it does M7's
+    term, over the derived state the pod has when every such Same counts. So a Same ends, and holds again, by what the
+    records say, with no file written and none taken back. Nothing is asked: each of its records is in the entry it now belongs to, and is shown.
+
+    A run takes, beside the records its step brought for the first time (M1), each record the step brought a revision of,
+    unless every revision of the record states one version and comes from documents of the same organizations. With them it
+    takes every record that a Same joins, directly or through others, with a member of one that they ended, since two may
+    have been joined through it alone; and the conditions that carry a number one of them carries or carried, while it is of one illness.
+    Of two records that earlier runs compared, it files a judgment only when they are not one entry now, so a record
+    that changes and is joined as before writes nothing, and one that swaps between two states writes no more than the two of them need.
+
+    A Same or a Different that a person made is asked nothing of this: it stands until a person takes it back.
+
+    A rule that compares medications (R5, R9, R11 and R22) is left out of the first part: it reads the span a medication is taken, which
+    moves with each prescription and each stop, and a medication is asked about apart (changed-since-judged, N16). A
+    changed medication is compared again. This is a choice, and no standard's word.
+
+    Known limits: a judgment or an answer of the person that makes another version current ends what it must at once, and what it makes
+    possible is tried when a source next says something new of the record. R19 reads other notes than its two (M24), and
+    is asked again only when one of the two changes.
+
+    Background:
+      Given a new pod for Dev on 2026-04-01 at 09:00
+      And the export "negatives-export-ruled-out" is imported on 2026-04-03 at 09:00
+      And Dev files the judgment "about-the-hospital" on 2026-04-03 at 09:01
+      And the matcher runs on the records of that import on 2026-04-03 at 09:05 (match-ruled-out)
+      And the export "negatives-export" is imported on 2026-04-04 at 09:00
+      And the matcher runs on the records of that import on 2026-04-04 at 09:05 (match-active)
+      And the export "negatives-export-changed" is imported on 2026-04-05 at 09:00
+      And the matcher runs on the records of that import on 2026-04-05 at 09:05 (match-changed)
+
+    Example: an allergy its source rules out later is one with the one ruled out before, though both were compared already
+      Then the allergy entries include these:
+        | members                                                                                       |
+        | allergy RxNorm 10180 "Sulfamethoxazole", allergy RxNorm 10180 "Sulfamethoxazole, ruled out" |
+
+    Example: and when its source says again that it is active, it is an entry of its own, and the person is asked nothing of the join
+      Given the export "negatives-export-changed-back" is imported on 2026-04-06 at 09:00
+      When the matcher runs on the records of that import on 2026-04-06 at 09:05 (match-changed-back)
+      Then the allergy entries include these:
+        | members                                              |
+        | allergy RxNorm 10180 "Sulfamethoxazole"              |
+        | allergy RxNorm 10180 "Sulfamethoxazole, ruled out" |
+      And these entries have these statuses:
+        | record                                             | status  |
+        | allergy RxNorm 10180 "Sulfamethoxazole"            | active  |
+        | allergy RxNorm 10180 "Sulfamethoxazole, ruled out" | refuted |
+      And the review lists no "changed-since-judged"
+      And the review lists no "no-longer-joined"
