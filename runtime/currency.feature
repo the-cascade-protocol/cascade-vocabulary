@@ -27,6 +27,10 @@ Feature: Currency
     ranks after every time on an earlier day, wherever each was written. One with no time zone is ranked as UTC. A reader
     shows the basis, and the document's dct:created as written.
 
+    Another program can write a time that is no time, as "garbage"^^xsd:dateTime. It says nothing: a source change time
+    that is none is no change time, a document's that is none is passed over for the next there is, and a
+    cascade:observedAsOf that is none ranks before every other.
+
     Example: the peanut allergy's revision was observed when its source says it changed, not when its document was retrieved
       Given a new pod for Ada on 2026-01-01 at 09:00
       When the export "first-export" is imported on 2026-01-02 at 10:00

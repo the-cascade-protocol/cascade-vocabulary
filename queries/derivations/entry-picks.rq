@@ -1,19 +1,20 @@
-# Which member leads an entry, which it takes its date and its onset date from, and which ranks first of those that state
-# a status and of those that say a value or that there is none (entry-values.rq takes its status and value from these): each the member seen at the
-# greatest time among the sightings left for it (entry-sightings.rq), beside each member all of whose sightings left a
-# ClockDiscounted discounts, then the least IRI, as the ladder's last two steps pick a revision (C2). Of a medication's, two
-# steps come before the least IRI, since a name says nothing (C6e): an active prescription, then another in use (of the class
-# active, or a report with a start and no stop), then the rest; and of those left the one written last, by the first day its
-# written date can mean. Where no sighting is left for a pick, these last steps choose among all its candidates in the
-# running, those no Before places before another and none puts aside, as entry-sightings.rq has them: so a pick with a
-# candidate has a member, whatever a pod's writer stated. The entry shows every member's fields, the lead's first.
+# Which member leads an entry, which it takes its date and its onset date from, and which ranks first of those that
+# state a status and of those that say a value or that there is none (entry-values.rq takes its status and value from
+# these): each the member seen at the greatest time among the sightings left for it (entry-sightings.rq), beside each
+# member all of whose sightings left a ClockDiscounted discounts, then the least IRI, as the ladder's last two steps
+# pick a revision (C2). Of a medication's, two steps come before the least IRI, since a name says nothing (C6e): an
+# active prescription, then another in use (of the class active, or a report with a start and no stop), then the rest;
+# and of those left the one written last, by the first day its written date can mean, counted back in ten digits, since
+# a year can have up to six. Where no sighting is left for a pick, these last steps choose among all its candidates in
+# the running, those no Before places before another and none puts aside, as entry-sightings.rq has them: so a pick with
+# a candidate has a member, whatever a pod's writer stated. The entry shows every member's fields, the lead's first.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?entry ?pick ?picked }
 WHERE {
-  { SELECT ?entry ?pick (IRI(SUBSTR(MIN(CONCAT(?place, ?sinceWritten, STR(?member))), 10)) AS ?picked)
+  { SELECT ?entry ?pick (IRI(SUBSTR(MIN(CONCAT(?place, ?sinceWritten, STR(?member))), 12)) AS ?picked)
     WHERE {
       {
         { SELECT ?entry ?left ?pick (MAX(IF(BOUND(?discount0), "0001-01-01T00:00:00Z"^^xsd:dateTime, ?observed0)) AS ?greatest)
@@ -58,12 +59,13 @@ WHERE {
       }
       OPTIONAL {
         ?member pav:hasCurrentVersion/cascade:prescriptionWrittenDate ?written .
-        FILTER (DATATYPE(?written) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime))
-        BIND (xsd:integer(CONCAT(SUBSTR(STR(?written), 1, 4),
-                                 IF(DATATYPE(?written) = xsd:gYear, "01", SUBSTR(STR(?written), 6, 2)),
-                                 IF(DATATYPE(?written) IN (xsd:gYear, xsd:gYearMonth), "01", SUBSTR(STR(?written), 9, 2)))) AS ?day)
+        FILTER (DATATYPE(?written) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime) && REGEX(STR(?written), "^[0-9]{4,6}([^0-9]|$)"))
+        BIND (REPLACE(STR(?written), "^([0-9]{4,6}).*$", "$1") AS ?year)
+        BIND (SUBSTR(STR(?written), STRLEN(?year) + 1) AS ?rest)
+        BIND (xsd:integer(CONCAT(?year, IF(DATATYPE(?written) = xsd:gYear, "01", SUBSTR(?rest, 2, 2)),
+                                 IF(DATATYPE(?written) IN (xsd:gYear, xsd:gYearMonth), "01", SUBSTR(?rest, 5, 2)))) AS ?day)
       }
-      BIND (STR(COALESCE(99999999 - ?day, 99999999)) AS ?sinceWritten)
+      BIND (SUBSTR(STR(19999999999 - COALESCE(?day, 0)), 2) AS ?sinceWritten)
       BIND (IF(EXISTS { ?entry cascade:activePrescription ?member }, "1",
                IF(EXISTS { ?member cascade:currentVersionStatusLifecycle cascade:MedicationActive }
                   || EXISTS { ?entry cascade:reportWithNoStopDate ?member }, "2", "3")) AS ?place)

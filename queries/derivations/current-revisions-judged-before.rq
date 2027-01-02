@@ -21,9 +21,9 @@ WHERE {
   { SELECT ?judgment (MAX(IF(?lastSaid = "0001-01-01T00:00:00Z"^^xsd:dateTime, ?lastSeen, ?lastSaid)) AS ?since) (MAX(?lastGiven) AS ?changedTo)
     WHERE {
       { SELECT ?judgment ?named
-               (MAX(IF(?heldThen, COALESCE(?said, "0001-01-01T00:00:00Z"^^xsd:dateTime), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSaid)
-               (MAX(IF(?heldThen, ?seen, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSeen)
-               (MAX(IF(?named = ?first && BOUND(?document), COALESCE(?changed, "0001-01-01T00:00:00Z"^^xsd:dateTime), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastGiven)
+               (MAX(IF(?heldThen, COALESCE(xsd:dateTime(STR(?said)), "0001-01-01T00:00:00Z"^^xsd:dateTime), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSaid)
+               (MAX(IF(?heldThen, COALESCE(xsd:dateTime(STR(?seen)), "0001-01-01T00:00:00Z"^^xsd:dateTime), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSeen)
+               (MAX(IF(?named = ?first && BOUND(?document), COALESCE(xsd:dateTime(STR(?changed)), "0001-01-01T00:00:00Z"^^xsd:dateTime), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastGiven)
         WHERE {
           ?judgment cascade:countsUnderLens true ; cascade:verdict cascade:Before ; prov:wasAttributedTo/a prov:Person ;
                     cascade:earlierMember ?first ; prov:hadMember ?second , ?named .
