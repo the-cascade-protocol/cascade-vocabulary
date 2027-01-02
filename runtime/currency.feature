@@ -1272,9 +1272,9 @@ Feature: Currency
       Given a new pod for Dev on 2026-04-01 at 09:00
       And the export "negatives-export-ruled-out" is imported on 2026-04-03 at 09:00
       And Dev files the judgment "about-the-hospital" on 2026-04-03 at 09:01
-      And the matcher runs on the records of that import on 2026-04-03 at 09:05
+      And the matcher runs on the records of that import on 2026-04-03 at 09:05 (match-ruled-out)
       And the export "negatives-export" is imported on 2026-04-04 at 09:00
-      When the matcher runs on the records of that import on 2026-04-04 at 09:05
+      When the matcher runs on the records of that import on 2026-04-04 at 09:05 (match-active)
       Then these entries have these statuses:
         | record                                             | status  |
         | allergy RxNorm 10180 "Sulfamethoxazole"            | active  |
