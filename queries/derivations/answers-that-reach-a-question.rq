@@ -5,7 +5,8 @@
 # or had been reported by the time the list came, after the day the list was of, and one does now that it is given again on a later
 # day: nobody was asked about that record. Those days are read as medications-over-before-another-in-use.rq reads them, of what each source had said by then of the
 # record as it is now. A list of no known day reaches every one. Of an answer put into the pod after it was said, any file since is new (D1a).
-# answers-that-settle-a-question.rq reads it.
+# answers-that-settle-a-question.rq reads it. News of a report that gives an end and no status is not counted here: it opens the question for
+# as long as it may run (questions-reopened-by-a-course.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -17,6 +18,7 @@ WHERE {
     WHERE { ?answer cascade:answersUseOf|cascade:answersRepeatOf ?known ; prov:generatedAtTime ?at . ?known cascade:leavesOpen ?question } }
   FILTER NOT EXISTS {
     { ?held cascade:leavesOpen ?question } UNION { ?held cascade:inEntry/cascade:askedAboutWith ?question }
+    FILTER NOT EXISTS { ?held cascade:mayRunDuring ?period }
     ?sighting cascade:sightingOf/cascade:revisionOf ?held .
     FILTER (EXISTS { ?sighting cascade:bringsNews true } || EXISTS { ?answer pav:createdOn ?putIn })
     OPTIONAL { ?sighting cascade:sightedInAct/prov:startedAtTime ?brought }

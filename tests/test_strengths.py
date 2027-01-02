@@ -8,7 +8,7 @@ from rdflib import OWL, RDF, RDFS, Literal, Namespace, URIRef
 
 from contract import CASCADE, PROV, query
 from test_entry_disagreements import name_of
-from test_medicines_not_settled import JUNE, LATER, NOT_TAKEN, Medicines, order, report
+from test_medicines_not_settled import JUNE, LATER, NOT_TAKEN, STOPPED, Medicines, order, report
 from test_newest_document import EVERYDAY
 
 RXNORM, OBO = Namespace("https://ns.cascadeprotocol.org/codes/rxnorm/"), Namespace("http://purl.obolibrary.org/obo/")
@@ -73,7 +73,7 @@ class Pharmacy(Medicines):
                 words.setdefault(str(row["disagreement"]), set()).add(name_of(row["other"]))
         for row in store.select(query("reads/review.rq")):
             asked.setdefault(str(row["kind"]), set()).add(name_of(row["named"]))
-        return words, {kind: names for kind, names in asked.items() if kind in (DNT, NOT_TAKEN)}
+        return words, {kind: names for kind, names in asked.items() if kind in (DNT, NOT_TAKEN, STOPPED)}
 
 
 NO = order("active", more=(("doNotPerform", True),))
@@ -135,6 +135,12 @@ class TestWhatIsSaidOfAnotherStrengthOrProduct:
             assert told(LIST, taken, other, table, turned).marks() == (
                 ({NOT_TAKEN: {"other"}}, {NOT_TAKEN: {"taken", "other"}}) if says[0] else ({}, {}))
 
+        @pytest.mark.parametrize("taken, other, table, says, turned", CASES[::2])
+        def test_says_that_it_was_stopped_of_the_same_products(self, taken, other, table, says, turned):
+            """says that a prescription in an entry of its own was stopped, and asks, of the products that a list is of"""
+            assert told(order("stopped", LATER), taken, other, table, turned).marks() == (
+                ({STOPPED: {"other"}}, {STOPPED: {"taken", "other"}}) if says[0] else ({}, {}))
+
         @pytest.mark.parametrize("taken, other, table, says, turned", CASES)
         def test_says_a_do_not_take_of_a_shared_code_or_of_the_ingredient(self, taken, other, table, says, turned):
             """says "do not take" where the two share a code or the request is of the ingredient, and asks that it be seen"""
@@ -167,3 +173,12 @@ class TestWhatIsSaidOfAnotherStrengthOrProduct:
                 name, one, codes = each[at]
                 pod.records_as(name, one, *codes)
             assert pod.marks() == ({}, {NOT_TAKEN: {"weaker", "other"}})
+
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_takes_no_other_strength_for_a_renewal(self, engine):
+            """says that the one strength was stopped, also where a prescription of the other was written since"""
+            pod = Pharmacy()
+            pod.records_as("taken", TAKEN, IBUPROFEN, IBUPROFEN_200)
+            pod.records_as("other", order("stopped", "2026-06-20"), IBUPROFEN, IBUPROFEN_200)
+            pod.records_as("weaker", order("active", LATER), IBUPROFEN, IBUPROFEN_100)
+            assert pod.marks(engine) == ({STOPPED: {"other"}}, {STOPPED: {"taken", "other"}})

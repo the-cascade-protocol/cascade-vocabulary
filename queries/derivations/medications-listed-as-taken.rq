@@ -1,19 +1,24 @@
 # The medication entries a list of what is taken now has (cascade:listedAsTaken, C6h): those of the class active, by a record
 # that makes no negative statement (negative-members.rq), and those that read unknown because a report gives a start and no
 # stop (reports-that-give-no-stop-date.rq). The second is a leaning, and no source's word.
+# One whose reports give an end and no status is listed while any of them may run (cascade:listedAsTakenDuring, medications-that-may-run.rq):
+# a read compares that with the day it is asked on, and nothing kept says what day that is.
 # One whose records do not settle whether it is taken (cascade:askedAboutWith, medications-asked-about-once.rq) leaves the list,
 # with each other entry of its question, when the newest answer over any of them is that the person stopped taking it (L3)
-# and settles the question (answers-that-settle-a-question.rq), until a source says something new. One that its sources plainly give as active stays.
+# and settles the question (answers-that-settle-a-question.rq), until a source says something new; and is listed still while another course
+# has the question open again (cascade:reopenedDuring, questions-reopened-by-a-course.rq). One that its sources plainly give as active stays.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
-CONSTRUCT { ?entry cascade:listedAsTaken true }
+CONSTRUCT { ?entry ?listed ?so }
 WHERE {
-  { ?entry cascade:statusLifecycle cascade:MedicationActive ; cascade:statusFrom ?from
-    FILTER NOT EXISTS { ?from cascade:currentVersionNegativeStatement ?no } }
+  { { ?entry cascade:statusLifecycle cascade:MedicationActive ; cascade:statusFrom ?from
+      FILTER NOT EXISTS { ?from cascade:currentVersionNegativeStatement ?no } }
+    UNION
+    { SELECT DISTINCT ?entry WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry } } }
   UNION
-  { SELECT DISTINCT ?entry WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry } }
-  FILTER NOT EXISTS {
+  { ?entry cascade:mayBeTakenDuring ?own }
+  BIND (EXISTS {
     ?entry cascade:askedAboutWith ?question .
     ?answer cascade:settlesQuestion ?question ; cascade:verdict cascade:StoppedTaking ; prov:generatedAtTime ?at .
     FILTER NOT EXISTS {
@@ -23,5 +28,14 @@ WHERE {
       FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
       FILTER (?newerAt > ?at || (?newerAt = ?at && STR(?newer) > STR(?answer)))
     }
-  }
+  } AS ?isStopped)
+  OPTIONAL { ?entry cascade:askedAboutWith/cascade:reopenedDuring ?again }
+  FILTER (!?isStopped || BOUND(?again))
+  BIND (COALESCE(?own, IF(?isStopped, "../9999-12-31", ?always)) AS ?one)
+  BIND (IF(?isStopped, ?again, ?one) AS ?two)
+  BIND (IF(STRBEFORE(?one, "/") > STRBEFORE(?two, "/"), STRBEFORE(?one, "/"), STRBEFORE(?two, "/")) AS ?first)
+  BIND (IF(STRAFTER(?one, "/") < STRAFTER(?two, "/"), STRAFTER(?one, "/"), STRAFTER(?two, "/")) AS ?last)
+  FILTER (!BOUND(?one) || ?first <= ?last)
+  BIND (IF(BOUND(?one), cascade:listedAsTakenDuring, cascade:listedAsTaken) AS ?listed)
+  BIND (IF(BOUND(?one), CONCAT(?first, "/", ?last), true) AS ?so)
 }
