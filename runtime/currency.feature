@@ -786,7 +786,7 @@ Feature: Currency
          hold or is not taken;
        - a report in use puts aside each prescription not in use, as no prescription says what the person takes, and a report of
          a course that was over before (C6h), or that stopped before the source of the one in use gave it
-         (cascade:stopBeforeReport). Of two other reports the newer stands (C6), as both are of the same fact;
+         (cascade:stopBeforeReport), and one not known to have been said after it (cascade:notKnownToFollow, C6h). Of two other reports the newer stands (C6), as both are of the same fact;
        - a record of the class unknown, as a completed prescription is, is not put aside, so it can come first and C6f says so
          when its directions differ. But it gives no status while another says more: one of the class active, or, unless it is
          itself a report with a start and no stop, such a report;
@@ -948,12 +948,23 @@ Feature: Currency
       word on each medication renewed for years would be none. It was over before in four cases. The last day it can have run to
       is before the first day the other can have begun: the one's is the stop a report gives, and of a request the last of the
       ends it was planned to run to, where its source gives one, else the day it was written; the other's the day written, or the
-      start a report gives. Or the other is a report that the medication is still being taken, which its source gave on a later
-      day than the stop the one states, so the use went on after it. The day a source gave a report is the day it was asserted, where
-      it states one (cascade:assertedDate): FHIR R4 (https://hl7.org/fhir/R4/medicationstatement-definitions.html) says of
+      start a report gives. Or the other is a report that the medication is still being taken, which was said on a later
+      day than the stop the one states, so the use went on after it. The day a report was said (cascade:saidOnDay) is the day it was
+      asserted, where it states one (cascade:assertedDate): FHIR R4 (https://hl7.org/fhir/R4/medicationstatement-definitions.html) says of
       dateAsserted: "The date when the medication statement was asserted by the information source.", and a file made in October
-      can hold a list of January. Else it is the day the record is ranked by (C2), and never the day a file was brought in.
-      Which of two records is the newer is still C2's alone.
+      can hold a list of January. Else it is the day its author wrote it: of a C-CDA entry its own author's time, else its document's
+      (pav:authoredOn), as HL7's C-CDA R2.1 (https://hl7.org/cda/us/ccda/StructureDefinition-AuthorParticipation.html) says: "CDA R2
+      requires that Author and Author timestamp be asserted in the document header. From there, authorship propagates to contained
+      sections and contained entries, unless explicitly overridden." Of a FHIR document it is the Composition's date
+      (https://hl7.org/fhir/R4/composition-definitions.html): "Note that this is the time of authoring. When packaged in a document,
+      Bundle.timestamp is the date of packaging." What the person entered was said that day. Never is it the day a file was made, a server
+      answered, a record was changed or a file was brought in, nor the day the report speaks of (cascade:medicationUseTime).
+      Where one of two reports of use gives no such day, and nothing else shows that the one that says it ended, is on hold or is
+      not taken was said after the other, their order is not known (cascade:notKnownToFollow): the medication stays among those taken,
+      with the word, and is asked about. That it stays is our choice. Something else shows it where the other's file was made, or its source
+      last answered with it, before the day the one was said, or before the stop it gives, as nothing is said before it is so.
+      A C-CDA entry whose author wrote it before a stop, in a document made after, keeps the medication listed too, with the word:
+      the document still lists it. Which of two other records is the newer is still C2's alone.
       Or the other names it as its prior prescription, or a person's Before says so.
       A report with a start and no stop is not such a report: its source does not say that the use goes on. So a stop that
       another source gives on that day or later can be the one it left out, and stands when that is the newer. A stop before the
@@ -992,8 +1003,8 @@ Feature: Currency
       nothing of a prescription written in June, or of a use that began or was reported since. It is over by the stop it gives,
       as FHIR R4 (https://hl7.org/fhir/R4/medicationstatement-definitions.html) says of its time: "The interval of time during
       which it is being asserted that the patient is/was/will be taking the medication (or was not taking, when the
-      MedicationStatement.taken element is No)"; where it gives none, by the day its source said so, as above, the last day of
-      a month or a year; and where neither is known, never. A person's Before between the two is not read: what answers this is
+      MedicationStatement.taken element is No)"; where it gives none, by the day it was asserted, the last day of
+      a month or a year, else the day its record is ranked by (C2), as it was said no later; and where neither is known, never. A person's Before between the two is not read: what answers this is
       whether they take it. What the person entered as not taken is their own word, and is not asked about.
     - no-stop-date: a report of use gives a start and neither a stop nor a status that says whether it goes on, and no record
       of the entry says more (cascade:givesNoStopDate). HL7's C-CDA R2.1

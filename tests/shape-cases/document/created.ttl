@@ -8,5 +8,6 @@
     pav:retrievedOn "2026-06-08T08:59:30Z"^^xsd:dateTime ;
     pav:retrievedBy cascade:CascadeRuntime ;
     dct:created "2026-06-08T08:59:12Z"^^xsd:dateTime ;
+    pav:authoredOn "2026-06-07"^^xsd:date ;
     cascade:documentServicePeriodStart "2026-01-05"^^xsd:date ;
     cascade:documentServicePeriodEnd "2026-01-06"^^xsd:date .

@@ -5314,12 +5314,18 @@ cascade:AssertedDateShape a sh:NodeShape ;
     ] .
 
 cascade:DocumentSnapshotTimeShape a sh:NodeShape ;
-    sh:targetSubjectsOf dct:created , pav:retrievedBy , cascade:gatheredOn , cascade:receivedOn ;
+    sh:targetSubjectsOf dct:created , pav:authoredOn , pav:retrievedBy , cascade:gatheredOn , cascade:receivedOn ;
     sh:property [
         sh:path dct:created ;
         sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
         sh:maxCount 1 ;
         sh:message "A document states at most one time its source made it, dct:created, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote; an untyped or xsd:string literal is none of them"@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path pav:authoredOn ;
+        sh:or ( [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:date ] [ sh:datatype xsd:dateTime ] ) ;
+        sh:maxCount 1 ;
+        sh:message "A document states at most one time its author wrote it, pav:authoredOn, one xsd:gYear, xsd:gYearMonth, xsd:date or xsd:dateTime, typed by the precision its source wrote"@en ;
         sh:severity sh:Violation
     ] , [
         sh:path pav:retrievedBy ;
@@ -6496,7 +6502,7 @@ cascade:PaddedDateTimeShape a sh:NodeShape ;
                 cascade:reportEffectiveTime cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:relationshipToSubjectSince cascade:statusChangedTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime
-                cascade:reportEffectiveEndTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd dct:created
+                cascade:reportEffectiveEndTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd dct:created pav:authoredOn
                 cascade:resultValueDateTime cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
                 cascade:onsetPeriodStart cascade:onsetPeriodEnd cascade:abatementPeriodStart cascade:abatementPeriodEnd
                 cascade:vaccineExpirationDate cascade:vaccinationReactionDate
@@ -6553,7 +6559,7 @@ cascade:ValueAbsentForReasonShape a sh:NodeShape ;
                 cascade:dispenseRequestValidityPeriodStart cascade:dispenseRequestValidityPeriodEnd
                 cascade:reportEffectiveTime dct:issued cascade:noteOrDocumentDate cascade:dispensePreparedTime cascade:dispenseHandedOverTime
                 cascade:recordedDate cascade:lastReactionDate cascade:procedureEndDate cascade:resultClinicallyRelevantEndTime cascade:reportEffectiveEndTime
-                cascade:relationshipToSubjectSince cascade:statusChangedTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd cascade:resultValueKind cascade:administrativeGender cascade:testCode cascade:conditionCode cascade:procedureCode
+                cascade:relationshipToSubjectSince cascade:statusChangedTime cascade:documentServicePeriodStart cascade:documentServicePeriodEnd pav:authoredOn cascade:resultValueKind cascade:administrativeGender cascade:testCode cascade:conditionCode cascade:procedureCode
                 cascade:resultValuePeriodStart cascade:resultValuePeriodEnd cascade:specimenCollectedTime
                 cascade:observationMethodCode cascade:bodySiteCode cascade:specimenTypeCode
                 cascade:onsetPeriodStart cascade:onsetPeriodEnd cascade:abatementPeriodStart cascade:abatementPeriodEnd

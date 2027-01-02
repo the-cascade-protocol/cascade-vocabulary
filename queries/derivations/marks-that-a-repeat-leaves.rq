@@ -44,15 +44,7 @@ WHERE {
     ?answer prov:wasDerivedFrom ?itsDocument .
     FILTER (?seenLater >= ?seen && ?itsOther != ?state)
   }
-  OPTIONAL {
-    { ?state cascade:assertedDate ?said }
-    UNION
-    { ?was cascade:observedAsOf ?said ; cascade:observedAsOfBasis ?basis ; cascade:version ?itsState .
-      FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
-      FILTER NOT EXISTS { ?itsState cascade:assertedDate ?itsAsserted } }
-    VALUES (?saidDated ?saidLength ?saidFirst) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
-    FILTER (DATATYPE(?said) = ?saidDated)
-    BIND (CONCAT(SUBSTR(STR(?said), 1, ?saidLength), ?saidFirst) AS ?saidOn)
-  }
+  OPTIONAL { SELECT ?was (MAX(STR(?day)) AS ?saidOn)
+             WHERE { ?given cascade:saidOnDay ?day ; cascade:sightingOf ?was ; cascade:sightedInDocument ?from . ?was prov:wasDerivedFrom ?from } GROUP BY ?was }
   FILTER (!COALESCE(?saidOn > ?lastDay, false))
 }
