@@ -2,7 +2,7 @@
 # or wrote with a loss. Each row is one kind (a cascade:AdapterGap, kept with the document): the kind (oa:hasBody, a
 # concept of the adapter's own scheme of gaps), how many there are of it, and the places, a JSON array of each one's at,
 # value and record (cascade:gapPlaces). queries/reads/not-carried.rq gives the other half: the places no rule of the
-# adapter reads.
+# adapter reads. A kind has a row for each array its places are split into.
 #
 # Every document has a row. cascade:adapterGapCount is zero for one whose adapter reported nothing, and unbound for one
 # kept before a runtime kept these: whether its adapter reported any is not known.

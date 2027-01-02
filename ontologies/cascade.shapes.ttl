@@ -6230,8 +6230,7 @@ cascade:AdapterGapShape a sh:NodeShape ;
         sh:path cascade:gapPlaces ;
         sh:datatype rdf:JSON ;
         sh:minCount 1 ;
-        sh:maxCount 1 ;
-        sh:message "What an adapter reported of a document says where each of its kind was found, in one JSON array."@en ;
+        sh:message "What an adapter reported of a document says where each of its kind was found, in JSON arrays."@en ;
         sh:severity sh:Violation
     ] .
 
