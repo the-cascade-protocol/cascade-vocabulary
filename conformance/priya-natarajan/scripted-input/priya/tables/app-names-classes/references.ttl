@@ -6,11 +6,11 @@
 
 <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> a cascade:ReferenceSeries ;
     rdfs:label "Matcher rules" ;
-    cascade:defaultTableVersion <urn:uuid:43129a48-3b2d-4fc0-9dea-a0958ef814ae> .
+    cascade:defaultTableVersion <urn:uuid:2bb1663a-9588-4f16-a37c-bf5140f12a46> .
 
-<urn:uuid:43129a48-3b2d-4fc0-9dea-a0958ef814ae> a prov:Entity ;
+<urn:uuid:2bb1663a-9588-4f16-a37c-bf5140f12a46> a prov:Entity ;
     prov:specializationOf <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> ;
-    pav:version "20" .
+    pav:version "21" .
 
 <urn:uuid:1fdecba3-6f8e-48e8-8f04-14170fafa717> a cascade:ReferenceSeries ;
     rdfs:label "Regenstrief LOINC names subset for Priya Natarajan" ;
