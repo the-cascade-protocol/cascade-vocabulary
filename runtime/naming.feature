@@ -603,9 +603,9 @@ Feature: Naming
 
     What a judgment was derived from says what its maker saw, so the review lists a counting Same a member of which
     changed since it was made (changed-since-judged), naming every member: a person's, once a member's current revision
-    came from a document the Same does not name; a machine's, once a member's current version is not one it was made
+    came from a document the Same does not name; a machine's over medications, once a member's current version is not one it was made
     from, unless a person's counting Same over all its members names a document that member's current revision came
-    from. The Same still counts; a person answers it by filing a Same of their own over the records, or a Different.
+    from. A matcher's Same over other records is not asked about: it holds or ends by its rule (matcher.feature, M28). The Same still counts; a person answers it by filing a Same of their own over the records, or a Different.
     Alex's kit shows it, P15.
 
     Example: a person's Same over two imported records names the document each was shown from, and no version

@@ -8,69 +8,69 @@
 :subject a cascade:Subject .
 
 :a1 a cascade:ProblemOrDiagnosis .
-:a1Version1 prov:specializationOf :a1 ; cascade:patient :subject ; cascade:conditionName "Epilepsy" ; cascade:conditionCode <http://snomed.info/id/84757009> .
+:a1Version1 prov:specializationOf :a1 ; cascade:patient :subject ; cascade:conditionName "Epilepsy" ; cascade:conditionCode <http://snomed.info/id/84757009> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :a1Version1Revision a cascade:Revision ; cascade:revisionOf :a1 ; cascade:version :a1Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
-:a1Version2 prov:specializationOf :a1 ; cascade:patient :subject ; cascade:conditionName "Epilepsy" ; cascade:conditionCode <http://snomed.info/id/84757009> ; cascade:statedAbsent true .
+:a1Version2 prov:specializationOf :a1 ; cascade:patient :subject ; cascade:conditionName "Epilepsy" ; cascade:conditionCode <http://snomed.info/id/84757009> ; cascade:onsetDate "2020-05-01"^^xsd:date ; cascade:statedAbsent true .
 :a1Version2Revision a cascade:Revision ; cascade:revisionOf :a1 ; cascade:version :a1Version2 ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :a2 a cascade:ProblemOrDiagnosis .
-:a2Version1 prov:specializationOf :a2 ; cascade:patient :subject ; cascade:conditionName "Epilepsy, at a visit" ; cascade:conditionCode <http://snomed.info/id/84757009> .
+:a2Version1 prov:specializationOf :a2 ; cascade:patient :subject ; cascade:conditionName "Epilepsy, at a visit" ; cascade:conditionCode <http://snomed.info/id/84757009> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :a2Version1Revision a cascade:Revision ; cascade:revisionOf :a2 ; cascade:version :a2Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :a3 a cascade:ProblemOrDiagnosis .
-:a3Version1 prov:specializationOf :a3 ; cascade:patient :subject ; cascade:conditionName "Epilepsy, at a second visit" ; cascade:conditionCode <http://snomed.info/id/84757009> .
+:a3Version1 prov:specializationOf :a3 ; cascade:patient :subject ; cascade:conditionName "Epilepsy, at a second visit" ; cascade:conditionCode <http://snomed.info/id/84757009> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :a3Version1Revision a cascade:Revision ; cascade:revisionOf :a3 ; cascade:version :a3Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :b1 a cascade:ProblemOrDiagnosis .
-:b1Version1 prov:specializationOf :b1 ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:conditionCode <http://snomed.info/id/195967001> .
+:b1Version1 prov:specializationOf :b1 ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:conditionCode <http://snomed.info/id/195967001> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :b1Version1Revision a cascade:Revision ; cascade:revisionOf :b1 ; cascade:version :b1Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
-:b1Version2 prov:specializationOf :b1 ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:conditionCode <http://snomed.info/id/195967001> ; cascade:verificationStatus "refuted" .
+:b1Version2 prov:specializationOf :b1 ; cascade:patient :subject ; cascade:conditionName "Asthma" ; cascade:conditionCode <http://snomed.info/id/195967001> ; cascade:onsetDate "2020-05-01"^^xsd:date ; cascade:verificationStatus "refuted" .
 :b1Version2Revision a cascade:Revision ; cascade:revisionOf :b1 ; cascade:version :b1Version2 ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :b2 a cascade:ProblemOrDiagnosis .
-:b2Version1 prov:specializationOf :b2 ; cascade:patient :subject ; cascade:conditionName "Asthma, at a visit" ; cascade:conditionCode <http://snomed.info/id/195967001> .
+:b2Version1 prov:specializationOf :b2 ; cascade:patient :subject ; cascade:conditionName "Asthma, at a visit" ; cascade:conditionCode <http://snomed.info/id/195967001> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :b2Version1Revision a cascade:Revision ; cascade:revisionOf :b2 ; cascade:version :b2Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
-:b2Version2 prov:specializationOf :b2 ; cascade:patient :subject ; cascade:conditionName "Asthma, at a visit" ; cascade:conditionCode <http://snomed.info/id/195967001> ; cascade:statedAbsent true .
+:b2Version2 prov:specializationOf :b2 ; cascade:patient :subject ; cascade:conditionName "Asthma, at a visit" ; cascade:conditionCode <http://snomed.info/id/195967001> ; cascade:onsetDate "2020-05-01"^^xsd:date ; cascade:statedAbsent true .
 :b2Version2Revision a cascade:Revision ; cascade:revisionOf :b2 ; cascade:version :b2Version2 ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :b3 a cascade:ProblemOrDiagnosis .
-:b3Version1 prov:specializationOf :b3 ; cascade:patient :subject ; cascade:conditionName "Asthma, at a second visit" ; cascade:conditionCode <http://snomed.info/id/195967001> .
+:b3Version1 prov:specializationOf :b3 ; cascade:patient :subject ; cascade:conditionName "Asthma, at a second visit" ; cascade:conditionCode <http://snomed.info/id/195967001> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :b3Version1Revision a cascade:Revision ; cascade:revisionOf :b3 ; cascade:version :b3Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :c1 a cascade:ProblemOrDiagnosis .
-:c1Version1 prov:specializationOf :c1 ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:conditionCode <http://snomed.info/id/90560007> .
+:c1Version1 prov:specializationOf :c1 ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:conditionCode <http://snomed.info/id/90560007> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :c1Version1Revision a cascade:Revision ; cascade:revisionOf :c1 ; cascade:version :c1Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
-:c1Version2 prov:specializationOf :c1 ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:conditionCode <http://snomed.info/id/90560007> ; cascade:statedAbsent true .
+:c1Version2 prov:specializationOf :c1 ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:conditionCode <http://snomed.info/id/90560007> ; cascade:onsetDate "2020-05-01"^^xsd:date ; cascade:statedAbsent true .
 :c1Version2Revision a cascade:Revision ; cascade:revisionOf :c1 ; cascade:version :c1Version2 ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
-:c1Version3 prov:specializationOf :c1 ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:conditionCode <http://snomed.info/id/90560007> .
+:c1Version3 prov:specializationOf :c1 ; cascade:patient :subject ; cascade:conditionName "Gout" ; cascade:conditionCode <http://snomed.info/id/90560007> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :c1Version3Revision a cascade:Revision ; cascade:revisionOf :c1 ; cascade:version :c1Version3 ;
     prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :c2 a cascade:ProblemOrDiagnosis .
-:c2Version1 prov:specializationOf :c2 ; cascade:patient :subject ; cascade:conditionName "Gout, at a visit" ; cascade:conditionCode <http://snomed.info/id/90560007> .
+:c2Version1 prov:specializationOf :c2 ; cascade:patient :subject ; cascade:conditionName "Gout, at a visit" ; cascade:conditionCode <http://snomed.info/id/90560007> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :c2Version1Revision a cascade:Revision ; cascade:revisionOf :c2 ; cascade:version :c2Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d1 a cascade:ProblemOrDiagnosis .
-:d1Version1 prov:specializationOf :d1 ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:conditionCode <http://snomed.info/id/37796009> .
+:d1Version1 prov:specializationOf :d1 ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:conditionCode <http://snomed.info/id/37796009> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :d1Version1Revision a cascade:Revision ; cascade:revisionOf :d1 ; cascade:version :d1Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
-:d1Version2 prov:specializationOf :d1 ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:conditionCode <http://snomed.info/id/37796009> ; cascade:statedAbsent true .
+:d1Version2 prov:specializationOf :d1 ; cascade:patient :subject ; cascade:conditionName "Migraine" ; cascade:conditionCode <http://snomed.info/id/37796009> ; cascade:onsetDate "2020-05-01"^^xsd:date ; cascade:statedAbsent true .
 :d1Version2Revision a cascade:Revision ; cascade:revisionOf :d1 ; cascade:version :d1Version2 ;
     prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
 
 :d2 a cascade:ProblemOrDiagnosis .
-:d2Version1 prov:specializationOf :d2 ; cascade:patient :subject ; cascade:conditionName "Migraine, at a visit" ; cascade:conditionCode <http://snomed.info/id/37796009> .
+:d2Version1 prov:specializationOf :d2 ; cascade:patient :subject ; cascade:conditionName "Migraine, at a visit" ; cascade:conditionCode <http://snomed.info/id/37796009> ; cascade:onsetDate "2020-05-01"^^xsd:date .
 :d2Version1Revision a cascade:Revision ; cascade:revisionOf :d2 ; cascade:version :d2Version1 ;
     prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

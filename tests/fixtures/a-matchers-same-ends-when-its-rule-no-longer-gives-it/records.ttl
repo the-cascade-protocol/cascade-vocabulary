@@ -1,0 +1,87 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:p1 a cascade:AllergyOrIntolerance .
+:p1Version1 prov:specializationOf :p1 ; cascade:patient :subject ; cascade:allergenName "Penicillin G" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/7980> .
+:p1Revision1 a cascade:Revision ; cascade:revisionOf :p1 ; cascade:version :p1Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:p1Version2 prov:specializationOf :p1 ; cascade:patient :subject ; cascade:allergenName "Penicillin G" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/7980> ; cascade:verificationStatus "refuted" .
+:p1Revision2 a cascade:Revision ; cascade:revisionOf :p1 ; cascade:version :p1Version2 ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:p2 a cascade:AllergyOrIntolerance .
+:p2Version1 prov:specializationOf :p2 ; cascade:patient :subject ; cascade:allergenName "Penicillin G" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/7980> .
+:p2Revision1 a cascade:Revision ; cascade:revisionOf :p2 ; cascade:version :p2Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:q1 a cascade:AllergyOrIntolerance .
+:q1Version1 prov:specializationOf :q1 ; cascade:patient :subject ; cascade:allergenName "Amoxicillin" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/723> .
+:q1Revision1 a cascade:Revision ; cascade:revisionOf :q1 ; cascade:version :q1Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:q1Version2 prov:specializationOf :q1 ; cascade:patient :subject ; cascade:allergenName "Ampicillin" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/733> .
+:q1Revision2 a cascade:Revision ; cascade:revisionOf :q1 ; cascade:version :q1Version2 ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:q2 a cascade:AllergyOrIntolerance .
+:q2Version1 prov:specializationOf :q2 ; cascade:patient :subject ; cascade:allergenName "Amoxicillin" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/723> .
+:q2Revision1 a cascade:Revision ; cascade:revisionOf :q2 ; cascade:version :q2Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:r1 a cascade:AllergyOrIntolerance .
+:r1Version1 prov:specializationOf :r1 ; cascade:patient :subject ; cascade:allergenName "Codeine" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/2670> .
+:r1Revision1 a cascade:Revision ; cascade:revisionOf :r1 ; cascade:version :r1Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:r1Version2 prov:specializationOf :r1 ; cascade:patient :subject ; cascade:allergenName "Morphine" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/7052> .
+:r1Revision2 a cascade:Revision ; cascade:revisionOf :r1 ; cascade:version :r1Version2 ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:r2 a cascade:AllergyOrIntolerance .
+:r2Version1 prov:specializationOf :r2 ; cascade:patient :subject ; cascade:allergenName "Codeine" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/2670> .
+:r2Revision1 a cascade:Revision ; cascade:revisionOf :r2 ; cascade:version :r2Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:s1 a cascade:AllergyOrIntolerance .
+:s1Version1 prov:specializationOf :s1 ; cascade:patient :subject ; cascade:allergenName "Aspirin" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/1191> .
+:s1Revision1 a cascade:Revision ; cascade:revisionOf :s1 ; cascade:version :s1Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:s1Version2 prov:specializationOf :s1 ; cascade:patient :subject ; cascade:allergenName "Aspirin tablets" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/1191> .
+:s1Revision2 a cascade:Revision ; cascade:revisionOf :s1 ; cascade:version :s1Version2 ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:s2 a cascade:AllergyOrIntolerance .
+:s2Version1 prov:specializationOf :s2 ; cascade:patient :subject ; cascade:allergenName "Aspirin" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/1191> .
+:s2Revision1 a cascade:Revision ; cascade:revisionOf :s2 ; cascade:version :s2Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:t1 a cascade:AllergyOrIntolerance .
+:t1Version1 prov:specializationOf :t1 ; cascade:patient :subject ; cascade:allergenName "Ibuprofen" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/5640> .
+:t1Revision1 a cascade:Revision ; cascade:revisionOf :t1 ; cascade:version :t1Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:t1Version2 prov:specializationOf :t1 ; cascade:patient :subject ; cascade:allergenName "Ibuprofen" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/5640> ; cascade:verificationStatus "refuted" .
+:t1Revision2 a cascade:Revision ; cascade:revisionOf :t1 ; cascade:version :t1Version2 ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:t1Version3 prov:specializationOf :t1 ; cascade:patient :subject ; cascade:allergenName "Ibuprofen" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/5640> .
+:t1Revision3 a cascade:Revision ; cascade:revisionOf :t1 ; cascade:version :t1Version3 ;
+    prov:generatedAtTime "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-03-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:t2 a cascade:AllergyOrIntolerance .
+:t2Version1 prov:specializationOf :t2 ; cascade:patient :subject ; cascade:allergenName "Ibuprofen" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/5640> .
+:t2Revision1 a cascade:Revision ; cascade:revisionOf :t2 ; cascade:version :t2Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:u1 a cascade:AllergyOrIntolerance .
+:u1Version1 prov:specializationOf :u1 ; cascade:patient :subject ; cascade:allergenName "Naproxen" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/7258> ; cascade:verificationStatus "refuted" .
+:u1Revision1 a cascade:Revision ; cascade:revisionOf :u1 ; cascade:version :u1Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+:u1Version2 prov:specializationOf :u1 ; cascade:patient :subject ; cascade:allergenName "Naproxen" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/7258> .
+:u1Revision2 a cascade:Revision ; cascade:revisionOf :u1 ; cascade:version :u1Version2 ;
+    prov:generatedAtTime "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-02-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+:u2 a cascade:AllergyOrIntolerance .
+:u2Version1 prov:specializationOf :u2 ; cascade:patient :subject ; cascade:allergenName "Naproxen" ; cascade:allergenCode <http://purl.bioontology.org/ontology/RXNORM/7258> ; cascade:verificationStatus "refuted" .
+:u2Revision1 a cascade:Revision ; cascade:revisionOf :u2 ; cascade:version :u2Version1 ;
+    prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

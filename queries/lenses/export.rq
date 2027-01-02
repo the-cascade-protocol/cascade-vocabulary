@@ -1,7 +1,8 @@
 # A stricter lens, for records sent elsewhere: a person's judgment counts unless retracted or replaced, and a matcher
 # judgment only when the Cascade matcher made it resting on the same code, or code and date, or code and period, made with
 # current reference versions, and asserted under a version whose row for its rule has the query hash of the current rule
-# list version's row for it, by an assertion no retraction invalidates. A retracted judgment replaces nothing.
+# list version's row for it, by an assertion no retraction invalidates, while its rule gives its members as their current
+# versions are (M28). A retracted judgment replaces nothing.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX pav: <http://purl.org/pav/>
@@ -35,6 +36,7 @@ WHERE {
       FILTER (!BOUND(?undoing))
     }
     FILTER NOT EXISTS { ?retraction prov:invalidated ?j }
+    FILTER NOT EXISTS { ?j cascade:membersNoLongerJoined true }
     MINUS {
       ?j prov:wasDerivedFrom ?input .
       ?input prov:specializationOf ?series .

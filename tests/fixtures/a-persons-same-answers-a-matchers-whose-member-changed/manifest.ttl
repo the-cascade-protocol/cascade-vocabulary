@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-persons-same-answers-a-matchers-whose-member-changed" ;
-  rdfs:comment "Three of the matcher's Sames, each made from its members' first versions, one member of each with a second revision since from a March document. A person's Same over the first's records names the March document and the January one; another holds the second's changed member, naming both documents, beside a record not the matcher's; a third, over the third's records, names only the January document." ;
+  rdfs:comment "Three of the matcher's Sames over medications, each made from its members' first versions, one member of each with a second revision since from a March document. A person's Same over the first's records names the March document and the January one; another holds the second's changed member, naming both documents, beside a record not the matcher's; a third, over the third's records, names only the January document." ;
   mf:entries (
     <#review>
   ) .
