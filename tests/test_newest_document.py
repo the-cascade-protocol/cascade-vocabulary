@@ -1201,6 +1201,77 @@ def rests_on_its_import(pod, says):
     pod.add((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromImportStarted))
 
 
+NO_TIME = ("garbage", "2026-13-45T09:00:00Z")
+
+
+def with_no_time(pod, says, *terms, written="garbage"):
+    """Gives the revisions of the state a time that is no time in place of each there is, as another program could write."""
+    for revision in [each for revisions, _ in pod.held.values() for each, (state, _) in revisions.items() if state == says]:
+        for triple in [(s, p, o) for s, p, o in pod.triples if s == revision and p in terms]:
+            pod.triples.remove(triple)
+            pod.add((*triple[:2], Literal(written, datatype=XSD.dateTime, normalize=False)))
+
+
+@pytest.mark.parametrize("engine", sorted(ENGINES))
+@pytest.mark.parametrize("written", NO_TIME)
+class TestATimeThatIsNoTime:
+    """A time of observation or of change that is no time · runtime/currency.feature C1"""
+
+    @pytest.mark.parametrize("unreadable, other", [("a active", "a stopped"), ("a stopped", "a active")])
+    def test_ranks_a_state_observed_at_none_before_any_other(self, engine, written, unreadable, other):
+        """reads the state whose time of observation can be read, whichever it is"""
+        pod = imported_one_by_one(of(unreadable, "2026-03-10"), of(other, "2026-01-10"))
+        with_no_time(pod, unreadable, CASCADE.observedAsOf, written=written)
+        pod.turn_to("a")
+        assert pod.reads(engine) == other
+
+    @pytest.mark.parametrize("unreadable, other", [("a active", "b active"), ("b active", "a active")])
+    def test_leads_an_entry_by_the_time_that_can_be_read(self, engine, written, unreadable, other):
+        """leads an entry by the record whose time of observation can be read"""
+        pod = imported_one_by_one(of(unreadable, "2026-03-10"), of(other, "2026-01-10"))
+        with_no_time(pod, unreadable, CASCADE.observedAsOf, written=written)
+        assert entry(pod, engine)["lead"] == other
+
+    def test_leads_by_the_least_name_where_neither_can_be_read(self, engine, written):
+        """leads an entry by the least name where neither time of observation can be read"""
+        pod = imported_one_by_one(of("a active", "2026-01-10"), of("b active", "2026-03-10"))
+        for says, text in (("a active", written), ("b active", written + "z")):
+            with_no_time(pod, says, CASCADE.observedAsOf, written=text)
+        assert entry(pod, engine)["lead"] == "a active"
+
+    @pytest.mark.parametrize("unreadable, other", [("a active", "a stopped"), ("a stopped", "a active"), ("a active", "b active"), ("b active", "a active")])
+    @pytest.mark.parametrize("made, newest", [("2026-05-10", True), ("2026-02-10", False)])
+    def test_reads_a_change_at_none_as_no_change_time(self, engine, written, unreadable, other, made, newest):
+        """ranks what gives a change time that is no time by its document, beside what gives one that can be read"""
+        pod = imported_one_by_one(of(unreadable, made, changed="2026-02-01"), of(other, "2026-04-10", changed="2026-01-10"))
+        with_no_time(pod, unreadable, CHANGED, written=written)
+        pod.turn_to("a")
+        assert (entry(pod, engine)["lead"] if other[0] != unreadable[0] else pod.reads(engine)) == (unreadable if newest else other)
+
+
+class Prescribed(Pod):
+    """Records of one medicine, each prescribed on the day its state names last."""
+    KIND, NAME = CASCADE.PrescribedOrReportedMedication, CASCADE.drugName
+
+    def withdrawal(self, version, says):
+        return [(version, CASCADE.prescribedOrReported, Literal("prescribed")), (version, CASCADE.workflowStatus, Literal("active")),
+                (version, CASCADE.prescriptionWrittenDate, Literal("-".join(says.split()[2:]), datatype=XSD.date, normalize=False))]
+
+
+class TestAPrescriptionWrittenInAFarYear:
+    """Which prescription leads where one is dated in a far year · runtime/currency.feature C6e"""
+
+    @pytest.mark.parametrize("engine, far", [*((engine, "9999 12 31") for engine in sorted(ENGINES)), ("oxigraph", "12026 01 01")])
+    def test_names_the_record_itself(self, engine, far):
+        """leads with the one written last, under its own name, in either order"""
+        documents = [of(f"a active {far}", "2026-01-10"), of("b active 2026 01 01", "2026-01-10")]
+        for order in permutations(documents):
+            pod = Prescribed()
+            for each in order:
+                pod.import_(each)
+            assert entry(pod, engine)["lead"] == f"a active {far}"
+
+
 class TestWhichMemberAnEntryShows:
     """Which member an entry takes its lead, its status and its onset date from · runtime/currency.feature C6"""
 
