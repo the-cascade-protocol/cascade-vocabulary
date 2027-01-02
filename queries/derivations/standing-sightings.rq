@@ -31,8 +31,8 @@ WHERE {
     ?r cascade:version ?asideVersion . ?s cascade:sightingOf ?r ; cascade:sightedInDocument ?asideIn .
   }
   MINUS {
-    { SELECT ?version (MAX(COALESCE(?change0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastChange)
-             (MAX(COALESCE(?observed0, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastObserved)
+    { SELECT ?version (MAX(COALESCE(xsd:dateTime(STR(?change0)), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastChange)
+             (MAX(COALESCE(xsd:dateTime(STR(?observed0)), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastObserved)
              (MAX(COALESCE(?stopAt, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?stop)
       WHERE {
         {
@@ -48,7 +48,7 @@ WHERE {
           ?placedOut cascade:takenOutByBefore ?someBefore ; cascade:version ?version .
           ?entered cascade:version ?version ; cascade:observedAsOfBasis cascade:ObservedFromEntrySessionStarted ; cascade:observedAsOf ?change0 .
         } UNION {
-          { SELECT ?version (MAX(COALESCE(?saidOn, "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSaid) (MAX(?seenOn) AS ?lastSeen)
+          { SELECT ?version (MAX(COALESCE(xsd:dateTime(STR(?saidOn)), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSaid) (MAX(COALESCE(xsd:dateTime(STR(?seenOn)), "0001-01-01T00:00:00Z"^^xsd:dateTime)) AS ?lastSeen)
             WHERE {
               ?earlier cascade:takenOutByBefore ?placing ; cascade:version ?version .
               ?placing prov:generatedAtTime ?placedOn ; prov:hadMember ?later . FILTER (?later != ?earlier)

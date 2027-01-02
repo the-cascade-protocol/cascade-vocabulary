@@ -1,22 +1,25 @@
-# Each time a source gave a state, a version of a record, is one sighting of it (C1): the arrival that wrote a
-# revision, and each arrival that repeated a state and wrote none, which its document names by cascade:repeatsState, a
-# revision holding the version and the change time it gave, or a cascade:RepeatedState where no revision holds both. A
-# sighting of a cascade:RepeatedState is of every revision at its version. A live pull that answered with bytes the
-# pod keeps gave each state of that document again, at its import's cascade:retrievedAgainOn, wherever the revision's
-# own time is not a date of its source's: also of a document that came as a file first. Where a person placed any
-# revision at a version before another of its record (cascade:placedEarlierBy), every document that gave that state is
-# a sighting of every revision at it, so that none is lost with the revision placed once the state was given again
-# since, and which document wrote that revision decides nothing (standing-sightings.rq). A sighting's time is the
-# first there is of its document's dct:created; the source change time it carries; the document's
-# cascade:answeredAsOf, cascade:gatheredOn, pav:retrievedOn (or the import's cascade:retrievedAgainOn) and
-# cascade:receivedOn; and its import's start. A year, a month or a day is ranked at its start at -12:00, or in the
-# zone it states, so that it ranks after every time on an earlier day, and a time with no zone as UTC. A revision
-# states its own arrival's. A person's ClockDiscounted over an act discounts a sighting in it whose time is the
-# writer's own clock: the start of the act, or when a live pull (pav:retrievedBy, cascade:retrievedAgainOn) retrieved
-# the document. A date the source gave keeps its time. A live pull's sighting that rests on when the pull retrieved it
-# names what it was pulled from, by which such pulls are ordered (C2): the document's transmitter, else its server
-# (cascade:serverBaseUrl); one that names neither names none. A revision with no document, as a person's entry, or no
-# act must match none: left unbound, either would match every one there is.
+# Each time a source gave a state, a version of a record, is one sighting of it (C1): the arrival that wrote a revision,
+# and each arrival that repeated a state and wrote none, which its document names by cascade:repeatsState, a revision
+# holding the version and the change time it gave, or a cascade:RepeatedState where no revision holds both. A sighting
+# of a cascade:RepeatedState is of every revision at its version. A live pull that answered with bytes the pod keeps
+# gave each state of that document again, at its import's cascade:retrievedAgainOn, wherever the revision's own time is
+# not a date of its source's: also of a document that came as a file first. Where a person placed any revision at a
+# version before another of its record (cascade:placedEarlierBy), every document that gave that state is a sighting of
+# every revision at it, so that none is lost with the revision placed once the state was given again since, and which
+# document wrote that revision decides nothing (standing-sightings.rq). A sighting's time is the first there is of its
+# document's dct:created; the source change time it carries; the document's cascade:answeredAsOf, cascade:gatheredOn,
+# pav:retrievedOn (or the import's cascade:retrievedAgainOn) and cascade:receivedOn; and its import's start. A year, a
+# month or a day is ranked at its start at -12:00, or in the zone it states, so that it ranks after every time on an
+# earlier day, and a time with no zone as UTC. A revision states its own arrival's. Another program can write a time
+# that is no time, as "garbage"^^xsd:dateTime, which an engine orders as it likes: a sighting passes over one of its
+# document's or its change, and an observation time that is none is the first second of the year 1, so that it ranks
+# before every other; the instant before it stands, in the steps that follow, for a time a ClockDiscounted discounts. A
+# person's ClockDiscounted over an act discounts a sighting in it whose time is the writer's own clock: the start of the
+# act, or when a live pull (pav:retrievedBy, cascade:retrievedAgainOn) retrieved the document. A date the source gave
+# keeps its time. A live pull's sighting that rests on when the pull retrieved it names what it was pulled from, by
+# which such pulls are ordered (C2): the document's transmitter, else its server (cascade:serverBaseUrl); one that names
+# neither names none. A revision with no document, as a person's entry, or no act must match none: left unbound, either
+# would match every one there is.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
 PREFIX pav: <http://purl.org/pav/>
@@ -31,20 +34,20 @@ CONSTRUCT {
 }
 WHERE {
   {
-    ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis .
-    OPTIONAL { ?revision pav:lastUpdateOn ?changed }
+    ?revision cascade:revisionOf ?record ; cascade:observedAsOf ?stated ; cascade:observedAsOfBasis ?basis .
+    OPTIONAL { ?revision pav:lastUpdateOn ?changed FILTER (DATATYPE(xsd:dateTime(STR(?changed))) = xsd:dateTime) }
     OPTIONAL { ?revision prov:wasDerivedFrom ?document }
     OPTIONAL { ?revision prov:wasGeneratedBy ?act }
   } UNION {
     { SELECT DISTINCT ?placedVersion WHERE { ?anyPlaced cascade:placedEarlierBy ?anyBefore ; cascade:version ?placedVersion } }
-    ?arrived cascade:version ?placedVersion ; prov:wasDerivedFrom ?document ; cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis .
+    ?arrived cascade:version ?placedVersion ; prov:wasDerivedFrom ?document ; cascade:observedAsOf ?stated ; cascade:observedAsOfBasis ?basis .
     ?revision cascade:version ?placedVersion ; cascade:revisionOf ?record .
     FILTER (?revision != ?arrived)
-    OPTIONAL { ?arrived pav:lastUpdateOn ?changed }
+    OPTIONAL { ?arrived pav:lastUpdateOn ?changed FILTER (DATATYPE(xsd:dateTime(STR(?changed))) = xsd:dateTime) }
     OPTIONAL { ?arrived prov:wasGeneratedBy ?act }
   } UNION {
     ?given prov:wasDerivedFrom ?document ; cascade:observedAsOfBasis ?firstBasis ; prov:wasGeneratedBy ?firstAct ; cascade:version ?givenVersion .
-    ?act prov:used ?document ; cascade:retrievedAgainOn ?observed .
+    ?act prov:used ?document ; cascade:retrievedAgainOn ?stated .
     FILTER (?firstBasis IN (cascade:ObservedFromRetrieved, cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)
             && ?act != ?firstAct)
     ?revision cascade:version ?givenVersion .
@@ -56,23 +59,23 @@ WHERE {
     ?revision cascade:version ?version ; cascade:revisionOf ?record .
     FILTER (?revision = ?state || NOT EXISTS { ?state cascade:revisionOf ?itself } || EXISTS { ?placedOne cascade:version ?version ; cascade:placedEarlierBy ?placedBefore })
     ?act prov:used ?document ; prov:startedAtTime ?started .
-    OPTIONAL { ?state pav:lastUpdateOn ?changed }
+    OPTIONAL { ?state pav:lastUpdateOn ?changed FILTER (DATATYPE(xsd:dateTime(STR(?changed))) = xsd:dateTime) }
     OPTIONAL { ?document dct:created ?created }
-    OPTIONAL { ?document cascade:answeredAsOf ?answered }
-    OPTIONAL { ?document cascade:gatheredOn ?gathered }
-    OPTIONAL { ?act cascade:retrievedAgainOn ?again }
-    OPTIONAL { ?document pav:retrievedOn ?retrievedFirst }
-    OPTIONAL { ?document cascade:receivedOn ?received }
+    OPTIONAL { ?document cascade:answeredAsOf ?answered FILTER (DATATYPE(xsd:dateTime(STR(?answered))) = xsd:dateTime) }
+    OPTIONAL { ?document cascade:gatheredOn ?gathered FILTER (DATATYPE(xsd:dateTime(STR(?gathered))) = xsd:dateTime) }
+    OPTIONAL { ?act cascade:retrievedAgainOn ?again FILTER (DATATYPE(xsd:dateTime(STR(?again))) = xsd:dateTime) }
+    OPTIONAL { ?document pav:retrievedOn ?retrievedFirst FILTER (DATATYPE(xsd:dateTime(STR(?retrievedFirst))) = xsd:dateTime) }
+    OPTIONAL { ?document cascade:receivedOn ?received FILTER (DATATYPE(xsd:dateTime(STR(?received))) = xsd:dateTime) }
     BIND (COALESCE(?again, ?retrievedFirst) AS ?retrieved)
     BIND (REPLACE(STR(?created), "(Z|[+-][0-9][0-9]:[0-9][0-9])$", "") AS ?createdClock)
     BIND (SUBSTR(STR(?created), STRLEN(?createdClock) + 1) AS ?createdZone)
-    BIND (IF(BOUND(?created),
-             STRDT(CONCAT(?createdClock,
-                          IF(DATATYPE(?created) = xsd:gYear, "-01-01T00:00:00",
-                          IF(DATATYPE(?created) = xsd:gYearMonth, "-01T00:00:00",
-                          IF(DATATYPE(?created) = xsd:date, "T00:00:00", ""))),
-                          IF(?createdZone != "", ?createdZone, IF(DATATYPE(?created) = xsd:dateTime, "Z", "-12:00"))), xsd:dateTime), 1/0) AS ?made)
-    BIND (COALESCE(?made, ?changed, ?answered, ?gathered, ?retrieved, ?received, ?started) AS ?observed)
+    BIND (CONCAT(?createdClock,
+                 IF(DATATYPE(?created) = xsd:gYear, "-01-01T00:00:00",
+                 IF(DATATYPE(?created) = xsd:gYearMonth, "-01T00:00:00",
+                 IF(DATATYPE(?created) = xsd:date, "T00:00:00", ""))),
+                 IF(?createdZone != "", ?createdZone, IF(DATATYPE(?created) = xsd:dateTime, "Z", "-12:00"))) AS ?madeAt)
+    BIND (IF(DATATYPE(xsd:dateTime(?madeAt)) = xsd:dateTime, STRDT(?madeAt, xsd:dateTime), 1/0) AS ?made)
+    BIND (COALESCE(?made, ?changed, ?answered, ?gathered, ?retrieved, ?received, ?started) AS ?stated)
     BIND (IF(BOUND(?made), cascade:ObservedFromDocumentCreated,
           IF(BOUND(?changed), cascade:ObservedFromSourceChanged,
           IF(BOUND(?answered), cascade:ObservedFromAnswered,
@@ -80,6 +83,7 @@ WHERE {
           IF(BOUND(?retrieved), cascade:ObservedFromRetrieved,
           IF(BOUND(?received), cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)))))) AS ?basis)
   }
+  BIND (IF(COALESCE(DATATYPE(xsd:dateTime(STR(?stated))) = xsd:dateTime, false), ?stated, "0001-01-01T00:00:01Z"^^xsd:dateTime) AS ?observed)
   BIND (COALESCE(?document, <urn:cascade:none>) AS ?from)
   BIND (COALESCE(?act, <urn:cascade:none>) AS ?by)
   BIND (?basis IN (cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted, cascade:ObservedFromConnectStarted)
