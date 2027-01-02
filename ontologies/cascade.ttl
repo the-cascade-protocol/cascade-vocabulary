@@ -8203,7 +8203,7 @@ cascade:authenticatedAsProxy a owl:DatatypeProperty ;
 
 cascade:BridgeFindingKinds a skos:ConceptScheme ;
     rdfs:label "Bridge finding kinds"@en ;
-    rdfs:comment "The kinds of gap a Bridge finding kept with its document names as its oa:hasBody."@en .
+    rdfs:comment "The kinds of gap a Bridge finding kept with its document names as its oa:hasBody, beside the kinds each adapter's own scheme of gaps lists, which a cascade:AdapterGap names."@en .
 
 cascade:SourcePlaceNotCarried a skos:Concept ;
     skos:inScheme cascade:BridgeFindingKinds ;
@@ -8219,6 +8219,26 @@ cascade:occurrenceCount a owl:DatatypeProperty ;
     rdfs:label "occurrence count"@en ;
     rdfs:comment "Of a place in a document its adapter does not carry, how many nodes of the document stand at that place."@en ;
     rdfs:range xsd:integer .
+
+cascade:AdapterGap a owl:Class ;
+    rdfs:label "adapter gap"@en ;
+    rdfs:comment "Something an adapter reported of a document as it converted it: a value it did not write, or wrote with a loss, or a choice it made between two. Its kind is its oa:hasBody, a concept of the adapter's own scheme of gaps, and its one oa:hasTarget the document (oa:hasSource) at the place it was found (oa:hasSelector). It is kept in the document's own description by the import that converted it. It asks nothing of a person and is no cascade:FindingForReview, and no note, though both are annotations too. cascade:SourcePlaceNotCarried is another thing: a place none of the adapter's rows reads, counted once for all the nodes that stand there."@en ;
+    rdfs:subClassOf oa:Annotation .
+
+cascade:adapterGapCount a owl:DatatypeProperty ;
+    rdfs:label "adapter gap count"@en ;
+    rdfs:comment "Of a document, how many cascade:AdapterGap its adapter reported as it converted it, each kept with it: zero where it reported none. A document that does not state it was kept by a runtime that dropped what its adapter reported, so whether there was any is not known."@en ;
+    rdfs:range xsd:integer .
+
+cascade:gapValue a rdf:Property ;
+    rdfs:label "gap value"@en ;
+    rdfs:comment "Of a cascade:AdapterGap, the value the adapter found at its place, as the adapter gives it: words, a code, a literal of another datatype, or an IRI. Left out where the adapter gave none."@en ;
+    rdfs:domain cascade:AdapterGap .
+
+cascade:gapInRecord a owl:ObjectProperty ;
+    rdfs:label "gap in record"@en ;
+    rdfs:comment "Of a cascade:AdapterGap, the record it is about: the one read from the innermost place of the document that holds the gap's place. Left out where no record was read from a place that holds it, as for a document's header or a section. It is not an oa:hasTarget, since an annotation that targets a record is a note about it."@en ;
+    rdfs:domain cascade:AdapterGap .
 
 # Consent tiers of the tools a model is offered
 

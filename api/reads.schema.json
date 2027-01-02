@@ -37,6 +37,46 @@
       "description": "Text as the pod states it, or null where it states none.",
       "type": ["string", "null"]
     },
+    "documentGaps": {
+      "description": "What an adapter reported of one document as it converted it.",
+      "type": "object",
+      "properties": {
+        "document": { "$ref": "common.schema.json#/$defs/fullName" },
+        "documentRef": { "$ref": "common.schema.json#/$defs/docReference" },
+        "gaps": {
+          "description": "Each thing it reported, by kind and then by place; empty where it reported none. Null where the pod does not know: the document was kept before a runtime kept what an adapter reports.",
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "description": "The kind, a concept of the adapter's own scheme of gaps: an app shows one it does not know by the last part of its name.",
+                "$ref": "common.schema.json#/$defs/fullName"
+              },
+              "at": { "description": "The place in the document: a JSON Pointer, or an XPath for an XML document.", "type": "string" },
+              "value": { "description": "The value the adapter found there, as text, or null where it gave none.", "$ref": "#/$defs/textOrNull" },
+              "record": {
+                "description": "The record it is about, or null where no record was read from a place that holds it, as for a document's header.",
+                "anyOf": [{ "$ref": "common.schema.json#/$defs/fullName" }, { "type": "null" }]
+              },
+              "recordRef": {
+                "description": "That record's reference, where it has one.",
+                "anyOf": [
+                  { "$ref": "common.schema.json#/$defs/recordReference" },
+                  { "$ref": "common.schema.json#/$defs/patientProfileReference" },
+                  { "$ref": "common.schema.json#/$defs/organizationReference" },
+                  { "$ref": "common.schema.json#/$defs/personReference" }
+                ]
+              }
+            },
+            "required": ["kind", "at", "value", "record"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["document", "gaps"],
+      "additionalProperties": false
+    },
     "agent": {
       "description": "Who did or said something, by name: \"the patient\" for the pod's subject, null where the pod names no one.",
       "type": "object",

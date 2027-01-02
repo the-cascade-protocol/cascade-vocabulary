@@ -19,8 +19,8 @@
 :nothingLeftOut a prov:Entity ; cascade:adapterGapCount 0 .
 :beforeGapsWereKept a prov:Entity .
 
-:metformin a cascade:Medication .
-:metforminV1 prov:specializationOf :metformin ; cascade:medicationName "Metformin" .
+:metformin a cascade:PrescribedOrReportedMedication .
+:metforminV1 prov:specializationOf :metformin ; cascade:drugName "Metformin" .
 :metforminR1 a cascade:Revision ; cascade:revisionOf :metformin ; cascade:version :metforminV1 ; prov:wasDerivedFrom :bundle ;
     prov:wasGeneratedBy :import ;
     prov:generatedAtTime "2026-01-02T10:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T10:00:05Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .

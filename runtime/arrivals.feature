@@ -208,6 +208,9 @@ Feature: Arrivals
     Its description also keeps each row its adapter returned of what it held that the adapter does not carry, as a
     cascade:SourcePlaceNotCarried annotation, and none where the adapter returned none. A row's target selects the first
     node at its place in the form N4 gives an arrival's selector.
+    It keeps each thing its adapter reported of it too, of whatever kind, as a cascade:AdapterGap with the kind, the
+    place, the value the adapter gave and the record read from the innermost place that holds it, whether that arrival
+    wrote a revision or repeated a state, and says how many there are, zero included (cascade:adapterGapCount).
 
     Example: a document that wrote no revision is kept, and the import that brought it is written
       Given a new pod for Ada on 2026-01-01 at 09:00

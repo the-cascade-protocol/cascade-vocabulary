@@ -6184,6 +6184,59 @@ cascade:SourcePlaceNotCarriedShape a sh:NodeShape ;
         sh:severity sh:Violation
     ] .
 
+cascade:AdapterGapCountShape a sh:NodeShape ;
+    sh:targetSubjectsOf cascade:adapterGapCount ;
+    sh:property [
+        sh:path cascade:adapterGapCount ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:maxCount 1 ;
+        sh:message "A document says how many gaps its adapter reported once, as a whole number, zero where it reported none."@en ;
+        sh:severity sh:Violation
+    ] .
+
+cascade:AdapterGapShape a sh:NodeShape ;
+    sh:targetClass cascade:AdapterGap ;
+    sh:property [
+        sh:path oa:hasBody ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "What an adapter reported of a document names its one kind, by the IRI the adapter's scheme of gaps gives it."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path oa:hasTarget ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "What an adapter reported of a document has one target, the document at the place it was found."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path ( oa:hasTarget oa:hasSource ) ;
+        sh:nodeKind sh:IRI ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "What an adapter reported of a document names that document, by its IRI."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path ( oa:hasTarget oa:hasSelector rdf:value ) ;
+        sh:datatype xsd:string ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "What an adapter reported of a document says the one place it was found."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:gapValue ;
+        sh:maxCount 1 ;
+        sh:message "What an adapter reported of a document holds one value at most."@en ;
+        sh:severity sh:Violation
+    ] , [
+        sh:path cascade:gapInRecord ;
+        sh:nodeKind sh:IRI ;
+        sh:maxCount 1 ;
+        sh:message "What an adapter reported of a document is about one record at most, named by its IRI."@en ;
+        sh:severity sh:Violation
+    ] .
+
 cascade:LaboratoryTestResultValueShape a sh:NodeShape ;
     sh:targetSubjectsOf cascade:resultValueKind , cascade:resultQuantity , cascade:resultRatioNumerator ,
         cascade:resultRatioDenominator , cascade:resultValueRangeLow , cascade:resultValueRangeHigh , cascade:resultValueCode ,
@@ -7717,6 +7770,7 @@ cascade:NoteShape a sh:NodeShape ;
     sh:targetClass oa:Annotation ;
     sh:or (
         [ sh:class cascade:FindingForReview ]
+        [ sh:class cascade:AdapterGap ]
         [ sh:property [ sh:path oa:hasBody ; sh:hasValue cascade:SourcePlaceNotCarried ] ]
         [ sh:property [ sh:path oa:motivatedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( oa:commenting oa:questioning ) ] ,
                       [ sh:path oa:hasTarget ; sh:minCount 1 ; sh:node cascade:KeptThingShape ] ,
