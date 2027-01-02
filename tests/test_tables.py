@@ -169,6 +169,8 @@ ROWS = [
      "A product ingredient row maps an RxNorm code", id="product ingredients: a CVX source"),
     pytest.param(CASCADE.ProductIngredients, f"<urn:x:r> {INGREDIENT.replace('obo:RO_0002248', 'cascade:hasPreciseIngredient')} ; {CHAINED} .", None,
      id="product ingredients: a precise-ingredient property"),
+    pytest.param(CASCADE.ProductIngredients, f"<urn:x:r> {INGREDIENT.replace('obo:RO_0002248', 'cascade:combinesIngredient')} ; {CURATED} .", None,
+     id="product ingredients: an ingredient of several"),
     pytest.param(CASCADE.ProductIngredients, f"<urn:x:r> {DRUG} ; {CHAINED} .", "with obo:RO_0002248",
      id="product ingredients: a broader-match property"),
     pytest.param(CASCADE.PanelMembers, f"<urn:x:r> {PANEL} ; {CURATED} .", None, id="panel members: a whole row"),

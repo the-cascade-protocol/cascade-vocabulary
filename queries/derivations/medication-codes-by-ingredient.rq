@@ -1,0 +1,28 @@
+# The ingredients that the RxNorm codes of medications name (cascade:namesIngredient, C6h), by the rows of the current product ingredients
+# tables: what a row maps the code to, its active ingredient (obo:RO_0002248), a precise ingredient (cascade:hasPreciseIngredient)
+# or one of several it combines (cascade:combinesIngredient), and what a row maps that one to. So a tablet of hydrocodone
+# bitartrate and ibuprofen names hydrocodone bitartrate and, through it, hydrocodone; and a tablet of famotidine and
+# ibuprofen the concept of the two and, where the table has its parts, each of them.
+# An ingredient names itself, as the table has it as its own; nothing else does. NLM's RxNorm, Appendix 5
+# (https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix5.html): IN is "A compound or moiety that gives the drug its
+# distinctive clinical properties.", and SCD is "Ingredient + Strength + Dose Form". A code with no row names none known.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?code cascade:namesIngredient ?ingredient }
+WHERE {
+  { SELECT DISTINCT ?code
+    WHERE { ?record cascade:recordKind "Medication" ; pav:hasCurrentVersion ?now . ?now cascade:rxNormCode ?code } }
+  ?series cascade:tableKind cascade:ProductIngredients ; pav:hasCurrentVersion ?origin .
+  {
+    GRAPH ?origin { ?row owl:annotatedSource ?code ; owl:annotatedProperty ?relation ; owl:annotatedTarget ?ingredient }
+    FILTER (?relation IN (obo:RO_0002248, cascade:hasPreciseIngredient, cascade:combinesIngredient))
+  } UNION {
+    GRAPH ?origin { ?row owl:annotatedSource ?code ; owl:annotatedProperty ?relation ; owl:annotatedTarget ?through .
+                    ?next owl:annotatedSource ?through ; owl:annotatedProperty ?further ; owl:annotatedTarget ?ingredient }
+    FILTER (?relation IN (obo:RO_0002248, cascade:hasPreciseIngredient, cascade:combinesIngredient)
+            && ?further IN (obo:RO_0002248, cascade:hasPreciseIngredient, cascade:combinesIngredient))
+  }
+}

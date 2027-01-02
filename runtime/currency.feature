@@ -913,9 +913,17 @@ Feature: Currency
       The other record makes no negative statement and is neither a proposal nor in error. One that was stopped or completed
       is one too, since the entry then shows that and not the request.
       That the two are in one entry is not needed: one in another entry counts when the current versions share an RxNorm code
-      or an NDC, as in M16, which is a choice. M26 keeps the matcher from joining the two, so most pairs are of this sort. The
+      or an NDC, as in M16, or when it asks it of an ingredient of the other's product, which is a choice. M26 keeps the matcher from joining the two, so most pairs are of this sort. The
       word is then on the entry of the record that does not ask it; that of the one that does reads do-not-take already. A
-      medicine with no code is found only within its entry. Other strengths and brands are not found.
+      medicine with no code is found only within its entry.
+      NLM's RxNorm (https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix5.html) tells an ingredient (IN), "A compound
+      or moiety that gives the drug its distinctive clinical properties.", from a clinical drug (SCD), "Ingredient + Strength +
+      Dose Form", and the product ingredients tables say which ingredients a product has (cascade:namesIngredient). A request
+      that names nothing narrower than an ingredient is of every strength, form and brand of it, and of a combination that has it
+      among others, which is known by its precise ingredients, and by its parts where the table has them
+      (cascade:combinesIngredient, RxNorm's has_part, https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix1.html).
+      A request of one strength is not of another that shares no code with it. Where the two share the ingredient's code beside their own it counts all the
+      same: a brand and its generic look alike to the table, and to miss a request is the worse mistake.
     - says-no: one record of the entry says no and another does not: the one is refuted, stated as absent, not done or says
       that none is known, and the other makes no negative statement (cascade:besideSaysNo). These are four statements
       (cascade:NegativeStatements quotes the standards) and each member keeps its own. The entry's status may be either's: a
@@ -973,8 +981,13 @@ Feature: Currency
       own and is no one-stopped: the person reads that a list says it is not taken, and not that it was stopped. Such a report is one of the class
       not-taken (L1). A prescription of that class was cancelled, and says nothing against another. Neither record says what
       the person takes now.
-      The report may be in another entry whose current version shares an RxNorm code or an NDC, as for do-not-take, and mostly
-      is: M26 keeps the matcher from joining the two. The word is on the entry with the record in use; the other reads not-taken.
+      The report may be in another entry whose current version shares an NDC or an RxNorm code, and mostly
+      is: M26 keeps the matcher from joining the two. A record may state codes of more than one level, as FHIR R4 (https://hl7.org/fhir/R4/datatypes.html#CodeableConcept) says:
+      "The concept may be coded multiple times in different code systems". Where each of the two has an RxNorm code that the other has not, a shared one that
+      the product ingredients tables call an ingredient's is not
+      enough: the two may be two strengths, and a list that says the 100 mg tablet is not taken says
+      nothing of the 200 mg one. So they have no word and are not asked about together. Any other shared code counts, one of a
+      product as one no table held knows, which is a choice. The word is on the entry with the record in use; the other reads not-taken.
       One that was over before any record in use of the entry began is not marked (cascade:overBefore): a list of April says
       nothing of a prescription written in June, or of a use that began or was reported since. It is over by the stop it gives,
       as FHIR R4 (https://hl7.org/fhir/R4/medicationstatement-definitions.html) says of its time: "The interval of time during

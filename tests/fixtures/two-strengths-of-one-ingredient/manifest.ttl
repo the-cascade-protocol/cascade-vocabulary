@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "two-strengths-of-one-ingredient" ;
+  rdfs:comment "An active prescription of ibuprofen 200 MG Oral Tablet; a newer list that says ibuprofen 100 MG Chewable Tablet is not taken, each with the code of ibuprofen too; and a request not to take the 100 mg one. An active prescription of a tablet of famotidine and ibuprofen, and a request not to take famotidine, by the ingredient's code alone. A product ingredients table maps each product to its ingredient or to the concept of the two, and that one to each of them. An active prescription of Lipitor 20 MG Oral Tablet by the generic product's code and the brand's, and a newer list that says it is not taken, by the generic product's code and the brand name's." ;
+  mf:entries (
+    <#the-disagreements>
+    <#review>
+  ) .
+
+<#the-disagreements> a mf:QueryEvaluationTest ;
+  mf:name "the-disagreements" ;
+  rdfs:comment "The 200 mg prescription does not say one-not-taken, as the list is of another strength: all the two share is the ingredient's code (C6h). Nor do-not-take, as the request shares no code with it. The tablet of two ingredients says do-not-take, as the request names one of them. Lipitor says one-not-taken, as the code the two share is the product's." ;
+  mf:action [ qt:query <../../../queries/reads/disagreements.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <the-disagreements.tsv> .
+
+<#review> a mf:QueryEvaluationTest ;
+  mf:name "review" ;
+  rdfs:comment "Asks that the request not to take famotidine be seen beside the tablet that has it, and whether Lipitor is taken, and nothing of the 200 mg ibuprofen. The two records of the 100 mg one share a code and are in two entries (M16)." ;
+  mf:action [ qt:query <../../../queries/reads/review.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <review.tsv> .

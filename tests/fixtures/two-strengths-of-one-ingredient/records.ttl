@@ -1,0 +1,49 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rxnorm: <https://ns.cascadeprotocol.org/codes/rxnorm/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+
+:aTakenDocument a prov:Entity .
+:aTaken a cascade:PrescribedOrReportedMedication .
+:aTakenVersion prov:specializationOf :aTaken ; cascade:patient :subject ; cascade:drugName "Ibuprofen 200 MG Oral Tablet" ; cascade:rxNormCode rxnorm:5640 , rxnorm:310965 ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date .
+:aTakenRevision a cascade:Revision ; cascade:revisionOf :aTaken ; cascade:version :aTakenVersion ; prov:wasDerivedFrom :aTakenDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:aListDocument a prov:Entity .
+:aList a cascade:PrescribedOrReportedMedication .
+:aListVersion prov:specializationOf :aList ; cascade:patient :subject ; cascade:drugName "Ibuprofen 100 MG Chewable Tablet" ; cascade:rxNormCode rxnorm:5640 , rxnorm:310963 ; cascade:prescribedOrReported "reportedUse" ; cascade:workflowStatus "not-taken" .
+:aListRevision a cascade:Revision ; cascade:revisionOf :aList ; cascade:version :aListVersion ; prov:wasDerivedFrom :aListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:aNoDocument a prov:Entity .
+:aNo a cascade:PrescribedOrReportedMedication .
+:aNoVersion prov:specializationOf :aNo ; cascade:patient :subject ; cascade:drugName "Ibuprofen 100 MG Chewable Tablet" ; cascade:rxNormCode rxnorm:310963 ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date ; cascade:doNotPerform true .
+:aNoRevision a cascade:Revision ; cascade:revisionOf :aNo ; cascade:version :aNoVersion ; prov:wasDerivedFrom :aNoDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:bTakenDocument a prov:Entity .
+:bTaken a cascade:PrescribedOrReportedMedication .
+:bTakenVersion prov:specializationOf :bTaken ; cascade:patient :subject ; cascade:drugName "Famotidine 26.6 MG / ibuprofen 800 MG Oral Tablet" ; cascade:rxNormCode rxnorm:1100066 ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date .
+:bTakenRevision a cascade:Revision ; cascade:revisionOf :bTaken ; cascade:version :bTakenVersion ; prov:wasDerivedFrom :bTakenDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:bNoDocument a prov:Entity .
+:bNo a cascade:PrescribedOrReportedMedication .
+:bNoVersion prov:specializationOf :bNo ; cascade:patient :subject ; cascade:drugName "Famotidine" ; cascade:rxNormCode rxnorm:4278 ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date ; cascade:doNotPerform true .
+:bNoRevision a cascade:Revision ; cascade:revisionOf :bNo ; cascade:version :bNoVersion ; prov:wasDerivedFrom :bNoDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:cTakenDocument a prov:Entity .
+:cTaken a cascade:PrescribedOrReportedMedication .
+:cTakenVersion prov:specializationOf :cTaken ; cascade:patient :subject ; cascade:drugName "Lipitor 20 MG Oral Tablet" ; cascade:rxNormCode rxnorm:617310 , rxnorm:617318 ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date .
+:cTakenRevision a cascade:Revision ; cascade:revisionOf :cTaken ; cascade:version :cTakenVersion ; prov:wasDerivedFrom :cTakenDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:cListDocument a prov:Entity .
+:cList a cascade:PrescribedOrReportedMedication .
+:cListVersion prov:specializationOf :cList ; cascade:patient :subject ; cascade:drugName "Lipitor 20 MG Oral Tablet" ; cascade:rxNormCode rxnorm:617310 , rxnorm:153165 ; cascade:prescribedOrReported "reportedUse" ; cascade:workflowStatus "not-taken" .
+:cListRevision a cascade:Revision ; cascade:revisionOf :cList ; cascade:version :cListVersion ; prov:wasDerivedFrom :cListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

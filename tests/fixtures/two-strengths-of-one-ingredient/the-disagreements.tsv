@@ -1,0 +1,3 @@
+?entry	?disagreement	?record	?other
+<urn:cascade:entry:eae9f8cac41c1672895c78151b49fc14ce992e4c74b8ea31cc57f85178317fc1>	"do-not-take"	<urn:x:bTaken>	<urn:x:bNo>
+<urn:cascade:entry:6547d6b95281afd2495acdf0b9ced553cedfddfff27480fbf48c499cff2947bc>	"one-not-taken"	<urn:x:cTaken>	<urn:x:cList>

@@ -1,0 +1,7 @@
+?kind	?about	?named	?release
+"do-not-take"	<urn:cascade:entry:eae9f8cac41c1672895c78151b49fc14ce992e4c74b8ea31cc57f85178317fc1>	<urn:x:bNo>	
+"do-not-take"	<urn:cascade:entry:eae9f8cac41c1672895c78151b49fc14ce992e4c74b8ea31cc57f85178317fc1>	<urn:x:bTaken>	
+"possibly-same-medication"	<urn:x:aList>	<urn:x:aList>	
+"possibly-same-medication"	<urn:x:aList>	<urn:x:aNo>	
+"one-not-taken"	<urn:cascade:entry:6547d6b95281afd2495acdf0b9ced553cedfddfff27480fbf48c499cff2947bc>	<urn:x:cList>	
+"one-not-taken"	<urn:cascade:entry:6547d6b95281afd2495acdf0b9ced553cedfddfff27480fbf48c499cff2947bc>	<urn:x:cTaken>	
