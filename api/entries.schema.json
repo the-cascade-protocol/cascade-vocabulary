@@ -1136,26 +1136,28 @@
       }
     },
     "immunization": {
-      "description": "A vaccination's row.",
+      "description": "A vaccination's row. Its status says whether it was given: one that is `in-progress`, `on-hold` or `stopped` was begun and not completed, and its source does not say that it was given. Left out where its source states none.",
       "type": "object",
       "x-cascade-class": "cascade:Vaccination",
-      "x-cascade-default-fields": ["date", "dateBasis", "subpotent"],
+      "x-cascade-default-fields": ["status", "date", "dateBasis", "subpotent"],
       "allOf": [{ "$ref": "#/$defs/summary" }],
       "properties": {
         "ref": { "type": "string", "pattern": "^immunization@e:[0-9a-f]{12}$" },
+        "status": { "type": "string" },
         "date": { "type": "string" },
         "dateBasis": { "$ref": "#/$defs/dateBasis" },
         "subpotent": { "const": true }
       }
     },
     "procedure": {
-      "description": "A medical procedure's row.",
+      "description": "A medical procedure's row. Its status says whether it was done: one that is `in-progress`, `on-hold` or `stopped` was begun and not completed, and one in `preparation` was not begun. Left out where its source states none.",
       "type": "object",
       "x-cascade-class": "cascade:MedicalProcedure",
-      "x-cascade-default-fields": ["date", "dateBasis"],
+      "x-cascade-default-fields": ["status", "date", "dateBasis"],
       "allOf": [{ "$ref": "#/$defs/summary" }],
       "properties": {
         "ref": { "type": "string", "pattern": "^procedure@e:[0-9a-f]{12}$" },
+        "status": { "type": "string" },
         "date": { "type": "string" },
         "dateBasis": { "$ref": "#/$defs/dateBasis" }
       }

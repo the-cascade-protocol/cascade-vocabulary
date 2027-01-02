@@ -1616,7 +1616,7 @@ cascade:EnteredInErrorWorkflowStatement a skos:Concept ;
 cascade:NotDoneStatement a skos:Concept ;
     skos:inScheme cascade:NegativeStatements ;
     skos:prefLabel "not done"@en ;
-    skos:definition "A workflow status of not-done, of an immunization or a procedure. FHIR R4's EventStatus: \"The event was terminated prior to any activity beyond preparation. I.e. The 'main' activity has not yet begun.\" From C-CDA, an Immunization Activity or a procedure its entry negates: \"Use negationInd=\"true\" to indicate that the immunization was not given.\" Or one whose statusCode says that it never began, by C-CDA on FHIR's maps: an immunization cancelled, held or new, a procedure cancelled."@en ;
+    skos:definition "A workflow status of not-done, of an immunization or a procedure. FHIR R4's EventStatus: \"The event was terminated prior to any activity beyond preparation. I.e. The 'main' activity has not yet begun.\" From C-CDA, an Immunization Activity or a procedure its entry negates: \"Use negationInd=\"true\" to indicate that the immunization was not given.\" Or one whose statusCode says that it never began, cancelled, held or new: C-CDA on FHIR's map of immunization statuses reads all three so, its map of procedure statuses cancelled, and a procedure's other two, for which that map has no row, are read as an immunization's."@en ;
     cascade:negativeProperty cascade:workflowStatus ;
     cascade:negativeValue "not-done" .
 
