@@ -1,0 +1,39 @@
+# The times a medication was given in which its source said something new (cascade:bringsNews, C6h). One that only says again
+# what the source had said by then brings none: the same as the last state the record was in before, or, of a record given
+# for the first time, the same as the last state of another that the source lists, as a hospital's next document may name its
+# medicines anew. Same is as uses-given-again.rq has it: all that the one states, and nothing else. So a source that says something else brings
+# news, and so does its return to what it said. Something else that is older than what the record already said is none.
+# This is the one place that says what an exact repeat is: answers-on-uses-given-again.rq and answers-that-settle-a-question.rq
+# read it. Worked out only where a person answered whether they take a medication, as the states are compared only there.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?sighting cascade:bringsNews true }
+WHERE {
+  { SELECT DISTINCT ?sighting ?each ?state ?brought ?seen ?isAsNow
+    WHERE {
+      ?each cascade:repeatsUseOf ?any .
+      ?given cascade:revisionOf ?each ; cascade:version ?state . ?sighting cascade:sightingOf ?given .
+      OPTIONAL { ?sighting cascade:sightedInAct/prov:startedAtTime ?brought }
+      OPTIONAL { ?sighting cascade:observedAsOf ?seen }
+      BIND (EXISTS { ?each cascade:repeatsUseOf ?state } AS ?isAsNow)
+    } }
+  FILTER (?isAsNow || NOT EXISTS {
+    ?newer cascade:sightingOf/cascade:revisionOf ?each ; cascade:sightedInAct/prov:startedAtTime ?itsBrought ; cascade:observedAsOf ?itsSeen .
+    FILTER (?itsBrought < ?brought && ?itsSeen > ?seen)
+  })
+  FILTER (!?isAsNow || NOT EXISTS {
+    ?each cascade:repeatsUseOf ?before .
+    ?was cascade:version ?before ; cascade:revisionOf ?held .
+    ?earlier cascade:sightingOf ?was ; cascade:sightedInAct/prov:startedAtTime ?heldBrought ; cascade:observedAsOf ?heldSeen .
+    FILTER (?heldBrought < ?brought)
+    FILTER (?held = ?each || NOT EXISTS {
+      ?own cascade:sightingOf/cascade:revisionOf ?each ; cascade:sightedInAct/prov:startedAtTime ?ownBrought FILTER (?ownBrought < ?brought) })
+    FILTER NOT EXISTS {
+      ?other cascade:revisionOf ?held ; cascade:version ?itsOther .
+      ?itsSighting cascade:sightingOf ?other ; cascade:sightedInAct/prov:startedAtTime ?otherBrought ; cascade:observedAsOf ?otherSeen .
+      FILTER (?otherBrought < ?brought && ?otherSeen >= ?heldSeen)
+      FILTER NOT EXISTS { ?each cascade:repeatsUseOf ?itsOther }
+    }
+  })
+}

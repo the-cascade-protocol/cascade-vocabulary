@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "medicines-the-records-do-not-settle" ;
-  rdfs:comment "Eight medicines. Amlodipine: an active prescription, and one written later and stopped. Lisinopril: an active prescription, and one of 2023, stopped, in a newer document. Metformin and Omeprazole: two documents of one hospital give their starts and no stop. Cetirizine: the same, and the person answered that they stopped taking it. Amoxicillin: a list gives its start and its stop. Sertraline: a list gives its start and no stop, and a prescription was stopped. Simvastatin: as Amlodipine, and the person answered that they stopped taking it." ;
+  rdfs:comment "Nine medicines. Amlodipine: an active prescription, and one written later and stopped. Lisinopril: an active prescription, and one of 2023, stopped, in a newer document. Metformin and Omeprazole: two documents of one hospital give their starts and no stop. Cetirizine: the same, and the person answered that they stopped taking it. Amoxicillin: a list gives its start and its stop. Sertraline: a list gives its start and no stop, and a prescription was stopped. Simvastatin: as Amlodipine, and the person answered that they stopped taking it. Warfarin: an active prescription, and a newer list that says it is not taken, of the same code in an entry of its own." ;
   mf:entries (
     <#the-entry-list>
     <#the-active-list>
@@ -15,14 +15,14 @@
 
 <#the-entry-list> a mf:QueryEvaluationTest ;
   mf:name "the-entry-list" ;
-  rdfs:comment "Amlodipine, Lisinopril and Simvastatin read active, though the newer document says stopped (C6e). Metformin, Omeprazole, Cetirizine and Sertraline read unknown, as no source states a status, and so does Amoxicillin." ;
+  rdfs:comment "Amlodipine, Lisinopril and Simvastatin read active, and Warfarin's prescription, though the newer document says stopped (C6e). Metformin, Omeprazole, Cetirizine and Sertraline read unknown, as no source states a status, and so does Amoxicillin. The list's Warfarin reads not-taken." ;
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-entry-list.tsv> .
 
 <#the-active-list> a mf:QueryEvaluationTest ;
   mf:name "the-active-list" ;
-  rdfs:comment "GET /entries?status=active, ?wanted bound to \"active\", lists what is taken now: Amlodipine and Lisinopril, and Metformin, Omeprazole and Sertraline, which still read unknown (C6h). Cetirizine and Simvastatin are off it, by the person's answer." ;
+  rdfs:comment "GET /entries?status=active, ?wanted bound to \"active\", lists what is taken now: Amlodipine, Lisinopril and the prescription of Warfarin, and Metformin, Omeprazole and Sertraline, which still read unknown (C6h). Cetirizine and Simvastatin are off it, by the person's answer." ;
   mf:action [ qt:query <../../../queries/reads/entries.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
               ctm:binding [ ctm:variable "wanted" ; ctm:value "active" ] ] ;
@@ -30,14 +30,14 @@
 
 <#the-disagreements> a mf:QueryEvaluationTest ;
   mf:name "the-disagreements" ;
-  rdfs:comment "Amlodipine and Simvastatin say one-stopped and Lisinopril nothing, as the one of 2023 was written before the active one. Metformin, Omeprazole and Cetirizine say no-stop-date, the answer changing nothing of that, and Sertraline says both." ;
+  rdfs:comment "Amlodipine and Simvastatin say one-stopped and Lisinopril nothing, as the one of 2023 was written before the active one. Metformin, Omeprazole and Cetirizine say no-stop-date, the answer changing nothing of that, and Sertraline says both. The prescription of Warfarin says one-not-taken, naming the list." ;
   mf:action [ qt:query <../../../queries/reads/disagreements.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <the-disagreements.tsv> .
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "Asks once of Amlodipine and of Sertraline, and one question of the hospital for Metformin and Omeprazole; nothing of Cetirizine and Simvastatin, which the person answered." ;
+  rdfs:comment "Asks once of Amlodipine, of Sertraline and of Warfarin, naming the records of both entries, and one question of the hospital for Metformin and Omeprazole; nothing of Cetirizine and Simvastatin, which the person answered." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

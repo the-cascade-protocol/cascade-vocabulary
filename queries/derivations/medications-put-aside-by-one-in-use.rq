@@ -2,12 +2,13 @@
 # entry-sightings.rq takes neither the entry's lead, its status nor its date from one while the other is in the running for
 # the same, whichever is newer. FHIR R4's MedicationRequest.status is "A code specifying the current state of the order", so
 # that one order ended says nothing of another that has not. That the entry then reads as in use is this vocabulary's
-# choice, and no source's word: to miss a medication that is taken is the worse mistake. stopped-beside-in-use.rq says
-# beside it that one was stopped.
+# choice, and no source's word: to miss a medication that is taken is the worse mistake. stopped-beside-in-use.rq and
+# not-taken-beside-in-use.rq say beside it that one was stopped or is not taken.
 # One not in use is of the class stopped, paused or not taken. What puts it aside:
-#   an active prescription: another prescription, and a report that it ended or is on hold;
+#   an active prescription: another prescription, and a report that it ended, is on hold or is not taken;
 #   a report that the medication is taken, or one with a start and no stop: a prescription, which says nothing of use; and a
-#     report of a course that was over before (medications-over-before-another-in-use.rq). Of two other reports of use the newer
+#     report of a course that was over before, or ended before its source gave the one in use, which then says more of what
+#     came after that stop (cascade:overBefore, cascade:stopBeforeReport, medications-over-before-another-in-use.rq). Of two other reports of use the newer
 #     stands, as C6 ranks them: both are of the same fact.
 # What a person said comes first: one they placed by a Before, outside a cycle, after any one in use is not put aside, nor is
 # one they entered by what a document gave. After any, not only after the one that would put it aside: else that one, put
@@ -30,9 +31,8 @@ WHERE {
   BIND (EXISTS { ?aside pav:hasCurrentVersion/cascade:medicationRequestIntent ?intent }
         || EXISTS { ?aside pav:hasCurrentVersion/cascade:prescribedOrReported "prescribed" } AS ?isRequest)
   FILTER (?isRequest
-          || (EXISTS { ?entry cascade:activePrescription ?by }
-              && NOT EXISTS { ?aside cascade:currentVersionStatusLifecycle cascade:MedicationNotTaken })
-          || EXISTS { ?aside cascade:overBefore ?by })
+          || EXISTS { ?entry cascade:activePrescription ?by }
+          || EXISTS { ?aside cascade:overBefore|cascade:stopBeforeReport ?by })
   FILTER NOT EXISTS {
     ?earlier cascade:judgedBefore+ ?asideRevision .
     FILTER NOT EXISTS { ?asideRevision cascade:judgedBefore+ ?earlier }

@@ -573,8 +573,10 @@ PINNED["0.45.0"] = PINNED["0.44.0"]
 PINNED["0.46.0"] = PINNED["0.45.0"]
 # One whose still-active is said of a condition too, which is then among the current ones; no key is new.
 PINNED["0.47.0"] = PINNED["0.46.0"]
-# One that gives, on a result's row, why it has no value, in its source's words or by a code.
+# One that added a word: a list says that a medication is not taken, beside a record that says it is.
 PINNED["0.48.0"] = PINNED["0.47.0"]
+# One that gives, on a result's row, why it has no value, in its source's words or by a code.
+PINNED["0.49.0"] = PINNED["0.48.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [

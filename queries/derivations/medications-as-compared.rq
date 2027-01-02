@@ -1,0 +1,32 @@
+# What each state of a medication states, one text for each statement, to compare two states by (cascade:statesAsCompared,
+# C6h): of the version, and of each of its dosages. uses-given-again.rq reads it. Everything a source states counts, the
+# medication itself, its codes and strength, its supply, refills, reasons and notes among it. Left out is only what
+# says when it was said, or in which document: the day it was asserted, and ids; and what a derivation adds.
+# Of a name, dosage instructions, a reason or a note, its text, letter case, runs of spaces and closing punctuation are left
+# out too: they are how it was written. Every other value is as its source wrote it, its datatype with it.
+# A node of a version is named by what it says (runtime/naming.feature, N3), so it is told by its name after the version's,
+# or after the dosage's. The name of a padded or an absent value says only of what, so what those state is read.
+# Worked out only where a person answered whether they take a medication, as nothing else asks.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?node cascade:statesAsCompared ?statement }
+WHERE {
+  { SELECT DISTINCT ?node
+    WHERE {
+      FILTER EXISTS { ?answer cascade:verdict ?verdict FILTER (?verdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking)) }
+      ?record cascade:recordKind "Medication" . ?revision cascade:revisionOf ?record ; cascade:version/cascade:structuredDosage? ?node .
+    } }
+  ?node (cascade:paddedDateTime|cascade:valueAbsentForReason)? ?holder . ?holder ?term ?said .
+  FILTER (?term NOT IN (prov:specializationOf, dct:identifier, cascade:assertedDate, cascade:structuredDosage,
+                        cascade:displayName, cascade:displayDate, cascade:displayDateBasis, cascade:displayIssuedTime, cascade:displayEffectiveDate,
+                        cascade:shownNoEarlierThan, cascade:givenLiveAfter, cascade:lastJudgedOn, cascade:sightingIfNotJudged,
+                        cascade:directionsDosage, cascade:directionsWords, cascade:amountStatedIn, cascade:timingStatedIn,
+                        cascade:statesSameAmountAs, cascade:statesSameTimingAs))
+  FILTER (!STRENDS(STR(?holder), "-assertedDate") && !(isIRI(?said) && STRENDS(STR(?said), "-assertedDate")))
+  BIND (STRAFTER(STR(?said), STR(?node)) AS ?name)
+  BIND (IF(?term = cascade:drugName || STRENDS(STR(?term), "Text"),
+           LCASE(REPLACE(REPLACE(STR(?said), "[ \\t\\r\\n]+", " "), "^ |[ .,;:!]+$", "")), STR(?said)) AS ?text)
+  BIND (CONCAT(STR(?term), " ", IF(isIRI(?said), IF(?name != "", ?name, STR(?said)), CONCAT(STR(DATATYPE(?said)), " ", LANG(?said), " ", ?text))) AS ?statement)
+}
