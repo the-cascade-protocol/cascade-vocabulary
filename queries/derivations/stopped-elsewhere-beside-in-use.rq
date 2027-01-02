@@ -1,0 +1,75 @@
+# The records that say a medication was stopped or is on hold, in an entry of their own, beside each record of it that is in use in
+# another (cascade:besideStopped, C6h), as stopped-beside-in-use.rq says it within one entry: no matcher joins a prescription that
+# gives no day with another (M15), nor two whose days are far apart. The two are of one medication by the codes that
+# not-taken-beside-in-use.rq goes by: a shared NDC, or a shared RxNorm code that is not an ingredient's alone.
+# The entry with the record in use takes its status from such a one, or may be taken during a period (cascade:mayBeTakenDuring).
+# What was over before any in use of that medication began (medications-over-before-another-in-use.rq) is left out, in whichever entry
+# that one is, or names it as its prior prescription (a report that gives an end and no status counts for its own entry alone): every renewal leaves one behind, unless that one only says again what the person had answered (marks-that-a-repeat-leaves.rq).
+# What gives no such day is not known to be recent or old:
+#   - a report that gives no stop was over by the day its source said so, and is left out where one in use began later;
+#   - a record with no day at all counts only where the document that gave it gives a medication that is taken now too (of the class
+#     active), as such a list is of now. Alone, it may be years old, and nothing says so.
+# One that is not the last its source says of the medication (cascade:sourceSaysSince, stops-that-are-not-their-sources-last-word.rq) is
+# none: that source has it in use, or prescribed it again since. What the person entered is their own word. One that also says no is says-no-disagreements.rq's.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?record cascade:besideStopped ?other }
+WHERE {
+  { SELECT DISTINCT ?other ?entry ?otherNow ?revision
+    WHERE {
+      ?other cascade:currentVersionStatusLifecycle ?halted ; cascade:inEntry ?own ; cascade:currentRevision ?revision ; pav:hasCurrentVersion ?otherNow .
+      FILTER (?halted IN (cascade:MedicationStopped, cascade:MedicationPaused))
+      FILTER EXISTS { ?revision prov:wasDerivedFrom ?document }
+      FILTER NOT EXISTS { ?other cascade:currentVersionNegativeStatement ?no }
+      FILTER NOT EXISTS { ?other cascade:sourceSaysSince ?since }
+      { ?otherNow cascade:ndcCode ?shared . ?recordNow cascade:ndcCode ?shared }
+      UNION
+      { ?otherNow cascade:rxNormCode ?shared . ?recordNow cascade:rxNormCode ?shared
+        FILTER (NOT EXISTS { ?otherNow cascade:rxNormCode ?its FILTER NOT EXISTS { ?recordNow cascade:rxNormCode ?its } }
+                || NOT EXISTS { ?recordNow cascade:rxNormCode ?its FILTER NOT EXISTS { ?otherNow cascade:rxNormCode ?its } }
+                || NOT EXISTS { { ?shared cascade:namesIngredient ?shared }
+                                UNION { ?otherNow cascade:rxNormCode/cascade:namesIngredient ?shared }
+                                UNION { ?recordNow cascade:rxNormCode/cascade:namesIngredient ?shared } }) }
+      ?any pav:hasCurrentVersion ?recordNow ; cascade:recordKind "Medication" ; cascade:inEntry ?entry
+      FILTER (?entry != ?own)
+    } }
+  FILTER (EXISTS { ?entry cascade:statusFrom/cascade:currentVersionStatusLifecycle cascade:MedicationActive }
+          || EXISTS { ?entry cascade:statusFrom ?from ; cascade:reportWithNoStopDate ?from }
+          || EXISTS { ?entry cascade:mayBeTakenDuring ?period })
+  FILTER NOT EXISTS {
+    ?other cascade:overBefore|cascade:saidOverBefore ?later . ?later cascade:inEntry ?its .
+    FILTER (((EXISTS { ?its cascade:statusFrom/cascade:currentVersionStatusLifecycle cascade:MedicationActive }
+              || EXISTS { ?its cascade:statusFrom ?itsFrom ; cascade:reportWithNoStopDate ?itsFrom })
+             && (EXISTS { ?later cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?its cascade:reportWithNoStopDate ?later }))
+            || (?its = ?entry && EXISTS { ?later cascade:givesEndAndNoStatus ?later }))
+    FILTER NOT EXISTS { ?other cascade:stillAgainst ?later }
+    FILTER (EXISTS { ?other cascade:inEntry ?its }
+            || EXISTS { ?otherNow cascade:ndcCode ?same . ?mateNow cascade:ndcCode ?same . ?mate pav:hasCurrentVersion ?mateNow ; cascade:inEntry ?its }
+            || EXISTS { ?otherNow cascade:rxNormCode ?same . ?mateNow cascade:rxNormCode ?same . ?mate pav:hasCurrentVersion ?mateNow ; cascade:inEntry ?its
+                        FILTER (NOT EXISTS { ?otherNow cascade:rxNormCode ?one FILTER NOT EXISTS { ?mateNow cascade:rxNormCode ?one } }
+                                || NOT EXISTS { ?mateNow cascade:rxNormCode ?one FILTER NOT EXISTS { ?otherNow cascade:rxNormCode ?one } }
+                                || NOT EXISTS { { ?same cascade:namesIngredient ?same }
+                                                UNION { ?otherNow cascade:rxNormCode/cascade:namesIngredient ?same }
+                                                UNION { ?mateNow cascade:rxNormCode/cascade:namesIngredient ?same } }) })
+  }
+  BIND (EXISTS { ?otherNow cascade:medicationRequestIntent ?intent } || EXISTS { ?otherNow cascade:prescribedOrReported "prescribed" } AS ?isRequest)
+  FILTER (EXISTS { ?otherNow cascade:medicationUseEndDate ?stop FILTER (DATATYPE(?stop) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) }
+          || (?isRequest && EXISTS { ?otherNow cascade:prescriptionWrittenDate|(cascade:structuredDosage/cascade:dosageBoundsPeriodEnd) ?day
+                                     FILTER (DATATYPE(?day) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) })
+          || (!?isRequest && EXISTS { { ?otherNow cascade:assertedDate ?said }
+                                      UNION
+                                      { ?revision cascade:lastObservedAsOf ?said ; cascade:lastObservedAsOfBasis ?basis
+                                        FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
+                                        FILTER NOT EXISTS { ?otherNow cascade:assertedDate ?itsSaying } }
+                                      FILTER (DATATYPE(?said) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) })
+          || EXISTS { ?revision prov:wasDerivedFrom ?list . ?now cascade:currentRevision/prov:wasDerivedFrom ?list ;
+                      cascade:currentVersionStatusLifecycle cascade:MedicationActive })
+  { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
+  UNION
+  { ?entry cascade:reportWithNoStopDate ?record }
+  UNION
+  { ?record cascade:givesEndAndNoStatus ?record ; cascade:inEntry ?entry }
+}

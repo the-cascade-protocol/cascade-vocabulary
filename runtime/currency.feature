@@ -924,7 +924,7 @@ Feature: Currency
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
     word, with the records on both sides. A word says what a record states. It never says which record is right, and no
     source said that the two disagree. An entry may also leave open what matters, and then
-    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review; nor is same-number-plan, which asks nothing. To add a word is to add a concept, the derived property its
+    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review; nor are same-number-plan and status-not-known, which ask nothing. To add a word is to add a concept, the derived property its
     cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
     queries/reads/disagreements.rq and queries/reads/review.rq.
 
@@ -998,8 +998,21 @@ Feature: Currency
       FHIR R4 has no element for the day a request was stopped, so the day it was written, or the end it was planned to have, stands in for
       it: our choice. So "over before" means "written before" for a request with no planned end: one of June that was stopped on 15 December,
       beside an active one of July, is not marked, even where its source dates the change (cascade:statusChangedTime), which is
-      not read here: a known limit. One of the same day, or with no such day, is marked, but only once the two are in one entry:
-      the matcher joins no prescription with no date (M15), so until a person joins them they are two entries, active with no word and stopped.
+      not read here: a known limit. One of the same day, or with no such day, is marked.
+      The other record may be in another entry whose current version shares an NDC or an RxNorm code, as for one-not-taken below:
+      the matcher joins no prescription with no date (M15), so the two are two entries, one active and one stopped. The word is on the
+      entry with the record in use, and one answer covers both. It is so only where the other is not known to be over before: not
+      where any in use of that medicine, in whichever entry, began after it, as a renewal does, or names it as its prior prescription, nor where it is a report with no
+      stop that its source gave before the one in use began. One that gives no day at all may be of last week or of ten years ago, and no source
+      says which. It counts only where the document that gave it gives a medication taken now too, as that list is of now: our choice. Alone
+      it has no word beside another entry, a known limit. Nor has one the person entered there, which is their own word.
+      There only the last that a source says of the medicine counts as its stop, since each renewal leaves a stopped prescription behind.
+      A source that also holds a record of it in use, whatever its day, or a later prescription that ran its course, has not stopped it
+      (cascade:sourceSaysSince). FHIR R4 (https://hl7.org/fhir/R4/codesystem-medicationrequest-status.html) says of completed: "All
+      actions that are implied by the prescription have occurred." So it was prescribed again after the stop, and that is no stop. Of two
+      stops of one source the later has the word. The source is who lists the record, as for no-stop-date below, two organizations judged the
+      same being one (M22). That this is so, and that the other source's list may still be right, is our choice and no standard's sentence: a hospital whose last word is a
+      stop is marked, once. A record in use that its source has left out of its newer files still counts as in use here: a known limit.
       A cancelled prescription is not marked: "The prescription has been withdrawn before any administrations have
       occurred". Nor is a completed one: "All actions that are implied by the prescription have occurred." Neither says
       anything against another one.
@@ -1038,13 +1051,35 @@ Feature: Currency
       entry says no-stop-date beside it, and a list of what is taken now has it (cascade:listedAsTaken): the last is our
       choice. An active record of the entry says more, and then there is no such word. So does a source that says how long
       the course is, by the bounds or the count of each of its dosages: that one is not listed, nor asked about, even in the
-      days it still runs, as a course of ten days begun yesterday: a known limit, since no derived value reads today's date. A
+      days it still runs, as a course of ten days begun yesterday: a known limit. The end of the use itself, where a report
+      gives one, is read with the day the person looks (status-not-known below). A
       taper whose last step states no length goes on, and is listed. FHIR R4
       (https://hl7.org/fhir/R4/datatypes-definitions.html#Timing.repeat.bounds_x_): "Either a duration for the length of the
       timing schedule, a range of possible length, or outer bounds for start and/or end limits of the timing schedule." A
       point in time of use is no start. No age makes a report too old, since no standard gives a limit: an old course whose
       source gives no stop is listed, and the person is asked. A prescription with no status is not listed: it says what was
       asked for, and not that it is taken.
+
+    - status-not-known: a report of use gives an end, and no status that says whether the medication is taken: none, or
+      FHIR R4's unknown (https://hl7.org/fhir/R4/codesystem-medication-statement-status.html), "The state of the medication use
+      is not currently known." (cascade:givesEndAndNoStatus). FHIR R4
+      (https://hl7.org/fhir/R4/medicationstatement-definitions.html) says of the time it gives: "The interval of time during
+      which it is being asserted that the patient is/was/will be taking the medication". So an end still to come does not say
+      that the medication is over, as a hospital's list of an antibiotic that runs until next Friday. From its start until that day is past
+      (cascade:mayRunDuring) a list of what is taken now has it (cascade:listedAsTakenDuring), with the word; before and after it has neither.
+      A start that is missing, or after the end, keeps it off on no day. The status stays what it is, unknown mostly and never active. That it is listed is our choice, and no source's word.
+      The day it is counted from is the day the person looks, in their own time zone, and not the day of an import. No
+      derived value reads it: the two days are kept, and each read compares. So the medication comes to the list and leaves it by itself, and
+      nothing asks for that. An end that gives a month or a year alone is its last day, a start its first, and of several reports each
+      counts for its own time.
+      An active record of the entry says more, and so does a report with a start and no stop: then there is no such word. A
+      report that it ended, is on hold or is not taken stands against it as against any other report in use (one-stopped
+      above): where that is the newer, the medication is not listed. A prescription stopped or on hold says nothing of use: the
+      medication is listed with both words, and is asked about as one-stopped until that day is past. So is one beside a
+      list, in the entry or another, that says it is not taken, as one-not-taken. Alone the word asks nothing, but an answer
+      that the person stopped taking it takes the medication off the list, as below.
+      A prescription with an end is not listed for it: it says what was asked for, and not that it is taken. Nor is a
+      report meant for later, which says so itself.
 
     - still-active: one record of an allergy or a condition says that it is active, and another that it is over
       (cascade:besideOver). Of an allergy, over is resolved or inactive. FHIR R4 (https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html) says of active: "The
@@ -1138,14 +1173,20 @@ Feature: Currency
       | report with a start and no stop    | another such report, or alone | unknown | yes       | no-stop-date, earlier too           |
       | report with a start and no stop    | report that it ended          | unknown; stopped when that is the newer and it ended no earlier than the report was given | yes; no | no-stop-date, one-stopped; none |
       | report with a start and no stop    | report not taken              | unknown | yes       | no-stop-date, one-not-taken         |
+      | report with no status, and an end to come | prescription stopped, on hold | unknown; stopped or paused when that is the newer | from start to end | status-not-known, one-stopped |
+      | report with no status, and an end to come | prescription cancelled, completed, unknown, or alone | unknown | from start to end | status-not-known, earlier too |
+      | report with no status, and an end to come | report that it ended   | unknown; stopped when that is the newer and it ended no earlier than the report was given | from start to end; no | status-not-known, one-stopped; none |
+      | report with no status, and an end to come | report not taken       | unknown | from start to end | status-not-known, one-not-taken |
+
+    A word about a medication that is listed on some days alone is said, and asked about, only on those.
 
     one-stopped, one-not-taken and no-stop-date ask whether the person takes the medication. So what answers them is a Taking, a
     StoppedTaking or a NotSureIfTaking (writes.feature, D4), and no Acknowledged. They ask once: a medication is asked about
     until one such answer settles the question (cascade:settlesQuestion).
     The question is "do you take this medicine?", and one item asks it of a medicine, whatever number of entries hold it: a
-    prescription and another source's list often are two, and one list that says it is not taken stands beside both by its
-    code. So the entries that such lists join, directly or through others, are asked about together (cascade:askedAboutWith),
-    and the item names the records of each. Two entries of one code with no such list are asked about and answered one by one.
+    prescription and another source's list often are two, and one list that says it is not taken, or one record that it was stopped, stands beside both by its
+    code. So the entries that such records join, directly or through others, are asked about together (cascade:askedAboutWith),
+    and the item names the records of each. Two entries of one code with no such record are asked about and answered one by one.
     An answer stands for a record it names as it was shown it: its current revision came from a document the answer was shown from
     (N16, cascade:answersUseOf). It stands too while the source only says the same again (cascade:answersRepeatOf), under the
     same name on a later day or under a new one that came since, as a hospital's next document may give a medicine.
@@ -1181,8 +1222,13 @@ Feature: Currency
     and the same files again, however often, ask nothing more.
     One that a list joins to it later was not asked about: a prescription written after the day a list was of, which the list
     reaches only as it is given again on a later day, stays on the list until the person is asked. That is once: their next answer covers it.
+    A course that came since is not what the person said they stopped. So a report that gives an end and no status, and that no answer covers,
+    opens the question again while it may run (cascade:reopenedDuring), in every shape: also where another record of the entry is in use, or
+    another list says that it is not taken. Until its end is past the medication is listed, and the person is asked once. After it the answer
+    holds again and nothing is asked, so a clinic that gives a new end each month asks of none that is past. An answer covers such
+    a report as it does any other, as above, and a "taking" that is the newest covers each.
     An older "stopped taking" settles nothing over a newer "taking" or "not sure". The newer one may be over a row that has since left the
-    question, as its source now says that the use ended, or withdrew the record. So where a list says that the medicine is not taken,
+    question, as its source now says that the use ended, or withdrew the record. So where a list says that the medicine is not taken, or a record in another entry that it was stopped,
     and the newest answer over the question is "stopped taking", a later "taking" or "not sure" over a medicine of the same RxNorm code
     or NDC keeps the question open: the medication stays listed, and the person is asked once more.
     A list in use that is given again on a later day puts an older stop or "not taken" behind it, and the word would go with
@@ -1214,9 +1260,9 @@ Feature: Currency
     by a judgment of its own, given one at a time or all at once. An entry two sources list is asked about once, under the
     source of the least name. Two organization records judged the same are two sources here: a known limit.
 
-    No answer changes the status (L3), and the word stays on the entry. A medication with any of the three leaves the list of what is
+    No answer changes the status (L3), and the word stays on the entry. A medication with any of the three, or with status-not-known, leaves the list of what is
     taken now, in each of its entries, when the newest answer over any of them is that the person stopped taking it and it
-    settles the question, and comes back once a source says something new. One that its sources plainly give as active, with
+    settles the question, and comes back once a source says something new, or while another course may run. One that its sources plainly give as active, with
     none of them, stays listed (L3).
 
     A person's Different between the two takes nothing off: the medicine is the same by its code. The person answers a

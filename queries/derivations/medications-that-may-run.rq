@@ -1,0 +1,7 @@
+# When a medication may still be taken by the reports of its entry that give an end and no status (cascade:mayBeTakenDuring, C6h): while
+# any of them may run (reports-with-a-stated-end.rq). That one of several is enough is this vocabulary's choice, as to miss a
+# medication that is taken is the worse mistake.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+
+CONSTRUCT { ?entry cascade:mayBeTakenDuring ?period }
+WHERE { ?report cascade:givesEndAndNoStatus ?report ; cascade:inEntry ?entry ; cascade:mayRunDuring ?period }

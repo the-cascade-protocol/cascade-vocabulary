@@ -49,13 +49,15 @@
 #     (queries/reads/disagreements.rq), until a person's Acknowledged of that word names every record the item names and, for
 #     each, the document its current revision came from (N16): so it is listed again once one of them changed or another says
 #     no. It names the records on both sides, and for do-not-take the one that says so may be in another entry.
-#   one-stopped (C6h): a medication entry with a record in use and another stopped or on hold (cascade:besideStopped), until a
+#   one-stopped (C6h): a medication entry with a record in use and another, in the entry or another, stopped or on hold (cascade:besideStopped), until a
 #     person's answer that they take it, stopped or are not sure settles it (cascade:settlesQuestion): so it asks once, until a
 #     source says something new.
 #   one-not-taken (C6h): a medication entry with a record in use and a list, in the entry or another, that says it is not taken
-#     (cascade:besideNotTaken), until such an answer. Several entries of one medicine beside such lists are one item
+#     (cascade:besideNotTaken), until such an answer. Several entries of one medicine beside such lists, or such stopped ones, are one item
 #     (cascade:askedAboutWith), which names the records of each. One of which an entry is one-stopped as well is asked
 #     about once, as that. An item is about the entry of the least IRI of those that have its word.
+#     Of an entry that may be taken by reports that give an end and no status (cascade:mayBeTakenDuring), either is asked while one may run. So is a question
+#     that is settled, while another course has it open again (cascade:reopenedDuring), which names that course: bind ?today, in each place, to the day the person looks, as "2027-01-08"; left UNDEF, it is the clock's day in UTC.
 #   no-stop-date (C6h): one source's list of medications with a start and no stop (cascade:givesNoStopDate), one item for
 #     the source (cascade:listedBy), which it is about, whatever the number of its medications and documents. It names every such
 #     report of each entry that no such answer stands for, and leaves with the last. An entry two sources list is asked about
@@ -221,14 +223,28 @@ WHERE {
     { SELECT ?kind ?question (IRI(MIN(STR(?entry))) AS ?about)
       WHERE {
         VALUES (?against ?kind) { (cascade:besideStopped "one-stopped") (cascade:besideNotTaken "one-not-taken") }
+        VALUES ?today { UNDEF }
+        BIND (COALESCE(?today, SUBSTR(STR(NOW()), 1, 10)) AS ?day)
         ?record ?against ?other ; cascade:inEntry ?entry .
         ?entry cascade:askedAboutWith ?question
+        FILTER (NOT EXISTS { ?entry cascade:mayBeTakenDuring ?anyPeriod }
+                || EXISTS { ?entry cascade:mayBeTakenDuring ?period FILTER (STRBEFORE(?period, "/") <= ?day && STRAFTER(?period, "/") >= ?day) })
       }
       GROUP BY ?kind ?question }
     FILTER (BOUND(?kind))
-    FILTER (?kind = "one-stopped" || NOT EXISTS { ?inUse cascade:leavesOpen ?question ; cascade:besideStopped ?halted })
-    FILTER NOT EXISTS { ?answer cascade:settlesQuestion ?question }
+    FILTER (?kind = "one-stopped" || NOT EXISTS {
+      VALUES ?today { UNDEF }
+      BIND (COALESCE(?today, SUBSTR(STR(NOW()), 1, 10)) AS ?day)
+      ?inUse cascade:leavesOpen ?question ; cascade:besideStopped ?halted ; cascade:inEntry ?stoppedIn .
+      FILTER (NOT EXISTS { ?stoppedIn cascade:mayBeTakenDuring ?anyPeriod }
+              || EXISTS { ?stoppedIn cascade:mayBeTakenDuring ?period FILTER (STRBEFORE(?period, "/") <= ?day && STRAFTER(?period, "/") >= ?day) })
+    })
+    VALUES ?today { UNDEF }
+    BIND (COALESCE(?today, SUBSTR(STR(NOW()), 1, 10)) AS ?day)
+    FILTER (NOT EXISTS { ?answer cascade:settlesQuestion ?question }
+            || EXISTS { ?question cascade:reopenedDuring ?again FILTER (STRBEFORE(?again, "/") <= ?day && STRAFTER(?again, "/") >= ?day) })
     ?named cascade:leavesOpen ?question .
+    FILTER (NOT EXISTS { ?named cascade:mayRunDuring ?anyRun } || EXISTS { ?named cascade:mayRunDuring ?run FILTER (STRBEFORE(?run, "/") <= ?day && STRAFTER(?run, "/") >= ?day) })
   } UNION {
     BIND ("still-active" AS ?kind)
     { SELECT DISTINCT ?about ?named
@@ -264,10 +280,15 @@ WHERE {
     BIND ("no-stop-date" AS ?kind)
     { SELECT ?entry (IRI(MIN(STR(?source))) AS ?about)
       WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry ; cascade:listedBy ?source }
-      GROUP BY ?entry }
-    ?named cascade:givesNoStopDate ?named ; cascade:inEntry ?entry .
+      GROUP BY ?entry
+      HAVING (COUNT(?source) > 0) }
+    VALUES ?today { UNDEF }
+    BIND (COALESCE(?today, SUBSTR(STR(NOW()), 1, 10)) AS ?day)
+    ?named cascade:inEntry ?entry .
+    FILTER (EXISTS { ?named cascade:givesNoStopDate ?named } || EXISTS { ?named cascade:mayRunDuring ?run FILTER (STRBEFORE(?run, "/") <= ?day && STRAFTER(?run, "/") >= ?day) })
     FILTER NOT EXISTS { ?inUse cascade:besideStopped|cascade:besideNotTaken ?beside ; cascade:inEntry ?entry }
-    FILTER NOT EXISTS { ?entry cascade:askedAboutWith ?question . ?answer cascade:settlesQuestion ?question }
+    FILTER (NOT EXISTS { ?entry cascade:askedAboutWith ?question . ?answer cascade:settlesQuestion ?question }
+            || EXISTS { ?entry cascade:askedAboutWith/cascade:reopenedDuring ?again FILTER (STRBEFORE(?again, "/") <= ?day && STRAFTER(?again, "/") >= ?day) })
   } UNION {
     BIND ("judged-different-still-joined" AS ?kind)
     ?record cascade:currentlyDifferent ?otherRecord ; cascade:inEntry ?entry .
