@@ -1250,11 +1250,11 @@ class TestATimeThatIsNoTime:
 
 
 class Prescribed(Pod):
-    """Records of one medicine, each prescribed on the day its state names last."""
+    """Records of one medicine, each prescribed on the day its state names last and completed, so that none puts another aside."""
     KIND, NAME = CASCADE.PrescribedOrReportedMedication, CASCADE.drugName
 
     def withdrawal(self, version, says):
-        return [(version, CASCADE.prescribedOrReported, Literal("prescribed")), (version, CASCADE.workflowStatus, Literal("active")),
+        return [(version, CASCADE.prescribedOrReported, Literal("prescribed")), (version, CASCADE.workflowStatus, Literal("completed")),
                 (version, CASCADE.prescriptionWrittenDate, Literal("-".join(says.split()[2:]), datatype=XSD.date, normalize=False))]
 
 
