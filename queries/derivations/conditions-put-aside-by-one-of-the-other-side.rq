@@ -1,0 +1,45 @@
+# The records that say a condition is over, each with one of its entry that says it is active on the other side of the body
+# (cascade:putAsideBy, C6). entry-sightings.rq takes neither the entry's lead nor its status from the one that is over while the
+# other is in the running, whichever is newer, and date-member-candidates.rq no date. FHIR R4's clinicalStatus is "The clinical
+# status of the condition", the record's own: that an arthritis of the right knee is resolved says nothing of the left knee's.
+# That the entry then reads as active is this vocabulary's choice, and no source's word: to miss an illness that is still there
+# is the worse mistake. active-allergies-beside-one-over.rq says beside it that one is over.
+# The sides are what the sources wrote: the name of one has the word "left" and not "right", and that of the other "right" and
+# not "left", each as a whole word in any letter case. A name with neither or with both states no side, and no side is read from
+# a code. It reads English alone: beside a name in another language all is as if no side were stated.
+# What a person said comes first: one they placed by a Before, outside a cycle, after any that is active is not put aside,
+# nor is any of an entry of which they entered themselves that the condition is over.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?over cascade:putAsideBy ?active }
+WHERE {
+  { SELECT DISTINCT ?over ?active ?entry ?overState
+    WHERE {
+      ?over cascade:recordKind "Condition" ; cascade:inEntry ?entry ; cascade:currentRevision ?overState ; pav:hasCurrentVersion ?ended .
+      ?ended cascade:clinicalStatus ?status ; cascade:conditionName ?endedName .
+      FILTER (?status IN ("resolved", "inactive", "remission"))
+      ?active cascade:inEntry ?entry ; pav:hasCurrentVersion ?going .
+      ?going cascade:clinicalStatus ?goes ; cascade:conditionName ?goingName .
+      FILTER (?goes IN ("active", "recurrence", "relapse"))
+      BIND (REGEX(LCASE(STR(?endedName)), "(^|[^a-z0-9])left([^a-z0-9]|$)") AS ?endedLeft)
+      BIND (REGEX(LCASE(STR(?endedName)), "(^|[^a-z0-9])right([^a-z0-9]|$)") AS ?endedRight)
+      BIND (REGEX(LCASE(STR(?goingName)), "(^|[^a-z0-9])left([^a-z0-9]|$)") AS ?goingLeft)
+      BIND (REGEX(LCASE(STR(?goingName)), "(^|[^a-z0-9])right([^a-z0-9]|$)") AS ?goingRight)
+      FILTER ((?endedLeft && !?endedRight && ?goingRight && !?goingLeft) || (?endedRight && !?endedLeft && ?goingLeft && !?goingRight))
+    } }
+  FILTER NOT EXISTS { ?over cascade:currentVersionNegativeStatement ?overSaysNo }
+  FILTER NOT EXISTS { ?active cascade:currentVersionNegativeStatement ?activeSaysNo }
+  FILTER NOT EXISTS {
+    ?entered cascade:inEntry ?entry ; cascade:currentRevision ?enteredState ; pav:hasCurrentVersion/cascade:clinicalStatus ?word .
+    FILTER (?word IN ("resolved", "inactive", "remission"))
+    FILTER NOT EXISTS { ?enteredState prov:wasDerivedFrom ?document }
+  }
+  FILTER NOT EXISTS {
+    ?earlier cascade:judgedBefore+ ?overState .
+    FILTER NOT EXISTS { ?overState cascade:judgedBefore+ ?earlier }
+    ?before cascade:currentRevision ?earlier ; cascade:inEntry ?entry ; pav:hasCurrentVersion/cascade:clinicalStatus ?stillGoing .
+    FILTER (?stillGoing IN ("active", "recurrence", "relapse"))
+  }
+}

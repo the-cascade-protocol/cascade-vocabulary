@@ -560,6 +560,21 @@ Feature: Currency
     diagnosis often does not; never resolved for an episode that ended before. It is so whichever file is the newer, and of
     what the person entered too, but not where their Before places the later one's state before the other's.
 
+    Records under one broad code may be of two sides of the body. SNOMED CT 239873007 is an arthritis of a knee, left or right.
+    The records stay one entry (M27), but one that says it is over ends none that says it is active, recurring or relapsed when
+    their names state opposite sides: the cascade:conditionName of one has the word "left" and not "right", and that of the other
+    "right" and not "left", each as a whole word in any letter case. Then the one that is over gives the entry neither its lead,
+    its status nor its dates (cascade:putAsideBy, queries/derivations/conditions-put-aside-by-one-of-the-other-side.rq), whichever
+    file is the newer: the entry is active, and its name, its first codes and its dates are the active one's. FHIR R4's
+    clinicalStatus is "The clinical status of the condition"
+    (https://hl7.org/fhir/R4/condition-definitions.html#Condition.clinicalStatus), the record's own, so it states nothing of the
+    other side's. That the entry shows the active one is our choice, and no source's word, and where it is mistaken, an illness
+    that is over is still listed and none that is active is missed. Names that state no side, or both, or one alone, change nothing,
+    and nor do two codes: an illness is often coded anew as it goes on, a pregnancy by its trimester, and its end is its end. No
+    side is read from a code, whose own name the pod does not keep, and the words are read in English alone. A record's own next state ends it,
+    whatever its name (C2). What a person said stands above this: a Before that places an active one's state before that of the
+    one that is over, and their own entry of the condition as over.
+
     An entry takes its name and codes from its lead, and shows
     each member's current values, the lead's first, then those of the member that would lead the rest, and so on, so a
     reader orders members by the sources' dates and never by when each arrived. No merged record is stored, and no triple of a version is copied, so no count over the union sees one twice.
@@ -1106,6 +1121,8 @@ Feature: Currency
       server that changed one record still gives the other. Nor does a later document whose own resolved one is an episode
       before: where the active record gives no onset, and the end the other gives can be before a day on which the source still
       said active, that end says nothing of the illness it said was active then, and the condition is listed, with the word.
+      Nor does one whose name states the other side (C6): the condition reads active, with the word where that
+      source, or another, said that the other is over on no earlier day, or on a day no one knows.
       And what the person entered of their own condition may be its status (C6). Where that is active, it is shown as they said
       it, with no word. Where a source's later word makes the entry read over, theirs is a record that says active as any
       other: the condition stays listed, with the word. What they entered as over answers each record whose state the pod held

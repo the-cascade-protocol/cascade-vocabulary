@@ -1,8 +1,10 @@
 # The members of an entry its date may be taken from, before the sources' dates rank them (entry-picks.rq): those that may
 # speak for it (speaking-members.rq) and state one. Any entry whose members state an onset date, a condition's as well as an
 # allergy's, takes its onset date the same way, among the members that state one. A condition that was over before
-# another of the entry began gives none (conditions-over-before-another-began.rq). Nor does a vaccination or a procedure only planned, while
-# another that speaks says that it was not done or is not to be done: the day it was planned for is then a day of nothing.
+# another of the entry began gives none (conditions-over-before-another-began.rq), nor does one put aside by another of the other side
+# (conditions-put-aside-by-one-of-the-other-side.rq).
+# Nor does a vaccination or a procedure only planned, while another that speaks says that it was not done or is not to be
+# done: the day it was planned for is then a day of nothing.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
@@ -15,7 +17,7 @@ WHERE {
   ?entry cascade:speakingMember ?member .
   ?member pav:hasCurrentVersion ?version .
   ?version ?dateProperty ?date .
-  FILTER NOT EXISTS { ?member cascade:recordKind "Condition" ; cascade:overBefore ?later }
+  FILTER NOT EXISTS { ?member cascade:recordKind "Condition" ; cascade:overBefore|cascade:putAsideBy ?later }
   FILTER NOT EXISTS {
     ?member cascade:recordKind ?act . ?version cascade:planned ?isPlanned .
     FILTER (?act IN ("Immunization", "Procedure") && ?isPlanned = true)
