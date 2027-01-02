@@ -7,19 +7,19 @@
 #     request the last of the ends it was planned to run to (cascade:dosageBoundsPeriodEnd), since one stopped early was over by then, else
 #     the day it was written; the other's the day it was written, or the start a report gives. A month or a year is every day in
 #     it. When a request was stopped is not read: FHIR R4 has no element for it. One that states no such day is in no order;
-#   - the other is a report of the class active, and its source said so on a later day than the stop the one gives: FHIR R4's
-#     active, of a statement, is "The medication is still being taken", so a use that goes on after that stop was reported.
+#   - the other is a report of the class active, and it was said on a later day than the stop the one gives
+#     (cascade:saidOnDay, reports-of-use-said-on.rq): FHIR R4's active, of a statement, is "The medication is still being taken", so a use that goes on after that stop was reported.
 #     Not read of a stop the person entered, which is their own word against the report (stopped-beside-in-use.rq);
 #   - the other names it as its prior prescription, and the days put neither later (cascade:followsPriorPrescription);
 #   - a person's Before places it before the other, directly or through others, outside a cycle (C4). Not read of a list that
 #     says the medication is not taken: what answers that one is whether the person takes it.
 # A list that says it is not taken is of its stop where it gives one, else of the day its source said so.
-# The day a source said what a report says is the day it was asserted, where it states one (cascade:assertedDate, FHIR R4's
-# MedicationStatement.dateAsserted: "The date when the medication statement was asserted by the information source."), a month
-# or a year being every day in it; else the day the ladder ranks its record by (cascade:lastObservedAsOf), and never the day a
-# file was brought in, which says nothing of when.
-# cascade:stopBeforeReport is the second of these alone, and holds too of a report with a start and no stop that its source
-# gave on a later day than that stop. FHIR R4, of the time a medication was taken: "If the medication is still being taken at
+# A list that says it is not taken was said no later than the day it was asserted (cascade:assertedDate), a month or a year being
+# every day in it, and where it states none than the day the ladder ranks its record by (cascade:lastObservedAsOf), as its file was
+# made then: never the day a file was brought in, which says nothing of when. That day is no day on which the one in use was
+# said: a file made in November can hold what was said in January, and says nothing of October.
+# cascade:stopBeforeReport holds of a report in use, or one with a start and no stop, that its source asserted on a later day than
+# that stop, and where it states no such day still gave after it, by the day its record is ranked by. FHIR R4, of the time a medication was taken: "If the medication is still being taken at
 # the time the statement is recorded, the "end" date will be omitted." That leans to a use that went on after the stop, and
 # does not say so, so the stop is not over before it: medications-put-aside-by-one-in-use.rq keeps the one listed, and
 # stopped-beside-in-use.rq says the other beside it.
@@ -107,10 +107,12 @@ WHERE {
     FILTER NOT EXISTS { ?inUseNow cascade:prescribedOrReported "prescribed" }
     VALUES (?seenDated ?seenLength ?seenFirst) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
     FILTER (DATATYPE(?seen) = ?seenDated)
-    BIND (CONCAT(SUBSTR(STR(?seen), 1, ?seenLength), ?seenFirst) AS ?saidOn)
+    BIND (CONCAT(SUBSTR(STR(?seen), 1, ?seenLength), ?seenFirst) AS ?givenOn)
   }
-  BIND (COALESCE(?stopGiven = 1 && ?saidOn > ?lastDay, false) AS ?reportedAfter)
-  BIND (?reportedAfter && EXISTS { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive }
+  OPTIONAL { SELECT ?inUseNow (MAX(STR(?day)) AS ?saidOn)
+             WHERE { ?sighting cascade:saidOnDay ?day ; cascade:sightingOf/cascade:version ?inUseNow } GROUP BY ?inUseNow }
+  BIND (COALESCE(?stopGiven = 1 && ?givenOn > ?lastDay, false) AS ?givenAfter)
+  BIND (COALESCE(?stopGiven = 1 && ?saidOn > ?lastDay, false) && EXISTS { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive }
         && EXISTS { ?over cascade:currentRevision/prov:wasDerivedFrom ?itsDocument } AS ?overByReport)
   BIND (COALESCE(?firstDay > ?lastDay, false)
         || EXISTS { ?inUse cascade:followsPriorPrescription ?over }
@@ -119,6 +121,6 @@ WHERE {
                     ?inUse cascade:currentRevision ?inUseState .
                     ?overState cascade:judgedBefore+ ?inUseState
                     FILTER NOT EXISTS { ?inUseState cascade:judgedBefore+ ?overState } } AS ?overOtherwise)
-  FILTER (IF(?order = cascade:stopBeforeReport, ?reportedAfter,
+  FILTER (IF(?order = cascade:stopBeforeReport, ?givenAfter,
              IF(?order = cascade:overBefore, ?overByReport || ?overOtherwise, ?overByReport && !?overOtherwise)))
 }

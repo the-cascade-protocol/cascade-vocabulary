@@ -1,0 +1,36 @@
+# The day on which a report of use was said, by each time it was given (cascade:saidOnDay, C6h): the first day that the first
+# there is of these can mean.
+#   - when its information source asserted it (cascade:assertedDate), FHIR R4's MedicationStatement.dateAsserted: "The date when
+#     the medication statement was asserted by the information source.";
+#   - when its author wrote it (cascade:recordedDate), a C-CDA entry's own author/time;
+#   - when its document's author wrote that (pav:authoredOn). HL7's C-CDA R2.1
+#     (https://hl7.org/cda/us/ccda/StructureDefinition-AuthorParticipation.html): "CDA R2 requires that Author and Author timestamp
+#     be asserted in the document header. From there, authorship propagates to contained sections and contained entries, unless
+#     explicitly overridden." Of a FHIR document it is Composition.date: "Note that this is the time of authoring. When packaged
+#     in a document, Bundle.timestamp is the date of packaging.";
+#   - of what the person entered, the day they did.
+# No other time says it: not when a file was made or its records gathered, when a server answered, when it last changed the
+# record, nor when a file was brought in. One that gives none of these was said on no known day. Nor does the day it speaks of
+# (cascade:medicationUseTime, or a start) say when it was said.
+# medications-over-before-another-in-use.rq, reports-not-known-to-follow.rq, marks-that-a-repeat-leaves.rq and
+# answers-that-reach-a-question.rq read it.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?sighting cascade:saidOnDay ?day }
+WHERE {
+  ?version cascade:prescribedOrReported ?how .
+  FILTER (?how != "prescribed")
+  FILTER NOT EXISTS { ?version cascade:medicationRequestIntent ?intent }
+  ?sighting cascade:sightingOf/cascade:version ?version .
+  OPTIONAL { ?version cascade:assertedDate ?asserted }
+  OPTIONAL { ?version cascade:recordedDate ?recorded }
+  OPTIONAL { ?sighting cascade:sightedInDocument/pav:authoredOn ?authored }
+  OPTIONAL { ?sighting cascade:observedAsOfBasis ?basis ; cascade:observedAsOf ?entered FILTER (?basis = cascade:ObservedFromEntrySessionStarted) }
+  BIND (COALESCE(?asserted, ?recorded, ?authored, ?entered) AS ?said)
+  VALUES (?dated ?length ?first) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+  FILTER (DATATYPE(?said) = ?dated)
+  BIND (STRDT(CONCAT(SUBSTR(STR(?said), 1, ?length), ?first), xsd:date) AS ?day)
+}

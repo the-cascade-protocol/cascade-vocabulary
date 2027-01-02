@@ -381,11 +381,12 @@ class TestTermsTheShapesAndOntologyAgreeOn:
 
             Each property whose range is the union of the four date types is compared with the `sh:in` list of
             `cascade:absentValueProperty`; one that the list leaves out fails, but the two bounds and the events of a structured
-            dosage, which no adapter writes an absent reason for and nothing reads, and a result's date-time value, whose
+            dosage and when a document's author wrote it, which no adapter writes an absent reason for and nothing reads, and a result's date-time value, whose
             absence is its `cascade:resultValueKind`'s, as any other value's is.
             """
             dated = partial_date_properties() - {CASCADE_NS.dosageBoundsPeriodStart, CASCADE_NS.dosageBoundsPeriodEnd,
-                                                 CASCADE_NS.dosageEvent, CASCADE_NS.resultValueDateTime}
+                                                 CASCADE_NS.dosageEvent, CASCADE_NS.resultValueDateTime,
+                                                 URIRef("http://purl.org/pav/authoredOn")}
             assert dated and sorted(dated - listed_by_a_shape(CASCADE_NS.absentValueProperty)) == []
 
     class TestGivenAnyPropertyAValueCanBeAbsentFor:
