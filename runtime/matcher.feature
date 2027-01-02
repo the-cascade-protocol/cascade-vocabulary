@@ -1655,7 +1655,7 @@ Feature: The matcher's procedure
     a variant interpretation, a medication or a medication dispense; a workflow status declined of a medication dispense;
     and a note's content status entered-in-error. A record is negative when its current version is. A row (record, other) of a comparison (M4) is a match only when both are
     negative or neither is, so the matcher writes no judgment that holds a negative and a record that is not, whatever
-    rule would join them, and two negatives a rule joins, as two allergies of one code that their sources each refute,
+    rule would join them, but for two it joined while neither was (M28), and two negatives a rule joins, as two allergies of one code that their sources each refute,
     are the same. A planned vaccination or procedure is negative: it never joins a record of the act itself, and a
     read of what was given counts it not. The comparisons are unchanged, so a rule list names the same queries by the
     same hashes (M11). A Same over a negative and a positive that the person judged
@@ -1839,6 +1839,13 @@ Feature: The matcher's procedure
     Of two records that earlier runs compared, it files a judgment only when they are not one entry now, or when neither is negative and the matcher joined them only
     while both were, since those joins end once one says no. So a record
     that changes and is joined as before writes nothing, and one that swaps between two states writes no more than the two of them need.
+
+    When one record of an entry changes, the others stay as they were joined, whichever of them the matcher's Sames name: where
+    three hospitals list one allergy, one rules it out and another corrects its code, the one that lists it still and the one that rules it out stay one
+    entry, marked. So a record that now says no as C6h's says-no reads it, and one that is not negative, match all the same when matcher's Sames made from
+    versions none of which was negative joined them, directly or through others, whether or not those Sames still count, and the rule gives the two now.
+    Such a Same names the two kinds alone, a record of the one with those of the other, and has as its
+    prov:wasDerivedFrom, for each record that says no, a version such a Same was made from, the least named, and for the others the current one. This is not so of conditions, which M26 keeps apart.
 
     A Same or a Different that a person made is asked nothing of this: it stands until a person takes it back. Nor is a
     record that changed joined, among those compared before, with any that would bring two records a person judged
