@@ -1021,7 +1021,8 @@ Feature: Currency
       of two judgments by one source is its last word, and that the later of two sources' would undo the earlier no sentence says. The second
       hospital may be wrong, or may have stopped another course. So the two are both shown, the entry leans to the one that says it is taken,
       whichever is newer, and the person is asked, as they are where the two are two entries: our choice, and no source's word.
-      It is so beside a report with a start and no stop too, and beside one that gives an end and no status while that use may run.
+      It is so beside a report with a start and no stop too, and beside one that gives an end and no status while that use may run, but where that end had come by the
+      day the other source said that it was stopped, or gives for the stop: by then both say that it was over.
       Only the last word of the source that has it counts. Where that source's own list says since that it was stopped, is on hold or that the
       course ran out, the two sources agree, and the medicine leaves the list with no word. So it does where the one source that has it stops it.
       A report completed is no such stop, whoever gives it: it is a course that ran out, and the newer of the two stands. FHIR R4 says of it "The medication is no longer being taken",

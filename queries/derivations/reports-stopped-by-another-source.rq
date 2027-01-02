@@ -9,11 +9,14 @@
 # Only a source's last word counts: none is set beside one in use whose own source has said since that it ended, or is on hold: a report of
 # the entry that no rule puts before that one (medications-over-before-another-in-use.rq, reports-not-known-to-follow.rq), and that was not said on
 # that day or before.
+# Nor is one set beside a report that gives an end of its own (cascade:mayRunDuring, reports-with-a-stated-end.rq) which had come by the day
+# the other source said that it was stopped, or gives for the stop: by then both say that it was over.
 # One completed is a course that ran out, and no stop: of two such reports the newer stands. Nor is it read of what the
 # person entered as stopped, which is their own word, nor of a prescription, which says nothing of use.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?halted cascade:stoppedByAnotherSource ?inUse }
 WHERE {
@@ -34,6 +37,17 @@ WHERE {
       FILTER NOT EXISTS { ?inUseNow cascade:medicationRequestIntent ?itsIntent }
       FILTER NOT EXISTS { ?inUseNow cascade:prescribedOrReported "prescribed" }
       FILTER (?source != ?itsSource && NOT EXISTS { ?source cascade:currentlySameOrganization+ ?itsSource })
+      FILTER NOT EXISTS {
+        ?inUse cascade:mayRunDuring ?period .
+        ?haltedNow cascade:medicationUseEndDate ?stop .
+        VALUES (?stopDated ?stopLength ?stopRest) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+        FILTER (DATATYPE(?stop) = ?stopDated && CONCAT(SUBSTR(STR(?stop), 1, ?stopLength), ?stopRest) >= STRAFTER(?period, "/"))
+      }
+      FILTER NOT EXISTS {
+        ?inUse cascade:mayRunDuring ?itsPeriod .
+        ?haltedSighting cascade:sightingOf/cascade:version ?haltedNow ; cascade:saidOnDay ?haltedDay .
+        FILTER (STR(?haltedDay) >= STRAFTER(?itsPeriod, "/"))
+      }
     } }
   FILTER NOT EXISTS {
     ?own cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle ?ownClass ; pav:hasCurrentVersion ?ownNow ; cascade:listedBy ?ownSource .
