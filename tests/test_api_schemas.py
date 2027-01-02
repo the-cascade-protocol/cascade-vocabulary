@@ -585,6 +585,8 @@ PINNED["0.51.0"] = PINNED["0.50.0"]
 PINNED["0.52.0"] = PINNED["0.51.0"]
 # So did one that added what an adapter reported of a document to an import read, and to a record read when asked.
 PINNED["0.53.0"] = PINNED["0.52.0"]
+# One that says of an allergy, a vaccination or a procedure that a record of another entry says no to it.
+PINNED["0.54.0"] = PINNED["0.53.0"]
 ANNOTATE ={"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "text": "Why?", "about": ["allergy@r:25a4876c740b"],
             "purpose": "question"}
 NESTED = {"id": "urn:uuid:0d6b2f6e-3f1c-4a59-9c2e-6a7d1b8e4f20", "records": [

@@ -48,7 +48,8 @@
 #   do-not-take, says-no (C6h): an entry whose records disagree on the word of cascade:EntryDisagreements that is the kind
 #     (queries/reads/disagreements.rq), until a person's Acknowledged of that word names every record the item names and, for
 #     each, the document its current revision came from (N16): so it is listed again once one of them changed or another says
-#     no. It names the records on both sides, and for do-not-take the one that says so may be in another entry.
+#     no. It names the records on both sides, and the one that says so may be in another entry: for do-not-take, and for says-no of an
+#     allergy, a vaccination or a procedure.
 #   one-stopped (C6h): a medication entry with a record in use and another, in the entry or another, stopped or on hold (cascade:besideStopped), until a
 #     person's answer that they take it, stopped or are not sure settles it (cascade:settlesQuestion): so it asks once, until a
 #     source says something new.

@@ -155,18 +155,21 @@ SELECT DISTINCT ?record ?judgment WHERE {
   UNION { ?judgment cascade:verdict cascade:Same ; prov:wasDerivedFrom ?version . ?version prov:specializationOf ?record }
   ?version %s ?value . %s }"""
 
+# The kinds of which a record that says no is marked beside one of another entry (C6h), so no join need hold the two.
+MARKED_APART = (CASCADE.AllergyOrIntolerance, CASCADE.Vaccination, CASCADE.MedicalProcedure)
 SAYS_NO = {CASCADE.RefutedStatement, CASCADE.StatedAbsentStatement, CASCADE.NotDoneStatement, CASCADE.NoneKnownStatement}
 
 
 @cache
 def judged_again():
-    """The query of each rule of the current rule list whose Sames M28 judges again, every rule but a medication's, and
-    whether it compares conditions."""
+    """The query of each rule of the current rule list whose Sames M28 judges again, every rule but a medication's,
+    whether it compares conditions, and whether it compares a kind two entries of which C6h's says-no holds between."""
     rows = Graph()
     for path in sorted((ROOT / "runtime" / "rule-list").glob("*.ttl")):
         rows.parse(path, format="turtle")
     return {rule: ((QUERIES / str(rows.value(row, CASCADE.queryPath))).read_text(encoding="utf-8"),
-                   (row, CASCADE.appliesToClass, CASCADE.ProblemOrDiagnosis) in rows)
+                   (row, CASCADE.appliesToClass, CASCADE.ProblemOrDiagnosis) in rows,
+                   any((row, CASCADE.appliesToClass, kind) in rows for kind in MARKED_APART))
             for row, rule in rows.subject_objects(CASCADE.matcherRule)
             if (row, CASCADE.queryPath, None) in rows
             and (row, CASCADE.appliesToClass, CASCADE.PrescribedOrReportedMedication) not in rows}
@@ -192,8 +195,8 @@ def ended(store, lens, loaded):
     """M28: each matcher's Same a member of which has another current version than it was made from, or that rests on a
     condition's number, whose rule gives no one of its members with each of the others, over the pod as it is derived while
     every such Same counts; or whose members are some negative and some not, but for conditions, which
-    derivations/different-pairs.rq keeps apart, and for a Same made from no negative version whose negative members all say no
-    as says-no reads it (C6h)."""
+    derivations/different-pairs.rq keeps apart, and, of a kind that is not marked between entries, for a Same made from no
+    negative version whose negative members all say no as says-no reads it (C6h)."""
     judgments = {}
     for row in store.select(JUDGED_AGAIN):
         if row["rule"] in judged_again():
@@ -212,14 +215,14 @@ def ended(store, lens, loaded):
             if statement in SAYS_NO:
                 says_no.add(row["record"])
 
-    def hides_a_yes(judgment, members):
+    def hides_a_yes(judgment, rule, members):
         return bool(members & negative) and bool(members - negative) and (
-            judgment in made_of_no or not members & negative <= says_no)
+            judged_again()[rule][2] or judgment in made_of_no or not members & negative <= says_no)
     joined = {rule: {(row["record"], row["other"]) for row in counted.select(judged_again()[rule][0])}
               for rule in {rule for _, rule in judgments}}
     return {(judgment, CASCADE.membersNoLongerJoined, Literal(True))
             for (judgment, rule), members in judgments.items()
-            if not judged_again()[rule][1] and hides_a_yes(judgment, members)
+            if not judged_again()[rule][1] and hides_a_yes(judgment, rule, members)
             or not any(all((one, other) in joined[rule] for other in members - {one}) for one in members)}
 
 

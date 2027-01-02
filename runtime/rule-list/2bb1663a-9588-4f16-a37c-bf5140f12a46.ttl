@@ -5,7 +5,7 @@
     cascade:justifiedAs cascade:SameCode ;
     cascade:appliesToClass cascade:AllergyOrIntolerance , cascade:MedicalProcedure ;
     cascade:queryPath "matcher/same-code-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;98WYun23A2NUMgKC2n1J4YSy7KLZtLv3U-QsmfUxg5U> .
+    cascade:queryHash <ni:///sha-256;mkBJQ7gbBmiUfYq9t6mWdqFNtEhHnbTbzDIPQwez80k> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameCodeAndDateRule ;

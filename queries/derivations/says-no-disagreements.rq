@@ -1,14 +1,154 @@
-# The members of an entry that say no, beside another member that makes no negative statement (cascade:besideSaysNo, C6h):
-# ruled out (refuted), not observed (stated as absent), not done, or none known (negative-members.rq). That an act only
-# planned, one withdrawn, a dispense declined, a medication not taken and a record entered in error do not count is this
-# vocabulary's choice; a request that a medication not be taken is do-not-take-disagreements.rq's.
+# The records that say no beside one that makes no negative statement (cascade:besideSaysNo, C6h): ruled out (refuted), not
+# observed (stated as absent), not done, or none known (negative-members.rq). That an act only planned, one withdrawn, a dispense
+# declined, a medication not taken and a record entered in error do not count is this vocabulary's choice; a request that a
+# medication not be taken is do-not-take-disagreements.rq's.
+#
+# The two are of one entry; or, of an allergy, a vaccination or a procedure, of two that the matcher's rules for the kind would join
+# if one of them did not say no (matcher.feature, M26), by what their current versions state: an allergy of one code, or of one
+# ingredient by the current product ingredients tables (R1, R3); a vaccination of one code, or one group by the current
+# vaccine groups tables, and one day or exact time (R2, R4); a procedure of one SNOMED CT code (R1).
+#
+# Two of two entries are no disagreement where the days say that they are of two times:
+#   - the one that says no was said, or is of an act that was not done, before the other began. An allergy begins on the day it was
+#     identified, FHIR R4's AllergyIntolerance.onset[x] (https://hl7.org/fhir/R4/allergyintolerance-definitions.html): "Estimated
+#     or actual date, date-time, or age when allergy or intolerance was identified.", or had a reaction on a later day
+#     (lastOccurrence: "Represents the date and/or time of the last known occurrence of a reaction event."); not on the day it was
+#     recorded, as a clinic records what it is told. An act begins on its own day. What says no and is of no day of its own was said on
+#     the first day its source gave the state the record is in now, after any other state of it, as a file that lists it again says
+#     nothing new; where another state was given as late, on the day its record is ranked by (C2, cascade:lastObservedAsOf). Never
+#     on the day a file was brought in, nor one a ClockDiscounted discounts;
+#   - of a procedure, the act that was not done is of a later day than the one that was.
+# Nor is it one where one source gives both (cascade:listedBy, an organization judged the same as another being one with it), of a
+# vaccination or a procedure, unless the two are of one code and one day: a vaccine given in place of another of its group, or one
+# procedure done and another not, are two events of one clinic, which knows its own acts. That is our choice.
+# A month or a year is every day in it. Where the days do not say so, the two stand beside each other: our choice.
+#
+# A person's Different, or a Separate, of the one that says no and a record of the other's entry ends it, but not one that may have been said before what a
+# source says now (copied-answers-that-may-precede-a-state.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?record cascade:besideSaysNo ?other }
 WHERE {
-  VALUES ?statement { cascade:RefutedStatement cascade:StatedAbsentStatement cascade:NotDoneStatement cascade:NoneKnownStatement }
-  ?other cascade:currentVersionNegativeStatement ?statement ; cascade:inEntry ?entry .
-  ?record cascade:inEntry ?entry .
-  FILTER NOT EXISTS { ?entry cascade:passedOverMember ?record }
-  FILTER NOT EXISTS { ?record cascade:currentVersionNegativeStatement ?no }
+  {
+    VALUES ?statement { cascade:RefutedStatement cascade:StatedAbsentStatement cascade:NotDoneStatement cascade:NoneKnownStatement }
+    ?other cascade:currentVersionNegativeStatement ?statement ; cascade:inEntry ?entry .
+    ?record cascade:inEntry ?entry .
+    FILTER NOT EXISTS { ?entry cascade:passedOverMember ?record }
+    FILTER NOT EXISTS { ?record cascade:currentVersionNegativeStatement ?no }
+  } UNION {
+    { SELECT DISTINCT ?record ?recordNow ?other ?otherNow ?kind
+      WHERE {
+        { SELECT DISTINCT ?other ?otherNow ?kind
+          WHERE {
+            VALUES ?statement { cascade:RefutedStatement cascade:StatedAbsentStatement cascade:NotDoneStatement cascade:NoneKnownStatement }
+            ?other cascade:currentVersionNegativeStatement ?statement ; cascade:recordKind ?kind ; pav:hasCurrentVersion ?otherNow .
+            FILTER (?kind IN ("Allergy", "Immunization", "Procedure"))
+          } }
+        {
+          ?otherNow cascade:allergenCode ?code . ?recordNow cascade:allergenCode ?code
+        } UNION {
+          ?otherNow cascade:procedureCode ?code . ?recordNow cascade:procedureCode ?code
+          FILTER (STRSTARTS(STR(?code), "http://snomed.info/id/"))
+        } UNION {
+          ?otherNow cascade:vaccineCode ?code ; cascade:displayDate ?date . ?recordNow cascade:vaccineCode ?code ; cascade:displayDate ?date
+        } UNION {
+          VALUES (?stated ?tableKind ?relation) {
+            (cascade:allergenCode cascade:ProductIngredients obo:RO_0002248)
+            (cascade:vaccineCode  cascade:VaccineGroups      obo:RO_0002350)
+          }
+          ?series cascade:tableKind ?tableKind ; pav:hasCurrentVersion ?origin .
+          ?otherNow ?stated ?itsCode .
+          GRAPH ?origin { ?itsRow owl:annotatedSource ?itsCode ; owl:annotatedProperty ?relation ; owl:annotatedTarget ?shared .
+                          ?row owl:annotatedTarget ?shared ; owl:annotatedProperty ?relation ; owl:annotatedSource ?code }
+          ?recordNow ?stated ?code .
+          FILTER (?stated = cascade:allergenCode || EXISTS { ?otherNow cascade:displayDate ?day . ?recordNow cascade:displayDate ?day })
+        }
+        ?record pav:hasCurrentVersion ?recordNow ; cascade:recordKind ?kind .
+      } }
+    ?other cascade:inEntry ?itsEntry .
+    ?record cascade:inEntry ?entry .
+    FILTER (?entry != ?itsEntry)
+    FILTER NOT EXISTS { ?record cascade:currentVersionNegativeStatement ?no }
+    FILTER (?kind != "Immunization" || EXISTS {
+      ?recordNow cascade:displayDate ?exact .
+      FILTER (DATATYPE(?exact) IN (xsd:date, xsd:dateTime))
+      FILTER NOT EXISTS { ?recordNow cascade:paddedDateTime ?padded }
+      FILTER NOT EXISTS { ?otherNow cascade:paddedDateTime ?otherPadded }
+    })
+    OPTIONAL {
+      { SELECT ?recordNow (MAX(CONCAT(SUBSTR(STR(?from), 1, ?fromLength), ?fromFirst)) AS ?began)
+        WHERE {
+          ?recordNow cascade:onsetDate|cascade:lastReactionDate|cascade:procedureDate ?from .
+          VALUES (?fromDated ?fromLength ?fromFirst) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+          FILTER (DATATYPE(?from) = ?fromDated)
+        }
+        GROUP BY ?recordNow }
+    }
+    OPTIONAL {
+      { SELECT ?recordNow (MAX(CONCAT(SUBSTR(STR(?to), 1, ?toLength), ?toLast)) AS ?ended)
+        WHERE {
+          ?recordNow cascade:procedureDate|cascade:procedureEndDate ?to .
+          VALUES (?toDated ?toLength ?toLast) { (xsd:gYear 4 "-12-31") (xsd:gYearMonth 7 "-31") (xsd:date 10 "") (xsd:dateTime 10 "") }
+          FILTER (DATATYPE(?to) = ?toDated)
+        }
+        GROUP BY ?recordNow }
+    }
+    OPTIONAL {
+      ?otherNow cascade:procedureDate ?notDone .
+      VALUES (?notDated ?notLength ?notFirst ?notLast) {
+        (xsd:gYear 4 "-01-01" "-12-31") (xsd:gYearMonth 7 "-01" "-31") (xsd:date 10 "" "") (xsd:dateTime 10 "" "") }
+      FILTER (DATATYPE(?notDone) = ?notDated)
+      BIND (CONCAT(SUBSTR(STR(?notDone), 1, ?notLength), ?notFirst) AS ?notFrom)
+      BIND (CONCAT(SUBSTR(STR(?notDone), 1, ?notLength), ?notLast) AS ?notTo)
+    }
+    OPTIONAL {
+      ?other cascade:currentRevision ?saying .
+      ?saying cascade:lastObservedAsOf ?seen ; cascade:lastObservedAsOfBasis ?basis .
+      FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
+    }
+    OPTIONAL {
+      { SELECT ?other (MIN(?given) AS ?first)
+        WHERE {
+          VALUES ?saysNo { cascade:RefutedStatement cascade:StatedAbsentStatement cascade:NotDoneStatement cascade:NoneKnownStatement }
+          ?other cascade:currentVersionNegativeStatement ?saysNo ; cascade:recordKind ?itsKind ; pav:hasCurrentVersion ?state .
+          FILTER (?itsKind IN ("Allergy", "Procedure"))
+          ?revision cascade:revisionOf ?other ; cascade:version ?state .
+          ?sighting cascade:sightingOf ?revision ; cascade:observedAsOf ?given ; cascade:observedAsOfBasis ?givenBy .
+          FILTER (?givenBy NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
+          FILTER NOT EXISTS { ?sighting cascade:observationTimeDiscountedBy ?discount }
+          FILTER NOT EXISTS {
+            ?another cascade:revisionOf ?other ; cascade:version ?anotherState .
+            FILTER (?anotherState != ?state)
+            ?itsSighting cascade:sightingOf ?another ; cascade:observedAsOf ?itsGiven .
+            FILTER (?itsGiven >= ?given)
+            FILTER NOT EXISTS { ?itsSighting cascade:observationTimeDiscountedBy ?itsDiscount }
+          }
+        }
+        GROUP BY ?other }
+    }
+    BIND (SUBSTR(STR(COALESCE(?first, ?seen)), 1, 10) AS ?saidBy)
+    FILTER (!COALESCE(COALESCE(?notTo, ?saidBy) < ?began, false))
+    FILTER (!COALESCE(?notFrom > ?ended, false))
+    OPTIONAL { ?record cascade:listedBy ?source }
+    OPTIONAL { ?other cascade:listedBy ?itsSource }
+    FILTER (?kind = "Allergy" || !(?source = ?itsSource || EXISTS { ?source cascade:currentlySameOrganization+ ?itsSource }) || EXISTS {
+      { ?recordNow cascade:vaccineCode ?given . ?otherNow cascade:vaccineCode ?given }
+      UNION
+      { ?recordNow cascade:procedureDate ?done . ?otherNow cascade:procedureDate ?notDoneOn .
+        FILTER (DATATYPE(?done) IN (xsd:date, xsd:dateTime) && DATATYPE(?notDoneOn) IN (xsd:date, xsd:dateTime)
+                && SUBSTR(STR(?done), 1, 10) = SUBSTR(STR(?notDoneOn), 1, 10)) }
+    })
+    FILTER NOT EXISTS {
+      ?mate cascade:inEntry ?entry .
+      ?apart prov:hadMember ?mate , ?other ; cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:wasAttributedTo/a prov:Person .
+      FILTER (?verdict IN (cascade:Different, cascade:Separate))
+      FILTER NOT EXISTS { ?apart cascade:fromMember ?apartFrom FILTER (?apartFrom != ?mate && ?apartFrom != ?other) }
+      FILTER NOT EXISTS { ?apart cascade:mayPrecedeStateOf ?news FILTER (?news = ?mate || ?news = ?other) }
+    }
+  }
 }

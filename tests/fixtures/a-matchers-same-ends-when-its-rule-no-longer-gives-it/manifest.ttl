@@ -13,7 +13,7 @@
 
 <#joined> a mf:QueryEvaluationTest ;
   mf:name "joined" ;
-  rdfs:comment "The matcher's Sames of r and of u join nothing (matcher.feature, M28). p stays joined, since both said yes as the Same was made and p1 now says no; q is joined by the person's judgment. The rule still gives s and t." ;
+  rdfs:comment "The matcher's Sames of p, of r and of u join nothing (matcher.feature, M28): p1 now says no, and is marked beside p2 as another entry (currency.feature, C6h). q is joined by the person's judgment. The rule still gives s and t." ;
   mf:action [ qt:query <joined.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <joined.tsv> .

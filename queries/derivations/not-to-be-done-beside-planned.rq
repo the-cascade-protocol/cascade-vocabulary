@@ -1,0 +1,52 @@
+# The records that ask that a vaccination not be given or a procedure not be done (cascade:doNotPerform true) beside a record that
+# plans it (cascade:planned true), as do-not-take-disagreements.rq has them of a medication (cascade:besideDoNotTake, C6h). The two
+# are of one entry; or of two that the matcher's rules join by their codes: a vaccination of one code, or of one group by the current
+# vaccine groups tables (R2, R4), and a procedure of one SNOMED CT code (R1). No day is asked for, as the day on which the thing
+# is not to be done is held by no term, and the two are marked whichever was said first: neither is a reason to leave the other.
+# A record that it was given or done is no plan, and what is asked not to be done says nothing against it. Nor is one only
+# called off or not done: that is no request.
+#
+# A person's Different, or a Separate, of the one that asks it and a record of the plan's entry ends it, as it does for
+# says-no-disagreements.rq, but not one that may have been said before what a source says now.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?record cascade:besideDoNotTake ?request }
+WHERE {
+  { SELECT DISTINCT ?record ?request ?entry ?itsEntry
+    WHERE {
+      { SELECT DISTINCT ?request ?requestNow ?kind ?itsEntry
+        WHERE {
+          ?requestNow cascade:doNotPerform ?isNotToBe FILTER (?isNotToBe = true)
+          ?request pav:hasCurrentVersion ?requestNow ; cascade:recordKind ?kind ; cascade:inEntry ?itsEntry .
+          FILTER (?kind IN ("Immunization", "Procedure"))
+        } }
+      {
+        ?record cascade:inEntry ?itsEntry ; pav:hasCurrentVersion ?recordNow
+      } UNION {
+        ?requestNow cascade:vaccineCode ?code . ?recordNow cascade:vaccineCode ?code . ?record pav:hasCurrentVersion ?recordNow
+      } UNION {
+        ?requestNow cascade:procedureCode ?code . ?recordNow cascade:procedureCode ?code . ?record pav:hasCurrentVersion ?recordNow
+        FILTER (STRSTARTS(STR(?code), "http://snomed.info/id/"))
+      } UNION {
+        ?series cascade:tableKind cascade:VaccineGroups ; pav:hasCurrentVersion ?origin .
+        ?requestNow cascade:vaccineCode ?itsCode .
+        GRAPH ?origin { ?itsRow owl:annotatedSource ?itsCode ; owl:annotatedProperty obo:RO_0002350 ; owl:annotatedTarget ?group .
+                        ?row owl:annotatedTarget ?group ; owl:annotatedProperty obo:RO_0002350 ; owl:annotatedSource ?code }
+        ?recordNow cascade:vaccineCode ?code . ?record pav:hasCurrentVersion ?recordNow
+      }
+      ?recordNow cascade:planned ?isPlanned FILTER (?isPlanned = true)
+      ?record cascade:recordKind ?kind ; cascade:inEntry ?entry .
+    } }
+  FILTER NOT EXISTS { ?entry cascade:passedOverMember ?record }
+  FILTER (?entry = ?itsEntry || NOT EXISTS {
+    ?mate cascade:inEntry ?entry .
+    ?apart prov:hadMember ?mate , ?request ; cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:wasAttributedTo/a prov:Person .
+    FILTER (?verdict IN (cascade:Different, cascade:Separate))
+    FILTER NOT EXISTS { ?apart cascade:fromMember ?apartFrom FILTER (?apartFrom != ?mate && ?apartFrom != ?request) }
+    FILTER NOT EXISTS { ?apart cascade:mayPrecedeStateOf ?news FILTER (?news = ?mate || ?news = ?request) }
+  })
+}

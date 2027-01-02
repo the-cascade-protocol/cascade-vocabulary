@@ -191,7 +191,7 @@ class Clinics(Pod):
                 self.add((version, CASCADE.rxNormCode, each.code))
         if each.status is not None:
             self.add((version, CASCADE.workflowStatus, Literal(each.status)))
-        self.add(*((version, CASCADE[name], Literal(value)) for name, value in each.more))
+        self.add(*((version, CASCADE[name], value if isinstance(value, (URIRef, Literal)) else Literal(value)) for name, value in each.more))
 
     def joins(self, *names):
         """A person's Same."""
