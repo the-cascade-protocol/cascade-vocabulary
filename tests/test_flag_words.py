@@ -50,6 +50,8 @@ CASES = {
         number("north", OLD, "7.1", status="cancelled", said=CRITICALLY), number("south", NEW, "4.1"), **{UNSAID: "north"}),
     "a number with words, and a newer record that the test was called off": entry(
         number("north", OLD, "7.1", said=CRITICALLY), Result("south", NEW, status="cancelled"), **{UNSAID: "north"}),
+    "a newer number that was called off, with words, which is not shown": entry(
+        number("north", OLD, "4.1"), number("south", NEW, "7.1", status="cancelled", said=CRITICALLY), **{UNSAID: "south"}),
     "an older record that the number was not observed, with words": entry(
         Result("north", OLD, Gives("7.1", said=CRITICALLY), absent=True), number("south", NEW, "4.1"), **{"says-no": "north"}),
     "a corrected result of the same identifier, the older with words": entry(

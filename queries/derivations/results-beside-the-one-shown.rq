@@ -19,7 +19,7 @@
 #   cascade:besideCriticalValueNotShown: the other states a value that is not the one shown, and flags it, or a component of
 #     it, critical: AA, HH or LL, HL7's "Critical abnormal" and the two codes under it.
 #   cascade:besideFlagWordsNotShown: the other states a value that is not the one shown, or none, and gives words for a flag
-#     (cascade:flagWords) that the record it is set beside does not give. What they mean no rule can tell.
+#     (cascade:flagWords) that the record whose value is shown does not give. What they mean no rule can tell.
 #   cascade:besideFlagNotShown: the same of any other flag but N, where neither of the first two says that there is another
 #     value and the record it is set beside does not state that flag too; and of a record with no value, beside a value, whose
 #     flag is neither N nor shown.
@@ -206,7 +206,7 @@ WHERE {
                    FILTER NOT EXISTS { ?showing pav:hasCurrentVersion/cascade:resultInterpretationCode ?given }
                    FILTER NOT EXISTS { ?showing pav:hasCurrentVersion/cascade:component/cascade:resultInterpretationCode ?given } } AS ?flagsOther)
     BIND (EXISTS { ?version cascade:flagWords ?given
-                   FILTER NOT EXISTS { ?showing pav:hasCurrentVersion/cascade:flagWords ?given } } AS ?wordsMore)
+                   FILTER NOT EXISTS { ?entry cascade:valueFrom/pav:hasCurrentVersion/cascade:flagWords ?given } } AS ?wordsMore)
     OPTIONAL { ?version cascade:resultInterpretationCode ?own }
     BIND (IF(?how = 0, ?own, ?none) AS ?flag)
     OPTIONAL { ?version cascade:component ?part . ?part cascade:resultInterpretationCode ?ofThePart .

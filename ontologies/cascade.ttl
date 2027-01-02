@@ -4367,7 +4367,7 @@ cascade:besideFlagNotShown a owl:ObjectProperty ;
 
 cascade:besideFlagWordsNotShown a owl:ObjectProperty ;
     rdfs:label "beside flag words not shown"@en ;
-    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value that is not the one shown, or none, and gives words for a flag (cascade:flagWords) that the record shown does not give (cascade:FlagWordsNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says that there are words, never what they mean."@en .
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value that is not the one shown, or none, and gives words for a flag (cascade:flagWords) that the record whose value is shown does not give (cascade:FlagWordsNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says that there are words, never what they mean."@en .
 
 cascade:numberAlsoNamesAPlan a owl:ObjectProperty ;
     rdfs:label "number also names a plan"@en ;
