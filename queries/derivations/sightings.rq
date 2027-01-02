@@ -18,7 +18,8 @@
 # act, or when a live pull (pav:retrievedBy, cascade:retrievedAgainOn) retrieved the document. A date the source gave
 # keeps its time. A live pull's sighting that rests on when the pull retrieved it names what it was pulled from, by
 # which such pulls are ordered (C2): the document's transmitter, else its server (cascade:serverBaseUrl); one that names
-# neither names none. A revision with no document, as a person's entry, or no act must match none: left unbound, either
+# neither names none. One that rests on when its source answered names that source in the same way, by which two answers
+# are an order (C5). A revision with no document, as a person's entry, or no act must match none: left unbound, either
 # would match every one there is.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX dct: <http://purl.org/dc/terms/>
@@ -30,7 +31,7 @@ CONSTRUCT {
   ?sighting a cascade:Sighting ; cascade:sightingOf ?revision ; cascade:sightedInDocument ?document ;
             cascade:sightedInAct ?act ; pav:lastUpdateOn ?changed ;
             cascade:observedAsOf ?observed ; cascade:observedAsOfBasis ?basis ;
-            cascade:observationTimeDiscountedBy ?discount ; cascade:pulledFrom ?source .
+            cascade:observationTimeDiscountedBy ?discount ; cascade:pulledFrom ?source ; cascade:answeredBy ?answerer .
 }
 WHERE {
   {
@@ -93,6 +94,7 @@ WHERE {
              FILTER (?role = cascade:TransmitterRole) }
   OPTIONAL { ?from cascade:serverBaseUrl ?server }
   BIND (IF(?basis = cascade:ObservedFromRetrieved && ?writersClock, COALESCE(?transmitter, IRI(STR(?server))), 1/0) AS ?source)
+  BIND (IF(?basis = cascade:ObservedFromAnswered, COALESCE(?transmitter, IRI(STR(?server))), 1/0) AS ?answerer)
   BIND (IRI(CONCAT("urn:cascade:sighting:",
                    SHA256(CONCAT(STR(?revision), " ", COALESCE(STR(?document), ""), " ", COALESCE(STR(?act), ""), " ",
                                  COALESCE(STR(?changed), ""), " ", STR(?observed))))) AS ?sighting)

@@ -3192,9 +3192,9 @@ cascade:Revision a owl:Class ;
 
 cascade:answeredAsOf a owl:DatatypeProperty ;
     rdfs:label "answered as of"@en ;
-    rdfs:comment "The instant a source answered as of: its records as they stood then. Not when the document was made, nor when it arrived."@en ;
+    rdfs:comment "The instant a source answered as of: its records as they stood then. Not when the document was made, nor when it arrived. Of a FHIR searchset Bundle it is the Bundle.timestamp, \"the time that the search set was assembled\", and of a history Bundle, \"the date that the history was assembled\"."@en ;
     rdfs:range xsd:dateTime ;
-    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc7089#section-2.1.1> .
+    rdfs:seeAlso <https://www.rfc-editor.org/rfc/rfc7089#section-2.1.1> , <https://hl7.org/fhir/R4/bundle-definitions.html#Bundle.timestamp> .
 
 cascade:answersForRecordClass a owl:ObjectProperty ;
     rdfs:label "answers for record class"@en ;
@@ -3226,13 +3226,13 @@ cascade:ObservedFromDocumentCreated a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
     skos:prefLabel "document made"@en ;
     skos:notation "document-created" ;
-    skos:definition "The time the source made the revision's document (dct:created): C-CDA's ClinicalDocument/effectiveTime, which \"Signifies the document creation time\", or the Bundle.timestamp of a FHIR document, searchset or history Bundle, \"The date/time that the bundle was assembled\"; a collection Bundle's is cascade:ObservedFromGathered. A time given only to the year, month or day, or with no time zone, is ranked as cascade:observedAsOf says."@en .
+    skos:definition "The time the source made the revision's document (dct:created): C-CDA's ClinicalDocument/effectiveTime, which \"Signifies the document creation time\", or the Bundle.timestamp of a FHIR document Bundle, \"the date the document was created\"; a searchset or history Bundle's is cascade:ObservedFromAnswered, and a collection Bundle's cascade:ObservedFromGathered. A time given only to the year, month or day, or with no time zone, is ranked as cascade:observedAsOf says."@en .
 
 cascade:ObservedFromAnswered a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
     skos:prefLabel "source answered"@en ;
     skos:notation "answered" ;
-    skos:definition "The source gave no date, neither one its document was made nor one the record changed: the instant a live pull's source answered as of (cascade:answeredAsOf)."@en .
+    skos:definition "The source gave no date, neither one its document was made nor one the record changed: the instant its source answered as of (cascade:answeredAsOf), as a live pull says, or the FHIR searchset or history Bundle a file holds."@en .
 
 cascade:ObservedFromGathered a skos:Concept ;
     skos:inScheme cascade:ObservedAsOfBases ;
@@ -3278,7 +3278,7 @@ cascade:ObservedFromConnectStarted a skos:Concept ;
 
 cascade:gatheredOn a owl:DatatypeProperty ;
     rdfs:label "gathered on"@en ;
-    rdfs:comment "Of a document that is a set of records someone put together, when they did, as FHIR's Bundle.timestamp says of a collection Bundle, \"The date/time that the bundle was assembled - i.e. when the resources were placed in the bundle.\" Whoever gathered them is often not their source, so it is no date the source gave and never the document's dct:created, which a document, searchset or history Bundle has. Not cascade:answeredAsOf, which is the source's answer, nor pav:retrievedOn, which is when the document itself was retrieved."@en ;
+    rdfs:comment "Of a document that is a set of records someone put together, when they did, as FHIR's Bundle.timestamp says of a collection Bundle, \"The date/time that the bundle was assembled - i.e. when the resources were placed in the bundle.\" Whoever gathered them is often not their source, so it is no date the source gave and never the document's dct:created, which a document Bundle has. Not cascade:answeredAsOf, which is the source's answer, nor pav:retrievedOn, which is when the document itself was retrieved."@en ;
     rdfs:range xsd:dateTime ;
     rdfs:seeAlso <https://hl7.org/fhir/R4/bundle-definitions.html#Bundle.timestamp> .
 
@@ -3421,6 +3421,11 @@ cascade:pulledFrom a owl:ObjectProperty ;
     rdfs:comment "Derived: of a sighting in a live pull that rests on when the pull retrieved it, since neither document nor record gives a date, the source it was pulled from: the document's transmitter agent, else its server, the IRI its cascade:serverBaseUrl is; none where the document names neither. Two such pulls are of one source when both have the same."@en ;
     rdfs:domain cascade:Sighting .
 
+cascade:answeredBy a owl:ObjectProperty ;
+    rdfs:label "answered by"@en ;
+    rdfs:comment "Derived: of a sighting that rests on when its source answered (cascade:ObservedFromAnswered), that source: the document's transmitter agent, else its server, the IRI its cascade:serverBaseUrl is; none where the document names neither. Two such sightings are in the order their source answered when both have the same (runtime/currency.feature, C5)."@en ;
+    rdfs:domain cascade:Sighting .
+
 cascade:laterPullThan a owl:ObjectProperty ;
     rdfs:label "later pull than"@en ;
     rdfs:comment "Derived: of two acts that brought sightings with a cascade:pulledFrom, this one's snapshot descends from that one's, whatever their clocks say."@en ;
@@ -3536,7 +3541,7 @@ cascade:sightingThatGaveWay a owl:ObjectProperty ;
 
 cascade:pickedByTimeOver a owl:ObjectProperty ;
     rdfs:label "picked by time over"@en ;
-    rdfs:comment "Derived: a cascade:currentRevisionCandidate at another version than the record's current one, last seen at another time, where the two times are not both dates a source gave."@en ;
+    rdfs:comment "Derived: a cascade:currentRevisionCandidate at another version than the record's current one, last seen at another time, where the two times are not both dates a source gave, nor both when one source answered (cascade:answeredBy)."@en ;
     rdfs:range cascade:Revision .
 
 cascade:pickedWithNoBasisOver a owl:ObjectProperty ;
@@ -7210,7 +7215,7 @@ cascade:contradictedEarlierRevision a owl:ObjectProperty ;
 cascade:ClockBehind a skos:Concept ;
     skos:inScheme cascade:FindingForReviewKinds ;
     skos:prefLabel "clock behind"@en ;
-    skos:definition "The writer whose act generated its targets had a clock at least cascade:writerClockBehindByAtLeastDays days behind: each oa:hasTarget is a revision the act generated that shows it, by at least one whole day, in one of three ways. Its observation time is the writer's own clock and precedes the cascade:observedAsOf of a head it names: the writer's own clock is the basis cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted or cascade:ObservedFromConnectStarted, or cascade:ObservedFromRetrieved of a live pull, a document that states pav:retrievedBy. Or it is of a live pull and its source change time is after the pull's own time. Or its basis is cascade:ObservedFromDocumentCreated and its cascade:observedAsOf, its document's creation time as ranked, is after the act's start: a document was made after the import that brought it began. In these checks a creation time with no time of day, or no time zone, counts as the earliest instant it can be, at +14:00. The last two cannot tell a writer's slow clock from a fast one of the source or of the document's maker, whose clock stamps after the writer's time too. The body applies to the targets together: the greatest whole number of days any one of them shows. Filed by an act whose revisions show it, unless an act in the first-parent ancestry of its snapshot filed one that no answer meets: a cascade:Acknowledged of this kind naming the act that filed it, or a cascade:ClockDiscounted naming that act, answers it, so a writer has one unanswered at a time, and a clock that stays wrong is found again once after each answer. It is about that act, the act that generated its targets: a person answers it with a cascade:ClockDiscounted over the act, or with a cascade:Acknowledged of this kind naming it."@en .
+    skos:definition "The writer whose act generated its targets had a clock at least cascade:writerClockBehindByAtLeastDays days behind: each oa:hasTarget is a revision the act generated that shows it, by at least one whole day, in one of three ways. Its observation time is the writer's own clock and precedes the cascade:observedAsOf of a head it names: the writer's own clock is the basis cascade:ObservedFromImportStarted, cascade:ObservedFromEntrySessionStarted or cascade:ObservedFromConnectStarted, or cascade:ObservedFromRetrieved of a live pull, a document that states pav:retrievedBy. Or it is of a live pull and its source change time is after the pull's own time. Or its basis is cascade:ObservedFromDocumentCreated, or cascade:ObservedFromAnswered of a file, and its cascade:observedAsOf, its document's creation time as ranked or when its source answered, is after the act's start: a document was made, or its source answered, after the import that brought it began. In these checks a creation time with no time of day, or no time zone, counts as the earliest instant it can be, at +14:00. The last two cannot tell a writer's slow clock from a fast one of the source or of the document's maker, whose clock stamps after the writer's time too. The body applies to the targets together: the greatest whole number of days any one of them shows. Filed by an act whose revisions show it, unless an act in the first-parent ancestry of its snapshot filed one that no answer meets: a cascade:Acknowledged of this kind naming the act that filed it, or a cascade:ClockDiscounted naming that act, answers it, so a writer has one unanswered at a time, and a clock that stays wrong is found again once after each answer. It is about that act, the act that generated its targets: a person answers it with a cascade:ClockDiscounted over the act, or with a cascade:Acknowledged of this kind naming it."@en .
 
 cascade:writerClockBehindByAtLeastDays a owl:DatatypeProperty ;
     rdfs:label "writer clock behind by at least days"@en ;
