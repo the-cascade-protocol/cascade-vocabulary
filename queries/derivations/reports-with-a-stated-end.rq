@@ -6,21 +6,35 @@
 # patient is/was/will be taking the medication". So an end still to come does not say that the medication is over.
 # A report is a record that is no request (L1). None is one whose source says something else of it, as in reports-with-no-stop-date.rq:
 # that it is meant for later (intended, draft, new), was replaced (obsolete), or is not so (negative-members.rq).
-# Which day it is today is no derivation's to read: the end is kept, and a read compares it with the day it is asked on.
+# Each such report, also of an entry with a record in use, may run from the first day its start can mean to the last its end can
+# (cascade:mayRunDuring), written "2026-12-28/2027-01-08", a month being 31 days long, and "../2027-01-08" where it gives no start,
+# or one after its end. Which day it is today is no derivation's to read: a read compares the two days, as texts, with the day it is asked on.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
-CONSTRUCT { ?entry cascade:reportWithStatedEnd ?report }
+CONSTRUCT { ?entry cascade:reportWithStatedEnd ?report . ?report cascade:mayRunDuring ?period }
 WHERE {
-  ?report cascade:currentVersionStatusLifecycle cascade:MedicationUnknown ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+  ?report cascade:currentVersionStatusLifecycle cascade:MedicationUnknown ; cascade:inEntry ?itsEntry ; pav:hasCurrentVersion ?version .
   ?version cascade:medicationUseEndDate ?stop .
-  FILTER (DATATYPE(?stop) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime))
+  VALUES (?stopDated ?stopLength ?stopRest) { (xsd:gYear 4 "-12-31") (xsd:gYearMonth 7 "-31") (xsd:date 10 "") (xsd:dateTime 10 "") }
+  FILTER (DATATYPE(?stop) = ?stopDated)
   FILTER NOT EXISTS { ?version cascade:medicationRequestIntent ?intent }
   FILTER NOT EXISTS { ?version cascade:prescribedOrReported "prescribed" }
   FILTER NOT EXISTS { ?report cascade:currentVersionNegativeStatement ?no }
   FILTER NOT EXISTS { ?version cascade:workflowStatus ?status
                       FILTER (LCASE(STR(?status)) IN ("intended", "draft", "new", "obsolete")) }
-  FILTER NOT EXISTS { ?active cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle cascade:MedicationActive }
-  FILTER NOT EXISTS { ?entry cascade:reportWithNoStopDate ?open }
+  OPTIONAL {
+    ?version cascade:medicationUseStartDate ?start .
+    VALUES (?startDated ?startLength ?startRest) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+    FILTER (DATATYPE(?start) = ?startDated)
+  }
+  BIND (CONCAT(SUBSTR(STR(?stop), 1, ?stopLength), ?stopRest) AS ?last)
+  BIND (COALESCE(CONCAT(SUBSTR(STR(?start), 1, ?startLength), ?startRest), "..") AS ?first)
+  BIND (CONCAT(IF(?first <= ?last, ?first, ".."), "/", ?last) AS ?period)
+  OPTIONAL {
+    ?report cascade:inEntry ?entry .
+    FILTER NOT EXISTS { ?active cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle cascade:MedicationActive }
+    FILTER NOT EXISTS { ?entry cascade:reportWithNoStopDate ?open }
+  }
 }

@@ -36,7 +36,7 @@
 # left UNDEF, it lists every entry. "active" asks for what is taken now, so of the medications it lists those that
 # cascade:listedAsTaken (C6h) says: also one that reads unknown because a report gives its start and no stop, and not one that
 # reads active beside a stopped record once the person said that they stopped taking it; and one whose report gives an end and no
-# status until that end is past (cascade:listedAsTakenUntil), whatever its status. Bind ?today to the day the person looks, as
+# status while it may run (cascade:listedAsTakenDuring), whatever its status. Bind ?today to the day the person looks, as
 # "2027-01-08", in their own time zone; left UNDEF, it is the clock's day in UTC. Of the allergies whose records disagree
 # on whether the allergy is over it lists those that cascade:listedAsActive (C6h) says, whatever the status reads: each, until the
 # person says that it is no longer present. The row's status is the same. An entry that holds a lab result and an observation (queries/derivations/entries.rq)
@@ -104,8 +104,8 @@ WHERE {
                  BOUND(?newerAt) || (!BOUND(?takingAt) && STR(?newer) > STR(?takingJudgment))))
     }
   }
-  OPTIONAL { ?entry cascade:listedAsTakenUntil ?until }
-  BIND (EXISTS { ?entry cascade:listedAsTaken|cascade:listedAsActive true } || COALESCE(?until >= ?day, false) AS ?listed)
+  BIND (EXISTS { ?entry cascade:listedAsTaken|cascade:listedAsActive true }
+        || EXISTS { ?entry cascade:listedAsTakenDuring ?period FILTER (STRBEFORE(?period, "/") <= ?day && STRAFTER(?period, "/") >= ?day) } AS ?listed)
   BIND (EXISTS { ?disputed cascade:besideOver ?over ; cascade:inEntry ?entry } AS ?disagree)
   FILTER (!BOUND(?wanted)
           || (?status = ?wanted && (?listed || STR(?wanted) != "active" || (!?disagree && COALESCE(?class != cascade:MedicationActive, true))))

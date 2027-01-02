@@ -1,0 +1,80 @@
+# Of each record that says a medication was stopped or is on hold, what the same source says of that medication besides, where that
+# shows that the stop is not its last word on it (cascade:sourceSaysSince, C6h): each renewal leaves a stopped prescription behind.
+#   - a record of it in use, whatever its day: of the class active, or a report with a start and no stop of an entry that takes its
+#     status from one in use. A list that still has it says so of now;
+#   - a later prescription that was completed: FHIR R4's MedicationRequest status completed is "All actions that are implied by the
+#     prescription have occurred." (https://hl7.org/fhir/R4/codesystem-medicationrequest-status.html), so the medication was prescribed again after;
+#   - a later record that it was stopped or is on hold, which then is its last word.
+# One is later where the first day it can be of is after the last day the other can: its stop, else of a prescription the day it was
+# written, or the start it gives, and of a report the day its source gave it. One with no such day is not known to be later.
+# The source is who lists the record (cascade:listedBy), an organization judged the same as another being one with it, as the matcher has it (M22).
+# The medication is the same by the codes that not-taken-beside-in-use.rq goes by.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?halted cascade:sourceSaysSince ?word }
+WHERE {
+  { SELECT DISTINCT ?halted ?haltedNow ?word ?wordNow ?wordClass
+    WHERE {
+      ?halted cascade:currentVersionStatusLifecycle ?class ; cascade:listedBy ?source ; pav:hasCurrentVersion ?haltedNow .
+      FILTER (?class IN (cascade:MedicationStopped, cascade:MedicationPaused))
+      { ?haltedNow cascade:ndcCode ?shared . ?wordNow cascade:ndcCode ?shared }
+      UNION
+      { ?haltedNow cascade:rxNormCode ?shared . ?wordNow cascade:rxNormCode ?shared
+        FILTER (NOT EXISTS { ?haltedNow cascade:rxNormCode ?its FILTER NOT EXISTS { ?wordNow cascade:rxNormCode ?its } }
+                || NOT EXISTS { ?wordNow cascade:rxNormCode ?its FILTER NOT EXISTS { ?haltedNow cascade:rxNormCode ?its } }
+                || NOT EXISTS { { ?shared cascade:namesIngredient ?shared }
+                                UNION { ?haltedNow cascade:rxNormCode/cascade:namesIngredient ?shared }
+                                UNION { ?wordNow cascade:rxNormCode/cascade:namesIngredient ?shared } }) }
+      ?word pav:hasCurrentVersion ?wordNow ; cascade:recordKind "Medication" ; cascade:listedBy ?itsSource ; cascade:currentVersionStatusLifecycle ?wordClass .
+      FILTER (?word != ?halted)
+      FILTER (?itsSource = ?source || EXISTS { ?source cascade:currentlySameOrganization+ ?itsSource })
+      FILTER NOT EXISTS { ?word cascade:currentVersionNegativeStatement ?no }
+    } }
+  BIND (?wordClass = cascade:MedicationActive
+        || EXISTS { ?word cascade:inEntry ?entry . ?entry cascade:reportWithNoStopDate ?word ; cascade:statusFrom ?from .
+                    FILTER (EXISTS { ?from cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?entry cascade:reportWithNoStopDate ?from }) } AS ?isInUse)
+  BIND (?wordClass IN (cascade:MedicationStopped, cascade:MedicationPaused)
+        || ((EXISTS { ?wordNow cascade:medicationRequestIntent ?intent FILTER (STR(?intent) != "proposal") }
+             || (EXISTS { ?wordNow cascade:prescribedOrReported "prescribed" } && NOT EXISTS { ?wordNow cascade:medicationRequestIntent ?anyIntent }))
+            && EXISTS { ?wordNow cascade:workflowStatus ?status FILTER (LCASE(STR(?status)) = "completed") }
+            && NOT EXISTS { ?wordNow cascade:doNotPerform true }) AS ?isOver)
+  FILTER (?isInUse || ?isOver)
+  OPTIONAL {
+    { SELECT ?haltedNow (MAX(CONCAT(SUBSTR(STR(?day), 1, ?length), ?rest)) AS ?haltedLast)
+      WHERE {
+        ?anyHalted cascade:currentVersionStatusLifecycle ?itsClass ; pav:hasCurrentVersion ?haltedNow ; cascade:currentRevision ?revision .
+        FILTER (?itsClass IN (cascade:MedicationStopped, cascade:MedicationPaused))
+        OPTIONAL { ?haltedNow cascade:medicationUseEndDate ?stop FILTER (DATATYPE(?stop) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) }
+        OPTIONAL { ?haltedNow cascade:prescriptionWrittenDate ?written FILTER (DATATYPE(?written) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) }
+        OPTIONAL { ?haltedNow cascade:medicationUseStartDate ?start FILTER (DATATYPE(?start) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) }
+        OPTIONAL { ?haltedNow cascade:assertedDate ?asserted }
+        OPTIONAL { ?revision cascade:lastObservedAsOf ?observed ; cascade:lastObservedAsOfBasis ?basis
+                   FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)) }
+        BIND (EXISTS { ?haltedNow cascade:medicationRequestIntent ?intent } || EXISTS { ?haltedNow cascade:prescribedOrReported "prescribed" } AS ?isRequest)
+        BIND (IF(?isRequest, COALESCE(?stop, ?written, ?start), COALESCE(?stop, ?asserted, ?observed)) AS ?day)
+        VALUES (?dated ?length ?rest) { (xsd:gYear 4 "-12-31") (xsd:gYearMonth 7 "-31") (xsd:date 10 "") (xsd:dateTime 10 "") }
+        FILTER (DATATYPE(?day) = ?dated)
+      }
+      GROUP BY ?haltedNow }
+  }
+  OPTIONAL {
+    { SELECT ?wordNow (MIN(CONCAT(SUBSTR(STR(?day), 1, ?length), ?rest)) AS ?wordFirst)
+      WHERE {
+        ?anyWord cascade:recordKind "Medication" ; pav:hasCurrentVersion ?wordNow ; cascade:currentRevision ?revision .
+        OPTIONAL { ?wordNow cascade:medicationUseEndDate ?stop FILTER (DATATYPE(?stop) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) }
+        OPTIONAL { ?wordNow cascade:prescriptionWrittenDate ?written FILTER (DATATYPE(?written) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) }
+        OPTIONAL { ?wordNow cascade:medicationUseStartDate ?start FILTER (DATATYPE(?start) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) }
+        OPTIONAL { ?wordNow cascade:assertedDate ?asserted }
+        OPTIONAL { ?revision cascade:lastObservedAsOf ?observed ; cascade:lastObservedAsOfBasis ?basis
+                   FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)) }
+        BIND (EXISTS { ?wordNow cascade:medicationRequestIntent ?intent } || EXISTS { ?wordNow cascade:prescribedOrReported "prescribed" } AS ?isRequest)
+        BIND (IF(?isRequest, COALESCE(?stop, ?written, ?start), COALESCE(?stop, ?asserted, ?observed)) AS ?day)
+        VALUES (?dated ?length ?rest) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+        FILTER (DATATYPE(?day) = ?dated)
+      }
+      GROUP BY ?wordNow }
+  }
+  FILTER (?isInUse || COALESCE(?wordFirst > ?haltedLast, false))
+}

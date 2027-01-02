@@ -5,7 +5,7 @@
 # A word one record alone says, as no-stop-date, status-not-known or same-number-plan, names that record on both sides. The review lists no
 # item of the last two, which ask nothing, nor of the words of a result (C6i).
 # The table has a row for each word: the derived property its derivation writes, from a record of the entry to the other.
-# The words of a medication that may be taken until an end a report gives (cascade:mayBeTakenUntil) are said until that end is past: bind
+# The words of a medication that may be taken by reports that give an end and no status (cascade:mayBeTakenDuring) are said while one may run: bind
 # ?today to the day the person looks, as "2027-01-08", in their own time zone; left UNDEF, it is the clock's day in UTC.
 #
 # The runtime gives the words on a row of GET /entries and on GET /entries/{entry}.
@@ -31,6 +31,7 @@ WHERE {
     (cascade:numberAlsoNamesAPlan  "same-number-plan")
   }
   ?record ?against ?other ; cascade:inEntry ?entry .
-  OPTIONAL { ?entry cascade:mayBeTakenUntil ?until }
-  FILTER (COALESCE(?until >= ?day, true) || ?against NOT IN (cascade:besideStopped, cascade:besideNotTaken, cascade:givesEndAndNoStatus))
+  FILTER (?against NOT IN (cascade:besideStopped, cascade:besideNotTaken, cascade:givesEndAndNoStatus)
+          || NOT EXISTS { ?entry cascade:mayBeTakenDuring ?anyPeriod }
+          || EXISTS { ?entry cascade:mayBeTakenDuring ?period FILTER (STRBEFORE(?period, "/") <= ?day && STRAFTER(?period, "/") >= ?day) })
 }

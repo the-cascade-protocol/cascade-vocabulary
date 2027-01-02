@@ -6,7 +6,8 @@
 # beside one such list, or one record that was stopped, are of one medicine by the codes that it was found by (not-taken-beside-in-use.rq,
 # stopped-elsewhere-beside-in-use.rq), and so are those
 # reached through another: one question, "do you take this?", covers them. Two entries of one code with no such record between
-# them are asked about one by one.
+# them are asked about one by one. Each report of an entry asked about that gives an end and no status leaves it open too while it may run
+# (cascade:mayRunDuring, reports-with-a-stated-end.rq), also beside a record in use.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 
 CONSTRUCT { ?entry cascade:askedAboutWith ?question . ?record cascade:leavesOpen ?question }
@@ -19,7 +20,9 @@ WHERE {
     }
     GROUP BY ?entry }
   FILTER (BOUND(?question))
-  ?one cascade:besideStopped|cascade:besideNotTaken|cascade:givesNoStopDate|cascade:givesEndAndNoStatus ?two ; cascade:inEntry ?entry .
-  VALUES ?side { 1 2 }
-  BIND (IF(?side = 1, ?one, ?two) AS ?record)
+  {
+    ?one cascade:besideStopped|cascade:besideNotTaken|cascade:givesNoStopDate|cascade:givesEndAndNoStatus ?two ; cascade:inEntry ?entry .
+    VALUES ?side { 1 2 }
+    BIND (IF(?side = 1, ?one, ?two) AS ?record)
+  } UNION { ?record cascade:mayRunDuring ?period ; cascade:inEntry ?entry }
 }

@@ -10,6 +10,8 @@
 # Nothing settles a question with a list that says the medicine is not taken, or a record in another entry that it was stopped, where the newest answer over it is "stopped taking" and
 # the person said since, over a medicine of the same RxNorm code or NDC, that they take it or are not sure: a row that left the
 # question takes that newer answer with it, and the older one would hide what they said last that they may take.
+# A report that gives an end and no status (cascade:mayRunDuring) is not weighed here: one that no answer covers opens the question again
+# for as long as it may run, and no longer (questions-reopened-by-a-course.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -32,14 +34,14 @@ WHERE {
     } }
   FILTER NOT EXISTS {
     ?each cascade:leavesOpen ?question .
+    FILTER NOT EXISTS { ?each cascade:mayRunDuring ?period }
     FILTER NOT EXISTS { ?answer cascade:answersUseOf|cascade:answersRepeatOf ?each }
     FILTER NOT EXISTS {
       FILTER (?isNewest)
       FILTER NOT EXISTS { ?answer pav:createdOn ?putIn }
       ?each cascade:currentVersionStatusLifecycle ?class
       FILTER ((?verdict = cascade:StoppedTaking && ?class IN (cascade:MedicationStopped, cascade:MedicationNotTaken))
-              || (?verdict = cascade:Taking && (?class = cascade:MedicationActive || EXISTS { ?any cascade:reportWithNoStopDate ?each }
-                                                   || EXISTS { ?each cascade:givesEndAndNoStatus ?each })))
+              || (?verdict = cascade:Taking && (?class = cascade:MedicationActive || EXISTS { ?any cascade:reportWithNoStopDate ?each })))
     }
     FILTER (EXISTS { ?each cascade:inEntry ?entry } || NOT EXISTS { ?answer cascade:reachesQuestion ?question })
   }
