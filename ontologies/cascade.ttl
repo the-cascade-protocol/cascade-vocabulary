@@ -4244,7 +4244,7 @@ cascade:SaysNoDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "one record says no"@en ;
     skos:notation "says-no" ;
-    skos:definition "One record of the entry says no and another does not: the one is refuted, stated as absent, not done or says that none is known (cascade:RefutedStatement, cascade:StatedAbsentStatement, cascade:NotDoneStatement, cascade:NoneKnownStatement, whose definitions quote the standards), and the other makes no negative statement. What the first says is its own: ruled out, not observed, not done and none known are four things. The entry's status may be either's. Which negative statements count is this vocabulary's choice (rule C6h). A warning of this kind is about the records on both sides."@en ;
+    skos:definition "A record of the entry makes no negative statement, and another says no: it is refuted, stated as absent, not done or says that none is known (cascade:RefutedStatement, cascade:StatedAbsentStatement, cascade:NotDoneStatement, cascade:NoneKnownStatement, whose definitions quote the standards). The other is of the entry or, of an allergy, a vaccination or a procedure, of another that the matcher's rules would join with it if it did not say no, unless the days of the two say that they are of two times. What the first says is its own: ruled out, not observed, not done and none known are four things. The entry's status may be either's. Which negative statements count, and that a record of another entry does, are this vocabulary's choices (rule C6h). A warning of this kind is about the records on both sides."@en ;
     cascade:disagreementProperty cascade:besideSaysNo .
 
 cascade:OneStoppedDisagreement a skos:Concept ;
@@ -4335,7 +4335,7 @@ cascade:namesIngredient a owl:ObjectProperty ;
 
 cascade:besideSaysNo a owl:ObjectProperty ;
     rdfs:label "beside says no"@en ;
-    rdfs:comment "Derived: of a record that makes no negative statement, another of its entry that is refuted, stated as absent, not done or says that none is known (queries/derivations/says-no-disagreements.rq, rule C6h). It says what each states, never which is right."@en .
+    rdfs:comment "Derived: of a record that makes no negative statement, another that is refuted, stated as absent, not done or says that none is known: one of its entry or, of an allergy, a vaccination or a procedure, one of another that the matcher's rules would join with it if it did not say no, and that the days do not put at another time (queries/derivations/says-no-disagreements.rq, rule C6h). It says what each states, never which is right."@en .
 
 cascade:besideStopped a owl:ObjectProperty ;
     rdfs:label "beside stopped"@en ;

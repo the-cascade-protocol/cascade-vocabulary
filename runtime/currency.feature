@@ -931,8 +931,8 @@ Feature: Currency
       (cascade:combinesIngredient, RxNorm's has_part, https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix1.html).
       A request of one strength is not of another that shares no code with it. Where the two share the ingredient's code beside their own it counts all the
       same: a brand and its generic look alike to the table, and to miss a request is the worse mistake.
-    - says-no: one record of the entry says no and another does not: the one is refuted, stated as absent, not done or says
-      that none is known, and the other makes no negative statement (cascade:besideSaysNo). These are four statements
+    - says-no: a record of the entry does not say no, and another, of the entry or of another one, does: the one makes no negative
+      statement, and the other is refuted, stated as absent, not done or says that none is known (cascade:besideSaysNo). These are four statements
       (cascade:NegativeStatements quotes the standards) and each member keeps its own. The entry's status may be either's: a
       result's goes with its value (C6g), so it can be that of the record that says no. A record that no allergy is known,
       joined to one of an allergy, counts, and the entry is that allergy whichever is newer. FHIR R4
@@ -942,6 +942,21 @@ Feature: Currency
       the addition of a new record are removed from the list."
       That the other negative statements do not count is a choice, and no standard's word: an act only planned, a cancelled
       or withdrawn one, a dispense declined, a medication not taken, and a record in error.
+      M26 keeps the matcher from joining a record that says no with one that does not. So of an allergy, a vaccination or a procedure
+      the other may be in another entry: it is one that the matcher's rules for the kind (R1 to R4) would join, by what the two state now, if it did not say no, and no
+      wider. Both keep their entries and their statuses, an active allergy stays listed, and the word is on the entry of the record
+      that does not say no. That a record that no allergy is known at all stands beside none is from this: it names no substance. A
+      condition is marked within its entry alone.
+      Two of two entries have no word where the days say that they are of two times. An allergy ruled out in 2019 and found in 2026
+      is no disagreement: FHIR R4 (https://hl7.org/fhir/R4/allergyintolerance-definitions.html) says of onset[x] "Estimated or actual date, date-time, or
+      age when allergy or intolerance was identified.", and of lastOccurrence "Represents the date and/or time of the last known occurrence of a
+      reaction event." So one that was identified, or had a reaction, after the day the other was said to be ruled out stands unmarked. Not so one that was only recorded since
+      (recordedDate), as a clinic that takes on a patient writes down what it is told. A procedure that was called off and done a week
+      later is none either, nor one done in March beside another of it that was not done in October: FHIR R4
+      (https://hl7.org/fhir/R4/procedure-definitions.html) says of performed[x] "Estimated or actual date, date-time, period, or age when the procedure was performed.",
+      and one day's act is not another's. A vaccination's rules ask for one day already. An act that was not done and gives no day was said not to be by the day its record is ranked by
+      (C2), but never by the day a file was brought in. Where the days do not say so, as where one is missing or is a year that holds the other, the
+      two are marked and asked about: our choice, as to miss a record that says no is the worse mistake.
     - one-stopped: a record of a medication is in use, the entry's status is from such a one (C6e), and another says it was
       stopped or is on hold (cascade:besideStopped). FHIR R4 (https://hl7.org/fhir/R4/codesystem-medicationrequest-status.html)
       says of stopped: "Actions implied by the prescription are to be permanently halted, before all of the administrations
@@ -1202,13 +1217,15 @@ Feature: Currency
     settles the question, and comes back once a source says something new. One that its sources plainly give as active, with
     none of them, stays listed (L3).
 
-    A person's Different between the two takes nothing off: the medicine is the same by its code. The person answers a
+    A person's Different between the two takes nothing off a do-not-take: the medicine is the same by its code. Of a says-no of two entries it
+    ends the word and the question: what one record rules out is then not what the other states, nor what another of that one's entry does. One said before this pod held what
+    a source says now (N16) ends neither. The person answers a
     do-not-take and a says-no with an Acknowledged of that word (writes.feature, D4). It leaves the review, and the entry still says the word. It is listed again once an
     Acknowledged no longer covers it: a record on either side is not among its members, or the document a member's current
     revision came from is not among those the Acknowledged was shown from (N16), as when that record changed. A record the
     person entered has no document, so a change of it alone does not list the item again: a known limit.
 
-    tests/test_entry_disagreements.py, tests/test_medicines_not_settled.py and tests/test_allergies_called_over.py show each case in every order of import.
+    tests/test_entry_disagreements.py, tests/test_one_says_no.py, tests/test_medicines_not_settled.py and tests/test_allergies_called_over.py show each case in every order of import.
 
     Example: a request not to take amlodipine and a prescription of it are two entries, and the prescription's item in the review names both
       Given a new pod for Gus on 2026-12-01 at 09:00
@@ -1223,6 +1240,21 @@ Feature: Currency
       And the review lists:
         | needs       | records                                                                                                   |
         | do-not-take | medication RxNorm 197361 "amlodipine 5 MG, June", medication RxNorm 197361 "amlodipine 5 MG, do not take" |
+
+    Example: an allergy one hospital rules out is active by another's file that came in later, and the review names both
+      Given a new pod for Dev on 2026-04-01 at 09:00
+      And the export "negatives-export-ruled-out" is imported on 2026-04-03 at 09:00
+      And Dev files the judgment "about-the-hospital" on 2026-04-03 at 09:01
+      And the matcher runs on the records of that import on 2026-04-03 at 09:05
+      And the export "negatives-export" is imported on 2026-04-04 at 09:00
+      When the matcher runs on the records of that import on 2026-04-04 at 09:05
+      Then these entries have these statuses:
+        | record                                             | status  |
+        | allergy RxNorm 10180 "Sulfamethoxazole"            | active  |
+        | allergy RxNorm 10180 "Sulfamethoxazole, ruled out" | refuted |
+      And the review lists:
+        | needs   | records                                                                                     |
+        | says-no | allergy RxNorm 10180 "Sulfamethoxazole", allergy RxNorm 10180 "Sulfamethoxazole, ruled out" |
 
   Rule: C6i. A result's entry shows the flags of the value it shows, and says when another record gives another value
     cascade-runtime-js#1564. FHIR R4 (https://hl7.org/fhir/R4/observation-definitions.html#Observation.interpretation) calls
