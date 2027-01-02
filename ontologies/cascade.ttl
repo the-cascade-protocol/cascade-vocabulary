@@ -4032,7 +4032,7 @@ cascade:leadMemberCandidate a owl:ObjectProperty ;
 
 cascade:statusMemberCandidate a owl:ObjectProperty ;
     rdfs:label "status member candidate"@en ;
-    rdfs:comment "Derived: a member of the entry its status may be taken from: a cascade:speakingMember that states a status and, of a kind whose status comes only from documents, is one a document gave; and a cascade:reportWithNoStopDate. A medication of the class cascade:MedicationUnknown is none while another that speaks is of the class cascade:MedicationActive, or, unless it is a cascade:reportWithNoStopDate itself, is one (queries/derivations/status-member-candidates.rq, rule C6e)."@en .
+    rdfs:comment "Derived: a member of the entry its status may be taken from: a cascade:speakingMember that states a status and, of a kind whose status comes only from documents, is one a document gave; and a cascade:reportWithNoStopDate. A medication of the class cascade:MedicationUnknown is none while another that speaks is of the class cascade:MedicationActive, or, unless it is a cascade:reportWithNoStopDate itself, is one (rule C6e). A vaccination or a procedure whose status is not completed is none while another that speaks and makes no negative statement is completed, unless a person's Before places that one's state before its own (queries/derivations/status-member-candidates.rq, rule C6)."@en .
 
 cascade:valueMemberCandidate a owl:ObjectProperty ;
     rdfs:label "value member candidate"@en ;

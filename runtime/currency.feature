@@ -533,6 +533,13 @@ Feature: Currency
     is the exact code entered-in-error is in no entry (queries/derivations/excluded-at-source.rq); in other words, it is
     an entry's member as any other.
 
+    A vaccination or a procedure whose records are joined reads as completed where one that makes no negative statement says
+    so, whichever record is newer: another that says it was broken off, is on hold or is under way gives the entry no status.
+    FHIR R4's EventStatus has completed as "The event has now concluded.", and no standard says which of two sources' records
+    to show, so this is a choice, and each member still shows what it says. It adds no word and asks nothing. A later state
+    of one record from its own source stands (C2), and so does a person's Before that places the completed state first.
+    tests/fixtures/one-given-beside-one-broken-off shows it.
+
     A Before between two records orders their states, as one within a record does (C2), and not the revisions it names. The
     person said that one record's state is older than the other's, and only news of that record ends it: it changes to
     another state; a document gives the state placed first with a source change time later than what each of the two was dated
@@ -1090,8 +1097,8 @@ Feature: Currency
       another's, so the list has it, which is the safer reading.
 
     - same-number-plan: a vaccination, a procedure or a visit that its source says was done, and whose number the same source
-      gave to a plan no older than that, to do it or not to (cascade:numberAlsoNamesAPlan, C2, step 2c). The entry reads as done. The word
-      says that another may be still to come. It asks nothing, and the review does not list it: neither answer would change
+      gave to a plan no older than that, to do it or not to (cascade:numberAlsoNamesAPlan, C2, step 2c). The entry reads
+      by the status of what was done or begun. The word says that another may be still to come. It asks nothing, and the review does not list it: neither answer would change
       what was done. Where the plan is the older, it was carried out, and there is no word.
 
     What these records give, where the first is of June and the other is earlier, of the same day and later. One that is in
