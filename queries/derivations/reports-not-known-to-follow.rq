@@ -20,6 +20,8 @@ WHERE {
       { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
       UNION
       { ?entry cascade:reportWithNoStopDate ?inUse }
+      UNION
+      { ?entry cascade:reportWithStatedEnd ?inUse }
       ?over cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle ?class ; pav:hasCurrentVersion ?overNow ; cascade:currentRevision ?overRevision .
       FILTER (?class IN (cascade:MedicationStopped, cascade:MedicationPaused, cascade:MedicationNotTaken))
       FILTER EXISTS { ?overRevision prov:wasDerivedFrom ?document }

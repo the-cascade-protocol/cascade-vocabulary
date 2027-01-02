@@ -1,0 +1,35 @@
+# When a question that an answer settles is open again (cascade:reopenedDuring, C6h): while a report that leaves it open, gives an end and
+# no status (cascade:mayRunDuring, reports-with-a-stated-end.rq) and that no such answer covers may run. Another course, which the person
+# was not asked about, is no part of what they said they stopped; once its end is past it says nothing more, and the answer holds again.
+# An answer covers it where it stands for it (answers-on-the-use-of-records.rq, answers-on-uses-given-again.rq); where it is the newest, that
+# they take the medication, and was not put into the pod later (D1a); and where the report is of an entry the answer names no record of,
+# and its source has said nothing new of it since (cascade:reachesQuestion, answers-that-reach-a-question.rq).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?question cascade:reopenedDuring ?period }
+WHERE {
+  { SELECT DISTINCT ?question ?report ?entry ?period
+    WHERE { ?any cascade:settlesQuestion ?question . ?report cascade:leavesOpen ?question ; cascade:mayRunDuring ?period ; cascade:inEntry ?entry } }
+  FILTER NOT EXISTS {
+    ?answer cascade:settlesQuestion ?question ; cascade:verdict ?verdict ; prov:generatedAtTime ?at .
+    FILTER (EXISTS { ?answer cascade:answersUseOf|cascade:answersRepeatOf ?report }
+            || (?verdict = cascade:Taking && NOT EXISTS { ?answer pav:createdOn ?putIn }
+                && NOT EXISTS {
+                  ?answered cascade:inEntry/cascade:askedAboutWith ?question .
+                  ?newer prov:hadMember ?answered ; cascade:countsUnderLens true ; cascade:verdict ?itsVerdict ;
+                         prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?newerAt .
+                  FILTER (?itsVerdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+                  FILTER (?newerAt > ?at || (?newerAt = ?at && STR(?newer) > STR(?answer)))
+                })
+            || (EXISTS { ?answer cascade:reachesQuestion ?question }
+                && NOT EXISTS { ?answer cascade:answersUseOf|cascade:answersRepeatOf ?known . ?known cascade:leavesOpen ?question ; cascade:inEntry ?entry }
+                && NOT EXISTS {
+                  ?sighting cascade:sightingOf/cascade:revisionOf ?report .
+                  FILTER (EXISTS { ?sighting cascade:bringsNews true } || EXISTS { ?answer pav:createdOn ?putInThen })
+                  OPTIONAL { ?sighting cascade:sightedInAct/prov:startedAtTime ?brought }
+                  FILTER (!COALESCE(?brought <= ?at, false))
+                }))
+  }
+}
