@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "one-given-beside-one-broken-off" ;
+  rdfs:comment "Five pairs of records a person called the same: a vaccination or a procedure one says was completed, older and newer than one that says it was stopped, on hold or under way; one completed of a procedure that was not to be done; and one the person placed before the other." ;
+  mf:entries (
+    <#where-each-entry-takes-its-status-from>
+  ) .
+
+<#where-each-entry-takes-its-status-from> a mf:QueryEvaluationTest ;
+  mf:name "where-each-entry-takes-its-status-from" ;
+  rdfs:comment "A vaccination or a procedure one record says was completed takes its status from that one, whichever is newer, unless that record says no or the person placed its state before the other's." ;
+  mf:action [ qt:query <where-each-entry-takes-its-status-from.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <where-each-entry-takes-its-status-from.tsv> .
