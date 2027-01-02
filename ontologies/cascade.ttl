@@ -3942,7 +3942,7 @@ cascade:membersJoinedByCurrentTableVersion a owl:ObjectProperty ;
 
 cascade:membersNoLongerJoined a owl:DatatypeProperty ;
     rdfs:label "members no longer joined"@en ;
-    rdfs:comment "Derived: the judgment is a matcher's Same whose rule gives no one of its members with each of the others, as their current versions are, or that hides a record that says yes behind one that does not: what a record of it says has changed, or its rule reads a number or a code that other records carry too (M28)."@en ;
+    rdfs:comment "Derived: the judgment is a matcher's Same whose rule gives no one of its members with each of the others, as their current versions are, or that hides a record that says yes behind one that does not: what a record of it says has changed, or its rule reads a number that other records carry too (M28)."@en ;
     rdfs:domain cascade:Judgment ;
     rdfs:range xsd:boolean .
 
@@ -7038,7 +7038,7 @@ cascade:SameCodeAndDate a owl:NamedIndividual ;
 
 cascade:SameCodeAndPeriod a owl:NamedIndividual ;
     rdfs:label "same code and period"@en ;
-    rdfs:comment "Both conditions carry one code from one code system, and their periods overlap. No condition that carries that code contradicts one of the two and not the other by its codes, as an arthritis of the left knee does one of the right knee under the code of both (runtime/matcher.feature, M14, M27)."@en ;
+    rdfs:comment "Both conditions carry one code from one code system, and their periods overlap."@en ;
     skos:broadMatch semapv:LexicalMatching .
 
 cascade:SameMappedCode a owl:NamedIndividual ;
@@ -7098,7 +7098,7 @@ cascade:SameBusinessIdentifierAndTestCodeWithinOneOrganization a owl:NamedIndivi
 
 cascade:SameConditionBusinessIdentifierWithinOneOrganization a owl:NamedIndividual ;
     rdfs:label "same condition business identifier within one organization"@en ;
-    rdfs:comment "Both conditions carry one business identifier of a named system, whatever their dates, and documents they came from name one organization record, or two currently the same organization, as custodian or author. No two conditions that carry the identifier have codes that name different illnesses (runtime/matcher.feature, M27); where the two have no code of one system, both give one name, its letter case, its spaces and the punctuation that closes it aside."@en ;
+    rdfs:comment "Both conditions carry one business identifier of a named system, whatever their dates, and documents they came from name one organization record, or two currently the same organization, as custodian or author. No two conditions that carry the identifier have codes of one code system that name different illnesses, where the two have no code of one system, both give one name, its letter case, its spaces and the punctuation that closes it aside."@en ;
     skos:broadMatch semapv:LexicalMatching .
 
 cascade:SameNoteTypeAndTextGrownWithinOneOrganization a owl:NamedIndividual ;

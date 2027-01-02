@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "conditions-whose-dates-cannot-tell" ;
-  rdfs:comment "Pairs of conditions of one code in two entries: one with no onset, one resolved with no abatement, both under ICD-10-CM and SNOMED CT; two episodes with both periods known and apart; one with no abatement that began after the other ended, apart too, also where the other ended in a year it names alone; two records carrying both codes; an arthritis of the left knee with no onset, one of the right knee and one with no onset that names no side, of one SNOMED CT code; a pair a person judged different; a pair the matcher joined by code and period, with dated, overlapping periods, put in one entry by hand." ;
+  rdfs:comment "Pairs of conditions of one code in two entries: one with no onset, one resolved with no abatement, both under ICD-10-CM and SNOMED CT; two episodes with both periods known and apart; one with no abatement that began after the other ended, apart too, also where the other ended in a year it names alone; two records carrying both codes; a pair a person judged different; a pair the matcher joined by code and period, with dated, overlapping periods, put in one entry by hand." ;
   mf:entries (
     <#export-counts-the-period-rule>
     <#review>
@@ -20,7 +20,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists each pair whose dates cannot tell whether they are one (M14), the lesser first: the abdominal pains and the sinusitis, one of each with no onset; the coughs, the 2021 one resolved with no end it can read and begun before the other ended; and the migraines, which share two codes, once. Not the pneumonias or the otitis, whose periods are known or begin after the other's ended, nor the asthma, whose 2018 end is read as that year's last day, nor any of the three knees, whose shared code is broader than one illness, nor the anxiety a person judged different, nor the gastritis in one entry, nor a pair of which one is stated absent or refuted and the other not." ;
+  rdfs:comment "GET /review lists each pair whose dates cannot tell whether they are one (M14), the lesser first: the abdominal pains and the sinusitis, one of each with no onset; the coughs, the 2021 one resolved with no end it can read and begun before the other ended; and the migraines, which share two codes, once. Not the pneumonias or the otitis, whose periods are known or begin after the other's ended, nor the asthma, whose 2018 end is read as that year's last day, nor the anxiety a person judged different, nor the gastritis in one entry, nor a pair of which one is stated absent or refuted and the other not." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

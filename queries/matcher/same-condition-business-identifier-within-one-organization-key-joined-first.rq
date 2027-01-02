@@ -4,10 +4,7 @@
 # as the term it is, its value with the system its datatype names; one with no system, a plain string, is never compared.
 # What the sources wrote of the illness is its codes, each compared within its own code system. Two codes agree when they
 # are one code, or are ICD-10-CM or ICD-9-CM codes of which one is the start of the other, as a category is of the codes
-# under it. Two conditions contradict one another when both carry a code of one system and no two of their codes agree, and
-# also where a code of another system does agree: when none of their ICD-10-CM codes agree, or none of their ICD-9-CM codes
-# where not both carry one of ICD-10-CM, as the left knee's and the right knee's; and when none of any one system both
-# carry agree and one is active, recurring or relapsed and the other inactive, in remission or resolved.
+# under it. Two conditions contradict one another when both carry a code of one system and no two of their codes agree.
 # A number that any two conditions carry that contradict one another was given to two illnesses, as one copied from a
 # template is, and matches nothing. Two conditions with no code of one system, one with no code among them, match only when
 # they give one name, its letter case, its spaces and the full stop, comma, colon or semicolon that closes it aside: a name
@@ -28,40 +25,21 @@ WHERE {
     ?version dct:identifier ?identifier .
     FILTER (isLiteral(?identifier) && DATATYPE(?identifier) != xsd:string)
     FILTER NOT EXISTS {
-      ?oneVersion dct:identifier ?identifier .
+      ?oneVersion dct:identifier ?identifier ; cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneCode .
       ?one pav:hasCurrentVersion ?oneVersion .
-      ?twoVersion dct:identifier ?identifier .
+      ?twoVersion dct:identifier ?identifier ; cascade:conditionCode|cascade:conditionCodeInOtherSystem ?twoCode .
       ?two pav:hasCurrentVersion ?twoVersion .
-      FILTER (STR(?one) < STR(?two))
-      ?oneVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneCode .
-      ?twoVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneOtherCode .
-      FILTER (IF(isIRI(?oneCode), REPLACE(STR(?oneCode), "[^/]*$", ""), STR(DATATYPE(?oneCode)))
-              = IF(isIRI(?oneOtherCode), REPLACE(STR(?oneOtherCode), "[^/]*$", ""), STR(DATATYPE(?oneOtherCode))))
+      FILTER (STR(?one) < STR(?two)
+              && IF(isIRI(?oneCode), REPLACE(STR(?oneCode), "[^/]*$", ""), STR(DATATYPE(?oneCode)))
+               = IF(isIRI(?twoCode), REPLACE(STR(?twoCode), "[^/]*$", ""), STR(DATATYPE(?twoCode))))
       FILTER NOT EXISTS {
         ?oneVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneAgreeing .
-        ?twoVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneOtherAgreeing .
-        FILTER (IF(isIRI(?oneAgreeing), REPLACE(STR(?oneAgreeing), "[^/]*$", ""), STR(DATATYPE(?oneAgreeing)))
-                = IF(isIRI(?oneCode), REPLACE(STR(?oneCode), "[^/]*$", ""), STR(DATATYPE(?oneCode)))
-                && (sameTerm(?oneAgreeing, ?oneOtherAgreeing)
-                    || (isIRI(?oneAgreeing) && isIRI(?oneOtherAgreeing)
-                        && REGEX(STR(?oneAgreeing), "^https://ns\\.cascadeprotocol\\.org/codes/icd(10|9)cm/")
-                        && (STRSTARTS(STR(?oneAgreeing), STR(?oneOtherAgreeing)) || STRSTARTS(STR(?oneOtherAgreeing), STR(?oneAgreeing))))))
+        ?twoVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?twoAgreeing .
+        FILTER (sameTerm(?oneAgreeing, ?twoAgreeing)
+                || (isIRI(?oneAgreeing) && isIRI(?twoAgreeing)
+                    && REGEX(STR(?oneAgreeing), "^https://ns\\.cascadeprotocol\\.org/codes/icd(10|9)cm/")
+                    && (STRSTARTS(STR(?oneAgreeing), STR(?twoAgreeing)) || STRSTARTS(STR(?twoAgreeing), STR(?oneAgreeing)))))
       }
-      FILTER (STRSTARTS(STR(?oneCode), "https://ns.cascadeprotocol.org/codes/icd10cm/")
-              || (STRSTARTS(STR(?oneCode), "https://ns.cascadeprotocol.org/codes/icd9cm/")
-                  && !(EXISTS { ?oneVersion cascade:conditionCode ?oneIcd FILTER (STRSTARTS(STR(?oneIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }
-                       && EXISTS { ?twoVersion cascade:conditionCode ?oneIcd FILTER (STRSTARTS(STR(?oneIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }))
-              || EXISTS { ?oneVersion cascade:clinicalStatus ?oneStatus . ?twoVersion cascade:clinicalStatus ?oneOtherStatus
-                          FILTER ((?oneStatus IN ("active", "recurrence", "relapse") && ?oneOtherStatus IN ("inactive", "remission", "resolved"))
-                                  || (?oneOtherStatus IN ("active", "recurrence", "relapse") && ?oneStatus IN ("inactive", "remission", "resolved"))) }
-              || NOT EXISTS {
-                ?oneVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneAgreeing .
-                ?twoVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?oneOtherAgreeing .
-                FILTER (sameTerm(?oneAgreeing, ?oneOtherAgreeing)
-                        || (isIRI(?oneAgreeing) && isIRI(?oneOtherAgreeing)
-                            && REGEX(STR(?oneAgreeing), "^https://ns\\.cascadeprotocol\\.org/codes/icd(10|9)cm/")
-                            && (STRSTARTS(STR(?oneAgreeing), STR(?oneOtherAgreeing)) || STRSTARTS(STR(?oneOtherAgreeing), STR(?oneAgreeing)))))
-              })
     }
   }
   ?otherVersion dct:identifier ?identifier .

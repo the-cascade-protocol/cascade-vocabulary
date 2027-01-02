@@ -39,9 +39,3 @@
 <urn:x:listItemA>	<urn:x:diagnosisConcern>
 <urn:x:diagnosisConcern>	<urn:x:listConcern>
 <urn:x:listConcern>	<urn:x:diagnosisConcern>
-<urn:x:kneeLeft>	<urn:x:kneeLeftAgain>
-<urn:x:kneeLeftAgain>	<urn:x:kneeLeft>
-<urn:x:kneeNoSide>	<urn:x:kneeNoSideAgain>
-<urn:x:kneeNoSideAgain>	<urn:x:kneeNoSide>
-<urn:x:diabetesOne>	<urn:x:diabetesTwo>
-<urn:x:diabetesTwo>	<urn:x:diabetesOne>

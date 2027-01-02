@@ -7,13 +7,8 @@
 # otherwise. A month's last day is written 31 whatever the month, which orders as its last day among the days written.
 # A version with no onset matches nothing. A concern, a version that says health-concern and
 # neither problem-list-item nor encounter-diagnosis, matches only a concern, and any other version matches only one that
-# is not. A code does not join two conditions where a condition that carries it contradicts one of them and not the other,
-# the two themselves among those: it is broader than one illness, as osteoarthritis of knee is of the left knee's and the
-# right knee's, and no one can say which of them a condition that carries it alone is. Two conditions contradict one another when none of
-# their ICD-10-CM codes agree, or none of their ICD-9-CM codes where not both carry one of ICD-10-CM; and when none of any
-# one system both carry agree and one is active, recurring or relapsed and the other inactive, in remission or resolved.
-# Two codes agree when they are one code, or are ICD-10-CM or ICD-9-CM codes of which one is the start of the other, as a
-# category is of the codes under it. Each ordered pair is a row; each version's period is worked out once, on each side.
+# is not. Each ordered pair is a row;
+# each version's period is worked out once, on each side.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -39,7 +34,7 @@ WHERE {
       BIND (IF(?endTo >= ?from, ?endTo,
                IF(COALESCE(?status, "") IN ("active", "recurrence", "relapse"), "9999-12-31", ?onsetTo)) AS ?to)
     } }
-  { SELECT ?other ?otherVersion ?property ?code ?otherConcern ?otherFrom ?otherTo
+  { SELECT ?other ?property ?code ?otherConcern ?otherFrom ?otherTo
     WHERE {
       VALUES ?property { cascade:conditionCode }
       ?other cascade:recordKind "Condition" ; pav:hasCurrentVersion ?otherVersion .
@@ -60,53 +55,4 @@ WHERE {
     } }
   ?record pav:hasCurrentVersion ?version .
   FILTER (?record != ?other && ?concern = ?otherConcern && ?from <= ?otherTo && ?otherFrom <= ?to)
-  FILTER NOT EXISTS {
-    ?third cascade:recordKind "Condition" ; pav:hasCurrentVersion ?thirdVersion .
-    ?thirdVersion cascade:conditionCode ?code .
-    FILTER (EXISTS {
-              ?thirdVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?ofCode .
-              ?version cascade:conditionCode|cascade:conditionCodeInOtherSystem ?ofOtherCode .
-              FILTER (IF(isIRI(?ofCode), REPLACE(STR(?ofCode), "[^/]*$", ""), STR(DATATYPE(?ofCode)))
-                      = IF(isIRI(?ofOtherCode), REPLACE(STR(?ofOtherCode), "[^/]*$", ""), STR(DATATYPE(?ofOtherCode))))
-              FILTER NOT EXISTS {
-                ?thirdVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?ofAgreeing .
-                ?version cascade:conditionCode|cascade:conditionCodeInOtherSystem ?ofOtherAgreeing .
-                FILTER (IF(isIRI(?ofAgreeing), REPLACE(STR(?ofAgreeing), "[^/]*$", ""), STR(DATATYPE(?ofAgreeing)))
-                        = IF(isIRI(?ofCode), REPLACE(STR(?ofCode), "[^/]*$", ""), STR(DATATYPE(?ofCode)))
-                        && (sameTerm(?ofAgreeing, ?ofOtherAgreeing)
-                            || (isIRI(?ofAgreeing) && isIRI(?ofOtherAgreeing)
-                                && REGEX(STR(?ofAgreeing), "^https://ns\\.cascadeprotocol\\.org/codes/icd(10|9)cm/")
-                                && (STRSTARTS(STR(?ofAgreeing), STR(?ofOtherAgreeing)) || STRSTARTS(STR(?ofOtherAgreeing), STR(?ofAgreeing))))))
-              }
-              FILTER (STRSTARTS(STR(?ofCode), "https://ns.cascadeprotocol.org/codes/icd10cm/")
-                      || (STRSTARTS(STR(?ofCode), "https://ns.cascadeprotocol.org/codes/icd9cm/")
-                          && !(EXISTS { ?thirdVersion cascade:conditionCode ?ofIcd FILTER (STRSTARTS(STR(?ofIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }
-                               && EXISTS { ?version cascade:conditionCode ?ofIcd FILTER (STRSTARTS(STR(?ofIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }))
-                      || EXISTS { ?thirdVersion cascade:clinicalStatus ?ofStatus . ?version cascade:clinicalStatus ?ofOtherStatus
-                                  FILTER ((?ofStatus IN ("active", "recurrence", "relapse") && ?ofOtherStatus IN ("inactive", "remission", "resolved"))
-                                          || (?ofOtherStatus IN ("active", "recurrence", "relapse") && ?ofStatus IN ("inactive", "remission", "resolved"))) })
-            } != EXISTS {
-              ?thirdVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?byCode .
-              ?otherVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?byOtherCode .
-              FILTER (IF(isIRI(?byCode), REPLACE(STR(?byCode), "[^/]*$", ""), STR(DATATYPE(?byCode)))
-                      = IF(isIRI(?byOtherCode), REPLACE(STR(?byOtherCode), "[^/]*$", ""), STR(DATATYPE(?byOtherCode))))
-              FILTER NOT EXISTS {
-                ?thirdVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?byAgreeing .
-                ?otherVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?byOtherAgreeing .
-                FILTER (IF(isIRI(?byAgreeing), REPLACE(STR(?byAgreeing), "[^/]*$", ""), STR(DATATYPE(?byAgreeing)))
-                        = IF(isIRI(?byCode), REPLACE(STR(?byCode), "[^/]*$", ""), STR(DATATYPE(?byCode)))
-                        && (sameTerm(?byAgreeing, ?byOtherAgreeing)
-                            || (isIRI(?byAgreeing) && isIRI(?byOtherAgreeing)
-                                && REGEX(STR(?byAgreeing), "^https://ns\\.cascadeprotocol\\.org/codes/icd(10|9)cm/")
-                                && (STRSTARTS(STR(?byAgreeing), STR(?byOtherAgreeing)) || STRSTARTS(STR(?byOtherAgreeing), STR(?byAgreeing))))))
-              }
-              FILTER (STRSTARTS(STR(?byCode), "https://ns.cascadeprotocol.org/codes/icd10cm/")
-                      || (STRSTARTS(STR(?byCode), "https://ns.cascadeprotocol.org/codes/icd9cm/")
-                          && !(EXISTS { ?thirdVersion cascade:conditionCode ?byIcd FILTER (STRSTARTS(STR(?byIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }
-                               && EXISTS { ?otherVersion cascade:conditionCode ?byIcd FILTER (STRSTARTS(STR(?byIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }))
-                      || EXISTS { ?thirdVersion cascade:clinicalStatus ?byStatus . ?otherVersion cascade:clinicalStatus ?byOtherStatus
-                                  FILTER ((?byStatus IN ("active", "recurrence", "relapse") && ?byOtherStatus IN ("inactive", "remission", "resolved"))
-                                          || (?byOtherStatus IN ("active", "recurrence", "relapse") && ?byStatus IN ("inactive", "remission", "resolved"))) })
-            })
-  }
 }
