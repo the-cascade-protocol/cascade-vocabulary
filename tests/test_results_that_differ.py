@@ -33,8 +33,11 @@ class Gives:
     answer: str | None = None
     yes: bool | None = None
     code: URIRef | None = None
+    said: tuple = ()  # the words the source gave for a flag
 
     def triples(self, subject):
+        for text in self.said:
+            yield subject, CASCADE.resultInterpretationText, Literal(text)
         for flag in self.flags:
             yield subject, CASCADE.resultInterpretationCode, URIRef(FLAG + flag)
         if self.code is not None:
