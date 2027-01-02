@@ -31,8 +31,9 @@ Feature: The conformance kit
     N1 to N7, N9, N10, N14, N15 and N17, computed from that run's own inputs, its random import and matcher run IDs among them.
     Each conversion of an import step's download is in the pod less its arrivals, with its
     import replaced by the import its step wrote and the runtime that performed it left out (A9, A11), and with them what
-    the import says of the document that the conversion's graph does not: the states it repeats, and how many gaps its
-    adapter reported and of which records (A10). Each revision
+    the import says of the document that the conversion's graph does not: the states it repeats, and what its adapter
+    reported, which is each finding the conversion gave and no other, with its kind, its place, its value and the record
+    it is about, how many there are and of which records (A10). Each revision
     follows an earlier revision of the same record.
     Each act leaves one snapshot, named by its rule, whose first parent is the snapshot before it and whose added files
     are the files of the set its act wrote; its set hash is the set's after its step, and the last snapshot's is the set

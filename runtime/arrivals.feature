@@ -209,9 +209,13 @@ Feature: Arrivals
     cascade:SourcePlaceNotCarried annotation, and none where the adapter returned none. A row's target selects the first
     node at its place in the form N4 gives an arrival's selector.
     It keeps each thing its adapter reported of it too, of whatever kind, one cascade:AdapterGap for each kind: how many
-    there are, and the place of each with the value the adapter gave and the record read from the innermost place that
-    holds it, whether that arrival wrote a revision or repeated a state. The document says how many there are in all, zero
-    included (cascade:adapterGapCount), and each record one is about (cascade:gapInRecord).
+    there are, and the place of each with the value the adapter gave and the record it is about, whether that arrival
+    wrote a revision or repeated a state. The record is the one read from the innermost place that holds it. What stands
+    in an entry of a C-CDA section or of a Bundle is looked for no further out than that entry: where no record of the
+    entry was read from a place that holds it, it is about the one record the entry gave, a practitioner's or an
+    organization's not counted, and about none where the entry gave several or none. It is never about the note of the
+    section around the entry, which says nothing of one entry. The document says how many there are in all, zero included
+    (cascade:adapterGapCount), and each record one is about (cascade:gapInRecord).
 
     Example: a document that wrote no revision is kept, and the import that brought it is written
       Given a new pod for Ada on 2026-01-01 at 09:00

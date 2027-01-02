@@ -56,7 +56,7 @@
               "at": { "description": "The place in the document: a JSON Pointer, or an XPath for an XML document.", "type": "string" },
               "value": { "description": "The value the adapter found there, as text, or null where it gave none.", "$ref": "#/$defs/textOrNull" },
               "record": {
-                "description": "The record it is about, or null where no record was read from a place that holds it, as for a document's header.",
+                "description": "The record it is about, or null where that is not known: no record was read from a place that holds it, as for a document's header, or the entry it stands in gave several.",
                 "anyOf": [{ "$ref": "common.schema.json#/$defs/fullName" }, { "type": "null" }]
               },
               "recordRef": {

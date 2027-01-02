@@ -18,7 +18,7 @@
           "type": "boolean"
         },
         "include": {
-          "description": "What to give beside the rest, each once, by name: `identifiers`, the identifiers of a patient profile or an organization, which are never given unasked; `adapterGaps`, what the adapter reported of the record in each document it was read from.",
+          "description": "What to give beside the rest, each once, by name: `identifiers`, the identifiers of a patient profile or an organization, which are never given unasked; `adapterGaps`, what the adapter reported of the record in each document that gave its current version.",
           "type": "array",
           "uniqueItems": true,
           "items": { "enum": ["identifiers", "adapterGaps"] }
@@ -192,7 +192,7 @@
           "items": { "$ref": "reads.schema.json#/$defs/judgment" }
         },
         "adapterGaps": {
-          "description": "What the adapter reported of this record, one item for each document one of its revisions was read from and each other document that holds a gap about it, by the document's name: only when the request's `include` names `adapterGaps`. A record entered by hand has none.",
+          "description": "What the adapter reported of this record, one item for each document that gave its current version, the newest first, one that gave it again and wrote no revision among them: only when the request's `include` names `adapterGaps`. A record entered by hand has none.",
           "type": "array",
           "items": { "$ref": "reads.schema.json#/$defs/documentGaps" }
         }
