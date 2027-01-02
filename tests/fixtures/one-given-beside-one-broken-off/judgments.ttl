@@ -1,0 +1,31 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+
+:shotGivenSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :shotGiven , :shotStopped ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-08-02T00:00:00Z"^^xsd:dateTime .
+
+:shotOnHoldSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :shotOnHold , :shotGivenSince ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-08-02T00:00:00Z"^^xsd:dateTime .
+
+:procedureDoneSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :procedureDone , :procedureUnderWay ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-08-02T00:00:00Z"^^xsd:dateTime .
+
+:procedureNotToBeDoneSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :procedureNotToBeDone , :procedureOnHold ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-08-02T00:00:00Z"^^xsd:dateTime .
+
+:shotCalledGivenSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :shotCalledGiven , :shotFoundStopped ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-08-02T00:00:00Z"^^xsd:dateTime .
+
+:notGivenAfterAll a cascade:Judgment ; cascade:verdict cascade:Before ; prov:hadMember :shotCalledGivenRevision , :shotFoundStoppedRevision ;
+    cascade:earlierMember :shotCalledGivenRevision ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-08-03T00:00:00Z"^^xsd:dateTime .

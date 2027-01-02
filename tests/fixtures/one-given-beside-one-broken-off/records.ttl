@@ -1,0 +1,60 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:subject a cascade:Subject .
+:document a prov:Entity ; prov:wasAttributedTo _:northgate ;
+    prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:hadRole cascade:AuthorRole ; prov:agent _:northgate ] ] .
+_:northgate rdfs:label "Northgate" .
+
+:shotGiven a cascade:Vaccination .
+:shotGivenVersion prov:specializationOf :shotGiven ; cascade:patient :subject ; cascade:vaccineName "Influenza, injectable" ; cascade:workflowStatus "completed" .
+:shotGivenRevision a cascade:Revision ; cascade:revisionOf :shotGiven ; cascade:version :shotGivenVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:shotStopped a cascade:Vaccination .
+:shotStoppedVersion prov:specializationOf :shotStopped ; cascade:patient :subject ; cascade:vaccineName "Influenza, injectable" ; cascade:workflowStatus "stopped" .
+:shotStoppedRevision a cascade:Revision ; cascade:revisionOf :shotStopped ; cascade:version :shotStoppedVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:shotOnHold a cascade:Vaccination .
+:shotOnHoldVersion prov:specializationOf :shotOnHold ; cascade:patient :subject ; cascade:vaccineName "Influenza, injectable" ; cascade:workflowStatus "on-hold" .
+:shotOnHoldRevision a cascade:Revision ; cascade:revisionOf :shotOnHold ; cascade:version :shotOnHoldVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:shotGivenSince a cascade:Vaccination .
+:shotGivenSinceVersion prov:specializationOf :shotGivenSince ; cascade:patient :subject ; cascade:vaccineName "Influenza, injectable" ; cascade:workflowStatus "completed" .
+:shotGivenSinceRevision a cascade:Revision ; cascade:revisionOf :shotGivenSince ; cascade:version :shotGivenSinceVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:procedureDone a cascade:MedicalProcedure .
+:procedureDoneVersion prov:specializationOf :procedureDone ; cascade:patient :subject ; cascade:procedureName "Colonoscopy" ; cascade:workflowStatus "completed" .
+:procedureDoneRevision a cascade:Revision ; cascade:revisionOf :procedureDone ; cascade:version :procedureDoneVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:procedureUnderWay a cascade:MedicalProcedure .
+:procedureUnderWayVersion prov:specializationOf :procedureUnderWay ; cascade:patient :subject ; cascade:procedureName "Colonoscopy" ; cascade:workflowStatus "in-progress" .
+:procedureUnderWayRevision a cascade:Revision ; cascade:revisionOf :procedureUnderWay ; cascade:version :procedureUnderWayVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:procedureNotToBeDone a cascade:MedicalProcedure .
+:procedureNotToBeDoneVersion prov:specializationOf :procedureNotToBeDone ; cascade:patient :subject ; cascade:procedureName "Colonoscopy" ; cascade:workflowStatus "completed" ; cascade:doNotPerform true .
+:procedureNotToBeDoneRevision a cascade:Revision ; cascade:revisionOf :procedureNotToBeDone ; cascade:version :procedureNotToBeDoneVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:procedureOnHold a cascade:MedicalProcedure .
+:procedureOnHoldVersion prov:specializationOf :procedureOnHold ; cascade:patient :subject ; cascade:procedureName "Colonoscopy" ; cascade:workflowStatus "on-hold" .
+:procedureOnHoldRevision a cascade:Revision ; cascade:revisionOf :procedureOnHold ; cascade:version :procedureOnHoldVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:shotCalledGiven a cascade:Vaccination .
+:shotCalledGivenVersion prov:specializationOf :shotCalledGiven ; cascade:patient :subject ; cascade:vaccineName "Influenza, injectable" ; cascade:workflowStatus "completed" .
+:shotCalledGivenRevision a cascade:Revision ; cascade:revisionOf :shotCalledGiven ; cascade:version :shotCalledGivenVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:shotFoundStopped a cascade:Vaccination .
+:shotFoundStoppedVersion prov:specializationOf :shotFoundStopped ; cascade:patient :subject ; cascade:vaccineName "Influenza, injectable" ; cascade:workflowStatus "stopped" .
+:shotFoundStoppedRevision a cascade:Revision ; cascade:revisionOf :shotFoundStopped ; cascade:version :shotFoundStoppedVersion ; prov:wasDerivedFrom :document ;
+    prov:generatedAtTime "2026-08-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-07-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

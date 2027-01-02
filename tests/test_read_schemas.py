@@ -1149,6 +1149,15 @@ class TestReadSchemas:
             fields = documents()["entries.schema.json"]["$defs"][word]["x-cascade-default-fields"]
             assert {"date", "dateBasis"} <= set(fields)
 
+        @pytest.mark.parametrize("word", ["immunization", "procedure", "encounter"])
+        def test_gives_the_status_of_an_act_whether_it_is_asked_for_or_not(self, word):
+            """gives the status of an act whether it is asked for or not
+
+            An act that was broken off, put on hold or is under way has a date and a name as one that was done has, and is
+            not negative, so the arm of each kind of act holds `status` among its default fields.
+            """
+            assert "status" in documents()["entries.schema.json"]["$defs"][word]["x-cascade-default-fields"]
+
         @pytest.mark.parametrize("kind, words", [("report", "reportClass"), ("note", "noteClass"),
                                                  ("lab-result", "labResultClass")])
         def test_takes_in_a_filter_the_words_of_the_class_of_its_row(self, kind, words):

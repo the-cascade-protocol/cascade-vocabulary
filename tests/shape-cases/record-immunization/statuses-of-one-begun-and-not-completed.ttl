@@ -1,0 +1,27 @@
+@prefix : <#> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<urn:uuid:5c1d7a90-3e42-4b86-9f05-7a1c2e9d4b61> a cascade:Vaccination .
+
+:under-way prov:specializationOf <urn:uuid:5c1d7a90-3e42-4b86-9f05-7a1c2e9d4b61> ;
+    cascade:patient :patient ;
+    cascade:vaccineName "Influenza, injectable, quadrivalent" ;
+    cascade:vaccineCode <https://ns.cascadeprotocol.org/codes/cvx/150> ;
+    cascade:workflowStatus "in-progress" .
+
+<urn:uuid:5c1d7a90-3e42-4b86-9f05-7a1c2e9d4b62> a cascade:Vaccination .
+
+:on-hold prov:specializationOf <urn:uuid:5c1d7a90-3e42-4b86-9f05-7a1c2e9d4b62> ;
+    cascade:patient :patient ;
+    cascade:vaccineName "Influenza, injectable, quadrivalent" ;
+    cascade:vaccineCode <https://ns.cascadeprotocol.org/codes/cvx/150> ;
+    cascade:workflowStatus "on-hold" .
+
+<urn:uuid:5c1d7a90-3e42-4b86-9f05-7a1c2e9d4b63> a cascade:Vaccination .
+
+:stopped prov:specializationOf <urn:uuid:5c1d7a90-3e42-4b86-9f05-7a1c2e9d4b63> ;
+    cascade:patient :patient ;
+    cascade:vaccineName "Influenza, injectable, quadrivalent" ;
+    cascade:vaccineCode <https://ns.cascadeprotocol.org/codes/cvx/150> ;
+    cascade:workflowStatus "stopped" .
