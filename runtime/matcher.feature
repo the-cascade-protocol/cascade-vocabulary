@@ -1021,10 +1021,16 @@ Feature: The matcher's procedure
     episodes that are each over, and apart, do not.
     M23 says how R8 reads a date that is a year or a month.
 
+    One code may be broader than one illness: SNOMED CT 239873007 is arthritis of a knee, left or right. So a code does not
+    join two conditions where a condition that carries it, one of the two among them, contradicts one of them and not the
+    other (M27 says when two contradict). An arthritis of the left knee and one of the right are two, and one that names no
+    side joins neither, so that neither is ever shown inside the other; two that name no side are one, as are two of the left
+    knee. The order of the files decides nothing of this (M28).
+
     Where R8's dates cannot tell whether two conditions of one code in two entries are one, the review lists the pair
     (dates-cannot-tell): either has no onset, or one has no end it can read and began on or before the other's end,
-    each date read as the days its precision covers, unless the two are currently different or one is negative and the
-    other not (M26). A person answers it with
+    each date read as the days its precision covers, unless the two are currently different, one is negative and the
+    other not (M26), or the code joins no such two, as above. A person answers it with
     a Same or a Different. tests/fixtures/conditions-whose-dates-cannot-tell shows it.
 
     A concern, a condition that says `health-concern` and neither `problem-list-item` nor `encounter-diagnosis`, joins
@@ -1721,10 +1727,21 @@ Feature: The matcher's procedure
     a standard's word:
 
     - A code is compared with a code of its own system. Two agree when they are one code, or are ICD-10-CM or ICD-9-CM
-      codes of which one is the start of the other: a category and a code under it. Two conditions contradict one
-      another when they have codes of one system and no two of their codes agree, in any system.
+      codes of which one is the start of the other: a category and a code       codes of which one is the start of the other: a category and a code under it. Two conditions contradict one
+      another when they have codes of one system and no two of their codes agree, in any system. They do too, though a
+      code of another system agrees, in two cases.
+    - None of their ICD-10-CM codes agree, or, where not both have one, none of their ICD-9-CM codes. A classification's
+      codes are of different illnesses: "A statistical classification of diseases must be confined to a limited number of
+      mutually exclusive categories" (ICD-10, volume 2, https://icd.who.int/browse10/Content/statichtml/ICD10Volume2_en_2019.pdf),
+      and "Some ICD-10-CM codes indicate laterality, specifying whether the condition occurs on the left, right or is
+      bilateral" (ICD-10-CM Official Guidelines for Coding and Reporting, I.B.13). So the left knee's arthritis, M17.12, and
+      the right knee's, M17.11, are two under the one SNOMED CT code of both.
+    - None of their codes of any one system agree, and one says it is active, recurring or relapsed and the other that it is
+      inactive, in remission or resolved. SNOMED CT has broader and narrower concepts, and no table here says which of two is
+      which, so type 2 diabetes and diabetes of one ICD-9-CM code may be one illness, and are joined. But where one is over
+      an active one would be hidden in it, so they are then two: to show one illness twice is the safe side.
     - A number that any two conditions carry that contradict one another is of no one illness, and joins nothing, those
-      two or others. No table says that one SNOMED CT code is broader than another, so two that differ contradict.
+      two or others. No table says that one SNOMED CT code is broader than another, so two that differ, with no other code that agrees, contradict.
     - Codes of two systems, as SNOMED CT on the list and ICD-10-CM on the bill, cannot be compared, and a condition with no
       code has none to compare. So two conditions with no code of one system join only when they give one name, its letter
       case, its spaces and the full stop, comma, colon or semicolon that closes it aside. A name that is a part of another's
@@ -1774,6 +1791,36 @@ Feature: The matcher's procedure
       And the condition entries include these:
         | members                                                                                    |
         | condition SNOMED 84757009 "Epilepsy", condition SNOMED 84757009 "Epilepsy, seen in clinic" |
+
+    Example: an active arthritis of the left knee and one of the right knee that is over are two, though they have one identifier and one SNOMED CT code
+      Given the download "arthritis-of-the-left-knee-on-the-problem-list.xml" is imported on 2026-07-11 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
+      And the download "arthritis-of-the-right-knee-at-a-visit-in-june.xml" is imported on 2026-07-12 at 09:00
+      When the matcher runs on the records of that import on 2026-07-12 at 09:05 (match-knees)
+      Then the condition entries include these:
+        | members                                                   |
+        | condition SNOMED 239873007 "Osteoarthritis of left knee"  |
+        | condition SNOMED 239873007 "Osteoarthritis of right knee" |
+      And these entries have these statuses:
+        | record                                                    | status   |
+        | condition SNOMED 239873007 "Osteoarthritis of left knee"  | active   |
+        | condition SNOMED 239873007 "Osteoarthritis of right knee" | resolved |
+      And the review lists no "dates-cannot-tell"
+
+    Example: and they are two when the visit is brought in first
+      Given the download "arthritis-of-the-right-knee-at-a-visit-in-june.xml" is imported on 2026-07-11 at 09:00
+      And Gus files the judgment "about-the-summaries" on 2026-07-11 at 09:05
+      And the download "arthritis-of-the-left-knee-on-the-problem-list.xml" is imported on 2026-07-12 at 09:00
+      When the matcher runs on the records of that import on 2026-07-12 at 09:05 (match-knees)
+      Then the condition entries include these:
+        | members                                                   |
+        | condition SNOMED 239873007 "Osteoarthritis of left knee"  |
+        | condition SNOMED 239873007 "Osteoarthritis of right knee" |
+      And these entries have these statuses:
+        | record                                                    | status   |
+        | condition SNOMED 239873007 "Osteoarthritis of left knee"  | active   |
+        | condition SNOMED 239873007 "Osteoarthritis of right knee" | resolved |
+      And the review lists no "dates-cannot-tell"
 
     Example: an epilepsy the hospital lists as over and its later visit for it that says it is active are one, and active
       The listed one ended in June 2020, and the visit's began in June 2026 and has no end.
@@ -1826,7 +1873,7 @@ Feature: The matcher's procedure
     stated as absent, not done or none known. Then two hospitals listed one allergy and one of them rules it out: the entry stays, says says-no, and the
     review asks. A plan is no such no, nor is a record entered in error. Conditions are kept apart by M26's own exception, which leaves those of a Same that
     still agree joined, so for them only the rule is asked. That is asked of a Same one of whose members has a current version it was not
-    made from, and of every Same of R23, whose match rests on what all the conditions of a number say (M27). A runtime
+    made from, and of every Same of R23 and of R8, whose match rests on what all the conditions of a number, or of a code, say (M27, M14). A runtime
     derives cascade:membersNoLongerJoined of each that holds no longer, just before the lens, as it does M7's
     term, over the derived state the pod has when every such Same counts. So a Same ends, and holds again, by what the
     records say, with no file written and none taken back. Nothing is asked of one that ends: each of its records is in the entry it now belongs to, and is
@@ -1835,7 +1882,8 @@ Feature: The matcher's procedure
     A run takes, beside the records its step brought for the first time (M1), each record but a medication that the step brought a revision of,
     unless every revision of the record states one version and comes from documents of the same organizations. With them it
     takes every record that a Same joins, directly or through others, with a member of one that they ended, since two may
-    have been joined through it alone; and the conditions that carry a number one of them carries or carried, while it is of one illness.
+    have been joined through it alone; and the conditions that carry a number one of them carries or carried, while it is of one illness,
+    or a code over which one of them contradicts, or contradicted, another.
     Of two records that earlier runs compared, it files a judgment only when they are not one entry now, or when neither is negative and the matcher joined them only
     while both were, since those joins end once one says no. So a record
     that changes and is joined as before writes nothing, and one that swaps between two states writes no more than the two of them need.

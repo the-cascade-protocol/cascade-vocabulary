@@ -57,7 +57,7 @@
     cascade:justifiedAs cascade:SameCodeAndPeriod ;
     cascade:appliesToClass cascade:ProblemOrDiagnosis ;
     cascade:queryPath "matcher/same-code-and-period-read-as-ranges.rq" ;
-    cascade:queryHash <ni:///sha-256;wa2aTmfFKFEf5qiPzLzsgwnxhi4MhCu8clypG7K17yY> .
+    cascade:queryHash <ni:///sha-256;Ghg7nq4dMMn1oQ_fXslUZ_H5VfZepsktD3BX6P_61PE> .
 
 [] a cascade:RuleListRow ;
     cascade:matcherRule cascade:SameBrandGenericRule ;
@@ -159,4 +159,4 @@
     cascade:justifiedAs cascade:SameConditionBusinessIdentifierWithinOneOrganization ;
     cascade:appliesToClass cascade:ProblemOrDiagnosis ;
     cascade:queryPath "matcher/same-condition-business-identifier-within-one-organization-key-joined-first.rq" ;
-    cascade:queryHash <ni:///sha-256;oLHIA53Z-FEuLHj9XGwzDLfSv3o-GasFbVDp3Ws_LTU> .
+    cascade:queryHash <ni:///sha-256;32zqb9x-SOYtzNzg8BiIVuPMqeRBxv10EZYj6xq5OsU> .

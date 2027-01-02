@@ -139,7 +139,7 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 SELECT DISTINCT ?judgment ?rule ?member WHERE {
   ?judgment prov:wasAttributedTo cascade:CascadeMatcher ; cascade:verdict cascade:Same ; cascade:matcherRule ?rule ;
          prov:hadMember ?member .
-  FILTER (?rule = cascade:SameConditionBusinessIdentifierWithinOneOrganizationRule || EXISTS {
+  FILTER (?rule IN (cascade:SameConditionBusinessIdentifierWithinOneOrganizationRule, cascade:SameCodeAndPeriodRule) || EXISTS {
     ?judgment prov:hadMember ?changed .
     ?changed cascade:recordKind [] ; pav:hasCurrentVersion ?version .
     FILTER NOT EXISTS { ?judgment prov:wasDerivedFrom ?version } })
@@ -189,8 +189,8 @@ def negative_statements():
 
 
 def ended(store, lens, loaded):
-    """M28: each matcher's Same a member of which has another current version than it was made from, or that rests on a
-    condition's number, whose rule gives no one of its members with each of the others, over the pod as it is derived while
+    """M28: each matcher's Same a member of which has another current version than it was made from, or that rests on what
+    other conditions of a number or a code say, whose rule gives no one of its members with each of the others, over the pod as it is derived while
     every such Same counts; or whose members are some negative and some not, but for conditions, which
     derivations/different-pairs.rq keeps apart, and for a Same made from no negative version whose negative members all say no
     as says-no reads it (C6h)."""

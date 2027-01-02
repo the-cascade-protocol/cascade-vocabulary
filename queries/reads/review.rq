@@ -71,7 +71,8 @@
 #   dates-cannot-tell (M14): two conditions of one code in two entries, not currently different, not one negative and
 #     the other not (M26), whose dates cannot
 #     tell whether they are one: either has no onset, or one has no end it can read and began on or before the other's
-#     end, each date read as the days its precision covers, as R8 reads it. It names both, the lesser first as what it
+#     end, each date read as the days its precision covers, as R8 reads it. Nothing is asked over a code that R8 joins
+#     nothing by for the two, since a condition that carries it contradicts one of them and not the other. It names both, the lesser first as what it
 #     is about.
 #   befores-form-a-cycle (C4): a person's counting Before of two revisions of one record that the record's other Befores
 #     the ladder reads, each a person's (queries/derivations/revision-judgments.rq), order the other way, neither
@@ -491,6 +492,56 @@ WHERE {
         FILTER (?saysNo = ?otherSaysNo)
         FILTER (!BOUND(?from) || !BOUND(?otherFrom) || (?open && ?from <= ?otherTo) || (?otherOpen && ?otherFrom <= ?to))
         FILTER NOT EXISTS { ?about cascade:currentlyDifferent ?other }
+        ?about pav:hasCurrentVersion ?aboutVersion . ?other pav:hasCurrentVersion ?otherVersion .
+        FILTER NOT EXISTS {
+          ?third cascade:recordKind "Condition" ; pav:hasCurrentVersion ?thirdVersion .
+          ?thirdVersion cascade:conditionCode ?code .
+          FILTER (EXISTS {
+                    ?thirdVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?ofCode .
+                    ?aboutVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?ofOtherCode .
+                    FILTER (IF(isIRI(?ofCode), REPLACE(STR(?ofCode), "[^/]*$", ""), STR(DATATYPE(?ofCode)))
+                            = IF(isIRI(?ofOtherCode), REPLACE(STR(?ofOtherCode), "[^/]*$", ""), STR(DATATYPE(?ofOtherCode))))
+                    FILTER NOT EXISTS {
+                      ?thirdVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?ofAgreeing .
+                      ?aboutVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?ofOtherAgreeing .
+                      FILTER (IF(isIRI(?ofAgreeing), REPLACE(STR(?ofAgreeing), "[^/]*$", ""), STR(DATATYPE(?ofAgreeing)))
+                              = IF(isIRI(?ofCode), REPLACE(STR(?ofCode), "[^/]*$", ""), STR(DATATYPE(?ofCode)))
+                              && (sameTerm(?ofAgreeing, ?ofOtherAgreeing)
+                                  || (isIRI(?ofAgreeing) && isIRI(?ofOtherAgreeing)
+                                      && REGEX(STR(?ofAgreeing), "^https://ns\\.cascadeprotocol\\.org/codes/icd(10|9)cm/")
+                                      && (STRSTARTS(STR(?ofAgreeing), STR(?ofOtherAgreeing)) || STRSTARTS(STR(?ofOtherAgreeing), STR(?ofAgreeing))))))
+                    }
+                    FILTER (STRSTARTS(STR(?ofCode), "https://ns.cascadeprotocol.org/codes/icd10cm/")
+                            || (STRSTARTS(STR(?ofCode), "https://ns.cascadeprotocol.org/codes/icd9cm/")
+                                && !(EXISTS { ?thirdVersion cascade:conditionCode ?ofIcd FILTER (STRSTARTS(STR(?ofIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }
+                                     && EXISTS { ?aboutVersion cascade:conditionCode ?ofIcd FILTER (STRSTARTS(STR(?ofIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }))
+                            || EXISTS { ?thirdVersion cascade:clinicalStatus ?ofStatus . ?aboutVersion cascade:clinicalStatus ?ofOtherStatus
+                                        FILTER ((?ofStatus IN ("active", "recurrence", "relapse") && ?ofOtherStatus IN ("inactive", "remission", "resolved"))
+                                                || (?ofOtherStatus IN ("active", "recurrence", "relapse") && ?ofStatus IN ("inactive", "remission", "resolved"))) })
+                  } != EXISTS {
+                    ?thirdVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?byCode .
+                    ?otherVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?byOtherCode .
+                    FILTER (IF(isIRI(?byCode), REPLACE(STR(?byCode), "[^/]*$", ""), STR(DATATYPE(?byCode)))
+                            = IF(isIRI(?byOtherCode), REPLACE(STR(?byOtherCode), "[^/]*$", ""), STR(DATATYPE(?byOtherCode))))
+                    FILTER NOT EXISTS {
+                      ?thirdVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?byAgreeing .
+                      ?otherVersion cascade:conditionCode|cascade:conditionCodeInOtherSystem ?byOtherAgreeing .
+                      FILTER (IF(isIRI(?byAgreeing), REPLACE(STR(?byAgreeing), "[^/]*$", ""), STR(DATATYPE(?byAgreeing)))
+                              = IF(isIRI(?byCode), REPLACE(STR(?byCode), "[^/]*$", ""), STR(DATATYPE(?byCode)))
+                              && (sameTerm(?byAgreeing, ?byOtherAgreeing)
+                                  || (isIRI(?byAgreeing) && isIRI(?byOtherAgreeing)
+                                      && REGEX(STR(?byAgreeing), "^https://ns\\.cascadeprotocol\\.org/codes/icd(10|9)cm/")
+                                      && (STRSTARTS(STR(?byAgreeing), STR(?byOtherAgreeing)) || STRSTARTS(STR(?byOtherAgreeing), STR(?byAgreeing))))))
+                    }
+                    FILTER (STRSTARTS(STR(?byCode), "https://ns.cascadeprotocol.org/codes/icd10cm/")
+                            || (STRSTARTS(STR(?byCode), "https://ns.cascadeprotocol.org/codes/icd9cm/")
+                                && !(EXISTS { ?thirdVersion cascade:conditionCode ?byIcd FILTER (STRSTARTS(STR(?byIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }
+                                     && EXISTS { ?otherVersion cascade:conditionCode ?byIcd FILTER (STRSTARTS(STR(?byIcd), "https://ns.cascadeprotocol.org/codes/icd10cm/")) }))
+                            || EXISTS { ?thirdVersion cascade:clinicalStatus ?byStatus . ?otherVersion cascade:clinicalStatus ?byOtherStatus
+                                        FILTER ((?byStatus IN ("active", "recurrence", "relapse") && ?byOtherStatus IN ("inactive", "remission", "resolved"))
+                                                || (?byOtherStatus IN ("active", "recurrence", "relapse") && ?byStatus IN ("inactive", "remission", "resolved"))) })
+                  })
+        }
       }
       GROUP BY ?about ?other }
     FILTER (BOUND(?about))
