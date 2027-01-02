@@ -13,8 +13,10 @@
 #     identified, FHIR R4's AllergyIntolerance.onset[x] (https://hl7.org/fhir/R4/allergyintolerance-definitions.html): "Estimated
 #     or actual date, date-time, or age when allergy or intolerance was identified.", or had a reaction on a later day
 #     (lastOccurrence: "Represents the date and/or time of the last known occurrence of a reaction event."); not on the day it was
-#     recorded, as a clinic records what it is told. An act begins on its own day. What says no and is of no day of its own was said no
-#     later than the day its record is ranked by (C2, cascade:lastObservedAsOf), unless that is the day a file was brought in;
+#     recorded, as a clinic records what it is told. An act begins on its own day. What says no and is of no day of its own was said on
+#     the first day its source gave the state the record is in now, after any other state of it, as a file that lists it again says
+#     nothing new; where another state was given as late, on the day its record is ranked by (C2, cascade:lastObservedAsOf). Never
+#     on the day a file was brought in, nor one a ClockDiscounted discounts;
 #   - of a procedure, the act that was not done is of a later day than the one that was.
 # A month or a year is every day in it. Where the days do not say so, the two stand beside each other: our choice.
 #
@@ -105,8 +107,28 @@ WHERE {
       ?other cascade:currentRevision ?saying .
       ?saying cascade:lastObservedAsOf ?seen ; cascade:lastObservedAsOfBasis ?basis .
       FILTER (?basis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
-      BIND (SUBSTR(STR(?seen), 1, 10) AS ?saidBy)
     }
+    OPTIONAL {
+      { SELECT ?other (MIN(?given) AS ?first)
+        WHERE {
+          VALUES ?saysNo { cascade:RefutedStatement cascade:StatedAbsentStatement cascade:NotDoneStatement cascade:NoneKnownStatement }
+          ?other cascade:currentVersionNegativeStatement ?saysNo ; cascade:recordKind ?itsKind ; pav:hasCurrentVersion ?state .
+          FILTER (?itsKind IN ("Allergy", "Procedure"))
+          ?revision cascade:revisionOf ?other ; cascade:version ?state .
+          ?sighting cascade:sightingOf ?revision ; cascade:observedAsOf ?given ; cascade:observedAsOfBasis ?givenBy .
+          FILTER (?givenBy NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
+          FILTER NOT EXISTS { ?sighting cascade:observationTimeDiscountedBy ?discount }
+          FILTER NOT EXISTS {
+            ?another cascade:revisionOf ?other ; cascade:version ?anotherState .
+            FILTER (?anotherState != ?state)
+            ?itsSighting cascade:sightingOf ?another ; cascade:observedAsOf ?itsGiven .
+            FILTER (?itsGiven >= ?given)
+            FILTER NOT EXISTS { ?itsSighting cascade:observationTimeDiscountedBy ?itsDiscount }
+          }
+        }
+        GROUP BY ?other }
+    }
+    BIND (SUBSTR(STR(COALESCE(?first, ?seen)), 1, 10) AS ?saidBy)
     FILTER (!COALESCE(COALESCE(?notTo, ?saidBy) < ?began, false))
     FILTER (!COALESCE(?notFrom > ?ended, false))
     FILTER NOT EXISTS {

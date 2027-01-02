@@ -2,6 +2,7 @@
 question, in every order of import, and the ordinary cases that get neither."""
 
 from itertools import permutations
+from zlib import crc32
 
 import pytest
 from rdflib import OWL, RDF, XSD, Literal, Namespace, URIRef
@@ -23,9 +24,17 @@ def dated(text):
     return Literal(text, datatype={4: XSD.gYear, 7: XSD.gYearMonth, 10: XSD.date}.get(len(text), XSD.dateTime))
 
 
+class Stated(Said):
+    """A document whose version is what it states, so two files that state the same give one version twice."""
+
+    @property
+    def words(self):
+        return f"{self.of} {crc32(repr((self.status, self.more)).encode())}"
+
+
 def says(of, made, status=None, **more):
     """`made` may be None, of a file that gives no day."""
-    return Said(of, made, status, None, tuple((name, dated(value) if name.endswith(("Date", "Time")) else value) for name, value in more.items()))
+    return Stated(of, made, status, None, tuple((name, dated(value) if name.endswith(("Date", "Time")) else value) for name, value in more.items()))
 
 
 def allergy(of, made, code=PENICILLIN_G, **more):
@@ -57,8 +66,11 @@ CASES = {
     "an allergy ruled out years ago, with a reaction since":
         (A, [allergy("north", "2026-06-01", onsetDate="2010", lastReactionDate="2026-05"), ruled_out("south", "2019-03-01")], False),
     "an allergy found in the year it was ruled out": (A, [allergy("north", "2026-06-01", onsetDate="2026"), ruled_out("south", "2026-03-01")], True),
-    "an allergy found since, which the hospital still rules out":
-        (A, [allergy("north", "2026-06-01", onsetDate="2026-05-01"), ruled_out("south", "2019-03-01"), ruled_out("south", "2026-07-01")], True),
+    "an allergy found since, and the hospital's later file that lists what it said years ago again":
+        (A, [allergy("north", "2026-06-01", onsetDate="2026-05-01"), ruled_out("south", "2019-03-01"), ruled_out("south", "2026-07-01")], False),
+    "an allergy found since, which the hospital listed and then ruled out again":
+        (A, [allergy("north", "2026-06-01", onsetDate="2026-05-01"), ruled_out("south", "2019-03-01"), allergy("south", "2026-06-10", onsetDate="2026-05-01"),
+             ruled_out("south", "2026-07-01")], True),
     "an allergy found since, beside a file that gives no day": (A, [allergy("north", "2026-06-01", onsetDate="2026-05-01"), ruled_out("south", None)], True),
     "an allergy of another substance": (A, [allergy("north", "2026-06-01"), ruled_out("south", "2026-03-01", AMOXICILLIN)], False),
     "an allergy beside one entered in error": (A, [allergy("north", "2026-06-01"), allergy("south", "2026-03-01", verificationStatus="entered-in-error")], False),
@@ -164,6 +176,13 @@ class TestOneRecordSaysNo:
             pod = self.pod()
             pod.acknowledges(SAYS_NO, *MARKED)
             assert words(pod) == (expected(True), {})
+
+        def test_asks_nothing_new_of_a_file_that_says_the_same(self):
+            """asks nothing when the file that rules it out is downloaded again after the day it was found"""
+            pod = brought(A, [allergy("north", "2026-06-01", onsetDate="2026-05-01"), ruled_out("south", "2026-03-01")])
+            for month in ["2026-06-02", "2026-07-02", "2026-08-02"]:
+                pod.brought(ruled_out("south", month))
+                assert words(pod) == ({}, {})
 
         def test_asks_again_when_one_changes(self):
             """comes back when one of them says something else"""

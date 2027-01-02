@@ -979,8 +979,9 @@ Feature: Currency
       (recordedDate), as a clinic that takes on a patient writes down what it is told. A procedure that was called off and done a week
       later is none either, nor one done in March beside another of it that was not done in October: FHIR R4
       (https://hl7.org/fhir/R4/procedure-definitions.html) says of performed[x] "Estimated or actual date, date-time, period, or age when the procedure was performed.",
-      and one day's act is not another's. A vaccination's rules ask for one day already. An act that was not done and gives no day was said not to be by the day its record is ranked by
-      (C2), but never by the day a file was brought in. Where the days do not say so, as where one is missing or is a year that holds the other, the
+      and one day's act is not another's. A vaccination's rules ask for one day already. One that says no and gives no day of its own was said
+      on the first day its source gave the state it is in now, after any other state of it: a file downloaded each month that lists it again says nothing
+      new. Where another state was given as late, it is the day its record is ranked by (C2); and never the day a file was brought in. Where the days do not say so, as where one is missing or is a year that holds the other, the
       two are marked and asked about: our choice, as to miss a record that says no is the worse mistake.
     - one-stopped: a record of a medication is in use, the entry's status is from such a one (C6e), and another says it was
       stopped or is on hold (cascade:besideStopped). FHIR R4 (https://hl7.org/fhir/R4/codesystem-medicationrequest-status.html)
