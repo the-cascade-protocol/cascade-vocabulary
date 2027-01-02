@@ -1,0 +1,51 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "matcher-same-condition-business-identifier-within-one-organization-key-joined-first" ;
+  rdfs:comment "Conditions whose sources gave them numbers. One number of one system, P-1, on the epilepsy a hospital's problem list says ended in 2020, and in its later summary on visit diagnoses: dated after that end, with no date, in ICD-10-CM alone, in a broader ICD-10-CM category, in the list's words with no code, and in other words with no code; that number under another system, and on a version since replaced by one with no number. One number, P-2, on a hypothyroidism: on the hospital's list; on the list of the organization a merger gave the hospital, which the person judged the same as it; on a health concern of the hospital's; on a clinic's list; and on a pull whose document names no organization. One number copied from a template on two pneumonias and two asthmas. A number with no system on two gouts. A number on two conditions of one code in a local system, one on two of two codes in it, and one on two diabetes records that share an ICD-9-CM code and not the SNOMED CT code beside it. Numbers on two conditions that state no code of one system, one in SNOMED CT and the other in ICD-10-CM: a fixed one on an epilepsy and an asthma, one on an asthma each source words its own way, one on a sickle cell anemia and an anemia, and one on a heart failure whose name the two write with other case, spaces and closing punctuation. Every record but the one after the merger is a record of the run." ;
+  mf:entries (
+    <#same-condition-business-identifier-within-one-organization-key-joined-first>
+  ) .
+
+<#same-condition-business-identifier-within-one-organization-key-joined-first> a mf:QueryEvaluationTest ;
+  mf:name "same-condition-business-identifier-within-one-organization-key-joined-first" ;
+  rdfs:comment "The five coded epilepsies under P-1 match one another, whatever their dates, where they state a code of one system: so the three in SNOMED CT match one another, as the two in ICD-10-CM do, and none of the three matches one of the two, whose names are others. The diagnosis in words alone matches the listed one, whose name it has. The listed hypothyroidism matches the one after the merger, the organizations being judged one. The two of one local code match, and the two diabetes records, which share a code, and the two heart failures, whose names are one but for case, spaces and closing punctuation. Not matched: the diagnosis in other words, the epilepsy under another system, the one that no longer carries the number, the concern, the clinic's and the pulled one, every condition of the template's number, which two illnesses carry, the two gouts, whose number names no system, the two of two local codes, and, of two with no code of one system, the epilepsy and the asthma of one fixed number, the two asthmas that each source words its own way, and the sickle cell anemia and the anemia, whose name is a part of the other's." ;
+  mf:action [ qt:query <../../../queries/matcher/same-condition-business-identifier-within-one-organization-key-joined-first.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ;
+              ctm:boundRecord <urn:x:listed> ,
+                                  <urn:x:fixedNumberEpilepsy> ,
+                                  <urn:x:fixedNumberAsthma> ,
+                                  <urn:x:longNameListed> ,
+                                  <urn:x:longNameBilled> ,
+                                  <urn:x:partOfNameListed> ,
+                                  <urn:x:partOfNameBilled> ,
+                                  <urn:x:sameNameListed> ,
+                                  <urn:x:sameNameBilled> ,
+                                  <urn:x:localCodeListed> ,
+                                  <urn:x:localCodeOfAnother> ,
+                                  <urn:x:localCodeOfOneIllness> ,
+                                  <urn:x:localCodeVisit> ,
+                                  <urn:x:noSystemListed> ,
+                                  <urn:x:noSystemVisit> ,
+                                  <urn:x:numberDropped> ,
+                                  <urn:x:otherSystem> ,
+                                  <urn:x:templateAsthma> ,
+                                  <urn:x:templateAsthmaInWords> ,
+                                  <urn:x:templatePneumonia> ,
+                                  <urn:x:templatePneumoniaAgain> ,
+                                  <urn:x:thyroidClinics> ,
+                                  <urn:x:thyroidConcern> ,
+                                  <urn:x:thyroidListed> ,
+                                  <urn:x:thyroidPulled> ,
+                                  <urn:x:translatedListed> ,
+                                  <urn:x:translatedVisit> ,
+                                  <urn:x:visitBilled> ,
+                                  <urn:x:visitBilledBroader> ,
+                                  <urn:x:visitInOtherWords> ,
+                                  <urn:x:visitInWords> ,
+                                  <urn:x:visitLater> ,
+                                  <urn:x:visitNoDate> ] ;
+  mf:result <same-condition-business-identifier-within-one-organization-key-joined-first.tsv> .

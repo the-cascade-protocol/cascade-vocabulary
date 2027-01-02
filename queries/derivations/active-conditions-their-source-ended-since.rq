@@ -1,0 +1,43 @@
+# The records that say a condition is active, each with one by which the source that gave it has since said that it is over
+# (cascade:endedSinceBySource, C6h). Under one name that is the record's own next state (C2), and under two it is this. FHIR
+# R4's clinicalStatus is "The clinical status of the condition", as its source has it when it says so: a hospital whose
+# document of October lists the condition as active, and whose document of November says that it is resolved and lists no
+# active one, disagrees with no one.
+# It is so only where the days the sources' documents were made on show it: the same source lists both (cascade:listedBy), a
+# document that says it is over was made on a later day than each that gives the active one as it now is, and nothing else
+# gives it. Nor is it where the active record gives no onset, and the end that the other gives can be before a day on which the
+# source still said active: that end is of an episode before, and says nothing of the illness it said was active then.
+# A record's own change time does not show it: a server that changed one record later still gives the other.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?active cascade:endedSinceBySource ?over }
+WHERE {
+  ?active cascade:activeWhereOver ?over ; cascade:recordKind "Condition" ; cascade:listedBy ?source ; pav:hasCurrentVersion ?activeNow .
+  ?over cascade:listedBy ?source ; pav:hasCurrentVersion ?overNow ; cascade:candidateSighting ?ended .
+  ?ended cascade:sightingOf/cascade:version ?overNow ; cascade:observedAsOfBasis ?basis ; cascade:observedAsOf ?endedAt .
+  FILTER (?basis = cascade:ObservedFromDocumentCreated)
+  FILTER NOT EXISTS { ?ended cascade:observationTimeDiscountedBy ?discount }
+  FILTER EXISTS { ?active cascade:candidateSighting/cascade:sightingOf/cascade:version ?activeNow }
+  FILTER NOT EXISTS {
+    ?active cascade:candidateSighting ?said .
+    ?said cascade:sightingOf/cascade:version ?activeNow ; cascade:observedAsOfBasis ?saidBasis ; cascade:observedAsOf ?saidAt .
+    FILTER (?saidBasis != cascade:ObservedFromDocumentCreated || SUBSTR(STR(?saidAt), 1, 10) >= SUBSTR(STR(?endedAt), 1, 10)
+            || EXISTS { ?said cascade:observationTimeDiscountedBy ?saidDiscount })
+  }
+  FILTER (EXISTS { ?activeNow cascade:onsetDate ?began FILTER (DATATYPE(?began) IN (xsd:date, xsd:dateTime, xsd:gYearMonth, xsd:gYear)) }
+          || NOT EXISTS {
+    ?active cascade:candidateSighting ?still . ?still cascade:sightingOf/cascade:version ?activeNow ; cascade:observedAsOf ?stillAt .
+    ?over pav:hasCurrentVersion ?episode . ?episode cascade:abatementDate ?end .
+    OPTIONAL { ?episode cascade:onsetDate ?onset }
+    FILTER (DATATYPE(?end) IN (xsd:date, xsd:dateTime, xsd:gYearMonth, xsd:gYear))
+    BIND (IF(DATATYPE(?end) = xsd:gYear, CONCAT(SUBSTR(STR(?end), 1, 4), "-01-01"),
+             IF(DATATYPE(?end) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?end), 1, 7), "-01"), SUBSTR(STR(?end), 1, 10))) AS ?firstEnd)
+    BIND (IF(DATATYPE(?end) = xsd:gYear, CONCAT(SUBSTR(STR(?end), 1, 4), "-12-31"),
+             IF(DATATYPE(?end) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?end), 1, 7), "-31"), SUBSTR(STR(?end), 1, 10))) AS ?lastEnd)
+    BIND (IF(DATATYPE(?onset) = xsd:gYear, CONCAT(SUBSTR(STR(?onset), 1, 4), "-01-01"),
+             IF(DATATYPE(?onset) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?onset), 1, 7), "-01"), SUBSTR(STR(?onset), 1, 10))) AS ?onsetDay)
+    FILTER (?firstEnd < SUBSTR(STR(?stillAt), 1, 10) && COALESCE(?onsetDay <= ?lastEnd, true))
+  })
+}

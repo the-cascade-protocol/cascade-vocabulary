@@ -256,6 +256,11 @@ Feature: Currency
        them: the pull is newer where its act's snapshot descends from that import's, and the day the withdrawal was
        brought in is removed; no date then beats a withdrawal all of whose imports are discounted. What the person
        entered stays;
+    2c. of a vaccination, a procedure or a visit, remove every state that says it is planned, or is not to be done, where
+       these steps would pick one and would without them pick a state that says it was done; and so where such a plan was
+       seen as late as what was done, and only its name came second. What was done so stays done, whatever the dates. A
+       plan the person entered stays, and one marked as entered in error is a withdrawal, no plan. A visit whose source
+       states the status planned is none either: that is a status, and the source's later word on it stands;
     3. keep the sightings at the latest source change time, and those carrying none;
     4. of those, remove each resting on the day a file was brought in (cascade:ObservedFromReceived,
        cascade:ObservedFromImportStarted) when one resting on another time that stands is left, whatever its time; and
@@ -294,6 +299,27 @@ Feature: Currency
     later: showing the withdrawn one is this rule's choice, no source's word, so the review lists it. Where both
     states have a date a source gave, or a pull's, the dates rank them as any two, and a record withdrawn and then given
     again by a later document counts again.
+
+    That a plan is no newer state of what was done is the standards' word. HL7's RIM, which CDA R2 is made of
+    (https://hl7.org/cda/stds/online-navigation/infrastructure/rim/rim.htm), calls Act.id "A unique identifier for the Act",
+    and says of Act.moodCode: "The moodCode of a single Act-instance never changes. Mood is not state. To describe the
+    progression of a business activity from defined to planned to executed, etc. one must instantiate different
+    Act-instances in the different moods". So a source that gives one number to an event and to a plan has named two acts
+    by it. The plan may be the one that was then carried out, and else is another, as the next dose is.
+    So the step is for a plan told by the form of its entry alone, as CDA's mood tells it. A status is state, and can go
+    back. Of a visit alone FHIR R4 has one record go from plan to event: "Typically these are in order or the organization's
+    workflow: planned, in-progress, finished/cancelled" (encounter.html, 8.11.1.1). That is the typical order and not the
+    only one: "additional transitions may be supported, including from terminal nodes (e.g. from "completed" back to
+    "in-progress")" (event.html, 12.4.6). So a visit its source states as planned after it stated it as finished reads as
+    planned, as any later status does.
+    A state says that the act was done where it states no plan, no other negative, nor a status by which nothing was: not-done, cancelled, preparation
+    ("The core event has not started yet"), unknown or entered-in-error. So one under way, and one stopped "after at least
+    some of the 'main' activity (beyond preparation) has occurred" (codesystem-event-status.html), count as done. So do one on
+    hold, which "has been temporarily stopped", and one that states no status, which is an act in the mood of an event.
+    A source that took back what was done, or has since said that it was not, leaves none: without the plan, that is the pick. A plan
+    that is the older was carried out, and nothing more is said of it. The plan set aside is kept as a state of the record,
+    and its entry says that the number names one (C6h). A medication keeps its own rules (L1): an order is no state of its use.
+    tests/fixtures/done-and-planned-under-one-number shows it.
 
     A live pull is its source's answer, and FHIR R4 says what that is: a read "accesses the current contents of a resource"
     (http.html#read), and a search's results are "only guaranteed to be current at the instant the operation is executed"
@@ -514,6 +540,14 @@ Feature: Currency
     And where they place the state it is in now before the one placed first, that Before holds and not this one
     (queries/derivations/current-revisions-judged-before.rq).
     tests/fixtures/a-before-orders-states-not-revisions shows it.
+
+    An illness comes back. A condition record that says it is over and gives the day it ended says nothing of one that began
+    later, so it gives the entry neither its status nor its dates while another member began on a later day
+    (cascade:overBefore, queries/derivations/conditions-over-before-another-began.rq): one that is not negative and states no
+    end. Each day is read as the days its precision covers, and an end before its own onset is none (M14). The entry reads as
+    the members left say: active where the later one does, and with no status where none of them states one, as a visit's
+    diagnosis often does not; never resolved for an episode that ended before. It is so whichever file is the newer, and of
+    what the person entered too, but not where their Before places the later one's state before the other's.
 
     An entry takes its name and codes from its lead, and shows
     each member's current values, the lead's first, then those of the member that would lead the rest, and so on, so a
@@ -863,7 +897,7 @@ Feature: Currency
     status an entry carries each word of cascade:EntryDisagreements that holds of it, and the review lists it, by the same
     word, with the records on both sides. A word says what a record states. It never says which record is right, and no
     source said that the two disagree. An entry may also leave open what matters, and then
-    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review. To add a word is to add a concept, the derived property its
+    one record alone carries the word. The words of a result's value and flags are C6i's, and no item of the review; nor is same-number-plan, which asks nothing. To add a word is to add a concept, the derived property its
     cascade:disagreementProperty names, the derivation that writes it, and its line in the tables of
     queries/reads/disagreements.rq and queries/reads/review.rq.
 
@@ -932,8 +966,8 @@ Feature: Currency
       source gives no stop is listed, and the person is asked. A prescription with no status is not listed: it says what was
       asked for, and not that it is taken.
 
-    - still-active: one record of an allergy says that it is active, and another that it is over, resolved or inactive
-      (cascade:besideOver). FHIR R4 (https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html) says of active: "The
+    - still-active: one record of an allergy or a condition says that it is active, and another that it is over
+      (cascade:besideOver). Of an allergy, over is resolved or inactive. FHIR R4 (https://hl7.org/fhir/R4/codesystem-allergyintolerance-clinical.html) says of active: "The
       subject is currently experiencing, or is at risk of, a reaction to the identified substance", of inactive: "The subject
       is no longer at risk of a reaction to the identified substance", and of resolved: "A reaction to the identified substance
       has been clinically reassessed by testing or re-exposure and is considered no longer to be present." The element is "The
@@ -953,8 +987,54 @@ Feature: Currency
       replaces the other: a hospital ends an allergy by its own record of it turning resolved or inactive, and then no record
       says active, the entry is off the list and no word is said. Where one document calls one allergy both, both stand too.
       A record that also says no (M26: refuted, stated as absent, none known) says neither that the allergy is active nor that
-      it is over. Nor does one with no clinical status, nor what the person entered, which gives an allergy no status (C6).
+      it is over. Nor does one with no clinical status. What the person entered gives an allergy no status (C6), but where they
+      entered it as active that is one record that says so: beside another that is over the allergy is listed, with the word.
+      Where theirs alone says it nothing is asked, since they have said it.
       A person's Before between the two records' states says which is the newer, and then that one stands, unmarked.
+
+      A condition is read in the same way, and asks nothing: it stays among the current ones with the word, and the person
+      overrules it by what they enter. FHIR R4 (https://hl7.org/fhir/R4/codesystem-condition-clinical.html) says of active: "The
+      subject is currently experiencing the symptoms of the condition or there is evidence of the condition." Under it are
+      recurrence, "a re-occurence or repeating of a previously resolved condition", and relapse, "a return of a condition, or
+      signs and symptoms after a period of improvement or remission". Of inactive it says: "The subject is no longer
+      experiencing the symptoms of the condition or there is no longer evidence of the condition." Under it are resolved, "there
+      is a negligible perceived risk of the symptoms returning", and remission, "there is a risk of the symptoms returning". So
+      a remission is not a resolution, and each record keeps its own status. But each of the three says "no longer experiencing
+      the symptoms" where the other source says that the person has them, and that is what the word is about. Of the day a
+      condition ended FHIR says (https://hl7.org/fhir/R4/condition-definitions.html#Condition.abatement_x_): "There is no explicit distinction between resolution and remission
+      because in many cases the distinction is not clear." And: "If there is no abatement element, it is unknown whether the
+      condition has resolved or entered remission; applications and users should generally assume that the condition is still
+      valid."
+      Three things differ from an allergy.
+      A condition comes back, and two episodes are no disagreement: one that was over before another began is set aside (C6),
+      and there is no word. Where either day is missing, or the two meet, nothing tells an active one apart. A record that
+      states no status and no end, as a visit's diagnosis, is read as active beside one that is over where a day that would tell
+      the two apart is missing: FHIR's "generally assume that the condition is still valid" above. Where it began by the day
+      the other ended, the other says how it ended, and there is no word. The same source that says a condition is active and then that it is over has changed its mind: under
+      one name that is the record's next state (C2), and under two the active one counts no more once a later document of that
+      source says that it is over and gives no active one (cascade:endedSinceBySource). A change time shows no such thing: a
+      server that changed one record still gives the other. Nor does a later document whose own resolved one is an episode
+      before: where the active record gives no onset, and the end the other gives can be before a day on which the source still
+      said active, that end says nothing of the illness it said was active then, and the condition is listed, with the word.
+      And what the person entered of their own condition may be its status (C6). Where that is active, it is shown as they said
+      it, with no word. Where a source's later word makes the entry read over, theirs is a record that says active as any
+      other: the condition stays listed, with the word. What they entered as over answers each record whose state the pod held
+      when they said it (cascade:enteredAsOver): they had it before them, so the condition is over, with no word, until a source
+      says something new. A source that calls it over after that, and then active again, has said something new, be it in the words
+      it used before: the condition is listed, with the word. A state the pod had when they spoke, from a document of the same day
+      or with the same source change time, is not new: the files they had before them, prepared and brought in again, change nothing. Theirs does not answer one that came in since, whatever its day, since they have said nothing of that:
+      the condition is listed, with the word, and once they enter it again the word is gone. An entry put in with the day it was
+      said (D1a) answers a record only as such an answer on an allergy does: one held in one state alone, of a day no later than
+      the one they spoke on. That the rest is listed is our choice, no source's word: to hide an illness that is still there is
+      the worse mistake.
+      Where another hospital gives an old "active" again after that, in a document made later, C6 takes the newer document's
+      word, as of any state a document confirms: the condition reads active, unmarked. No source says that it only repeats
+      another's, so the list has it, which is the safer reading.
+
+    - same-number-plan: a vaccination, a procedure or a visit that its source says was done, and whose number the same source
+      gave to a plan no older than that, to do it or not to (cascade:numberAlsoNamesAPlan, C2, step 2c). The entry reads as done. The word
+      says that another may be still to come. It asks nothing, and the review does not list it: neither answer would change
+      what was done. Where the plan is the older, it was carried out, and there is no word.
 
     What these records give, where the first is of June and the other is earlier, of the same day and later. One that is in
     use and asked about says so; a pharmacy fill is of another kind, so an entry of its own (M3), gives this one nothing and is never marked:
@@ -990,7 +1070,7 @@ Feature: Currency
     stays listed, is this rule's choice: to miss one that is taken is the worse mistake.
     tests/fixtures/answers-on-a-medicine-put-back-into-a-new-pod shows each. An entry with both words is asked about once, as one-stopped.
 
-    still-active asks whether the allergy is still there, and is answered in the same way by a StillPresent, a NoLongerPresent
+    still-active asks nothing of a condition, and of an allergy it asks whether it is still there, and is answered in the same way by a StillPresent, a NoLongerPresent
     or a NotSureIfPresent (cascade:answersPresenceOf). The newest answer is the one read, and it answers while it stands for
     every record that says other than the person does: a NoLongerPresent for each that is active, a StillPresent for each that
     is over, a NotSureIfPresent for both. A record that agrees with the person is no news, and neither is a repeat. A

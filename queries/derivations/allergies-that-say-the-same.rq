@@ -8,7 +8,7 @@ PREFIX pav: <http://purl.org/pav/>
 
 CONSTRUCT { ?one cascade:saysSameOfAllergyAs ?other }
 WHERE {
-  { SELECT DISTINCT ?entry WHERE { ?going cascade:activeWhereOver ?over ; cascade:inEntry ?entry } }
+  { SELECT DISTINCT ?entry WHERE { ?going cascade:activeWhereOver ?over ; cascade:recordKind "Allergy" ; cascade:inEntry ?entry } }
   ?one cascade:inEntry ?entry .
   ?other cascade:inEntry ?entry .
   FILTER (?one != ?other)

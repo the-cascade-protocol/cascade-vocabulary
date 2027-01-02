@@ -153,3 +153,10 @@
     cascade:appliesToClass cascade:ClinicalNoteOrDocument ;
     cascade:queryPath "matcher/same-note-or-document-master-identifier.rq" ;
     cascade:queryHash <ni:///sha-256;D31TqyPRMYNMZmQ0TsrmCSjJPhEb9bMXDtj7EVD-XrI> .
+
+[] a cascade:RuleListRow ;
+    cascade:matcherRule cascade:SameConditionBusinessIdentifierWithinOneOrganizationRule ;
+    cascade:justifiedAs cascade:SameConditionBusinessIdentifierWithinOneOrganization ;
+    cascade:appliesToClass cascade:ProblemOrDiagnosis ;
+    cascade:queryPath "matcher/same-condition-business-identifier-within-one-organization-key-joined-first.rq" ;
+    cascade:queryHash <ni:///sha-256;oLHIA53Z-FEuLHj9XGwzDLfSv3o-GasFbVDp3Ws_LTU> .

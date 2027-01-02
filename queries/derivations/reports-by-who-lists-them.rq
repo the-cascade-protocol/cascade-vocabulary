@@ -1,6 +1,7 @@
 # Who lists each report that gives a start and no stop (cascade:listedBy, C6h), so that the review asks one question for one
-# source's whole list (queries/reads/review.rq); and each record of an allergy that one record says is active and another that it is
-# over, so that the same said again under a new name is known (allergies-that-say-the-same.rq). Of the document the report's current revision came from: its custodian
+# source's whole list (queries/reads/review.rq); and each record of an allergy or a condition that one record says is active and
+# another that it is over, so that the same said again under a new name is known (allergies-that-say-the-same.rq), and a source that
+# has changed its mind (active-conditions-their-source-ended-since.rq). Of the document the report's current revision came from: its custodian
 # (cascade:CustodianRole), else its server, the IRI its cascade:serverBaseUrl is, as
 # cascade:pulledFrom names one, else the document itself; the least where there are several. Of one that no document gave,
 # which the person entered, its entry.

@@ -1,0 +1,18 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-condition-ruled-out-after-the-matcher-joined-it" ;
+  rdfs:comment "Four matcher judgments, each over records of one illness, all of which said the person had it when it was made. Since then the hospital's record a1 says that there is no epilepsy, while a2 and a3 still give one; b1 and b2 say that there is no asthma, one by a verification status and one as absent, while b3 still gives one; c1 said that there is no gout and says now that there is; and d1 says that there is no migraine, and the person judged d1 and d2 the same." ;
+  mf:entries (
+    <#entries>
+  ) .
+
+<#entries> a mf:QueryEvaluationTest ;
+  mf:name "entries" ;
+  rdfs:comment "a1, which says no, is an entry of its own, and a2 and a3 stay one. b1 and b2, which both say no, are one, and b3 is its own. The gouts, both positive again, are one. The migraines are one by the person's judgment." ;
+  mf:action [ qt:query <entries.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <entries.tsv> .

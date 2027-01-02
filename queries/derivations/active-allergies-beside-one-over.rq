@@ -1,9 +1,13 @@
-# The records that say an allergy is over beside each of its entry that says it is active (cascade:besideOver, C6h): every pair of
-# active-allergies-with-one-over.rq, of an entry where nothing settles one of them. So the question names all of both sides.
+# The records that say an allergy or a condition is over beside each of its entry that says it is active (cascade:besideOver,
+# C6h): each on either side of a pair of active-allergies-with-one-over.rq with each on the other, of an entry where nothing
+# settles one of them. So the question that is asked of an allergy names all of both sides.
+# A record of a condition that says it is active is on no side once its own source has said since that it is over
+# (active-conditions-their-source-ended-since.rq). Nor is any of a condition that takes its status
+# from what the person entered as active: that is their own word, and the condition is listed by it.
 # A later day settles one: the entry takes its status from a record that says it is active, and that one's source said so on a
 # later day than the other's said that it is over: a day that the document or the record's own change time gives, and never one
 # on which a file was brought in or a server asked, which says nothing of when. A day either leaves out settles nothing.
-# No day settles any while the newest answer over the entry is that the allergy is no longer present: the person knew that a
+# No day settles any of an allergy while the newest answer over the entry is that the allergy is no longer present: the person knew that a
 # source says it is active. The answer keeps it off the list, or they are asked again (allergies-listed-as-active.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -14,10 +18,16 @@ WHERE {
   { SELECT DISTINCT ?entry
     WHERE {
       ?going cascade:activeWhereOver ?ended ; cascade:inEntry ?entry .
+      FILTER NOT EXISTS { ?going cascade:endedSinceBySource ?since }
+      FILTER NOT EXISTS {
+        ?entry cascade:statusFrom ?own . ?own cascade:currentRevision ?ownState ; pav:hasCurrentVersion/cascade:clinicalStatus ?ownWord .
+        FILTER (?ownWord IN ("active", "recurrence", "relapse"))
+        FILTER NOT EXISTS { ?ownState prov:wasDerivedFrom ?given }
+      }
       FILTER (NOT EXISTS {
         ?entry cascade:statusFrom ?from ; cascade:statusSighting ?said .
         ?from pav:hasCurrentVersion/cascade:clinicalStatus ?stands .
-        FILTER (?stands = "active")
+        FILTER (?stands IN ("active", "recurrence", "relapse"))
         ?said cascade:sightingOf/cascade:revisionOf ?from ; cascade:observedAsOfBasis ?basis ; cascade:observedAsOf ?at .
         FILTER (?basis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))
         FILTER NOT EXISTS { ?said cascade:observationTimeDiscountedBy ?discount }
@@ -42,5 +52,8 @@ WHERE {
         }
       })
     } }
-  ?active cascade:activeWhereOver ?over ; cascade:inEntry ?entry .
+  ?active cascade:activeWhereOver ?overOne ; cascade:inEntry ?entry .
+  ?activeOne cascade:activeWhereOver ?over ; cascade:inEntry ?entry .
+  FILTER NOT EXISTS { ?active cascade:endedSinceBySource ?activeSince }
+  FILTER NOT EXISTS { ?activeOne cascade:endedSinceBySource ?oneSince }
 }
