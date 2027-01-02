@@ -18,14 +18,21 @@ Feature: Currency
     when it was written, on the basis of a file with no date (cascade:ObservedFromImportStarted), so it ranks below any
     other. Both are the revision's own triples (N4), beside prov:generatedAtTime, when the pod wrote it.
 
-    A FHIR collection Bundle's timestamp is its document's cascade:gatheredOn, when whoever put it together did, never its
-    dct:created, which a document, searchset or history Bundle's timestamp is. The time an app says a person received a
+    What a FHIR Bundle's timestamp says depends on its type (FHIR R4, bundle-definitions.html#Bundle.timestamp). Of a
+    document it is "the date the document was created", its dct:created. Of a searchset it is "the time that the search set
+    was assembled", and of a history "the date that the history was assembled": when the server answered, its
+    cascade:answeredAsOf, and no date of any record in it. Of a collection it is when whoever put it together did, its
+    cascade:gatheredOn. The time an app says a person received a
     file is its cascade:receivedOn, never a pav:retrievedOn.
 
     cascade:observedAsOf is a ranking key, one xsd:dateTime, not a time a source said. A creation time given only to the
     year, month or day is ranked as that period's first instant at -12:00, or in the zone it states: a day with no time so
     ranks after every time on an earlier day, wherever each was written. One with no time zone is ranked as UTC. A reader
     shows the basis, and the document's dct:created as written.
+
+    Another program can write a time that is no time, as "garbage"^^xsd:dateTime. It says nothing: a source change time
+    that is none is no change time, a document's that is none is passed over for the next there is, and a
+    cascade:observedAsOf that is none ranks before every other.
 
     Example: the peanut allergy's revision was observed when its source says it changed, not when its document was retrieved
       Given a new pod for Ada on 2026-01-01 at 09:00
@@ -326,8 +333,8 @@ Feature: Currency
     (search.html#currency). So a record a live pull gives after the withdrawal came in is not withdrawn at its source then.
     Its meta.lastUpdated is "When the resource last changed" (resource-definitions.html#Meta.lastUpdated), not when the source
     last said so, and may be long before. That is so for step 2b alone: the other steps rank such a sighting by its change
-    time. A document's own date is of that document: a searchset's is "the time that the search set was assembled"
-    (bundle-definitions.html#Bundle.timestamp). tests/fixtures/a-withdrawn-record-with-no-date-stays-withdrawn shows step 2b.
+    time. A file that says when its source answered (cascade:answeredAsOf), as a searchset someone saved, is that answer
+    too, however the file came: it proves its states newer as of then. tests/fixtures/a-withdrawn-record-with-no-date-stays-withdrawn shows step 2b.
 
     A live pull is a document that states pav:retrievedBy, which a file never does, or an import that retrieved a kept
     document again (cascade:retrievedAgainOn, A1). Two are of one source when both name one transmitter, the same agent,
@@ -439,7 +446,10 @@ Feature: Currency
     The review lists each record whose current state was picked over another by the time each was last seen,
     cascade:lastObservedAsOf ("observed later"), or by the least version IRI ("no basis"), beside the state shown and
     each state not shown. It does not list, or name, a state whose time and the shown state's are both dates a source
-    gave (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged) and differ: those dates settled it. So
+    gave (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged) and differ: those dates settled it. Nor
+    one whose time and the shown state's are both when one source answered (cascade:ObservedFromAnswered) and differ: the
+    same source said one and later the other. One source is one transmitter, or where a document names none, one
+    cascade:serverBaseUrl (cascade:answeredBy); two that name neither are not. So
     it lists a pick that rests on when a record was pulled, entered or brought in, and a tie. A state is named once, and
     compared by the last time it was seen, and by a revision of it that is left with no time (C7), which stood beside
     the pick: which of its documents wrote a revision of its own decides nothing. A state C2's first five steps removed
@@ -461,7 +471,7 @@ Feature: Currency
       unless a later pull of that source follows it;
     - a state a withdrawal set aside (C2, step 2b): no date shows when it was withdrawn. Beside a state shown that is not
       that withdrawal, only one that would be listed without it: not one resting on the day a file was brought in, nor where
-      both dates are ones a source gave, nor one a later pull of its source follows;
+      both dates are ones a source gave, or are when one source answered, nor one a later pull of its source follows;
     - a withdrawal that gave way to the state shown, newer than the first file with no date that gave it, where another
       such file gives it again and nothing shows, as step 2b asks it, that the state shown is newer than that file too: the
       source may have withdrawn the record a second time;

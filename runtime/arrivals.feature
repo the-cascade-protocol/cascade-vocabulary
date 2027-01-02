@@ -78,7 +78,9 @@ Feature: Arrivals
     arrival's change time, if it has one. It names nothing where the pod already holds a sighting that would rank the same:
     the document has no dct:created, the arrival carries a change time, and a document with no dct:created gave that
     version with that change time before, whether it wrote a revision or repeated one. A revision whose document says when
-    it was made does not rank the same, being ranked by that. But a live pull's document names it where the record's current
+    it was made does not rank the same, being ranked by that. Nor does a file whose document says when its source answered
+    (cascade:answeredAsOf): that proves the state newer than a withdrawal known from files with no date (C2, step 2b),
+    whichever of them is imported first, so it is always named. But a live pull's document names it where the record's current
     state is a withdrawal known from files with no date alone, and no live pull the pod holds gave this state after it: the
     source says now that this one is so, which such a withdrawal gives way to (C2, step 2b), or which the review asks about
     where a person placed it before the withdrawal (C5). Once is enough for both, so later pulls name nothing.
@@ -873,8 +875,9 @@ Feature: Arrivals
     Three checks run on each revision an act writes, each asking for at least one whole day: one whose observation time
     is the writer's clock and precedes the cascade:observedAsOf of a head it names (prov:wasRevisionOf); one from a live
     pull whose source change time (pav:lastUpdateOn) is after the pull's pav:retrievedOn; and
-    one whose basis is cascade:ObservedFromDocumentCreated and whose cascade:observedAsOf is after the act's start, its
-    prov:generatedAtTime, as a document made after the import that brought it began. The last two cannot tell a writer's
+    one whose basis is cascade:ObservedFromDocumentCreated or, in a file, cascade:ObservedFromAnswered, and whose
+    cascade:observedAsOf is after the act's start, its prov:generatedAtTime, as a document made, or a source that answered,
+    after the import that brought it began. The last two cannot tell a writer's
     slow clock from a fast one of the source or of the document's maker. In these checks a creation time with no time of
     day, or no time zone, counts as the earliest instant it can be, its first instant or its clock time at +14:00, and not
     as C1 ranks it: a document dated today and imported just after midnight in New Zealand would otherwise show a clock a

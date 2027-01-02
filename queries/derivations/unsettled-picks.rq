@@ -2,23 +2,22 @@
 # version, which the review lists (C5). A state is compared by the last time it was seen: of its candidates, one another
 # was seen later than is passed over, since only the order of import gave it a revision of its own. One with no time,
 # whose every sighting a ClockDiscounted discounts, stood beside the pick whatever the times, and is compared too. By
-# time (cascade:pickedByTimeOver): a candidate last seen at another time, where the two times are not both dates a source
-# gave. With no basis (cascade:pickedWithNoBasisOver):
-#   a candidate where either has no such time or the two are one instant;
-#   a candidate where both are dates a source gave that can mean one time (candidate-date-spans.rq), so how such a date is
-#     ranked is a convention and no source's word: two that both lack a zone are taken to be in one, whichever it is;
-#   a state a pull gave that gave way because a ClockDiscounted discounts its time (cascade:sightingThatGaveWay), unless a
-#     later pull of its source follows it;
-#   a state a withdrawal set aside (cascade:sightingSetAsideByWithdrawal), where the withdrawal is shown, so that one of
-#     the two rests on the day a file was brought in; where another state is, as it would be listed were it a candidate,
-#     unless both dates are a source's or its own is the day a file was brought in. Nor one a later pull follows. Nor a
-#     withdrawal whose own day was set aside;
-#   a withdrawal that gave way to a state newer than the first file with no date that gave it, where another such file gives
-#     it again and nothing shows that state to be newer than that one;
-#   a state a judgment took out that a document the person had not seen gives (cascade:stateGivenSinceJudged);
-#   the state not shown of the two a Before orders where no one can tell whether the source gave the first again since it was
-#     said (cascade:orderInDoubtOver), while the other of the two is the one shown; or the first itself, while the Before takes
-#     it out, a third state is shown, and no Before that is not in doubt takes it out too.
+# time (cascade:pickedByTimeOver): a candidate last seen at another time, where the two times are not both dates a
+# source gave, nor both when one source answered (cascade:answeredBy). With no basis (cascade:pickedWithNoBasisOver): a
+# candidate where either has no such time or the two are one instant; a candidate where both are dates a source gave
+# that can mean one time (candidate-date-spans.rq), so how such a date is ranked is a convention and no source's word:
+# two that both lack a zone are taken to be in one, whichever it is; a state a pull gave that gave way because a
+# ClockDiscounted discounts its time (cascade:sightingThatGaveWay), unless a later pull of its source follows it; a
+# state a withdrawal set aside (cascade:sightingSetAsideByWithdrawal), where the withdrawal is shown, so that one of the
+# two rests on the day a file was brought in; where another state is, as it would be listed were it a candidate, unless
+# both dates are a source's, or both when one source answered, or its own is the day a file was brought in. Nor one a
+# later pull follows. Nor a withdrawal whose own day was set aside; a withdrawal that gave way to a state newer than the
+# first file with no date that gave it, where another such file gives it again and nothing shows that state to be newer
+# than that one; a state a judgment took out that a document the person had not seen gives
+# (cascade:stateGivenSinceJudged); the state not shown of the two a Before orders where no one can tell whether the
+# source gave the first again since it was said (cascade:orderInDoubtOver), while the other of the two is the one shown;
+# or the first itself, while the Before takes it out, a third state is shown, and no Before that is not in doubt takes
+# it out too.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
@@ -48,7 +47,11 @@ WHERE {
                          && REPLACE(STR(?otherFirst), "[+]14:00$", "") <= REPLACE(STR(?last), "-12:00$", ""),
                        ?first <= ?otherLast && ?otherFirst <= ?last))
           } AS ?canBeOneTime)
-    FILTER (?tied || ?canBeOneTime || !?bothTheSources)
+    BIND (EXISTS {
+            ?answer cascade:sightingOf ?shown ; cascade:answeredBy ?answerer ; cascade:observedAsOf ?seen .
+            ?otherAnswer cascade:sightingOf ?other ; cascade:answeredBy ?answerer ; cascade:observedAsOf ?otherSeen .
+          } AS ?oneSourcesAnswers)
+    FILTER (?tied || ?canBeOneTime || !(?bothTheSources || ?oneSourcesAnswers))
     BIND (IF(?tied || ?canBeOneTime, ?other, 1/0) AS ?noBasis)
     BIND (IF(?tied || ?canBeOneTime, 1/0, ?other) AS ?byTime)
   } UNION {
@@ -62,6 +65,12 @@ WHERE {
             || (?goneBasis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted)
                 && !(?nowBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged)
                      && ?goneBasis IN (cascade:ObservedFromDocumentCreated, cascade:ObservedFromSourceChanged))))
+    FILTER NOT EXISTS {
+      ?gone cascade:answeredBy ?answerer ; cascade:observedAsOf ?goneSeen .
+      ?now cascade:lastObservedAsOf ?nowSeen .
+      ?nowAnswer cascade:sightingOf ?now ; cascade:answeredBy ?answerer ; cascade:observedAsOf ?nowSeen .
+      FILTER (?goneSeen != ?nowSeen)
+    }
     FILTER NOT EXISTS {
       ?gone cascade:pulledFrom ?source .
       ?record cascade:candidateSighting|cascade:sightingThatGaveWay|cascade:sightingSetAsideByWithdrawal ?following .

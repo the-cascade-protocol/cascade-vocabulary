@@ -27,7 +27,7 @@ TO_THE_PICK = EVERYDAY[:EVERYDAY.index("derivations/current-revisions.rq") + 1]
 @dataclass(frozen=True)
 class Document:
     """What one document says of the record: its state, and the times the document, its source and its host give. `server`
-    makes it a live pull from there; `kept_as` names its bytes, so two documents that share one are one file; `of` names the
+    makes it a live pull from there, and `base` names the server of a file's records; `kept_as` names its bytes, so two documents that share one are one file; `of` names the
     record, where a pod holds several."""
     says: str
     made: str | None = None
@@ -37,6 +37,7 @@ class Document:
     gathered: str | None = None
     received: str | None = None
     server: str | None = None
+    base: str | None = None
     kept_as: str | None = None
     of: str = "record"
 
@@ -155,7 +156,7 @@ class Pod:
                             (each.pulled and time(each.pulled), RETRIEVED),
                             (each.received and time(each.received), CASCADE.receivedOn),
                             (each.server and CASCADE.CascadeRuntime, RETRIEVER),
-                            (each.server and Literal(each.server), CASCADE.serverBaseUrl)):
+                            ((each.server or each.base) and Literal(each.server or each.base), CASCADE.serverBaseUrl)):
             if value:
                 self.add((document, term, value))
         self.turn_to(each.of)
@@ -168,7 +169,7 @@ class Pod:
                  (version, self.NAME, Literal(each.says)), *self.withdrawal(version, each.says))
         held = {revision: stamp for revision, (says, stamp) in self.revisions.items() if says == each.says}
         same = [revision for revision, stamp in held.items() if stamp == changed]
-        ranks_as_one_held = changed and not each.made and (each.says, changed) in self.sighted_when_changed
+        ranks_as_one_held = changed and not each.made and (each.server or not each.answered) and (each.says, changed) in self.sighted_when_changed
         if changed and not each.made:
             self.sighted_when_changed.add((each.says, changed))
         if ranks_as_one_held and not (each.server and self.says_more(each)):
@@ -287,6 +288,10 @@ IN_ANY_ORDER = {
     "two states dated the same day": ("active", [file("active", "2026-01-10"), file("stopped", "2026-01-10")]),
     "two states dated the same day, each after an older document": ("active", [
         file("active", "2026-01-10"), file("stopped", "2026-01-10"), file("active", "2025-01-10"), file("stopped", "2025-02-10")]),
+    "files that say when their source answered": ("active", [
+        file("active", answered="2026-01-10"), file("stopped", answered="2026-02-10"), file("active", answered="2026-03-10")]),
+    "a file whose source answered later with a record last changed before, and a document between": ("active", [
+        file("active", "2026-02-10"), file("stopped", answered="2026-03-10", changed="2026-01-10")]),
     "a source that answered as of a time": ("stopped", [
         pull("active", "2026-06-05", answered="2026-01-01"), file("stopped", "2026-02-01"),
         pull("active", "2026-06-06", answered="2026-01-02")]),
@@ -998,6 +1003,38 @@ class TestWhichStateIsNewest:
             pod.import_(file("stopped", "2026-06-11", changed="2026-01-20"))
             assert pod.review() == []
 
+        A, B = "https://a.example/fhir", "https://b.example/fhir"
+
+        @pytest.mark.parametrize("documents, kind", [
+            pytest.param([file("active", answered="2026-01-10", base=A), file("stopped", answered="2026-02-10", base=A)], None,
+                         id="files of one server"),
+            pytest.param([pull("active", "2026-01-11", answered="2026-01-10"), file("stopped", answered="2026-02-10", base=A)], None,
+                         id="a pull and a file of one server"),
+            pytest.param([file("active", answered="2026-01-10", base=A), file("stopped", answered="2026-02-10", base=B)], "observed-later",
+                         id="files of two servers"),
+            pytest.param([file("active", answered="2026-01-10"), file("stopped", answered="2026-02-10")], "observed-later",
+                         id="files that name no server"),
+            pytest.param([file("active", answered="2026-02-10", base=A), file("active", answered="2026-01-10", base=A),
+                          file("stopped", answered="2026-02-10", base=A)], "no-basis", id="files of one server and one instant"),
+            pytest.param([file("active", "2026-01-10"), file("stopped", answered="2026-02-10", base=A)], "observed-later",
+                         id="a document and an answer")])
+        def test_lists_no_two_answers_of_one_source(self, documents, kind):
+            """lists a pick between the days of two answers, but where one source gave both"""
+            for order in permutations(documents):
+                pod = imported_one_by_one(*order)
+                listed = [(kind, "active"), (kind, "stopped")] if kind else []
+                assert pod.reads() == ("active" if kind == "no-basis" else "stopped")
+                assert pod.review() == pod.review("rdflib") == listed
+
+        def test_lists_no_answer_a_withdrawal_set_aside_beside_a_later_one_of_its_source(self):
+            """lists no answer that a withdrawal set aside where a later answer of its source is shown"""
+            documents = [file("withdrawn", received="2026-02-01"), file("active", answered="2026-01-10", base=self.A),
+                         file("stopped", answered="2026-03-10", base=self.A)]
+            for order in permutations(documents):
+                pod = imported_one_by_one(*order)
+                assert pod.reads() == "stopped"
+                assert "active" not in [says for _, says in pod.review()] and pod.review() == pod.review("rdflib")
+
         def test_does_not_list_a_pull_answered_as_of_a_time(self):
             """does not list each pull whose source says when it answered and nothing of a change"""
             pod = imported_one_by_one(*self.UNDATED)
@@ -1199,6 +1236,77 @@ def rests_on_its_import(pod, says):
     (revision,) = pod.saying(says)
     pod.triples.remove((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromSourceChanged))
     pod.add((revision, CASCADE.observedAsOfBasis, CASCADE.ObservedFromImportStarted))
+
+
+NO_TIME = ("garbage", "2026-13-45T09:00:00Z")
+
+
+def with_no_time(pod, says, *terms, written="garbage"):
+    """Gives the revisions of the state a time that is no time in place of each there is, as another program could write."""
+    for revision in [each for revisions, _ in pod.held.values() for each, (state, _) in revisions.items() if state == says]:
+        for triple in [(s, p, o) for s, p, o in pod.triples if s == revision and p in terms]:
+            pod.triples.remove(triple)
+            pod.add((*triple[:2], Literal(written, datatype=XSD.dateTime, normalize=False)))
+
+
+@pytest.mark.parametrize("engine", sorted(ENGINES))
+@pytest.mark.parametrize("written", NO_TIME)
+class TestATimeThatIsNoTime:
+    """A time of observation or of change that is no time · runtime/currency.feature C1"""
+
+    @pytest.mark.parametrize("unreadable, other", [("a active", "a stopped"), ("a stopped", "a active")])
+    def test_ranks_a_state_observed_at_none_before_any_other(self, engine, written, unreadable, other):
+        """reads the state whose time of observation can be read, whichever it is"""
+        pod = imported_one_by_one(of(unreadable, "2026-03-10"), of(other, "2026-01-10"))
+        with_no_time(pod, unreadable, CASCADE.observedAsOf, written=written)
+        pod.turn_to("a")
+        assert pod.reads(engine) == other
+
+    @pytest.mark.parametrize("unreadable, other", [("a active", "b active"), ("b active", "a active")])
+    def test_leads_an_entry_by_the_time_that_can_be_read(self, engine, written, unreadable, other):
+        """leads an entry by the record whose time of observation can be read"""
+        pod = imported_one_by_one(of(unreadable, "2026-03-10"), of(other, "2026-01-10"))
+        with_no_time(pod, unreadable, CASCADE.observedAsOf, written=written)
+        assert entry(pod, engine)["lead"] == other
+
+    def test_leads_by_the_least_name_where_neither_can_be_read(self, engine, written):
+        """leads an entry by the least name where neither time of observation can be read"""
+        pod = imported_one_by_one(of("a active", "2026-01-10"), of("b active", "2026-03-10"))
+        for says, text in (("a active", written), ("b active", written + "z")):
+            with_no_time(pod, says, CASCADE.observedAsOf, written=text)
+        assert entry(pod, engine)["lead"] == "a active"
+
+    @pytest.mark.parametrize("unreadable, other", [("a active", "a stopped"), ("a stopped", "a active"), ("a active", "b active"), ("b active", "a active")])
+    @pytest.mark.parametrize("made, newest", [("2026-05-10", True), ("2026-02-10", False)])
+    def test_reads_a_change_at_none_as_no_change_time(self, engine, written, unreadable, other, made, newest):
+        """ranks what gives a change time that is no time by its document, beside what gives one that can be read"""
+        pod = imported_one_by_one(of(unreadable, made, changed="2026-02-01"), of(other, "2026-04-10", changed="2026-01-10"))
+        with_no_time(pod, unreadable, CHANGED, written=written)
+        pod.turn_to("a")
+        assert (entry(pod, engine)["lead"] if other[0] != unreadable[0] else pod.reads(engine)) == (unreadable if newest else other)
+
+
+class Prescribed(Pod):
+    """Records of one medicine, each prescribed on the day its state names last and completed, so that none puts another aside."""
+    KIND, NAME = CASCADE.PrescribedOrReportedMedication, CASCADE.drugName
+
+    def withdrawal(self, version, says):
+        return [(version, CASCADE.prescribedOrReported, Literal("prescribed")), (version, CASCADE.workflowStatus, Literal("completed")),
+                (version, CASCADE.prescriptionWrittenDate, Literal("-".join(says.split()[2:]), datatype=XSD.date, normalize=False))]
+
+
+class TestAPrescriptionWrittenInAFarYear:
+    """Which prescription leads where one is dated in a far year · runtime/currency.feature C6e"""
+
+    @pytest.mark.parametrize("engine, far", [*((engine, "9999 12 31") for engine in sorted(ENGINES)), ("oxigraph", "12026 01 01")])
+    def test_names_the_record_itself(self, engine, far):
+        """leads with the one written last, under its own name, in either order"""
+        documents = [of(f"a active {far}", "2026-01-10"), of("b active 2026 01 01", "2026-01-10")]
+        for order in permutations(documents):
+            pod = Prescribed()
+            for each in order:
+                pod.import_(each)
+            assert entry(pod, engine)["lead"] == f"a active {far}"
 
 
 class TestWhichMemberAnEntryShows:
@@ -1850,6 +1958,13 @@ WITHDRAWN = {
         file("withdrawn", received="2026-05-01"), pull("active", "2026-06-05", answered="2026-06-04", changed="2026-01-10")]),
     "a pull done after the withdrawal's file came in, whose source answered as of a time before": ("withdrawn", [
         file("withdrawn", received="2026-05-01"), pull("active", "2026-06-05", answered="2026-04-04", changed="2026-01-10")]),
+    "a file whose source answered after the withdrawal's file came in, of a record last changed before": ("active", [
+        file("withdrawn", received="2026-05-01"), file("active", answered="2026-06-04", changed="2026-01-10")]),
+    "files whose source answered before the withdrawal's file came in and after, of a record last changed before": ("active", [
+        file("active", answered="2026-04-04", changed="2026-01-10"), file("withdrawn", received="2026-05-01"),
+        file("active", answered="2026-06-04", changed="2026-01-10")]),
+    "a file whose source answered before the withdrawal's file came in, of a record last changed before": ("withdrawn", [
+        file("withdrawn", received="2026-05-01"), file("active", answered="2026-04-04", changed="2026-01-10")]),
     "a pull done between two files of the withdrawal, of a record last changed before": ("active", [
         file("withdrawn", received="2026-01-10"), pull("active", "2026-02-10", changed="2025-12-01"), file("withdrawn", received="2026-03-10")]),
     "a pull done after the withdrawal's file came in, and an older document": ("active", [

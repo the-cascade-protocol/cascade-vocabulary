@@ -20,7 +20,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists the condition of the two exports as observed later, naming the revision shown and the other (C5): ancestry never orders two exports. Not the other: a time resting on the day a file was imported is out before the times are compared (C2)." ;
+  rdfs:comment "GET /review lists neither. The two exports came by one transmitter, and each says when it answered, so the later answer settled it, whatever the order of the imports (C5). In the other, a time resting on the day a file was imported is out before the times are compared (C2)." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .

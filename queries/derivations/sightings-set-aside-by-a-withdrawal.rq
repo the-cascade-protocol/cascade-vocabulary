@@ -9,8 +9,8 @@
 #     its source answered, or a pull or a gathering was done. The day a file was brought in, and a time a ClockDiscounted
 #     discounts, prove nothing.
 #   ?changed is when its source changed it.
-#   ?live and ?liveAgain are when a live pull gave a state that ranks by its change time, in a document that does not say
-#     when it was made: a read "accesses the current contents of a resource" and a search's results are "only guaranteed
+#   ?live and ?liveAgain are when a live pull, or a file that says when its source answered, gave a state that ranks by its
+#     change time, in a document that does not say when it was made: a read "accesses the current contents of a resource" and a search's results are "only guaranteed
 #     to be current at the instant the operation is executed" (FHIR R4, http.html#read, search.html#currency), however long ago it changed.
 # What a person entered stays, whatever its day. A record with no such withdrawal has nothing set aside, and is not read.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
@@ -48,7 +48,7 @@ WHERE {
         BIND (IF(BOUND(?discount0) || ?basis0 IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted), ?nothing0,
               IF(?basis0 = cascade:ObservedFromDocumentCreated, COALESCE(?first0, ?nothing0), ?observed0)) AS ?seen0)
         BIND (?basis0 = cascade:ObservedFromSourceChanged AS ?byChange0)
-        BIND (IF(?byChange0 && BOUND(?retriever0),
+        BIND (IF(?byChange0 && (BOUND(?retriever0) || BOUND(?answered0)),
                  COALESCE(?answered0, ?gathered0, IF(BOUND(?clock0Discount), ?nothing0, ?retrieved0)), ?nothing0) AS ?live0)
         BIND (IF(?byChange0 && BOUND(?again0), COALESCE(?answered0, ?gathered0, ?again0), ?nothing0) AS ?liveAgain0)
         BIND (IF(COALESCE(?changed0 > ?seen0, false), ?changed0, ?seen0) AS ?dated0)
