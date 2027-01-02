@@ -3,8 +3,9 @@
 # where it is alone. An entry is asked about where a record of it is in use beside one that was stopped (cascade:besideStopped)
 # or a list that says it is not taken (cascade:besideNotTaken), or gives no stop date (cascade:givesNoStopDate), or an end and no status (cascade:givesEndAndNoStatus: the review asks
 # nothing for that alone, and an answer settles it). Two entries
-# beside one such list are of one medicine by the codes that it was found by (not-taken-beside-in-use.rq), and so are those
-# reached through another: one question, "do you take this?", covers them. Two entries of one code with no such list between
+# beside one such list, or one record that was stopped, are of one medicine by the codes that it was found by (not-taken-beside-in-use.rq,
+# stopped-elsewhere-beside-in-use.rq), and so are those
+# reached through another: one question, "do you take this?", covers them. Two entries of one code with no such record between
 # them are asked about one by one.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 
@@ -14,7 +15,7 @@ WHERE {
     WHERE {
       { SELECT DISTINCT ?entry
         WHERE { ?asked cascade:besideStopped|cascade:besideNotTaken|cascade:givesNoStopDate|cascade:givesEndAndNoStatus ?beside ; cascade:inEntry ?entry } }
-      ?entry (^cascade:inEntry/cascade:besideNotTaken/^cascade:besideNotTaken/cascade:inEntry)* ?mate
+      ?entry (^cascade:inEntry/(cascade:besideNotTaken|cascade:besideStopped)/^(cascade:besideNotTaken|cascade:besideStopped)/cascade:inEntry)* ?mate
     }
     GROUP BY ?entry }
   FILTER (BOUND(?question))

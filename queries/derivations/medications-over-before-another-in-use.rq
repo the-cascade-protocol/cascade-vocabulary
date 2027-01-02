@@ -1,7 +1,8 @@
 # The records of a medication entry that say it was halted, stopped or on hold (L1), before another of the entry, one in use,
 # began (cascade:overBefore, C6h): one of the class active, or a report with a start and no stop
-# (reports-with-no-stop-date.rq). So with a list that says the medication is not taken (a report of that class), which also is
-# set beside the records in use of each other entry that shares an RxNorm code or an NDC with it (not-taken-beside-in-use.rq).
+# (reports-with-no-stop-date.rq). So with a list that says the medication is not taken (a report of that class). Both are also
+# set beside the records in use of each other entry that shares an RxNorm code or an NDC with them (stopped-elsewhere-beside-in-use.rq,
+# not-taken-beside-in-use.rq).
 # What was over before the other began says nothing against it, as each renewal of a medication leaves one behind. It was over before when any of these holds:
 #   - the last day the one can have run to is before the first day the other can: the one's is the stop a report gives, or for a
 #     request the last of the ends it was planned to run to (cascade:dosageBoundsPeriodEnd), since one stopped early was over by then, else
@@ -23,6 +24,8 @@
 # the time the statement is recorded, the "end" date will be omitted." That leans to a use that went on after the stop, and
 # does not say so, so the stop is not over before it: medications-put-aside-by-one-in-use.rq keeps the one listed, and
 # stopped-beside-in-use.rq says the other beside it.
+# cascade:saidOverBefore holds of a report that gives no stop, and that its source gave before the first day the other can: it was halted by
+# then. Read only between two entries (stopped-elsewhere-beside-in-use.rq); within one the two are said beside each other.
 # cascade:overByReportAlone is overBefore by the second of these and by no other (marks-that-a-repeat-leaves.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -31,17 +34,15 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 CONSTRUCT { ?over ?order ?inUse }
 WHERE {
-  VALUES ?order { cascade:overBefore cascade:stopBeforeReport cascade:overByReportAlone }
+  VALUES ?order { cascade:overBefore cascade:stopBeforeReport cascade:overByReportAlone cascade:saidOverBefore }
   { SELECT DISTINCT ?over ?overNow ?inUse ?inUseNow
     WHERE {
-      { ?over cascade:currentVersionStatusLifecycle ?halted ; cascade:inEntry ?entry .
-        FILTER (?halted IN (cascade:MedicationStopped, cascade:MedicationPaused)) }
-      UNION
       { SELECT DISTINCT ?over ?entry
         WHERE {
-          ?over cascade:currentVersionStatusLifecycle cascade:MedicationNotTaken ; cascade:inEntry ?own ; pav:hasCurrentVersion ?listNow .
-          FILTER NOT EXISTS { ?listNow cascade:medicationRequestIntent ?anyIntent }
-          FILTER NOT EXISTS { ?listNow cascade:prescribedOrReported "prescribed" }
+          ?over cascade:currentVersionStatusLifecycle ?halted ; cascade:inEntry ?own ; pav:hasCurrentVersion ?listNow .
+          FILTER (?halted IN (cascade:MedicationStopped, cascade:MedicationPaused)
+                  || (?halted = cascade:MedicationNotTaken && !EXISTS { ?listNow cascade:medicationRequestIntent ?anyIntent }
+                      && !EXISTS { ?listNow cascade:prescribedOrReported "prescribed" }))
           { ?over cascade:inEntry ?entry }
           UNION
           { VALUES ?code { cascade:rxNormCode cascade:ndcCode }
@@ -73,7 +74,7 @@ WHERE {
           BIND (0 AS ?stops) }
         UNION
         { ?anyOver cascade:currentVersionStatusLifecycle ?sayingClass ; pav:hasCurrentVersion ?overNow ; cascade:currentRevision ?saying .
-          FILTER (?sayingClass = cascade:MedicationNotTaken)
+          FILTER (?sayingClass IN (cascade:MedicationNotTaken, cascade:MedicationStopped, cascade:MedicationPaused))
           { ?overNow cascade:assertedDate ?end }
           UNION
           { ?anyOver pav:hasCurrentVersion ?overNow ; cascade:currentRevision ?saying .
@@ -81,8 +82,8 @@ WHERE {
             FILTER (?sayingBasis NOT IN (cascade:ObservedFromReceived, cascade:ObservedFromImportStarted))
             FILTER NOT EXISTS { ?overNow cascade:assertedDate ?itsSaying } }
           FILTER NOT EXISTS { ?overNow cascade:medicationUseEndDate ?itsStop }
-          BIND (1 AS ?stops) }
-        FILTER (?isRequest || ?stops = 1)
+          BIND (IF(?sayingClass = cascade:MedicationNotTaken, 1, 2) AS ?stops) }
+        FILTER (?stops = 1 || (?stops = 0 && ?isRequest) || (?stops = 2 && !?isRequest))
         VALUES (?endDated ?endLength ?endLast) { (xsd:gYear 4 "-12-31") (xsd:gYearMonth 7 "-31") (xsd:date 10 "") (xsd:dateTime 10 "") }
         FILTER (DATATYPE(?end) = ?endDated)
       }
@@ -116,7 +117,8 @@ WHERE {
   BIND (COALESCE(?stopGiven = 1 && ?givenOn > ?lastDay, false) AS ?givenAfter)
   BIND (COALESCE(?stopGiven = 1 && ?saidOn > ?lastDay, false) && EXISTS { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive }
         && EXISTS { ?over cascade:currentRevision/prov:wasDerivedFrom ?itsDocument } AS ?overByReport)
-  BIND (COALESCE(?firstDay > ?lastDay, false)
+  BIND (COALESCE(?firstDay > ?lastDay, false) AS ?beganAfter)
+  BIND ((?beganAfter && ?stopGiven != 2)
         || EXISTS { ?inUse cascade:followsPriorPrescription ?over }
         || EXISTS { ?over cascade:currentVersionStatusLifecycle ?class ; cascade:currentRevision ?overState .
                     FILTER (?class != cascade:MedicationNotTaken)
@@ -124,5 +126,6 @@ WHERE {
                     ?overState cascade:judgedBefore+ ?inUseState
                     FILTER NOT EXISTS { ?inUseState cascade:judgedBefore+ ?overState } } AS ?overOtherwise)
   FILTER (IF(?order = cascade:stopBeforeReport, ?givenAfter,
-             IF(?order = cascade:overBefore, ?overByReport || ?overOtherwise, ?overByReport && !?overOtherwise)))
+             IF(?order = cascade:saidOverBefore, ?beganAfter && ?stopGiven = 2,
+                IF(?order = cascade:overBefore, ?overByReport || ?overOtherwise, ?overByReport && !?overOtherwise))))
 }

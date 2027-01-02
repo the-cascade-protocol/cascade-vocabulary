@@ -983,8 +983,14 @@ Feature: Currency
       FHIR R4 has no element for the day a request was stopped, so the day it was written, or the end it was planned to have, stands in for
       it: our choice. So "over before" means "written before" for a request with no planned end: one of June that was stopped on 15 December,
       beside an active one of July, is not marked, even where its source dates the change (cascade:statusChangedTime), which is
-      not read here: a known limit. One of the same day, or with no such day, is marked, but only once the two are in one entry:
-      the matcher joins no prescription with no date (M15), so until a person joins them they are two entries, active with no word and stopped.
+      not read here: a known limit. One of the same day, or with no such day, is marked.
+      The other record may be in another entry whose current version shares an NDC or an RxNorm code, as for one-not-taken below:
+      the matcher joins no prescription with no date (M15), so the two are two entries, one active and one stopped. The word is on the
+      entry with the record in use, and one answer covers both. It is so only where the other is not known to be over before: not
+      where any in use of that medicine, in whichever entry, began after it, as a renewal does, nor where it is a report with no
+      stop that its source gave before the one in use began. One that gives no day at all may be of last week or of ten years ago, and no source
+      says which. It counts only where the document that gave it gives a medication taken now too, as that list is of now: our choice. Alone
+      it has no word beside another entry, a known limit. Nor has one the person entered there, which is their own word.
       A cancelled prescription is not marked: "The prescription has been withdrawn before any administrations have
       occurred". Nor is a completed one: "All actions that are implied by the prescription have occurred." Neither says
       anything against another one.
@@ -1154,9 +1160,9 @@ Feature: Currency
     StoppedTaking or a NotSureIfTaking (writes.feature, D4), and no Acknowledged. They ask once: a medication is asked about
     until one such answer settles the question (cascade:settlesQuestion).
     The question is "do you take this medicine?", and one item asks it of a medicine, whatever number of entries hold it: a
-    prescription and another source's list often are two, and one list that says it is not taken stands beside both by its
-    code. So the entries that such lists join, directly or through others, are asked about together (cascade:askedAboutWith),
-    and the item names the records of each. Two entries of one code with no such list are asked about and answered one by one.
+    prescription and another source's list often are two, and one list that says it is not taken, or one record that it was stopped, stands beside both by its
+    code. So the entries that such records join, directly or through others, are asked about together (cascade:askedAboutWith),
+    and the item names the records of each. Two entries of one code with no such record are asked about and answered one by one.
     An answer stands for a record it names as it was shown it: its current revision came from a document the answer was shown from
     (N16, cascade:answersUseOf). It stands too while the source only says the same again (cascade:answersRepeatOf), under the
     same name on a later day or under a new one that came since, as a hospital's next document may give a medicine.
@@ -1193,7 +1199,7 @@ Feature: Currency
     One that a list joins to it later was not asked about: a prescription written after the day a list was of, which the list
     reaches only as it is given again on a later day, stays on the list until the person is asked. That is once: their next answer covers it.
     An older "stopped taking" settles nothing over a newer "taking" or "not sure". The newer one may be over a row that has since left the
-    question, as its source now says that the use ended, or withdrew the record. So where a list says that the medicine is not taken,
+    question, as its source now says that the use ended, or withdrew the record. So where a list says that the medicine is not taken, or a record in another entry that it was stopped,
     and the newest answer over the question is "stopped taking", a later "taking" or "not sure" over a medicine of the same RxNorm code
     or NDC keeps the question open: the medication stays listed, and the person is asked once more.
     A list in use that is given again on a later day puts an older stop or "not taken" behind it, and the word would go with
