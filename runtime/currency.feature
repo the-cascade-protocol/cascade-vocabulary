@@ -974,6 +974,11 @@ Feature: Currency
       on the first day its source gave the state it is in now, after any other state of it: a file downloaded each month that lists it again says nothing
       new. Where another state was given as late, it is the day its record is ranked by (C2); and never the day a file was brought in. Where the days do not say so, as where one is missing or is a year that holds the other, the
       two are marked and asked about: our choice, as to miss a record that says no is the worse mistake.
+      Nor has a vaccination or a procedure the word beside one that the same source gives (cascade:listedBy, two organizations judged the same being
+      one), unless the two are of one code and one day, each stated to the day. A clinic that gave one influenza vaccine and notes another
+      of its group as not given that day swapped the two, and one that did a colonoscopy in 2016 and lists another as not done, on no day, speaks
+      of two: it knows its own acts, so two records of it are two events. That is our choice, and no standard's word. An allergy is no
+      event, so one source's two records of it are marked as two sources' are.
     - one-stopped: a record of a medication is in use, the entry's status is from such a one (C6e), and another says it was
       stopped or is on hold (cascade:besideStopped). FHIR R4 (https://hl7.org/fhir/R4/codesystem-medicationrequest-status.html)
       says of stopped: "Actions implied by the prescription are to be permanently halted, before all of the administrations

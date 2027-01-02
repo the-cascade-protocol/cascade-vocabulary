@@ -4284,7 +4284,7 @@ cascade:SaysNoDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "one record says no"@en ;
     skos:notation "says-no" ;
-    skos:definition "A record of the entry makes no negative statement, and another says no: it is refuted, stated as absent, not done or says that none is known (cascade:RefutedStatement, cascade:StatedAbsentStatement, cascade:NotDoneStatement, cascade:NoneKnownStatement, whose definitions quote the standards). The other is of the entry or, of an allergy, a vaccination or a procedure, of another that the matcher's rules would join with it if it did not say no, unless the days of the two say that they are of two times. What the first says is its own: ruled out, not observed, not done and none known are four things. The entry's status may be either's. Which negative statements count, and that a record of another entry does, are this vocabulary's choices (rule C6h). A warning of this kind is about the records on both sides."@en ;
+    skos:definition "A record of the entry makes no negative statement, and another says no: it is refuted, stated as absent, not done or says that none is known (cascade:RefutedStatement, cascade:StatedAbsentStatement, cascade:NotDoneStatement, cascade:NoneKnownStatement, whose definitions quote the standards). The other is of the entry or, of an allergy, a vaccination or a procedure, of another that the matcher's rules would join with it if it did not say no, unless the days of the two say that they are of two times, or the two are acts that one source gives (cascade:listedBy) and not of one code and one day. What the first says is its own: ruled out, not observed, not done and none known are four things. The entry's status may be either's. Which negative statements count, that a record of another entry does, and when one of the same source does, are this vocabulary's choices (rule C6h). A warning of this kind is about the records on both sides."@en ;
     cascade:disagreementProperty cascade:besideSaysNo .
 
 cascade:OneStoppedDisagreement a skos:Concept ;
@@ -4382,7 +4382,7 @@ cascade:namesIngredient a owl:ObjectProperty ;
 
 cascade:besideSaysNo a owl:ObjectProperty ;
     rdfs:label "beside says no"@en ;
-    rdfs:comment "Derived: of a record that makes no negative statement, another that is refuted, stated as absent, not done or says that none is known: one of its entry or, of an allergy, a vaccination or a procedure, one of another that the matcher's rules would join with it if it did not say no, and that the days do not put at another time (queries/derivations/says-no-disagreements.rq, rule C6h). It says what each states, never which is right."@en .
+    rdfs:comment "Derived: of a record that makes no negative statement, another that is refuted, stated as absent, not done or says that none is known: one of its entry or, of an allergy, a vaccination or a procedure, one of another that the matcher's rules would join with it if it did not say no, and that neither the days nor its being another act of one source put apart from it (queries/derivations/says-no-disagreements.rq, rule C6h). It says what each states, never which is right."@en .
 
 cascade:besideStopped a owl:ObjectProperty ;
     rdfs:label "beside stopped"@en ;
@@ -4428,7 +4428,7 @@ cascade:numberAlsoNamesAPlan a owl:ObjectProperty ;
 
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;
-    rdfs:comment "Derived: of a record of a medication, an allergy or a condition, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a record of a medication, an allergy, a condition, a vaccination or a procedure, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
     rdfs:domain cascade:Record .
 
 cascade:repeatsUseOf a owl:ObjectProperty ;
