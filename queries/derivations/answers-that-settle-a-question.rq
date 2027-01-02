@@ -38,7 +38,8 @@ WHERE {
       FILTER NOT EXISTS { ?answer pav:createdOn ?putIn }
       ?each cascade:currentVersionStatusLifecycle ?class
       FILTER ((?verdict = cascade:StoppedTaking && ?class IN (cascade:MedicationStopped, cascade:MedicationNotTaken))
-              || (?verdict = cascade:Taking && (?class = cascade:MedicationActive || EXISTS { ?any cascade:reportWithNoStopDate ?each })))
+              || (?verdict = cascade:Taking && (?class = cascade:MedicationActive || EXISTS { ?any cascade:reportWithNoStopDate ?each }
+                                                   || EXISTS { ?each cascade:givesEndAndNoStatus ?each })))
     }
     FILTER (EXISTS { ?each cascade:inEntry ?entry } || NOT EXISTS { ?answer cascade:reachesQuestion ?question })
   }

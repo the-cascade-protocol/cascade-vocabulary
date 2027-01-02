@@ -7,6 +7,8 @@
 # behind, unless the other only says again what the person had answered (marks-that-a-repeat-leaves.rq). So is one cancelled, "withdrawn before any administrations have occurred", and one completed, whose every action
 # "occurred": they say nothing against the other. What the person entered as stopped is their own word, and is asked about only
 # once a document contradicts it: when the record the entry takes its status from, which is then the newer, came from one.
+# So is one beside a report that gives an end and no status, of an entry that may be taken until then (cascade:mayBeTakenUntil): a read
+# says it until that day is past.
 # One that also says no (negative-members.rq) was never taken, which is says-no-disagreements.rq's.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -14,7 +16,8 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 CONSTRUCT { ?record cascade:besideStopped ?other }
 WHERE {
   ?entry cascade:statusFrom ?from .
-  FILTER (EXISTS { ?from cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?entry cascade:reportWithNoStopDate ?from })
+  FILTER (EXISTS { ?from cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?entry cascade:reportWithNoStopDate ?from }
+          || EXISTS { ?entry cascade:mayBeTakenUntil ?until })
   ?other cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle ?halted ; cascade:currentRevision ?revision .
   FILTER (?halted IN (cascade:MedicationStopped, cascade:MedicationPaused))
   FILTER (EXISTS { ?revision prov:wasDerivedFrom ?document } || EXISTS { ?from cascade:currentRevision/prov:wasDerivedFrom ?itsDocument })
@@ -23,4 +26,6 @@ WHERE {
   { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
   UNION
   { ?entry cascade:reportWithNoStopDate ?record }
+  UNION
+  { ?record cascade:givesEndAndNoStatus ?record ; cascade:inEntry ?entry }
 }

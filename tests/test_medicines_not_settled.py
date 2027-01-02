@@ -322,7 +322,8 @@ BESIDE_ONE_TO_AN_END = {
     "a list of a course that ended in June": (report("completed", "2026-05-01", JUNE), MAY_RUN, NOT_LISTED),
     "a newer answer that it was stopped, on no day": (
         export(report("stopped", None, made="2026-12-30")), Reads("stopped", True, (STOPPED, NO_STATUS), (STOPPED,)), OVER),
-    "a newer list that it is not taken": (report("not-taken", None, made="2026-12-30"), *(Reads("not-taken", False),) * 2),
+    "a newer list that it is not taken": (
+        report("not-taken", None, made="2026-12-30"), Reads("unknown", True, (NOT_TAKEN, NO_STATUS), (NOT_TAKEN,)), NOT_LISTED),
     "a newer prescription completed": (order("completed", "2026-12-30"), MAY_RUN, NOT_LISTED),
     "an active prescription": (order("active", JUNE), ACTIVE, ACTIVE),
     "a list with no stop": (NO_STOP_GIVEN, OPEN, OPEN),

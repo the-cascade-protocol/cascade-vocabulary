@@ -1,7 +1,8 @@
 # The entries of one medication that are asked about together, whether the person takes it (cascade:askedAboutWith, C6h), and the
 # records that leave that open (cascade:leavesOpen): each names the question by the entry of the least IRI among them, itself
 # where it is alone. An entry is asked about where a record of it is in use beside one that was stopped (cascade:besideStopped)
-# or a list that says it is not taken (cascade:besideNotTaken), or gives no stop date (cascade:givesNoStopDate). Two entries
+# or a list that says it is not taken (cascade:besideNotTaken), or gives no stop date (cascade:givesNoStopDate), or an end and no status (cascade:givesEndAndNoStatus: the review asks
+# nothing for that alone, and an answer settles it). Two entries
 # beside one such list are of one medicine by the codes that it was found by (not-taken-beside-in-use.rq), and so are those
 # reached through another: one question, "do you take this?", covers them. Two entries of one code with no such list between
 # them are asked about one by one.
@@ -12,12 +13,12 @@ WHERE {
   { SELECT ?entry (IRI(MIN(STR(?mate))) AS ?question)
     WHERE {
       { SELECT DISTINCT ?entry
-        WHERE { ?asked cascade:besideStopped|cascade:besideNotTaken|cascade:givesNoStopDate ?beside ; cascade:inEntry ?entry } }
+        WHERE { ?asked cascade:besideStopped|cascade:besideNotTaken|cascade:givesNoStopDate|cascade:givesEndAndNoStatus ?beside ; cascade:inEntry ?entry } }
       ?entry (^cascade:inEntry/cascade:besideNotTaken/^cascade:besideNotTaken/cascade:inEntry)* ?mate
     }
     GROUP BY ?entry }
   FILTER (BOUND(?question))
-  ?one cascade:besideStopped|cascade:besideNotTaken|cascade:givesNoStopDate ?two ; cascade:inEntry ?entry .
+  ?one cascade:besideStopped|cascade:besideNotTaken|cascade:givesNoStopDate|cascade:givesEndAndNoStatus ?two ; cascade:inEntry ?entry .
   VALUES ?side { 1 2 }
   BIND (IF(?side = 1, ?one, ?two) AS ?record)
 }

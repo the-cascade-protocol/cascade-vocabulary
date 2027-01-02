@@ -11,6 +11,7 @@
 # before any administrations have occurred", which says nothing against another. A list that was over before any record in use
 # of the entry began (medications-over-before-another-in-use.rq) is none, unless that one only says again what the person had
 # answered (marks-that-a-repeat-leaves.rq); and what the person entered is their own word.
+# So is a list beside a report that gives an end and no status, of an entry that may be taken until then (cascade:mayBeTakenUntil).
 # One that says no in another way too is says-no-disagreements.rq's.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -40,9 +41,12 @@ WHERE {
         ?any pav:hasCurrentVersion ?recordNow ; cascade:recordKind "Medication" ; cascade:inEntry ?entry }
     } }
   ?entry cascade:statusFrom ?from .
-  FILTER (EXISTS { ?from cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?entry cascade:reportWithNoStopDate ?from })
+  FILTER (EXISTS { ?from cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?entry cascade:reportWithNoStopDate ?from }
+          || EXISTS { ?entry cascade:mayBeTakenUntil ?until })
   FILTER NOT EXISTS { ?list cascade:overBefore ?later . ?later cascade:inEntry ?entry FILTER NOT EXISTS { ?list cascade:stillAgainst ?later } }
   { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
   UNION
   { ?entry cascade:reportWithNoStopDate ?record }
+  UNION
+  { ?record cascade:givesEndAndNoStatus ?record ; cascade:inEntry ?entry }
 }

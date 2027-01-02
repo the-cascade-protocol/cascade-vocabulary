@@ -52,6 +52,8 @@ WHERE {
       { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
       UNION
       { ?entry cascade:reportWithNoStopDate ?inUse }
+      UNION
+      { ?entry cascade:reportWithStatedEnd ?inUse }
       ?inUse pav:hasCurrentVersion ?inUseNow .
     } }
   OPTIONAL {

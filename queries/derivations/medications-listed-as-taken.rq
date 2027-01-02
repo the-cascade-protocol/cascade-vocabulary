@@ -1,18 +1,23 @@
 # The medication entries a list of what is taken now has (cascade:listedAsTaken, C6h): those of the class active, by a record
 # that makes no negative statement (negative-members.rq), and those that read unknown because a report gives a start and no
 # stop (reports-that-give-no-stop-date.rq). The second is a leaning, and no source's word.
+# One whose reports give an end and no status is listed until that day is past (cascade:listedAsTakenUntil, medications-that-may-run-until.rq):
+# a read compares it with the day it is asked on, and nothing kept says what day that is.
 # One whose records do not settle whether it is taken (cascade:askedAboutWith, medications-asked-about-once.rq) leaves the list,
 # with each other entry of its question, when the newest answer over any of them is that the person stopped taking it (L3)
 # and settles the question (answers-that-settle-a-question.rq), until a source says something new. One that its sources plainly give as active stays.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
-CONSTRUCT { ?entry cascade:listedAsTaken true }
+CONSTRUCT { ?entry ?listed ?so }
 WHERE {
-  { ?entry cascade:statusLifecycle cascade:MedicationActive ; cascade:statusFrom ?from
-    FILTER NOT EXISTS { ?from cascade:currentVersionNegativeStatement ?no } }
+  { { ?entry cascade:statusLifecycle cascade:MedicationActive ; cascade:statusFrom ?from
+      FILTER NOT EXISTS { ?from cascade:currentVersionNegativeStatement ?no } }
+    UNION
+    { SELECT DISTINCT ?entry WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry } }
+    BIND (cascade:listedAsTaken AS ?listed) BIND (true AS ?so) }
   UNION
-  { SELECT DISTINCT ?entry WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry } }
+  { ?entry cascade:mayBeTakenUntil ?so BIND (cascade:listedAsTakenUntil AS ?listed) }
   FILTER NOT EXISTS {
     ?entry cascade:askedAboutWith ?question .
     ?answer cascade:settlesQuestion ?question ; cascade:verdict cascade:StoppedTaking ; prov:generatedAtTime ?at .

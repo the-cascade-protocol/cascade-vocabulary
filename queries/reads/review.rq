@@ -55,6 +55,8 @@
 #     (cascade:besideNotTaken), until such an answer. Several entries of one medicine beside such lists are one item
 #     (cascade:askedAboutWith), which names the records of each. One of which an entry is one-stopped as well is asked
 #     about once, as that. An item is about the entry of the least IRI of those that have its word.
+#     Of an entry that may be taken until an end a report gives (cascade:mayBeTakenUntil), either is asked until that end is past: bind
+#     ?today, in both places, to the day the person looks, as "2027-01-08"; left UNDEF, it is the clock's day in UTC.
 #   no-stop-date (C6h): one source's list of medications with a start and no stop (cascade:givesNoStopDate), one item for
 #     the source (cascade:listedBy), which it is about, whatever the number of its medications and documents. It names every such
 #     report of each entry that no such answer stands for, and leaves with the last. An entry two sources list is asked about
@@ -215,12 +217,21 @@ WHERE {
     { SELECT ?kind ?question (IRI(MIN(STR(?entry))) AS ?about)
       WHERE {
         VALUES (?against ?kind) { (cascade:besideStopped "one-stopped") (cascade:besideNotTaken "one-not-taken") }
+        VALUES ?today { UNDEF }
+        BIND (COALESCE(?today, SUBSTR(STR(NOW()), 1, 10)) AS ?day)
         ?record ?against ?other ; cascade:inEntry ?entry .
         ?entry cascade:askedAboutWith ?question
+        OPTIONAL { ?entry cascade:mayBeTakenUntil ?until }
+        FILTER (COALESCE(?until >= ?day, true))
       }
       GROUP BY ?kind ?question }
     FILTER (BOUND(?kind))
-    FILTER (?kind = "one-stopped" || NOT EXISTS { ?inUse cascade:leavesOpen ?question ; cascade:besideStopped ?halted })
+    FILTER (?kind = "one-stopped" || NOT EXISTS {
+      VALUES ?today { UNDEF }
+      ?inUse cascade:leavesOpen ?question ; cascade:besideStopped ?halted ; cascade:inEntry ?stoppedIn .
+      OPTIONAL { ?stoppedIn cascade:mayBeTakenUntil ?until }
+      FILTER (COALESCE(?until >= COALESCE(?today, SUBSTR(STR(NOW()), 1, 10)), true))
+    })
     FILTER NOT EXISTS { ?answer cascade:settlesQuestion ?question }
     ?named cascade:leavesOpen ?question .
   } UNION {

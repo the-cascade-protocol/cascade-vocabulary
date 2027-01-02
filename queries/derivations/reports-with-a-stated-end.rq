@@ -1,0 +1,26 @@
+# The reports of a medication's use that give the day it ended or is to end, and no status that says which (cascade:reportWithStatedEnd,
+# C6h), of an entry with no record in use: none of the class active, and no report with a start and no stop
+# (reports-with-no-stop-date.rq). FHIR R4 (https://hl7.org/fhir/R4/codesystem-medication-statement-status.html) says of unknown:
+# "The state of the medication use is not currently known.", and of MedicationStatement.effective[x]
+# (https://hl7.org/fhir/R4/medicationstatement-definitions.html): "The interval of time during which it is being asserted that the
+# patient is/was/will be taking the medication". So an end still to come does not say that the medication is over.
+# A report is a record that is no request (L1). None is one whose source says something else of it, as in reports-with-no-stop-date.rq:
+# that it is meant for later (intended, draft, new), was replaced (obsolete), or is not so (negative-members.rq).
+# Which day it is today is no derivation's to read: the end is kept, and a read compares it with the day it is asked on.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+CONSTRUCT { ?entry cascade:reportWithStatedEnd ?report }
+WHERE {
+  ?report cascade:currentVersionStatusLifecycle cascade:MedicationUnknown ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?version .
+  ?version cascade:medicationUseEndDate ?stop .
+  FILTER (DATATYPE(?stop) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime))
+  FILTER NOT EXISTS { ?version cascade:medicationRequestIntent ?intent }
+  FILTER NOT EXISTS { ?version cascade:prescribedOrReported "prescribed" }
+  FILTER NOT EXISTS { ?report cascade:currentVersionNegativeStatement ?no }
+  FILTER NOT EXISTS { ?version cascade:workflowStatus ?status
+                      FILTER (LCASE(STR(?status)) IN ("intended", "draft", "new", "obsolete")) }
+  FILTER NOT EXISTS { ?active cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle cascade:MedicationActive }
+  FILTER NOT EXISTS { ?entry cascade:reportWithNoStopDate ?open }
+}
