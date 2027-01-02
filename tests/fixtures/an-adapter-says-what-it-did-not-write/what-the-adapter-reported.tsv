@@ -1,0 +1,5 @@
+?import	?document	?count	?kind	?at	?value	?record
+<urn:x:earlier>	<urn:x:beforeGapsWereKept>					
+<urn:x:import>	<urn:x:bundle>	"2"^^<http://www.w3.org/2001/XMLSchema#integer>	<https://adapter.example/gaps#doseAndRateNotCarried>	"/entry/0/resource/dosageInstruction/0/doseAndRate/1"	"2 tablets"	<urn:x:metformin>
+<urn:x:import>	<urn:x:bundle>	"2"^^<http://www.w3.org/2001/XMLSchema#integer>	<https://adapter.example/gaps#resourceTypeNotMapped>	"/entry/1"		
+<urn:x:import>	<urn:x:nothingLeftOut>	"0"^^<http://www.w3.org/2001/XMLSchema#integer>				

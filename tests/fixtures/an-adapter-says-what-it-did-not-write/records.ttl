@@ -1,0 +1,37 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix oa: <http://www.w3.org/ns/oa#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:import a prov:Activity, cascade:DocumentImport ; rdfs:label "FHIR pull" ; prov:used :bundle , :nothingLeftOut ;
+    prov:startedAtTime "2026-01-02T10:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:hadPlan [ a prov:Plan ; rdfs:label "fhir-r4" ; pav:version "0.1.0" ] ] .
+:earlier a prov:Activity, cascade:DocumentImport ; rdfs:label "FHIR pull" ; prov:used :beforeGapsWereKept ;
+    prov:startedAtTime "2025-06-02T10:00:00Z"^^xsd:dateTime ;
+    prov:qualifiedAssociation [ prov:hadPlan [ a prov:Plan ; rdfs:label "fhir-r4" ; pav:version "0.1.0" ] ] .
+
+:bundle a prov:Entity ; cascade:adapterGapCount 2 .
+:nothingLeftOut a prov:Entity ; cascade:adapterGapCount 0 .
+:beforeGapsWereKept a prov:Entity .
+
+:metformin a cascade:Medication .
+:metforminV1 prov:specializationOf :metformin ; cascade:medicationName "Metformin" .
+:metforminR1 a cascade:Revision ; cascade:revisionOf :metformin ; cascade:version :metforminV1 ; prov:wasDerivedFrom :bundle ;
+    prov:wasGeneratedBy :import ;
+    prov:generatedAtTime "2026-01-02T10:00:05Z"^^xsd:dateTime ; cascade:observedAsOf "2026-01-02T10:00:05Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromImportStarted .
+
+[] a cascade:AdapterGap ; oa:hasBody <https://adapter.example/gaps#doseAndRateNotCarried> ;
+    oa:hasTarget [ oa:hasSource :bundle ;
+                   oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;
+                                    rdf:value "/entry/0/resource/dosageInstruction/0/doseAndRate/1" ] ] ;
+    cascade:gapValue "2 tablets" ; cascade:gapInRecord :metformin .
+
+[] a cascade:AdapterGap ; oa:hasBody <https://adapter.example/gaps#resourceTypeNotMapped> ;
+    oa:hasTarget [ oa:hasSource :bundle ;
+                   oa:hasSelector [ a oa:FragmentSelector ; dct:conformsTo <https://www.rfc-editor.org/rfc/rfc6901> ;
+                                    rdf:value "/entry/1" ] ] .
