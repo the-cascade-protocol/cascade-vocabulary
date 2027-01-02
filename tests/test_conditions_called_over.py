@@ -9,6 +9,7 @@ from rdflib import XSD, Literal, URIRef
 
 from contract import CASCADE, PROV, query
 from test_allergies_called_over import Allergies, Reads, active, over
+from test_entry_disagreements import name_of
 from test_newest_document import EVERYDAY, time
 
 AUGUST, OCTOBER, NOVEMBER, DECEMBER = "2026-08-05", "2026-10-05", "2026-11-05", "2026-12-05"
@@ -47,6 +48,20 @@ def visit(day=None, **more):
     return replace(active(day, **more), status=None)
 
 
+def coded(*codes):
+    return tuple(("conditionCode", URIRef(code if code.startswith("http") else f"https://ns.cascadeprotocol.org/codes/{code}")) for code in codes)
+
+
+def led(pod):
+    """The record the one entry is led by, and the date it shows."""
+    store = pod.derived("oxigraph", EVERYDAY)
+    [lead] = {name_of(o) for _, p, o in store.triples() if p == URIRef(CASCADE + "leadMember")}
+    [row] = store.select(query("reads/entries.rq"))
+    return lead, row.get("date")
+
+
+KNEE = "http://snomed.info/id/239873007"
+LEFT, RIGHT = coded(KNEE, "icd10cm/M17.12"), coded(KNEE, "icd10cm/M17.11")
 ACTIVE, OVER, UNSTATED = Reads("active", True), Reads("resolved", False), Reads("None", False)
 IN_2020, IN_JUNE = began("2019-03-01", ended="2020-04-01"), began("2026-06-01")
 
@@ -231,6 +246,60 @@ class TestAConditionOneRecordSaysIsOver:
             """reads over where the person says that the later record's state is the older one"""
             pod = told(("a", active(OCTOBER, more=IN_JUNE), "north"), ("b", over(NOVEMBER, more=IN_2020), "south"))
             pod.is_placed_before("a", "b")
+            assert pod.allergy() == OVER
+
+    class TestGivenCodesOfTwoIllnesses:
+        """given one that is over and one that is active, of one broad code and of two codes of another system"""
+
+        @pytest.mark.parametrize("ended, custodian, marked", [
+            (over(NOVEMBER, more=RIGHT), "north", "ab"), (over(NOVEMBER, "remission", more=RIGHT), "north", "ab"), (over(OCTOBER, more=RIGHT), "north", "ab"),
+            (over(NOVEMBER, more=RIGHT), "south", "ab"), (over(more=RIGHT), "north", "ab"), (over(AUGUST, more=RIGHT), "north", ""),
+            (over(NOVEMBER, more=(*RIGHT, *began("2019-03-01", ended="2026-10-20"))), "north", "ab")],
+            ids=["in its hospital's next file", "in remission there", "in the same file", "in another hospital's next file", "in a file of no date", "in a file before",
+                 "with days of its own"])
+        @pytest.mark.parametrize("names, turned, engine", [
+            *product(["ab", "ba"], [False, True], ["oxigraph"]), ("ab", False, "rdflib")])
+        def test_reads_as_the_active_one(self, ended, custodian, marked, names, turned, engine):
+            """reads active, listed, by the active one's record and with its date or none, in any order of import"""
+            pod = told((names[0], active(OCTOBER, more=LEFT), "north"), (names[1], ended, custodian), turned=turned)
+            assert pod.allergy(engine) == Reads("active", True, marked)
+            assert led(pod) == (names[0], None)
+
+        @pytest.mark.parametrize("one, other", [(LEFT, LEFT), (LEFT[:1], RIGHT), (coded(KNEE, "icd10cm/M17"), RIGHT), (LEFT[1:], RIGHT[:1]), ((), RIGHT)],
+                                 ids=["the same codes", "the active one has the broad code alone", "its category", "no system of both", "no code"])
+        @pytest.mark.parametrize("turned", [False, True])
+        def test_ends_one_whose_codes_do_not_differ(self, one, other, turned):
+            """is over, unmarked, as its hospital's next file says, where no system has codes of both that all differ"""
+            assert told(("a", active(OCTOBER, more=one), "north"), ("b", over(NOVEMBER, more=other), "north"), turned=turned).allergy() == OVER
+
+        def test_ends_a_record_by_its_own_next_state(self):
+            """is over once the record's own source says so, under whatever code"""
+            pod = told(("a", active(OCTOBER, more=LEFT), "north"))
+            pod.says("a", over(NOVEMBER, more=RIGHT), custodian="north")
+            assert pod.allergy() == OVER
+
+        @pytest.mark.parametrize("files", list(permutations([
+            ("a", active(OCTOBER, more=LEFT), "north"), ("b", over(NOVEMBER, more=LEFT), "north"), ("c", over(DECEMBER, more=RIGHT), "south")])))
+        def test_is_over_once_each_is(self, files):
+            """is over, unmarked, once the active one's own hospital has ended it under its code"""
+            assert told(*files).allergy() == OVER
+
+        @pytest.mark.parametrize("files", list(permutations([
+            ("a", active(AUGUST, more=coded(KNEE)), "north"), ("b", over(NOVEMBER, more=LEFT), "north"), ("c", active(OCTOBER, more=RIGHT), "north")])))
+        def test_reads_as_the_one_of_another_code_that_is_active(self, files):
+            """stays active beside a closed one of another code, and a broad one names no more than its hospital took back"""
+            pod = told(*files)
+            assert pod.allergy() == Reads("active", True, "bc")
+
+        def test_follows_what_the_person_said(self):
+            """follows a person's Before, and what they entered as over with the active one before them"""
+            files = ("a", active(OCTOBER, more=LEFT), "north"), ("b", over(NOVEMBER, more=RIGHT), "south")
+            pod = told(*files)
+            pod.is_placed_before("a", "b")
+            assert pod.allergy() == OVER
+            pod = told(*files)
+            pod.enters("c", "resolved", DECEMBER)
+            pod.joins("a", "b", "c")
             assert pod.allergy() == OVER
 
     class TestGivenWhatAPersonSaid:
