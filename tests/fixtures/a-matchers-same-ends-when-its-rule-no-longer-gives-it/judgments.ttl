@@ -38,6 +38,12 @@ cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
 :tSameUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :tSame ;
     cascade:assertedUnderRuleListVersion :rules1 .
 
+:uSame a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+    prov:hadMember :u1 , :u2 ; prov:wasDerivedFrom :u1Version1 , :u2Version1 ;
+    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:uSameUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :uSame ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+
 :personsSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :q1 , :q2 ;
     prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
     prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .

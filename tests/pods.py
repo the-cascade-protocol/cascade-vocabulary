@@ -148,8 +148,14 @@ SELECT DISTINCT ?judgment ?rule ?member WHERE {
 NEGATIVE = """
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
-SELECT DISTINCT ?record WHERE {
-  ?record cascade:recordKind [] ; pav:hasCurrentVersion ?version . ?version %s ?value . %s }"""
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT DISTINCT ?record ?judgment WHERE {
+  ?record cascade:recordKind [] .
+  { ?record pav:hasCurrentVersion ?version }
+  UNION { ?judgment cascade:verdict cascade:Same ; prov:wasDerivedFrom ?version . ?version prov:specializationOf ?record }
+  ?version %s ?value . %s }"""
+
+SAYS_NO = {CASCADE.RefutedStatement, CASCADE.StatedAbsentStatement, CASCADE.NotDoneStatement, CASCADE.NoneKnownStatement}
 
 
 @cache
@@ -168,16 +174,17 @@ def judged_again():
 
 @cache
 def negative_statements():
-    """A query for each statement of cascade:NegativeStatements: the records whose current version states it (M26)."""
+    """A query for each statement of cascade:NegativeStatements: the records whose current version states it (M26), and, with
+    their judgment, those a Same was made from a version of that states it."""
     terms = Graph().parse(ROOT / "ontologies" / "cascade.ttl", format="turtle")
-    found = []
+    found = {}
     for statement in terms.subjects(CASCADE.negativeProperty):
         value = terms.value(statement, CASCADE.negativeValue)
         classes = [f"?record a {each.n3()} ." for each in terms.objects(statement, CASCADE.appliesToClass)]
-        found.append(NEGATIVE % (
+        found[statement] = NEGATIVE % (
             terms.value(statement, CASCADE.negativeProperty).n3(),
             ("" if value is None else f"FILTER (STR(?value) = {Literal(str(value)).n3()}) ")
-            + " UNION ".join("{ %s }" % each for each in classes)))
+            + " UNION ".join("{ %s }" % each for each in classes))
     return found
 
 
@@ -185,7 +192,8 @@ def ended(store, lens, loaded):
     """M28: each matcher's Same a member of which has another current version than it was made from, or that rests on a
     condition's number, whose rule gives no one of its members with each of the others, over the pod as it is derived while
     every such Same counts; or whose members are some negative and some not, but for conditions, which
-    derivations/different-pairs.rq keeps apart."""
+    derivations/different-pairs.rq keeps apart, and for a Same made from no negative version whose negative members all say no
+    as says-no reads it (C6h)."""
     judgments = {}
     for row in store.select(JUDGED_AGAIN):
         if row["rule"] in judged_again():
@@ -194,12 +202,24 @@ def ended(store, lens, loaded):
         return set()
     counted = loaded()
     derive(counted, lens)
-    negative = {row["record"] for statement in negative_statements() for row in counted.select(statement)}
+    negative, says_no, made_of_no = set(), set(), set()
+    for statement, asked in negative_statements().items():
+        for row in counted.select(asked):
+            if row.get("judgment") is not None:
+                made_of_no.add(row["judgment"])
+                continue
+            negative.add(row["record"])
+            if statement in SAYS_NO:
+                says_no.add(row["record"])
+
+    def hides_a_yes(judgment, members):
+        return bool(members & negative) and bool(members - negative) and (
+            judgment in made_of_no or not members & negative <= says_no)
     joined = {rule: {(row["record"], row["other"]) for row in counted.select(judged_again()[rule][0])}
               for rule in {rule for _, rule in judgments}}
     return {(judgment, CASCADE.membersNoLongerJoined, Literal(True))
             for (judgment, rule), members in judgments.items()
-            if not judged_again()[rule][1] and len({member in negative for member in members}) > 1
+            if not judged_again()[rule][1] and hides_a_yes(judgment, members)
             or not any(all((one, other) in joined[rule] for other in members - {one}) for one in members)}
 
 

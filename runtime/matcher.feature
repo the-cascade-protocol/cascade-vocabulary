@@ -1660,9 +1660,9 @@ Feature: The matcher's procedure
     read of what was given counts it not. The comparisons are unchanged, so a rule list names the same queries by the
     same hashes (M11). A Same over a negative and a positive that the person judged
     still counts: the records are of one thing, and the entry says that they disagree (currency.feature, C6h). So does one
-    over medications that a matcher filed before a member's newer version made it negative. Any other that a matcher filed
-    ends then (M28), but for conditions, below: a shot that was given is never shown inside a plan, nor an illness a source rules out as one with an
-    illness another record states. When the newer version is replaced by one that says yes again, the Same joins them again.
+    that a matcher filed while neither was negative, once a newer version of one rules it out, states it absent or says it was not
+    done, and any over medications. M28 says which others end, so that a shot that was given is never shown inside a plan; and when a newer
+    version says yes again, the Same joins them again. An illness a source rules out is never shown as one with an illness another record states.
     Two conditions of which one says no and the other does not are kept apart whatever matcher's Same names them, and its
     other members stay joined (queries/derivations/different-pairs.rq). A person's Same joins them always.
 
@@ -1820,30 +1820,36 @@ Feature: The matcher's procedure
     record it gave before: a planned shot is given, an allergy is ruled out, a code is corrected. A join made while it said the old thing
     rested on that, and one that was not possible then may be now.
 
-    A matcher's Same counts only while its rule gives one of its members with each of the others, both negative or neither
-    (M26), as their current versions are. Conditions are kept apart by M26's own exception, which leaves those of a Same that
+    A matcher's Same counts only while its rule gives one of its members with each of the others, as their current versions
+    are, and while it hides no record that says yes. It hides one when a member is negative (M26) and another is not, unless it was made
+    from versions none of which was negative and each member that is negative now says no as C6h's says-no reads it: refuted,
+    stated as absent, not done or none known. Then two hospitals listed one allergy and one of them rules it out: the entry stays, says says-no, and the
+    review asks. A plan is no such no, nor is a record entered in error. Conditions are kept apart by M26's own exception, which leaves those of a Same that
     still agree joined, so for them only the rule is asked. That is asked of a Same one of whose members has a current version it was not
     made from, and of every Same of R23, whose match rests on what all the conditions of a number say (M27). A runtime
     derives cascade:membersNoLongerJoined of each that its rule does not give, just before the lens, as it does M7's
     term, over the derived state the pod has when every such Same counts. So a Same ends, and holds again, by what the
-    records say, with no file written and none taken back. Nothing is asked: each of its records is in the entry it now belongs to, and is shown.
+    records say, with no file written and none taken back. Nothing is asked of one that ends: each of its records is in the entry it now belongs to, and is
+    shown. Of one that stays while a member says no, the review asks says-no (C6h).
 
-    A run takes, beside the records its step brought for the first time (M1), each record the step brought a revision of,
+    A run takes, beside the records its step brought for the first time (M1), each record but a medication that the step brought a revision of,
     unless every revision of the record states one version and comes from documents of the same organizations. With them it
     takes every record that a Same joins, directly or through others, with a member of one that they ended, since two may
     have been joined through it alone; and the conditions that carry a number one of them carries or carried, while it is of one illness.
-    Of two records that earlier runs compared, it files a judgment only when they are not one entry now, so a record
+    Of two records that earlier runs compared, it files a judgment only when they are not one entry now, or when neither is negative and the matcher joined them only
+    while both were, since those joins end once one says no. So a record
     that changes and is joined as before writes nothing, and one that swaps between two states writes no more than the two of them need.
 
     A Same or a Different that a person made is asked nothing of this: it stands until a person takes it back. Nor is a
     record that changed joined, among those compared before, with any that would bring two records a person judged
     different into one entry.
 
-    A rule that compares medications (R5, R9, R11 and R22) is left out of the first part: it reads the span a medication is taken, which
-    moves with each prescription and each stop, and a medication is asked about apart (changed-since-judged, N16). A
-    changed medication is compared again. This is a choice, and no standard's word.
+    Medications are left out of this rule, both for ending a join and for making one: R5, R9, R11 and R22 read the span a medication is taken, which
+    moves with each prescription and each stop, and a medication that changed is asked about apart (changed-since-judged, N16). This
+    is a choice, and no standard's word.
 
-    Known limits: a judgment or an answer of the person that makes another version current ends what it must at once, and what it makes
+    Known limits: the order of import still decides one case. A record that says no, beside one that says yes, is in its entry, marked, only when the two
+    were joined while both said yes; where the one that says no came first, or was ruled out before the other came, the two are apart and nothing is asked. A judgment or an answer of the person that makes another version current ends what it must at once, and what it makes
     possible is tried when a source next says something new of the record. R19 reads other notes than its two (M24), and
     is asked again only when one of the two changes.
 

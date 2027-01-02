@@ -5,7 +5,7 @@
 
 <> a mf:Manifest ;
   rdfs:label "a-matchers-same-ends-when-its-rule-no-longer-gives-it" ;
-  rdfs:comment "Five Sames over allergies, each made from its members' first versions, by one code. Since then p1 is ruled out; q1 is ruled out and the person judged q1 and q2 the same; r1 has another code; s1 has another name and the same code; and t1 was ruled out and is active again." ;
+  rdfs:comment "Six Sames over allergies, each made from its members' first versions, by one code. Since then p1 is ruled out; q1 has another code and the person judged q1 and q2 the same; r1 has another code; s1 has another name and the same code; t1 was ruled out and is active again; and u1 and u2 were both ruled out and u1 is active now." ;
   mf:entries (
     <#joined>
     <#lapsed>
@@ -13,14 +13,14 @@
 
 <#joined> a mf:QueryEvaluationTest ;
   mf:name "joined" ;
-  rdfs:comment "The matcher's Sames of p and of r join nothing (matcher.feature, M28). q is joined by the person's judgment. The rule still gives s and t." ;
+  rdfs:comment "The matcher's Sames of r and of u join nothing (matcher.feature, M28). p stays joined, since both said yes as the Same was made and p1 now says no; q is joined by the person's judgment. The rule still gives s and t." ;
   mf:action [ qt:query <joined.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <joined.tsv> .
 
 <#lapsed> a mf:QueryEvaluationTest ;
   mf:name "lapsed" ;
-  rdfs:comment "None has lapsed, so nothing is asked of the two that ended." ;
+  rdfs:comment "None has lapsed, so nothing is asked of those that ended." ;
   mf:action [ qt:query <lapsed.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <lapsed.tsv> .
