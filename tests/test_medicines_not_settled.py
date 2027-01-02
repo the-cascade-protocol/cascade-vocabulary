@@ -310,6 +310,9 @@ TO_AN_END = {
     "one to an end in the year before": (replace(UNTIL_THEN, stop="2026"), NOT_LISTED, NOT_LISTED, NOT_LISTED),
     "one that says it is taken": (replace(UNTIL_THEN, status="active"), ACTIVE, ACTIVE, ACTIVE),
     "one that says it is no longer taken": (replace(UNTIL_THEN, status="completed"), OVER, OVER, OVER),
+    "one that starts on that day": (replace(UNTIL_THEN, start=ENDS, stop="2027-02-08"), NOT_LISTED, MAY_RUN, MAY_RUN),
+    "one that starts in that month": (replace(UNTIL_THEN, start="2027-01", stop="2027-02-08"), MAY_RUN, MAY_RUN, MAY_RUN),
+    "one whose start is after its end": (replace(UNTIL_THEN, start="2027-03-01"), MAY_RUN, MAY_RUN, NOT_LISTED),
     "one meant for later": (replace(UNTIL_THEN, status="intended"), NOT_LISTED, NOT_LISTED, NOT_LISTED),
     "one stated as absent": (replace(UNTIL_THEN, more=(("statedAbsent", True),)), *(Reads("stated-absent", False),) * 3),
     "a prescription": (order("unknown", stop=ENDS), NOT_LISTED, NOT_LISTED, NOT_LISTED),
@@ -328,6 +331,8 @@ BESIDE_ONE_TO_AN_END = {
     "an active prescription": (order("active", JUNE), ACTIVE, ACTIVE),
     "a list with no stop": (NO_STOP_GIVEN, OPEN, OPEN),
     "a newer one to an end that is past": (report("unknown", "2026-12-28", "2026-12-30"), MAY_RUN, NOT_LISTED),
+    "one that starts after that end": (report("unknown", "2027-01-09", "2027-02-08", made=BEFORE), MAY_RUN, MAY_RUN),
+    "one that starts later still": (report("unknown", "2027-03-01", "2027-03-08", made=BEFORE), MAY_RUN, NOT_LISTED),
 }
 
 
@@ -677,15 +682,131 @@ class TestAMedicineTheRecordsDoNotSettle:
         @pytest.mark.parametrize("answered", ["a", "b"])
         def test_asks_one_question_of_two_entries_beside_it(self, answered, verdict, engine):
             """asks one question of two entries beside one that was stopped, settled by an answer over either, also when the same files come again"""
-            pod = self.apart(("a", PRESCRIBED), ("b", report(None, "2018-01-01", made=JUNE)), ("c", order("stopped", LATER)), custodian="hospital")
+            pod = self.apart(("a", PRESCRIBED), ("b", report(None, "2018-01-01", made=JUNE)), custodian="hospital")
+            pod.lists("c", order("stopped", LATER), custodian="clinic")
             assert self.items(pod, engine) == [(STOPPED, ("a", "b", "c"))]
             pod.is_answered(verdict, answered)
             listed = verdict != CASCADE.StoppedTaking
             for _ in range(2):
                 entries = self.words(pod, engine)[0]
                 assert (self.items(pod, engine), entries["a"][0], entries["b"][0]) == ([], listed, listed)
-                pod.lists("c", order("stopped", LATER, made="2026-12-01"), custodian="hospital", state=3)
+                pod.lists("c", order("stopped", LATER, made="2026-12-01"), custodian="clinic", state=3)
 
+        # Of a hospital whose record of the later, or of no, day is a stop: what else it holds of the medicine, and which of its records are named.
+        LAST_WORDS = {
+            "nothing": ((), "b"),
+            "a renewal in use, of no day": ((("c", order("active", None)),), ""),
+            "a list with no stop": ((("c", report(None, "2018-01-01", made=JUNE)),), ""),
+            "a later one that ran its course": ((("c", order("completed", "2026-11-20")),), ""),
+            "an earlier one that ran its course": ((("c", order("completed", "2026-10-20")),), "b"),
+            "one of that day that ran its course": ((("c", order("completed", LATER)),), "b"),
+            "one of no day that ran its course": ((("c", order("completed", None)),), "b"),
+            "a later one cancelled": ((("c", order("cancelled", "2026-11-20")),), "b"),
+            "a later stop": ((("c", order("stopped", "2026-11-20")),), "c"),
+            "a later stop, and one after it that ran its course": (
+                (("c", order("stopped", "2026-11-20")), ("d", order("completed", "2026-11-25"))), ""),
+            "a renewal of another medicine": ((("c", order("active", code=NAPROXEN)),), "b"),
+            "a later request not to take it, which ran out": (
+                (("c", order("completed", "2026-11-20", more=(("doNotPerform", True),))),), "b"),
+        }
+
+        @pytest.mark.parametrize("turned", [False, True])
+        @on_engines("others, named", list(LAST_WORDS.values()), ids=list(LAST_WORDS), rdflib=[1, 3, 8])
+        def test_marks_the_last_word_of_its_source_alone(self, others, named, turned, engine):
+            """marks a stop only where it is the last its source says of the medicine: no renewal of it is in use there, nor ran its
+            course since, and no later one was stopped"""
+            pod, said = Medicines(), [("b", order("stopped", LATER)), *others]
+            pod.lists("a", PRESCRIBED, custodian="clinic")
+            for name, each in reversed(said) if turned else said:
+                pod.lists(name, each, custodian="hospital")
+            entries, asked = self.words(pod, engine)
+            assert (entries["a"], asked.get(STOPPED, set())) == ((True, (STOPPED,) if named else ()), {"a", *named} if named else set())
+
+        @pytest.mark.parametrize("same", [False, True])
+        def test_reads_two_organizations_judged_the_same_as_one_source(self, same):
+            """reads two organizations that a person judged the same as one source"""
+            pod = self.apart(("a", PRESCRIBED))
+            pod.lists("b", order("stopped", LATER), custodian="hospital")
+            pod.lists("c", order("active", None), custodian="hospital-again")
+            if same:
+                pod.judged(CASCADE.Same, URIRef("urn:x:hospital"), URIRef("urn:x:hospital-again"))
+            assert self.words(pod)[0]["a"] == (True, () if same else (STOPPED,))
+
+        def test_marks_it_beside_an_active_one_though_a_course_begins_later(self):
+            """marks the active one still where a third source gives a course of a status it does not know, to begin after the stop"""
+            pod = self.apart(("a", order("active", None)), ("b", order("stopped", "2026-12-05")), ("c", report("unknown", "2026-12-30", "2099-01-20")))
+            entries, asked = self.words(pod)
+            assert (entries["a"], asked) == ((True, (STOPPED,)), {STOPPED: {"a", "b"}})
+
+    class TestGivenANewCourseAfterTheAnswer(Apart):
+        """given "stopped taking", after which a source gives a course of a status it does not know, with an end still to come ·
+        queries/derivations/questions-reopened-by-a-course.rq"""
+
+        COURSE = report("unknown", "2026-12-30", "2027-01-20", made="2027-01-01")
+        IN, PAST = "2027-01-02", "2027-01-21"
+        # The records asked about, which of them one entry holds, and the word the person is asked by.
+        SHAPES = {
+            "one row": ((("a", order("active", "2026-11-20")), ("b", order("stopped", "2026-12-05"))), ("a", "b", "r"), STOPPED),
+            "two rows, with the active one": ((("a", order("active", "2026-11-20")), ("b", order("on-hold", "2026-12-05"))), ("a", "r"), STOPPED),
+            "three rows": ((("a", order("active", None)), ("b", order("stopped", "2026-12-05"))), (), None),
+            "with a list with no stop": ((("a", report(None, "2026-03-01", made="2026-12-01")),), ("a", "r"), NO_STOP),
+            "beside a list that says it is not taken": (
+                (("a", order("active", "2026-11-20")), ("b", report("not-taken", None, made="2026-12-05"))), ("a", "r"), NOT_TAKEN),
+        }
+
+        def told(self, records, joined, *courses):
+            pod = Medicines()
+            for name, each in records:
+                pod.lists(name, each, custodian=f"clinic-{name}")
+            pod.joins(*(each for each in joined if each != "r")) if len(joined) > 2 else None
+            pod.is_answered(CASCADE.StoppedTaking, *dict(records))
+            assert self.shows(pod, self.IN) == (False, {})
+            for name, each in courses:
+                pod.lists(name, each, custodian="third")
+                if joined:
+                    pod.joins(joined[0], name)
+            return pod
+
+        def shows(self, pod, day, engine="oxigraph"):
+            """Whether a medicine is among those taken on a day, and what is asked then, with the records named."""
+            store, asked = pod.derived(engine, EVERYDAY), {}
+            for row in store.select(read_on("reads/review.rq", day)):
+                if str(row["kind"]) in (STOPPED, NO_STOP, NOT_TAKEN):
+                    asked.setdefault(str(row["kind"]), set()).add(name_of(row["named"]))
+            return len(list(store.select(read_on("reads/entries.rq", day, "active")))) > 0, asked
+
+        @on_engines("records, joined, word", list(SHAPES.values()), ids=list(SHAPES), rdflib=[0, 3])
+        def test_lists_it_again_and_asks_until_its_end(self, records, joined, word, engine):
+            """lists the medicine again and asks, until that end is past, whichever entry holds the course"""
+            pod = self.told(records, joined, ("r", self.COURSE))
+            assert self.shows(pod, self.IN, engine) == (True, {word: {*dict(records), "r"}} if word else {})
+            assert self.shows(pod, self.PAST, engine) == (False, {})
+
+        @pytest.mark.parametrize("shape", list(SHAPES))
+        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        def test_asks_once(self, shape, verdict):
+            """asks no more once the person has answered of it too, also when its source gives the same again"""
+            records, joined, _ = self.SHAPES[shape]
+            pod = self.told(records, joined, ("r", self.COURSE))
+            pod.is_answered(verdict, *dict(records), "r")
+            for _ in range(2):
+                assert self.shows(pod, self.IN) == (verdict != CASCADE.StoppedTaking, {})
+                pod.lists("r", self.COURSE, custodian="third", state=90)
+
+        @pytest.mark.parametrize("shape", list(SHAPES))
+        def test_asks_nothing_for_an_end_that_is_past(self, shape):
+            """asks nothing for a course that ended, however often its source moves that end or gives it a new number"""
+            records, joined, _ = self.SHAPES[shape]
+            pod = self.told(records, joined, *((name, report("unknown", "2026-11-01", end, made="2027-01-01"))
+                                               for name, end in (("r", "2026-12-20"), ("r", "2026-12-30"), ("r2", "2026-12-31"))))
+            assert self.shows(pod, self.IN) == (False, {})
+
+        @pytest.mark.parametrize("shape", ["one row", "three rows", "with a list with no stop"])
+        def test_lists_one_still_to_begin_from_its_first_day(self, shape):
+            """lists a course still to begin from its first day on, and not before"""
+            records, joined, _ = self.SHAPES[shape]
+            pod = self.told(records, joined, ("r", report("unknown", "2027-01-10", "2027-01-20", made="2027-01-01")))
+            assert [self.shows(pod, day)[0] for day in (self.IN, "2027-01-10", self.PAST)] == [False, True, False]
 
     class TestGivenAnAnswerThatASourceThenRepeats:
         """given an answer, after which a source gives its list again, asserted on a later day"""
