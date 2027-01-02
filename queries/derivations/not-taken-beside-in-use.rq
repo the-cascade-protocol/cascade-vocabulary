@@ -40,8 +40,8 @@ WHERE {
                                   UNION { ?recordNow cascade:rxNormCode/cascade:namesIngredient ?shared } }) }
         ?any pav:hasCurrentVersion ?recordNow ; cascade:recordKind "Medication" ; cascade:inEntry ?entry }
     } }
-  ?entry cascade:statusFrom ?from .
-  FILTER (EXISTS { ?from cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?entry cascade:reportWithNoStopDate ?from }
+  FILTER (EXISTS { ?entry cascade:statusFrom/cascade:currentVersionStatusLifecycle cascade:MedicationActive }
+          || EXISTS { ?entry cascade:statusFrom ?from ; cascade:reportWithNoStopDate ?from }
           || EXISTS { ?entry cascade:mayBeTakenUntil ?until })
   FILTER NOT EXISTS { ?list cascade:overBefore ?later . ?later cascade:inEntry ?entry FILTER NOT EXISTS { ?list cascade:stillAgainst ?later } }
   { ?record cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }

@@ -406,7 +406,7 @@ class TestAMedicineTheRecordsDoNotSettle:
             pod.says("a", each)
             assert [pod.medicine(engine, day)[0] for day in (BEFORE, ENDS, AFTER)] == [before, that_day, after]
 
-        @pytest.mark.parametrize("swapped, turned", product([False, True], repeat=2))
+        @pytest.mark.parametrize("swapped, turned", list(product([False, True], repeat=2)))
         @on_engines("other, before, after", list(BESIDE_ONE_TO_AN_END.values()), ids=list(BESIDE_ONE_TO_AN_END), rdflib=[0, 2, 4])
         def test_says_what_another_record_says_until_then(self, other, before, after, swapped, turned, engine):
             """says beside it until then that another record of it was stopped, in either order of import"""
@@ -422,11 +422,12 @@ class TestAMedicineTheRecordsDoNotSettle:
             assert pod.medicine(engine, BEFORE)[0] == replace(MAY_RUN, now=verdict != CASCADE.StoppedTaking)
 
         @pytest.mark.parametrize("day, marked", [(BEFORE, True), (AFTER, False)])
+        @pytest.mark.parametrize("status", ["unknown", None])
         @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
-        def test_asks_beside_a_list_that_says_it_is_not_taken(self, day, marked, engine):
+        def test_asks_beside_a_list_that_says_it_is_not_taken(self, day, marked, status, engine):
             """asks whether it is taken beside a list, in another entry, that says it is not, and no more once that day is past"""
             pod = Medicines()
-            pod.says("a", UNTIL_THEN)
+            pod.says("a", replace(UNTIL_THEN, status=status))
             pod.says("b", report("not-taken", None, made="2026-12-30"))
             store = pod.derived(engine, EVERYDAY)
             asked = {(str(each["kind"]), name_of(each["named"])) for each in store.select(read_on("reads/review.rq", day))
