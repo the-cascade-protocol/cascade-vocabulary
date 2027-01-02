@@ -44,6 +44,14 @@ WHERE {
              && (EXISTS { ?later cascade:currentVersionStatusLifecycle cascade:MedicationActive } || EXISTS { ?its cascade:reportWithNoStopDate ?later }))
             || EXISTS { ?later cascade:givesEndAndNoStatus ?later })
     FILTER NOT EXISTS { ?other cascade:stillAgainst ?later }
+    FILTER (EXISTS { ?other cascade:inEntry ?its }
+            || EXISTS { ?otherNow cascade:ndcCode ?same . ?mateNow cascade:ndcCode ?same . ?mate pav:hasCurrentVersion ?mateNow ; cascade:inEntry ?its }
+            || EXISTS { ?otherNow cascade:rxNormCode ?same . ?mateNow cascade:rxNormCode ?same . ?mate pav:hasCurrentVersion ?mateNow ; cascade:inEntry ?its
+                        FILTER (NOT EXISTS { ?otherNow cascade:rxNormCode ?one FILTER NOT EXISTS { ?mateNow cascade:rxNormCode ?one } }
+                                || NOT EXISTS { ?mateNow cascade:rxNormCode ?one FILTER NOT EXISTS { ?otherNow cascade:rxNormCode ?one } }
+                                || NOT EXISTS { { ?same cascade:namesIngredient ?same }
+                                                UNION { ?otherNow cascade:rxNormCode/cascade:namesIngredient ?same }
+                                                UNION { ?mateNow cascade:rxNormCode/cascade:namesIngredient ?same } }) })
   }
   BIND (EXISTS { ?otherNow cascade:medicationRequestIntent ?intent } || EXISTS { ?otherNow cascade:prescribedOrReported "prescribed" } AS ?isRequest)
   FILTER (EXISTS { ?otherNow cascade:medicationUseEndDate ?stop FILTER (DATATYPE(?stop) IN (xsd:gYear, xsd:gYearMonth, xsd:date, xsd:dateTime)) }
