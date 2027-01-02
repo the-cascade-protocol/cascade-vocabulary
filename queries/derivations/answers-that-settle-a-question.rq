@@ -7,9 +7,11 @@
 # older answer none agrees, as the person has said something else since, nor with one put into the pod after it was said (D1a). One on hold agrees with neither.
 # The question is of the medicine and not of one record, so an answer over one entry of it settles it for the others, whatever the
 # app that took it knew of them, while it is still the question that was answered (cascade:reachesQuestion, answers-that-reach-a-question.rq).
-# Nothing settles a question with a list that says the medicine is not taken, where the newest answer over it is "stopped taking" and
+# Nothing settles a question with a list that says the medicine is not taken, or a record in another entry that it was stopped, where the newest answer over it is "stopped taking" and
 # the person said since, over a medicine of the same RxNorm code or NDC, that they take it or are not sure: a row that left the
 # question takes that newer answer with it, and the older one would hide what they said last that they may take.
+# A report that gives an end and no status (cascade:mayRunDuring) is not weighed here: one that no answer covers opens the question again
+# for as long as it may run, and no longer (questions-reopened-by-a-course.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -32,6 +34,7 @@ WHERE {
     } }
   FILTER NOT EXISTS {
     ?each cascade:leavesOpen ?question .
+    FILTER NOT EXISTS { ?each cascade:mayRunDuring ?period }
     FILTER NOT EXISTS { ?answer cascade:answersUseOf|cascade:answersRepeatOf ?each }
     FILTER NOT EXISTS {
       FILTER (?isNewest)
@@ -49,7 +52,8 @@ WHERE {
         WHERE {
           ?stopped cascade:verdict cascade:StoppedTaking ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ;
                    prov:generatedAtTime ?stoppedAt ; prov:hadMember/cascade:inEntry/cascade:askedAboutWith ?question .
-          FILTER EXISTS { ?inUse cascade:leavesOpen ?question ; cascade:besideNotTaken ?list }
+          FILTER EXISTS { ?inUse cascade:leavesOpen ?question ; cascade:inEntry ?itsEntry ; cascade:besideNotTaken|cascade:besideStopped ?list .
+                          FILTER (EXISTS { ?inUse cascade:besideNotTaken ?list } || NOT EXISTS { ?list cascade:inEntry ?itsEntry }) }
           FILTER NOT EXISTS {
             ?over cascade:inEntry/cascade:askedAboutWith ?question .
             ?next prov:hadMember ?over ; cascade:countsUnderLens true ; cascade:verdict ?nextVerdict ;

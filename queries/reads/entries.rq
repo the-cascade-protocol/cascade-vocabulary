@@ -35,7 +35,9 @@
 # The runtime's call is GET /entries?kind=&status=. Bind ?kind to a record class and ?wanted to a status to filter;
 # left UNDEF, it lists every entry. "active" asks for what is taken now, so of the medications it lists those that
 # cascade:listedAsTaken (C6h) says: also one that reads unknown because a report gives its start and no stop, and not one that
-# reads active beside a stopped record once the person said that they stopped taking it. Of the allergies whose records disagree
+# reads active beside a stopped record once the person said that they stopped taking it; and one whose report gives an end and no
+# status while it may run (cascade:listedAsTakenDuring), whatever its status. Bind ?today to the day the person looks, as
+# "2027-01-08", in their own time zone; left UNDEF, it is the clock's day in UTC. Of the allergies whose records disagree
 # on whether the allergy is over it lists those that cascade:listedAsActive (C6h) says, whatever the status reads: each, until the
 # person says that it is no longer present. The row's status is the same. An entry that holds a lab result and an observation (queries/derivations/entries.rq)
 # is a lab result's, whichever leads it, and never an observation's. The class alone does not make either list (rule C11
@@ -49,6 +51,8 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 SELECT DISTINCT ?entry ?lead ?name ?status ?criticality ?severity ?severityNotRanked ?date ?dateBasis ?takingAnswer ?takingSaidBy ?takingAt ?takingJudgment ?directionsDiffer
 WHERE {
   VALUES (?kind ?wanted) { (UNDEF UNDEF) }
+  VALUES ?today { UNDEF }
+  BIND (COALESCE(?today, SUBSTR(STR(NOW()), 1, 10)) AS ?day)
   ?entry cascade:leadMember ?lead .
   FILTER (!BOUND(?kind)
           || EXISTS { ?labResult cascade:inEntry ?entry ; cascade:recordKind "Lab result" ; a ?kind }
@@ -100,7 +104,8 @@ WHERE {
                  BOUND(?newerAt) || (!BOUND(?takingAt) && STR(?newer) > STR(?takingJudgment))))
     }
   }
-  BIND (EXISTS { ?entry cascade:listedAsTaken|cascade:listedAsActive true } AS ?listed)
+  BIND (EXISTS { ?entry cascade:listedAsTaken|cascade:listedAsActive true }
+        || EXISTS { ?entry cascade:listedAsTakenDuring ?period FILTER (STRBEFORE(?period, "/") <= ?day && STRAFTER(?period, "/") >= ?day) } AS ?listed)
   BIND (EXISTS { ?disputed cascade:besideOver ?over ; cascade:inEntry ?entry } AS ?disagree)
   FILTER (!BOUND(?wanted)
           || (?status = ?wanted && (?listed || STR(?wanted) != "active" || (!?disagree && COALESCE(?class != cascade:MedicationActive, true))))
