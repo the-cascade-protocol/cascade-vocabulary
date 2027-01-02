@@ -1,3 +1,7 @@
 ?kind	?about	?named	?release
 "no-basis"	<urn:x:asthma>	<urn:x:asthmaActiveJanuary>	
 "no-basis"	<urn:x:asthma>	<urn:x:asthmaResolvedFebruary>	
+"changed-since-judged"	<urn:x:backPains>	<urn:x:backPain>	
+"changed-since-judged"	<urn:x:backPains>	<urn:x:lowBackPain>	
+"changed-since-judged"	<urn:x:kneePains>	<urn:x:kneePain>	
+"changed-since-judged"	<urn:x:kneePains>	<urn:x:soreKnee>	

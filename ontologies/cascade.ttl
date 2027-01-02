@@ -4444,6 +4444,11 @@ cascade:heldInOneStateFrom a owl:DatatypeProperty ;
     rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:AllergyOrIntolerance cascade:ProblemOrDiagnosis ) ] ;
     rdfs:range xsd:dateTime .
 
+cascade:mayPrecedeStateOf a owl:ObjectProperty ;
+    rdfs:label "may precede state of"@en ;
+    rdfs:comment "Derived: of a person's Same, Different, Separate or Acknowledged put into the pod after it was said, or said on a day no one knows, a record it names whose state now its sources may have given after they said it: the pod holds the record in more than one state, or no source gives its one state on a day no later than the one they spoke on. The judgment still counts, and what it does not cover the review asks about again (queries/derivations/copied-answers-that-may-precede-a-state.rq, rule N16)."@en ;
+    rdfs:domain cascade:Judgment .
+
 cascade:endedSinceBySource a owl:ObjectProperty ;
     rdfs:label "ended since by source"@en ;
     rdfs:comment "Derived: of a condition record with a cascade:activeWhereOver, such a record with the same cascade:listedBy, where a document that gives that one was made on a later day than each that gives this one as it now is: the source has said since that the condition is over. Not where this one gives no onset and the end of that one can be before a day on which the source still said that it is active (queries/derivations/active-conditions-their-source-ended-since.rq, rule C6h)."@en ;

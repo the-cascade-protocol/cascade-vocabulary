@@ -12,7 +12,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review lists as changed since judged (N16), with every member, the matcher's second Same, which no person's Same over all its members answers, and its third, whose person's Same names no document of the changed member's current revision; and that person's Same, which does not name the March document. Not the matcher's first, a person's Same over all its members naming the March document, nor the person's first two Sames, which name the document of each member's current revision." ;
+  rdfs:comment "GET /review lists as changed since judged (N16), with every member, the matcher's second Same, which no person's Same over all its members answers; and the person's third Same, which does not name the March document. Not the matcher's third, as that person's Same over the same records asks the one question, nor its first, a person's Same over all its members naming the March document, nor the person's first two Sames, which name the document of each member's current revision." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .
