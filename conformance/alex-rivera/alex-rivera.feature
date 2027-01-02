@@ -307,21 +307,21 @@ Feature: Alex Rivera's pod
         | members                                    |
         | H1-ALG-SULFA, H2O-ALG-SULFA, H2F-ALG-SULFA |
 
-  Rule: P22. A person's mistaken Same hides a status
-    J10 (E8) joins resolved bronchitis with active asthma: the joined entry shows resolved, whose source changed it last,
-    until E13 brings active asthma and J20 retracts J10.
+  Rule: P22. A person's mistaken Same hides no active condition behind one of another code that is over
+    J10 (E8) joins resolved bronchitis with active asthma: their codes differ, so the joined entry shows the asthma's active,
+    though the bronchitis's source changed it last (currency.feature, C6), until J20 retracts J10.
 
-    Example: Alex's mistaken Same joins bronchitis with asthma, and their entry shows bronchitis's resolved status
+    Example: Alex's mistaken Same joins bronchitis with asthma, and their entry shows asthma's active status
       When the pod is read as it stood after "J10"
       Then the condition entries include these:
         | members                       |
         | H1-CON-BRONCH, H2O-CON-ASTHMA |
       And the entry of H1-CON-BRONCH shows:
-        | field       | value         |
-        | status      | resolved      |
-        | status from | H1-CON-BRONCH |
+        | field       | value          |
+        | status      | active         |
+        | status from | H2O-CON-ASTHMA |
 
-    Example: the active asthma Alex's new server sends joins that entry, and the entry now shows active
+    Example: the active asthma Alex's new server sends joins that entry, and the entry still shows active, from it
       When the pod is read as it stood after "E13"
       Then the condition entries include these:
         | members                                       |
