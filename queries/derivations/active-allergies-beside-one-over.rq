@@ -7,7 +7,7 @@
 # A later day settles one: the entry takes its status from a record that says it is active, and that one's source said so on a
 # later day than the other's said that it is over: a day that the document or the record's own change time gives, and never one
 # on which a file was brought in or a server asked, which says nothing of when. A day either leaves out settles nothing. Of one
-# that gives the entry no status, as one of another code is over (cascade:putAsideBy), the days are its own record's.
+# that gives the entry no status, as one of the other side is over (cascade:putAsideBy), the days are its own record's.
 # No day settles any of an allergy while the newest answer over the entry is that the allergy is no longer present: the person knew that a
 # source says it is active. The answer keeps it off the list, or they are asked again (allergies-listed-as-active.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>

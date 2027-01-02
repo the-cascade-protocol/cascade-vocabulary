@@ -1,8 +1,8 @@
 # The members of an entry its date may be taken from, before the sources' dates rank them (entry-picks.rq): those that may
 # speak for it (speaking-members.rq) and state one. Any entry whose members state an onset date, a condition's as well as an
 # allergy's, takes its onset date the same way, among the members that state one. A condition that was over before
-# another of the entry began gives none (conditions-over-before-another-began.rq), nor does one put aside by another of another code
-# (conditions-put-aside-by-one-of-another-code.rq).
+# another of the entry began gives none (conditions-over-before-another-began.rq), nor does one put aside by another of the other side
+# (conditions-put-aside-by-one-of-the-other-side.rq).
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 
