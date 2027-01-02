@@ -281,6 +281,11 @@ ORGANIZATION = {"name": "Example Clinic", "identifiersHeld": 1, "addresses": [AD
                 "type": {"texts": ["Healthcare Provider"], "codesInOtherSystem": [
                     {"system": "http://terminology.hl7.org/CodeSystem/organization-type", "code": "prov"}]},
                 "partOf": ID}
+GAPS = [{"document": DOCUMENT, "documentRef": "doc:2bde9d43b34c", "gaps": [
+            {"kind": "https://adapter.example/gaps#doseAndRateNotCarried", "at": "/entry/0/resource/dosageInstruction/2/doseAndRate/1",
+             "value": "2 tablets", "record": ID, "recordRef": "medication@r:25a4876c740b"},
+            {"kind": "https://adapter.example/gaps#resourceTypeNotMapped", "at": "/entry/1", "value": None, "record": None}]},
+        {"document": DOCUMENT, "gaps": []}, {"document": DOCUMENT, "gaps": None}]
 IMPORT_ROW = {"id": ID, "kind": "import", "started": "2025-03-04T10:00:00Z", "label": None, "adapter": "FHIR",
               "documents": [DOCUMENT], "documentRefs": ["doc:2bde9d43b34c"], "added": 2, "changed": 0,
               "importedFor": {"judgment": "judgment:3f1c4a599c2e", "person": "person:6a7d1b8e4f20"}}
@@ -427,8 +432,9 @@ VALID = {
                      {**SHOWN, "kind": "practitioner", "ref": "practitioner@e:25a4876c740b", "members": [PRACTITIONER_MEMBER]},
                      {**SHOWN, "members": [PROCEDURE_WHO, REQUEST_WHO, DISPENSE_WHO, RESULT_WHO, REPORT_WHO, NOTE_WHO]}],
     "record request": [{"record": "medication@r:25a4876c740b", "history": True},
-                       {"record": "patient-profile:25a4876c740b", "include": ["identifiers"]}],
-    "record answer": [None, RECORD,
+                       {"record": "patient-profile:25a4876c740b", "include": ["identifiers"]},
+                       {"record": "medication@r:25a4876c740b", "include": ["adapterGaps"]}],
+    "record answer": [None, RECORD, {**RECORD, "adapterGaps": GAPS},
                       {**RECORD, "ref": "medication@r:25a4876c740b", "entryRef": "medication@e:25a4876c740b", "entry": ID,
                        "current": None, "revisions": [REVISION, {**REVISION, "version": None}]},
                       {**RECORD, "current": {**RECORD["current"], "revisionRef": "revision:25a4876c740b"},
@@ -505,7 +511,7 @@ VALID = {
                                            {"id": OTHER, "ref": "patient-profile:25a4876c740b", "counted": True, "judgments": []},
                                            {"id": ID, "ref": "person:9a53f8337314", "counted": False, "judgments": []}]}]],
     "importRead request": [{"import": ID}],
-    "importRead answer": [None, {**IMPORT_ROW, "records": [], "notCarried": [], "findings": []},
+    "importRead answer": [None, {**IMPORT_ROW, "records": [], "notCarried": [], "adapterGaps": [], "findings": []},
                           {**IMPORT_ROW, "findings": [ID],
                            "records": [{"record": ID, "ref": "medication@r:25a4876c740b", "kind": "medication",
                                         "revision": OTHER, "revisionRef": "revision:9a53f8337314", "arrived": "changed"},
@@ -513,7 +519,7 @@ VALID = {
                                         "revision": ID, "revisionRef": "revision:3a850ad07e16", "arrived": "added"},
                                        {"record": ID, "ref": "person:7c2d9e415a8b", "kind": "related-person",
                                         "revision": OTHER, "revisionRef": "revision:9a53f8337314", "arrived": "added"}],
-                           "notCarried": [{"document": DOCUMENT, "place": "Patient.x", "count": 3, "first": None}]}],
+                           "notCarried": [{"document": DOCUMENT, "place": "Patient.x", "count": 3, "first": None}], "adapterGaps": GAPS}],
     "messages request": [{"conversation": ID}],
     "messages answer": [[], [MESSAGE, {**MESSAGE, "saidByName": None, "role": None, "byAIModel": True, "version": "2026-11",
                                        "kind": "https://ns.cascadeprotocol.org/cascade#QuestionAboutTheRecords",
@@ -792,13 +798,13 @@ BROKEN = {
     "a record's current revision named by a version's reference": (
         "record", "answer", {**RECORD, "current": {**RECORD["current"], "revisionRef": "medication@v:25a4876c740b"}}),
     "an import's record named by a revision's reference": (
-        "importRead", "answer", {**IMPORT_ROW, "findings": [], "notCarried": [], "records": [
+        "importRead", "answer", {**IMPORT_ROW, "findings": [], "notCarried": [], "adapterGaps": [], "records": [
             {"record": ID, "ref": "revision:25a4876c740b", "kind": "medication", "revision": OTHER, "arrived": "added"}]}),
     "a subject's profile named by a record's reference": (
         "subjects", "answer", [{"id": ID, "name": None, "profiles": [
             {"id": OTHER, "ref": "medication@r:25a4876c740b", "counted": True, "judgments": []}]}]),
     "an import's record whose revision is named by a profile's reference": (
-        "importRead", "answer", {**IMPORT_ROW, "findings": [], "notCarried": [], "records": [
+        "importRead", "answer", {**IMPORT_ROW, "findings": [], "notCarried": [], "adapterGaps": [], "records": [
             {"record": ID, "kind": "medication", "revision": OTHER, "revisionRef": "patient-profile:25a4876c740b",
              "arrived": "added"}]}),
     "a counts request of a list of kinds": ("counts", "request", {"kind": ["note", "report"]}),
@@ -882,8 +888,11 @@ BROKEN = {
     "a person that is a short reference": ("people", "answer", ["person:7c2d9e415a8b"]),
     "a subject's profile that is counted in text": ("subjects", "answer", [{"id": ID, "name": None, "profiles": [
         {"id": OTHER, "counted": "yes", "judgments": []}]}]),
-    "an import read with no findings": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": []}),
-    "an import read of a key it does not take": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": [],
+    "an import read with no findings": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": [], "adapterGaps": []}),
+    "an import read that does not say what its adapter reported": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": [], "findings": []}),
+    "an import read whose gap names no kind": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": [], "findings": [],
+        "adapterGaps": [{"document": DOCUMENT, "gaps": [{"at": "/entry/1", "value": None, "record": None}]}]}),
+    "an import read of a key it does not take": ("importRead", "answer", {**IMPORT_ROW, "records": [], "notCarried": [], "adapterGaps": [],
                                                                          "findings": [], "pod": "x"}),
     "an import read of no import": ("importRead", "request", {}),
     "a messages request of no conversation": ("messages", "request", {}),

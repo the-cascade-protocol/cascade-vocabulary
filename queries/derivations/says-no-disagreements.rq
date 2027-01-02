@@ -18,6 +18,9 @@
 #     nothing new; where another state was given as late, on the day its record is ranked by (C2, cascade:lastObservedAsOf). Never
 #     on the day a file was brought in, nor one a ClockDiscounted discounts;
 #   - of a procedure, the act that was not done is of a later day than the one that was.
+# Nor is it one where one source gives both (cascade:listedBy, an organization judged the same as another being one with it), of a
+# vaccination or a procedure, unless the two are of one code and one day: a vaccine given in place of another of its group, or one
+# procedure done and another not, are two events of one clinic, which knows its own acts. That is our choice.
 # A month or a year is every day in it. Where the days do not say so, the two stand beside each other: our choice.
 #
 # A person's Different, or a Separate, of the one that says no and a record of the other's entry ends it, but not one that may have been said before what a
@@ -131,6 +134,15 @@ WHERE {
     BIND (SUBSTR(STR(COALESCE(?first, ?seen)), 1, 10) AS ?saidBy)
     FILTER (!COALESCE(COALESCE(?notTo, ?saidBy) < ?began, false))
     FILTER (!COALESCE(?notFrom > ?ended, false))
+    OPTIONAL { ?record cascade:listedBy ?source }
+    OPTIONAL { ?other cascade:listedBy ?itsSource }
+    FILTER (?kind = "Allergy" || !(?source = ?itsSource || EXISTS { ?source cascade:currentlySameOrganization+ ?itsSource }) || EXISTS {
+      { ?recordNow cascade:vaccineCode ?given . ?otherNow cascade:vaccineCode ?given }
+      UNION
+      { ?recordNow cascade:procedureDate ?done . ?otherNow cascade:procedureDate ?notDoneOn .
+        FILTER (DATATYPE(?done) IN (xsd:date, xsd:dateTime) && DATATYPE(?notDoneOn) IN (xsd:date, xsd:dateTime)
+                && SUBSTR(STR(?done), 1, 10) = SUBSTR(STR(?notDoneOn), 1, 10)) }
+    })
     FILTER NOT EXISTS {
       ?mate cascade:inEntry ?entry .
       ?apart prov:hadMember ?mate , ?other ; cascade:countsUnderLens true ; cascade:verdict ?verdict ; prov:wasAttributedTo/a prov:Person .
