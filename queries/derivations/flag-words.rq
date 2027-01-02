@@ -1,0 +1,33 @@
+# The words each current version gives for a flag of its whole value (cascade:resultInterpretationText) that say more than the
+# codes beside them (cascade:flagWords, rule C6i). Words are never read as a code. Words that only repeat a code of the same
+# version, the code itself or the name HL7 gives it, in any letter case and spacing, are left out: the code says as much. The
+# table has the codes a laboratory commonly sends with their names; the words beside any other code are kept.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+
+CONSTRUCT { ?version cascade:flagWords ?words }
+WHERE {
+  ?record pav:hasCurrentVersion ?version .
+  ?version cascade:resultInterpretationText ?words .
+  BIND (LCASE(REPLACE(REPLACE(STR(?words), "[ \\t\\n\\r]+", " "), "^ | $", "")) AS ?folded)
+  FILTER (?folded != "")
+  FILTER NOT EXISTS {
+    VALUES (?code ?folded) {
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/N> "n")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/N> "normal")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/A> "a")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/A> "abnormal")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/AA> "aa")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/AA> "critical abnormal")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/H> "h")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/H> "high")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/HH> "hh")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/HH> "critical high")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/L> "l")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/L> "low")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/LL> "ll")
+      (<https://ns.cascadeprotocol.org/codes/observationinterpretation/LL> "critical low")
+    }
+    ?version cascade:resultInterpretationCode ?code .
+  }
+}

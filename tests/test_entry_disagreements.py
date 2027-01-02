@@ -55,7 +55,7 @@ class Case:
 
 
 DNT = "do-not-take"
-OF_A_RESULT = {"different-result-values", "different-result-units", "critical-value-not-shown", "flag-not-shown"}
+OF_A_RESULT = {"different-result-values", "different-result-units", "critical-value-not-shown", "flag-not-shown", "flag-words-not-shown"}
 MEDICINES = {
     "one clinic's order becomes a no after the two were joined": Case(
         (Said("north", "2026-10-01"), Said("south", "2026-10-01"), no("south", "2026-11-01")), (("north", "south"),),

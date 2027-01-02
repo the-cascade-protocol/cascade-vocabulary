@@ -327,7 +327,9 @@ VALID = {
                                    "flagMeaning": "critical-high"},
                                   {"ref": "lab-result@e:25a4876c740b", "name": "x", "flag": ["H", "L"],
                                    "flagMeaning": ["high", "low"]},
-                                  {"ref": "lab-result@e:25a4876c740b", "name": "Blood pressure", "flaggedComponents": [
+                                  {"ref": "lab-result@e:25a4876c740b", "name": "Potassium", "flagWords": ["Critical high"],
+                                  "disagreements": ["different-result-values", "flag-words-not-shown"]},
+                                 {"ref": "lab-result@e:25a4876c740b", "name": "Blood pressure", "flaggedComponents": [
                                       {"name": "Systolic", "codes": ["http://loinc.org/rdf/8480-6"], "value": "210", "unit": "mm[Hg]",
                                        "flag": "HH", "flagMeaning": "critical-high"},
                                       {"codesInOtherSystem": [{"system": "http://example.org/local", "code": "DIA"}], "flag": ["H", "POS"],
@@ -838,6 +840,8 @@ BROKEN = {
         "ref": "lab-result@e:25a4876c740b", "name": "x", "flagMeaning": "H"}]}),
     "an entries lab result row of a flagged component with no flag": ("entries", "answer", {"items": [{
         "ref": "lab-result@e:25a4876c740b", "name": "x", "flaggedComponents": [{"name": "Systolic", "value": "210"}]}]}),
+    "an entries lab result row of an empty list of flag words": ("entries", "answer", {"items": [{
+        "ref": "lab-result@e:25a4876c740b", "name": "x", "flagWords": []}]}),
     "an entries lab result row of a value absent for no reason": ("entries", "answer", {"items": [{
         "ref": "lab-result@e:25a4876c740b", "name": "x", "notKnown": [{"property": RESULT_VALUE, "reasons": []}]}]}),
     "an entries lab result row of a list of one flag meaning": ("entries", "answer", {"items": [{
