@@ -154,11 +154,13 @@ SELECT DISTINCT ?record WHERE {
 
 @cache
 def judged_again():
-    """The query of each rule of the current rule list whose Sames M28 judges again: every rule but a medication's."""
+    """The query of each rule of the current rule list whose Sames M28 judges again, every rule but a medication's, and
+    whether it compares conditions."""
     rows = Graph()
     for path in sorted((ROOT / "runtime" / "rule-list").glob("*.ttl")):
         rows.parse(path, format="turtle")
-    return {rule: (QUERIES / str(rows.value(row, CASCADE.queryPath))).read_text(encoding="utf-8")
+    return {rule: ((QUERIES / str(rows.value(row, CASCADE.queryPath))).read_text(encoding="utf-8"),
+                   (row, CASCADE.appliesToClass, CASCADE.ProblemOrDiagnosis) in rows)
             for row, rule in rows.subject_objects(CASCADE.matcherRule)
             if (row, CASCADE.queryPath, None) in rows
             and (row, CASCADE.appliesToClass, CASCADE.PrescribedOrReportedMedication) not in rows}
@@ -181,8 +183,9 @@ def negative_statements():
 
 def ended(store, lens, loaded):
     """M28: each matcher's Same a member of which has another current version than it was made from, or that rests on a
-    condition's number, whose rule gives no one of its members with each of the others, both negative or neither, over the
-    pod as it is derived while every such Same counts."""
+    condition's number, whose rule gives no one of its members with each of the others, over the pod as it is derived while
+    every such Same counts; or whose members are some negative and some not, but for conditions, which
+    derivations/different-pairs.rq keeps apart."""
     judgments = {}
     for row in store.select(JUDGED_AGAIN):
         if row["rule"] in judged_again():
@@ -192,11 +195,11 @@ def ended(store, lens, loaded):
     counted = loaded()
     derive(counted, lens)
     negative = {row["record"] for statement in negative_statements() for row in counted.select(statement)}
-    joined = {rule: {(row["record"], row["other"]) for row in counted.select(judged_again()[rule])}
+    joined = {rule: {(row["record"], row["other"]) for row in counted.select(judged_again()[rule][0])}
               for rule in {rule for _, rule in judgments}}
     return {(judgment, CASCADE.membersNoLongerJoined, Literal(True))
             for (judgment, rule), members in judgments.items()
-            if len({member in negative for member in members}) > 1
+            if not judged_again()[rule][1] and len({member in negative for member in members}) > 1
             or not any(all((one, other) in joined[rule] for other in members - {one}) for one in members)}
 
 

@@ -1,0 +1,48 @@
+@prefix : <urn:x:> .
+@prefix cascade: <https://ns.cascadeprotocol.org/cascade#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+:person a prov:Person .
+cascade:CascadeMatcher a prov:SoftwareAgent ; rdfs:label "Cascade matcher" .
+
+:pSame a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+    prov:hadMember :p1 , :p2 ; prov:wasDerivedFrom :p1Version1 , :p2Version1 ;
+    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:pSameUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :pSame ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+
+:qSame a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+    prov:hadMember :q1 , :q2 ; prov:wasDerivedFrom :q1Version1 , :q2Version1 ;
+    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:qSameUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :qSame ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+
+:rSame a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+    prov:hadMember :r1 , :r2 ; prov:wasDerivedFrom :r1Version1 , :r2Version1 ;
+    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:rSameUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :rSame ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+
+:sSame a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+    prov:hadMember :s1 , :s2 ; prov:wasDerivedFrom :s1Version1 , :s2Version1 ;
+    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:sSameUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :sSame ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+
+:tSame a cascade:Judgment ; cascade:verdict cascade:Same ; cascade:justification cascade:SameCode ;
+    prov:hadMember :t1 , :t2 ; prov:wasDerivedFrom :t1Version1 , :t2Version1 ;
+    cascade:matcherRule cascade:SameCodeRule ; prov:wasAttributedTo cascade:CascadeMatcher .
+:tSameUnderRules1 a cascade:MatcherJudgmentAssertion ; cascade:assertedJudgment :tSame ;
+    cascade:assertedUnderRuleListVersion :rules1 .
+
+:personsSame a cascade:Judgment ; cascade:verdict cascade:Same ; prov:hadMember :q1 , :q2 ;
+    prov:wasAttributedTo :person ; prov:wasGeneratedBy [ prov:qualifiedAssociation [ prov:agent :person ; prov:hadRole cascade:PatientRole ] ] ;
+    prov:generatedAtTime "2026-04-01T00:00:00Z"^^xsd:dateTime .
+
+:rules a cascade:ReferenceSeries ; rdfs:label "Rules" .
+:rules1 prov:specializationOf :rules ; pav:version "1" .
+:rules1SameCodeRule cascade:rowOfRuleListVersion :rules1 ; cascade:matcherRule cascade:SameCodeRule ;
+    cascade:queryHash :sameCodeQuery .

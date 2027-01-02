@@ -1661,10 +1661,10 @@ Feature: The matcher's procedure
     same hashes (M11). A Same over a negative and a positive that the person judged
     still counts: the records are of one thing, and the entry says that they disagree (currency.feature, C6h). So does one
     over medications that a matcher filed before a member's newer version made it negative. Any other that a matcher filed
-    ends then (M28): a shot that was given is never shown inside a plan, nor an illness a source rules out as one with an
+    ends then (M28), but for conditions, below: a shot that was given is never shown inside a plan, nor an illness a source rules out as one with an
     illness another record states. When the newer version is replaced by one that says yes again, the Same joins them again.
-    Two conditions of which one says no are kept apart whatever matcher's Same names them (queries/derivations/
-    different-pairs.rq). A person's Same joins them always.
+    Two conditions of which one says no and the other does not are kept apart whatever matcher's Same names them, and its
+    other members stay joined (queries/derivations/different-pairs.rq). A person's Same joins them always.
 
     Background:
       Given a new pod for Dev on 2026-04-01 at 09:00
@@ -1821,7 +1821,8 @@ Feature: The matcher's procedure
     rested on that, and one that was not possible then may be now.
 
     A matcher's Same counts only while its rule gives one of its members with each of the others, both negative or neither
-    (M26), as their current versions are. That is asked of a Same one of whose members has a current version it was not
+    (M26), as their current versions are. Conditions are kept apart by M26's own exception, which leaves those of a Same that
+    still agree joined, so for them only the rule is asked. That is asked of a Same one of whose members has a current version it was not
     made from, and of every Same of R23, whose match rests on what all the conditions of a number say (M27). A runtime
     derives cascade:membersNoLongerJoined of each that its rule does not give, just before the lens, as it does M7's
     term, over the derived state the pod has when every such Same counts. So a Same ends, and holds again, by what the

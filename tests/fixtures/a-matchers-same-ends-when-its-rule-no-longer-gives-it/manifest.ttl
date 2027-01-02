@@ -1,0 +1,26 @@
+@prefix ctm: <https://ns.cascadeprotocol.org/test-manifest#> .
+@prefix mf: <http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#> .
+@prefix qt: <http://www.w3.org/2001/sw/DataAccess/tests/test-query#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<> a mf:Manifest ;
+  rdfs:label "a-matchers-same-ends-when-its-rule-no-longer-gives-it" ;
+  rdfs:comment "Five Sames over allergies, each made from its members' first versions, by one code. Since then p1 is ruled out; q1 is ruled out and the person judged q1 and q2 the same; r1 has another code; s1 has another name and the same code; and t1 was ruled out and is active again." ;
+  mf:entries (
+    <#joined>
+    <#lapsed>
+  ) .
+
+<#joined> a mf:QueryEvaluationTest ;
+  mf:name "joined" ;
+  rdfs:comment "The matcher's Sames of p and of r join nothing (matcher.feature, M28). q is joined by the person's judgment. The rule still gives s and t." ;
+  mf:action [ qt:query <joined.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <joined.tsv> .
+
+<#lapsed> a mf:QueryEvaluationTest ;
+  mf:name "lapsed" ;
+  rdfs:comment "None has lapsed, so nothing is asked of the two that ended." ;
+  mf:action [ qt:query <lapsed.rq> ;
+              ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
+  mf:result <lapsed.tsv> .

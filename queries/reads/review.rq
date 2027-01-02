@@ -288,7 +288,7 @@ WHERE {
         FILTER (IF(?byAPerson,
                    EXISTS { ?revision prov:wasDerivedFrom ?document
                             FILTER NOT EXISTS { ?about prov:wasDerivedFrom ?document } },
-                   EXISTS { ?member a cascade:PrescribedOrReportedMedication }
+                   EXISTS { ?member cascade:recordKind "Medication" }
                      && NOT EXISTS { ?about prov:wasDerivedFrom ?version }
                      && NOT EXISTS {
                        ?persons cascade:countsUnderLens true ; cascade:verdict cascade:Same ;
