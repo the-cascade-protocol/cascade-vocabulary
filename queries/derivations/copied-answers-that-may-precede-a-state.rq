@@ -1,0 +1,30 @@
+# What a person said of records elsewhere and an app put into the pod later (pav:createdOn, or said on a day no one knows;
+# runtime/writes.feature, D1a), with each record it names whose state now its sources may have given after they said it
+# (cascade:mayPrecedeStateOf, N16). Such an answer was filed beside every document the pod held by then, also those of after the
+# day it was said, so the documents it names do not say what its person had seen. It covers a record only where the pod holds
+# that record in one state alone, and a source gives that state on a day no later than the one they spoke on: the source
+# change time a document gives, else the document's own, and never that of an import. So answers-on-the-use-of-records.rq
+# reads an answer on a medication. This is of a Same, a Different, a Separate and an Acknowledged, each of which still says what it
+# says: what it does not cover the review asks about again (queries/reads/review.rq).
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?answer cascade:mayPrecedeStateOf ?record }
+WHERE {
+  { SELECT DISTINCT ?answer ?record
+    WHERE {
+      ?answer pav:createdOn|cascade:valueAbsentForReason ?putIn ; cascade:verdict ?verdict ;
+              prov:wasAttributedTo/a prov:Person ; prov:hadMember ?record .
+      FILTER (?verdict IN (cascade:Same, cascade:Different, cascade:Separate, cascade:Acknowledged))
+    } }
+  ?record pav:hasCurrentVersion ?now .
+  FILTER (
+    EXISTS { ?other cascade:revisionOf ?record ; cascade:version ?state FILTER (?state != ?now) }
+    || NOT EXISTS {
+      ?answer prov:generatedAtTime ?said .
+      ?sighting cascade:sightingOf/cascade:revisionOf ?record ; cascade:observedAsOf ?day ; cascade:observedAsOfBasis ?basis .
+      OPTIONAL { ?sighting pav:lastUpdateOn ?changed }
+      FILTER (COALESCE(?changed <= ?said, ?basis != cascade:ObservedFromImportStarted && ?day <= ?said))
+    })
+}
