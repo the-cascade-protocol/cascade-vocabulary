@@ -5,15 +5,15 @@
 
 <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> a cascade:ReferenceSeries ;
     rdfs:label "Matcher rules" ;
-    cascade:defaultTableVersion <urn:uuid:43129a48-3b2d-4fc0-9dea-a0958ef814ae> .
+    cascade:defaultTableVersion <urn:uuid:2bb1663a-9588-4f16-a37c-bf5140f12a46> .
 
 <urn:uuid:7ce75db1-a1de-4849-9add-5a67f761ab4a> a prov:Entity ;
     prov:specializationOf <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> ;
     pav:version "0" .
 
-<urn:uuid:43129a48-3b2d-4fc0-9dea-a0958ef814ae> a prov:Entity ;
+<urn:uuid:2bb1663a-9588-4f16-a37c-bf5140f12a46> a prov:Entity ;
     prov:specializationOf <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> ;
-    pav:version "20" ;
+    pav:version "21" ;
     prov:wasRevisionOf <urn:uuid:7ce75db1-a1de-4849-9add-5a67f761ab4a> .
 
 <urn:uuid:18be4569-e45b-46fb-8b96-e69d05f0daa4> a cascade:ReferenceSeries ;

@@ -5,11 +5,11 @@
 
 <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> a cascade:ReferenceSeries ;
     rdfs:label "Matcher rules" ;
-    cascade:defaultTableVersion <urn:uuid:43129a48-3b2d-4fc0-9dea-a0958ef814ae> .
+    cascade:defaultTableVersion <urn:uuid:2bb1663a-9588-4f16-a37c-bf5140f12a46> .
 
-<urn:uuid:43129a48-3b2d-4fc0-9dea-a0958ef814ae> a prov:Entity ;
+<urn:uuid:2bb1663a-9588-4f16-a37c-bf5140f12a46> a prov:Entity ;
     prov:specializationOf <urn:uuid:f4e24578-cf10-48f7-b62b-6732550927a4> ;
-    pav:version "20" .
+    pav:version "21" .
 
 <urn:uuid:f4014304-e38c-4977-aa5b-2f386c5c990b> a cascade:ReferenceSeries ;
     rdfs:label "RxNorm product ingredients" ;
