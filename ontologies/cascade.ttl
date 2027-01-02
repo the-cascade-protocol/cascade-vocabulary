@@ -4090,6 +4090,17 @@ cascade:showsFlag a owl:ObjectProperty ;
     rdfs:label "shows flag"@en ;
     rdfs:comment "Derived: of the entry of a lab result or an observation, each flag (cascade:resultInterpretationCode) it shows: those of each member that states the value of its cascade:valueFrom, compared as the matcher compares two (runtime/matcher.feature, M21); and of a member that states no value, each where the entry has none either, and beside another member's value only one that cascade:ResultFlagMeanings gives a meaning other than normal (queries/derivations/results-beside-the-one-shown.rq, rule C6i). A flag is an assessment of its own record's value, so the flags of a member that states another value are never shown beside this one, and no N is shown beside a value its own record does not state."@en .
 
+cascade:flagWords a owl:DatatypeProperty ;
+    rdfs:label "flag words"@en ;
+    rdfs:comment "Derived: of the current version of a lab result or an observation, each of its cascade:resultInterpretationText that says more than its codes: as written, and left out where it only repeats a cascade:resultInterpretationCode of the same version, by the code itself or by the name HL7 gives it (queries/derivations/flag-words.rq, rule C6i). FHIR R4 says of a CodeableConcept's text \"A human language representation of the concept as seen/selected/uttered by the user who entered the data and/or which represents the intended meaning of the user\". Words are never read as a code."@en ;
+    rdfs:range xsd:string ;
+    rdfs:seeAlso <https://hl7.org/fhir/R4/datatypes-definitions.html#CodeableConcept.text> .
+
+cascade:showsFlagWords a owl:DatatypeProperty ;
+    rdfs:label "shows flag words"@en ;
+    rdfs:comment "Derived: of the entry of a lab result or an observation, the words its sources gave for a flag (cascade:flagWords) of each member that states the value of its cascade:valueFrom, and, where the entry has no value, of each member that states none (queries/derivations/results-beside-the-one-shown.rq, rule C6i). They are shown as the source's words. The words of any other member are not shown, and cascade:FlagWordsNotShown says that there are some."@en ;
+    rdfs:range xsd:string .
+
 cascade:showsFlaggedComponent a owl:ObjectProperty ;
     rdfs:label "shows flagged component"@en ;
     rdfs:comment "Derived: of the entry of a lab result or an observation, each cascade:component with a flag (cascade:resultInterpretationCode) other than N, HL7's \"Normal\", of the members whose flags cascade:showsFlag reads: each that states the value of its cascade:valueFrom, and each that states no value (queries/derivations/results-beside-the-one-shown.rq, rule C6i). The flag is an assessment of the component's own value, as a blood pressure's systolic, and never one of the whole result, so it is shown with the component's code and number."@en .
@@ -4212,9 +4223,9 @@ cascade:directionsDifferFrom a owl:ObjectProperty ;
 
 cascade:EntryDisagreements a skos:ConceptScheme ;
     rdfs:label "entry disagreements"@en ;
-    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next three ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the one after them, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers; of a condition it asks nothing. The next four are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. The last, cascade:SameNumberPlan, is on the row alone too, and asks nothing. A reader shows a word it does not know as written."@en ;
+    rdfs:comment "What the records of an entry disagree on or leave open, where that matters for care (rule C6h). An entry shows one status, taken from one record: which one is the product's choice and no source's word. So each concept that holds of the entry is said beside the status, and says what a record states, never which record is right. Each concept's skos:notation is the word a row of entries gives and the kind of the item the review lists, and its cascade:disagreementProperty the derived property that says between which records. A person who has seen one of the first two files a cascade:Acknowledged that names the concept (cascade:answersWarningOfKind) and the records. The next three ask whether a medication is taken, so what answers them is a cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking over the records; the one after them, whether an allergy is still present, which a cascade:StillPresent, cascade:NoLongerPresent or cascade:NotSureIfPresent answers; of a condition it asks nothing. The next five are of a result's value and its flags (rule C6i), and are on the row alone: what the review asks of two results is the matcher's finding of them. The last, cascade:SameNumberPlan, is on the row alone too, and asks nothing. A reader shows a word it does not know as written."@en ;
     skos:hasTopConcept cascade:DoNotTakeDisagreement , cascade:SaysNoDisagreement , cascade:OneStoppedDisagreement , cascade:OneNotTakenDisagreement , cascade:NoStopDateGiven , cascade:StillActiveDisagreement ,
-        cascade:DifferentResultValues , cascade:DifferentResultUnits , cascade:CriticalValueNotShown , cascade:FlagNotShown , cascade:SameNumberPlan .
+        cascade:DifferentResultValues , cascade:DifferentResultUnits , cascade:CriticalValueNotShown , cascade:FlagNotShown , cascade:FlagWordsNotShown , cascade:SameNumberPlan .
 
 cascade:DoNotTakeDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
@@ -4286,6 +4297,13 @@ cascade:FlagNotShown a skos:Concept ;
     skos:definition "Another record of the result states a value that no rule can compare with the one the entry shows, as two answers in different words, or the entry shows no value, and that record's source flags its value otherwise than N (normal), by a code the record shown does not state; or it states no value, and a flag that cascade:ResultFlagMeanings gives no meaning, as POS. Its flag is not shown beside a value it may not be of, and this word says that there is one. A critical flag is cascade:CriticalValueNotShown."@en ;
     cascade:disagreementProperty cascade:besideFlagNotShown .
 
+cascade:FlagWordsNotShown a skos:Concept ;
+    skos:inScheme cascade:EntryDisagreements ;
+    skos:prefLabel "another record has words for its flag that are not shown"@en ;
+    skos:notation "flag-words-not-shown" ;
+    skos:definition "Another record of the result states a value that is not the one the entry shows, or states none, and its source gave words for a flag (cascade:flagWords) that the record shown does not give, as \"Critical high\" with no code. Words are never read as a code, so nothing says whether they warn of anything: this word says only that there are some, and the record gives them. It holds also of a record whose status is cancelled; not of one that was withdrawn (entered-in-error), of one stated as not observed, which cascade:SaysNoDisagreement says, nor where the record shown corrects the other, as for cascade:DifferentResultValues."@en ;
+    cascade:disagreementProperty cascade:besideFlagWordsNotShown .
+
 cascade:SameNumberPlan a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "its source gave the same number to a plan"@en ;
@@ -4346,6 +4364,10 @@ cascade:besideCriticalValueNotShown a owl:ObjectProperty ;
 cascade:besideFlagNotShown a owl:ObjectProperty ;
     rdfs:label "beside flag not shown"@en ;
     rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value no rule compares with the one shown, or that is not shown because there is none, and a flag on it that is neither N nor critical, or that states no value and a flag with no meaning in cascade:ResultFlagMeanings (cascade:FlagNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says what each states, never which is right."@en .
+
+cascade:besideFlagWordsNotShown a owl:ObjectProperty ;
+    rdfs:label "beside flag words not shown"@en ;
+    rdfs:comment "Derived: of the record whose value the entry of a lab result or an observation shows (its cascade:valueFrom), or of its cascade:leadMember where it shows none, another of the entry that states a value that is not the one shown, or none, and gives words for a flag (cascade:flagWords) that the record shown does not give (cascade:FlagWordsNotShown) (queries/derivations/results-beside-the-one-shown.rq, rule C6i). It says that there are words, never what they mean."@en .
 
 cascade:numberAlsoNamesAPlan a owl:ObjectProperty ;
     rdfs:label "number also names a plan"@en ;
