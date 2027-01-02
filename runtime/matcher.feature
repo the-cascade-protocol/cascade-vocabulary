@@ -1827,7 +1827,7 @@ Feature: The matcher's procedure
     review asks. A plan is no such no, nor is a record entered in error. Conditions are kept apart by M26's own exception, which leaves those of a Same that
     still agree joined, so for them only the rule is asked. That is asked of a Same one of whose members has a current version it was not
     made from, and of every Same of R23, whose match rests on what all the conditions of a number say (M27). A runtime
-    derives cascade:membersNoLongerJoined of each that its rule does not give, just before the lens, as it does M7's
+    derives cascade:membersNoLongerJoined of each that holds no longer, just before the lens, as it does M7's
     term, over the derived state the pod has when every such Same counts. So a Same ends, and holds again, by what the
     records say, with no file written and none taken back. Nothing is asked of one that ends: each of its records is in the entry it now belongs to, and is
     shown. Of one that stays while a member says no, the review asks says-no (C6h).
