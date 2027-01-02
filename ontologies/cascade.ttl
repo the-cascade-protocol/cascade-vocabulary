@@ -4193,6 +4193,12 @@ cascade:notKnownToFollow a owl:ObjectProperty ;
     rdfs:domain cascade:PrescribedOrReportedMedication ;
     rdfs:range cascade:PrescribedOrReportedMedication .
 
+cascade:stoppedByAnotherSource a owl:ObjectProperty ;
+    rdfs:label "stopped by another source"@en ;
+    rdfs:comment "Derived: of a report that a medication was stopped or is on hold, a report of its entry that is in use or a cascade:reportWithStatedEnd and that another source gives (cascade:listedBy, two organizations judged the same being one), where that source has not said since that the use ended or is on hold. FHIR R4's MedicationStatement.status is \"A code representing the patient or other source's judgment about the state of the medication used that this statement is about.\" The medication then stays among those taken, whichever report is newer, which is this vocabulary's choice and no source's word. None for a report completed, which is a course that ran out, and none for what the person entered as stopped (queries/derivations/reports-stopped-by-another-source.rq, rule C6h)."@en ;
+    rdfs:domain cascade:PrescribedOrReportedMedication ;
+    rdfs:range cascade:PrescribedOrReportedMedication .
+
 cascade:stopBeforeReport a owl:ObjectProperty ;
     rdfs:label "stop before report"@en ;
     rdfs:comment "Derived: of a medication record that states when its use stopped, a report of use in the entry, of the class cascade:MedicationActive, a cascade:reportWithNoStopDate or a cascade:reportWithStatedEnd, that its source gave on a later day than that stop; and of a report that the medication is not taken, which gives no stop, one given on a later day than it was. A report was given on its cascade:assertedDate where it states one, else when its record was last observed (queries/derivations/medications-over-before-another-in-use.rq, rule C6h). FHIR R4's MedicationStatement.effective[x]: \"If the medication is still being taken at the time the statement is recorded, the \"end\" date will be omitted.\" So the later report says more of what came after the stop."@en ;
@@ -4422,7 +4428,7 @@ cascade:numberAlsoNamesAPlan a owl:ObjectProperty ;
 
 cascade:listedBy a owl:ObjectProperty ;
     rdfs:label "listed by"@en ;
-    rdfs:comment "Derived: of a medication record, or of a record of an entry with a cascade:activeWhereOver, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a record of a medication, an allergy or a condition, whose list gives it: the custodian of the document its current revision came from, else that document's server, the IRI its cascade:serverBaseUrl is, else the document, the least where there are several; of one that no document gave, its entry (queries/derivations/reports-by-who-lists-them.rq, rule C6h)."@en ;
     rdfs:domain cascade:Record .
 
 cascade:repeatsUseOf a owl:ObjectProperty ;

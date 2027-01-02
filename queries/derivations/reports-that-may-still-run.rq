@@ -2,7 +2,7 @@
 # (cascade:givesEndAndNoStatus, C6h), each to itself: until the last of those ends is past the person may still take it.
 # The record the entry takes its status from says that it is over where it is a report that it ended, is on hold or is not taken,
 # and holds against each of these by the rules that say which of two stands (medications-put-aside-by-one-in-use.rq): it was not
-# over before this one began or was given, is known to have been said after it, and no person placed this one first. A
+# over before this one began or was given, is known to have been said after it, is no stop by another source, and no person placed this one first. A
 # prescription stopped or on hold says nothing of use, so the medication is listed, and stopped-beside-in-use.rq says it
 # beside. What the person entered as ended stands against a document.
 # The entry keeps the status it has: nothing kept here turns on the day it is read.
@@ -22,7 +22,7 @@ WHERE {
       FILTER (?class IN (cascade:MedicationStopped, cascade:MedicationPaused, cascade:MedicationNotTaken))
       FILTER (!(EXISTS { ?overNow cascade:medicationRequestIntent ?intent }
                 || EXISTS { ?overNow cascade:prescribedOrReported "prescribed" }
-                || EXISTS { ?over cascade:overBefore|cascade:stopBeforeReport|cascade:notKnownToFollow ?any })
+                || EXISTS { ?over cascade:overBefore|cascade:stopBeforeReport|cascade:notKnownToFollow|cascade:stoppedByAnotherSource ?any })
               || (!EXISTS { ?overState prov:wasDerivedFrom ?document } && EXISTS { ?reported prov:wasDerivedFrom ?itsDocument })
               || EXISTS { ?reported cascade:judgedBefore+ ?overState
                           FILTER NOT EXISTS { ?overState cascade:judgedBefore+ ?reported } })

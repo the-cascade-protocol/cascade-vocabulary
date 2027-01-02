@@ -190,7 +190,9 @@ PAIRS = {
         report("active", "2018-01-01", made=JUNE), lambda day: report("completed", "2018-01-01", "2019-03-01", made=day), (ACTIVE,) * 3),
     "a report that it is taken, with no start, and a list of a course that ended in 2019": (
         report("active", None), lambda day: report("completed", "2018-01-01", "2019-03-01", made=day), (ACTIVE,) * 3),
-    "a report that it is taken and one on hold": (LISTED, lambda day: report("on-hold", day), (ACTIVE_STOPPED, ACTIVE_STOPPED, HELD)),
+    "a report that it is taken and one on hold": (LISTED, lambda day: report("on-hold", day), (ACTIVE_STOPPED,) * 3),
+    "a report that it is taken and one that it was stopped": (
+        LISTED, lambda day: report("stopped", "2026-01-05", day), (ACTIVE, ACTIVE_STOPPED, ACTIVE_STOPPED)),
     **{f"a report with no stop and a prescription {status}": (NO_STOP_GIVEN, lambda day, status=status: order(status, day), expected)
        for status, expected in {
            "active": (ACTIVE,) * 3, "stopped": (OPEN, OPEN_STOPPED, OPEN_STOPPED), "on-hold": (OPEN, OPEN_STOPPED, OPEN_STOPPED),
@@ -199,6 +201,8 @@ PAIRS = {
     "two reports with no stop": (NO_STOP_GIVEN, lambda day: report(None, day), (OPEN,) * 3),
     "a report with no stop and one that it ended": (
         NO_STOP_GIVEN, lambda day: report("completed", "2026-01-05", day), (OPEN, OPEN_STOPPED, OVER)),
+    "a report with no stop and one that it was stopped": (
+        NO_STOP_GIVEN, lambda day: report("stopped", "2026-01-05", day), (OPEN, OPEN_STOPPED, OPEN_STOPPED)),
     "a report with no stop and a newer list of a course that ended before it": (
         NO_STOP_GIVEN, lambda day: report("completed", "2026-01-05", "2026-02-05", made=day), (OPEN,) * 3),
     "a report since 2018 with no stop and a list of a course that ended in 2019": (
@@ -737,6 +741,92 @@ class TestAMedicineTheRecordsDoNotSettle:
             pod = self.apart(("a", order("active", None)), ("b", order("stopped", "2026-12-05")), ("c", report("unknown", "2026-12-30", "2099-01-20")))
             entries, asked = self.words(pod)
             assert (entries["a"], asked) == ((True, (STOPPED,)), {STOPPED: {"a", "b"}})
+
+    class TestGivenAStopByAnotherSource(Apart):
+        """given a list that says the medicine is taken, and a newer one that says it was stopped"""
+
+        TAKEN = report("active", SINCE_2018, made=NOVEMBER)
+        STOP = report("stopped", SINCE_2018, DECEMBER)
+        NO_DAY = report("stopped", None, made=DECEMBER)
+        CASES = {
+            "another source's": ([("north", TAKEN), ("south", STOP)], ACTIVE_STOPPED),
+            "another source's, that gives no day of it": ([("north", TAKEN), ("south", NO_DAY)], ACTIVE_STOPPED),
+            "another source's, on hold": ([("north", TAKEN), ("south", replace(NO_DAY, status="on-hold"))], ACTIVE_STOPPED),
+            "the same source's": ([("north", TAKEN), ("north", STOP)], OVER),
+            "another source's course that ran out": ([("north", TAKEN), ("south", replace(STOP, status="completed"))], OVER),
+            "another source's, older": ([("north", TAKEN), ("south", replace(STOP, stop=OCTOBER, made=OCTOBER))], ACTIVE),
+            "another source's, older, that gives no day of it": ([("north", TAKEN), ("south", replace(NO_DAY, made=OCTOBER))], ACTIVE_STOPPED),
+            "another source's, and then the first one's own": (
+                [("north", TAKEN), ("south", STOP), ("north", replace(NO_DAY, made="2026-12-20"))], OVER),
+            "the first one's own, and then another source's": (
+                [("north", TAKEN), ("north", replace(NO_DAY, made="2026-11-20")), ("south", STOP)], OVER),
+            "another source's, where the first had stopped it and has it again": (
+                [("north", TAKEN), ("north", replace(NO_DAY, made=OCTOBER)), ("south", STOP)], ACTIVE_STOPPED),
+            "the same source's, beside what another has": ([("north", TAKEN), ("north", STOP), ("south", TAKEN)], ACTIVE_STOPPED),
+            "another source's, after its own that it is taken": (
+                [("north", TAKEN), ("south", replace(TAKEN, made=OCTOBER)), ("south", STOP)], ACTIVE_STOPPED),
+            "another source's, beside a list with no stop": ([("north", replace(TAKEN, status=None)), ("south", STOP)], OPEN_STOPPED),
+            "another source's, beside a course that is to end": (
+                [("north", replace(UNTIL_THEN, made=NOVEMBER, start=NOVEMBER)), ("south", NO_DAY)],
+                Reads("stopped", True, (STOPPED, NO_STATUS), (STOPPED,))),
+        }
+
+        def told(self, said, same=False):
+            pod = Medicines()
+            for name, source, each in said:
+                pod.lists(name, each, custodian=source)
+            pod.joins(*sorted(name for name, _, _ in said))
+            if same:
+                pod.judged(CASCADE.Same, URIRef("urn:x:north"), URIRef("urn:x:south"))
+            return pod
+
+        @on_engines("said, reads", list(CASES.values()), ids=list(CASES), rdflib=[0, 3, 7, 9, 13])
+        def test_keeps_it_listed_and_asks_once(self, said, reads, engine):
+            """keeps it listed, marked and asked about where another source stopped it, in every order of import, and takes it off in silence where its own did"""
+            named = [(name, *each) for name, each in zip("abc", said)]
+            orders = list(permutations(named)) if engine == "oxigraph" else [named]
+            assert {self.told(each).medicine(engine, BEFORE)[0] for each in orders} == {reads}
+
+        def test_reads_two_organizations_judged_the_same_as_one_source(self):
+            """takes it off in silence where a person judged the two organizations one"""
+            assert self.told([("a", "north", self.TAKEN), ("b", "south", self.STOP)], same=True).medicine()[0] == OVER
+
+        @pytest.mark.parametrize("stop", [replace(NO_DAY, **asserted(DECEMBER)), replace(STOP, made="2026-10-15", **asserted("2026-10-15"))], ids=["said since", "on a later day"])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_is_no_dispute_with_a_course_that_had_ended_by_then(self, stop, engine):
+            """does not open again, on no day, a course whose own end had come by the day another source stopped it"""
+            course = report("unknown", SINCE_2018, "2026-11-20", made=OCTOBER, **asserted(OCTOBER))
+            pod = self.told([("a", "north", course), ("b", "south", stop)])
+            assert not pod.medicine(engine, "2026-11-10")[0].now
+
+        def test_asks_beside_what_the_person_entered(self):
+            """keeps one the person entered as taken listed, and asks"""
+            pod = self.apart(("b", self.STOP), custodian="south")
+            held = set(pod.triples)
+            pod.says("a", self.TAKEN)
+            pod.triples -= {each for each in pod.triples - held if each[1] == PROV.wasDerivedFrom}
+            pod.joins("a", "b")
+            assert pod.medicine()[0] == ACTIVE_STOPPED
+
+        @pytest.mark.parametrize("verdict", [CASCADE.Taking, CASCADE.StoppedTaking, CASCADE.NotSureIfTaking], ids=name_of)
+        def test_asks_no_more_once_answered(self, verdict):
+            """asks nothing more once the person has answered, also when both sources give the same again"""
+            pod = self.told([("a", "north", self.TAKEN), ("b", "south", self.STOP)])
+            pod.is_answered(verdict, "a", "b")
+            listed = replace(ACTIVE_STOPPED, now=verdict != CASCADE.StoppedTaking, asked=())
+            assert pod.medicine()[0] == listed
+            pod.lists("b", replace(self.STOP, made="2026-12-20"), custodian="south")
+            assert pod.medicine()[0] == listed
+            pod.lists("a", replace(self.TAKEN, made="2026-12-21"), custodian="north")
+            assert pod.medicine()[0] in (listed, ACTIVE) and pod.medicine()[0].now == listed.now
+
+        def test_asks_after_an_answer_that_came_before_the_stop(self):
+            """asks where the person had said that they take it before the other source stopped it"""
+            pod = self.told([("a", "north", replace(self.TAKEN, status=None))])
+            pod.is_answered(CASCADE.Taking, "a")
+            pod.lists("b", self.STOP, custodian="south")
+            pod.joins("a", "b")
+            assert pod.medicine()[0] == OPEN_STOPPED
 
     class TestGivenANewCourseAfterTheAnswer(Apart):
         """given "stopped taking", after which a source gives a course of a status it does not know, with an end still to come ·

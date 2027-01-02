@@ -9,8 +9,9 @@
 #   a report that the medication is taken, or one with a start and no stop: a prescription, which says nothing of use; and a
 #     report of a course that was over before, or ended before its source gave the one in use, which then says more of what
 #     came after that stop (cascade:overBefore, cascade:stopBeforeReport, medications-over-before-another-in-use.rq); and a report
-#     not known to have been said after it (cascade:notKnownToFollow, reports-not-known-to-follow.rq). Of two other reports of use the
-#     newer stands, as C6 ranks them: both are of the same fact.
+#     not known to have been said after it (cascade:notKnownToFollow, reports-not-known-to-follow.rq); and a report by another source
+#     that it was stopped or is on hold (cascade:stoppedByAnotherSource, reports-stopped-by-another-source.rq). Of two other reports of use the
+#     newer stands, as C6 ranks them: a source's own later word, and a course that ran out.
 # What a person said comes first: one they placed by a Before, outside a cycle, after any one in use is not put aside, nor is
 # one they entered by what a document gave. After any, not only after the one that would put it aside: else that one, put
 # aside itself by the one placed before, would close a ring that leaves the entry no lead.
@@ -33,7 +34,7 @@ WHERE {
         || EXISTS { ?aside pav:hasCurrentVersion/cascade:prescribedOrReported "prescribed" } AS ?isRequest)
   FILTER (?isRequest
           || EXISTS { ?entry cascade:activePrescription ?by }
-          || EXISTS { ?aside cascade:overBefore|cascade:stopBeforeReport|cascade:notKnownToFollow ?by })
+          || EXISTS { ?aside cascade:overBefore|cascade:stopBeforeReport|cascade:notKnownToFollow|cascade:stoppedByAnotherSource ?by })
   FILTER NOT EXISTS {
     ?earlier cascade:judgedBefore+ ?asideRevision .
     FILTER NOT EXISTS { ?asideRevision cascade:judgedBefore+ ?earlier }
