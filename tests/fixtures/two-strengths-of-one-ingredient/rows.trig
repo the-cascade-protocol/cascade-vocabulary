@@ -23,4 +23,12 @@
       owl:annotatedTarget rxnorm:5640 ; sssom:mapping_justification semapv:MappingChaining .
   :combinedTablet a owl:Axiom ; owl:annotatedSource rxnorm:1100066 ; owl:annotatedProperty obo:RO_0002248 ;
       owl:annotatedTarget rxnorm:1100065 ; sssom:mapping_justification semapv:MappingChaining .
+  :atorvastatin a owl:Axiom ; owl:annotatedSource rxnorm:83367 ; owl:annotatedProperty obo:RO_0002248 ;
+      owl:annotatedTarget rxnorm:83367 ; sssom:mapping_justification semapv:ManualMappingCuration .
+  :atorvastatinTablet a owl:Axiom ; owl:annotatedSource rxnorm:617310 ; owl:annotatedProperty obo:RO_0002248 ;
+      owl:annotatedTarget rxnorm:83367 ; sssom:mapping_justification semapv:MappingChaining .
+  :lipitorTablet a owl:Axiom ; owl:annotatedSource rxnorm:617318 ; owl:annotatedProperty obo:RO_0002248 ;
+      owl:annotatedTarget rxnorm:83367 ; sssom:mapping_justification semapv:MappingChaining .
+  :lipitor a owl:Axiom ; owl:annotatedSource rxnorm:153165 ; owl:annotatedProperty obo:RO_0002248 ;
+      owl:annotatedTarget rxnorm:83367 ; sssom:mapping_justification semapv:MappingChaining .
 }

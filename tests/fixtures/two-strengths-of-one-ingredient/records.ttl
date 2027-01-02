@@ -35,3 +35,15 @@
 :bNoVersion prov:specializationOf :bNo ; cascade:patient :subject ; cascade:drugName "Famotidine" ; cascade:rxNormCode rxnorm:4278 ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date ; cascade:doNotPerform true .
 :bNoRevision a cascade:Revision ; cascade:revisionOf :bNo ; cascade:version :bNoVersion ; prov:wasDerivedFrom :bNoDocument ;
     prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:cTakenDocument a prov:Entity .
+:cTaken a cascade:PrescribedOrReportedMedication .
+:cTakenVersion prov:specializationOf :cTaken ; cascade:patient :subject ; cascade:drugName "Lipitor 20 MG Oral Tablet" ; cascade:rxNormCode rxnorm:617310 , rxnorm:617318 ; cascade:prescribedOrReported "prescribed" ; cascade:medicationRequestIntent "order" ; cascade:workflowStatus "active" ; cascade:prescriptionWrittenDate "2026-06-01"^^xsd:date .
+:cTakenRevision a cascade:Revision ; cascade:revisionOf :cTaken ; cascade:version :cTakenVersion ; prov:wasDerivedFrom :cTakenDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-06-01T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .
+
+:cListDocument a prov:Entity .
+:cList a cascade:PrescribedOrReportedMedication .
+:cListVersion prov:specializationOf :cList ; cascade:patient :subject ; cascade:drugName "Lipitor 20 MG Oral Tablet" ; cascade:rxNormCode rxnorm:617310 , rxnorm:153165 ; cascade:prescribedOrReported "reportedUse" ; cascade:workflowStatus "not-taken" .
+:cListRevision a cascade:Revision ; cascade:revisionOf :cList ; cascade:version :cListVersion ; prov:wasDerivedFrom :cListDocument ;
+    prov:generatedAtTime "2026-12-31T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOf "2026-11-02T00:00:00Z"^^xsd:dateTime ; cascade:observedAsOfBasis cascade:ObservedFromDocumentCreated .

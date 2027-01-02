@@ -1,13 +1,11 @@
 # The records that say "do not take" of a medication which another record of it stands beside (cascade:besideDoNotTake, C6h):
-# one in the record's own entry, or one in another whose current version is of the same product, or of an ingredient of it. So it is
-# found whether the two are joined or not. It is when any of these holds:
-#   - the two share an NDC;
-#   - they share an RxNorm code, unless that is an ingredient's and each has a code that the other has not: those are two
-#     strengths, forms or brands of one ingredient (do-not-take-of-another-product.rq). A shared code that no table held says
-#     is an ingredient's counts, as it may name the product: to miss a "do not take" is the worse mistake;
-#   - the request names nothing narrower than ingredients, and the record's code is of one of them (medication-codes-by-ingredient.rq): what
-#     is asked of ibuprofen is asked of every strength, form and brand of it, and of a product that has it among others.
-# An ingredient's code is one that names itself, or that a code of either record names as what it is made of.
+# one in the record's own entry, or one in another whose current version shares an RxNorm code or an NDC with it, as
+# queries/reads/review.rq reads two medications that may be the same, or asks it of an ingredient of it. So it is found whether the
+# two are joined or not. A request asks it of an ingredient when it names nothing narrower: each of its codes is an ingredient's, one
+# that names itself or that the record's codes name (medication-codes-by-ingredient.rq). What is asked of ibuprofen is asked of every
+# strength, form and brand of it, and of a product that has it among others.
+# A shared code may be the ingredient's alone, as of two strengths, or the brand's: the request counts all the same, as no
+# table tells a brand from a strength, and to miss a "do not take" is the worse mistake.
 #
 # One says it when it is of the class do not take (L1, which reads from its status whether the request stands). The record beside it makes no negative statement (negative-members.rq) and is neither a proposal nor entered in error. That one
 # was stopped is no reason to leave it out: the entry then reads stopped, which is not what the other asks.
@@ -22,16 +20,9 @@ WHERE {
       { ?record cascade:inEntry ?entry }
       UNION
       { ?request pav:hasCurrentVersion ?requestNow .
-        { ?requestNow cascade:ndcCode ?shared . ?recordNow cascade:ndcCode ?shared }
+        { VALUES ?code { cascade:rxNormCode cascade:ndcCode } ?requestNow ?code ?shared . ?recordNow ?code ?shared }
         UNION
-        { ?requestNow cascade:rxNormCode ?shared . ?recordNow cascade:rxNormCode ?shared
-          FILTER (NOT EXISTS { ?requestNow cascade:rxNormCode ?its FILTER NOT EXISTS { ?recordNow cascade:rxNormCode ?its } }
-                  || NOT EXISTS { ?recordNow cascade:rxNormCode ?its FILTER NOT EXISTS { ?requestNow cascade:rxNormCode ?its } }
-                  || NOT EXISTS { { ?shared cascade:namesIngredient ?shared }
-                                  UNION { ?requestNow cascade:rxNormCode/cascade:namesIngredient ?shared }
-                                  UNION { ?recordNow cascade:rxNormCode/cascade:namesIngredient ?shared } }) }
-        UNION
-        { ?requestNow cascade:rxNormCode ?ingredient . ?code cascade:namesIngredient ?ingredient . ?recordNow cascade:rxNormCode ?code
+        { ?requestNow cascade:rxNormCode ?ingredient . ?product cascade:namesIngredient ?ingredient . ?recordNow cascade:rxNormCode ?product
           FILTER NOT EXISTS { ?requestNow cascade:ndcCode ?package }
           FILTER NOT EXISTS { ?requestNow cascade:rxNormCode ?narrower
                               FILTER NOT EXISTS { ?narrower cascade:namesIngredient ?narrower }

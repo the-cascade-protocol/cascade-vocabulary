@@ -4,8 +4,9 @@
 # one-stopped (stopped-beside-in-use.rq), and neither record says what the person takes now.
 # The list may be in the record's own entry, or in another whose current version shares an NDC or an RxNorm code with one of
 # the entry: no matcher joins a record that says no with one that does not (M26). Where each of the two has an RxNorm code that the other has not, a shared
-# RxNorm code is not enough: it may be the ingredient's, as of two strengths, and a list says nothing of a strength that it does not
-# name. No table is read, so two records of one product that each have such a code are not found either.
+# RxNorm code that is an ingredient's (one that names itself, or that a code of either names, medication-codes-by-ingredient.rq) is
+# not enough: the two may be two strengths, and a list says nothing of a strength that it does not name. A shared code that
+# no current table says is an ingredient's counts, as it may be the product's: to miss what a list says is the worse mistake.
 # It is a report: one that states no intent and is not prescribed (L1). A request of that class was cancelled, "withdrawn
 # before any administrations have occurred", which says nothing against another. A list that was over before any record in use
 # of the entry began (medications-over-before-another-in-use.rq) is none, unless that one only says again what the person had
@@ -32,7 +33,10 @@ WHERE {
         UNION
         { ?listNow cascade:rxNormCode ?shared . ?recordNow cascade:rxNormCode ?shared
           FILTER (NOT EXISTS { ?listNow cascade:rxNormCode ?its FILTER NOT EXISTS { ?recordNow cascade:rxNormCode ?its } }
-                  || NOT EXISTS { ?recordNow cascade:rxNormCode ?its FILTER NOT EXISTS { ?listNow cascade:rxNormCode ?its } }) }
+                  || NOT EXISTS { ?recordNow cascade:rxNormCode ?its FILTER NOT EXISTS { ?listNow cascade:rxNormCode ?its } }
+                  || NOT EXISTS { { ?shared cascade:namesIngredient ?shared }
+                                  UNION { ?listNow cascade:rxNormCode/cascade:namesIngredient ?shared }
+                                  UNION { ?recordNow cascade:rxNormCode/cascade:namesIngredient ?shared } }) }
         ?any pav:hasCurrentVersion ?recordNow ; cascade:recordKind "Medication" ; cascade:inEntry ?entry }
     } }
   ?entry cascade:statusFrom ?from .
