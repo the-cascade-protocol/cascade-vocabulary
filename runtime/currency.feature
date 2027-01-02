@@ -808,7 +808,8 @@ Feature: Currency
          hold or is not taken;
        - a report in use puts aside each prescription not in use, as no prescription says what the person takes, and a report of
          a course that was over before (C6h), or that stopped before the source of the one in use gave it
-         (cascade:stopBeforeReport), and one not known to have been said after it (cascade:notKnownToFollow, C6h). Of two other reports the newer stands (C6), as both are of the same fact;
+         (cascade:stopBeforeReport), and one not known to have been said after it (cascade:notKnownToFollow, C6h), and one by another source
+         that it was stopped or is on hold (cascade:stoppedByAnotherSource, C6h). Of two other reports the newer stands (C6): a source's own later word, and a course that ran out;
        - a record of the class unknown, as a completed prescription is, is not put aside, so it can come first and C6f says so
          when its directions differ. But it gives no status while another says more: one of the class active, or, unless it is
          itself a report with a start and no stop, such a report;
@@ -989,7 +990,7 @@ Feature: Currency
       the document still lists it. Which of two other records is the newer is still C2's alone.
       Or the other names it as its prior prescription, or a person's Before says so.
       A report with a start and no stop is not such a report: its source does not say that the use goes on. So a stop that
-      another source gives on that day or later can be the one it left out, and stands when that is the newer. A stop before the
+      its own source, or a course that ran out on another's list, gives on that day or later can be the one it left out, and stands when that is the newer. A stop before the
       day its source gave it is not: FHIR R4, of the time a medication was taken: "If the medication is still being taken at the time
       the statement is recorded, the "end" date will be omitted." So a list of June 2026 that gives a start in 2018 and no end
       leans to a use that went on after a course that ended in March 2019, whichever file is the newer: the medication stays listed, with both
@@ -1013,6 +1014,19 @@ Feature: Currency
       stops of one source the later has the word. The source is who lists the record, as for no-stop-date below, two organizations judged the
       same being one (M22). That this is so, and that the other source's list may still be right, is our choice and no standard's sentence: a hospital whose last word is a
       stop is marked, once. A record in use that its source has left out of its newer files still counts as in use here: a known limit.
+      Within one entry too, a stop by another source takes nothing off the list in silence (cascade:stoppedByAnotherSource). One hospital's list of
+      1 December has the medicine as taken, and another's of 10 December says that it was stopped. FHIR R4
+      (https://hl7.org/fhir/R4/medicationstatement-definitions.html) says of a statement's status: "A code representing the patient or other
+      source's judgment about the state of the medication used that this statement is about." So each is its own source's judgment. The later
+      of two judgments by one source is its last word, and that the later of two sources' would undo the earlier no sentence says. The second
+      hospital may be wrong, or may have stopped another course. So the two are both shown, the entry leans to the one that says it is taken,
+      whichever is newer, and the person is asked, as they are where the two are two entries: our choice, and no source's word.
+      It is so beside a report with a start and no stop too, and beside one that gives an end and no status while that use may run.
+      Only the last word of the source that has it counts. Where that source's own list says since that it was stopped, is on hold or that the
+      course ran out, the two sources agree, and the medicine leaves the list with no word. So it does where the one source that has it stops it.
+      A report completed is no such stop, whoever gives it: it is a course that ran out, and the newer of the two stands. FHIR R4 says of it "The medication is no longer being taken",
+      so that it asks nothing is our choice. What the person entered as taken is a source of its own. A stop that gives a day before the
+      other's list was said is over before it, as above, and has no word. One that gives no day has it, whichever is newer.
       A cancelled prescription is not marked: "The prescription has been withdrawn before any administrations have
       occurred". Nor is a completed one: "All actions that are implied by the prescription have occurred." Neither says
       anything against another one.
@@ -1074,7 +1088,7 @@ Feature: Currency
       counts for its own time.
       An active record of the entry says more, and so does a report with a start and no stop: then there is no such word. A
       report that it ended, is on hold or is not taken stands against it as against any other report in use (one-stopped
-      above): where that is the newer, the medication is not listed. A prescription stopped or on hold says nothing of use: the
+      above): where that is the newer, and no stop by another source, the medication is not listed. A prescription stopped or on hold says nothing of use: the
       medication is listed with both words, and is asked about as one-stopped until that day is past. So is one beside a
       list, in the entry or another, that says it is not taken, as one-not-taken. Alone the word asks nothing, but an answer
       that the person stopped taking it takes the medication off the list, as below.
@@ -1165,17 +1179,20 @@ Feature: Currency
       | prescription active                | report not taken              | active  | yes       | one-not-taken                       |
       | report active                      | prescription stopped, on hold | active  | yes       | one-stopped                         |
       | report active                      | prescription cancelled, completed, unknown | active | yes | none                            |
-      | report active                      | report that it ended          | active; stopped when that is the newer and it ended no earlier than the report was given | yes; no | one-stopped, and none when it ended before; none |
-      | report active                      | report on hold                | active; paused when that is the newer  | yes; no | one-stopped, earlier too; none |
+      | report active                      | report completed, or of the same source that it ended | active; stopped when that is the newer and it ended no earlier than the report was given | yes; no | one-stopped, and none when it ended before; none |
+      | report active                      | report of another source that it was stopped | active | yes | one-stopped, and none when it ended before |
+      | report active                      | report on hold                | active; paused when that is the newer and of the same source | yes; no | one-stopped, earlier too; none |
       | report active                      | report not taken              | active  | yes       | one-not-taken                       |
       | report with a start and no stop    | prescription stopped, on hold | unknown | yes       | no-stop-date, one-stopped           |
       | report with a start and no stop    | prescription cancelled, completed, unknown | unknown | yes | no-stop-date, earlier too      |
       | report with a start and no stop    | another such report, or alone | unknown | yes       | no-stop-date, earlier too           |
-      | report with a start and no stop    | report that it ended          | unknown; stopped when that is the newer and it ended no earlier than the report was given | yes; no | no-stop-date, one-stopped; none |
+      | report with a start and no stop    | report completed, or of the same source that it ended | unknown; stopped when that is the newer and it ended no earlier than the report was given | yes; no | no-stop-date, one-stopped; none |
+      | report with a start and no stop    | report of another source that it was stopped or is on hold | unknown | yes | no-stop-date, one-stopped |
       | report with a start and no stop    | report not taken              | unknown | yes       | no-stop-date, one-not-taken         |
       | report with no status, and an end to come | prescription stopped, on hold | unknown; stopped or paused when that is the newer | from start to end | status-not-known, one-stopped |
       | report with no status, and an end to come | prescription cancelled, completed, unknown, or alone | unknown | from start to end | status-not-known, earlier too |
-      | report with no status, and an end to come | report that it ended   | unknown; stopped when that is the newer and it ended no earlier than the report was given | from start to end; no | status-not-known, one-stopped; none |
+      | report with no status, and an end to come | report completed, or of the same source that it ended | unknown; stopped when that is the newer and it ended no earlier than the report was given | from start to end; no | status-not-known, one-stopped; none |
+      | report with no status, and an end to come | report of another source that it was stopped or is on hold | stopped or paused when that is the newer | from start to end | status-not-known, one-stopped |
       | report with no status, and an end to come | report not taken       | unknown | from start to end | status-not-known, one-not-taken |
 
     A word about a medication that is listed on some days alone is said, and asked about, only on those.

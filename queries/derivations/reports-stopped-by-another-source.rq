@@ -1,0 +1,54 @@
+# The reports that a medication was stopped or is on hold, each with a report of its entry that is in use and that another source
+# gives (cascade:stoppedByAnotherSource, C6h). FHIR R4's MedicationStatement.status
+# (https://hl7.org/fhir/R4/medicationstatement-definitions.html) is "A code representing the patient or other source's judgment
+# about the state of the medication used that this statement is about." So the later judgment of one source is no second word of the
+# other's: the two disagree, and no standard says which of them holds. medications-put-aside-by-one-in-use.rq keeps the medication among
+# those taken, whichever is newer, and stopped-beside-in-use.rq says the other beside it. Both are this vocabulary's choice, and no source's
+# word, as to miss a medication that is taken is the worse mistake.
+# The source is who lists the record (cascade:listedBy), an organization judged the same as another being one with it (M22).
+# Only a source's last word counts: none is set beside one in use whose own source has said since that it ended, or is on hold: a report of
+# the entry that no rule puts before that one (medications-over-before-another-in-use.rq, reports-not-known-to-follow.rq), and that was not said on
+# that day or before.
+# One completed is a course that ran out, and no stop: of two such reports the newer stands. Nor is it read of what the
+# person entered as stopped, which is their own word, nor of a prescription, which says nothing of use.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?halted cascade:stoppedByAnotherSource ?inUse }
+WHERE {
+  { SELECT DISTINCT ?halted ?inUse ?entry ?source ?itsSource
+    WHERE {
+      ?halted cascade:currentVersionStatusLifecycle ?class ; cascade:inEntry ?entry ; pav:hasCurrentVersion ?haltedNow ; cascade:currentRevision ?revision ; cascade:listedBy ?source .
+      FILTER (?class IN (cascade:MedicationStopped, cascade:MedicationPaused))
+      FILTER EXISTS { ?revision prov:wasDerivedFrom ?document }
+      FILTER NOT EXISTS { ?haltedNow cascade:medicationRequestIntent ?intent }
+      FILTER NOT EXISTS { ?haltedNow cascade:prescribedOrReported "prescribed" }
+      FILTER NOT EXISTS { ?haltedNow cascade:workflowStatus ?status FILTER (LCASE(STR(?status)) = "completed") }
+      { ?inUse cascade:currentVersionStatusLifecycle cascade:MedicationActive ; cascade:inEntry ?entry }
+      UNION
+      { ?entry cascade:reportWithNoStopDate ?inUse }
+      UNION
+      { ?entry cascade:reportWithStatedEnd ?inUse }
+      ?inUse pav:hasCurrentVersion ?inUseNow ; cascade:listedBy ?itsSource .
+      FILTER NOT EXISTS { ?inUseNow cascade:medicationRequestIntent ?itsIntent }
+      FILTER NOT EXISTS { ?inUseNow cascade:prescribedOrReported "prescribed" }
+      FILTER (?source != ?itsSource && NOT EXISTS { ?source cascade:currentlySameOrganization+ ?itsSource })
+    } }
+  FILTER NOT EXISTS {
+    ?own cascade:inEntry ?entry ; cascade:currentVersionStatusLifecycle ?ownClass ; pav:hasCurrentVersion ?ownNow ; cascade:listedBy ?ownSource .
+    FILTER (?ownClass IN (cascade:MedicationStopped, cascade:MedicationPaused))
+    FILTER (?ownSource = ?itsSource || EXISTS { ?itsSource cascade:currentlySameOrganization+ ?ownSource })
+    FILTER NOT EXISTS { ?ownNow cascade:medicationRequestIntent ?ownIntent }
+    FILTER NOT EXISTS { ?ownNow cascade:prescribedOrReported "prescribed" }
+    FILTER NOT EXISTS { ?own cascade:overBefore|cascade:stopBeforeReport|cascade:notKnownToFollow ?inUse }
+    FILTER NOT EXISTS {
+      ?inUse pav:hasCurrentVersion ?saidNow .
+      { SELECT ?ownNow (MAX(STR(?ownDay)) AS ?ownSaid)
+        WHERE { ?ownSighting cascade:saidOnDay ?ownDay ; cascade:sightingOf/cascade:version ?ownNow } GROUP BY ?ownNow }
+      { SELECT ?saidNow (MAX(STR(?saidDay)) AS ?said)
+        WHERE { ?saidSighting cascade:saidOnDay ?saidDay ; cascade:sightingOf/cascade:version ?saidNow } GROUP BY ?saidNow }
+      FILTER (?ownSaid <= ?said)
+    }
+  }
+}
