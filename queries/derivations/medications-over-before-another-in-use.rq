@@ -11,7 +11,8 @@
 #   - the other is a report of the class active, and it was said on a later day than the stop the one gives
 #     (cascade:saidOnDay, reports-of-use-said-on.rq): FHIR R4's active, of a statement, is "The medication is still being taken", so a use that goes on after that stop was reported.
 #     Not read of a stop the person entered, which is their own word against the report (stopped-beside-in-use.rq);
-#   - the other names it as its prior prescription, and the days put neither later (cascade:followsPriorPrescription);
+#   - the other names it as its prior prescription, and the days put neither later (cascade:followsPriorPrescription), or, of two
+#     entries, names it so whatever the days;
 #   - a person's Before places it before the other, directly or through others, outside a cycle (C4). Not read of a list that
 #     says the medication is not taken: what answers that one is whether the person takes it.
 # A list that says it is not taken is of its stop where it gives one, else of the day its source said so.
@@ -120,6 +121,9 @@ WHERE {
   BIND (COALESCE(?firstDay > ?lastDay, false) AS ?beganAfter)
   BIND ((?beganAfter && ?stopGiven != 2)
         || EXISTS { ?inUse cascade:followsPriorPrescription ?over }
+        || EXISTS { ?inUseNow cascade:priorPrescription ?over . ?over cascade:currentVersionStatusLifecycle ?itsClass ; cascade:inEntry ?itsOwn .
+                    FILTER (?itsClass != cascade:MedicationNotTaken)
+                    FILTER NOT EXISTS { ?inUse cascade:inEntry ?itsOwn } }
         || EXISTS { ?over cascade:currentVersionStatusLifecycle ?class ; cascade:currentRevision ?overState .
                     FILTER (?class != cascade:MedicationNotTaken)
                     ?inUse cascade:currentRevision ?inUseState .

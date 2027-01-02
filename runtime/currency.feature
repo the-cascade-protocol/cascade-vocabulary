@@ -987,7 +987,7 @@ Feature: Currency
       The other record may be in another entry whose current version shares an NDC or an RxNorm code, as for one-not-taken below:
       the matcher joins no prescription with no date (M15), so the two are two entries, one active and one stopped. The word is on the
       entry with the record in use, and one answer covers both. It is so only where the other is not known to be over before: not
-      where any in use of that medicine, in whichever entry, began after it, as a renewal does, nor where it is a report with no
+      where any in use of that medicine, in whichever entry, began after it, as a renewal does, or names it as its prior prescription, nor where it is a report with no
       stop that its source gave before the one in use began. One that gives no day at all may be of last week or of ten years ago, and no source
       says which. It counts only where the document that gave it gives a medication taken now too, as that list is of now: our choice. Alone
       it has no word beside another entry, a known limit. Nor has one the person entered there, which is their own word.

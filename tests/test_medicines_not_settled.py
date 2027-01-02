@@ -659,6 +659,12 @@ class TestAMedicineTheRecordsDoNotSettle:
             entries, asked = self.words(pod, engine)
             assert ([entries[each][1] for each in "ac"], asked) == ([(), ()], {})
 
+        def test_marks_none_that_the_active_one_names_as_its_prior(self):
+            """marks none that the active prescription names as the one before it"""
+            pod = self.apart(("a", order("active", more=(("priorPrescription", record("b")),))), ("b", self.NO_DAY), ("c", self.OTHERS))
+            self.one_list(pod, "b", "c")
+            assert self.words(pod)[0]["a"] == (True, ())
+
         def test_marks_none_for_what_the_person_entered(self):
             """marks none for what the person entered as stopped, in an entry of its own: it is their own word"""
             pod = self.apart(("a", PRESCRIBED))
