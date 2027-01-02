@@ -791,6 +791,14 @@ class TestAMedicineTheRecordsDoNotSettle:
             """takes it off in silence where a person judged the two organizations one"""
             assert self.told([("a", "north", self.TAKEN), ("b", "south", self.STOP)], same=True).medicine()[0] == OVER
 
+        @pytest.mark.parametrize("stop", [replace(NO_DAY, **asserted(DECEMBER)), replace(STOP, made=OCTOBER)], ids=["said since", "on a later day"])
+        @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+        def test_is_no_dispute_with_a_course_that_had_ended_by_then(self, stop, engine):
+            """does not open again, on no day, a course whose own end had come by the day another source stopped it"""
+            course = report("unknown", SINCE_2018, "2026-11-20", made=OCTOBER)
+            pod = self.told([("a", "north", course), ("b", "south", stop)])
+            assert not pod.medicine(engine, "2026-11-10")[0].now
+
         def test_asks_beside_what_the_person_entered(self):
             """keeps one the person entered as taken listed, and asks"""
             pod = self.apart(("b", self.STOP), custodian="south")
