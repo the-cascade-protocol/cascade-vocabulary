@@ -20,7 +20,7 @@
 
 <#review> a mf:QueryEvaluationTest ;
   mf:name "review" ;
-  rdfs:comment "GET /review asks of asthma which of its two states holds, and nothing of the others: the person had seen the states they placed, whenever this pod was given them (C5)." ;
+  rdfs:comment "GET /review asks of asthma which of its two states holds, and of none of the others which state was first: the person had seen the states they placed, whenever this pod was given them (C5). It asks once again whether each two pains are one, as the person said elsewhere on 2 July (N16): back pain was active again on 10 July, and this pod holds knee pain in two states and does not say which of them the person was shown." ;
   mf:action [ qt:query <../../../queries/reads/review.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <review.tsv> .
