@@ -1835,7 +1835,9 @@ Feature: The matcher's procedure
     Of two records that earlier runs compared, it files a judgment only when they are not one entry now, so a record
     that changes and is joined as before writes nothing, and one that swaps between two states writes no more than the two of them need.
 
-    A Same or a Different that a person made is asked nothing of this: it stands until a person takes it back.
+    A Same or a Different that a person made is asked nothing of this: it stands until a person takes it back. Nor is a
+    record that changed joined, among those compared before, with any that would bring two records a person judged
+    different into one entry.
 
     A rule that compares medications (R5, R9, R11 and R22) is left out of the first part: it reads the span a medication is taken, which
     moves with each prescription and each stop, and a medication is asked about apart (changed-since-judged, N16). A
