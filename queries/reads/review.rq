@@ -278,10 +278,10 @@ WHERE {
       } }
   } UNION {
     BIND ("no-stop-date" AS ?kind)
-    { SELECT ?entry (IRI(MIN(STR(?source))) AS ?about)
-      WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry ; cascade:listedBy ?source }
-      GROUP BY ?entry }
-    FILTER (BOUND(?entry))
+    { { SELECT ?entry (IRI(MIN(STR(?source))) AS ?about)
+        WHERE { ?report cascade:givesNoStopDate ?report ; cascade:inEntry ?entry ; cascade:listedBy ?source }
+        GROUP BY ?entry }
+      FILTER (BOUND(?entry)) }
     VALUES ?today { UNDEF }
     BIND (COALESCE(?today, SUBSTR(STR(NOW()), 1, 10)) AS ?day)
     ?named cascade:inEntry ?entry .
