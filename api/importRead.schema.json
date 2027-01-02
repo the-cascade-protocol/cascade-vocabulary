@@ -49,16 +49,16 @@
             "document": "adapterGaps[].document",
             "count": null,
             "kind": "adapterGaps[].gaps[].kind",
-            "at": "adapterGaps[].gaps[].at",
-            "value": "adapterGaps[].gaps[].value",
-            "record": "adapterGaps[].gaps[].record"
+            "ofKind": null,
+            "places": "adapterGaps[].gaps[].at"
           }
         }
       ],
       "x-cascade-runtime-adds": [
         "kind", "started", "label", "adapter", "documents[]", "documentRefs[]", "added", "changed", "importedFor.judgment", "importedFor.person",
         "records[].ref", "records[].kind", "records[].revisionRef", "findings[]",
-        "adapterGaps[].documentRef", "adapterGaps[].gaps[].recordRef"
+        "adapterGaps[].documentRef", "adapterGaps[].gaps[].value", "adapterGaps[].gaps[].record",
+        "adapterGaps[].gaps[].recordRef"
       ]
     },
     "read": {

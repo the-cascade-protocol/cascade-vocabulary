@@ -50,14 +50,14 @@
             "document": "adapterGaps[].document",
             "count": null,
             "kind": "adapterGaps[].gaps[].kind",
-            "at": "adapterGaps[].gaps[].at",
-            "value": "adapterGaps[].gaps[].value",
-            "record": "adapterGaps[].gaps[].record"
+            "ofKind": null,
+            "places": "adapterGaps[].gaps[].at"
           }
         }
       ],
       "x-cascade-runtime-adds": [
-        "adapterGaps[].documentRef", "adapterGaps[].gaps[].recordRef",
+        "adapterGaps[].documentRef", "adapterGaps[].gaps[].value", "adapterGaps[].gaps[].record",
+        "adapterGaps[].gaps[].recordRef",
         "ref", "kind", "sourceRecordId", "heads[]", "current.revisionRef", "current.version", "current.versionRef", "entry", "entryRef",
         "revisions[].ref", "revisions[].versionRef", "revisions[].written", "revisions[].sourceChanged", "revisions[].observedAsOf", "revisions[].observedAsOfBasis", "revisions[].lastObservedAsOf", "revisions[].lastObservedAsOfBasis",
         "revisions[].documentRefs[]", "revisions[].acts[]", "revisions[].follows[]",

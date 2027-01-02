@@ -1,27 +1,27 @@
-# What an adapter reported of a document as it converted it, by the import that used the document: a value it did not
-# write, or wrote with a loss. Each is a cascade:AdapterGap, kept with the document: its kind (oa:hasBody, a concept of
-# the adapter's own scheme of gaps), the place it was found (rdf:value of its target's selector), the value there
-# (cascade:gapValue) where the adapter gave one, and the record it is about (cascade:gapInRecord) where one was read from
-# a place that holds it. queries/reads/not-carried.rq gives the other half: the places no rule of the adapter reads.
+# What an adapter reported of a document as it converted it, by the import that used the document: values it did not write,
+# or wrote with a loss. Each row is one kind (a cascade:AdapterGap, kept with the document): the kind (oa:hasBody, a
+# concept of the adapter's own scheme of gaps), how many there are of it, and the places, a JSON array of each one's at,
+# value and record (cascade:gapPlaces). queries/reads/not-carried.rq gives the other half: the places no rule of the
+# adapter reads.
 #
 # Every document has a row. cascade:adapterGapCount is zero for one whose adapter reported nothing, and unbound for one
 # kept before a runtime kept these: whether its adapter reported any is not known.
 #
-# The runtime's call is GET /imports/{import}, its adapterGaps. Bind ?import to ask of one import, ?record of one record.
+# The runtime's call is GET /imports/{import}, its adapterGaps, which gives each place as a row of its own. Bind ?import
+# to ask of one import.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX oa: <http://www.w3.org/ns/oa#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 
-SELECT ?import ?document ?count ?kind ?at ?value ?record
+SELECT ?import ?document ?count ?kind ?ofKind ?places
 WHERE {
   ?import a cascade:DocumentImport ; prov:used ?document .
   OPTIONAL { ?document cascade:adapterGapCount ?count }
   OPTIONAL {
-    ?target oa:hasSource ?document ; oa:hasSelector/rdf:value ?at .
+    ?target oa:hasSource ?document .
     ?gap oa:hasTarget ?target ; oa:hasBody ?kind ; a ?class .
     FILTER (?class = cascade:AdapterGap)
-    OPTIONAL { ?gap cascade:gapValue ?value }
-    OPTIONAL { ?gap cascade:gapInRecord ?record }
+    OPTIONAL { ?gap cascade:adapterGapCount ?ofKind }
+    OPTIONAL { ?gap cascade:gapPlaces ?places }
   }
 }

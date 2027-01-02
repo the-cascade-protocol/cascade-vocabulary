@@ -5,14 +5,14 @@
 
 <> a mf:Manifest ;
   rdfs:label "an-adapter-says-what-it-did-not-write" ;
-  rdfs:comment "One pull brought two documents: of the first its adapter reported a second dose of metformin it did not write and a resource of a type it does not read, of the second nothing. A pull of 2025 brought a third, kept before a pod counted what an adapter reports." ;
+  rdfs:comment "One pull brought two documents: of the first its adapter reported two doses of metformin it did not write and a resource of a type it does not read, of the second nothing. A pull of 2025 brought a third, kept before a pod counted what an adapter reports." ;
   mf:entries (
     <#what-the-adapter-reported>
   ) .
 
 <#what-the-adapter-reported> a mf:QueryEvaluationTest ;
   mf:name "what-the-adapter-reported" ;
-  rdfs:comment "The first document's two gaps, each with its kind and place, the dose with its value and its record; the second document, counted as holding none; and the third with no count, since the pod does not know." ;
+  rdfs:comment "The first document's two kinds of gap, each with how many there are and their places, the doses with their record and one with its value; the second document, counted as holding none; and the third with no count, since the pod does not know." ;
   mf:action [ qt:query <../../../queries/reads/adapter-gaps.rq> ;
               ctm:lensQueryPath <../../../queries/lenses/everyday.rq> ] ;
   mf:result <what-the-adapter-reported.tsv> .

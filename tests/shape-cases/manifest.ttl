@@ -1144,7 +1144,12 @@
 <#document/an-adapter-gap-in-a-record-named-in-words> a sht:Validate ;
   mf:action [ sht:dataGraph <document/an-adapter-gap-in-a-record-named-in-words.ttl> ] ;
   mf:result [ a sh:ValidationReport ; sh:conforms false ;
-              sh:result [ sh:sourceShape cascade:AdapterGapShape ; sh:resultPath cascade:gapInRecord ] ] .
+              sh:result [ sh:sourceShape cascade:GapInRecordShape ; sh:resultPath cascade:gapInRecord ] ] .
+
+<#document/an-adapter-gap-at-no-place> a sht:Validate ;
+  mf:action [ sht:dataGraph <document/an-adapter-gap-at-no-place.ttl> ] ;
+  mf:result [ a sh:ValidationReport ; sh:conforms false ;
+              sh:result [ sh:sourceShape cascade:AdapterGapShape ; sh:resultPath cascade:gapPlaces ] ] .
 
 <#document/adapter-gaps-counted-below-zero> a sht:Validate ;
   mf:action [ sht:dataGraph <document/adapter-gaps-counted-below-zero.ttl> ] ;
