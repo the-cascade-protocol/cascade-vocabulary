@@ -14,7 +14,7 @@
 #     current revision came from a document the Same does not name; a machine's over medications, once a member's current
 #     version is not one it was made from (every other holds or ends by its rule, matcher.feature M28). Of a changed member, none is
 #     listed whose members another counting Same, a person's, holds too: that one asks, or has answered, having been shown the
-#     member as it is now. It names every member. A person's stands for a member that is the subject's; a matcher's only while each clinical record among them is the subject's (subjects.rq, M2c).
+#     member as it is now; nor once a person's Different, shown that, parts the member from each of the others. It names every member. A person's stands for a member that is the subject's; a matcher's only while each clinical record among them is the subject's (subjects.rq, M2c).
 #   profile-unanswered, profile-held-back (M2a): a profile a record's current version names that no counting About or
 #     NotAbout answers, never the subject nor a related person (D4a: no About or NotAbout answers a person), and not for
 #     a record a naming of its import makes the subject's (M2c); and one a
@@ -83,7 +83,8 @@
 #     over the revision of the least IRI, so that it asks of a state once.
 # A Same, a Different, a Separate or an Acknowledged put into the pod after it was said answers nothing of a record whose state now its
 # sources may have given since (cascade:mayPrecedeStateOf, queries/derivations/copied-answers-that-may-precede-a-state.rq, N16):
-# such a Same is changed-since-judged, and what the others take off the list is on it again, until the person answers in this pod.
+# such a Same is changed-since-judged, and what the others take off the list is on it again, until the person answers in this pod,
+# also by a Same of two that they had called different.
 # An entry is named as cascade:inEntry names it (queries/reads/entry.rq).
 # A finding is a cascade:FindingForReview whose oa:hasBody says what was found and whose oa:hasTarget is what it is
 # about. A person's answer counts when the lens counts it (queries/lenses/everyday.rq): it is attributed to a person,
@@ -309,6 +310,18 @@ WHERE {
                   || (NOT EXISTS { ?revision prov:wasDerivedFrom ?given FILTER NOT EXISTS { ?persons prov:wasDerivedFrom ?given } }
                       && NOT EXISTS { ?persons cascade:mayPrecedeStateOf ?member }))
         }
+        # Nor is it asked once the person, shown the member as it is now, says that it is none of the others.
+        FILTER EXISTS {
+          ?about prov:hadMember ?beside .
+          FILTER (?beside != ?member)
+          FILTER NOT EXISTS {
+            ?apart prov:hadMember ?member , ?beside ; cascade:countsUnderLens true ; cascade:verdict ?apartVerdict ; prov:wasAttributedTo/a prov:Person .
+            FILTER (?apartVerdict IN (cascade:Different, cascade:Separate))
+            FILTER NOT EXISTS { ?apart cascade:fromMember ?apartFrom FILTER (?apartFrom != ?member && ?apartFrom != ?beside) }
+            FILTER NOT EXISTS { ?revision prov:wasDerivedFrom ?given FILTER NOT EXISTS { ?apart prov:wasDerivedFrom ?given } }
+            FILTER NOT EXISTS { ?apart cascade:mayPrecedeStateOf ?member }
+          }
+        }
         FILTER NOT EXISTS { ?member cascade:recordKind [] FILTER NOT EXISTS { ?member cascade:subject [] } }
         FILTER (?byAPerson || NOT EXISTS { ?about prov:hadMember ?stranger . ?stranger cascade:recordKind [] FILTER NOT EXISTS { ?stranger cascade:subject [] } })
       } }
@@ -369,6 +382,10 @@ WHERE {
           FILTER NOT EXISTS { ?judged cascade:mayPrecedeStateOf ?news FILTER (?news = ?one || ?news = ?other) }
         }
         FILTER NOT EXISTS {
+          ?same cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:wasAttributedTo/a prov:Person ;
+                prov:hadMember ?one , ?other .
+        }
+        FILTER NOT EXISTS {
           ?acknowledged cascade:countsUnderLens true ; cascade:verdict cascade:Acknowledged ;
                         cascade:answersWarningOfKind cascade:MatcherJudgmentsNoLongerReached ; prov:hadMember ?one , ?other .
           FILTER NOT EXISTS { ?acknowledged prov:hadMember ?third FILTER (?third != ?one && ?third != ?other) }
@@ -409,6 +426,10 @@ WHERE {
           FILTER (?judgedVerdict IN (cascade:Different, cascade:Separate))
           FILTER NOT EXISTS { ?judged cascade:fromMember ?apartFrom FILTER (?apartFrom != ?about && ?apartFrom != ?other) }
           FILTER NOT EXISTS { ?judged cascade:mayPrecedeStateOf ?news FILTER (?news = ?about || ?news = ?other) }
+        }
+        FILTER NOT EXISTS {
+          ?same cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:wasAttributedTo/a prov:Person ;
+                prov:hadMember ?about , ?other .
         }
         FILTER NOT EXISTS { ?lapsed cascade:lapsed true ; prov:hadMember ?about , ?other }
         FILTER NOT EXISTS {
@@ -514,6 +535,10 @@ WHERE {
           FILTER (?judgedVerdict IN (cascade:Different, cascade:Separate))
           FILTER NOT EXISTS { ?judged cascade:fromMember ?apartFrom FILTER (?apartFrom != ?about && ?apartFrom != ?other) }
           FILTER NOT EXISTS { ?judged cascade:mayPrecedeStateOf ?news FILTER (?news = ?about || ?news = ?other) }
+        }
+        FILTER NOT EXISTS {
+          ?same cascade:countsUnderLens true ; cascade:verdict cascade:Same ; prov:wasAttributedTo/a prov:Person ;
+                prov:hadMember ?about , ?other .
         }
       }
       GROUP BY ?about ?other }

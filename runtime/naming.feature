@@ -606,7 +606,7 @@ Feature: Naming
     came from a document the Same does not name; a machine's over medications, once a member's current version is not one it was made
     from. It asks once: of a member that changed, no Same is listed whose records another, a person's that counts, holds too: that one
     asks it, or, where it was shown the member as it is now, has answered it. Of two persons' Sames over the same records the
-    one of the least IRI asks. A matcher's Same over other records is not asked about: it holds or ends by its rule (matcher.feature, M28). The Same still counts; a person answers it by filing a Same of their own over the records, or a Different.
+    one of the least IRI asks. Nor is it asked once a person's Different, shown that state, parts the member from each of the others. A matcher's Same over other records is not asked about: it holds or ends by its rule (matcher.feature, M28). The Same still counts; a person answers it by filing a Same of their own over the records, or a Different.
     Alex's kit shows it, P15.
 
     A judgment put into the pod after it was said (writes.feature, D1a) was filed beside every document the pod held by then, also
@@ -616,7 +616,8 @@ Feature: Naming
     (cascade:mayPrecedeStateOf). What the person said stays said: the records of a Same stay joined, and those of a Different
     apart. What comes back is the question, where there may be news: a Same is listed as changed-since-judged, a Different no longer
     takes its pair off no-longer-joined, possibly-same-medication, dates-cannot-tell or the findings of two results, and an Acknowledged no longer
-    takes off what it acknowledged. It comes back once: what the person says then, in this pod, settles it. An Acknowledged of a
+    takes off what it acknowledged. It comes back once: what the person says then, in this pod, settles it, a Same of two they had called
+    different too; the two stay apart until the older Different is taken back. An Acknowledged of a
     source that went back (A18) names the documents it is about, and covers those whenever it was said. That the question is then asked is this
     rule's choice: to miss what a source said since is the worse mistake. tests/test_copied_answers.py shows each.
 

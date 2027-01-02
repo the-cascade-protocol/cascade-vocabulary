@@ -184,6 +184,29 @@ class TestAQuestionOfAChangedSame:
         pod.brought(IN_MAY)
         assert pod.asks() == [(CHANGED, "ns"), (CHANGED, "sw")]
 
+    @pytest.mark.parametrize("copied, then, asked", [(CASCADE.Same, CASCADE.Different, CHANGED), (CASCADE.Different, CASCADE.Same, POSSIBLY)],
+                             ids=["a Different after a Same", "a Same after a Different"])
+    @pytest.mark.parametrize("engine", ENGINES)
+    def test_is_settled_by_the_other_answer_too(self, copied, then, asked, engine):
+        """is settled by the other answer too, until a record changes again"""
+        pod = pod_of(NORTH, SOUTH, IN_MAY)
+        pod.says(copied, "north", "south", at=MARCH, put_in=True)
+        assert pod.asks(engine) == [(asked, "ns")]
+        pod.says(then, "north", "south")
+        assert pod.asks(engine) == []
+        pod.brought(Said("south", "2026-06-10", more=(("medicationInstructions", "without food"),)))
+        assert pod.asks(engine) == [(CHANGED, "ns")]
+
+    def test_is_not_settled_by_a_different_of_one_of_the_others(self):
+        """is not settled by a Different of one of the others, but by one of each"""
+        pod = pod_of(NORTH, SOUTH, Said("west", "2026-02-11"))
+        pod.says(CASCADE.Same, "north", "south", "west")
+        pod.brought(IN_MAY)
+        pod.says(CASCADE.Different, "north", "south")
+        assert (CHANGED, "nsw") in pod.asks()
+        pod.says(CASCADE.Different, "south", "west")
+        assert (CHANGED, "nsw") not in pod.asks()
+
     def test_is_asked_of_a_record_the_persons_same_does_not_hold(self):
         """is asked of the matcher's where the person's does not hold all its records"""
         pod = pod_of(NORTH, SOUTH, Said("west", "2026-02-11"))
