@@ -4179,9 +4179,9 @@ cascade:followsPriorPrescription a owl:ObjectProperty ;
 
 cascade:putAsideBy a owl:ObjectProperty ;
     rdfs:label "put aside by"@en ;
-    rdfs:comment "Derived: of a medication record, another of its entry that stands before it: of a prescription, an active one that comes after it, by the day it was written or as its prior prescription (queries/derivations/prescriptions-put-aside.rq); of one that is not in use, one that is (queries/derivations/medications-put-aside-by-one-in-use.rq); and that no person's Before outweighs, nor a person's own entry of the first (rule C6e). The entry takes neither its lead, its status nor its date from the one put aside while the other is in the running. It says nothing of which to follow: both are in the entry, and cascade:directionsDifferFrom says when their directions differ."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
-    rdfs:range cascade:PrescribedOrReportedMedication .
+    rdfs:comment "Derived: of a medication record, another of its entry that stands before it: of a prescription, an active one that comes after it, by the day it was written or as its prior prescription (queries/derivations/prescriptions-put-aside.rq); of one that is not in use, one that is (queries/derivations/medications-put-aside-by-one-in-use.rq); and that no person's Before outweighs, nor a person's own entry of the first (rule C6e). The entry takes neither its lead, its status nor its date from the one put aside while the other is in the running. It says nothing of which to follow: both are in the entry, and cascade:directionsDifferFrom says when their directions differ. Of a condition record that is resolved, inactive or in remission, another of its entry that is active, recurring or relapsed, where both have codes of some system and none of those agree: the entry takes neither its lead, its status nor its dates from the one put aside (queries/derivations/conditions-put-aside-by-one-of-another-code.rq, rule C6)."@en ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:ProblemOrDiagnosis ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( cascade:PrescribedOrReportedMedication cascade:ProblemOrDiagnosis ) ] .
 
 cascade:comparedMedicationMember a owl:ObjectProperty ;
     rdfs:label "compared medication member"@en ;

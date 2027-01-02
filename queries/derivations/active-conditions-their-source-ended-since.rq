@@ -7,6 +7,7 @@
 # document that says it is over was made on a later day than each that gives the active one as it now is, and nothing else
 # gives it. Nor is it where the active record gives no onset, and the end that the other gives can be before a day on which the
 # source still said active: that end is of an episode before, and says nothing of the illness it said was active then.
+# Nor is it where their codes differ: what the source ended is then another illness (conditions-put-aside-by-one-of-another-code.rq).
 # A record's own change time does not show it: a server that changed one record later still gives the other.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
@@ -18,6 +19,7 @@ WHERE {
   ?over cascade:listedBy ?source ; pav:hasCurrentVersion ?overNow ; cascade:candidateSighting ?ended .
   ?ended cascade:sightingOf/cascade:version ?overNow ; cascade:observedAsOfBasis ?basis ; cascade:observedAsOf ?endedAt .
   FILTER (?basis = cascade:ObservedFromDocumentCreated)
+  FILTER NOT EXISTS { ?over cascade:putAsideBy ?active }
   FILTER NOT EXISTS { ?ended cascade:observationTimeDiscountedBy ?discount }
   FILTER EXISTS { ?active cascade:candidateSighting/cascade:sightingOf/cascade:version ?activeNow }
   FILTER NOT EXISTS {

@@ -1,0 +1,55 @@
+# The records that say a condition is over, each with one of its entry that says it is active under another code
+# (cascade:putAsideBy, C6). entry-sightings.rq takes neither the entry's lead nor its status from the one that is over while the
+# other is in the running, whichever is newer, and date-member-candidates.rq no date. FHIR R4's clinicalStatus is "The clinical
+# status of the condition", the record's own: that an arthritis of the right knee is resolved says nothing of the left knee's.
+# That the entry then reads as active is this vocabulary's choice, and no source's word: to miss an illness that is still there
+# is the worse mistake. active-allergies-beside-one-over.rq says beside it that one is over.
+# Their codes differ when both have codes of some system and none of those agree. Two agree when they are one code, or are
+# ICD-10-CM or ICD-9-CM codes of which one is the start of the other: a category and a code under it (M27).
+# What a person said comes first: one they placed by a Before, outside a cycle, after any that is active is not put aside,
+# nor is any of an entry of which they entered themselves that the condition is over.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX pav: <http://purl.org/pav/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+CONSTRUCT { ?over cascade:putAsideBy ?active }
+WHERE {
+  { SELECT DISTINCT ?over ?active ?entry ?overState ?ended ?going
+    WHERE {
+      ?over cascade:recordKind "Condition" ; cascade:inEntry ?entry ; cascade:currentRevision ?overState ; pav:hasCurrentVersion ?ended .
+      ?ended cascade:clinicalStatus ?status .
+      FILTER (?status IN ("resolved", "inactive", "remission"))
+      ?active cascade:inEntry ?entry ; pav:hasCurrentVersion ?going .
+      ?going cascade:clinicalStatus ?goes .
+      FILTER (?goes IN ("active", "recurrence", "relapse"))
+    } }
+  FILTER NOT EXISTS { ?over cascade:currentVersionNegativeStatement ?overSaysNo }
+  FILTER NOT EXISTS { ?active cascade:currentVersionNegativeStatement ?activeSaysNo }
+  FILTER EXISTS {
+    ?ended cascade:conditionCode|cascade:conditionCodeInOtherSystem ?code .
+    ?going cascade:conditionCode|cascade:conditionCodeInOtherSystem ?other .
+    BIND (IF(isIRI(?code), REPLACE(STR(?code), "[^/]*$", ""), STR(DATATYPE(?code))) AS ?system)
+    FILTER (?system = IF(isIRI(?other), REPLACE(STR(?other), "[^/]*$", ""), STR(DATATYPE(?other))))
+    FILTER NOT EXISTS {
+      ?ended cascade:conditionCode|cascade:conditionCodeInOtherSystem ?agreeing .
+      ?going cascade:conditionCode|cascade:conditionCodeInOtherSystem ?otherAgreeing .
+      FILTER (IF(isIRI(?agreeing), REPLACE(STR(?agreeing), "[^/]*$", ""), STR(DATATYPE(?agreeing)))
+              = IF(isIRI(?code), REPLACE(STR(?code), "[^/]*$", ""), STR(DATATYPE(?code))))
+      FILTER (sameTerm(?agreeing, ?otherAgreeing)
+              || (isIRI(?agreeing) && isIRI(?otherAgreeing)
+                  && REGEX(STR(?agreeing), "^https://ns\\.cascadeprotocol\\.org/codes/icd(10|9)cm/")
+                  && (STRSTARTS(STR(?agreeing), STR(?otherAgreeing)) || STRSTARTS(STR(?otherAgreeing), STR(?agreeing)))))
+    }
+  }
+  FILTER NOT EXISTS {
+    ?entered cascade:inEntry ?entry ; cascade:currentRevision ?enteredState ; pav:hasCurrentVersion/cascade:clinicalStatus ?word .
+    FILTER (?word IN ("resolved", "inactive", "remission"))
+    FILTER NOT EXISTS { ?enteredState prov:wasDerivedFrom ?document }
+  }
+  FILTER NOT EXISTS {
+    ?earlier cascade:judgedBefore+ ?overState .
+    FILTER NOT EXISTS { ?overState cascade:judgedBefore+ ?earlier }
+    ?before cascade:currentRevision ?earlier ; cascade:inEntry ?entry ; pav:hasCurrentVersion/cascade:clinicalStatus ?stillGoing .
+    FILTER (?stillGoing IN ("active", "recurrence", "relapse"))
+  }
+}
