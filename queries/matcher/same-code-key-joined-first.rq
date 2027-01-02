@@ -1,7 +1,10 @@
 # Two records of one kind match when their current versions share a code under one property: an allergen's code, or
-# a procedure's or a condition's SNOMED CT code. Any dates are ignored. Each ordered pair is a row.
+# a procedure's or a condition's SNOMED CT code. Dates are ignored, but that a plan
+# (cascade:planned true) for a day after the last of one not done is another act, still to come: each date is read as the days its
+# precision covers. Each ordered pair is a row.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 
 SELECT DISTINCT ?record ?other
 WHERE {
@@ -14,4 +17,20 @@ WHERE {
   ?record cascade:recordKind ?kind .
   ?other cascade:recordKind ?otherKind .
   FILTER (?record != ?other && sameTerm(?kind, ?otherKind))
+  FILTER NOT EXISTS {
+    ?version cascade:planned ?isPlanned ; cascade:displayDate ?plannedFor .
+    ?otherVersion cascade:workflowStatus ?status ; cascade:displayDate ?notDoneOn .
+    VALUES (?plannedDated ?plannedLength ?plannedFirst) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+    VALUES (?notDated ?notLength ?notLast) { (xsd:gYear 4 "-12-31") (xsd:gYearMonth 7 "-31") (xsd:date 10 "") (xsd:dateTime 10 "") }
+    FILTER (?isPlanned = true && STR(?status) = "not-done" && DATATYPE(?plannedFor) = ?plannedDated && DATATYPE(?notDoneOn) = ?notDated
+            && CONCAT(SUBSTR(STR(?plannedFor), 1, ?plannedLength), ?plannedFirst) > CONCAT(SUBSTR(STR(?notDoneOn), 1, ?notLength), ?notLast))
+  }
+  FILTER NOT EXISTS {
+    ?otherVersion cascade:planned ?isPlanned ; cascade:displayDate ?plannedFor .
+    ?version cascade:workflowStatus ?status ; cascade:displayDate ?notDoneOn .
+    VALUES (?plannedDated ?plannedLength ?plannedFirst) { (xsd:gYear 4 "-01-01") (xsd:gYearMonth 7 "-01") (xsd:date 10 "") (xsd:dateTime 10 "") }
+    VALUES (?notDated ?notLength ?notLast) { (xsd:gYear 4 "-12-31") (xsd:gYearMonth 7 "-31") (xsd:date 10 "") (xsd:dateTime 10 "") }
+    FILTER (?isPlanned = true && STR(?status) = "not-done" && DATATYPE(?plannedFor) = ?plannedDated && DATATYPE(?notDoneOn) = ?notDated
+            && CONCAT(SUBSTR(STR(?plannedFor), 1, ?plannedLength), ?plannedFirst) > CONCAT(SUBSTR(STR(?notDoneOn), 1, ?notLength), ?notLast))
+  }
 }

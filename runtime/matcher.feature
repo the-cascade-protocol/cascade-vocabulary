@@ -533,7 +533,9 @@ Feature: The matcher's procedure
     - R1, cascade:SameCodeRule, justified cascade:SameCode: queries/matcher/same-code-key-joined-first.rq, for allergies
       and procedures. R1 reads a procedure's or a condition's code only where its IRI is in SNOMED CT's space,
       http://snomed.info/id/: two procedures coded CPT 36415 a year apart are two entries, and a CPT or an ICD-10-CM code
-      joins nothing under R1.
+      joins nothing under R1. Nor does R1 join a plan (cascade:planned true) with an act not done (not-done) of an earlier day: a procedure
+      called off in March and planned again for September is still to come, and an entry of both would show only that it was not done.
+      That is our choice. A plan for that day or before, or where either gives no day, is joined with it.
     - R2, cascade:SameCodeAndDateRule, justified cascade:SameCodeAndDate:
       queries/matcher/same-code-and-day-or-exact-time-key-joined-first.rq, for immunizations only. Two shots of one code
       on one day or at one time its source wrote to the second (M23).
