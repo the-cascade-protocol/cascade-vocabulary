@@ -1,8 +1,8 @@
 # Who lists each record of a medication (cascade:listedBy, C6h). So the review asks one question for one
 # source's whole list (queries/reads/review.rq), and an answer stands for what the same source says again
-# (uses-given-again.rq). And who lists each record of an allergy or a condition that one record says is active and another
-# that it is over, so that the same said again under a new name is known (allergies-that-say-the-same.rq), and a source that has
-# changed its mind (active-conditions-their-source-ended-since.rq). Of the document the record's current revision came from: its custodian
+# (uses-given-again.rq), and a stop by another source is told from one's own (reports-stopped-by-another-source.rq). And who
+# lists each record of an allergy or a condition, so that the same said again under a new name is known
+# (allergies-that-say-the-same.rq), and a source that has changed its mind (active-conditions-their-source-ended-since.rq). Of the document the record's current revision came from: its custodian
 # (cascade:CustodianRole), else its server, the IRI its cascade:serverBaseUrl is, as
 # cascade:pulledFrom names one, else the document itself; the least where there are several. Of one that no document gave,
 # which the person entered, its entry.
@@ -11,13 +11,12 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 
 CONSTRUCT { ?report cascade:listedBy ?source }
 WHERE {
-  { ?report cascade:recordKind "Medication" ; cascade:inEntry ?entry }
-  UNION
-  { SELECT DISTINCT ?entry ?report WHERE { ?going cascade:activeWhereOver ?over ; cascade:inEntry ?entry . ?report cascade:inEntry ?entry } }
+  ?report cascade:recordKind ?kind ; cascade:inEntry ?entry .
+  FILTER (?kind IN ("Medication", "Allergy", "Condition"))
   OPTIONAL {
     { SELECT ?report (MIN(STR(?organization)) AS ?custodian)
       WHERE {
-        { ?report cascade:currentVersionStatusLifecycle ?class } UNION { ?going cascade:activeWhereOver/cascade:inEntry/^cascade:inEntry ?report }
+        ?report cascade:recordKind ?itsKind . FILTER (?itsKind IN ("Medication", "Allergy", "Condition"))
         ?report cascade:currentRevision/prov:wasDerivedFrom/prov:wasGeneratedBy/prov:qualifiedAssociation ?as .
         ?as prov:hadRole ?role ; prov:agent ?organization .
         FILTER (?role = cascade:CustodianRole)
@@ -27,7 +26,7 @@ WHERE {
   OPTIONAL {
     { SELECT ?report (MIN(STR(?base)) AS ?server)
       WHERE {
-        { ?report cascade:currentVersionStatusLifecycle ?class } UNION { ?going cascade:activeWhereOver/cascade:inEntry/^cascade:inEntry ?report }
+        ?report cascade:recordKind ?itsKind . FILTER (?itsKind IN ("Medication", "Allergy", "Condition"))
         ?report cascade:currentRevision/prov:wasDerivedFrom/cascade:serverBaseUrl ?base .
       }
       GROUP BY ?report }
@@ -35,7 +34,7 @@ WHERE {
   OPTIONAL {
     { SELECT ?report (MIN(STR(?from)) AS ?document)
       WHERE {
-        { ?report cascade:currentVersionStatusLifecycle ?class } UNION { ?going cascade:activeWhereOver/cascade:inEntry/^cascade:inEntry ?report }
+        ?report cascade:recordKind ?itsKind . FILTER (?itsKind IN ("Medication", "Allergy", "Condition"))
         ?report cascade:currentRevision/prov:wasDerivedFrom ?from .
       }
       GROUP BY ?report }
