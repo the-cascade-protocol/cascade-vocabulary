@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ns.cascadeprotocol.org/api/importRead.schema.json",
   "title": "import (a read)",
-  "description": "pod.store.import(import): one import or entry session with every record it wrote, what its adapter did not carry and the findings filed on what it wrote, read as queries/reads/import.rq and queries/reads/not-carried.rq read them. Its file is importRead so that the call a session makes to bring records in keeps the name import. The request is $defs/request, the answer $defs/answer; for an act the pod does not hold the JavaScript call gives undefined, which this schema writes as null (the HTTP route refuses it).",
+  "description": "pod.store.import(import): one import or entry session with every record it wrote, what its adapter did not carry, what its adapter reported and the findings filed on what it wrote, read as queries/reads/import.rq, queries/reads/not-carried.rq and queries/reads/adapter-gaps.rq read them. Its file is importRead so that the call a session makes to bring records in keeps the name import. The request is $defs/request, the answer $defs/answer; for an act the pod does not hold the JavaScript call gives undefined, which this schema writes as null (the HTTP route refuses it).",
   "$ref": "#/$defs/request",
   "$defs": {
     "request": {
@@ -41,11 +41,24 @@
             "count": "notCarried[].count",
             "first": "notCarried[].first"
           }
+        },
+        {
+          "query": "queries/reads/adapter-gaps.rq",
+          "columns": {
+            "import": "id",
+            "document": "adapterGaps[].document",
+            "count": null,
+            "kind": "adapterGaps[].gaps[].kind",
+            "ofKind": null,
+            "places": "adapterGaps[].gaps[].at"
+          }
         }
       ],
       "x-cascade-runtime-adds": [
         "kind", "started", "label", "adapter", "documents[]", "documentRefs[]", "added", "changed", "importedFor.judgment", "importedFor.person",
-        "records[].ref", "records[].kind", "records[].revisionRef", "findings[]"
+        "records[].ref", "records[].kind", "records[].revisionRef", "findings[]",
+        "adapterGaps[].documentRef", "adapterGaps[].gaps[].value", "adapterGaps[].gaps[].record",
+        "adapterGaps[].gaps[].recordRef"
       ]
     },
     "read": {
@@ -84,7 +97,7 @@
           }
         },
         "notCarried": {
-          "description": "The places in the documents' schema the adapter did not carry.",
+          "description": "The places in the documents' schema the adapter did not carry: no rule of it reads them, so they are counted by place. What it read and did not write is in `adapterGaps`.",
           "type": "array",
           "items": {
             "type": "object",
@@ -101,13 +114,18 @@
             "additionalProperties": false
           }
         },
+        "adapterGaps": {
+          "description": "What the adapter reported of each document the import used, one item for each document.",
+          "type": "array",
+          "items": { "$ref": "reads.schema.json#/$defs/documentGaps" }
+        },
         "findings": {
           "description": "Findings filed on what it wrote.",
           "type": "array",
           "items": { "$ref": "common.schema.json#/$defs/fullName" }
         }
       },
-      "required": ["records", "notCarried", "findings"],
+      "required": ["records", "notCarried", "adapterGaps", "findings"],
       "unevaluatedProperties": false
     }
   }

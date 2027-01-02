@@ -1,0 +1,27 @@
+# What an adapter reported of a document as it converted it, by the import that used the document: values it did not write,
+# or wrote with a loss. Each row is one kind (a cascade:AdapterGap, kept with the document): the kind (oa:hasBody, a
+# concept of the adapter's own scheme of gaps), how many there are of it, and the places, a JSON array of each one's at,
+# value and record (cascade:gapPlaces). queries/reads/not-carried.rq gives the other half: the places no rule of the
+# adapter reads. A kind has a row for each array its places are split into.
+#
+# Every document has a row. cascade:adapterGapCount is zero for one whose adapter reported nothing, and unbound for one
+# kept before a runtime kept these: whether its adapter reported any is not known.
+#
+# The runtime's call is GET /imports/{import}, its adapterGaps, which gives each place as a row of its own. Bind ?import
+# to ask of one import.
+PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
+PREFIX oa: <http://www.w3.org/ns/oa#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+
+SELECT ?import ?document ?count ?kind ?ofKind ?places
+WHERE {
+  ?import a cascade:DocumentImport ; prov:used ?document .
+  OPTIONAL { ?document cascade:adapterGapCount ?count }
+  OPTIONAL {
+    ?target oa:hasSource ?document .
+    ?gap oa:hasTarget ?target ; oa:hasBody ?kind ; a ?class .
+    FILTER (?class = cascade:AdapterGap)
+    OPTIONAL { ?gap cascade:adapterGapCount ?ofKind }
+    OPTIONAL { ?gap cascade:gapPlaces ?places }
+  }
+}
