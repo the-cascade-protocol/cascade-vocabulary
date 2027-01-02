@@ -177,6 +177,14 @@ class Answered:
         return newest is not None and newest[0] == CASCADE.StoppedTaking and all(
             self.was_shown(name, *newest[1:]) for name in names if self.is_in_use(name))
 
+    def said_since(self, names, questions):
+        """Whether they said since, of a medicine of the same code, that they take it or are not sure, where a list says that it is not taken."""
+        question = set().union(*(each for each in questions if each & names))
+        codes, at = {self.states[name].code for name in question}, next(at for _, at, shown in reversed(self.answers_given) if names & set(shown))
+        return any(self.states[name].status == "not-taken" for name in question) and any(
+            verdict != CASCADE.StoppedTaking and given > at and codes & {self.states[name].code for name in shown}
+            for verdict, given, shown in self.answers_given)
+
     def was_shown(self, name, at, shown):
         since = [(each, said) for given, each, said in self.given if given > at and (each == name or self.source[each] == self.source[name])]
         if name in shown:
@@ -233,7 +241,7 @@ def told(seed):
         for names, listed in view[0].items():
             if not listed:
                 story.met["off the list"] += 1
-                assert story.may_be_off(names), f"{names} after {what}, step {step}, {story.states}, {story.answer}"
+                assert story.may_be_off(names) and not story.said_since(names, view[2]), f"{names} after {what}, step {step}, {story.states}, {story.answer}"
             elif story.answer and story.answer[0] == CASCADE.StoppedTaking:
                 story.met["a prescription not asked about"] += any("p" in name for name in names)
     return story.met
@@ -252,10 +260,11 @@ def test_holds_until_a_source_says_something_new(seed):
 
 @pytest.mark.parametrize("story, meets", [
     (28, {"medicine", "dose", "came back", "a prescription not asked about"}), (74, {"held", "off the list", "over one entry of several"}),
-    (90, {"strength", "status"})])
+    (90, {"strength", "status"}), (94, {"off the list"}), (247, {"off the list"})])
 def test_holds_in_a_story_that_meets(story, meets):
-    """The same of three stories that meet each case: an answer that holds, one over one entry of several, a changed medicine,
-    one that was stopped or had another dose and came back, and a prescription that was not asked about
+    """The same of stories that meet each case: an answer that holds, one over one entry of several, a changed medicine,
+    one that was stopped or had another dose and came back, and a prescription that was not asked about; and of two in which a
+    newer answer on another row was that they take it, or are not sure
 
     @rule currency C6h
     """
@@ -489,3 +498,55 @@ class TestTheSameFilesAgainAndAgain:
             brings(time)
             asked.append(answers())
         assert asked[0] == 1 and sum(asked[1:]) <= 1 and asked[2:] == [0, 0, 0], asked
+
+
+class TestAnOlderStoppedTaking:
+    """An answer that the person stopped taking a medicine, and a newer one on another row of it that says something else ·
+    queries/derivations/answers-that-settle-a-question.rq
+
+    @rule currency C6h
+    """
+
+    ENDED = report("completed", "2018-02-01", "2026-11-01", made=NOVEMBER)
+    WITHDRAWN = given(OPEN, NOVEMBER, status="entered-in-error")
+
+    def told(self, over, then, last):
+        """North gives no end, south prescribes and east says that it is not taken; what the person answers, and north's next file."""
+        pod = Medicines()
+        pod.lists("north", OPEN, custodian="north")
+        pod.lists("south", PRESCRIBED, custodian="south")
+        pod.lists("east", LIST, custodian="east")
+        assert shows(pod) == (2, {NOT_TAKEN})
+        pod.is_answered(CASCADE.StoppedTaking, *over)
+        assert shows(pod) == (0, set())
+        if then is not None:
+            pod.import_()
+            pod.is_answered(then, "north")
+            assert shows(pod) == (2, set())
+        pod.lists("north", last, custodian="north")
+        return pod
+
+    @on_engines("last, listed", [(ENDED, 1), (given(TAKEN, NOVEMBER), 2), (WITHDRAWN, 1)], ids=["ended", "active", "withdrawn"], rdflib=[0, 1, 2])
+    @pytest.mark.parametrize("then", [CASCADE.Taking, CASCADE.NotSureIfTaking], ids=["taking", "not sure"])
+    @pytest.mark.parametrize("over", [("south",), ("north", "south", "east")], ids=["of the prescription", "of all"])
+    def test_takes_nothing_off_the_list_over_a_newer_answer(self, over, then, last, listed, engine):
+        """leaves the prescription listed and asked about once north's row leaves the question, and the next answer settles it"""
+        pod = self.told(over, then, last)
+        assert shows(pod, engine) == (listed, {NOT_TAKEN})
+        pod.import_()
+        pod.is_answered(CASCADE.StoppedTaking, "south")
+        assert shows(pod, engine) == (listed - 1, set())
+        pod.lists("east", given(LIST, DECEMBER), custodian="east")
+        assert shows(pod, engine) == (listed - 1, set())
+
+    def test_takes_it_off_where_nothing_newer_was_said(self):
+        """takes the prescription off the list where the person said nothing since"""
+        assert shows(self.told(("south",), None, self.ENDED)) == (0, set())
+
+    def test_is_not_held_back_by_an_answer_on_another_medicine(self):
+        """takes the prescription off the list though the person said since that they take a medicine of another code"""
+        pod = self.told(("south",), None, self.ENDED)
+        pod.lists("other", replace(PRESCRIBED, name="metformin 500 MG Oral Tablet", code=METFORMIN), custodian="south")
+        pod.import_()
+        pod.is_answered(CASCADE.Taking, "other")
+        assert shows(pod) == (1, set())
