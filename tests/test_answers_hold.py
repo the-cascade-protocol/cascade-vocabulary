@@ -536,7 +536,7 @@ class TestAnOlderStoppedTaking:
         pod.import_()
         pod.is_answered(CASCADE.StoppedTaking, "south")
         assert shows(pod, engine) == (listed - 1, set())
-        pod.lists("east", given(LIST, DECEMBER), custodian="east")
+        pod.lists("east", given(LIST, "2026-11-05"), custodian="east")
         assert shows(pod, engine) == (listed - 1, set())
 
     def test_takes_it_off_where_nothing_newer_was_said(self):

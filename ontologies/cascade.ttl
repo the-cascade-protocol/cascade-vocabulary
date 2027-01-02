@@ -4365,7 +4365,7 @@ cascade:reachesQuestion a owl:ObjectProperty ;
 
 cascade:settlesQuestion a owl:ObjectProperty ;
     rdfs:label "settles question"@en ;
-    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, the entry that names a question it settles (cascade:askedAboutWith): it stands (cascade:answersUseOf, cascade:answersRepeatOf) for a record of one entry asked about, and every other record that cascade:leavesOpen the question is one it stands for, or agrees with it, being the newest answer, or is of another entry while the answer still reaches the whole question (cascade:reachesQuestion) (queries/derivations/answers-that-settle-a-question.rq, rule C6h)."@en ;
+    rdfs:comment "Derived: of a person's counting cascade:Taking, cascade:StoppedTaking or cascade:NotSureIfTaking, the entry that names a question it settles (cascade:askedAboutWith): it stands (cascade:answersUseOf, cascade:answersRepeatOf) for a record of one entry asked about, and every other record that cascade:leavesOpen the question is one it stands for, or agrees with it, being the newest answer, or is of another entry while the answer still reaches the whole question (cascade:reachesQuestion). None settles a question with a cascade:besideNotTaken whose newest answer is a cascade:StoppedTaking, where a later cascade:Taking or cascade:NotSureIfTaking is over a medication of the same RxNorm code or NDC (queries/derivations/answers-that-settle-a-question.rq, rule C6h)."@en ;
     rdfs:domain cascade:Judgment .
 
 cascade:listedAsTaken a owl:DatatypeProperty ;

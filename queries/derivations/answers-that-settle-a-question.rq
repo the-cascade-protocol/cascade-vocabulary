@@ -7,6 +7,9 @@
 # older answer none agrees, as the person has said something else since, nor with one put into the pod after it was said (D1a). One on hold agrees with neither.
 # The question is of the medicine and not of one record, so an answer over one entry of it settles it for the others, whatever the
 # app that took it knew of them, while it is still the question that was answered (cascade:reachesQuestion, answers-that-reach-a-question.rq).
+# Nothing settles a question with a list that says the medicine is not taken, where the newest answer over it is "stopped taking" and
+# the person said since, over a medicine of the same RxNorm code or NDC, that they take it or are not sure: a row that left the
+# question takes that newer answer with it, and the older one would hide what they said last that they may take.
 PREFIX cascade: <https://ns.cascadeprotocol.org/cascade#>
 PREFIX pav: <http://purl.org/pav/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
@@ -38,5 +41,30 @@ WHERE {
               || (?verdict = cascade:Taking && (?class = cascade:MedicationActive || EXISTS { ?any cascade:reportWithNoStopDate ?each })))
     }
     FILTER (EXISTS { ?each cascade:inEntry ?entry } || NOT EXISTS { ?answer cascade:reachesQuestion ?question })
+  }
+  MINUS {
+    SELECT DISTINCT ?question
+    WHERE {
+      { SELECT DISTINCT ?question ?stoppedAt
+        WHERE {
+          ?stopped cascade:verdict cascade:StoppedTaking ; cascade:countsUnderLens true ; prov:wasAttributedTo/a prov:Person ;
+                   prov:generatedAtTime ?stoppedAt ; prov:hadMember/cascade:inEntry/cascade:askedAboutWith ?question .
+          FILTER EXISTS { ?inUse cascade:leavesOpen ?question ; cascade:besideNotTaken ?list }
+          FILTER NOT EXISTS {
+            ?over cascade:inEntry/cascade:askedAboutWith ?question .
+            ?next prov:hadMember ?over ; cascade:countsUnderLens true ; cascade:verdict ?nextVerdict ;
+                  prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?nextAt .
+            FILTER (?nextVerdict IN (cascade:Taking, cascade:StoppedTaking, cascade:NotSureIfTaking))
+            FILTER (?nextAt > ?stoppedAt || (?nextAt = ?stoppedAt && STR(?next) > STR(?stopped)))
+          }
+        } }
+      VALUES ?code { cascade:rxNormCode cascade:ndcCode }
+      ?open cascade:leavesOpen ?question ; pav:hasCurrentVersion ?openNow . ?openNow ?code ?shared .
+      ?mateNow ?code ?shared . ?mate pav:hasCurrentVersion ?mateNow ; cascade:recordKind "Medication" ; cascade:inEntry/^cascade:inEntry ?elsewhere .
+      ?since prov:hadMember ?elsewhere ; cascade:countsUnderLens true ; cascade:verdict ?sinceVerdict ;
+             prov:wasAttributedTo/a prov:Person ; prov:generatedAtTime ?sinceAt .
+      FILTER (?sinceVerdict IN (cascade:Taking, cascade:NotSureIfTaking))
+      FILTER (?sinceAt > ?stoppedAt)
+    }
   }
 }

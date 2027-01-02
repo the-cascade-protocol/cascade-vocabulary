@@ -1118,6 +1118,10 @@ Feature: Currency
     and the same files again, however often, ask nothing more.
     One that a list joins to it later was not asked about: a prescription written after the day a list was of, which the list
     reaches only as it is given again on a later day, stays on the list until the person is asked. That is once: their next answer covers it.
+    An older "stopped taking" settles nothing over a newer "taking" or "not sure". The newer one may be over a row that has since left the
+    question, as its source now says that the use ended, or withdrew the record. So where a list says that the medicine is not taken,
+    and the newest answer over the question is "stopped taking", a later "taking" or "not sure" over a medicine of the same RxNorm code
+    or NDC keeps the question open: the medication stays listed, and the person is asked once more.
     A list in use that is given again on a later day puts an older stop or "not taken" behind it, and the word would go with
     the question. Where the person had answered that they stopped taking it, and the list says only what it said then, the word
     stays (cascade:stillAgainst), and the answer with it: the medication does not come back to what is taken with nothing new said.
