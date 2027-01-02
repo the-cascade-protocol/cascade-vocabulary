@@ -118,3 +118,41 @@ class TestNotToBeDone:
             pod = brought(P, [SCOPE, planned("south", "2026-09-01", "2026-11-01", procedureCode=COLONOSCOPY)])
             pod.joins(*PAIR)
             assert dates(pod) == {PAIR: "2026-11-01"}
+
+
+def not_done(day, **more):
+    return scope("south", "2026-09-20", day, "not-done", **more)
+
+
+def later_plan(day="2026-09-10"):
+    return planned("north", "2026-06-01", day, procedureCode=COLONOSCOPY)
+
+
+# A plan and one not done, and whether R1 gives the two as the same.
+OF_ONE_CODE = {
+    "planned again for a later day": ([later_plan(), not_done("2026-03-10")], False),
+    "planned for that day": ([later_plan(), not_done("2026-09-10")], True),
+    "planned for an earlier day": ([later_plan(), not_done("2026-09-12")], True),
+    "planned for a later day of a month or a year that holds the other": ([later_plan("2026-09"), not_done("2026-09-10")], True),
+    "planned for a later month": ([later_plan("2026-10"), not_done("2026-09")], False),
+    "one not done on no day": ([later_plan(), not_done(None)], True),
+    "a plan for no day": ([says("north", "2026-06-01", planned=True, procedureCode=COLONOSCOPY), not_done("2026-03-10")], True),
+    "two plans": ([later_plan(), planned("south", "2026-09-01", "2026-11-01", procedureCode=COLONOSCOPY)], True),
+    "two not done": ([scope("north", "2026-06-01", "2026-09-10", "not-done"), not_done("2026-03-10")], True),
+    "a later plan, and one not to be done": ([later_plan(), asked_not("south", "2026-09-01", procedureCode=COLONOSCOPY)], True),
+}
+
+
+class TestPlannedAgain:
+    """A procedure not done, and a plan of it · queries/matcher/same-code-key-joined-first.rq
+
+    @rule matcher M4d
+    """
+
+    @pytest.mark.parametrize("engine", ["oxigraph", "rdflib"])
+    @pytest.mark.parametrize("name", OF_ONE_CODE)
+    def test_joins_no_plan_for_a_later_day(self, name, engine):
+        """gives the two as the same, both ways round, unless the plan is for a day after that of the one not done"""
+        documents, same = OF_ONE_CODE[name]
+        rows = brought(P, documents).derived(engine, EVERYDAY).select(query("matcher/same-code-key-joined-first.rq"))
+        assert sorted((name_of(row["record"]), name_of(row["other"])) for row in rows) == ([PAIR, PAIR[::-1]] if same else [])
