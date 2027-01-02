@@ -4237,7 +4237,7 @@ cascade:DoNotTakeDisagreement a skos:Concept ;
     skos:inScheme cascade:EntryDisagreements ;
     skos:prefLabel "one record says do not take"@en ;
     skos:notation "do-not-take" ;
-    skos:definition "A record asks that the medication not be taken (cascade:MedicationDoNotTake), and another record of the medication, one in the entry, does not. FHIR R4's MedicationRequest.doNotPerform: \"If true indicates that the provider is asking for the medication request not to occur.\" Which such record counts is cascade:MedicationDoNotTake's to say, from FHIR R4's Request.status: one withdrawn, stopped, on hold, a draft or satisfied does not. That a record in another entry counts when it shares an RxNorm code or an NDC, or asks it of an ingredient of the medication, is this vocabulary's choice. A warning of this kind is about the records on both sides."@en ;
+    skos:definition "A record asks that the medication not be taken (cascade:MedicationDoNotTake), and another record of the medication, one in the entry, does not; or a record asks that a vaccination not be given or a procedure not be done (cascade:doNotPerform), and one in the entry plans it (cascade:planned). FHIR R4's MedicationRequest.doNotPerform: \"If true indicates that the provider is asking for the medication request not to occur.\" Which such record counts is cascade:MedicationDoNotTake's to say, from FHIR R4's Request.status: one withdrawn, stopped, on hold, a draft or satisfied does not. That a record in another entry counts when it shares an RxNorm code or an NDC, or asks it of an ingredient of the medication, is this vocabulary's choice; so is that one of a vaccination or a procedure counts when it shares a code by the matcher's rules. A warning of this kind is about the records on both sides."@en ;
     cascade:disagreementProperty cascade:besideDoNotTake .
 
 cascade:SaysNoDisagreement a skos:Concept ;
@@ -4325,9 +4325,7 @@ cascade:disagreementProperty a owl:AnnotationProperty ;
 
 cascade:besideDoNotTake a owl:ObjectProperty ;
     rdfs:label "beside do not take"@en ;
-    rdfs:comment "Derived: of a medication record that makes no negative statement and is no proposal, a record that asks that the medication not be taken, in its own entry or in another that has a code of its own or asks it of an ingredient of it (queries/derivations/do-not-take-disagreements.rq, rule C6h). It says what each states, never which to follow."@en ;
-    rdfs:domain cascade:PrescribedOrReportedMedication ;
-    rdfs:range cascade:PrescribedOrReportedMedication .
+    rdfs:comment "Derived: of a record that plans a vaccination or a procedure, one that asks that it not be given or done (queries/derivations/not-to-be-done-beside-planned.rq); and of a medication record that makes no negative statement and is no proposal, a record that asks that the medication not be taken, in its own entry or in another that has a code of its own or asks it of an ingredient of it (queries/derivations/do-not-take-disagreements.rq, rule C6h). It says what each states, never which to follow."@en .
 
 cascade:namesIngredient a owl:ObjectProperty ;
     rdfs:label "names ingredient"@en ;

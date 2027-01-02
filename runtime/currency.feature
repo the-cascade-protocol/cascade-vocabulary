@@ -931,6 +931,16 @@ Feature: Currency
       (cascade:combinesIngredient, RxNorm's has_part, https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix1.html).
       A request of one strength is not of another that shares no code with it. Where the two share the ingredient's code beside their own it counts all the
       same: a brand and its generic look alike to the table, and to miss a request is the worse mistake.
+      Of a vaccination or a procedure the word is on a plan of it (cascade:planned true) beside a record that asks that it not be
+      given or done (cascade:doNotPerform true). FHIR R4's ServiceRequest.doNotPerform
+      (https://hl7.org/fhir/R4/servicerequest-definitions.html): "Set this to true if the record is saying that the
+      service/procedure should NOT be performed." The two are of one entry, or of two that share a code by the matcher's rules for the
+      kind (R1, R2 and R4), and no day is asked for: the same page says of it "In general, only the code and timeframe will be present",
+      and no term holds that timeframe yet, so what is asked of one season alone is marked beside a plan for another, a known limit. The plan is marked
+      whichever was said first: our choice. A record that it was given or done is no plan, and has no word. A person's Different ends the
+      word and the question between two entries, as it does a says-no.
+      Nor is the day of such a plan the entry's (C6) while another of its records says that it is not to be done, or was not done
+      (date-member-candidates.rq): the day a thing was planned for is no day of what its entry then says, and the record keeps it.
     - says-no: a record of the entry does not say no, and another, of the entry or of another one, does: the one makes no negative
       statement, and the other is refuted, stated as absent, not done or says that none is known (cascade:besideSaysNo). These are four statements
       (cascade:NegativeStatements quotes the standards) and each member keeps its own. The entry's status may be either's: a
@@ -1217,7 +1227,7 @@ Feature: Currency
     settles the question, and comes back once a source says something new. One that its sources plainly give as active, with
     none of them, stays listed (L3).
 
-    A person's Different between the two takes nothing off a do-not-take: the medicine is the same by its code. Of a says-no of two entries it
+    A person's Different between the two takes nothing off a do-not-take of a medication: the medicine is the same by its code. Of a says-no of two entries it
     ends the word and the question: what one record rules out is then not what the other states, nor what another of that one's entry does. One said before this pod held what
     a source says now (N16) ends neither. The person answers a
     do-not-take and a says-no with an Acknowledged of that word (writes.feature, D4). It leaves the review, and the entry still says the word. It is listed again once an
